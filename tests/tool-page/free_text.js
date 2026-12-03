@@ -138,13 +138,42 @@ same('Elle a 60 ans. Elle a eu deux mélanomes, le premier en 2016 à l\'âge de
 same('Elle a 50 ans. Elle a eu un cancer du sein en 2016.', '~Index: cancer sein (40 ans), 50 ans');
 same('Sa mère a eu deux mélanomes.', '~Mère: mélanome, mélanome');
 same('Her father had two melanomas, the first at 50 and the second at 61.', '~Father: melanoma (50 y), melanoma (61 y)', eng);
+// a telegraphic family history, one relative per line (fixtures/histoire-familiale-telegraphique.txt,
+// invented names): "Fratrie de N :" is the sibship of the relative the line is about, "Mère" in a
+// grandparent's line is his or her mother, a year of birth and a bracket for each sister
+const TELEGRAPHIC = fs.readFileSync(path.join(__dirname, 'fixtures/histoire-familiale-telegraphique.txt'), 'utf8');
+same(TELEGRAPHIC, '~Index: MORO Lina / +Grand-Père pat: décédé(e) (41 ans) / +Grand-Mère pat: né(e) en 1935 / '
+  + '+Tante pat: cancer sein (50 ans), né(e) en 1968 / +Tante pat2: né(e) en 1956 / +Tante pat3: né(e) en 1963 / '
+  + '+Conjoint(e) de Tante pat / +Cousin(e) / +Cousin(e)2 / +Conjoint(e) de Tante pat2 / +Cousin / +Conjoint(e) de Tante pat3 / +Cousin2 / '
+  + '+Autre conjoint(e) de Grand-Mère pat / +Demi-tante pat: né(e) en 1976 / +Conjoint(e) de Demi-tante pat / +Cousine / '
+  + '+Grand-Père mat: décédé(e) (92 ans) / +Grand-Mère mat: cancer sein (75 ans), cancer sein2 (75 ans), décédé(e) (78 ans) / '
+  + '+Tante mat: cancer sein (46 ans), né(e) en 1969 / +Arrière-grand-père mat / +Arrière-grand-mère mat: cancer gynécologique, décédé(e) (40 ans) en 1950 / '
+  + '+Grand-oncle mat: 80 ans / +Grand-oncle mat2: 80 ans / +Arrière-grand-père mat2 / +Arrière-grand-mère mat2 / +Grand-oncle mat3: décédé(e) / +Grand-oncle mat4: décédé(e) / '
+  + '+Grand-tante mat: cancer sein (60 ans), cancer sein2 (85 ans) / +Grand-tante mat2: cancer de la vessie / +Frère: né(e) en 2001 / '
+  + '+Sœur: cancer sein (24 ans), MORO Zoé / ~Père: né(e) en 1972 / ~Mère: né(e) en 1966');
+unit('telegraphic history: the cousins are the children of the right aunt, the great-grandmother is the grandfather\'s mother', () => {
+  const p = plan(TELEGRAPHIC), r = (n) => row(p, n), id = (n) => r(n).IndivID;
+  expect(r('Cousin(e)').MothID === id('Tante pat') && r('Cousin').MothID === id('Tante pat2') && r('Cousin2').MothID === id('Tante pat3') && r('Cousine').MothID === id('Demi-tante pat'), 'cousins');
+  expect(r('Demi-tante pat').MothID === id('Grand-Mère pat') && r('Demi-tante pat').FathID !== id('Grand-Père pat'), 'half-aunt');
+  expect(r('Grand-Père mat').MothID === id('Arrière-grand-mère mat') && r('Grand-oncle mat').MothID === id('Arrière-grand-mère mat') && r('Grand-tante mat').MothID === r('Grand-Mère mat').MothID, 'great-uncles');
+  expect(r('Père').Yob === '1972' && r('Tante pat2').Yob === '1956' && r('Arrière-grand-mère mat').Yob === '1910' && r('Sœur').civil_name === 'MORO Zoé', 'years, name');
+});
+same('Père né en 1970. Fratrie de 3 : 2 sœurs.', '+Grand-Père pat / +Grand-Mère pat / +Tante pat / +Tante pat2 / ~Père: né(e) en 1970');
+same('GPM décédé à 90 ans. Fratrie de 2 : 1 frère. Mère décédée vers 40 ans d\'un cancer de l\'ovaire.',
+  '+Grand-Père mat: décédé(e) (90 ans) / +Grand-Mère mat / +Arrière-grand-père mat / +Arrière-grand-mère mat: cancer ovaire, décédé(e) (40 ans) / +Grand-oncle mat');
+same('Père : cancer du côlon. Mère : cancer du sein.', '~Père: cancer colon / ~Mère: cancer sein');
+same('Elle a 2 sœurs nées en 1980 (1 fils) et 1985 (pas d\'enfant).', '+Sœur: né(e) en 1980 / +Sœur2: né(e) en 1985 / +Conjoint(e) de Sœur / +Neveu');
+same('Il a un frère (2 enfants).', '+Frère / +Conjoint(e) de Frère / +Neveu/nièce / +Neveu/nièce2');
+same('D\'une deuxième union maternelle : une sœur née en 1990.', '+Autre conjoint de la mère / +Demi-sœur mat: né(e) en 1990');
+same('Sa tante maternelle a eu un cancer du sein à 60 et 85 ans.', '+Grand-Père mat / +Grand-Mère mat / +Tante mat: cancer sein (60 ans), cancer sein2 (85 ans)');
+
 // the index case's identity: "Nom Prénom" (surname in capitals first), date of birth, age today
 same('Monsieur Jean MARTIN, né le 3 mars 1955, consulte.', '~Index: MARTIN Jean, né(e) le 03/03/1955 (71 ans)');
 same('Madame LE GALL Anne-Sophie, née le 1er janvier 1980.', '~Index: LE GALL Anne-Sophie, né(e) le 01/01/1980 (46 ans)');
 same('Je vois Madame DUPONT Marie (née le 21.11.1960) pour un cancer du sein à 50 ans.', '~Index: DUPONT Marie, né(e) le 21/11/1960 (65 ans), cancer sein (50 ans)');
 same('Mme DURAND, 42 ans, consulte.', '~Index: DURAND, 42 ans');
 same('Madame Martin consulte pour un cancer du sein.', '~Index: cancer sein');
-same('Son père, Monsieur DUPONT Jean, est décédé.', '~Père: décédé(e)');
+same('Son père, Monsieur DUPONT Jean, est décédé.', '~Père: DUPONT Jean, décédé(e)');
 same('Mrs Jane SMITH, born on 02/05/1970, has a brother.', '~Index: SMITH Jane, born 02/05/1970 (56 y) / +Brother', eng);
 unit('identity: a "Nom Prénom" or a date of birth already in the table is kept', () => {
   const rows = JSON.parse(JSON.stringify(fr.D));
@@ -201,9 +230,10 @@ test('Analyser: preview, menu open, nothing changed yet', 'fr', async (page) => 
   await page.fill('#freeText', TEXT);
   await page.click('#freeTextAnalyse');
   const lines = await page.$$eval('#freeTextResult li', li => li.map(x => x.textContent));
-  expect(lines.length === 2 && lines[0] === 'Sœur (nouveau) : cancer sein (45 ans), décédé(e)', 'lines: ' + JSON.stringify(lines));
+  // "son père a un demi-frère paternel": a half-uncle, son of another partner of the paternal grandfather
+  expect(lines.length === 6 && lines[0] === 'Sœur (nouveau) : cancer sein (45 ans), décédé(e)' && lines[5] === 'Demi-oncle pat (nouveau)', 'lines: ' + JSON.stringify(lines));
   const result = await page.textContent('#freeTextResult');
-  expect(/Vérifiez avant/.test(result) && /Non ajoutés.*demi-frère paternel.*Une cousine/.test(result), 'result: ' + result);
+  expect(/Vérifiez avant/.test(result) && /Non ajoutés.*Une cousine/.test(result) && !/Non ajoutés.*demi-frère/.test(result), 'result: ' + result);
   expect(await page.isVisible('#freeTextApply') && await page.isVisible('#freeText'), 'apply button or menu');
   expect(JSON.stringify(await data(page)) === before, 'table changed before Ajouter');
 });
@@ -245,6 +275,22 @@ test('the oncogenetics letter pasted in: table, drawing ("mélanome: 56, 62") an
   for (const want of ['Madame DUPONT Marie est née le 21/11/1960 (65 ans)', 'dans le cadre de deux mélanomes diagnostiqués en 2016 et 2022 à l\'âge de 56 et 62 ans',
                       'Son père est décédé.', 'Sa grand-mère paternelle est décédée à 49 ans.', 'un frère (décédé) suivi pour un cancer du pancréas'])
     expect(story.includes(want), 'missing: ' + want + '\n' + story);
+});
+
+test('the telegraphic history pasted in: 34 people drawn, great-grandparents included, no error', 'fr', async (page) => {
+  await page.evaluate(() => $('#nuclear').click()); await page.waitForTimeout(400);
+  await openMenu(page);
+  await page.fill('#freeText', TELEGRAPHIC);
+  await page.click('#freeTextAnalyse');
+  const preview = await page.textContent('#freeTextResult');
+  expect(!/Non ajoutés/.test(preview), 'preview: ' + preview);
+  await page.click('#freeTextApply'); await page.waitForTimeout(900);
+  const d = await data(page), ped = await page.evaluate(() => window.__ped[window.__ped.length - 1]);
+  const drawn = await page.evaluate(() => $('#pedigree .node').length);
+  expect(d.length === 34 && ped.length === d.length && drawn >= d.length, 'rows ' + d.length + ', pedigree ' + ped.length + ', drawn ' + drawn);
+  await page.evaluate(() => $('#loadStory').click());
+  const story = await page.evaluate(() => document.getElementById('story').innerHTML);
+  expect(/Sa grand-mère maternelle est décédée à 78 ans/.test(story) && !/undefined/.test(story), story.slice(0, 400));
 });
 
 test('twins in the text: Option column, drawn as twins', 'fr', async (page) => {
