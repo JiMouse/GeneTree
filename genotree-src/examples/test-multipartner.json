@@ -1,0 +1,87 @@
+{
+  "individuals": [
+    {
+      "name": "P0F",
+      "display_name": "GF",
+      "sex": "M",
+      "top_level": true,
+      "status": 0,
+      "conditions": []
+    },
+    {
+      "name": "P0M",
+      "display_name": "GM",
+      "sex": "F",
+      "top_level": true,
+      "status": 0,
+      "conditions": []
+    },
+    {
+      "name": "P1",
+      "display_name": "Father",
+      "sex": "M",
+      "top_level": false,
+      "proband": true,
+      "mother": "P0M",
+      "father": "P0F",
+      "status": 0,
+      "conditions": []
+    },
+    {
+      "name": "P2",
+      "display_name": "Wife (current)",
+      "sex": "F",
+      "top_level": true,
+      "status": 0,
+      "conditions": []
+    },
+    {
+      "name": "P12",
+      "display_name": "Ex-wife 1",
+      "sex": "F",
+      "top_level": true,
+      "divorced": true,
+      "status": 0,
+      "conditions": []
+    },
+    {
+      "name": "P14",
+      "display_name": "Ex-wife 2",
+      "sex": "F",
+      "top_level": true,
+      "divorced": true,
+      "status": 0,
+      "conditions": []
+    },
+    {
+      "name": "C1",
+      "display_name": "Child (P1+P2)",
+      "sex": "M",
+      "top_level": false,
+      "mother": "P2",
+      "father": "P1",
+      "status": 0,
+      "conditions": []
+    },
+    {
+      "name": "C12",
+      "display_name": "Child (P1+P12)",
+      "sex": "F",
+      "top_level": false,
+      "mother": "P12",
+      "father": "P1",
+      "status": 0,
+      "conditions": []
+    },
+    {
+      "name": "C14",
+      "display_name": "Child (P1+P14)",
+      "sex": "M",
+      "top_level": false,
+      "mother": "P14",
+      "father": "P1",
+      "status": 0,
+      "conditions": []
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "individuals": [
+    {
+      "name": "p1",
+      "display_name": "Died Young",
+      "sex": "M",
+      "top_level": true,
+      "proband": false,
+      "status": 1,
+      "yob": 1980,
+      "yod": 2010,
+      "conditions": []
+    },
+    {
+      "name": "p2",
+      "display_name": "Died Old",
+      "sex": "F",
+      "top_level": true,
+      "proband": false,
+      "status": 1,
+      "yob": 1940,
+      "yod": 2020,
+      "conditions": []
+    },
+    {
+      "name": "p3",
+      "display_name": "Living",
+      "sex": "M",
+      "top_level": true,
+      "proband": false,
+      "status": 0,
+      "age": 45,
+      "conditions": []
+    }
+  ]
+}

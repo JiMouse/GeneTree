@@ -1,0 +1,74 @@
+{
+  "individuals": [
+    {
+      "name": "p1",
+      "display_name": "Dad",
+      "sex": "M",
+      "top_level": true,
+      "proband": false,
+      "status": 0,
+      "conditions": []
+    },
+    {
+      "name": "p2",
+      "display_name": "Mom",
+      "sex": "F",
+      "top_level": true,
+      "proband": false,
+      "status": 0,
+      "conditions": []
+    },
+    {
+      "name": "p3",
+      "display_name": "MZ Twin 1",
+      "sex": "F",
+      "top_level": false,
+      "proband": false,
+      "mother": "p2",
+      "father": "p1",
+      "status": 0,
+      "age": 12,
+      "conditions": [],
+      "mztwin": "A"
+    },
+    {
+      "name": "p4",
+      "display_name": "MZ Twin 2",
+      "sex": "F",
+      "top_level": false,
+      "proband": false,
+      "mother": "p2",
+      "father": "p1",
+      "status": 0,
+      "age": 12,
+      "conditions": [],
+      "mztwin": "A"
+    },
+    {
+      "name": "p5",
+      "display_name": "DZ Twin 1",
+      "sex": "M",
+      "top_level": false,
+      "proband": false,
+      "mother": "p2",
+      "father": "p1",
+      "status": 0,
+      "age": 8,
+      "conditions": [],
+      "dztwin": "B"
+    },
+    {
+      "name": "p6",
+      "display_name": "DZ Twin 2",
+      "sex": "M",
+      "top_level": false,
+      "proband": false,
+      "mother": "p2",
+      "father": "p1",
+      "status": 0,
+      "age": 8,
+      "conditions": [],
+      "dztwin": "B"
+    }
+  ]
+}

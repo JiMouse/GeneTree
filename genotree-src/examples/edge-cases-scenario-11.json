@@ -1,0 +1,14 @@
+{
+  "_description": "Carrier + deceased combined — female individual who is both a carrier (dot) and deceased (diagonal slash). Tests: main circle, carrier dot (r=4), diagonal deceased line all render together.",
+  "individuals": [
+    {
+      "name": "person",
+      "display_name": "Carrier Deceased",
+      "sex": "F",
+      "top_level": true,
+      "carrier": true,
+      "status": 1,
+      "proband": true
+    }
+  ]
+}

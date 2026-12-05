@@ -1,0 +1,22 @@
+{
+  "_description": "15 siblings from same parents — stress test for wide pedigrees. Tests: all at same Y, ordered left-to-right, ≥140px spacing between consecutive siblings, no overlaps.",
+  "individuals": [
+    { "name": "dad", "display_name": "Dad", "sex": "M", "top_level": true },
+    { "name": "mom", "display_name": "Mom", "sex": "F", "top_level": true },
+    { "name": "s1",  "display_name": "Child 1",  "sex": "F", "mother": "mom", "father": "dad" },
+    { "name": "s2",  "display_name": "Child 2",  "sex": "M", "mother": "mom", "father": "dad" },
+    { "name": "s3",  "display_name": "Child 3",  "sex": "F", "mother": "mom", "father": "dad" },
+    { "name": "s4",  "display_name": "Child 4",  "sex": "M", "mother": "mom", "father": "dad" },
+    { "name": "s5",  "display_name": "Child 5",  "sex": "F", "mother": "mom", "father": "dad" },
+    { "name": "s6",  "display_name": "Child 6",  "sex": "M", "mother": "mom", "father": "dad" },
+    { "name": "s7",  "display_name": "Child 7",  "sex": "F", "mother": "mom", "father": "dad" },
+    { "name": "s8",  "display_name": "Child 8",  "sex": "M", "mother": "mom", "father": "dad", "proband": true },
+    { "name": "s9",  "display_name": "Child 9",  "sex": "F", "mother": "mom", "father": "dad" },
+    { "name": "s10", "display_name": "Child 10", "sex": "M", "mother": "mom", "father": "dad" },
+    { "name": "s11", "display_name": "Child 11", "sex": "F", "mother": "mom", "father": "dad" },
+    { "name": "s12", "display_name": "Child 12", "sex": "M", "mother": "mom", "father": "dad" },
+    { "name": "s13", "display_name": "Child 13", "sex": "F", "mother": "mom", "father": "dad" },
+    { "name": "s14", "display_name": "Child 14", "sex": "M", "mother": "mom", "father": "dad" },
+    { "name": "s15", "display_name": "Child 15", "sex": "F", "mother": "mom", "father": "dad" }
+  ]
+}

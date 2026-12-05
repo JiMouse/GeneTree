@@ -1,0 +1,131 @@
+# GenoTree (in GeneTree)
+
+GenoTree is a pedigree editor for clinical geneticists and genetic counsellors. It has a clinician interface, a patient questionnaire and a growth-assessment tool. It came from the JiMouse/GenoTree repository, and is now developed here, inside GeneTree, as a static site with no server: https://jimouse.github.io/GeneTree/genotree/
+
+| Page | Role |
+|---|---|
+| `index.html` | Choice of tool |
+| `medecin.html` | Clinician interface (`src/App.jsx`) |
+| `questionnaire.html` | Patient questionnaire (`src/PatientQuestionnaire.jsx`) |
+| `biometrie.html` | Growth assessment (`src/BiometricPage.jsx`) |
+
+Each page loads `src/main.jsx`, which opens the tool named by `data-view` on `<div id="root">`.
+
+## No server
+
+GitHub Pages serves only files, so the features of GenoTree's server version are hidden: accounts, pedigree library, clinical centres, the access gate, and sending the questionnaire to a centre. The patient downloads the questionnaire as a JSON file and gives it to the clinician, who opens it with *Import* in `medecin.html`. The switch is `STATIC` in `src/config/staticMode.js`. The hidden code is kept, but it only works with GenoTree's FastAPI backend, which is not in this repository. The prescription-forms tool is not offered.
+
+## Working on it
+
+Node 20 or later:
+
+```bash
+npm install          # once
+npm run dev          # http://localhost:5173/medecin.html, questionnaire.html…; reloads on every change
+npm run build        # the compiled site in dist/ (what GitHub publishes)
+npm run preview      # serves dist/ to check the build
+npm run test:layout  # layout test of the pedigree renderer
+```
+
+Publishing is automatic: on every push to `master`, the GitHub Action `../.github/workflows/pages.yml` runs `npm ci && npm run build`, and publishes `dist/` as `genotree/` with the rest of GeneTree. To add a tool, add it to `VIEWS` in `src/main.jsx`, to `TOOLS` in `src/HomePage.jsx` and to `STATIC_PAGES` in `src/config/staticMode.js`. Then add an HTML page like `medecin.html`, and add it to `build.rollupOptions.input` in `vite.config.js`.
+
+## Features
+
+### Pedigree Editor
+- Interactive SVG canvas with zoom, pan, and drag-to-reposition nodes
+- Box-select (Shift + drag) to select multiple nodes at once
+- Keyboard shortcuts: Ctrl/Cmd+Z (undo), Ctrl/Cmd+Shift+Z (redo), Delete/Backspace, arrow keys (navigate family: UP=father, Shift+UP=mother, DOWN=child, LEFT/RIGHT=siblings), Escape (deselect)
+- Full undo/redo history
+- Auto-layout engine with generation-aware node placement
+- Floating context menu per node: add parents, partner, sibling, child, foetus/pregnancy outcome, or delete
+- Merge individuals: select two individuals (Shift+Click), click Merge to fuse them into one — resolves field conflicts interactively, auto-detects consanguinity, fully undoable
+- Quick-family creator: nuclear family, three-generation, or fully custom structure
+
+### Individual Data Panel
+**Personal tab:** Name, sex, year of birth/death, age, gender identity, ART/donor roles, proband/consultand flag, deceased, carrier status, copy number, Ashkenazi Jewish ancestry, twins (MZ/DZ), adoption type, consanguinity, divorce, notes.
+
+**Clinical tab:** 14 predefined oncological conditions (breast, ovarian, prostate, pancreatic, colon, etc.) plus free-text conditions, each with age at diagnosis and optional histology. Gene test status and results (BRCA1/2, PALB2, ATM, CHEK2, and any custom gene). HPO phenotype mode with searchable ontology picker (EN/FR). Pregnancy outcomes (SAB, SB, TOP, ectopic) with gestational age.
+
+**CanRisk tab:** Full CanRisk 4 risk-factor questionnaire per individual — menarche age, parity, OCP/HRT history, menopause, BMI, alcohol intake, BI-RADS density, tubal ligation, pathology markers (ER, PR, HER2, CK14, CK5/6).
+
+**NeuroDev tab:** Neurodevelopmental assessment — developmental milestones (walking, first words, sentences, toilet training in months), diagnoses (ASD, ADHD, intellectual disability with severity, epilepsy, speech/motor delay, learning disability, behavioral disorder), repeatable standardized assessments (Bayley, WISC, WAIS, Vineland with score and date), developmental regression with age, educational placement, functional level, free-text notes. Neurodevelopmental diagnoses are automatically synced to the condition list with distinct colors (purple/teal palette), displayed on the pedigree tree and in the legend.
+
+### Visualization
+- Color-coded disease legend (draggable)
+- Draggable condition label blocks and free-text comment bubbles per node
+- Optional generation numbers and hide-names mode
+- Node spacing slider
+- Configurable tab visibility: show/hide Clinical, CanRisk, and NeuroDev tabs via global settings
+
+### Import Formats
+- GenoTree native JSON
+- BOADICEA v4 TSV
+- CanRisk v4 text (`##CanRisk` header)
+- GeneTree JSON
+- FHIR R4 Bundle JSON
+- GEDCOM 5.5.5
+
+### Export Formats
+- GenoTree native JSON
+- BOADICEA v4 TSV (`.txt`) — loadable directly into BOADICEA risk calculator
+- CanRisk v4 text — loadable into canrisk.org, including full questionnaire data
+- GeneTree JSON
+- GEDCOM 5.5.5 (`.ged`)
+- FHIR R4 Bundle JSON
+- PNG image (2× pixel ratio, tight bounds)
+- JPG image (A4 dimensions, 3508×2480 px)
+
+### Clinical Notes Generator
+Generates a structured plain-language narrative from the pedigree (English or French), describing each individual's diagnoses and family relationships — copyable to clipboard. Includes personal risk factor summary from CanRisk data (menarche, OCP/HRT, menopause, BMI, alcohol, BI-RADS density) and neurodevelopmental narrative (diagnoses from NeuroDev tab + developmental milestones) when data is available.
+
+### Validation Engine
+Real-time checks: duplicate names, missing parent references, impossible/unlikely age gaps, invalid sex values, gene test and condition format validation.
+
+## Code
+
+React 19, Vite 7, Tailwind CSS 4, D3 7, Lucide icons.
+
+```
+genotree-src/
+├── src/
+│   ├── main.jsx                     # Entry point, view routing (data-view)
+│   ├── HomePage.jsx                 # Landing page with tool selection
+│   ├── App.jsx                      # Pedigree editor (clinician interface)
+│   ├── PatientQuestionnaire.jsx     # Patient-facing questionnaire
+│   ├── BiometricPage.jsx            # Biometric / auxological tool
+│   ├── patientUtils.js              # Patient data helpers
+│   ├── components/
+│   │   ├── PedigreeCanvas.jsx       # SVG canvas, zoom/pan, node interactions
+│   │   ├── DataManager.jsx          # Individual data editor (Personal / Clinical / CanRisk / NeuroDev)
+│   │   ├── FloatingNodeMenu.jsx     # Context menu anchored to selected node
+│   │   ├── ControlPanel.jsx         # Top toolbar
+│   │   ├── GenoTreeLogo.jsx         # Logo component
+│   │   ├── ValidationPanel.jsx      # Error list + Quick Family Creator
+│   │   ├── ClinicalNotesModal.jsx   # Narrative generator
+│   │   ├── ClinicalUI.jsx           # Clinical UI components
+│   │   ├── HpoPickerModal.jsx       # HPO phenotype picker
+│   │   ├── CanRiskModal.jsx         # CanRisk questionnaire
+│   │   ├── MergeModal.jsx           # Merge two individuals (consanguinity helper)
+│   │   ├── HelpModal.jsx            # In-app help / feature guide
+│   │   ├── BiometricChart.jsx       # Growth chart visualization
+│   │   └── BiometricTool.jsx        # Biometric assessment tool
+│   ├── renderer/
+│   │   ├── pedigree-renderer.js     # Layout engine
+│   │   ├── d3-rendering.jsx         # D3 adapter
+│   │   └── relationship-renderer.jsx # Relationship line drawing
+│   ├── utils/
+│   │   ├── canriskFormat.js         # CanRisk v4 export / import parser
+│   │   └── storyGenerator.js        # Clinical narrative generator (EN/FR)
+│   ├── styles/
+│   │   └── design-system.js         # Shared design tokens
+│   ├── i18n/                        # EN/FR translations and language context
+│   └── config/
+│       ├── staticMode.js            # STATIC switch, one page per tool
+│       ├── diseases.js              # Disease catalogue and color mappings
+│       └── biometricReferences.js   # Growth reference data (WHO/CDC)
+├── public/
+│   └── data/
+│       ├── hpo-en.txt               # HPO ontology terms (English)
+│       └── hpo-fr.txt               # HPO ontology terms (French)
+└── examples/                        # 30+ example pedigree files (JSON, CanRisk)
+```
