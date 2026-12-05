@@ -2486,19 +2486,6 @@ const parseGEDCOM = (content) => {
         />
       )}
 
-      {/* Back to home — positioned below the Navbar to avoid overlap */}
-      {onBack && (
-        <button
-          onClick={onBack}
-          className="fixed top-1 left-2 z-40 flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition hover:opacity-80"
-          style={{ background: '#0B1D32', color: '#0FB5A2' }}
-        >
-          <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
-            <path d="M11 7H3M6 4L3 7L6 10" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/>
-          </svg>
-          Accueil
-        </button>
-      )}
 
       {readOnly && (
         <div className="fixed top-0 left-0 right-0 bg-amber-100 border-b border-amber-300 text-amber-800 text-sm text-center py-2 z-50">
@@ -2529,6 +2516,7 @@ const parseGEDCOM = (content) => {
         onShowClinicalNotes={() => setShowClinicalNotes(true)}
         onOpenLibrary={STATIC ? undefined : () => setLibraryOpen(true)}
         onShowHelp={() => setShowHelp(true)}
+        onBack={onBack}
         disabled={readOnly}
       />
 
