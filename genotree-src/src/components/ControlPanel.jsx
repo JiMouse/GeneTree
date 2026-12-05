@@ -7,7 +7,7 @@
 import React, { useRef, useState, useEffect } from 'react';
 import {
   RefreshCw, FileUp, FileDown, FileText, Image as ImageIcon,
-  Trash2, FilePlus, Undo2, Redo2, RotateCcw, AlertTriangle, Flame, Settings, Save, HelpCircle
+  Trash2, FilePlus, Undo2, Redo2, RotateCcw, AlertTriangle, Flame, Settings, Save, HelpCircle, Home
 } from 'lucide-react';
 import { ClinicalButton } from './ClinicalUI.jsx';
 import { useLanguage } from '../i18n/LanguageContext.jsx';
@@ -34,6 +34,7 @@ export const ControlPanel = ({
   onShowClinicalNotes,
   onOpenLibrary,
   onShowHelp,
+  onBack,
   disabled = false,
 }) => {
   const [showSettings, setShowSettings] = useState(false);
@@ -53,6 +54,20 @@ export const ControlPanel = ({
 
   return (
     <div className="absolute top-4 left-4 z-10 flex gap-2 bg-white p-2 rounded-lg shadow border border-slate-200">
+      {/* Back to the tool chooser: first item of the toolbar */}
+      {onBack && (
+        <>
+          <button
+            onClick={onBack}
+            className="p-2 hover:bg-slate-100 rounded flex items-center gap-1 text-slate-600"
+            title={lang === 'fr' ? "Retour à l'accueil" : 'Back to home'}
+          >
+            <Home size={18} />
+            <span className="text-xs font-bold">{lang === 'fr' ? 'Accueil' : 'Home'}</span>
+          </button>
+          <div className="w-px bg-slate-200 mx-1"></div>
+        </>
+      )}
       {/* Validation Errors */}
       {validationErrors.length > 0 && (
         <button

@@ -1124,7 +1124,8 @@ const INITIAL_STATE = {
   family:           [],
   extendedFamily:   '',
   prevConsultation: { had: false, who: '', where: '' },
-  sendInfo:         { fn: '', ln: '', dob: '', doctorName: '', centreCode: '' },
+  // fn, ln, dob left unset: step 5 then shows the ones given at step 1 until changed.
+  sendInfo:         { doctorName: '', centreCode: '' },
 };
 
 export default function PatientQuestionnaire({ onBack }) {
