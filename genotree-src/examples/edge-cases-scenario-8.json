@@ -1,0 +1,20 @@
+{
+  "_description": "8 generations of single-line descent — stress test for deep pedigrees. Tests: strictly increasing Y per generation, Y spacing >50px and <600px, 8 distinct Y levels.",
+  "individuals": [
+    { "name": "g0",  "display_name": "Gen 0",  "sex": "M", "top_level": true },
+    { "name": "g0s", "display_name": "Gen 0 Spouse", "sex": "F", "top_level": true },
+    { "name": "g1",  "display_name": "Gen 1",  "sex": "M", "mother": "g0s", "father": "g0" },
+    { "name": "g1s", "display_name": "Gen 1 Spouse", "sex": "F", "top_level": true },
+    { "name": "g2",  "display_name": "Gen 2",  "sex": "F", "mother": "g1s", "father": "g1" },
+    { "name": "g2s", "display_name": "Gen 2 Spouse", "sex": "M", "top_level": true },
+    { "name": "g3",  "display_name": "Gen 3",  "sex": "M", "mother": "g2",  "father": "g2s" },
+    { "name": "g3s", "display_name": "Gen 3 Spouse", "sex": "F", "top_level": true },
+    { "name": "g4",  "display_name": "Gen 4",  "sex": "F", "mother": "g3s", "father": "g3" },
+    { "name": "g4s", "display_name": "Gen 4 Spouse", "sex": "M", "top_level": true },
+    { "name": "g5",  "display_name": "Gen 5",  "sex": "M", "mother": "g4",  "father": "g4s" },
+    { "name": "g5s", "display_name": "Gen 5 Spouse", "sex": "F", "top_level": true },
+    { "name": "g6",  "display_name": "Gen 6",  "sex": "F", "mother": "g5s", "father": "g5" },
+    { "name": "g6s", "display_name": "Gen 6 Spouse", "sex": "M", "top_level": true },
+    { "name": "g7",  "display_name": "Gen 7 (Proband)", "sex": "M", "mother": "g6", "father": "g6s", "proband": true }
+  ]
+}

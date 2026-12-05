@@ -1,0 +1,48 @@
+{
+  "individuals": [
+    {
+      "name": "p1",
+      "display_name": "Trans Male",
+      "sex": "F",
+      "top_level": true,
+      "proband": false,
+      "status": 0,
+      "age": 28,
+      "conditions": [],
+      "gender_identity": "TM"
+    },
+    {
+      "name": "p2",
+      "display_name": "Trans Female",
+      "sex": "M",
+      "top_level": true,
+      "proband": false,
+      "status": 0,
+      "age": 32,
+      "conditions": [],
+      "gender_identity": "TF"
+    },
+    {
+      "name": "p3",
+      "display_name": "Non-Binary",
+      "sex": "U",
+      "top_level": true,
+      "proband": false,
+      "status": 0,
+      "age": 25,
+      "conditions": [],
+      "gender_identity": "NB"
+    },
+    {
+      "name": "p4",
+      "display_name": "Gender NC",
+      "sex": "F",
+      "top_level": true,
+      "proband": false,
+      "status": 0,
+      "age": 30,
+      "conditions": [],
+      "gender_identity": "GNC"
+    }
+  ]
+}

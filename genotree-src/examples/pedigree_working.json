@@ -1,0 +1,191 @@
+{
+  "individuals": [
+    {
+      "name": "p1",
+      "display_name": "Father",
+      "sex": "M",
+      "top_level": false,
+      "proband": false,
+      "mother": "p5",
+      "father": "p4",
+      "status": 0,
+      "conditions": []
+    },
+    {
+      "name": "p2",
+      "display_name": "Mother",
+      "sex": "F",
+      "top_level": false,
+      "proband": false,
+      "mother": "p7",
+      "father": "p6",
+      "status": 0,
+      "conditions": []
+    },
+    {
+      "name": "p3",
+      "display_name": "Index",
+      "sex": "F",
+      "top_level": false,
+      "proband": true,
+      "mother": "p2",
+      "father": "p1",
+      "status": 0,
+      "conditions": []
+    },
+    {
+      "name": "p4",
+      "display_name": "Paternal GF",
+      "sex": "M",
+      "top_level": true,
+      "proband": false,
+      "mother": null,
+      "father": null,
+      "status": 0,
+      "conditions": []
+    },
+    {
+      "name": "p5",
+      "display_name": "Paternal GM",
+      "sex": "F",
+      "top_level": true,
+      "proband": false,
+      "mother": null,
+      "father": null,
+      "status": 0,
+      "conditions": []
+    },
+    {
+      "name": "p6",
+      "display_name": "Maternal GF",
+      "sex": "M",
+      "top_level": true,
+      "proband": false,
+      "mother": null,
+      "father": null,
+      "status": 0,
+      "conditions": []
+    },
+    {
+      "name": "p7",
+      "display_name": "Maternal GM",
+      "sex": "F",
+      "top_level": true,
+      "proband": false,
+      "mother": null,
+      "father": null,
+      "status": 0,
+      "conditions": []
+    },
+    {
+      "name": "p8",
+      "display_name": "Sibling",
+      "sex": "M",
+      "top_level": false,
+      "proband": false,
+      "mother": "p7",
+      "father": "p6",
+      "status": 0,
+      "conditions": []
+    },
+    {
+      "name": "p9",
+      "display_name": "Partner",
+      "sex": "F",
+      "top_level": true,
+      "proband": false,
+      "mother": null,
+      "father": null,
+      "status": 0,
+      "conditions": []
+    },
+    {
+      "name": "p10",
+      "display_name": "Child",
+      "sex": "M",
+      "top_level": false,
+      "proband": false,
+      "mother": "p9",
+      "father": "p8",
+      "status": 0,
+      "conditions": []
+    },
+    {
+      "name": "p11",
+      "display_name": "Sibling",
+      "sex": "M",
+      "top_level": false,
+      "proband": false,
+      "mother": "p7",
+      "father": "p6",
+      "status": 0,
+      "conditions": []
+    },
+    {
+      "name": "p12",
+      "display_name": "Sibling",
+      "sex": "M",
+      "top_level": false,
+      "proband": false,
+      "mother": "p5",
+      "father": "p4",
+      "status": 0,
+      "conditions": []
+    },
+    {
+      "name": "p13",
+      "display_name": "Sibling",
+      "sex": "M",
+      "top_level": false,
+      "proband": false,
+      "mother": "p7",
+      "father": "p6",
+      "status": 0,
+      "conditions": []
+    },
+    {
+      "name": "p14",
+      "display_name": "Sibling",
+      "sex": "M",
+      "top_level": false,
+      "proband": false,
+      "mother": "p5",
+      "father": "p4",
+      "status": 0,
+      "conditions": []
+    },
+    {
+      "name": "p15",
+      "display_name": "Partner",
+      "sex": "F",
+      "top_level": true,
+      "proband": false,
+      "mother": null,
+      "father": null,
+      "status": 0,
+      "conditions": []
+    },
+    {
+      "name": "p16",
+      "display_name": "Child",
+      "sex": "M",
+      "top_level": false,
+      "proband": false,
+      "mother": "p15",
+      "father": "p13",
+      "status": 0,
+      "conditions": []
+    },
+    {
+      "name": "p17",
+      "display_name": "Sibling",
+      "sex": "F",
+      "top_level": false,
+      "proband": false,
+      "mother": "p7",
+      "father": "p6",
+      "status": 0,
+      "conditions": []
+    }
+  ]
+}
