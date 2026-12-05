@@ -1,0 +1,72 @@
+{
+  "individuals": [
+    {
+      "name": "p1",
+      "display_name": "Dad",
+      "sex": "M",
+      "top_level": true,
+      "proband": false,
+      "status": 0,
+      "age": 45,
+      "conditions": [
+        {
+          "name": "Diabetes",
+          "age": 45
+        }
+      ]
+    },
+    {
+      "name": "p2",
+      "display_name": "Mom",
+      "sex": "F",
+      "top_level": true,
+      "proband": false,
+      "status": 0,
+      "age": 50,
+      "conditions": [
+        {
+          "name": "Breast Cancer",
+          "age": 50
+        }
+      ]
+    },
+    {
+      "name": "p3",
+      "display_name": "Child",
+      "sex": "M",
+      "top_level": false,
+      "proband": false,
+      "mother": "p2",
+      "father": "p1",
+      "status": 0,
+      "age": 12,
+      "conditions": [
+        {
+          "name": "Asthma",
+          "age": 8
+        }
+      ]
+    },
+    {
+      "name": "p4",
+      "display_name": "Sister",
+      "sex": "F",
+      "top_level": false,
+      "proband": false,
+      "mother": "p2",
+      "father": "p1",
+      "status": 0,
+      "age": 15,
+      "conditions": [
+        {
+          "name": "Depression",
+          "age": 12
+        },
+        {
+          "name": "Anxiety",
+          "age": 13
+        }
+      ]
+    }
+  ]
+}

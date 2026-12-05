@@ -1,0 +1,40 @@
+{
+  "individuals": [
+    {
+      "name": "p1",
+      "display_name": "Het",
+      "sex": "F",
+      "top_level": true,
+      "proband": false,
+      "status": 0,
+      "age": 40,
+      "conditions": [],
+      "carrier": true,
+      "copy_number": "het"
+    },
+    {
+      "name": "p2",
+      "display_name": "Hom",
+      "sex": "M",
+      "top_level": true,
+      "proband": false,
+      "status": 0,
+      "age": 38,
+      "conditions": [],
+      "carrier": true,
+      "copy_number": "hom"
+    },
+    {
+      "name": "p3",
+      "display_name": "CH",
+      "sex": "F",
+      "top_level": true,
+      "proband": false,
+      "status": 0,
+      "age": 42,
+      "conditions": [],
+      "carrier": true,
+      "copy_number": "compound_het"
+    }
+  ]
+}

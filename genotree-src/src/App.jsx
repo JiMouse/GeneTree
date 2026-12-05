@@ -1,0 +1,2727 @@
+/**
+ * GenoTree — Main Application Component
+ * Refactored to use focused components for better maintainability
+ */
+
+import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
+import * as d3 from 'd3';
+import { calculateDirectGitHubLayout } from './renderer/d3-rendering.jsx';
+import { colors, spacing } from './styles/design-system.js';
+import { ClinicalButton } from './components/ClinicalUI.jsx';
+import { getDiseaseColor } from './config/diseases.js';
+import PedigreeCanvas from './components/PedigreeCanvas.jsx';
+import { ControlPanel, ExportPanel } from './components/ControlPanel.jsx';
+import DataManager from './components/DataManager.jsx';
+import { ValidationPanel, CreateFamilyModal } from './components/ValidationPanel.jsx';
+import { ClinicalNotesModal } from './components/ClinicalNotesModal.jsx';
+import { HelpModal } from './components/HelpModal.jsx';
+import { HpoPickerModal } from './components/HpoPickerModal.jsx';
+import { CanRiskModal } from './components/CanRiskModal.jsx';
+import FloatingNodeMenu from './components/FloatingNodeMenu.jsx';
+import MergeModal from './components/MergeModal.jsx';
+import Navbar from './components/Navbar.jsx';
+import BiometricTool from './components/BiometricTool.jsx';
+import PedigreeLibrary from './components/PedigreeLibrary.jsx';
+import { generateCanRiskFile, parseCanRiskFile } from './utils/canriskFormat.js';
+import { ONCOLOGICAL_DISEASES, DISEASE_MAP, REVERSE_DISEASE_MAP } from './config/diseases.js';
+import { useLanguage } from './i18n/LanguageContext.jsx';
+import { translations } from './i18n/translations.js';
+
+// Module-level translate helper — used before the React component mounts
+// (e.g. getInitialPedigreeData). Mirrors LanguageContext's detectLanguage logic.
+const tStatic = (key) => {
+  const stored = localStorage.getItem('genotree_lang');
+  const lang = (stored === 'en' || stored === 'fr')
+    ? stored
+    : (navigator.language?.toLowerCase().startsWith('fr') ? 'fr' : 'en');
+  return translations[lang]?.[key] ?? translations['en']?.[key] ?? key;
+};
+import './App.css';
+import { STATIC, publicUrl } from './config/staticMode.js';
+
+// ==========================================
+// 1. CONSTANTS & CONFIGURATION
+// ==========================================
+
+const NODE_SIZE = spacing.pedigree.nodeSize;
+const A4_WIDTH = 3508; 
+const A4_HEIGHT = 2480;
+const EXPORT_PADDING = 150;
+
+// FHIR CONSTANTS
+const FHIR_RELATIONSHIP_SYSTEM = "http://terminology.hl7.org/CodeSystem/v3-RoleCode";
+const FHIR_SEX_SYSTEM = "http://hl7.org/fhir/administrative-gender";
+const EXT_PARENT_RELATIONSHIP = "http://example.org/fhir/StructureDefinition/parent-relationship";
+
+const DISEASE_PALETTE = colors.conditions;
+
+const generateId = (prefix = 'n') => `${prefix}_${Math.random().toString(36).substr(2, 9)}`;
+
+// ==========================================
+// 1.1. PEDESTREE-MCP VALIDATION FUNCTIONS
+// ==========================================
+
+/**
+ * Validate individual data against pedigree-mcp standard
+ */
+const validateIndividual = (individual, allIndividuals = []) => {
+  const errors = [];
+  const individualNames = new Set(allIndividuals.map(ind => ind.name));
+  
+  // Validate required fields
+  if (!individual.name || individual.name.length === 0) {
+    errors.push('Individual name is required');
+  } else if (individual.name.length > 7) {
+    errors.push('Individual name must be max 7 characters');
+  }
+  
+  // Validate sex
+  const validSexValues = ['M', 'F', 'U'];
+  if (!validSexValues.includes(individual.sex)) {
+    errors.push(`Sex must be one of: ${validSexValues.join(', ')}`);
+  }
+  
+  // Validate display name
+  if (individual.display_name && individual.display_name.length > 13) {
+    errors.push('Display name must be max 13 characters');
+  }
+  
+  // Validate parent references exist
+  if (individual.father && !individualNames.has(individual.father)) {
+    errors.push(`Father reference "${individual.father}" does not exist in dataset`);
+  }
+  
+  if (individual.mother && !individualNames.has(individual.mother)) {
+    errors.push(`Mother reference "${individual.mother}" does not exist in dataset`);
+  }
+  
+  // Validate gene test structure
+  Object.keys(individual).forEach(key => {
+    if (key.endsWith('_gene_test')) {
+      const geneTest = individual[key];
+      if (geneTest && typeof geneTest === 'object') {
+        const validTypes = ['-', 'S', 'T'];
+        const validResults = ['-', 'P', 'N'];
+        
+        if (!validTypes.includes(geneTest.type)) {
+          errors.push(`${key}.type must be one of: ${validTypes.join(', ')}`);
+        }
+        if (!validResults.includes(geneTest.result)) {
+          errors.push(`${key}.result must be one of: ${validResults.join(', ')}`);
+        }
+      }
+    }
+  });
+  
+  // Validate conditions
+  if (individual.conditions && Array.isArray(individual.conditions)) {
+    individual.conditions.forEach((condition, index) => {
+      if (!condition.name || typeof condition.name !== 'string') {
+        errors.push(`Condition ${index + 1} must have a valid name`);
+      }
+      if (condition.age !== undefined && (isNaN(condition.age) || condition.age < 0)) {
+        errors.push(`Condition ${index + 1} age must be a positive number or undefined`);
+      }
+    });
+  }
+  
+  return errors;
+};
+
+/**
+ * Validate entire dataset against pedigree-mcp standard
+ */
+const validatePedigreeData = (data) => {
+  const errors = [];
+  
+  if (!data.individuals || !Array.isArray(data.individuals)) {
+    errors.push('Data must contain an individuals array');
+    return errors;
+  }
+  
+  // Check for duplicate names
+  const names = new Set();
+  data.individuals.forEach((ind, index) => {
+    if (names.has(ind.name)) {
+      errors.push(`Duplicate individual name: "${ind.name}"`);
+    }
+    names.add(ind.name);
+  });
+  
+  // Validate each individual
+  data.individuals.forEach((individual, index) => {
+    const individualErrors = validateIndividual(individual, data.individuals);
+    individualErrors.forEach(error => {
+      errors.push(`Individual "${individual.name}" (${index + 1}): ${error}`);
+    });
+  });
+  
+  return errors;
+};
+
+// ==========================================
+// 2. PARSING & FORMATTING UTILITIES (ROBUST)
+// ==========================================
+
+// Helper to safely parse JSON without crashing
+const tryParseJSON = (jsonString) => {
+    try {
+        const o = JSON.parse(jsonString);
+        if (o && typeof o === "object") {
+            return o;
+        }
+    } catch (e) { }
+    return false;
+};
+
+const parsePedigreeString = (content) => {
+  if (!content) return null;
+  const lines = content.trim().split(/\r?\n/);
+  if (lines.length < 2) return null;
+
+  // 1. LOCATE HEADER ROW (Dynamic Search)
+  let headers = [];
+  let startIndex = 0;
+
+  for (let i = 0; i < Math.min(lines.length, 20); i++) {
+      const line = lines[i].trim();
+      // Skip comments unless it looks like a FamID line
+      if (line.startsWith("##") && !line.toUpperCase().includes("FAMID") && !line.toUpperCase().includes("INDIVID")) continue; 
+      
+      // Clean header line (remove leading #)
+      const cleanLine = line.replace(/^#+/, '');
+      const cols = cleanLine.split(/\t/).map(h => h.trim());
+      
+      // Robust check for essential columns
+      if (cols.some(c => c.toUpperCase() === 'FAMID' || c.toUpperCase() === 'INDIVID' || c.toUpperCase() === 'TARGET')) {
+          headers = cols;
+          startIndex = i + 1;
+          break;
+      }
+  }
+
+  if (headers.length === 0) {
+      console.error("Parse Error: Could not find valid header row.");
+      return null;
+  }
+
+  // Helper to get value by column name (Case Insensitive)
+  const getVal = (row, colName) => {
+      const idx = headers.findIndex(h => h.toUpperCase() === colName.toUpperCase());
+      return idx !== -1 ? row[idx] : null;
+  };
+
+  const individuals = [];
+  let familyId = "IMPORTED";
+
+  // 2. PARSE INDIVIDUALS directly to GitHub format
+  for (let i = startIndex; i < lines.length; i++) {
+      const line = lines[i].trim();
+      if (!line) continue;
+      
+      const columns = line.split(/\t/);
+      if (columns.length < 3) continue;
+
+      const fileId = getVal(columns, "IndivID");
+      if (!fileId) continue;
+
+      if (familyId === "IMPORTED") {
+          const fId = getVal(columns, "FamID");
+          if (fId) familyId = fId;
+      }
+
+      // --- FIXED CONDITION PARSING ---
+      const conditions = [];
+      
+      // We iterate through all headers to see if any match our known disease codes
+      headers.forEach((headerName, colIndex) => {
+          const internalCode = DISEASE_MAP[headerName.toLowerCase()];
+          if (internalCode) {
+              const val = getVal(columns, headerName);
+              const ageVal = parseInt(val);
+              
+              // If the value is a valid age > 0, it counts as a diagnosis
+              if (val && !isNaN(ageVal) && ageVal > 0) {
+                  const diseaseName = REVERSE_DISEASE_MAP[internalCode];
+                  const template = ONCOLOGICAL_DISEASES.find(d => d.name === diseaseName);
+                  
+                  conditions.push({ 
+                      name: diseaseName || internalCode, 
+                      age: ageVal
+                  });
+              }
+          }
+      });
+
+      // Get parent references directly
+      const fatherId = getVal(columns, "FathID");
+      const motherId = getVal(columns, "MothID");
+      
+      // Construct Individual in GitHub format
+      const individual = {
+          name: fileId,                           // Use file ID as name (GitHub format)
+          display_name: getVal(columns, "Name") || `ID ${fileId}`,
+          sex: getVal(columns, "Sex") || 'F',
+          top_level: (!fatherId || fatherId === '0') && (!motherId || motherId === '0'),
+          proband: getVal(columns, "Target") === "1",
+          status: getVal(columns, "Dead") === "1" ? 1 : 0,
+          age: getVal(columns, "Age") === "0" ? undefined : (getVal(columns, "Age") || undefined),
+          yob: getVal(columns, "Yob") === "0" ? undefined : (getVal(columns, "Yob") || undefined),
+          conditions: conditions,
+          // Direct parent references (GitHub format)
+          father: (fatherId && fatherId !== '0') ? fatherId : undefined,
+          mother: (motherId && motherId !== '0') ? motherId : undefined,
+          
+          // Bennett standard indicators
+          mztwin: getVal(columns, "MZtwin") && getVal(columns, "MZtwin") !== '0' ? getVal(columns, "MZtwin") : undefined,
+          dztwin: getVal(columns, "DZtwin") && getVal(columns, "DZtwin") !== '0' ? getVal(columns, "DZtwin") : undefined,
+          carrier: false,  // Could be parsed from additional columns if needed
+          pregnant: false,
+          terminated: false,
+          divorced: false,
+          noparents: false
+      };
+
+      individuals.push(individual);
+  }
+
+  // Return GitHub format (no relationships array)
+  const result = { 
+      individuals: individuals
+  };
+  
+  // Validate against pedigree-mcp standard
+  const validationErrors = validatePedigreeData(result);
+  if (validationErrors.length > 0) {
+    console.warn('⚠️ Pedigree validation warnings:', validationErrors);
+  }
+  
+  return result;
+};
+
+const generateGeneTreeJSON = (data) => {
+  return data.individuals.map(ind => {
+    const cleanValue = (val) => {
+        if (val === "0" || val === 0 || !val) return "";
+        return String(val);
+    };
+
+    // Determine if truly affected by a condition 
+    const hasCondition = ind.conditions && ind.conditions.length > 0;
+
+    const base = {
+      FamID: data.familyId || "1",
+      Name: ind.display_name || ind.name,
+      IndivID: ind.name,
+      FathID: ind.father || "0",
+      MothID: ind.mother || "0",
+      Sex: ind.sex,
+      // FIX: Only "1" if they have a disease, otherwise "0" to keep the shape white 
+      Affected: hasCondition ? "1" : "",
+      Deceased: ind.status === 1 ? "1" : "0",
+      Age: cleanValue(ind.age),
+      Yob: cleanValue(ind.yob)
+    };
+
+    if (ind.proband) base.proband = true;
+
+    if (hasCondition) {
+      const c = ind.conditions[0];
+      // Normalize condition name for GeneTree compatibility 
+      base.Disease1 = c.name.toLowerCase().replace(/ /g, "_").replace(/cancer_du_/g, "cancer_");
+      base.Age1 = cleanValue(c.age);
+    }
+
+    return base;
+  });
+};
+
+const parseGeneTreeJSON = (content) => {
+  const rawData = JSON.parse(content);
+  const individuals = [];
+
+  // Parse individuals directly to GitHub format
+  rawData.forEach(item => {
+    const conditions = [];
+    if (String(item.Affected) === "1" && item.Disease1) {
+      const normalizedName = item.Disease1.toLowerCase().replace(/_/g, " ");
+      const template = ONCOLOGICAL_DISEASES.find(d => 
+        d.name.toLowerCase() === normalizedName || 
+        d.name.toLowerCase().includes(normalizedName.replace('cancer ', ''))
+      );
+
+      conditions.push({
+        name: template ? template.name : normalizedName,
+        age: parseInt(item.Age1) || 0
+      });
+    }
+
+    // Get parent references directly
+    const fatherId = String(item.FathID || "0");
+    const motherId = String(item.MothID || "0");
+
+    // Construct Individual in GitHub format
+    const individual = {
+      name: String(item.IndivID),                    // Use IndivID as name (GitHub format)
+      display_name: item.Name || `ID ${item.IndivID}`,
+      sex: item.Sex || 'F',
+      top_level: (fatherId === "0") && (motherId === "0"),
+      proband: item.proband === true,
+      status: String(item.Deceased) === "1" ? 1 : 0,
+      age: (item.Age === "" || item.Age === undefined) ? undefined : String(item.Age),
+      yob: (item.Yob === "" || item.Yob === undefined) ? undefined : String(item.Yob),
+      conditions: conditions,
+      // Direct parent references (GitHub format)
+      father: fatherId !== "0" ? fatherId : undefined,
+      mother: motherId !== "0" ? motherId : undefined,
+      
+      // Bennett standard indicators
+      mztwin: undefined,
+      dztwin: undefined,
+      carrier: false,
+      pregnant: false,
+      terminated: false,
+      divorced: false,
+      noparents: false
+    };
+
+    individuals.push(individual);
+  });
+
+  // Return GitHub format (no relationships array)
+  const result = {
+    individuals: individuals
+  };
+  
+  // Validate against pedigree-mcp standard
+  const validationErrors = validatePedigreeData(result);
+  if (validationErrors.length > 0) {
+    console.warn('⚠️ GeneTree JSON validation warnings:', validationErrors);
+  }
+  
+  return result;
+};
+
+const generatePedigreeString = (data) => {
+    const twinGroupMap = new Map();
+    let twinCounter = 1;
+    
+    // Build twin group mapping from GitHub format
+    data.individuals.forEach(ind => {
+        if (ind.mztwin && ind.mztwin !== '0') {
+            if (!twinGroupMap.has(ind.mztwin)) {
+                twinGroupMap.set(ind.mztwin, twinCounter++);
+            }
+        }
+    });
+
+    // Updated Header for BOADICEA v4.0 
+    const header = [
+        "FamID", "Name", "Target", "IndivID", "FathID", "MothID", "Sex", 
+        "MZTwin", "Dead", "Age", "Yob", 
+        "1stBrCa", "2ndBrCa", "OvCa", "ProCa", "PanCa", "Ashkn",
+        "BRCA1t", "BRCA1r", "BRCA2t", "BRCA2r", "PALB2t", "PALB2r", 
+        "ATMt", "ATMr", "CHEK2t", "CHEK2r", "ER", "PR", "HER2", "CK14", "CK56"
+    ];
+    
+    // Format 4.0 indicator line 
+    const rows = [
+        "BOADICEA import pedigree file format 4.0",
+        header.join('\t')
+    ];
+
+    data.individuals.forEach(ind => {
+        let twinVal = 0;
+        
+        if (ind.mztwin && ind.mztwin !== '0') {
+            twinVal = twinGroupMap.get(ind.mztwin);
+        }
+
+        // Map internal codes to BOADICEA v4 columns 
+        const cols = { BC1: 0, BC2: 0, OC: 0, PRO: 0, PAN: 0 };
+        if (ind.conditions) {
+            ind.conditions.forEach(c => {
+                const code = DISEASE_MAP[c.name.toLowerCase()];
+                if (code && cols.hasOwnProperty(code)) {
+                    cols[code] = c.age || ind.age || 0; 
+                }
+            });
+        }
+
+        const row = [
+            data.familyId || "1",
+            (ind.display_name || ind.name).replace(/\s+/g, '_'),
+            ind.proband ? 1 : 0,
+            ind.name,
+            ind.father || 0,
+            ind.mother || 0,
+            ind.sex,
+            twinVal,
+            ind.status === 1 ? 1 : 0,
+            ind.age || 0,
+            ind.yob || 0,
+            // Conditions 
+            cols.BC1, cols.BC2, cols.OC, cols.PRO, cols.PAN, 
+            0, // Ashkn
+            // Genetic Testing & Pathology (Default to 0) 
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+        ];
+        rows.push(row.join('\t'));
+    });
+
+    return rows.join('\n');
+};
+
+
+
+// ==========================================
+// 4. INITIAL DATA SETUP
+// ==========================================
+
+const getInitialPedigreeData = () => ({
+  // GitHub Structure - Direct format (no transformation needed)
+  individuals: [
+    {
+      name: "p1",                              // Unique ID (max 7 chars)
+      display_name: tStatic('default.father'), // Human-readable name (max 13 chars)
+      sex: "M",                                // Male, Female, Unknown
+      top_level: true,                         // Founding individual (no parents)
+      proband: false,                          // Index case
+      status: 0                                // 0 = alive, 1 = deceased
+    },
+    {
+      name: "p2",
+      display_name: tStatic('default.mother'),
+      sex: "F",
+      top_level: true,
+      proband: false,
+      status: 0
+    },
+    {
+      name: "p3",
+      display_name: tStatic('default.index'),
+      sex: "F",
+      top_level: false,              // Has parents
+      proband: true,                 // Index case
+      mother: "p2",                  // Mother's name (must exist)
+      father: "p1",                  // Father's name (must exist)
+      status: 0
+    }
+  ]
+});
+
+const validatePedigree = (data) => {
+  const errors = [];
+  const { individuals } = data;
+  const individualMap = new Map(individuals.map(n => [n.name, n]));
+
+  individuals.forEach(child => {
+    // 1. Check Parent-Child Age Gaps using direct parent references
+    if (child.father || child.mother) {
+      const father = child.father ? individualMap.get(child.father) : null;
+      const mother = child.mother ? individualMap.get(child.mother) : null;
+      
+      // Check father age gap
+      if (father && father.yob && child.yob) {
+        const ageDiff = parseInt(child.yob) - parseInt(father.yob);
+        if (ageDiff <= 0) {
+          errors.push(`Impossible Age: ${child.display_name || child.name} (b.${child.yob}) is older/same age as father ${father.display_name || father.name} (b.${father.yob})`);
+        } else if (ageDiff < 10) {
+          errors.push(`Unlikely Age: ${child.display_name || child.name} born when father ${father.display_name || father.name} was ${ageDiff}y old`);
+        }
+      }
+      
+      // Check mother age gap
+      if (mother && mother.yob && child.yob) {
+        const ageDiff = parseInt(child.yob) - parseInt(mother.yob);
+        if (ageDiff <= 0) {
+          errors.push(`Impossible Age: ${child.display_name || child.name} (b.${child.yob}) is older/same age as mother ${mother.display_name || mother.name} (b.${mother.yob})`);
+        } else if (ageDiff < 10) {
+          errors.push(`Unlikely Age: ${child.display_name || child.name} born when mother ${mother.display_name || mother.name} was ${ageDiff}y old`);
+        }
+      }
+    }
+  });
+
+  return errors;
+};
+
+// Custom hook for managing setTimeout cleanup
+const useTimeout = () => {
+  const timeoutRefs = useRef([]);
+  
+  const setTimeoutWithCleanup = (callback, delay) => {
+    const timeoutId = setTimeout(() => {
+      // Remove from refs when executed
+      timeoutRefs.current = timeoutRefs.current.filter(id => id !== timeoutId);
+      callback();
+    }, delay);
+    
+    timeoutRefs.current.push(timeoutId);
+    return timeoutId;
+  };
+  
+  useEffect(() => {
+    return () => {
+      // Cleanup all timeouts on unmount
+      timeoutRefs.current.forEach(clearTimeout);
+      timeoutRefs.current = [];
+    };
+  }, []);
+  
+  return { setTimeout: setTimeoutWithCleanup };
+};
+
+export default function GenoTreeApp({ onBack }) {
+  const { t, lang } = useLanguage();
+
+  // Core State
+  const [data, setData] = useState(getInitialPedigreeData());
+  const [history, setHistory] = useState([getInitialPedigreeData()]);
+  const [historyIndex, setHistoryIndex] = useState(0);
+  const [nodes, setNodes] = useState([]);
+  const [selectedNodeIds, setSelectedNodeIds] = useState(new Set());
+  const [selectionRect, setSelectionRect] = useState(null);
+  const selectionStartRef = useRef(null);
+  const [transform, setTransform] = useState({ k: 1, x: 0, y: 0 });
+  const [refreshKey, setRefreshKey] = useState(0);
+  const [validationErrors, setValidationErrors] = useState([]);
+  const [showErrors, setShowErrors] = useState(false);
+  const [showCreateModal, setShowCreateModal] = useState(false);
+  const [showClinicalNotes, setShowClinicalNotes] = useState(false);
+  const [showBiometricTool, setShowBiometricTool] = useState(false);
+  const [biometricInitialNode, setBiometricInitialNode] = useState(null);
+  const [showHelp, setShowHelp] = useState(false);
+  const [hpoData, setHpoData] = useState([]);
+  const [hpoLoading, setHpoLoading] = useState(false);
+  const [showHpoPicker, setShowHpoPicker] = useState(false);
+  const [hpoPickerTargetId, setHpoPickerTargetId] = useState(null);
+  const [showCanRiskModal, setShowCanRiskModal] = useState(false);
+  const [libraryOpen, setLibraryOpen] = useState(false);
+  const [activePedigreeId, setActivePedigreeId] = useState(null);
+  const [readOnly, setReadOnly] = useState(false);
+  const [canRiskNode, setCanRiskNode] = useState(null);
+  const [customCounts, setCustomCounts] = useState({
+    bros: 0, siss: 0, sons: 0, daus: 0,
+    mBros: 0, mSiss: 0, fBros: 0, fSiss: 0
+  });
+  const [legendPos, setLegendPos] = useState({ x: 20, y: 80 });
+  const [showMergeModal, setShowMergeModal] = useState(false);
+  const [conditionLabelPositions, setConditionLabelPositions] = useState({});
+  const [commentPositions, setCommentPositions] = useState({});
+  const [settings, setSettings] = useState({ showGenerationNumbers: false, nodeSpacing: 36, conditionMode: 'oncological', hideNames: false, showClinicalTab: true, showCanriskTab: true, showNeurodevTab: true });
+
+  // Refs
+  const svgRef = useRef(null);
+  const fileInputRef = useRef(null);
+  const zoomBehaviorRef = useRef(null);
+  const pendingAutoSelectRef = useRef(null);
+  const selectedNodeRef = useRef(null);
+  const dmForceTabRef = useRef('personal');
+  // Refs for keyboard navigation (avoid stale closures in handleKeyDown)
+  const dataRef = useRef(data);
+  const nodesRef = useRef(nodes);
+  const selectedNodeIdsRef = useRef(selectedNodeIds);
+  useEffect(() => { dataRef.current = data; }, [data]);
+  useEffect(() => { nodesRef.current = nodes; }, [nodes]);
+  useEffect(() => { selectedNodeIdsRef.current = selectedNodeIds; }, [selectedNodeIds]);
+
+  // Use timeout hook for safe setTimeout management
+  const { setTimeout: safeSetTimeout } = useTimeout();
+
+  // Generate unique IDs that won't collide with existing individuals (even after deletions)
+  const getNextId = (individuals, count = 1) => {
+    const maxNum = individuals.reduce((max, ind) => {
+      const match = ind.name.match(/^p(\d+)$/);
+      return match ? Math.max(max, parseInt(match[1])) : max;
+    }, 0);
+    if (count === 1) return `p${maxNum + 1}`;
+    return Array.from({ length: count }, (_, i) => `p${maxNum + 1 + i}`);
+  };
+
+  // Handle SVG ref callback from PedigreeCanvas
+  const handleSvgRef = (svgElement) => {
+    svgRef.current = svgElement;
+  };
+
+  // NOTE: MCP Renderer is now managed entirely by BennettRenderer component
+  // No need for duplicate sync in App.jsx
+
+  // --- HPO DATA LOADER ---
+  const loadHpoData = useCallback(async (language) => {
+    setHpoLoading(true);
+    try {
+      const path = publicUrl(language === 'fr' ? 'data/hpo-fr.txt' : 'data/hpo-en.txt');
+      const res = await fetch(path);
+      const text = await res.text();
+      const lines = text.trim().split('\n').slice(1); // skip header
+      const labels = language === 'fr'
+        ? lines.map(l => l.split('\t')).filter(c => c[2]?.trim() === 'pt').map(c => c[1]?.trim()).filter(Boolean)
+        : lines.map(l => l.split('\t')[1]?.trim()).filter(Boolean);
+      setHpoData(labels);
+    } catch (e) {
+      console.error('Failed to load HPO data', e);
+      setHpoData([]);
+    } finally {
+      setHpoLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (settings.conditionMode === 'hpo') loadHpoData(lang);
+  }, [settings.conditionMode, lang, loadHpoData]);
+
+  const handleOpenHpoPicker = useCallback((individualId) => {
+    setHpoPickerTargetId(individualId);
+    setShowHpoPicker(true);
+  }, []);
+
+  const handleOpenCanRisk = useCallback(() => {
+    setCanRiskNode(selectedNodeRef.current);
+    setSelectedNodeIds(new Set());
+    setShowCanRiskModal(true);
+  }, []);
+  const handleSaveCanRisk = useCallback((nodeName, canriskObj) => {
+    updateNodeData(nodeName, 'canrisk', canriskObj);
+    dmForceTabRef.current = 'canrisk';
+    setSelectedNodeIds(new Set([nodeName]));
+    setShowCanRiskModal(false);
+    setCanRiskNode(null);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const handleHpoSelect = useCallback((label) => {
+    if (hpoPickerTargetId) addDisease(hpoPickerTargetId, { name: label });
+    setShowHpoPicker(false);
+    setHpoPickerTargetId(null);
+  }, [hpoPickerTargetId]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // --- HELPER FUNCTIONS ---
+  const getGraphCoords = (clientX, clientY) => {
+    if (!svgRef.current) return { x: 0, y: 0 };
+    const rect = svgRef.current.getBoundingClientRect();
+    const x = (clientX - rect.left - transform.x) / transform.k;
+    const y = (clientY - rect.top - transform.y) / transform.k;
+    return { x, y };
+  };
+
+  const getPartners = (id) => {
+    if(!data.individuals) return [];
+    
+    // Find partners by looking for individuals who share children with this person
+    const partners = new Set();
+    const individualMap = new Map(data.individuals.map(n => [n.name, n]));
+    
+    data.individuals.forEach(child => {
+      // If this child has both parents and one is the target person
+      if (child.father && child.mother) {
+        if (child.father === id) {
+          partners.add(child.mother);
+        } else if (child.mother === id) {
+          partners.add(child.father);
+        }
+      }
+    });
+    
+    return Array.from(partners).filter(Boolean);
+  };
+
+  const getChildrenOf = (id, individuals) => {
+    if (!individuals) return [];
+    return individuals.filter(ind => ind.father === id || ind.mother === id);
+  };
+
+  const getSiblingsOrdered = (id, individuals, nodePositions) => {
+    const ind = individuals.find(n => n.name === id);
+    if (!ind || (!ind.father && !ind.mother)) return [];
+    const siblings = individuals.filter(n =>
+      n.name !== id &&
+      ((ind.father && n.father === ind.father) || (ind.mother && n.mother === ind.mother))
+    );
+    // Order by x-position in the layout
+    const posMap = new Map(nodePositions.map(n => [n.id, n.x]));
+    const selfX = posMap.get(id) ?? 0;
+    siblings.sort((a, b) => (posMap.get(a.name) ?? 0) - (posMap.get(b.name) ?? 0));
+    return { siblings, selfX, posMap };
+  };
+
+  // --- EVENT HANDLERS ---
+  const handleNodeClick = (id, event) => {
+    dmForceTabRef.current = 'personal';
+    if (!event) {
+      event = { 
+        defaultPrevented: false, 
+        shiftKey: false,
+        ctrlKey: false,
+        metaKey: false,
+        stopPropagation: () => {},
+        preventDefault: () => {}
+      };
+    }
+    
+    if (event.defaultPrevented) return; 
+    
+    const newSelection = new Set(event.shiftKey ? selectedNodeIds : []);
+    
+    if (newSelection.has(id)) {
+      newSelection.delete(id);
+    } else {
+      newSelection.add(id);
+    }
+    
+    setSelectedNodeIds(newSelection);
+  };
+
+  const handleNodeDrag = useCallback((id, x, y, dx, dy) => {
+    const currentSelection = selectedNodeIdsRef.current;
+    setNodes(prevNodes => prevNodes.map(node => {
+      if (currentSelection.has(id) && currentSelection.has(node.id)) {
+        return {
+          ...node,
+          x: node.x + (dx || 0),
+          y: node.y + (dy || 0)
+        };
+      }
+      if (!currentSelection.has(id) && node.id === id) {
+        return { ...node, x, y };
+      }
+      return node;
+    }));
+  }, []);
+
+  const handleGridMouseDown = (e) => {
+    if (e.shiftKey) {
+      e.preventDefault();
+      const coords = getGraphCoords(e.clientX, e.clientY);
+      selectionStartRef.current = coords;
+      setSelectionRect({ x: coords.x, y: coords.y, width: 0, height: 0 });
+    } 
+  };
+
+  const handleBackgroundClick = (e) => {
+    if (e.shiftKey || e.defaultPrevented) return;
+    if (selectedNodeIds.size > 0) {
+      setSelectedNodeIds(new Set());
+    }
+  };
+
+  const handleGridMouseMove = (e) => {
+    if (!selectionStartRef.current) return;
+    
+    const current = getGraphCoords(e.clientX, e.clientY);
+    const start = selectionStartRef.current;
+    
+    const x = Math.min(start.x, current.x);
+    const y = Math.min(start.y, current.y);
+    const width = Math.abs(current.x - start.x);
+    const height = Math.abs(current.y - start.y);
+    
+    setSelectionRect({ x, y, width, height });
+  };
+
+  const handleGridMouseUp = (e) => {
+    if (selectionStartRef.current && selectionRect) {
+      const { x, y, width, height } = selectionRect;
+      const newSelected = new Set(selectedNodeIds);
+
+      nodes.forEach(n => {
+        if (n.x >= x && n.x <= x + width && n.y >= y && n.y <= y + height) {
+          newSelected.add(n.id);
+        }
+      });
+
+      setSelectedNodeIds(newSelected);
+    }
+    selectionStartRef.current = null;
+    setSelectionRect(null);
+  };
+
+  // Keep a ref to the latest handleGridMouseUp to avoid stale closures
+  const handleGridMouseUpRef = useRef(handleGridMouseUp);
+  useEffect(() => { handleGridMouseUpRef.current = handleGridMouseUp; });
+
+  // Add global mouseup listener to handle mouse release outside SVG
+  useEffect(() => {
+    const handleGlobalMouseUp = (e) => {
+      if (selectionStartRef.current) {
+        handleGridMouseUpRef.current(e);
+      }
+    };
+
+    document.addEventListener('mouseup', handleGlobalMouseUp);
+    return () => document.removeEventListener('mouseup', handleGlobalMouseUp);
+  }, []);
+
+  const deleteSelectedNodes = () => {
+    if (selectedNodeIds.size === 0) return;
+    
+    const idsToDelete = Array.from(selectedNodeIds);
+    
+    // Remove selected individuals and update parent references
+    let newInds = data.individuals.filter(n => !selectedNodeIds.has(n.name));
+    
+    // Remove references to deleted individuals from parent fields
+    newInds = newInds.map(ind => ({
+      ...ind,
+      father: (ind.father && selectedNodeIds.has(ind.father)) ? undefined : ind.father,
+      mother: (ind.mother && selectedNodeIds.has(ind.mother)) ? undefined : ind.mother
+    }));
+
+    pushToHistory({ individuals: newInds });
+    setSelectedNodeIds(new Set());
+  };
+
+  const mergeIndividuals = (keepId, removeId, fieldResolutions) => {
+    // Helper: check if personA has personB as ancestor (after merge)
+    const hasAncestor = (startId, targetId, inds, visited = new Set()) => {
+      if (!startId || visited.has(startId)) return false;
+      if (startId === targetId) return true;
+      visited.add(startId);
+      const ind = inds.find(n => n.name === startId);
+      if (!ind) return false;
+      const f = ind.father === removeId ? keepId : ind.father;
+      const m = ind.mother === removeId ? keepId : ind.mother;
+      return hasAncestor(f, targetId, inds, visited) || hasAncestor(m, targetId, inds, visited);
+    };
+
+    let newInds = data.individuals.map(ind => {
+      // Replace all references to removeId with keepId
+      let updated = { ...ind };
+      if (updated.father === removeId) updated.father = keepId;
+      if (updated.mother === removeId) updated.mother = keepId;
+
+      // If this is the keepId individual, merge in data from removeId
+      if (updated.name === keepId) {
+        const removeInd = data.individuals.find(n => n.name === removeId);
+        if (removeInd) {
+          // Merge non-null fields from removeInd where keepInd is empty
+          for (const [key, val] of Object.entries(removeInd)) {
+            if (['name', 'father', 'mother', 'top_level'].includes(key)) continue;
+            // If there's a resolution for this field, use it
+            if (fieldResolutions[key] !== undefined) {
+              updated[key] = fieldResolutions[key];
+            } else if (updated[key] === undefined || updated[key] === null || updated[key] === '') {
+              updated[key] = val;
+            }
+          }
+          // Merge conditions arrays
+          if (removeInd.conditions?.length) {
+            const existingNames = new Set((updated.conditions || []).map(c => c.name));
+            const newConditions = removeInd.conditions.filter(c => !existingNames.has(c.name));
+            updated.conditions = [...(updated.conditions || []), ...newConditions];
+          }
+          // Merge gene tests
+          if (removeInd.gene_tests?.length) {
+            const existingGenes = new Set((updated.gene_tests || []).map(g => g.gene));
+            const newTests = removeInd.gene_tests.filter(g => !existingGenes.has(g.gene));
+            updated.gene_tests = [...(updated.gene_tests || []), ...newTests];
+          }
+          // Merge neurodev
+          if (removeInd.neurodev && !updated.neurodev) {
+            updated.neurodev = removeInd.neurodev;
+          }
+          // Merge canrisk
+          if (removeInd.canrisk && !updated.canrisk) {
+            updated.canrisk = removeInd.canrisk;
+          }
+          // Update top_level: keep is top_level only if both father and mother are empty
+          updated.top_level = !updated.father && !updated.mother;
+        }
+      }
+
+      return updated;
+    });
+
+    // Remove the removeId individual
+    newInds = newInds.filter(ind => ind.name !== removeId);
+
+    // Auto-detect consanguinity: mark children whose parents share a common ancestor
+    for (const ind of newInds) {
+      if (ind.father && ind.mother) {
+        // Check if father and mother share a common ancestor
+        const fatherAncestors = new Set();
+        const collectAncestors = (id, set, inds, visited = new Set()) => {
+          if (!id || visited.has(id)) return;
+          visited.add(id);
+          set.add(id);
+          const person = inds.find(n => n.name === id);
+          if (person) {
+            collectAncestors(person.father, set, inds, visited);
+            collectAncestors(person.mother, set, inds, visited);
+          }
+        };
+        collectAncestors(ind.father, fatherAncestors, newInds);
+        const motherAncestors = new Set();
+        collectAncestors(ind.mother, motherAncestors, newInds);
+        // Check intersection (excluding the parents themselves)
+        fatherAncestors.delete(ind.father);
+        motherAncestors.delete(ind.mother);
+        const shared = [...fatherAncestors].some(a => motherAncestors.has(a));
+        if (shared) {
+          ind.consanguineous = true;
+        }
+      }
+    }
+
+    pushToHistory({ individuals: newInds });
+    setSelectedNodeIds(new Set([keepId]));
+    setShowMergeModal(false);
+  };
+
+useEffect(() => {
+    calculateDirectGitHubLayout(data, setNodes, { symbol_size: settings.nodeSpacing, sortByBirthOrder: settings.sortByBirthOrder });
+  }, [data, settings.nodeSpacing]);
+
+  // Auto-select chaining: after layout recalculates, select the pending new node
+  useEffect(() => {
+    const pendingId = pendingAutoSelectRef.current;
+    if (!pendingId) return;
+    if (nodes.some(n => n.id === pendingId)) {
+      dmForceTabRef.current = 'personal';
+      setSelectedNodeIds(new Set([pendingId]));
+      pendingAutoSelectRef.current = null;
+    }
+  }, [nodes]);
+
+  // --- UNIQUE DISEASES FOR LEGEND ---
+  const uniqueDiseases = useMemo(() => {
+      const map = new Map();
+      if (data && data.individuals) {
+          data.individuals.forEach(ind => {
+              if(ind && ind.conditions && Array.isArray(ind.conditions)) {
+                  ind.conditions.forEach(d => {
+                      if (d && d.name) {
+                          const key = d.name.toLowerCase().trim();
+                          if (!map.has(key)) {
+                              const diseaseColor = d.color || getDiseaseColor(d.name);
+                              map.set(key, { name: d.name, color: diseaseColor });
+                          }
+                      }
+                  });
+              }
+          });
+      }
+      return Array.from(map.values());
+  }, [data]);
+
+
+  const buildFamily = (type) => {
+      const individuals = [];
+
+      // Helper to create & add individual in GitHub format
+      const addInd = (name, sex, gen, proband = false, mother = null, father = null) => {
+          const id = `p${individuals.length + 1}`; // Generate short ID
+          
+          // Truncate display name to max 13 characters if needed
+          let displayName = name;
+          if (name.length > 13) {
+              displayName = name.substring(0, 13);
+          }
+          
+          const individual = {
+              name: id,                    // Unique ID (max 7 chars)
+              display_name: displayName,   // Human-readable name (max 13 chars)
+              sex: sex,                    // Male, Female, Unknown
+              top_level: !mother && !father, // Founding individual
+              proband: proband,             // Index case
+              mother: mother,               // Mother's name
+              father: father,               // Father's name
+              status: 0,                   // 0 = alive, 1 = deceased
+              conditions: []               // FREE TEXT conditions
+          };
+          individuals.push(individual);
+          return id;
+      };
+
+      // 1. Nuclear Base
+      const fId = addInd(t('default.father'), "M", 2, false, null, null);
+      const mId = addInd(t('default.mother'), "F", 2, false, null, null);
+      const dId = addInd(t('default.index'), "F", 3, true, mId, fId); // Child has parents
+
+      if (type === 'nuclear') {
+          pushToHistory({ individuals });
+          setActivePedigreeId(null);
+          setReadOnly(false);
+          handleCloseCreateModal();
+      }
+      else if (type === 'first_degree' || type === 'custom') {
+          // Add Grandparents (paternal)
+          const pgfId = addInd(t('default.paternalGF'), "M", 1, false, null, null);
+          const pgmId = addInd(t('default.paternalGM'), "F", 1, false, null, null);
+
+          // Add Grandparents (maternal)
+          const mgfId = addInd(t('default.maternalGF'), "M", 1, false, null, null);
+          const mgmId = addInd(t('default.maternalGM'), "F", 1, false, null, null);
+          
+          // Update parents to have their own parents
+          const fNode = individuals.find(ind => ind.name === fId);
+          const mNode = individuals.find(ind => ind.name === mId);
+          
+          if (fNode) {
+            fNode.mother = pgmId;
+            fNode.father = pgfId;
+            fNode.top_level = false;
+          }
+          
+          if (mNode) {
+            mNode.mother = mgmId;
+            mNode.father = mgfId;
+            mNode.top_level = false;
+          }
+
+          if (type === 'first_degree') {
+              // Only index case, parents, and grandparents - no aunts/uncles/cousins
+              // (grandparents already added above, parents already added above)
+              // Nothing else to add for first_degree
+          } else if (type === 'custom') {
+              // Custom family based on counts
+              const { bros, siss, sons, daus, mBros, mSiss, fBros, fSiss } = customCounts;
+              
+              // Add paternal siblings
+              for (let i = 0; i < fBros; i++) {
+                  addInd(`${t('default.patUncle')} ${i+1}`, "M", 2, false, pgmId, pgfId);
+              }
+              for (let i = 0; i < fSiss; i++) {
+                  addInd(`${t('default.patAunt')} ${i+1}`, "F", 2, false, pgmId, pgfId);
+              }
+
+              // Add maternal siblings
+              for (let i = 0; i < mBros; i++) {
+                  addInd(`${t('default.matUncle')} ${i+1}`, "M", 2, false, mgmId, mgfId);
+              }
+              for (let i = 0; i < mSiss; i++) {
+                  addInd(`${t('default.matAunt')} ${i+1}`, "F", 2, false, mgmId, mgfId);
+              }
+
+              // Add additional children to nuclear family (FIXED: proper parent references)
+              for (let i = 0; i < bros; i++) {
+                  addInd(`${t('default.brother')} ${i+1}`, "M", 3, false, mId, fId);
+              }
+              for (let i = 0; i < siss; i++) {
+                  addInd(`${t('default.sister')} ${i+1}`, "F", 3, false, mId, fId);
+              }
+              // Add children to Index case (create single spouse for all children)
+              let indexSpouseId = null;
+              if (sons > 0 || daus > 0) {
+                  // Create a single spouse for the Index case
+                  indexSpouseId = addInd(t('default.spouse'), "M", 4, false, null, null);
+              }
+
+              for (let i = 0; i < sons; i++) {
+                  // Create sons as children of Index case and spouse
+                  addInd(`${t('default.son')} ${i+1}`, "M", 4, false, dId, indexSpouseId);
+              }
+              for (let i = 0; i < daus; i++) {
+                  // Create daughters as children of Index case and spouse
+                  addInd(`${t('default.daughter')} ${i+1}`, "F", 4, false, dId, indexSpouseId);
+              }
+          }
+          
+          pushToHistory({ individuals });
+          setActivePedigreeId(null);
+          setReadOnly(false);
+          handleCloseCreateModal();
+      }
+
+  };
+
+  const centerView = () => {
+      if(svgRef.current && zoomBehaviorRef.current) {
+          d3.select(svgRef.current).transition().duration(750)
+            .call(zoomBehaviorRef.current.transform, d3.zoomIdentity.translate(50, 100).scale(0.7));
+      }
+  };
+
+
+  // Center view on initial mount
+  useEffect(() => {
+    // Only center on initial mount, not on every data change
+    const timer = setTimeout(() => {
+      // Check if SVG and zoom are ready before centering
+      const checkAndCenter = () => {
+        if (svgRef.current && zoomBehaviorRef.current) {
+          centerView();
+        } else {
+          // If not ready, try again in 100ms
+          const retryTimer = setTimeout(checkAndCenter, 100);
+          return () => clearTimeout(retryTimer); // Cleanup retry timer
+        }
+      };
+      checkAndCenter();
+    }, 300); // Wait for initial setup
+    return () => clearTimeout(timer); // Cleanup main timer
+  }, []); // Empty dependency array means this runs only once
+
+  // --- ACTIONS & HISTORY ---
+
+  const pushToHistory = (newData) => {
+    // Validate against pedigree-mcp standard before pushing to history
+    const validationErrors = validatePedigreeData(newData);
+    if (validationErrors.length > 0) {
+      console.warn('⚠️ Data validation warnings:', validationErrors);
+      setValidationErrors(validationErrors);
+      setShowErrors(true);
+    } else {
+      setValidationErrors([]);
+      setShowErrors(false);
+    }
+    
+    const newHistory = history.slice(0, historyIndex + 1);
+    newHistory.push(newData);
+    setHistory(newHistory);
+    setHistoryIndex(newHistory.length - 1);
+    setData(newData);
+  };
+
+  const undo = () => {
+    if (historyIndex > 0) {
+      const prev = historyIndex - 1;
+      setHistoryIndex(prev);
+      setData(history[prev]);
+      if (selectedNodeIds.size === 1) {
+        const selectedId = Array.from(selectedNodeIds)[0];
+        if (!history[prev]?.individuals?.find(n => n.name === selectedId)) setSelectedNodeIds(new Set());
+      }
+    }
+  };
+
+  const redo = () => {
+    if (historyIndex < history.length - 1) {
+      const next = historyIndex + 1;
+      setHistoryIndex(next);
+      setData(history[next]);
+    }
+  };
+
+const handleKeyDown = useCallback((e) => {
+    // Undo/Redo
+    if ((e.metaKey || e.ctrlKey) && e.key === 'z') {
+      e.preventDefault();
+      e.shiftKey ? redo() : undo();
+    }
+    // Delete Selection
+    if (e.key === 'Delete' || e.key === 'Backspace') {
+      // Only delete if not editing an input
+      if (e.target.tagName !== 'INPUT' && e.target.tagName !== 'TEXTAREA') {
+        deleteSelectedNodes();
+      }
+    }
+    // Escape — clear selection
+    if (e.key === 'Escape') {
+      if (e.target.tagName !== 'INPUT' && e.target.tagName !== 'TEXTAREA') {
+        setSelectedNodeIds(new Set());
+      }
+    }
+    // Arrow key navigation (only when not in input and exactly 1 selected)
+    if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT') return;
+      const curIds = selectedNodeIdsRef.current;
+      if (curIds.size !== 1) return;
+      const curData = dataRef.current;
+      const curNodes = nodesRef.current;
+      if (!curData?.individuals) return;
+      const selectedId = Array.from(curIds)[0];
+      const ind = curData.individuals.find(n => n.name === selectedId);
+      if (!ind) return;
+
+      let targetId = null;
+
+      if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        // UP = father, Shift+UP = mother
+        targetId = e.shiftKey ? ind.mother : ind.father;
+      } else if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        const children = getChildrenOf(selectedId, curData.individuals);
+        if (children.length === 0) return;
+        if (e.shiftKey) {
+          // Select all children
+          setSelectedNodeIds(new Set(children.map(c => c.name)));
+          return;
+        }
+        // Select first child by x-position
+        const posMap = new Map(curNodes.map(n => [n.id, n.x]));
+        children.sort((a, b) => (posMap.get(a.name) ?? 0) - (posMap.get(b.name) ?? 0));
+        targetId = children[0].name;
+      } else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+        e.preventDefault();
+        const result = getSiblingsOrdered(selectedId, curData.individuals, curNodes);
+        if (!result || result.siblings.length === 0) return;
+        const { siblings, selfX, posMap } = result;
+        if (e.key === 'ArrowLeft') {
+          // Find closest sibling to the left
+          const leftSiblings = siblings.filter(s => (posMap.get(s.name) ?? 0) < selfX);
+          if (leftSiblings.length > 0) targetId = leftSiblings[leftSiblings.length - 1].name;
+        } else {
+          // Find closest sibling to the right
+          const rightSiblings = siblings.filter(s => (posMap.get(s.name) ?? 0) > selfX);
+          if (rightSiblings.length > 0) targetId = rightSiblings[0].name;
+        }
+      }
+
+      if (targetId && curData.individuals.some(n => n.name === targetId)) {
+        dmForceTabRef.current = 'personal';
+        setSelectedNodeIds(new Set([targetId]));
+      }
+    }
+  }, [historyIndex, history]); // Refs used for navigation state — no extra deps needed
+
+  useEffect(() => {
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [handleKeyDown]);
+
+  // --- NODE MANIPULATION ---
+
+  const updateNodeData = (name, key, value) => {
+    const newInds = data.individuals.map(ind => {
+        if(ind.name !== name) {
+          // Enforce single proband: clear proband on all others when setting proband=true
+          if (key === 'proband' && value === true) return { ...ind, proband: false };
+          return ind;
+        }
+        if (key === null && typeof value === 'object') return { ...ind, ...value }; // Bulk update
+        if(key.includes('.')) { const [p, c] = key.split('.'); return { ...ind, [p]: { ...ind[p], [c]: value } }; }
+        const updated = { ...ind, [key]: value };
+        if (key === 'terminated' && value) updated.status = 1; // auto-deceased
+        return updated;
+    });
+    pushToHistory({ ...data, individuals: newInds });
+  };
+
+  const handleDateChange = (name, field, value) => {
+      const currentYear = new Date().getFullYear();
+      const node = data.individuals?.find(n => n.name === name);
+      if (!node) return;
+
+      if (field === 'dob') {
+          const year = value ? parseInt(value.substring(0, 4)) : null;
+          const newInds = data.individuals.map(ind => {
+              if (ind.name !== name) return ind;
+              const updated = { ...ind, dob: value || null };
+              if (year) {
+                  updated.yob = year;
+                  updated.age = currentYear - year;
+              }
+              return updated;
+          });
+          pushToHistory({ ...data, individuals: newInds });
+          return;
+      }
+
+      if (field === 'yod') {
+          // Setting YOD auto-marks deceased and derives age at death
+          const parsed = value ? parseInt(value) : null;
+          const newInds = data.individuals.map(ind => {
+              if (ind.name !== name) return ind;
+              const updated = { ...ind, yod: parsed };
+              if (parsed) updated.status = 1; // auto-deceased
+              if (parsed && ind.yob) updated.age = parsed - ind.yob; // age at death
+              return updated;
+          });
+          pushToHistory({ ...data, individuals: newInds });
+          return;
+      }
+
+      // Deceased: atomic cross-update for age at death ↔ yod, and yob → recompute age
+      if (node.status === 1 && value) {
+          const parsed = parseInt(value);
+          if (field === 'age' && node.yob) {
+              const newInds = data.individuals.map(ind =>
+                  ind.name !== name ? ind : { ...ind, age: parsed, yod: node.yob + parsed }
+              );
+              pushToHistory({ ...data, individuals: newInds });
+              return;
+          }
+          if (field === 'yob' && node.yod) {
+              const newInds = data.individuals.map(ind =>
+                  ind.name !== name ? ind : { ...ind, yob: parsed, age: node.yod - parsed }
+              );
+              pushToHistory({ ...data, individuals: newInds });
+              return;
+          }
+      }
+
+      if (node.status !== 1 && value) {
+          if (field === 'yob') updateNodeData(name, 'age', currentYear - parseInt(value));
+          if (field === 'age') updateNodeData(name, 'yob', currentYear - parseInt(value));
+      }
+      updateNodeData(name, field, value ? (isNaN(Number(value)) ? value : Number(value)) : null);
+  };
+
+  const toggleConsanguinity = (p1, p2) => {
+      // Find children of both parents and mark them as from consanguineous relationship
+      const newInds = data.individuals.map(ind => {
+          if (ind.father === p1 && ind.mother === p2) {
+              return { ...ind, consanguineous: !ind.consanguineous };
+          }
+          if (ind.father === p2 && ind.mother === p1) {
+              return { ...ind, consanguineous: !ind.consanguineous };
+          }
+          return ind;
+      });
+      
+      pushToHistory({ individuals: newInds });
+  };
+
+  const isPartnershipConsanguineous = (p1, p2) => {
+      // Check if any children of this partnership are marked as consanguineous
+      return data.individuals.some(ind => {
+          const isChildOfPartnership = (ind.father === p1 && ind.mother === p2) || 
+                                     (ind.father === p2 && ind.mother === p1);
+          return isChildOfPartnership && ind.consanguineous;
+      });
+  };
+
+  const toggleTwin = (id1, id2) => {
+      const ind1 = data.individuals?.find(n => n.name === id1);
+      const ind2 = data.individuals?.find(n => n.name === id2);
+      if (!ind1 || !ind2) return;
+
+      const group1 = ind1.mztwin;
+      const group2 = ind2.mztwin;
+
+      let newInds;
+      if (group1 && group1 === group2) {
+          // Already in same group → remove id1 from the group
+          const groupMembers = data.individuals.filter(i => i.mztwin === group1);
+          newInds = data.individuals.map(ind => {
+              if (ind.name === id1) return { ...ind, mztwin: undefined, dztwin: undefined };
+              // If only 2 in group, the remaining singleton should also be cleared
+              if (groupMembers.length === 2 && ind.mztwin === group1) return { ...ind, mztwin: undefined };
+              return ind;
+          });
+      } else {
+          // Add both to a shared group: reuse existing group if present, else create new
+          const targetGroup = group1 || group2 || generateId('tg').substring(0, 7);
+          // If both had different groups, merge all members of the absorbed group
+          const absorbedGroup = group1 && group2 && group1 !== group2 ? (targetGroup === group1 ? group2 : group1) : null;
+          newInds = data.individuals.map(ind => {
+              if (ind.name === id1 || ind.name === id2) return { ...ind, mztwin: targetGroup, dztwin: undefined };
+              if (absorbedGroup && ind.mztwin === absorbedGroup) return { ...ind, mztwin: targetGroup };
+              return ind;
+          });
+      }
+
+      pushToHistory({ individuals: newInds });
+  };
+
+  const toggleDzTwin = (id1, id2) => {
+      const ind1 = data.individuals?.find(n => n.name === id1);
+      const ind2 = data.individuals?.find(n => n.name === id2);
+      if (!ind1 || !ind2) return;
+
+      const currentTwinGroup = ind1.dztwin || ind2.dztwin;
+      let newTwinGroup;
+
+      if (currentTwinGroup && ind1.dztwin === ind2.dztwin) {
+          newTwinGroup = undefined;
+      } else {
+          newTwinGroup = generateId('tg').substring(0, 7);
+      }
+
+      const newInds = data.individuals.map(ind => {
+          if (ind.name === id1 || ind.name === id2) {
+              // Activating DZ clears MZ (mutually exclusive)
+              return { ...ind, dztwin: newTwinGroup, mztwin: undefined };
+          }
+          return ind;
+      });
+
+      pushToHistory({ individuals: newInds });
+  };
+
+  const addDisease = (id, template) => {
+    let newDisease;
+    if (template) {
+        newDisease = { name: template.name }; // pedigree-mcp structure: only name and optional age
+    } else {
+        newDisease = { name: 'New Condition' };
+    }
+    const newInds = data.individuals.map(ind => ind.name === id ? { ...ind, conditions: [...(ind.conditions||[]), newDisease] } : ind);
+    pushToHistory({ ...data, individuals: newInds });
+  };
+
+  const removeDisease = (id, dId) => {
+     const newInds = data.individuals.map(ind => ind.name === id ? { ...ind, conditions: ind.conditions.filter((_, index) => index !== dId) } : ind);
+     pushToHistory({ ...data, individuals: newInds });
+  };
+
+  // --- STRUCTURE MODIFIERS (FIXED DELETE) ---
+
+  const deleteNode = (id) => {
+    if (nodes.length <= 1) return;
+    
+    // Check if node is a parent of any children
+    const hasChildren = data.individuals.some(ind => ind.father === id || ind.mother === id);
+  
+    let newInds = data.individuals.filter(n => n.name !== id);
+  
+    if (hasChildren) {
+      // If children exist, replace parent with placeholder '?'
+      const placeholderId = getNextId(data.individuals);
+      const oldNode = data.individuals?.find(n => n.name === id);
+      if (!oldNode) return; // Add null check
+      
+      const placeholder = {
+        name: placeholderId,
+        display_name: "?",
+        sex: "U", 
+        top_level: false,
+        proband: false,
+        status: 0,
+        conditions: []
+      };
+      
+      newInds.push(placeholder);
+      
+      // Update children to reference placeholder instead of deleted parent
+      newInds = newInds.map(ind => {
+        if (ind.father === id) {
+          return { ...ind, father: placeholderId };
+        }
+        if (ind.mother === id) {
+          return { ...ind, mother: placeholderId };
+        }
+        return ind;
+      });
+    } else {
+      // Standard delete - remove references to this individual from any parent fields
+      newInds = newInds.map(ind => ({
+        ...ind,
+        father: ind.father === id ? undefined : ind.father,
+        mother: ind.mother === id ? undefined : ind.mother
+      }));
+    }
+
+    pushToHistory({ individuals: newInds });
+    setSelectedNodeIds(new Set());
+  };
+
+  const addParents = (childId) => {
+      // Check if child already has parents in GitHub format
+      const child = data.individuals?.find(n => n.name === childId);
+      if (!child) { alert(t('alert.childNotFound')); return; }
+
+      if (child.mother || child.father) {
+          alert(t('alert.alreadyHasParents'));
+          return;
+      }
+
+      // Create parents in GitHub format
+      const [fatherId, motherId] = getNextId(data.individuals, 2);
+
+      const father = {
+          name: fatherId,
+          display_name: t('default.father'),
+          sex: "M",
+          top_level: true,
+          proband: false,
+          status: 0,
+          conditions: []
+      };
+
+      const mother = {
+          name: motherId,
+          display_name: t('default.mother'),
+          sex: "F",
+          top_level: true,
+          proband: false,
+          status: 0,
+          conditions: []
+      };
+      
+      // Update child to have parents
+      const updatedIndividuals = data.individuals.map(ind => {
+          if (ind.name === childId) {
+              return {
+                  ...ind,
+                  mother: motherId,
+                  father: fatherId,
+                  top_level: false
+              };
+          }
+          return ind;
+      });
+      
+      const newData = { 
+          ...data, 
+          individuals: [...updatedIndividuals, father, mother]
+      };
+      
+      pushToHistory(newData);
+      
+      // Manually trigger layout recalculation with updated data
+      safeSetTimeout(() => calculateDirectGitHubLayout(newData, setNodes, { symbol_size: settings.nodeSpacing, sortByBirthOrder: settings.sortByBirthOrder }), 50);
+      return fatherId;
+  };
+
+  const addPartner = (id) => {
+      const node = data.individuals?.find(n => n.name === id);
+      if (!node) return;
+
+      const [spouseId, childId] = getNextId(data.individuals, 2);
+      const spouse = {
+          name: spouseId,
+          display_name: "Partner",
+          sex: node.sex === 'M' ? 'F' : 'M',
+          top_level: true,
+          proband: false,
+          status: 0,
+          conditions: []
+      };
+      const child = {
+          name: childId,
+          display_name: "Child",
+          sex: 'M',
+          top_level: false,
+          proband: false,
+          mother: node.sex === 'F' ? id : spouseId,
+          father: node.sex === 'M' ? id : spouseId,
+          status: 0,
+          conditions: []
+      };
+
+      pushToHistory({
+          ...data,
+          individuals: [...data.individuals, spouse, child]
+      });
+      return spouseId;
+  };
+
+  const addRelative = (targetId, type, sex) => {
+    const targetNode = data.individuals?.find(n => n.name === targetId);
+
+    if (!targetNode) {
+      alert(t('alert.cannotAddRelative'));
+      return;
+    }
+
+    if (type === 'sibling') {
+      // For GitHub structure, siblings share the same parents
+      let individuals = data.individuals;
+      let fatherId = targetNode.father;
+      let motherId = targetNode.mother;
+
+      if (!fatherId || !motherId) {
+        // Auto-create parents before adding sibling
+        [fatherId, motherId] = getNextId(individuals, 2);
+        const father = {
+          name: fatherId, display_name: t('default.father'), sex: "M",
+          top_level: true, proband: false, status: 0, conditions: []
+        };
+        const mother = {
+          name: motherId, display_name: t('default.mother'), sex: "F",
+          top_level: true, proband: false, status: 0, conditions: []
+        };
+        individuals = individuals.map(ind =>
+          ind.name === targetId
+            ? { ...ind, father: fatherId, mother: motherId, top_level: false }
+            : ind
+        );
+        individuals = [...individuals, father, mother];
+      }
+
+      // Create new sibling with same parents
+      const siblingId = getNextId(individuals);
+      const sameSexSiblings = individuals.filter(ind =>
+        ind.name !== targetId && ind.father === fatherId && ind.mother === motherId && ind.sex === sex
+      );
+      const siblingNum = sameSexSiblings.length + 1;
+      const siblingName = sex === 'M'
+        ? `${t('default.brother')} ${siblingNum}`
+        : sex === 'F' ? `${t('default.sister')} ${siblingNum}` : t('default.sibling');
+      const sibling = {
+        name: siblingId,
+        display_name: siblingName,
+        sex: sex,
+        top_level: false,
+        proband: false,
+        mother: motherId,
+        father: fatherId,
+        status: 0,
+        conditions: []
+      };
+
+      pushToHistory({
+        ...data,
+        individuals: [...individuals, sibling]
+      });
+      return siblingId;
+    }
+    else if (type === 'child') {
+      // Add child to target individual
+      if (!targetNode.sex || (targetNode.sex !== 'M' && targetNode.sex !== 'F')) {
+        alert(t('alert.cannotAddChild'));
+        return;
+      }
+      
+      // Find existing partner or create new one
+      const existingChildren = data.individuals.filter(ind =>
+        (ind.mother === targetId) || (ind.father === targetId)
+      );
+      let partnerId = existingChildren.length > 0
+        ? (targetNode.sex === 'M' ? existingChildren[0].mother : existingChildren[0].father)
+        : null;
+      
+      const existingChildrenOfSameSex = data.individuals.filter(ind =>
+        (ind.mother === targetId || ind.father === targetId) && ind.sex === sex
+      );
+      const childNum = existingChildrenOfSameSex.length + 1;
+      const childName = sex === 'M'
+        ? `${t('default.son')} ${childNum}`
+        : sex === 'F' ? `${t('default.daughter')} ${childNum}` : t('default.sibling');
+
+      if (existingChildren.length === 0) {
+        // Create a partner for the target
+        const [newPartnerId, childId] = getNextId(data.individuals, 2);
+        partnerId = newPartnerId;
+        const partner = {
+          name: partnerId,
+          display_name: t('default.partner'),
+          sex: targetNode.sex === 'M' ? 'F' : 'M',
+          top_level: true,
+          proband: false,
+          mother: null,
+          father: null,
+          status: 0,
+          conditions: []
+        };
+        const child = {
+          name: childId,
+          display_name: childName,
+          sex: sex,
+          top_level: false,
+          proband: false,
+          mother: targetNode.sex === 'F' ? targetId : partnerId,
+          father: targetNode.sex === 'M' ? targetId : partnerId,
+          status: 0,
+          conditions: []
+        };
+
+        pushToHistory({
+          ...data,
+          individuals: [...data.individuals, partner, child]
+        });
+        return childId;
+      } else {
+        // Add child to existing partnership
+        const childId = getNextId(data.individuals);
+        const child = {
+          name: childId,
+          display_name: childName,
+          sex: sex,
+          top_level: false,
+          proband: false,
+          mother: targetNode.sex === 'F' ? targetId : existingChildren[0].mother,
+          father: targetNode.sex === 'M' ? targetId : existingChildren[0].father,
+          status: 0,
+          conditions: []
+        };
+        
+        pushToHistory({
+          ...data,
+          individuals: [...data.individuals, child]
+        });
+        return childId;
+      }
+    }
+  };
+
+  const addFoetus = (targetId, pregnancyType, weeks) => {
+    const targetNode = data.individuals?.find(n => n.name === targetId);
+    if (!targetNode) return;
+
+    const displayNames = {
+      ongoing: 'foetus',
+      FCS:     lang === 'fr' ? 'FCS'  : 'SAB',
+      MFIU:    lang === 'fr' ? 'MFIU' : 'SB',
+      IMG:     lang === 'fr' ? 'IMG'  : 'TOP',
+      ectopic: lang === 'fr' ? 'GEU'  : 'ectopic',
+    };
+
+    const extraFields = { display_name: displayNames[pregnancyType] || '' };
+    if (weeks) extraFields.pregnancy_weeks = Number(weeks);
+    if (pregnancyType === 'ongoing') {
+      // pregnant flag goes on the mother only, not on the foetus
+    } else {
+      extraFields.terminated = true;
+      const typeMap = { FCS: 'SAB', MFIU: 'SB', IMG: 'TOP', ectopic: 'ectopic' };
+      extraFields.terminated_type = typeMap[pregnancyType];
+    }
+
+    const existingChildren = data.individuals.filter(ind =>
+      (targetNode.sex === 'F' ? ind.mother === targetId : ind.father === targetId)
+    );
+
+    // For ongoing pregnancies, also mark the mother as currently pregnant
+    const motherUpdate = pregnancyType === 'ongoing'
+      ? { pregnant: true, ...(weeks ? { pregnancy_weeks: Number(weeks) } : {}) }
+      : null;
+
+    if (existingChildren.length === 0) {
+      const [partnerId, foetusId] = getNextId(data.individuals, 2);
+      const isMotherThePartner = targetNode.sex === 'M';
+      const partner = {
+        name: partnerId,
+        display_name: 'Partner',
+        sex: targetNode.sex === 'M' ? 'F' : 'M',
+        top_level: true,
+        proband: false,
+        mother: null,
+        father: null,
+        status: 0,
+        conditions: [],
+        ...(isMotherThePartner && motherUpdate ? motherUpdate : {})
+      };
+      const foetus = {
+        name: foetusId,
+        display_name: '',
+        sex: 'U',
+        top_level: false,
+        proband: false,
+        mother: targetNode.sex === 'F' ? targetId : partnerId,
+        father: targetNode.sex === 'M' ? targetId : partnerId,
+        status: 0,
+        conditions: [],
+        ...extraFields
+      };
+      const updatedIndividuals = (!isMotherThePartner && motherUpdate)
+        ? data.individuals.map(ind => ind.name === targetId ? { ...ind, ...motherUpdate } : ind)
+        : data.individuals;
+      pushToHistory({ ...data, individuals: [...updatedIndividuals, partner, foetus] });
+    } else {
+      const motherId = targetNode.sex === 'F' ? targetId : existingChildren[0].mother;
+      const foetusId = getNextId(data.individuals);
+      const foetus = {
+        name: foetusId,
+        display_name: '',
+        sex: 'U',
+        top_level: false,
+        proband: false,
+        mother: targetNode.sex === 'F' ? targetId : existingChildren[0].mother,
+        father: targetNode.sex === 'M' ? targetId : existingChildren[0].father,
+        status: 0,
+        conditions: [],
+        ...extraFields
+      };
+      const updatedIndividuals = motherUpdate
+        ? data.individuals.map(ind => ind.name === motherId ? { ...ind, ...motherUpdate } : ind)
+        : data.individuals;
+      pushToHistory({ ...data, individuals: [...updatedIndividuals, foetus] });
+    }
+  };
+
+  // --- I/O HANDLERS ---
+  const handleReset = () => {
+    const fresh = getInitialPedigreeData();
+
+    setSelectedNodeIds(new Set());
+    setHistory([fresh]);
+    setHistoryIndex(0);
+    setData(fresh);
+    setActivePedigreeId(null);
+    setReadOnly(false);
+    // Center the view after reset
+    safeSetTimeout(() => centerView(), 150);
+  };
+
+  // Helper to download a blob and revoke the Object URL to prevent memory leaks
+  const downloadBlob = (blob, filename) => {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+
+  const handleExportFHIR = () => {
+    const bundle = generateFHIR(data);
+    const json = JSON.stringify(bundle, null, 2);
+    downloadBlob(new Blob([json], { type: "application/json" }), `pedigree_fhir_${data.familyId}.json`);
+  };
+
+  // Error boundary wrapper for async operations
+const withErrorHandling = (asyncFn, errorMessage) => {
+  return async (...args) => {
+    try {
+      return await asyncFn(...args);
+    } catch (error) {
+      console.error(errorMessage, error);
+      alert(`${errorMessage}: ${error.message}`);
+      return null;
+    }
+  };
+};
+
+const handleImportFHIR = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = withErrorHandling((event) => {
+      const parsed = parseFHIR(event.target.result);
+      if (parsed && parsed.individuals.length > 0) {
+        setSelectedNodeIds(new Set());
+        setTransform({ k: 0.8, x: 100, y: 50 });
+        pushToHistory(parsed);
+        safeSetTimeout(() => calculateDirectGitHubLayout(parsed, setNodes, { symbol_size: settings.nodeSpacing, sortByBirthOrder: settings.sortByBirthOrder }), 50);
+      } else {
+        alert(t('alert.invalidFHIR'));
+      }
+    }, t('alert.errorParsingFHIR').replace('{{error}}', ''));
+    reader.readAsText(file);
+    e.target.value = null;
+  };
+
+  const handleImport = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    
+    const isGedcom = file.name.toLowerCase().endsWith('.ged');
+    const isJson = file.name.toLowerCase().endsWith('.json');
+    const reader = new FileReader();
+    
+    reader.onload = withErrorHandling((event) => {
+      try {
+        const content = event.target.result;
+        const jsonData = tryParseJSON(content);
+        let parsedData;
+        
+        if (isGedcom) {
+          parsedData = parseGEDCOM(content);
+        } else if (jsonData) {
+          if (jsonData.resourceType === "Bundle") {
+            parsedData = parseFHIR(content);
+          } else if (Array.isArray(jsonData)) {
+            parsedData = parseGeneTreeJSON(content);
+          } else {
+            parsedData = jsonData;
+          }
+        } else if (content.trimStart().startsWith('##CanRisk')) {
+          parsedData = parseCanRiskFile(content);
+        } else {
+          parsedData = parsePedigreeString(content);
+        }
+        
+        if (parsedData && parsedData.individuals && parsedData.individuals.length > 0) {
+          setSelectedNodeIds(new Set());
+          pushToHistory(parsedData);
+          setActivePedigreeId(null);
+          setReadOnly(false);
+          // Center the view after importing
+          safeSetTimeout(() => centerView(), 150);
+        } else {
+          alert(t('alert.invalidPedigree'));
+        }
+      } catch (err) {
+        console.error("Import Error:", err);
+        alert(t('alert.errorParsingFile'));
+      }
+    }, "Error reading file");
+    reader.readAsText(file);
+    e.target.value = null;
+  };
+
+  const handleExportText = (type) => {
+    const txt = type === 'CANRISK' ? generateCanRiskFile(data) : generatePedigreeString(data);
+    downloadBlob(new Blob([txt], {type:"text/plain"}), `pedigree_${type}_${data.familyId}.txt`);
+  };
+
+  const handleExportJSON = () => {
+    downloadBlob(new Blob([JSON.stringify(data,null,2)], {type:"application/json"}), `pedigree_${data.familyId}.json`);
+  };
+
+  const handleExportGEDCOM = () => {
+    const content = generateGEDCOM(data);
+    downloadBlob(new Blob([content], { type: "text/plain" }), `pedigree_${data.familyId}.ged`);
+  };
+
+  const handleExportImage = (format = 'png') => {
+    let svgElement = null;
+    let bounds = { minX: 0, minY: 0, maxX: 800, maxY: 600 };
+
+    // 1. Identify SVG and Bounds
+    const d3Svg = document.querySelector('.d3-pedigree-renderer svg') || 
+                  document.querySelector('.pedigree-container svg');
+    if (!d3Svg) return;
+    
+    svgElement = d3Svg;
+
+    if (nodes.length > 0) {
+      const pad = (settings?.nodeSpacing ?? 36) * 2.5;
+      const xs = nodes.map(n => n.x);
+      const ys = nodes.map(n => n.y);
+      bounds = {
+        minX: Math.min(...xs) - pad,
+        minY: Math.min(...ys) - pad,
+        maxX: Math.max(...xs) + pad,
+        maxY: Math.max(...ys) + pad,
+      };
+    }
+
+    const treeW = bounds.maxX - bounds.minX;
+    const treeH = bounds.maxY - bounds.minY;
+
+    // 2. Clone and Clean SVG (Inline Styles)
+    const clone = svgElement.cloneNode(true);
+    clone.querySelectorAll('.selection-halo, rect[fill="url(#grid)"]').forEach(el => el.remove());
+    
+    // Apply inline styles for canvas compatibility
+    clone.querySelectorAll('text').forEach(el => {
+      el.style.fontFamily = "sans-serif";
+      
+      // Check if this is a condition label text element
+      const parentGroup = el.closest('.condition-labels-block');
+      if (parentGroup) {
+        // Use 10px font size for condition labels with increased interline spacing
+        el.style.fontSize = '10px';
+        // Adjust positioning for increased interline spacing
+        const currentY = parseFloat(el.getAttribute('y') || 0);
+        const index = Array.from(parentGroup.querySelectorAll('text')).indexOf(el);
+        el.setAttribute('y', index * 16 + 5); // 10px font + 6px spacing
+      } else {
+        // Standardize all other text to 10px for consistency
+        el.style.fontSize = '10px';
+      }
+      
+      if (el.classList.contains('font-bold')) el.style.fontWeight = 'bold';
+      if (el.classList.contains('fill-slate-700')) el.style.fill = '#334155';
+      if (el.classList.contains('fill-slate-500')) el.style.fill = '#64748b';
+    });
+
+    const graphGroup = clone.querySelector('#pedigree-root-group');
+    let gTx = 0, gTy = 0, gK = 1;
+    if (graphGroup) {
+      const tr = graphGroup.getAttribute('transform') || '';
+      const tm = tr.match(/translate\(([^,]+),\s*([^)]+)\)/);
+      const sm = tr.match(/scale\(([^)]+)\)/);
+      if (tm) { gTx = parseFloat(tm[1]); gTy = parseFloat(tm[2]); }
+      if (sm) { gK = parseFloat(sm[1]); }
+    }
+
+    // Reposition legend from SVG screen-space to tree-space within export bounds
+    const legendEl = clone.querySelector('#legend-group');
+    if (legendEl) {
+      const LEGEND_W = 215;
+      const treeLx = (legendPos.x - gTx) / gK;
+      const treeLy = (legendPos.y - gTy) / gK;
+      const clampedX = Math.max(bounds.minX + 5, Math.min(treeLx, bounds.maxX - LEGEND_W - 5));
+      const clampedY = Math.max(bounds.minY + 5, treeLy);
+      legendEl.setAttribute('transform', `translate(${clampedX},${clampedY})`);
+    }
+
+    if (graphGroup) graphGroup.setAttribute('transform', '');
+
+    clone.setAttribute("viewBox", `${bounds.minX} ${bounds.minY} ${treeW} ${treeH}`);
+    clone.setAttribute("width", treeW);
+    clone.setAttribute("height", treeH);
+
+    // 3. Canvas Rendering
+    const canvas = document.createElement("canvas");
+    // If JPG, use fixed A4 dimensions for high quality; PNG uses 2× pixel ratio for sharpness
+    const PNG_SCALE = 2;
+    canvas.width = format === 'jpg' ? 3508 : treeW * PNG_SCALE;
+    canvas.height = format === 'jpg' ? 2480 : treeH * PNG_SCALE;
+
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "white";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    if (format !== 'jpg') ctx.scale(PNG_SCALE, PNG_SCALE);
+
+    const serializer = new XMLSerializer();
+    const img = new Image();
+    const url = URL.createObjectURL(new Blob([serializer.serializeToString(clone)], { type: "image/svg+xml;charset=utf-8" }));
+
+    img.onload = () => {
+      if (format === 'jpg') {
+        const scale = Math.min((canvas.width - 300) / treeW, (canvas.height - 300) / treeH);
+        ctx.drawImage(img, (canvas.width - treeW * scale) / 2, (canvas.height - treeH * scale) / 2, treeW * scale, treeH * scale);
+      } else {
+        ctx.drawImage(img, 0, 0);
+      }
+
+      const a = document.createElement("a");
+      a.download = `pedigree_${data.familyId}.${format}`;
+      a.href = canvas.toDataURL(format === 'jpg' ? "image/jpeg" : "image/png", 0.95);
+      a.click();
+      URL.revokeObjectURL(url);
+    };
+    img.src = url;
+  };
+
+  const handleExportGeneTree = () => {
+    const geneTreeData = generateGeneTreeJSON(data);
+    const jsonContent = JSON.stringify(geneTreeData, null, 2);
+    downloadBlob(new Blob([jsonContent], { type: "application/json" }), `GeneTree_${data.familyId}_${new Date().toISOString().split('T')[0]}.json`);
+  };
+
+  const generateGEDCOM = (data) => {
+    const intIdMap = new Map();
+    data.individuals.forEach((ind, i) => intIdMap.set(ind.name, `I${i + 1}`));
+
+    // Build families map from GitHub format (parent pairs to children)
+    const families = new Map(); // parentPair -> Set of children
+    
+    data.individuals.forEach(child => {
+        if (child.father && child.mother) {
+            const parentPair = [child.father, child.mother].sort().join('-');
+            if (!families.has(parentPair)) {
+                families.set(parentPair, new Set());
+            }
+            families.get(parentPair).add(child.name);
+        }
+    });
+
+    const rows = [
+        "0 HEAD",
+        "1 GEDC",
+        "2 VERS 5.5.5",
+        "2 FORM LINEAGE-LINKED",
+        "3 VERS 5.5.5",
+        "1 CHAR UTF-8",
+        "1 SOUR GenoTree",
+        "0 @U@ SUBM",
+        "1 NAME gedcom.org"
+    ];
+
+    data.individuals.forEach((ind) => {
+        const gedId = intIdMap.get(ind.name);
+        rows.push(`0 @${gedId}@ INDI`);
+        rows.push(`1 NAME ${ind.display_name || ind.name}`);
+        rows.push(`1 SEX ${ind.sex}`);
+        
+        // Match reference: Omit BIRT/DATE if YOB is missing or "0" 
+        if (ind.yob && ind.yob !== "0" && ind.yob !== 0) {
+            rows.push("1 BIRT");
+            rows.push(`2 DATE ${ind.yob}`);
+        }
+        
+        if (ind.status === 1) rows.push("1 DEAT Y");
+
+        // Add FAMC reference (child to family)
+        if (ind.father && ind.mother) {
+            const parentPair = [ind.father, ind.mother].sort().join('-');
+            const famIdx = Array.from(families.keys()).indexOf(parentPair) + 1;
+            if (famIdx > 0) {
+                rows.push(`1 FAMC @F${famIdx}@`);
+            }
+        }
+
+        // Add FAMS reference (spouse to family) - find families where this person is a parent
+        families.forEach((children, parentPair, idx) => {
+            if (parentPair.includes(ind.name)) {
+                const famIdx = idx + 1;
+                rows.push(`1 FAMS @F${famIdx}@`);
+            }
+        });
+    });
+
+    // Generate family records
+    let famIdx = 1;
+    families.forEach((children, parentPair) => {
+        const [parent1, parent2] = parentPair.split('-');
+        const father = data.individuals.find(x => x.name === parent1 && x.sex === 'M') || 
+                     data.individuals.find(x => x.name === parent2 && x.sex === 'M');
+        const mother = data.individuals.find(x => x.name === parent1 && x.sex === 'F') || 
+                     data.individuals.find(x => x.name === parent2 && x.sex === 'F');
+
+        rows.push(`0 @F${famIdx}@ FAM`);
+        if (father) rows.push(`1 HUSB @${intIdMap.get(father.name)}@`);
+        if (mother) rows.push(`1 WIFE @${intIdMap.get(mother.name)}@`);
+        // CHIL tags omitted to match reference 
+        famIdx++;
+    });
+
+    rows.push("0 TRLR");
+    return rows.join('\n');
+};
+
+// ==========================================
+// FHIR INTEROPERABILITY UTILITIES
+// ==========================================
+
+const generateFHIR = (data) => {
+  const { individuals, familyId } = data;
+  
+  // 1. Identify Proband (Patient)
+  const proband = individuals.find(i => i.proband);
+  const probandId = proband ? proband.name : "unknown";
+
+  // 2. Helper to find parents for a node using GitHub format
+  const getParents = (childId) => {
+    const child = individuals.find(i => i.name === childId);
+    if (!child) return { father: null, mother: null };
+    
+    return {
+      father: child.father,
+      mother: child.mother
+    };
+  };
+
+  const entries = individuals.map(ind => {
+    const parents = getParents(ind.name);
+    
+    // Basic Attributes
+    const resource = {
+      resourceType: "FamilyMemberHistory",
+      id: ind.name,
+      status: "completed",
+      patient: {
+        reference: `Patient/${probandId}`,
+        display: proband ? proband.display_name || proband.name : "Proband"
+      },
+      name: ind.display_name || ind.name,
+      // Store exact sex
+      sex: {
+        coding: [{
+          system: FHIR_SEX_SYSTEM,
+          code: ind.sex === 'M' ? 'male' : ind.sex === 'F' ? 'female' : 'other',
+          display: ind.sex === 'M' ? 'Male' : ind.sex === 'F' ? 'Female' : 'Other'
+        }]
+      },
+      // Store exact topology using Extensions (Robust Round-tripping)
+      extension: []
+    };
+
+    // Add Biological Father Reference
+    if (parents.father) {
+      resource.extension.push({
+        url: `${EXT_PARENT_RELATIONSHIP}/father`,
+        valueReference: { reference: `FamilyMemberHistory/${parents.father}` }
+      });
+    }
+    // Add Biological Mother Reference
+    if (parents.mother) {
+      resource.extension.push({
+        url: `${EXT_PARENT_RELATIONSHIP}/mother`,
+        valueReference: { reference: `FamilyMemberHistory/${parents.mother}` }
+      });
+    }
+
+    // Relationship to Proband (Simplified)
+    // In a real medical app, you'd run a graph traversal here to determine "MTH" (Mother), "MGU" (Maternal Uncle), etc.
+    // For now, we use a generic relative code unless it's the proband.
+    const relCode = ind.proband ? "ONESELF" : "REL";
+    resource.relationship = {
+      coding: [{
+        system: FHIR_RELATIONSHIP_SYSTEM,
+        code: relCode,
+        display: ind.proband ? "Self" : "Relative"
+      }]
+    };
+
+    // Dates
+    if (ind.yob) resource.bornDate = `${ind.yob}`;
+    if (ind.status === 1) resource.deceasedBoolean = true;
+
+    // Conditions
+    if (ind.conditions && ind.conditions.length > 0) {
+      resource.condition = ind.conditions.map(c => ({
+        code: { text: c.name },
+        onsetAge: { value: c.age || 0, unit: "a", system: "http://unitsofmeasure.org" }
+      }));
+    }
+
+    return { resource };
+  });
+
+  return {
+    resourceType: "Bundle",
+    type: "collection",
+    id: familyId,
+    entry: entries
+  };
+};
+
+const parseFHIR = (jsonContent) => {
+  let bundle;
+  try {
+    bundle = JSON.parse(jsonContent);
+  } catch (e) {
+    console.error("Invalid JSON", e);
+    return null;
+  }
+
+  if (bundle.resourceType !== "Bundle" || !bundle.entry) return null;
+
+  const individualsMap = new Map();
+  const parentLinks = []; 
+
+  // --- PASS 1: EXTRACT INDIVIDUALS ---
+  bundle.entry.forEach(entry => {
+    const res = entry.resource;
+    if (res.resourceType !== "FamilyMemberHistory") return;
+
+    const id = res.id || generateId('n');
+    const name = res.name || "Unknown";
+    
+    let sex = 'U';
+    const sexCode = res.sex?.coding?.[0]?.code;
+    if (sexCode === 'male') sex = 'M';
+    else if (sexCode === 'female') sex = 'F';
+
+    const yob = res.bornDate ? String(res.bornDate).substring(0, 4) : "";
+    const deceased = res.deceasedBoolean === true;
+    const isProband = res.relationship?.coding?.some(c => c.code === 'ONESELF');
+
+    const conditions = (res.condition || []).map(c => {
+      const cName = c.code?.text || "Condition";
+      const cAge = c.onsetAge?.value || 0;
+      const template = ONCOLOGICAL_DISEASES.find(t => t.name.toLowerCase() === cName.toLowerCase());
+      return {
+        name: cName,
+        age: cAge,
+        color: template?.color || '#000000'
+      };
+    });
+
+    individualsMap.set(id, {
+      name: id, display_name: name, sex, generation: 0, age: "", yob,
+      top_level: true, status: deceased ? 1 : 0, proband: !!isProband,
+      conditions
+    });
+
+    const extFather = res.extension?.find(e => e.url.endsWith('/father'))?.valueReference?.reference;
+    const extMother = res.extension?.find(e => e.url.endsWith('/mother'))?.valueReference?.reference;
+    
+    if (extFather || extMother) {
+      parentLinks.push({
+        childId: id,
+        fatherId: extFather ? extFather.replace('FamilyMemberHistory/', '') : null,
+        motherId: extMother ? extMother.replace('FamilyMemberHistory/', '') : null
+      });
+    }
+  });
+
+  // --- PASS 2: ASSIGN PARENT REFERENCES DIRECTLY (GitHub format) ---
+  parentLinks.forEach(link => {
+    const child = individualsMap.get(link.childId);
+    if (!child) return;
+    
+    // Assign parent references directly in GitHub format
+    if (link.fatherId && individualsMap.has(link.fatherId)) {
+      child.father = link.fatherId;
+    }
+    if (link.motherId && individualsMap.has(link.motherId)) {
+      child.mother = link.motherId;
+    }
+    
+    // Update top_level status
+    child.top_level = !child.father && !child.mother;
+  });
+
+  // Convert to array and calculate generations
+  const allInds = Array.from(individualsMap.values());
+  
+  // --- PASS 3: CALCULATE GENERATIONS ---
+  const genCache = {};
+  const getGen = (nodeId) => {
+    if (genCache[nodeId]) return genCache[nodeId];
+    
+    const node = individualsMap.get(nodeId);
+    if (!node || (!node.father && !node.mother)) {
+      genCache[nodeId] = 1;
+      return 1;
+    }
+    
+    const fatherGen = node.father ? getGen(node.father) : 0;
+    const motherGen = node.mother ? getGen(node.mother) : 0;
+    const gen = Math.max(fatherGen, motherGen) + 1;
+    
+    genCache[nodeId] = gen;
+    return gen;
+  };
+
+  allInds.forEach(ind => {
+    ind.generation = getGen(ind.name);
+  });
+
+  // Normalize (Ensure top generation is 1, not 0 or negative)
+  const minGen = Math.min(...allInds.map(ind => ind.generation));
+  if (minGen < 1) {
+    allInds.forEach(ind => {
+      ind.generation = ind.generation - minGen + 1;
+    });
+  }
+
+  return {
+    familyId: bundle.id || "FHIR_IMPORT",
+    individuals: allInds
+  };
+};
+
+const parseGEDCOM = (content) => {
+    const lines = content.split(/\r?\n/);
+    const individualsMap = new Map(); // @I1@ -> ind object
+    const relationshipsMap = new Map(); // @F1@ -> { partners: [], children: [] }
+    const idMap = new Map(); // @I1@ -> internal_app_id
+
+    let currentInd = null;
+    let currentFam = null;
+
+    // PASS 1: Identify all entities and map pointers to app IDs
+    lines.forEach(line => {
+        const parts = line.trim().split(' ');
+        if (parts.length < 2) return;
+        const level = parts[0];
+        const tagOrId = parts[1];
+
+        if (level === '0') {
+            if (tagOrId.startsWith('@I')) {
+                const appId = generateId('n');
+                idMap.set(tagOrId, appId);
+                currentInd = {
+                    name: appId, display_name: '', sex: 'F', yob: '',
+                    status: 0, proband: false, top_level: true,
+                    conditions: [], generation: 0, _famc: null
+                };
+                individualsMap.set(tagOrId, currentInd);
+                currentFam = null;
+            } else if (tagOrId.startsWith('@F')) {
+                currentFam = { partners: [], children: [] };
+                relationshipsMap.set(tagOrId, currentFam);
+                currentInd = null;
+            }
+        } else if (currentInd && level === '1') {
+            const val = parts.slice(2).join(' ');
+            if (tagOrId === 'NAME') currentInd.display_name = val;
+            if (tagOrId === 'SEX') currentInd.sex = val;
+            if (tagOrId === 'FAMC') currentInd._famc = val;
+            if (tagOrId === 'DEAT') currentInd.status = 1;
+        } else if (currentInd && level === '2' && tagOrId === 'DATE') {
+            currentInd.yob = parts.slice(2).join(' ');
+        } else if (currentFam && level === '1') {
+            const val = parts.slice(2).join(' ');
+            if (tagOrId === 'HUSB' || tagOrId === 'WIFE') currentFam.partners.push(val);
+            if (tagOrId === 'CHIL') currentFam.children.push(val);
+        }
+    });
+
+    // PASS 2: Assign parent references directly (GitHub format)
+    individualsMap.forEach((ind, ptr) => {
+        if (ind._famc && relationshipsMap.has(ind._famc)) {
+            const fam = relationshipsMap.get(ind._famc);
+            // Find parents in this family and assign direct references
+            fam.partners.forEach(parentPtr => {
+                const parent = individualsMap.get(parentPtr);
+                const parentAppId = idMap.get(parentPtr);
+                if (parent && parentAppId) {
+                    if (parent.sex === 'M') {
+                        ind.father = parentAppId;
+                    } else if (parent.sex === 'F') {
+                        ind.mother = parentAppId;
+                    }
+                }
+            });
+            // Update top_level status
+            ind.top_level = !ind.father && !ind.mother;
+        }
+        delete ind._famc; // Cleanup temporary data
+    });
+
+    // PASS 3: Calculate Generations using GitHub format
+    const inds = Array.from(individualsMap.values());
+    // Build lookup by app ID (ind.name) since parent refs now use app IDs
+    const indsByAppId = new Map(inds.map(ind => [ind.name, ind]));
+    const genCache = {};
+    const getGen = (nodeId) => {
+        if (genCache[nodeId]) return genCache[nodeId];
+
+        const node = indsByAppId.get(nodeId);
+        if (!node || (!node.father && !node.mother)) {
+            genCache[nodeId] = 1;
+            return 1;
+        }
+
+        const fatherGen = node.father ? getGen(node.father) : 0;
+        const motherGen = node.mother ? getGen(node.mother) : 0;
+        const gen = Math.max(fatherGen, motherGen) + 1;
+
+        genCache[nodeId] = gen;
+        return gen;
+    };
+
+    inds.forEach(ind => {
+        ind.generation = getGen(ind.name);
+    });
+
+    // Normalize so generation starts at 1
+    const minGen = Math.min(...inds.map(i => i.generation));
+    inds.forEach(i => i.generation = i.generation - minGen + 1);
+
+    return { 
+        familyId: "GEDCOM_IMPORT", 
+        individuals: inds
+    };
+};
+
+  // Derived state for backward compatibility
+  const selectedId = selectedNodeIds.size === 1 ? Array.from(selectedNodeIds)[0] : null;
+  const selectedNode = data.individuals.find(n => n.name === selectedId);
+  selectedNodeRef.current = selectedNode;
+  const selectedPartners = selectedNode ? getPartners(selectedNode.name) : [];
+  
+  // Find siblings using GitHub format (share same parents)
+  const selectedSiblings = selectedNode && selectedNode.father && selectedNode.mother 
+    ? data.individuals.filter(n => 
+        n.name !== selectedNode.name && 
+        n.father === selectedNode.father && 
+        n.mother === selectedNode.mother
+      )
+    : [];
+
+  // Event Handlers
+  const handleToggleErrors = () => setShowErrors(!showErrors);
+  const handleShowCreateModal = () => setShowCreateModal(true);
+  const handleCloseCreateModal = () => setShowCreateModal(false);
+  const handleCloseDataManager = () => setSelectedNodeIds(new Set());
+
+  return (
+    <div className="flex h-screen bg-slate-50 text-slate-800 font-sans overflow-hidden">
+      {!STATIC && (
+        <Navbar
+          onOpenLibrary={() => setLibraryOpen(true)}
+          onOpenBiometricTool={() => { setBiometricInitialNode(null); setShowBiometricTool(true); }}
+          rightOffset={selectedId ? 336 : 16}
+        />
+      )}
+
+      {/* Back to home — positioned below the Navbar to avoid overlap */}
+      {onBack && (
+        <button
+          onClick={onBack}
+          className="fixed top-1 left-2 z-40 flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition hover:opacity-80"
+          style={{ background: '#0B1D32', color: '#0FB5A2' }}
+        >
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+            <path d="M11 7H3M6 4L3 7L6 10" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/>
+          </svg>
+          Accueil
+        </button>
+      )}
+
+      {readOnly && (
+        <div className="fixed top-0 left-0 right-0 bg-amber-100 border-b border-amber-300 text-amber-800 text-sm text-center py-2 z-50">
+          View only — this pedigree belongs to another user
+        </div>
+      )}
+
+      {/* Control Panel */}
+      <ControlPanel
+        validationErrors={validationErrors}
+        showErrors={showErrors}
+        onToggleErrors={handleToggleErrors}
+        onShowCreateModal={handleShowCreateModal}
+        onUndo={undo}
+        onRedo={redo}
+        onAutoLayout={() => {
+            setConditionLabelPositions({});
+            calculateDirectGitHubLayout(data, setNodes, { symbol_size: settings.nodeSpacing, sortByBirthOrder: settings.sortByBirthOrder });
+            safeSetTimeout(() => centerView(), 100);
+        }}
+        onImport={handleImport}
+        onReset={handleReset}
+        historyIndex={historyIndex}
+        historyLength={history.length}
+        fileInputRef={fileInputRef}
+        settings={settings}
+        onUpdateSettings={(key, value) => setSettings(prev => ({ ...prev, [key]: value }))}
+        onShowClinicalNotes={() => setShowClinicalNotes(true)}
+        onOpenLibrary={STATIC ? undefined : () => setLibraryOpen(true)}
+        onShowHelp={() => setShowHelp(true)}
+        disabled={readOnly}
+      />
+
+      {/* Validation Panel */}
+      <ValidationPanel
+        showErrors={showErrors}
+        validationErrors={validationErrors}
+        onClose={() => setShowErrors(false)}
+      />
+
+      {/* Export Panel */}
+      <ExportPanel
+        data={data}
+        nodes={nodes}
+        uniqueDiseases={uniqueDiseases}
+        legendPos={legendPos}
+        svgRef={svgRef}
+        onExportJSON={handleExportJSON}
+        onExportText={handleExportText}
+        onExportGeneTree={handleExportGeneTree}
+        onExportGEDCOM={handleExportGEDCOM}
+        onExportFHIR={handleExportFHIR}
+        onExportImage={handleExportImage}
+      />
+
+      {/* Main Content Area */}
+      <div className="flex-1 flex relative">
+        {/* Pedigree Canvas */}
+        <PedigreeCanvas
+          data={data}
+          nodes={nodes}
+          selectedNodeIds={selectedNodeIds}
+          transform={transform}
+          selectionRect={selectionRect}
+          legendPos={legendPos}
+          conditionLabelPositions={conditionLabelPositions}
+          setConditionLabelPositions={setConditionLabelPositions}
+          commentPositions={commentPositions}
+          setCommentPositions={setCommentPositions}
+          refreshKey={refreshKey}
+          onNodeClick={handleNodeClick}
+          onNodeDrag={handleNodeDrag}
+          onBackgroundClick={handleBackgroundClick}
+          onGridMouseDown={handleGridMouseDown}
+          onGridMouseMove={handleGridMouseMove}
+          onGridMouseUp={handleGridMouseUp}
+          onLegendDrag={(x, y) => setLegendPos({x, y})}
+          onTransform={setTransform}
+          uniqueDiseases={uniqueDiseases}
+          zoomBehaviorRef={zoomBehaviorRef}
+          onSvgRef={handleSvgRef}
+          settings={settings}
+        />
+        {selectedId && (
+          <FloatingNodeMenu
+            selectedNode={selectedNode}
+            selectedId={selectedId}
+            nodes={nodes}
+            svgRef={svgRef}
+            transform={transform}
+            onAddParents={(id) => { const nid = addParents(id); if (nid) pendingAutoSelectRef.current = nid; }}
+            onAddPartner={(id) => { const nid = addPartner(id); if (nid) pendingAutoSelectRef.current = nid; }}
+            onAddRelative={(id, type, sex) => { const nid = addRelative(id, type, sex); if (nid) pendingAutoSelectRef.current = nid; }}
+            onAddFoetus={addFoetus}
+            onDeleteSelectedNodes={deleteSelectedNodes}
+            onDismiss={() => setSelectedNodeIds(new Set())}
+          />
+        )}
+        {/* Merge button — visible when exactly 2 individuals are selected */}
+        {selectedNodeIds.size === 2 && !readOnly && (
+          <button
+            onClick={() => setShowMergeModal(true)}
+            className="absolute top-3 right-3 z-20 flex items-center gap-1.5 px-3 py-1.5 bg-white border border-slate-300 rounded-lg shadow-sm text-xs font-medium text-slate-700 hover:bg-slate-50 hover:border-slate-400 transition-colors"
+            title={t('merge.button')}
+          >
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M6 21V9a9 9 0 0 0 9 9"/>
+            </svg>
+            {t('merge.button')}
+          </button>
+        )}
+      </div>
+
+      {/* Data Manager Sidebar */}
+      <DataManager
+        selectedNode={selectedNode}
+        selectedPartners={selectedPartners}
+        selectedSiblings={selectedSiblings}
+        data={data}
+        nodes={nodes}
+        onClose={handleCloseDataManager}
+        onUpdateNodeData={updateNodeData}
+        onHandleDateChange={handleDateChange}
+        onToggleConsanguinity={toggleConsanguinity}
+        isPartnershipConsanguineous={isPartnershipConsanguineous}
+        onToggleTwin={toggleTwin}
+        onToggleDzTwin={toggleDzTwin}
+        onAddDisease={addDisease}
+        onRemoveDisease={removeDisease}
+        onPushToHistory={pushToHistory}
+        conditionMode={settings.conditionMode}
+        onOpenHpoPicker={handleOpenHpoPicker}
+        onOpenCanRisk={handleOpenCanRisk}
+        onAddFoetus={addFoetus}
+        initialTab={dmForceTabRef.current}
+        showClinicalTab={settings.showClinicalTab ?? true}
+        showCanriskTab={settings.showCanriskTab ?? true}
+        showNeurodevTab={settings.showNeurodevTab ?? true}
+        onOpenBiometricTool={() => {
+          setBiometricInitialNode(selectedNode || null);
+          setShowBiometricTool(true);
+        }}
+      />
+
+      {/* Create Family Modal */}
+      <CreateFamilyModal
+        showCreateModal={showCreateModal}
+        customCounts={customCounts}
+        onClose={handleCloseCreateModal}
+        onBuildFamily={buildFamily}
+        onCustomCountsChange={setCustomCounts}
+      />
+
+      {/* Clinical Notes Modal */}
+      {showClinicalNotes && (
+        <ClinicalNotesModal
+          data={data}
+          onClose={() => setShowClinicalNotes(false)}
+        />
+      )}
+
+      {/* Biometric Growth Tool */}
+      {showBiometricTool && (
+        <BiometricTool
+          initialNode={biometricInitialNode}
+          onClose={() => setShowBiometricTool(false)}
+        />
+      )}
+
+      {/* Help Modal */}
+      {showHelp && (
+        <HelpModal onClose={() => setShowHelp(false)} />
+      )}
+
+      {/* HPO Picker Modal */}
+      {showHpoPicker && (
+        <HpoPickerModal
+          hpoData={hpoData}
+          hpoLoading={hpoLoading}
+          recentConditions={[...new Set(data.individuals.flatMap(ind => (ind.conditions || []).map(c => c.name)).filter(Boolean))]}
+          onSelect={handleHpoSelect}
+          onClose={() => { setShowHpoPicker(false); setHpoPickerTargetId(null); }}
+        />
+      )}
+
+      {/* CanRisk Modal */}
+      {showCanRiskModal && canRiskNode && (
+        <CanRiskModal
+          selectedNode={canRiskNode}
+          data={data}
+          onSave={handleSaveCanRisk}
+          onClose={() => { dmForceTabRef.current = 'canrisk'; setSelectedNodeIds(new Set([canRiskNode.name])); setShowCanRiskModal(false); setCanRiskNode(null); }}
+        />
+      )}
+
+      {/* Merge Modal */}
+      {showMergeModal && selectedNodeIds.size === 2 && (() => {
+        const ids = Array.from(selectedNodeIds);
+        const ind1 = data.individuals.find(n => n.name === ids[0]);
+        const ind2 = data.individuals.find(n => n.name === ids[1]);
+        if (!ind1 || !ind2) return null;
+        return (
+          <MergeModal
+            ind1={ind1}
+            ind2={ind2}
+            individuals={data.individuals}
+            onConfirm={mergeIndividuals}
+            onClose={() => setShowMergeModal(false)}
+          />
+        );
+      })()}
+
+      {!STATIC && <PedigreeLibrary
+        open={libraryOpen}
+        onClose={() => setLibraryOpen(false)}
+        currentPedigree={{ individuals: data.individuals, partnerships: [], pedigreeId: activePedigreeId }}
+        onLoad={({ individuals: inds, partnerships: _parts, pedigreeId, readOnly: ro, keepOpen }) => {
+          setData(prev => ({ ...prev, individuals: inds }));
+          setActivePedigreeId(pedigreeId);
+          setReadOnly(ro || false);
+          if (!keepOpen) setLibraryOpen(false);
+        }}
+      />}
+    </div>
+  );
+}
