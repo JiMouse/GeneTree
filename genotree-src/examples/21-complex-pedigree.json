@@ -1,0 +1,218 @@
+{
+  "individuals": [
+    {
+      "name": "p1",
+      "display_name": "GGF1",
+      "sex": "M",
+      "top_level": true,
+      "proband": false,
+      "status": 1,
+      "yob": 1920,
+      "yod": 1995,
+      "conditions": []
+    },
+    {
+      "name": "p2",
+      "display_name": "GGM1",
+      "sex": "F",
+      "top_level": true,
+      "proband": false,
+      "status": 1,
+      "yob": 1925,
+      "yod": 2000,
+      "conditions": []
+    },
+    {
+      "name": "p3",
+      "display_name": "GGF2",
+      "sex": "M",
+      "top_level": true,
+      "proband": false,
+      "status": 1,
+      "yob": 1918,
+      "yod": 1990,
+      "conditions": []
+    },
+    {
+      "name": "p4",
+      "display_name": "GGM2",
+      "sex": "F",
+      "top_level": true,
+      "proband": false,
+      "status": 1,
+      "yob": 1922,
+      "yod": 1998,
+      "conditions": []
+    },
+    {
+      "name": "p5",
+      "display_name": "GF",
+      "sex": "M",
+      "top_level": false,
+      "proband": false,
+      "mother": "p2",
+      "father": "p1",
+      "status": 1,
+      "yob": 1940,
+      "yod": 2010,
+      "conditions": [
+        {
+          "name": "Heart Disease",
+          "age": 65
+        }
+      ]
+    },
+    {
+      "name": "p6",
+      "display_name": "GM",
+      "sex": "F",
+      "top_level": false,
+      "proband": false,
+      "mother": "p4",
+      "father": "p3",
+      "status": 1,
+      "yob": 1945,
+      "yod": 2015,
+      "conditions": [],
+      "carrier": true
+    },
+    {
+      "name": "p7",
+      "display_name": "Father",
+      "sex": "M",
+      "top_level": false,
+      "proband": true,
+      "mother": "p6",
+      "father": "p5",
+      "status": 0,
+      "age": 55,
+      "conditions": [],
+      "carrier": true
+    },
+    {
+      "name": "p8",
+      "display_name": "Mother1",
+      "sex": "F",
+      "top_level": true,
+      "proband": false,
+      "status": 0,
+      "age": 48,
+      "conditions": [
+        {
+          "name": "Breast Cancer",
+          "age": 45
+        }
+      ],
+      "divorced": true
+    },
+    {
+      "name": "p9",
+      "display_name": "Mother2",
+      "sex": "F",
+      "top_level": true,
+      "proband": false,
+      "status": 0,
+      "age": 42,
+      "conditions": [],
+      "gene_tests": [
+        { "gene": "BRCA1", "type": "T", "result": "P" }
+      ]
+    },
+    {
+      "name": "p10",
+      "display_name": "Child1",
+      "sex": "F",
+      "top_level": false,
+      "proband": false,
+      "mother": "p8",
+      "father": "p7",
+      "status": 0,
+      "age": 30,
+      "conditions": [
+        {
+          "name": "Depression",
+          "age": 25
+        }
+      ]
+    },
+    {
+      "name": "p11",
+      "display_name": "Child2",
+      "sex": "M",
+      "top_level": false,
+      "proband": false,
+      "mother": "p8",
+      "father": "p7",
+      "status": 0,
+      "age": 28,
+      "conditions": [],
+      "gene_tests": [
+        { "gene": "BRCA1", "type": "T", "result": "N" }
+      ]
+    },
+    {
+      "name": "p12",
+      "display_name": "MZTwin1",
+      "sex": "M",
+      "top_level": false,
+      "proband": false,
+      "mother": "p9",
+      "father": "p7",
+      "status": 0,
+      "age": 12,
+      "conditions": [],
+      "mztwin": "A"
+    },
+    {
+      "name": "p13",
+      "display_name": "MZTwin2",
+      "sex": "M",
+      "top_level": false,
+      "proband": false,
+      "mother": "p9",
+      "father": "p7",
+      "status": 0,
+      "age": 12,
+      "conditions": [],
+      "mztwin": "A"
+    },
+    {
+      "name": "p14",
+      "display_name": "DZTwin1",
+      "sex": "F",
+      "top_level": false,
+      "proband": false,
+      "mother": "p9",
+      "father": "p7",
+      "status": 0,
+      "age": 8,
+      "conditions": [],
+      "dztwin": "B"
+    },
+    {
+      "name": "p15",
+      "display_name": "DZTwin2",
+      "sex": "F",
+      "top_level": false,
+      "proband": false,
+      "mother": "p9",
+      "father": "p7",
+      "status": 0,
+      "age": 8,
+      "conditions": [],
+      "dztwin": "B"
+    },
+    {
+      "name": "p16",
+      "display_name": "Youngest",
+      "sex": "M",
+      "top_level": false,
+      "proband": false,
+      "mother": "p9",
+      "father": "p7",
+      "status": 0,
+      "age": 5,
+      "conditions": []
+    }
+  ]
+}

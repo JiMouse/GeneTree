@@ -1,0 +1,20 @@
+{
+  "_description": "Asymmetric sibship — left branch has 8 children, right branch has 1. Tests: both parents at same Y, all children at same Y, left branch properly spaced.",
+  "individuals": [
+    { "name": "gf", "display_name": "Grandfather", "sex": "M", "top_level": true },
+    { "name": "gm", "display_name": "Grandmother", "sex": "F", "top_level": true },
+    { "name": "leftParent",  "display_name": "Left Parent",  "sex": "M", "mother": "gm", "father": "gf" },
+    { "name": "leftSpouse",  "display_name": "Left Spouse",  "sex": "F", "top_level": true },
+    { "name": "rightParent", "display_name": "Right Parent", "sex": "F", "mother": "gm", "father": "gf" },
+    { "name": "rightSpouse", "display_name": "Right Spouse", "sex": "M", "top_level": true },
+    { "name": "leftChild1", "display_name": "L-Child 1", "sex": "F", "mother": "leftSpouse", "father": "leftParent" },
+    { "name": "leftChild2", "display_name": "L-Child 2", "sex": "M", "mother": "leftSpouse", "father": "leftParent" },
+    { "name": "leftChild3", "display_name": "L-Child 3", "sex": "F", "mother": "leftSpouse", "father": "leftParent" },
+    { "name": "leftChild4", "display_name": "L-Child 4", "sex": "M", "mother": "leftSpouse", "father": "leftParent" },
+    { "name": "leftChild5", "display_name": "L-Child 5", "sex": "F", "mother": "leftSpouse", "father": "leftParent" },
+    { "name": "leftChild6", "display_name": "L-Child 6", "sex": "M", "mother": "leftSpouse", "father": "leftParent" },
+    { "name": "leftChild7", "display_name": "L-Child 7", "sex": "F", "mother": "leftSpouse", "father": "leftParent" },
+    { "name": "leftChild8", "display_name": "L-Child 8", "sex": "M", "mother": "leftSpouse", "father": "leftParent" },
+    { "name": "rightChild", "display_name": "R-Child", "sex": "F", "mother": "rightParent", "father": "rightSpouse", "proband": true }
+  ]
+}

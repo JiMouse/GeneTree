@@ -1,0 +1,10 @@
+{
+  "_description": "MZ Triplets — three monozygotic triplets from same parents. Tests: all at same Y, ordered left-to-right with ≥140px spacing, twin bar spans all three.",
+  "individuals": [
+    { "name": "dad", "display_name": "Dad", "sex": "M", "top_level": true },
+    { "name": "mom", "display_name": "Mom", "sex": "F", "top_level": true },
+    { "name": "t1", "display_name": "Triplet 1", "sex": "M", "mother": "mom", "father": "dad", "mztwin": "triplets" },
+    { "name": "t2", "display_name": "Triplet 2", "sex": "F", "mother": "mom", "father": "dad", "mztwin": "triplets" },
+    { "name": "t3", "display_name": "Triplet 3", "sex": "M", "mother": "mom", "father": "dad", "mztwin": "triplets", "proband": true }
+  ]
+}

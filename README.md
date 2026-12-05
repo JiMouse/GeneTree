@@ -33,7 +33,7 @@ GeneTree is a static site: everything runs in the browser.
 | `index.html` | The tool: table, pedigree, text, exports |
 | `docs/patient.html` | Patient interface |
 | `docs/guide.html`, `docs/about.html` | Guide and description |
-| `genotree/index.html` | GenoTree: choice of tool |
+| `genotree/index.html` | GenoTree, built from `genotree-src/`: choice of tool |
 | `genotree/medecin.html` | GenoTree: clinician interface |
 | `genotree/questionnaire.html` | GenoTree: patient questionnaire |
 | `genotree/biometrie.html` | GenoTree: growth assessment |
@@ -41,21 +41,24 @@ GeneTree is a static site: everything runs in the browser.
 
 ## GenoTree
 
-`genotree/` holds the static version of GenoTree, a React application whose source code is in the private repository JiMouse/GenoTree. The files in `genotree/` are generated: do not edit them here. `genotree/BUILD.txt` names the GenoTree commit they come from.
+GenoTree is a second, newer interface, written in React. Its source code is in `genotree-src/` (see its [README](genotree-src/README.md)). It came from the JiMouse/GenoTree repository, and is now developed here.
 
-In this version there is no server, as in the rest of GeneTree: GenoTree's accounts, pedigree library and clinical centres are hidden, and the patient questionnaire ends with a file to download instead of a sending step. The family stays in the browser.
+GitHub compiles it: on every push to `master`, the GitHub Action `.github/workflows/pages.yml` builds `genotree-src/` and publishes the site, with GenoTree served as `genotree/`. On a pull request, the Action only builds, to check it. Once, in the repository settings: *Settings → Pages → Build and deployment → Source: GitHub Actions*.
 
-To update it, from GenoTree, with GeneTree in the folder next to it:
+As in the rest of GeneTree, there is no server. The features of GenoTree's server version (accounts, pedigree library, clinical centres, sending the questionnaire to a centre) are hidden, and the patient questionnaire ends with a file to download (`genotree-src/src/config/staticMode.js`).
+
+To work on it on your computer (Node 20 or later):
 
 ```bash
-npm install                 # once
-npm run publish:genetree    # or: npm run publish:genetree -- /path/to/GeneTree
+cd genotree-src
+npm install        # once
+npm run dev        # http://localhost:5173, reloads on every change
+npm run build      # optional: the compiled site, in genotree-src/dist/
 ```
-
-then commit and push GeneTree.
 
 ## Code
 
+- `genotree-src/`: GenoTree's source code (React, Vite, Tailwind); see its README.
 - `js/data-grid.js`: the tool's table (DataGrid), a dependency-free spreadsheet.
 - `js/person-table.js`: the patient interface's cards (PersonTable).
 - `js/main.js`, `js/main_front.js`, `js/hotTable.js`, `js/indexWidgets.js`: the tool's logic (families, table rules, exports).

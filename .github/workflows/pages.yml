@@ -1,0 +1,69 @@
+# Builds and publishes the site on GitHub Pages.
+#
+# The GeneTree pages are served as they are. GenoTree (genotree-src/, React)
+# is compiled with `npm run build` and published as genotree/:
+# https://jimouse.github.io/GeneTree/genotree/
+#
+# Needs, once: Settings → Pages → Build and deployment → Source: "GitHub Actions".
+# On a pull request the site is only built (to check it), not published.
+name: Pages
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: genotree-src/package-lock.json
+
+      - name: Build GenoTree
+        working-directory: genotree-src
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+
+      - name: Assemble the site
+        run: |
+          mkdir _site
+          # Everything the site serves, without the sources and tooling.
+          tar -cf - --exclude=./.git --exclude=./.github --exclude=./_site \
+            --exclude=./genotree-src --exclude=./tests --exclude=./node_modules . \
+            | tar -xf - -C _site
+          cp -R genotree-src/dist _site/genotree
+          echo "Built from GeneTree ${GITHUB_SHA::7}" > _site/genotree/BUILD.txt
+
+      - uses: actions/upload-pages-artifact@v3
+        if: github.event_name != 'pull_request'
+        with:
+          path: _site
+
+  deploy:
+    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

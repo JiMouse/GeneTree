@@ -1,0 +1,48 @@
+{
+  "individuals": [
+    {
+      "name": "p1",
+      "display_name": "Egg Donor",
+      "sex": "F",
+      "top_level": true,
+      "proband": false,
+      "status": 0,
+      "age": 35,
+      "conditions": [],
+      "donor_type": "egg"
+    },
+    {
+      "name": "p2",
+      "display_name": "Sperm Donor",
+      "sex": "M",
+      "top_level": true,
+      "proband": false,
+      "status": 0,
+      "age": 40,
+      "conditions": [],
+      "donor_type": "sperm"
+    },
+    {
+      "name": "p3",
+      "display_name": "Embryo Donor",
+      "sex": "F",
+      "top_level": true,
+      "proband": false,
+      "status": 0,
+      "age": 38,
+      "conditions": [],
+      "donor_type": "embryo"
+    },
+    {
+      "name": "p4",
+      "display_name": "Surrogate",
+      "sex": "F",
+      "top_level": true,
+      "proband": false,
+      "status": 0,
+      "age": 32,
+      "conditions": [],
+      "donor_type": "surrogate"
+    }
+  ]
+}

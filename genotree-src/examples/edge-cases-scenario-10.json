@@ -1,0 +1,11 @@
+{
+  "_description": "Step-siblings — father remarries, children from both marriages. Tests: both mothers + father at same Y, all children (including step-siblings) at same Y, ≥140px spacing.",
+  "individuals": [
+    { "name": "dad",    "display_name": "Dad",    "sex": "M", "top_level": true },
+    { "name": "mom1",   "display_name": "Mom 1",  "sex": "F", "top_level": true },
+    { "name": "mom2",   "display_name": "Mom 2 (2nd wife)", "sex": "F", "top_level": true },
+    { "name": "child1", "display_name": "Child 1", "sex": "F", "mother": "mom1", "father": "dad" },
+    { "name": "child2", "display_name": "Child 2", "sex": "M", "mother": "mom2", "father": "dad" },
+    { "name": "child3", "display_name": "Child 3", "sex": "F", "mother": "mom2", "father": "dad", "proband": true }
+  ]
+}
