@@ -14,6 +14,7 @@ GeneTree is an integrated tool for clinical geneticists and genetic counsellors,
 - **Automatic text:** the personal and family history is written from the table, in French or English.
 - **Exports:** GeneTree JSON, TSV, PED, BOADICEA, CanRisk, GEDCOM, pedigreejs JSON; the drawing as SVG, image or PDF (print).
 - **Patient interface** ([docs/patient.html](https://jimouse.github.io/GeneTree/docs/patient.html)): a form the patient fills in before the consultation, on a computer or a phone, with the pedigree drawn beside it as they answer. It produces a GeneTree file that the patient sends to the practitioner, who opens it in the tool (and can export CanRisk from there).
+- **GenoTree** ([genotree/](https://jimouse.github.io/GeneTree/genotree/)): a second, newer interface, with its own clinician page, a more general patient questionnaire and a growth-assessment page. See [GenoTree](#genotree) below.
 - **Guide** ([docs/guide.html](https://jimouse.github.io/GeneTree/docs/guide.html)) and **About** ([docs/about.html](https://jimouse.github.io/GeneTree/docs/about.html)) pages.
 
 ## Privacy
@@ -32,7 +33,26 @@ GeneTree is a static site: everything runs in the browser.
 | `index.html` | The tool: table, pedigree, text, exports |
 | `docs/patient.html` | Patient interface |
 | `docs/guide.html`, `docs/about.html` | Guide and description |
+| `genotree/index.html` | GenoTree: choice of tool |
+| `genotree/medecin.html` | GenoTree: clinician interface |
+| `genotree/questionnaire.html` | GenoTree: patient questionnaire |
+| `genotree/biometrie.html` | GenoTree: growth assessment |
 | `tool.html`, `docs/user-interface.html` | Former addresses: they forward to the tool and to the patient interface |
+
+## GenoTree
+
+`genotree/` holds the static version of GenoTree, a React application whose source code is in the private repository JiMouse/GenoTree. The files in `genotree/` are generated: do not edit them here. `genotree/BUILD.txt` names the GenoTree commit they come from.
+
+In this version there is no server, as in the rest of GeneTree: GenoTree's accounts, pedigree library and clinical centres are hidden, and the patient questionnaire ends with a file to download instead of a sending step. The family stays in the browser.
+
+To update it, from GenoTree, with GeneTree in the folder next to it:
+
+```bash
+npm install                 # once
+npm run publish:genetree    # or: npm run publish:genetree -- /path/to/GeneTree
+```
+
+then commit and push GeneTree.
 
 ## Code
 

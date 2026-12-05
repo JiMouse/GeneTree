@@ -3,6 +3,7 @@ var lang = {
     home:"Outil",
     guide:"Guide",
     user_friendly:"Interface patient",
+    genotree:"GenoTree (nouvelle interface)",
     greeting : "Bonjour",
     title:"GeneTree",
     subtitle:"Un outil intégré pour construire un arbre généalogique, téléchargeable en fichier BOADICEA, et l'histoire clinique d'une famille.",

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 64 64" fill="none">
+  <!-- Trunk -->
+  <line x1="32" y1="58" x2="32" y2="38" stroke="#0B1D32" stroke-width="3" stroke-linecap="round"/>
+  <!-- Left helix -->
+  <path d="M32 38 C28 36,22 33,20 28 C18 23,20 18,22 14 C23 12,24 10,22 7" stroke="#0B1D32" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+  <!-- Right helix -->
+  <path d="M32 38 C36 36,42 33,44 28 C46 23,44 18,42 14 C41 12,40 10,42 7" stroke="#0FB5A2" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+  <!-- Rungs -->
+  <line x1="23" y1="31" x2="41" y2="31" stroke="#8FA3B8" stroke-width="1.5" stroke-linecap="round" opacity="0.5"/>
+  <line x1="21" y1="25" x2="43" y2="25" stroke="#8FA3B8" stroke-width="1.5" stroke-linecap="round" opacity="0.4"/>
+  <line x1="22" y1="19" x2="42" y2="19" stroke="#8FA3B8" stroke-width="1.5" stroke-linecap="round" opacity="0.35"/>
+  <!-- Leaf nodes -->
+  <circle cx="22" cy="7" r="4.5" fill="#0FB5A2"/>
+  <circle cx="32" cy="5" r="5" fill="#34D1B6"/>
+  <circle cx="42" cy="7" r="4.5" fill="#0FB5A2"/>
+  <circle cx="15" cy="13" r="3" fill="#34D1B6" opacity="0.8"/>
+  <circle cx="49" cy="13" r="3" fill="#34D1B6" opacity="0.8"/>
+</svg>
