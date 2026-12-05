@@ -1,0 +1,64 @@
+{
+  "individuals": [
+    {
+      "name": "p1",
+      "display_name": "Bio Dad",
+      "sex": "M",
+      "top_level": true,
+      "proband": false,
+      "status": 0,
+      "conditions": []
+    },
+    {
+      "name": "p2",
+      "display_name": "Bio Mom",
+      "sex": "F",
+      "top_level": true,
+      "proband": false,
+      "status": 0,
+      "conditions": []
+    },
+    {
+      "name": "p3",
+      "display_name": "Adopted IN",
+      "sex": "M",
+      "top_level": false,
+      "proband": false,
+      "mother": "p2",
+      "father": "p1",
+      "status": 0,
+      "age": 8,
+      "conditions": [],
+      "noparents": true,
+      "adoption_type": "in"
+    },
+    {
+      "name": "p4",
+      "display_name": "Adopted OUT",
+      "sex": "F",
+      "top_level": false,
+      "proband": false,
+      "mother": "p2",
+      "father": "p1",
+      "status": 0,
+      "age": 6,
+      "conditions": [],
+      "noparents": true,
+      "adoption_type": "out"
+    },
+    {
+      "name": "p5",
+      "display_name": "Foster",
+      "sex": "M",
+      "top_level": false,
+      "proband": false,
+      "mother": "p2",
+      "father": "p1",
+      "status": 0,
+      "age": 10,
+      "conditions": [],
+      "noparents": true,
+      "adoption_type": "foster"
+    }
+  ]
+}

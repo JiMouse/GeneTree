@@ -1,0 +1,14 @@
+{
+  "_description": "Pregnant + affected combined — female who is pregnant and has a diagnosed condition. Tests: circle with colored fill (condition), 'P' pregnancy label, and correct group transform matching node position.",
+  "individuals": [
+    {
+      "name": "person",
+      "display_name": "Pregnant Affected",
+      "sex": "F",
+      "top_level": true,
+      "pregnant": true,
+      "conditions": [{ "name": "Breast cancer", "age": 35 }],
+      "proband": true
+    }
+  ]
+}

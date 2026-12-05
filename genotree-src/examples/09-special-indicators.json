@@ -1,0 +1,49 @@
+{
+  "individuals": [
+    {
+      "name": "p1",
+      "display_name": "Ashkenazi",
+      "sex": "M",
+      "top_level": true,
+      "proband": false,
+      "status": 0,
+      "age": 55,
+      "conditions": [],
+      "ashkenazi": true
+    },
+    {
+      "name": "p2",
+      "display_name": "Ectopic",
+      "sex": "U",
+      "top_level": true,
+      "proband": false,
+      "status": 0,
+      "age": 30,
+      "conditions": [],
+      "terminated": true,
+      "terminated_type": "ectopic"
+    },
+    {
+      "name": "p3",
+      "display_name": "Infertility",
+      "sex": "F",
+      "top_level": true,
+      "proband": false,
+      "status": 0,
+      "age": 45,
+      "conditions": [],
+      "infertility": true
+    },
+    {
+      "name": "p4",
+      "display_name": "Anticipation",
+      "sex": "F",
+      "top_level": true,
+      "proband": false,
+      "status": 0,
+      "age": 50,
+      "conditions": [],
+      "anticipation": true
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "_description": "First cousins once removed — cross-generational consanguinity. Tests: parents above their child, consanguineous partnership renders double line.",
+  "individuals": [
+    { "name": "ggf", "display_name": "Great-Grandfather", "sex": "M", "top_level": true },
+    { "name": "ggm", "display_name": "Great-Grandmother", "sex": "F", "top_level": true },
+    { "name": "uncle", "display_name": "Uncle", "sex": "M", "mother": "ggm", "father": "ggf" },
+    { "name": "aunt", "display_name": "Aunt", "sex": "F", "top_level": true },
+    { "name": "parent", "display_name": "Parent", "sex": "F", "mother": "ggm", "father": "ggf" },
+    { "name": "parentSpouse", "display_name": "Parent Spouse", "sex": "M", "top_level": true },
+    { "name": "cousin1", "display_name": "Cousin", "sex": "M", "mother": "aunt", "father": "uncle" },
+    { "name": "cousin1spouse", "display_name": "Cousin Spouse", "sex": "F", "top_level": true },
+    { "name": "person", "display_name": "Person", "sex": "F", "mother": "parent", "father": "parentSpouse" },
+    { "name": "cousinChild", "display_name": "Cousin's Child", "sex": "M", "mother": "cousin1spouse", "father": "cousin1" },
+    { "name": "inbred", "display_name": "Proband", "sex": "F", "mother": "person", "father": "cousinChild", "proband": true }
+  ]
+}

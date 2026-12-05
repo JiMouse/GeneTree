@@ -1,0 +1,13 @@
+{
+  "_description": "MZ twins who each have a partner and child. Tests: twins + partners all at same Y, twin bar still present despite partners on either side.",
+  "individuals": [
+    { "name": "gf", "display_name": "Grandfather", "sex": "M", "top_level": true },
+    { "name": "gm", "display_name": "Grandmother", "sex": "F", "top_level": true },
+    { "name": "t1", "display_name": "Twin 1", "sex": "M", "mother": "gm", "father": "gf", "mztwin": "twins" },
+    { "name": "t2", "display_name": "Twin 2", "sex": "F", "mother": "gm", "father": "gf", "mztwin": "twins" },
+    { "name": "t1spouse", "display_name": "Spouse 1", "sex": "F", "top_level": true },
+    { "name": "t2spouse", "display_name": "Spouse 2", "sex": "M", "top_level": true },
+    { "name": "child1", "display_name": "Child 1", "sex": "F", "mother": "t1spouse", "father": "t1" },
+    { "name": "child2", "display_name": "Child 2", "sex": "M", "mother": "t2", "father": "t2spouse" }
+  ]
+}

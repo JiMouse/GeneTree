@@ -1,0 +1,24 @@
+{
+  "individuals": [
+    {
+      "name": "p1",
+      "display_name": "Mother",
+      "sex": "F",
+      "top_level": true,
+      "proband": false,
+      "status": 0,
+      "conditions": [],
+      "pregnant": true,
+      "pregnancy_weeks": 28
+    },
+    {
+      "name": "p2",
+      "display_name": "Father",
+      "sex": "M",
+      "top_level": true,
+      "proband": false,
+      "status": 0,
+      "conditions": []
+    }
+  ]
+}

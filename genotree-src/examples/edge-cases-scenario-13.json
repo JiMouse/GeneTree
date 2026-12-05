@@ -1,0 +1,17 @@
+{
+  "_description": "Adopted-in + proband combined — child listed under parents but marked noparents (adoption-in brackets). Tests: adoption bracket paths rendered, proband arrow polygon rendered.",
+  "individuals": [
+    { "name": "dad", "display_name": "Dad", "sex": "M", "top_level": true },
+    { "name": "mom", "display_name": "Mom", "sex": "F", "top_level": true },
+    {
+      "name": "child",
+      "display_name": "Adopted Proband",
+      "sex": "F",
+      "mother": "mom",
+      "father": "dad",
+      "noparents": true,
+      "adoption_type": "in",
+      "proband": true
+    }
+  ]
+}

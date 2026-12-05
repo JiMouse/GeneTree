@@ -1,0 +1,58 @@
+{
+  "individuals": [
+    {
+      "name": "p1",
+      "display_name": "Dad",
+      "sex": "M",
+      "top_level": true,
+      "proband": false,
+      "status": 0,
+      "conditions": []
+    },
+    {
+      "name": "p2",
+      "display_name": "Mom",
+      "sex": "F",
+      "top_level": true,
+      "proband": false,
+      "status": 0,
+      "conditions": []
+    },
+    {
+      "name": "p3",
+      "display_name": "First",
+      "sex": "M",
+      "top_level": false,
+      "proband": false,
+      "mother": "p2",
+      "father": "p1",
+      "status": 0,
+      "age": 15,
+      "conditions": []
+    },
+    {
+      "name": "p4",
+      "display_name": "Second",
+      "sex": "F",
+      "top_level": false,
+      "proband": false,
+      "mother": "p2",
+      "father": "p1",
+      "status": 0,
+      "age": 12,
+      "conditions": []
+    },
+    {
+      "name": "p5",
+      "display_name": "Third",
+      "sex": "M",
+      "top_level": false,
+      "proband": false,
+      "mother": "p2",
+      "father": "p1",
+      "status": 0,
+      "age": 8,
+      "conditions": []
+    }
+  ]
+}

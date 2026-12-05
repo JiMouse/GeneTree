@@ -1,0 +1,12 @@
+{
+  "_description": "Serial marriages — one man with 3 partners, one child each. Tests: all partners at same Y, all children at same Y, children below parents.",
+  "individuals": [
+    { "name": "person",  "display_name": "Father", "sex": "M", "top_level": true },
+    { "name": "spouse1", "display_name": "Wife 1", "sex": "F", "top_level": true },
+    { "name": "spouse2", "display_name": "Wife 2", "sex": "F", "top_level": true },
+    { "name": "spouse3", "display_name": "Wife 3", "sex": "F", "top_level": true },
+    { "name": "child1", "display_name": "Child 1", "sex": "M", "mother": "spouse1", "father": "person" },
+    { "name": "child2", "display_name": "Child 2", "sex": "F", "mother": "spouse2", "father": "person" },
+    { "name": "child3", "display_name": "Child 3", "sex": "M", "mother": "spouse3", "father": "person", "proband": true }
+  ]
+}

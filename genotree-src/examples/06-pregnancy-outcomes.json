@@ -1,0 +1,64 @@
+{
+  "individuals": [
+    {
+      "name": "p1",
+      "display_name": "Mother",
+      "sex": "F",
+      "top_level": true,
+      "proband": false,
+      "status": 0,
+      "conditions": []
+    },
+    {
+      "name": "p2",
+      "display_name": "SAB",
+      "sex": "U",
+      "top_level": false,
+      "proband": false,
+      "mother": "p1",
+      "father": null,
+      "status": 0,
+      "conditions": [],
+      "terminated": true,
+      "terminated_type": "SAB"
+    },
+    {
+      "name": "p3",
+      "display_name": "TOP",
+      "sex": "U",
+      "top_level": false,
+      "proband": false,
+      "mother": "p1",
+      "father": null,
+      "status": 0,
+      "conditions": [],
+      "terminated": true,
+      "terminated_type": "TOP"
+    },
+    {
+      "name": "p4",
+      "display_name": "Stillbirth",
+      "sex": "M",
+      "top_level": false,
+      "proband": false,
+      "mother": "p1",
+      "father": null,
+      "status": 1,
+      "conditions": [],
+      "terminated": true,
+      "terminated_type": "SB"
+    },
+    {
+      "name": "p5",
+      "display_name": "Living",
+      "sex": "F",
+      "top_level": false,
+      "proband": false,
+      "mother": "p1",
+      "father": null,
+      "status": 0,
+      "age": 5,
+      "conditions": []
+    }
+  ]
+}
