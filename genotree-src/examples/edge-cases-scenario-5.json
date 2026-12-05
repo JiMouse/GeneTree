@@ -1,0 +1,15 @@
+{
+  "_description": "Double first cousins — two siblings from Family A each marry a sibling from Family B. Their children share all 4 grandparents. Tests: children at same Y, proper spacing.",
+  "individuals": [
+    { "name": "gfA", "display_name": "Grandfather A", "sex": "M", "top_level": true },
+    { "name": "gmA", "display_name": "Grandmother A", "sex": "F", "top_level": true },
+    { "name": "gfB", "display_name": "Grandfather B", "sex": "M", "top_level": true },
+    { "name": "gmB", "display_name": "Grandmother B", "sex": "F", "top_level": true },
+    { "name": "brother1", "display_name": "Brother 1", "sex": "M", "mother": "gmA", "father": "gfA" },
+    { "name": "sister1", "display_name": "Sister 1", "sex": "F", "mother": "gmB", "father": "gfB" },
+    { "name": "brother2", "display_name": "Brother 2", "sex": "M", "mother": "gmA", "father": "gfA" },
+    { "name": "sister2", "display_name": "Sister 2", "sex": "F", "mother": "gmB", "father": "gfB" },
+    { "name": "child1", "display_name": "Double Cousin 1", "sex": "F", "mother": "sister1", "father": "brother1" },
+    { "name": "child2", "display_name": "Double Cousin 2", "sex": "M", "mother": "sister2", "father": "brother2" }
+  ]
+}

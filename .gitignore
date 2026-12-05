@@ -1,2 +1,6 @@
 .project
 node_modules/*
+
+# GenoTree (genotree-src/): dependencies and build output
+genotree-src/node_modules/
+genotree-src/dist/

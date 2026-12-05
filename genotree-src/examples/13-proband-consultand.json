@@ -1,0 +1,35 @@
+{
+  "individuals": [
+    {
+      "name": "p1",
+      "display_name": "Proband",
+      "sex": "M",
+      "top_level": true,
+      "proband": true,
+      "status": 0,
+      "age": 35,
+      "conditions": []
+    },
+    {
+      "name": "p2",
+      "display_name": "Consultand",
+      "sex": "F",
+      "top_level": true,
+      "proband": false,
+      "status": 0,
+      "age": 32,
+      "conditions": [],
+      "consultand": true
+    },
+    {
+      "name": "p3",
+      "display_name": "Normal",
+      "sex": "M",
+      "top_level": true,
+      "proband": false,
+      "status": 0,
+      "age": 40,
+      "conditions": []
+    }
+  ]
+}

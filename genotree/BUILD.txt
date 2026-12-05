@@ -1,2 +1,0 @@
-Built from GenoTree f185971 on 2026-12-05.
-Do not edit these files: change GenoTree, then run 'npm run publish:genetree' there.

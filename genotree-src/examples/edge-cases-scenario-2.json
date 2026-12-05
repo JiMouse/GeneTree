@@ -1,0 +1,11 @@
+{
+  "_description": "Mixed MZ + DZ twins from same parents. Tests: all siblings at same Y, MZ twin bar present, DZ twin bar absent (DZ = fraternal, no bar in Bennett notation).",
+  "individuals": [
+    { "name": "dad", "display_name": "Dad", "sex": "M", "top_level": true },
+    { "name": "mom", "display_name": "Mom", "sex": "F", "top_level": true },
+    { "name": "mz1", "display_name": "MZ Twin 1", "sex": "F", "mother": "mom", "father": "dad", "mztwin": "mz" },
+    { "name": "mz2", "display_name": "MZ Twin 2", "sex": "F", "mother": "mom", "father": "dad", "mztwin": "mz" },
+    { "name": "dz1", "display_name": "DZ Twin 1", "sex": "M", "mother": "mom", "father": "dad", "dztwin": "dz" },
+    { "name": "dz2", "display_name": "DZ Twin 2", "sex": "M", "mother": "mom", "father": "dad", "dztwin": "dz" }
+  ]
+}
