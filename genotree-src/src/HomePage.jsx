@@ -1,33 +1,36 @@
 /**
  * GenoTree — Home Page
- * Deep navy + emerald teal visual identity.
+ * Same visual identity as GeneTree (navy menu bar, light-blue banner with an
+ * italic title, white content under light-blue section headers, Bootstrap-blue
+ * buttons), so the two interfaces read as one site.
  *
- * Pour ajouter un nouvel outil :
- *   1. Ajouter un objet dans le tableau TOOLS ci-dessous
- *   2. Ajouter le cas correspondant dans main.jsx
+ * To add a tool:
+ *   1. Add an object to the TOOLS array below
+ *   2. Add the matching case in main.jsx (and in STATIC_PAGES, staticMode.js)
  */
 
 import React, { useState } from 'react';
 import { useLanguage } from './i18n/LanguageContext.jsx';
-import GenoTreeLogo from './components/GenoTreeLogo.jsx';
 import { STATIC, STATIC_PAGES } from './config/staticMode.js';
 
-// ─── Design tokens ────────────────────────────────────────────────────────────
+// ─── GeneTree design tokens (css/main.css, bootstrap.min.css) ─────────────────
 
-const T = {
-  navy:       '#0B1D32',
-  navyDeep:   '#06111F',
-  navyMid:    '#102742',
-  teal:       '#0FB5A2',
-  tealBright: '#34D1B6',
-  tealDim:    '#0A8E7E',
-  slate:      '#8FA3B8',
-  slateLt:    '#C2D0DC',
-  white:      '#F0F4F7',
-  card:       'rgba(255,255,255,0.04)',
-  cardBorder: 'rgba(255,255,255,0.08)',
-  cardHover:  'rgba(255,255,255,0.08)',
+const G = {
+  navy:       '#002e5d',  // menu bar
+  lightBlue:  '#dbe9f5',  // banner, section headers, menu links
+  title:      '#173753',  // h1
+  text:       '#333333',
+  muted:      '#4a6075',
+  border:     '#ccd6e0',
+  primary:    '#337ab7',  // Bootstrap .btn-primary
+  primaryDk:  '#2e6da4',
+  primaryHov: '#286090',
+  tint:       '#f2f6fa',
+  font:       '"Helvetica Neue", Helvetica, Arial, sans-serif',
 };
+
+// GeneTree pages, relative to genotree/ (the GeneTree site root is one level up).
+const GENETREE = STATIC ? '../' : '/GeneTree/';
 
 // ─── Tool definitions ─────────────────────────────────────────────────────────
 
@@ -45,7 +48,6 @@ const TOOLS = [
         <line x1="23" y1="14" x2="23" y2="19" stroke="currentColor" strokeWidth="1.8"/>
       </svg>
     ),
-    accent: T.teal,
     available: true,
   },
   {
@@ -57,7 +59,6 @@ const TOOLS = [
         <path d="M4 14H10M7 11V17" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/>
       </svg>
     ),
-    accent: T.tealBright,
     available: true,
   },
   {
@@ -71,7 +72,6 @@ const TOOLS = [
         <circle cx="17" cy="10" r="2.5" fill="currentColor" opacity="0.7"/>
       </svg>
     ),
-    accent: T.tealDim,
     available: true,
   },
   {
@@ -84,264 +84,167 @@ const TOOLS = [
         <line x1="11" y1="21" x2="17" y2="21" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/>
       </svg>
     ),
-    accent: T.tealBright,
     available: true,
   },
 ];
 
-// ─── Floating DNA dots background ─────────────────────────────────────────────
+// ─── Menu bar (same as GeneTree's) ────────────────────────────────────────────
 
-function DnaBackground() {
-  // Decorative double-helix dots rendered absolutely behind content
-  const dots = [];
-  for (let i = 0; i < 18; i++) {
-    const y = 5 + (i / 18) * 90;
-    const phase = (i / 18) * Math.PI * 2;
-    const x1 = 50 + Math.sin(phase) * 18;
-    const x2 = 50 - Math.sin(phase) * 18;
-    const r = 2.5 + Math.cos(phase) * 1.2;
-    const opacity = 0.04 + Math.abs(Math.cos(phase)) * 0.06;
-    dots.push(
-      <circle key={`a${i}`} cx={`${x1}%`} cy={`${y}%`} r={r} fill={T.teal} opacity={opacity} />,
-      <circle key={`b${i}`} cx={`${x2}%`} cy={`${y}%`} r={r} fill={T.tealBright} opacity={opacity * 0.7} />,
-    );
-    // Rungs
-    if (i % 2 === 0) {
-      dots.push(
-        <line key={`r${i}`} x1={`${x1}%`} y1={`${y}%`} x2={`${x2}%`} y2={`${y}%`}
-          stroke={T.slate} strokeWidth="0.5" opacity={opacity * 0.5} />
-      );
-    }
-  }
+function MenuBar() {
+  const { lang, switchLang, t } = useLanguage();
+  const [langOpen, setLangOpen] = useState(false);
+  const flag = (l) => `${GENETREE}data/images/${l === 'fr' ? 'fr' : 'eng'}.svg`;
+  const links = [
+    { href: `${GENETREE}index.html`,         label: t('home.nav.tool'), icon: '⌂' },
+    { href: `${GENETREE}docs/patient.html`,  label: t('home.nav.patient') },
+    { href: 'index.html',                     label: t('home.nav.genotree'), current: true },
+    { href: `${GENETREE}docs/guide.html`,    label: t('home.nav.guide'), icon: 'ℹ' },
+    { href: `${GENETREE}docs/about.html`,    label: t('home.nav.about') },
+  ];
   return (
-    <svg
-      style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none' }}
-      xmlns="http://www.w3.org/2000/svg"
-    >
-      {dots}
-    </svg>
+    <nav style={{ background: G.navy, minHeight: 50, display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', padding: '0 15px 0 30px' }}>
+      <div style={{ position: 'relative' }}>
+        <button
+          type="button"
+          onClick={() => setLangOpen((o) => !o)}
+          aria-haspopup="true"
+          aria-expanded={langOpen}
+          style={{ background: G.navy, color: G.lightBlue, border: 0, padding: '6px 12px', fontSize: 14, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 5, fontFamily: G.font }}
+        >
+          <img src={flag(lang)} alt="" width={20} height={14} onError={(e) => { e.currentTarget.style.display = 'none'; }} />
+          {lang === 'fr' ? 'Fr' : 'Eng'} <span style={{ fontSize: 9 }}>▼</span>
+        </button>
+        {langOpen && (
+          <div style={{ position: 'absolute', top: '100%', left: 0, background: G.navy, padding: 5, zIndex: 10, minWidth: '100%', borderRadius: 4, boxShadow: '0 6px 12px rgba(0,0,0,.175)' }}>
+            {['fr', 'en'].map((l) => (
+              <button
+                key={l}
+                type="button"
+                onClick={() => { switchLang(l); setLangOpen(false); }}
+                style={{ display: 'flex', alignItems: 'center', gap: 5, width: '100%', background: G.navy, color: G.lightBlue, border: 0, padding: '6px 12px', fontSize: 14, cursor: 'pointer', fontFamily: G.font }}
+              >
+                <img src={flag(l)} alt="" width={20} height={14} onError={(e) => { e.currentTarget.style.display = 'none'; }} />
+                {l === 'fr' ? 'Fr' : 'Eng'}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+      <ul style={{ display: 'flex', flexWrap: 'wrap', listStyle: 'none', margin: 0, padding: 0 }}>
+        {links.map((l) => (
+          <li key={l.href}>
+            <a
+              href={l.href}
+              aria-current={l.current ? 'page' : undefined}
+              style={{
+                display: 'block', padding: '15px', lineHeight: '20px', fontSize: 14,
+                color: G.lightBlue, textDecoration: 'none',
+                background: l.current ? 'rgba(219,233,245,0.12)' : 'transparent',
+              }}
+            >
+              {l.icon && <span aria-hidden="true">{l.icon}&nbsp;&nbsp;</span>}
+              {l.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
   );
 }
 
 // ─── Component ────────────────────────────────────────────────────────────────
 
+const container = { maxWidth: 1170, margin: '0 auto', padding: '0 15px', boxSizing: 'border-box', width: '100%' };
+
 export default function HomePage({ onSelect }) {
   const { t } = useLanguage();
   const [hovered, setHovered] = useState(null);
-
-  const subtitle = t('home.subtitle');
-  const chooseLabel = t('home.choose');
+  const tools = TOOLS.filter((tool) => !STATIC || tool.id in STATIC_PAGES);
 
   return (
-    <div style={{
-      minHeight: '100vh',
-      background: `linear-gradient(165deg, ${T.navyDeep} 0%, ${T.navy} 40%, ${T.navyMid} 100%)`,
-      display: 'flex',
-      flexDirection: 'column',
-      alignItems: 'center',
-      justifyContent: 'center',
-      padding: '40px 24px',
-      fontFamily: "'Inter', system-ui, -apple-system, sans-serif",
-      position: 'relative',
-      overflow: 'auto',
-    }}>
-      <DnaBackground />
+    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', background: '#fff', color: G.text, fontFamily: G.font, fontSize: 14, lineHeight: 1.42857, textAlign: 'left' }}>
+      <MenuBar />
 
-      {/* ── Header ──────────────────────────────────────────────────────── */}
-      <div style={{ textAlign: 'center', marginBottom: 52, position: 'relative', zIndex: 1 }}>
-        {/* Logo mark */}
-        <div style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          marginBottom: 20,
-        }}>
-          <GenoTreeLogo size={64} variant="color" animate />
+      {/* Banner (GeneTree's .jumbotron) */}
+      <header style={{ background: G.lightBlue, padding: '48px 0' }}>
+        <div style={{ ...container, display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 20, flexWrap: 'wrap' }}>
+          <div style={{ flex: '1 1 600px' }}>
+            <h1 style={{ fontStyle: 'italic', fontSize: 'clamp(40px, 8vw, 63px)', fontWeight: 500, color: G.text, margin: 0, lineHeight: 1.1 }}>
+              GenoTree
+            </h1>
+            <p style={{ fontSize: 'clamp(17px, 2.5vw, 21px)', fontWeight: 200, margin: '20px 0 0', maxWidth: 900 }}>
+              {t('home.lead')}
+            </p>
+          </div>
+          <a
+            href="https://github.com/JiMouse/GeneTree/"
+            style={{ background: G.primary, border: `1px solid ${G.primaryDk}`, color: '#fff', padding: '10px 16px', fontSize: 18, borderRadius: 6, textDecoration: 'none', lineHeight: 1.33 }}
+          >
+            GitHub
+          </a>
         </div>
+      </header>
 
-        {/* Wordmark */}
-        <h1 style={{
-          fontSize: 38,
-          fontWeight: 700,
-          color: T.white,
-          margin: '0 0 6px',
-          letterSpacing: '-0.04em',
-          lineHeight: 1.1,
-        }}>
-          Geno<span style={{ color: T.teal }}>Tree</span>
-        </h1>
+      <main style={{ ...container, padding: '30px 15px 40px', flex: 1 }}>
+        {/* Section header (as "Table" on GeneTree's page) */}
+        <h2 style={{ background: G.lightBlue, margin: '0 0 20px', padding: '10px 15px', fontSize: 24, fontWeight: 500, color: G.text }}>
+          {t('home.choose')}
+        </h2>
 
-        <p style={{
-          margin: 0,
-          fontSize: 14,
-          color: T.slate,
-          letterSpacing: '0.04em',
-          fontWeight: 400,
-        }}>
-          {subtitle}
-        </p>
-
-        {/* Accent line */}
-        <div style={{
-          width: 48,
-          height: 2,
-          background: `linear-gradient(90deg, ${T.teal}, ${T.tealBright})`,
-          borderRadius: 2,
-          margin: '20px auto 0',
-        }} />
-      </div>
-
-      {/* ── Section label ───────────────────────────────────────────────── */}
-      <p style={{
-        fontSize: 11,
-        fontWeight: 600,
-        color: T.slate,
-        letterSpacing: '0.12em',
-        textTransform: 'uppercase',
-        margin: '0 0 20px',
-        position: 'relative',
-        zIndex: 1,
-      }}>
-        {chooseLabel}
-      </p>
-
-      {/* ── Tool cards ──────────────────────────────────────────────────── */}
-      <div style={{
-        display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
-        gap: 16,
-        width: '100%',
-        maxWidth: 960,
-        position: 'relative',
-        zIndex: 1,
-      }}>
-        {TOOLS.filter((tool) => !STATIC || tool.id in STATIC_PAGES).map((tool) => {
-          const label = t(`home.tool.${tool.id}.label`);
-          const desc  = t(`home.tool.${tool.id}.desc`);
-          const badge = t(`home.tool.${tool.id}.badge`);
-          const isHov = hovered === tool.id;
-
-          return (
-            <button
-              key={tool.id}
-              disabled={!tool.available}
-              onClick={() => tool.available && onSelect(tool.id)}
-              onMouseEnter={() => setHovered(tool.id)}
-              onMouseLeave={() => setHovered(null)}
-              style={{
-                background: isHov ? T.cardHover : T.card,
-                border: `1px solid ${isHov ? tool.accent + '55' : T.cardBorder}`,
-                borderRadius: 16,
-                padding: '28px 26px',
-                textAlign: 'left',
-                cursor: tool.available ? 'pointer' : 'default',
-                opacity: tool.available ? 1 : 0.45,
-                transition: 'all 0.22s ease',
-                transform: isHov && tool.available ? 'translateY(-3px)' : 'none',
-                boxShadow: isHov && tool.available
-                  ? `0 8px 32px rgba(15,181,162,0.12), 0 0 0 1px ${tool.accent}22`
-                  : 'none',
-                display: 'flex',
-                flexDirection: 'column',
-                gap: 0,
-                backdropFilter: 'blur(12px)',
-                WebkitBackdropFilter: 'blur(12px)',
-              }}
-            >
-              {/* Icon + Badge */}
-              <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: 18 }}>
-                <div style={{
-                  width: 48,
-                  height: 48,
-                  borderRadius: 12,
-                  background: `${tool.accent}15`,
-                  color: tool.accent,
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  flexShrink: 0,
-                }}>
-                  {tool.icon}
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 20 }}>
+          {tools.map((tool) => {
+            const isHover = hovered === tool.id;
+            return (
+              <button
+                key={tool.id}
+                type="button"
+                onClick={() => tool.available && onSelect(tool.id)}
+                onMouseEnter={() => setHovered(tool.id)}
+                onMouseLeave={() => setHovered(null)}
+                disabled={!tool.available}
+                style={{
+                  textAlign: 'left', font: 'inherit', color: 'inherit',
+                  background: '#fff',
+                  border: `1px solid ${isHover ? G.primary : G.border}`,
+                  borderRadius: 4,
+                  padding: 20,
+                  display: 'flex', flexDirection: 'column', gap: 12,
+                  cursor: tool.available ? 'pointer' : 'default',
+                  boxShadow: isHover ? '0 2px 8px rgba(51,122,183,0.18)' : '0 1px 1px rgba(0,0,0,0.05)',
+                  transition: 'border-color .15s, box-shadow .15s',
+                }}
+              >
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <span style={{ width: 48, height: 48, borderRadius: 4, background: G.lightBlue, color: G.primary, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    {tool.icon}
+                  </span>
+                  <span style={{ fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.05em', color: G.muted, background: G.tint, border: `1px solid ${G.border}`, borderRadius: 3, padding: '2px 7px' }}>
+                    {t(`home.tool.${tool.id}.badge`)}
+                  </span>
                 </div>
-                <span style={{
-                  fontSize: 10,
-                  fontWeight: 600,
-                  letterSpacing: '0.08em',
-                  textTransform: 'uppercase',
-                  color: tool.accent,
-                  background: `${tool.accent}15`,
-                  padding: '3px 8px',
-                  borderRadius: 6,
-                }}>
-                  {badge}
+                <span style={{ fontSize: 18, fontWeight: 600, color: G.title }}>
+                  {t(`home.tool.${tool.id}.label`)}
                 </span>
-              </div>
+                <span style={{ flex: 1 }}>
+                  {t(`home.tool.${tool.id}.desc`)}
+                </span>
+                <span style={{
+                  alignSelf: 'flex-start',
+                  background: tool.available ? (isHover ? G.primaryHov : G.primary) : '#ccc',
+                  border: `1px solid ${G.primaryDk}`, color: '#fff',
+                  borderRadius: 4, padding: '6px 12px',
+                }}>
+                  {tool.available ? `${t('home.cta.open')} →` : t('home.cta.soon')}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </main>
 
-              {/* Title */}
-              <div style={{
-                fontSize: 17,
-                fontWeight: 600,
-                color: T.white,
-                marginBottom: 8,
-                letterSpacing: '-0.01em',
-              }}>
-                {label}
-              </div>
-
-              {/* Description */}
-              <div style={{
-                fontSize: 13,
-                color: T.slateLt,
-                lineHeight: 1.65,
-                marginBottom: 22,
-                flexGrow: 1,
-              }}>
-                {desc}
-              </div>
-
-              {/* CTA */}
-              <div style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: 6,
-                fontSize: 13,
-                fontWeight: 600,
-                color: tool.available ? tool.accent : T.slate,
-                transition: 'gap 0.2s',
-                ...(isHov ? { gap: 10 } : {}),
-              }}>
-                {tool.available ? t('home.cta.open') : t('home.cta.soon')}
-                {tool.available && (
-                  <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
-                    <path d="M3 7H11M8 4L11 7L8 10" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/>
-                  </svg>
-                )}
-              </div>
-            </button>
-          );
-        })}
-      </div>
-
-      {/* ── Footer ──────────────────────────────────────────────────────── */}
-      <p style={{
-        marginTop: 56,
-        fontSize: 11,
-        color: `${T.slate}99`,
-        textAlign: 'center',
-        letterSpacing: '0.03em',
-        position: 'relative',
-        zIndex: 1,
-      }}>
+      <footer style={{ textAlign: 'center', borderTop: `1px solid ${G.border}`, padding: '15px 0', color: G.muted, fontSize: 12 }}>
         {t('home.footer')}
-      </p>
-      {STATIC && (
-        <a
-          href="../index.html"
-          style={{ marginTop: 14, fontSize: 12, color: T.teal, position: 'relative', zIndex: 1 }}
-        >
-          ← GeneTree
-        </a>
-      )}
+      </footer>
     </div>
   );
 }
