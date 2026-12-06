@@ -12,6 +12,10 @@ const LanguageContext = createContext(null);
 function detectLanguage() {
   const stored = localStorage.getItem('genotree_lang');
   if (stored === 'en' || stored === 'fr') return stored;
+  // Otherwise follow GeneTree's choice (same site: localStorage "language" = fr | eng)
+  const genetree = localStorage.getItem('language');
+  if (genetree === 'fr') return 'fr';
+  if (genetree === 'eng') return 'en';
   const browserLang = navigator.languages
     ? navigator.languages[0]
     : navigator.language;
@@ -24,6 +28,7 @@ export function LanguageProvider({ children }) {
   const switchLang = useCallback((newLang) => {
     setLang(newLang);
     localStorage.setItem('genotree_lang', newLang);
+    localStorage.setItem('language', newLang === 'fr' ? 'fr' : 'eng'); // GeneTree follows too
   }, []);
 
   const t = useCallback((key) => {
