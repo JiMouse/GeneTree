@@ -49,7 +49,7 @@ export default function PrescriptionFormsPage({ onBack }) {
   }, [tokens]);
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="h-full overflow-y-auto bg-slate-50">
       {/* ── Header ─────────────────────────────────────────────── */}
       <div className="bg-white border-b border-slate-200">
         <div className="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
