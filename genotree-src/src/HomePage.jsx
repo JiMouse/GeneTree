@@ -162,7 +162,8 @@ export default function HomePage({ onSelect }) {
   const tools = TOOLS.filter((tool) => !STATIC || tool.id in STATIC_PAGES);
 
   return (
-    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', background: '#fff', color: G.text, fontFamily: G.font, fontSize: 14, lineHeight: 1.42857, textAlign: 'left' }}>
+    // height + overflowY: the page scrolls here, because index.css stops html/body/#root from scrolling
+    <div style={{ height: '100%', overflowY: 'auto', WebkitOverflowScrolling: 'touch', display: 'flex', flexDirection: 'column', background: '#fff', color: G.text, fontFamily: G.font, fontSize: 14, lineHeight: 1.42857, textAlign: 'left' }}>
       <MenuBar />
 
       {/* Banner (GeneTree's .jumbotron) */}
