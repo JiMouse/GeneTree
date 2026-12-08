@@ -16,6 +16,10 @@ Two sets of tests drive the tool (`index.html`) in a real browser with the mouse
 
 79 texts read by `js/text-family.js` without a browser, each checked against the exact preview it gives on the default family: siblings and children of known or unknown sex ("dont 2 filles", "2 enfants, un fils et une fille"), uncles and aunts ("son père a 2 frères", "côté maternel"), half-siblings on each side with one new partner of the parent, nephews and cousins through a named relative, cancers mapped to the table's keys (French and English, "K sein", bilateral breast cancer), other diseases kept as written, death and age, negations, a long anamnesis, what is listed for the user, and the table itself (disease columns, comment, year of birth, a brother or uncle already in the table reused, the same text applied twice), and a letter pasted from a PDF (`fixtures/courrier-oncogenetique.txt`, and `-interligne.txt` double spaced: lines cut inside a sentence, "Il est décédé." after "son père…", "deux de ses oncles… pour l'un… pour l'autre…, également décédés", "deux mélanomes, le premier… le second en 2022", a year of diagnosis turned into an age; the rows obtained are exactly `fixtures/courrier-oncogenetique.json`), and the index case's identity ("Madame DUPONT Marie, née … le 21/11/1960": *Nom Prénom*, date and year of birth, age; a relative's "Monsieur …" is not the index case), and twins ("sa sœur jumelle", "deux frères jumeaux", "de vrais jumeaux", "des jumeaux de 5 ans", "son père a un frère jumeau": JumDZ unless said otherwise, JumMZ only for the same sex), and a telegraphic family history, one relative per line (`fixtures/histoire-familiale-telegraphique.txt`, invented names: "Fratrie de N :" of the relative the line is about, "Mère" in a grandparent's line, a year of birth and a bracket per sister, great-uncles, great-grandparents, a half-aunt). Then 9 tests in the tool: the preview with nothing changed yet, *Ajouter à l'arbre* (rows, drawing, text of the letter), half-siblings and grandparents drawn, the preview hidden when the text changes, the hint when nothing is recognised, the English page, the oncogenetics letter pasted in (table, drawing, text of the letter) twins drawn as twins, and the telegraphic history drawn.
 
+## 4. Folder storage and Content-Security-Policy (`folder_csp.js`)
+
+6 tests: the tool works under its Content-Security-Policy with nothing blocked and no inline script left (table, drawing, text), a request to another site is blocked, the *Dossier* menu (choose a folder, save the family named after the index case, the question before replacing a file of the same name, reopen it from the list), the folder remembered on the next visit and the search box, the English texts and the language switch, and the read-only folder of browsers without the folder API (only the files at the top of the folder, in the formats the tool reads). Chrome's folder picker cannot be driven by a test: it is replaced by the browser's private folder (`navigator.storage.getDirectory()`), a real folder handle.
+
 ## Run
 
 ```bash
@@ -27,4 +31,5 @@ cd GeneTree/tests/tool-page
 node bugs.js http://localhost:8000/GeneTree/
 node grid_features.js http://localhost:8000/GeneTree/
 node free_text.js http://localhost:8000/GeneTree/
+node folder_csp.js http://localhost:8000/GeneTree/
 ```
