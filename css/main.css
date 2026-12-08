@@ -305,3 +305,16 @@ p.big {
   border-radius: 0px;
 }
 
+
+/* folder storage (js/folder-storage.js) */
+#folderPanel { padding: 10px; min-width: 420px; max-width: 520px; }
+#folderStatus { font-weight: bold; margin-bottom: 8px; word-break: break-all; }
+#folderPanel .folder-buttons { margin-bottom: 8px; }
+#folderPanel .folder-buttons .btn { margin: 0 4px 4px 0; }
+#folderFilter { margin-bottom: 6px; }
+#folderList { max-height: 320px; overflow-y: auto; margin-bottom: 6px; }
+#folderList .folder-file { display: flex; justify-content: space-between; gap: 10px; padding: 3px 4px; color: #333; }
+#folderList .folder-file:hover { background: #f5e7db; text-decoration: none; }
+#folderList .folder-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#folderList .folder-date { color: #888; white-space: nowrap; }
+#folderList .folder-empty { color: #888; font-style: italic; }
