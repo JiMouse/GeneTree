@@ -8,6 +8,10 @@
 	<meta name="viewport" content="width=device-width,maximum-scale=2">
 	<meta name="author" content="Jean-Marie Ravel">
 	<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+	<!-- Content-Security-Policy: the page may only load files from GeneTree itself and may send
+	     nothing to another site. With the folder storage, this keeps the families in the folder
+	     even if a script were ever changed. Keep scripts in .js files (no inline <script>). -->
+	<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; connect-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self'; object-src 'none'; form-action 'none'; base-uri 'self'">
 
 	<!-- load bootstrap dependencies -->
 	<script src="package/vendor/jquery/jquery.slim.min.js"></script>
@@ -36,26 +40,7 @@
 	<script src="package/jquery.inputmask.min.js"></script>
 
 	<!-- languages script -->
-	<script>
-		//check if one prefered langages is french else set english as default
-		var userLang = navigator.languages || navigator.userLanguage;
-		function isFr(lang) {
-			return /fr/.test(lang)
-		}
-		default_lang = (userLang.some(isFr) ? "fr" : "eng");
-
-		//define load lang : check if localStorage
-		var local_lang = localStorage.getItem("language");
-		if (local_lang !== undefined && local_lang !== null) {
-			load_lang = local_lang;
-		} else {
-			load_lang = default_lang;
-		}
-
-		//load languages scripts
-		document.write('<scr' + 'ipt type="text/javascript" src="lang/lang.' + load_lang + '.js"></sc' + 'ript>');
-		document.write('<scr' + 'ipt type="text/javascript" src="lang/story.' + load_lang + '.js"></sc' + 'ript>');
-	</script>
+	<script src="js/lang-loader.js"></script>
 
 	<!-- load pedigreejs -->
 	<script src="js/io.js"></script>
@@ -75,6 +60,7 @@
 	<script type="text/javascript" src="js/gedcom_parser.js"></script>
 	<script type="text/javascript" src="js/loadFiles.js"></script>
 	<script type="text/javascript" src="js/text-family.js"></script>
+	<script type="text/javascript" src="js/folder-storage.js"></script>
 
 	<!-- main css -->
 	<link rel="stylesheet" type="text/css" href="css/main.css">
@@ -85,63 +71,14 @@
 	<link rel="stylesheet" type="text/css" href="css/data-grid.css">
 
 	<!-- Display a loading icon until the page loads completely -->
-	<script>
-		$(window).on("load", function (e) {
-			$(".se-pre-con").fadeOut("slow");
-		});
-	</script>
+	<script src="js/preloader.js"></script>
 </head>
 
 <body>
 	<div class="se-pre-con"></div>
-	<script>
-		window.onbeforeunload = function (e) {
-			e = e || window.event;
-		
-			// For IE and Firefox prior to version 4
-			if (e) {
-				e.returnValue = 'Sure?';
-			}
-		
-			// For Safari
-			return 'Sure?';
-		};
-	</script>
+	<script src="js/leave-warning.js"></script>
 
-	<script>
-		$(document).ready(function () {
-			populateText=function() {
-				$('.lang').each(function () {
-					var value = $(this).attr('id');
-					if (typeof (lang[value]) != 'undefined') $('#' + value).text(lang[value]); //add text
-					if (typeof (title[value]) != 'undefined') $('#' + value).prop('title', title[value]); //add title
-					if (typeof (placeholder[value]) != 'undefined') $('#' + value).prop('placeholder', placeholder[value]); // add placeholder
-
-					// class yes and no
-					$('.lang.lang-yes').text(lang["yes"]);
-					$('.lang.lang-no').text(lang["no"]);
-					$('.lang.lang-unknown').text(lang["unknown"]);
-					$('.lang.lang-pos').text(lang["pos"]);
-					$('.lang.lang-neg').text(lang["neg"]);
-					$('.lang.lang-full').text(lang["full"]);
-					$('.lang.lang-untested').text(lang["untested"]);
-					$('.lang.lang-targeted').text(lang["targeted"]);
-
-				})
-			}
-			populateText();
-
-			//Load load_lang
-			setSetterLanguage(load_lang);
-
-			// (function () {
-			// 	var strLink = '/GeneTree/docs/'+ 'user-interface.html'
-			// 	document.getElementById("userLink").setAttribute("href", strLink);
-			// 	var strLink2 = '/GeneTree/docs/' + load_lang + '/guide.html'
-			// 	document.getElementById("guideLink").setAttribute("href", strLink2);
-			// })();
-		});
-	</script>
+	<script src="js/populate-text.js"></script>
 	<nav class="navbar navbar-default header">		
 		<div class="container-fluid">
 			<!-- Brand and toggle get grouped for better mobile display -->
@@ -188,7 +125,7 @@
 						</a>
 					</li>
 					<li>
-						<a class="headerlink" id="userLink" href="/GeneTree/docs/patient.html" style="color:#dbe9f5" onclick="pbuttons.reset(opts, opts.keep_proband_on_reset);">
+						<a class="headerlink" id="userLink" href="/GeneTree/docs/patient.html" style="color:#dbe9f5">
 							<span id="user_friendly" class="lang"></span>
 						</a>
 					</li>
@@ -267,22 +204,36 @@
 									background:#DDD;
 								}
 							</style>
-							<script>
-								document.getElementById('file-selector').onmouseover = function(){
-									$("#file-selector").css("background-color","rgba(211,211,211,1)");
-									$("#file-selector").css("border-color","rgba(120,120,90,1)");
-								};
-								document.getElementById('file-selector').onmouseleave = function(){
-									$("#file-selector").css("background-color","#fff");
-									$("#file-selector").css("border-color","#ccc");
-								};
-							</script>
+							<script src="js/file-selector.js"></script>
 						</li>
 						<li>
 							<label id="exportJson0" class="btn btn-default exportJson" style="margin-right:5px;">
 								<i class="fa fa-download"></i>
 								<span id="savePedigree" class="lang"></span>
 							</label>
+						</li>
+						<li>
+							<!-- folder storage (js/folder-storage.js): saved trees read and written in a chosen folder -->
+							<div class="dropdown" id="dropdownFolder" style="display:inline;">
+								<button id="folderMenu" class="btn btn-default dropdown-toggle" type="button" data-toggle="dropdown" style="margin-right:5px;">
+									<i class="fa fa-hdd-o"></i>
+									<span id="folderMenuText" class="lang"></span>
+									<span class="caret"></span>
+								</button>
+								<div class="dropdown-menu" id="folderPanel">
+									<p id="folderStatus"></p>
+									<div class="folder-buttons">
+										<button id="folderChoose" class="btn btn-default btn-sm" type="button"></button>
+										<button id="folderReconnect" class="btn btn-default btn-sm" type="button" style="display:none"></button>
+										<button id="folderSave" class="btn btn-primary btn-sm" type="button" style="display:none"></button>
+									</div>
+									<p id="folderSaved" class="text-success" style="display:none"></p>
+									<input id="folderFilter" class="form-control input-sm" type="search" style="display:none">
+									<ul id="folderList" class="list-unstyled"></ul>
+									<p id="folderNote" class="text-muted small"></p>
+									<input id="folderInput" type="file" webkitdirectory multiple style="display:none">
+								</div>
+							</div>
 						</li>
 					</ul>
 					<ul class="nav navbar-nav">
@@ -1089,43 +1040,7 @@
 				</div>
 				<div id="cancerList" style="background-color: white;" class='container'></div>
 
-				<script>
-					var container = document.getElementById('dataTable');
-
-					//check if sessionStorage
-					var hotData = JSON.parse(sessionStorage.getItem('hotData'));
-					if (hotData !== undefined && hotData !== null) {
-						load_hotData = hotData;
-					} else {
-						load_hotData = myData;
-					}
-
-					var hot = new DataGrid(container, {
-						data: load_hotData,
-						rowHeaders: true,//false
-						colHeaders: cols_headerOnco,
-						columns: colsOnco,
-						// colWidths: [60,60,60,60,60,65,60,60,65,60,80,60,80,60,80,100],
-						filters: true,
-						dropdownMenu: true,
-						className: 'htCenter htMiddle helvetica',
-						contextMenu: true,
-						outsideClickDeselects: false,
-						persistentState: true,
-						preventOverflow: 'vertical',
-						undo: true,
-						width: '100%',
-						height: '400px', //auto 400px 100%
-						manualRowMove: true,
-						rowHeights: 24,
-						rowHeaderWidth: 20,
-						licenseKey: 'non-commercial-and-evaluation',
-						afterChange: function (change, source) {
-							// save all data to local storge if the edit happens
-							sessionStorage.setItem('hotData', JSON.stringify(this.getSourceData()));
-						}
-					});
-				</script>
+				<script src="js/grid-init.js"></script>
 
 				<!-- create export buttons -->
 				<div style="padding-top: 15px;">
@@ -1554,15 +1469,7 @@
 			</defs>
 		</svg>
 	</div>
-	<script>
-		var patternsId = function () {//all id
-			items = ['circles-1', 'diagonal-stripe-1', 'dots-8', 'horizontal-stripe-2', 'vertical-stripe-2', 'crosshatch', 'lightstripe'];
-			for (let i = 0; i < items.length; i++) {
-				items[i] = 'url(#' + items[i] + ')';
-			}
-			return items
-		}
-	</script>
+	<script src="js/patterns.js"></script>
 </body>
 
 </html>

@@ -12,6 +12,7 @@ GeneTree is an integrated tool for clinical geneticists and genetic counsellors,
 - **A table that works like a spreadsheet:** keyboard editing, copy and paste with Excel, undo and redo, rows moved by dragging, lists for sex and options, a cancer or HPO picker for diseases.
 - **Family history in free text:** in *New family*, a text such as "Elle a 2 sœurs dont une décédée d'un cancer du sein à 45 ans. Sa mère : K ovaire à 52 ans, DCD à 60 ans. Il a un demi-frère paternel." is turned into rows of the table: siblings, half-siblings, children, parents, grandparents, uncles and aunts (and the children of a named relative: nephews, cousins, grandchildren), with their diseases and ages at diagnosis (cancers mapped to the table's cancer list; "deux mélanomes, le premier à 56 ans, le second en 2022"), death and age, twins ("sa sœur jumelle", "de vrais jumeaux"), and the index case's identity ("Madame DUPONT Marie, née le 21/11/1960"). A letter pasted from a PDF, with lines cut in the middle of sentences, is read as it is. *Analyser* shows what will be added or changed; *Ajouter à l'arbre* applies it. The text is read in the browser by `js/text-family.js`, with rules, without any model or server; what cannot be placed (a relative without a side, a cousin with no parent named…) is listed for entry in the table.
 - **Automatic text:** the personal and family history is written from the table, in French or English.
+- **Folder of saved trees** (*Dossier* menu): the trees are saved to and opened from a folder chosen once, for example on the hospital network, without going through downloads. Chrome and Edge only; Firefox and Safari can open a folder read-only. See [Health data](#health-data).
 - **Exports:** GeneTree JSON, TSV, PED, BOADICEA, CanRisk, GEDCOM, pedigreejs JSON; the drawing as SVG, image or PDF (print).
 - **Patient interface** ([docs/patient.html](https://jimouse.github.io/GeneTree/docs/patient.html)): a form the patient fills in before the consultation, on a computer or a phone, with the pedigree drawn beside it as they answer. It produces a GeneTree file that the patient sends to the practitioner, who opens it in the tool (and can export CanRisk from there).
 - **GenoTree** ([genotree/](https://jimouse.github.io/GeneTree/genotree/)): a second, newer interface, with its own clinician page, a more general patient questionnaire and a growth-assessment page. See [GenoTree](#genotree) below.
@@ -25,6 +26,15 @@ GeneTree is a static site: everything runs in the browser.
 - No third-party server is contacted: every library is served from this repository.
 - The tool keeps the family in the browser tab's session storage, which is cleared when the tab is closed.
 - The patient interface gives the patient files to download; how they reach the practitioner is the patient's and the department's choice.
+- The tool page has a Content-Security-Policy (a `<meta>` tag at the top of `index.html`): the browser lets the page load files only from GeneTree itself and blocks any request to another site, so the families could not be sent out even if a script were ever changed. Scripts must therefore stay in `.js` files: an inline `<script>` or an `onclick="…"` attribute is blocked.
+
+## Health data
+
+GeneTree processes the families on the user's computer, in the browser. GitHub only serves the program (HTML, JavaScript); no family data is sent to or stored on it, nor on any other server.
+
+With the *Dossier* menu, the trees are read from and written to a folder chosen by the user (File System Access API, Chrome and Edge). The page can reach only that folder, and only after the user allows it; the browser remembers which folder was chosen (not its content) and asks again for access on a later visit. The files are plain GeneTree JSON files, not encrypted: their protection is the folder's. Use a folder of the hospital's network, with its access rights and backups, rather than a personal computer or a personal cloud folder (Dropbox, Google Drive…), which would host health data outside the hospital.
+
+The institution that uses GeneTree remains responsible for the processing of the data (GDPR register, retention, patients' rights), as for any software used on its computers.
 
 ## Pages
 
@@ -63,6 +73,8 @@ npm run build      # optional: the compiled site, in genotree-src/dist/
 - `js/person-table.js`: the patient interface's cards (PersonTable).
 - `js/main.js`, `js/main_front.js`, `js/hotTable.js`, `js/indexWidgets.js`: the tool's logic (families, table rules, exports).
 - `js/text-family.js`: reads a free-text family history (French or English): `parseFamilyText()` finds the relatives and what is said of them, `planFamilyText()` gives the new table and the preview.
+- `js/folder-storage.js`: the *Dossier* menu (saved trees read and written in a chosen folder).
+- `js/lang-loader.js`, `js/populate-text.js`, `js/grid-init.js`…: the tool page's start-up scripts (kept out of `index.html` for the Content-Security-Policy).
 - `js/user-interface.js`: the patient interface's logic.
 - `js/pedigree.js`, `js/widgets.js`, `js/io.js`, `js/canrisk_file.js`…: pedigree drawing and file formats, from pedigreejs.
 - `lang/`: texts and text generation in French (`*.fr.js`) and English (`*.eng.js`).
@@ -72,7 +84,7 @@ npm run build      # optional: the compiled site, in genotree-src/dist/
 
 The tests drive the pages in a real browser (Playwright) with the mouse and keyboard, and check what the pages produce. See the README in each folder.
 
-- `tests/tool-page/`: the fixed bugs, the table's spreadsheet features and the free-text family history.
+- `tests/tool-page/`: the fixed bugs, the table's spreadsheet features, the free-text family history, the folder storage and the Content-Security-Policy.
 - `tests/patient-page/`: the fixed bugs, the questionnaire and the live pedigree.
 - `tests/language/`: the language switch on every page.
 
