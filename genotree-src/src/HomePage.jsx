@@ -9,7 +9,7 @@
  *   2. Add the matching case in main.jsx (and in STATIC_PAGES, staticMode.js)
  */
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useLanguage } from './i18n/LanguageContext.jsx';
 import { STATIC, STATIC_PAGES } from './config/staticMode.js';
 
@@ -90,9 +90,25 @@ const TOOLS = [
 
 // ─── Menu bar (same as GeneTree's) ────────────────────────────────────────────
 
+// Bootstrap's breakpoint: below 768 px, GeneTree folds its menu behind a ☰ button.
+const NARROW = '(max-width: 767px)';
+
+function useNarrow() {
+  const [narrow, setNarrow] = useState(() => window.matchMedia(NARROW).matches);
+  useEffect(() => {
+    const mq = window.matchMedia(NARROW);
+    const onChange = (e) => setNarrow(e.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+  return narrow;
+}
+
 function MenuBar() {
   const { lang, switchLang, t } = useLanguage();
+  const narrow = useNarrow();
   const [langOpen, setLangOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const flag = (l) => `${GENETREE}data/images/${l === 'fr' ? 'fr' : 'eng'}.svg`;
   const links = [
     { href: `${GENETREE}index.html`,         label: t('home.nav.tool'), icon: '⌂' },
@@ -101,53 +117,89 @@ function MenuBar() {
     { href: `${GENETREE}docs/guide.html`,    label: t('home.nav.guide'), icon: 'ℹ' },
     { href: `${GENETREE}docs/about.html`,    label: t('home.nav.about') },
   ];
-  return (
-    <nav style={{ background: G.navy, minHeight: 50, display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', padding: '0 15px 0 30px' }}>
-      <div style={{ position: 'relative' }}>
-        <button
-          type="button"
-          onClick={() => setLangOpen((o) => !o)}
-          aria-haspopup="true"
-          aria-expanded={langOpen}
-          style={{ background: G.navy, color: G.lightBlue, border: 0, padding: '6px 12px', fontSize: 14, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 5, fontFamily: G.font }}
-        >
-          <img src={flag(lang)} alt="" width={20} height={14} onError={(e) => { e.currentTarget.style.display = 'none'; }} />
-          {lang === 'fr' ? 'Fr' : 'Eng'} <span style={{ fontSize: 9 }}>▼</span>
-        </button>
-        {langOpen && (
-          <div style={{ position: 'absolute', top: '100%', left: 0, background: G.navy, padding: 5, zIndex: 10, minWidth: '100%', borderRadius: 4, boxShadow: '0 6px 12px rgba(0,0,0,.175)' }}>
-            {['fr', 'en'].map((l) => (
-              <button
-                key={l}
-                type="button"
-                onClick={() => { switchLang(l); setLangOpen(false); }}
-                style={{ display: 'flex', alignItems: 'center', gap: 5, width: '100%', background: G.navy, color: G.lightBlue, border: 0, padding: '6px 12px', fontSize: 14, cursor: 'pointer', fontFamily: G.font }}
-              >
-                <img src={flag(l)} alt="" width={20} height={14} onError={(e) => { e.currentTarget.style.display = 'none'; }} />
-                {l === 'fr' ? 'Fr' : 'Eng'}
-              </button>
+
+  const langMenu = (
+    <div style={{ position: 'relative', padding: narrow ? '5px 0' : 0 }}>
+      <button
+        type="button"
+        onClick={() => setLangOpen((o) => !o)}
+        aria-haspopup="true"
+        aria-expanded={langOpen}
+        style={{ background: G.navy, color: G.lightBlue, border: 0, padding: '6px 12px', fontSize: 14, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 5, fontFamily: G.font }}
+      >
+        <img src={flag(lang)} alt="" width={20} height={14} onError={(e) => { e.currentTarget.style.display = 'none'; }} />
+        {lang === 'fr' ? 'Fr' : 'Eng'} <span style={{ fontSize: 9 }}>▼</span>
+      </button>
+      {langOpen && (
+        <div style={{ position: narrow ? 'static' : 'absolute', top: '100%', left: 0, background: G.navy, padding: 5, zIndex: 10, minWidth: '100%', borderRadius: 4, boxShadow: narrow ? 'none' : '0 6px 12px rgba(0,0,0,.175)' }}>
+          {['fr', 'en'].map((l) => (
+            <button
+              key={l}
+              type="button"
+              onClick={() => { switchLang(l); setLangOpen(false); }}
+              style={{ display: 'flex', alignItems: 'center', gap: 5, width: '100%', background: G.navy, color: G.lightBlue, border: 0, padding: '6px 12px', fontSize: 14, cursor: 'pointer', fontFamily: G.font }}
+            >
+              <img src={flag(l)} alt="" width={20} height={14} onError={(e) => { e.currentTarget.style.display = 'none'; }} />
+              {l === 'fr' ? 'Fr' : 'Eng'}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+
+  const linkList = (
+    <ul style={{ display: 'flex', flexDirection: narrow ? 'column' : 'row', flexWrap: 'wrap', listStyle: 'none', margin: 0, padding: 0 }}>
+      {links.map((l) => (
+        <li key={l.href}>
+          <a
+            href={l.href}
+            aria-current={l.current ? 'page' : undefined}
+            style={{
+              display: 'block', padding: narrow ? '10px 15px' : '15px', lineHeight: '20px', fontSize: 14,
+              color: G.lightBlue, textDecoration: 'none',
+              background: l.current ? 'rgba(219,233,245,0.12)' : 'transparent',
+            }}
+          >
+            {l.icon && <span aria-hidden="true">{l.icon}&nbsp;&nbsp;</span>}
+            {l.label}
+          </a>
+        </li>
+      ))}
+    </ul>
+  );
+
+  if (narrow) {
+    return (
+      <nav style={{ flexShrink: 0, background: G.navy }}>
+        <div style={{ height: 50, display: 'flex', alignItems: 'center', justifyContent: 'flex-end', padding: '0 15px' }}>
+          <button
+            type="button"
+            onClick={() => setMenuOpen((o) => !o)}
+            aria-expanded={menuOpen}
+            aria-controls="genotree-menu"
+            aria-label="Navigation"
+            style={{ background: 'transparent', border: `1px solid ${G.lightBlue}`, borderRadius: 4, padding: '9px 10px', cursor: 'pointer', display: 'flex', flexDirection: 'column', gap: 4 }}
+          >
+            {[0, 1, 2].map((i) => (
+              <span key={i} style={{ display: 'block', width: 22, height: 2, borderRadius: 1, background: G.lightBlue }} />
             ))}
+          </button>
+        </div>
+        {menuOpen && (
+          <div id="genotree-menu" style={{ borderTop: `1px solid ${G.lightBlue}`, padding: '5px 0 10px' }}>
+            {langMenu}
+            {linkList}
           </div>
         )}
-      </div>
-      <ul style={{ display: 'flex', flexWrap: 'wrap', listStyle: 'none', margin: 0, padding: 0 }}>
-        {links.map((l) => (
-          <li key={l.href}>
-            <a
-              href={l.href}
-              aria-current={l.current ? 'page' : undefined}
-              style={{
-                display: 'block', padding: '15px', lineHeight: '20px', fontSize: 14,
-                color: G.lightBlue, textDecoration: 'none',
-                background: l.current ? 'rgba(219,233,245,0.12)' : 'transparent',
-              }}
-            >
-              {l.icon && <span aria-hidden="true">{l.icon}&nbsp;&nbsp;</span>}
-              {l.label}
-            </a>
-          </li>
-        ))}
-      </ul>
+      </nav>
+    );
+  }
+
+  return (
+    <nav style={{ flexShrink: 0, background: G.navy, minHeight: 50, display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', padding: '0 15px 0 30px' }}>
+      {langMenu}
+      {linkList}
     </nav>
   );
 }
@@ -163,11 +215,13 @@ export default function HomePage({ onSelect }) {
 
   return (
     // height + overflowY: the page scrolls here, because index.css stops html/body/#root from scrolling
+    // A column flex box of fixed height shrinks its children: the menu bar, banner and
+    // footer have flexShrink: 0, or the menu bar's wrapped links are cut off on phones.
     <div style={{ height: '100%', overflowY: 'auto', WebkitOverflowScrolling: 'touch', display: 'flex', flexDirection: 'column', background: '#fff', color: G.text, fontFamily: G.font, fontSize: 14, lineHeight: 1.42857, textAlign: 'left' }}>
       <MenuBar />
 
       {/* Banner (GeneTree's .jumbotron) */}
-      <header style={{ background: G.lightBlue, padding: '48px 0' }}>
+      <header style={{ flexShrink: 0, background: G.lightBlue, padding: '48px 0' }}>
         <div style={{ ...container, display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 20, flexWrap: 'wrap' }}>
           <div style={{ flex: '1 1 600px' }}>
             <h1 style={{ fontStyle: 'italic', fontSize: 'clamp(40px, 8vw, 63px)', fontWeight: 500, color: G.text, margin: 0, lineHeight: 1.1 }}>
@@ -243,7 +297,7 @@ export default function HomePage({ onSelect }) {
         </div>
       </main>
 
-      <footer style={{ textAlign: 'center', borderTop: `1px solid ${G.border}`, padding: '15px 0', color: G.muted, fontSize: 12 }}>
+      <footer style={{ flexShrink: 0, textAlign: 'center', borderTop: `1px solid ${G.border}`, padding: '15px 0', color: G.muted, fontSize: 12 }}>
         {t('home.footer')}
       </footer>
     </div>
