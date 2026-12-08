@@ -102,7 +102,7 @@ function MenuBar() {
     { href: `${GENETREE}docs/about.html`,    label: t('home.nav.about') },
   ];
   return (
-    <nav style={{ background: G.navy, minHeight: 50, display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', padding: '0 15px 0 30px' }}>
+    <nav style={{ flexShrink: 0, background: G.navy, minHeight: 50, display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', padding: '0 15px 0 30px' }}>
       <div style={{ position: 'relative' }}>
         <button
           type="button"
@@ -163,11 +163,13 @@ export default function HomePage({ onSelect }) {
 
   return (
     // height + overflowY: the page scrolls here, because index.css stops html/body/#root from scrolling
+    // A column flex box of fixed height shrinks its children: the menu bar, banner and
+    // footer have flexShrink: 0, or the menu bar's wrapped links are cut off on phones.
     <div style={{ height: '100%', overflowY: 'auto', WebkitOverflowScrolling: 'touch', display: 'flex', flexDirection: 'column', background: '#fff', color: G.text, fontFamily: G.font, fontSize: 14, lineHeight: 1.42857, textAlign: 'left' }}>
       <MenuBar />
 
       {/* Banner (GeneTree's .jumbotron) */}
-      <header style={{ background: G.lightBlue, padding: '48px 0' }}>
+      <header style={{ flexShrink: 0, background: G.lightBlue, padding: '48px 0' }}>
         <div style={{ ...container, display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 20, flexWrap: 'wrap' }}>
           <div style={{ flex: '1 1 600px' }}>
             <h1 style={{ fontStyle: 'italic', fontSize: 'clamp(40px, 8vw, 63px)', fontWeight: 500, color: G.text, margin: 0, lineHeight: 1.1 }}>
@@ -243,7 +245,7 @@ export default function HomePage({ onSelect }) {
         </div>
       </main>
 
-      <footer style={{ textAlign: 'center', borderTop: `1px solid ${G.border}`, padding: '15px 0', color: G.muted, fontSize: 12 }}>
+      <footer style={{ flexShrink: 0, textAlign: 'center', borderTop: `1px solid ${G.border}`, padding: '15px 0', color: G.muted, fontSize: 12 }}>
         {t('home.footer')}
       </footer>
     </div>
