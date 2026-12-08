@@ -73,6 +73,14 @@ function formatRelative(iso) {
   return new Date(iso).toLocaleDateString();
 }
 
+// Every top-level key of the full pedigree state except individuals/partnerships
+// (familyId, _layout, _settings, _patientMeta, ...), sent to the server as "extra".
+function getExtra(fullState) {
+  if (!fullState) return {};
+  const { individuals: _i, partnerships: _p, ...extra } = fullState;
+  return extra;
+}
+
 export default function PedigreeLibrary({ open, onClose, currentPedigree, onLoad }) {
   const auth = useAuth();
   const [tab, setTab] = useState("save");
@@ -132,12 +140,14 @@ export default function PedigreeLibrary({ open, onClose, currentPedigree, onLoad
         shared_with_center: sharedWithCenter && !!auth.currentUser?.center_id,
         individuals: currentPedigree?.individuals || [],
         partnerships: currentPedigree?.partnerships || [],
+        extra: getExtra(currentPedigree?.getFullState?.()),
       });
       setSaveSuccess(`Saved as "${result.family_name}"`);
       // Update pedigreeId in parent without closing
       onLoad({
         individuals: result.individuals,
         partnerships: result.partnerships,
+        extra: result.extra,
         pedigreeId: result.pedigree_id,
         readOnly: false,
         keepOpen: true,
@@ -159,6 +169,7 @@ export default function PedigreeLibrary({ open, onClose, currentPedigree, onLoad
     onLoad({
       individuals: ped.individuals,
       partnerships: ped.partnerships,
+      extra: ped.extra,
       pedigreeId: ped.pedigree_id,
       readOnly,
     });
