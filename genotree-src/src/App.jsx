@@ -1895,7 +1895,7 @@ const handleImportFHIR = (e) => {
           } else if (Array.isArray(jsonData)) {
             parsedData = parseGeneTreeJSON(content);
           } else {
-            parsedData = jsonData;
+            parsedData = applySavedState(jsonData);
           }
         } else if (content.trimStart().startsWith('##CanRisk')) {
           parsedData = parseCanRiskFile(content);
@@ -1927,8 +1927,30 @@ const handleImportFHIR = (e) => {
     downloadBlob(new Blob([txt], {type:"text/plain"}), `pedigree_${type}_${data.familyId}.txt`);
   };
 
+  // Pedigree data + view state (layout, settings) as one saveable object
+  const buildSavedState = () => ({
+    ...data,
+    _layout: { legendPos, conditionLabelPositions, commentPositions },
+    _settings: settings,
+  });
+
+  // Applies the view state carried by a saved object and returns the pedigree data without it
+  const applySavedState = (saved) => {
+    if (!saved || typeof saved !== 'object') return saved;
+    const { _layout, _settings, ...pedigree } = saved;
+    if (_layout && typeof _layout === 'object') {
+      if (_layout.legendPos) setLegendPos(_layout.legendPos);
+      setConditionLabelPositions(_layout.conditionLabelPositions || {});
+      setCommentPositions(_layout.commentPositions || {});
+    }
+    if (_settings && typeof _settings === 'object') {
+      setSettings(prev => ({ ...prev, ..._settings }));
+    }
+    return pedigree;
+  };
+
   const handleExportJSON = () => {
-    downloadBlob(new Blob([JSON.stringify(data,null,2)], {type:"application/json"}), `pedigree_${data.familyId}.json`);
+    downloadBlob(new Blob([JSON.stringify(buildSavedState(),null,2)], {type:"application/json"}), `pedigree_${data.familyId}.json`);
   };
 
   const handleExportGEDCOM = () => {
@@ -2702,9 +2724,11 @@ const parseGEDCOM = (content) => {
       {!STATIC && <PedigreeLibrary
         open={libraryOpen}
         onClose={() => setLibraryOpen(false)}
-        currentPedigree={{ individuals: data.individuals, partnerships: [], pedigreeId: activePedigreeId }}
-        onLoad={({ individuals: inds, partnerships: _parts, pedigreeId, readOnly: ro, keepOpen }) => {
-          setData(prev => ({ ...prev, individuals: inds }));
+        currentPedigree={{ individuals: data.individuals, partnerships: [], pedigreeId: activePedigreeId, getFullState: buildSavedState }}
+        onLoad={({ individuals: inds, partnerships: _parts, extra, pedigreeId, readOnly: ro, keepOpen }) => {
+          // Older saves have no _layout: reset label positions so the previous pedigree's don't linger
+          const pedigreeExtra = applySavedState({ _layout: {}, ...(extra || {}) });
+          setData(prev => ({ familyId: prev.familyId, ...pedigreeExtra, individuals: inds }));
           setActivePedigreeId(pedigreeId);
           setReadOnly(ro || false);
           if (!keepOpen) setLibraryOpen(false);
