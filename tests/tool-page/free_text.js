@@ -151,7 +151,7 @@ same(TELEGRAPHIC, '~Index: MORO Lina / +Grand-Père pat: décédé(e) (41 ans) /
   + '+Tante mat: cancer sein (46 ans), né(e) en 1969 / +Arrière-grand-père mat / +Arrière-grand-mère mat: cancer gynécologique, décédé(e) (40 ans) en 1950 / '
   + '+Grand-oncle mat: 80 ans / +Grand-oncle mat2: 80 ans / +Arrière-grand-père mat2 / +Arrière-grand-mère mat2 / +Grand-oncle mat3: décédé(e) / +Grand-oncle mat4: décédé(e) / '
   + '+Grand-tante mat: cancer sein (60 ans), cancer sein2 (85 ans) / +Grand-tante mat2: cancer de la vessie / +Frère: né(e) en 2001 / '
-  + '+Sœur: cancer sein (24 ans), MORO Zoé / ~Père: né(e) en 1972 / ~Mère: né(e) en 1966');
+  + '+Sœur: cancer sein (24 ans), MORO Zoé / ~Père: né(e) en 1972 / ~Mère: thyroïdectomie, né(e) en 1966');
 unit('telegraphic history: the cousins are the children of the right aunt, the great-grandmother is the grandfather\'s mother', () => {
   const p = plan(TELEGRAPHIC), r = (n) => row(p, n), id = (n) => r(n).IndivID;
   expect(r('Cousin(e)').MothID === id('Tante pat') && r('Cousin').MothID === id('Tante pat2') && r('Cousin2').MothID === id('Tante pat3') && r('Cousine').MothID === id('Demi-tante pat'), 'cousins');
@@ -242,6 +242,47 @@ unit('courrier-fratrie: a man with 3 siblings, a niece BRCA2+ daughter of the de
   expect(r('Frère').dbirth === '14/05/1962' && r('Frère').Yob === '1962' && r('Frère').Age === '64', 'brother ' + JSON.stringify(r('Frère')));
   expect(['Fille', 'Fille2', 'Fils'].every(n => r(n).FathID === '1') && r('Fille').Yob === '2005' && r('Fils').Age === '28', 'children');
   expect(row(p, 'Père').Disease1 === 'cancer_poumon' && row(p, 'Mère').Disease1 === 'polypes' && !p.unhandled.length, 'parents');
+});
+
+// a group listed after ":" — "2 frères : 1 décédé…, 1 frère…"; the children in brackets are each one's
+same('Il a 2 frères : 1 décédé à 82 ans (AVC, 2 fils) et 1 frère né en 1948 (1 fille).', '+Frère: AVC, décédé(e) (82 ans) / +Frère2: né(e) en 1948 / +Conjoint(e) de Frère / +Neveu / +Neveu2 / +Conjoint(e) de Frère2 / +Nièce');
+same('Elle a 3 sœurs : une décédée à 60 ans, une née en 1950 et une vivante.', '+Sœur: décédé(e) (60 ans) / +Sœur2: né(e) en 1950 / +Sœur3');
+same('Sa sœur née en 1968 (1 fille née en 1991 et 1 fils né en 1994).', '+Sœur: né(e) en 1968 / +Conjoint(e) de Sœur / +Nièce: né(e) en 1991 / +Neveu: né(e) en 1994');
+// first names in a sibship; one more than counted: the index case is perhaps one of them
+same('Fratrie de 3 : Claire née en 1963 et Thomas né en 1966.', '+Sœur: Claire, né(e) en 1963 / +Frère: Thomas, né(e) en 1966');
+unit('"Fratrie de 2" with two names: said in what was not read', () => {
+  const p = plan('Fratrie de 2 : Claire née en 1963 et Thomas né en 1966.');
+  expect(p.rows.length === 5 && p.unhandled.length === 1 && p.unhandled[0].reason === 'sibship' && p.unhandled[0].text === 'Fratrie de 2', JSON.stringify(p.unhandled));
+});
+same('Sa sœur Lucienne, cancer du sein.', '+Sœur: cancer sein, Lucienne');
+same('Son père, Cancer du côlon à 60 ans.', '~Père: cancer colon (60 ans)');
+same('Mère née en 1950. Fratrie de 2 : une sœur.', '+Grand-Père mat / +Grand-Mère mat / +Tante mat / ~Mère: né(e) en 1950');
+// diseases that are not cancers, without a verb; notes in the comment; a date after a maiden name
+same('Son père a eu un AVC à 70 ans. Sa mère, maladie de Parkinson, décédée à 80 ans.', '~Père: AVC (70 ans) / ~Mère: maladie de Parkinson, décédé(e) (80 ans)');
+same('His brother had a stroke at 60. Her sister, Alzheimer\'s disease.', '+Brother: stroke (60 y) / +Sister: Alzheimer\'s disease', eng);
+same('Son frère est décédé à 30 ans (AVP).', '+Frère: AVP, décédé(e) (30 ans)');
+same('Sa mère, Mme Marthe DURAND née VIGNAL le 12/09/1944, cancer du sein.', '~Mère: cancer sein, DURAND Marthe, né(e) le 12/09/1944 (82 ans)');
+same('Sa sœur a un cancer du sein à 50 ans, récidive à 2 cm de la première tumeur.', '+Sœur: cancer sein (50 ans)');
+// fixtures/histoire-parents-fratries.txt (invented names and dates): both sides, sibships listed with ":", first names
+const PARENTS = fs.readFileSync(path.join(__dirname, 'fixtures/histoire-parents-fratries.txt'), 'utf8');
+unit('histoire-parents-fratries: every relative in the right place', () => {
+  const p = plan(PARENTS), r = (n) => row(p, n), kids = (n) => p.rows.filter(x => x.FathID === r(n).IndivID || x.MothID === r(n).IndivID).map(x => x.Name);
+  expect(p.rows.length === 56, 'rows ' + p.rows.length);
+  // father's side: one aunt (1 daughter), two uncles (4 sons, 2 sons)
+  expect(r('Père').Disease1 === 'cancer_foie' && /cirrhose alcoolique/.test(r('Père').Disease2) && /sigmoïdectomie pour inflammation, 52 ans \(1991\)/.test(r('Père').comment) && r('Père').Age === '80', 'father ' + JSON.stringify(r('Père')));
+  expect(kids('Tante pat').join() === 'Cousine' && kids('Oncle pat').length === 4 && kids('Oncle pat2').length === 2, 'paternal cousins');
+  expect(r('Oncle pat').Disease1 === 'AVC' && r('Oncle pat2').Yob === '1948' && r('Oncle pat2').Disease1 === 'polypes', 'paternal uncles');
+  // mother: civil name, date of birth after the maiden name, three breast cancers and Alzheimer
+  expect(r('Mère').civil_name === 'DURAND Marthe' && r('Mère').dbirth === '12/09/1944' && r('Mère').Deceased === '1' && r('Mère').Disease1 === 'cancer_sein' && r('Mère').Age1 === '58', 'mother ' + JSON.stringify(r('Mère')));
+  // mother's side: four uncles, each his children; the great-uncle's daughter; the great-grandmother
+  expect(['Oncle mat', 'Oncle mat2', 'Oncle mat3', 'Oncle mat4'].map(n => kids(n).length).join() === '3,0,1,2', 'maternal cousins ' + ['Oncle mat', 'Oncle mat2', 'Oncle mat3', 'Oncle mat4'].map(kids).join(' | '));
+  expect(r('Oncle mat2').comment === 'AVP' && r('Oncle mat3').Disease2 === 'problème cardiaque' && r('Grand-Père mat').Disease1 === 'cancer_orl', 'maternal uncles');
+  expect(r('Fille de Grand-oncle mat').civil_name === 'Lucienne' && r('Fille de Grand-oncle mat').Disease1 === 'cancer_sein' && r('Grand-oncle mat').FathID === r('Grand-Père mat').FathID, 'great-uncle\'s daughter');
+  expect(r('Arrière-grand-mère mat2').Disease1 === 'cancer_sein' && kids('Arrière-grand-mère mat2').length === 5, 'great-grandmother');
+  // the index case's sibship: three first names, children in brackets
+  expect(r('Sœur').civil_name === 'Claire' && r('Sœur2').civil_name === 'Agnès' && r('Frère').civil_name === 'Thomas' && r('Frère').Sex === 'M', 'siblings');
+  expect(kids('Sœur').join() === 'Nièce,Nièce2' && kids('Sœur2').join() === 'Nièce3,Neveu' && kids('Frère').join() === 'Nièce4' && r('Neveu').Yob === '1994', 'nephews and nieces');
+  expect(p.unhandled.length === 1 && p.unhandled[0].reason === 'sibship', JSON.stringify(p.unhandled));
 });
 
 unit('the same text twice: the two melanomas are not added again', () => {

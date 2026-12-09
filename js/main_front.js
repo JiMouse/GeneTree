@@ -256,7 +256,7 @@ $(document).ready(function() {
     }
     function freeTextUnhandled($out, unhandled) {
         if (!unhandled.length) return;
-        var reasons = {side: lang.ft_reason_side, sex: lang.ft_reason_sex};
+        var reasons = {side: lang.ft_reason_side, sex: lang.ft_reason_sex, sibship: lang.ft_reason_sibship};
         $out.append($('<div>').css({'color': '#a94442', 'padding-top': '3px'}).text(lang.freeTextUnhandled + unhandled.map(function (u) {
             return u.text + (reasons[u.reason] ? ' (' + reasons[u.reason] + ')' : '');
         }).join(' ; ')));
