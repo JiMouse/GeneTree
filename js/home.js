@@ -4,7 +4,7 @@
 // (/GeneTree/?debug, /GeneTree/#…) are forwarded to it, before anything is drawn.
 (function () {
 	if (window.location.search || window.location.hash) {
-		window.location.replace('outil.html' + window.location.search + window.location.hash);
+		window.location.replace('tool.html' + window.location.search + window.location.hash);
 	}
 })();
 
