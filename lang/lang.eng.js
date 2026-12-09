@@ -320,6 +320,8 @@ var lang = {
     ft_born:"born {date}",
     ft_bornIn:"born in {year}",
     ft_inYear:"in {year}",
+    ft_sexM:"male",
+    ft_sexF:"female",
     ft_otherPartnerOf:"Other partner of {name}",
     ft_fatherOf:"Father of {name}",
     ft_motherOf:"Mother of {name}",
