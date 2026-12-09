@@ -65,9 +65,8 @@ async function loadExternalData(newLang, rootPath) {
     const HPO_path = rootPath + (newLang === "fr" ? 'data/HPO_fr_CISMeF_1611083.txt' : 'data/HPO_eng_20200726.txt');
     const ORPHA_path = rootPath + 'data/ORPHAnomenclature_fr.xml.txt';
 
-    // Load both files asynchronously
-    const hpoData = await loadHPOFile(HPO_path);
-    const orphaData = await loadHPOFile(ORPHA_path);
+    // Load both files at the same time
+    const [hpoData, orphaData] = await Promise.all([loadHPOFile(HPO_path), loadHPOFile(ORPHA_path)]);
 
     // Store them in global variables
     HPOArr = hpoData || [];
@@ -77,11 +76,16 @@ async function loadExternalData(newLang, rootPath) {
     HPOArr = HPOArr.concat(OrphaArr);
 }
 
-// Example of how to call loadExternalData
-async function initApp() {
-    await loadExternalData(load_lang, '');
-    // You can now safely use HPOArr
-    console.log(HPOArr);
+// The HPO and Orphanet lists (about 1 MB) are only needed for the HPO disease list: they are
+// loaded once the page is shown, so that they do not slow down its opening.
+function initApp() {
+    const start = function () { loadExternalData(load_lang, ''); };
+    const later = function () {
+        if (window.requestIdleCallback) requestIdleCallback(start, { timeout: 2000 });
+        else setTimeout(start, 200);
+    };
+    if (document.readyState === 'complete') later();
+    else window.addEventListener('load', later);
 }
 
 // Initialize app

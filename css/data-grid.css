@@ -26,6 +26,11 @@
 .dg-table td.helvetica { font-family: Helvetica, Arial, sans-serif; font-size: 13px; }
 .dg-table td.white { background: #fff; }
 .dg-table td.red { background: red; }
+/* Name of the index case's father and mother */
+.dg-table td.gt-index-father { background: #d6e8fa; }
+.dg-table td.gt-index-mother { background: #fbdbe7; }
+.dg-table td.dg-sel.gt-index-father { background-color: #bcd7f3; }
+.dg-table td.dg-sel.gt-index-mother { background-color: #f3c3d5; }
 .dg-table td.dg-list::after { content: '\25BE'; color: #8aa3bb; margin-left: 4px; font-size: 10px; }
 .dg-table td input[type=checkbox] { margin: 0; vertical-align: middle; cursor: pointer; }
 

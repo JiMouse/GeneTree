@@ -7,7 +7,12 @@ function JSONToPEDConvertor(JSONData, toKeep) {
         row = "",
         fileName = 'GeneTree_ped_'+ getFormattedTime() +'.txt';
     
-    var subsets = _.map(arrData, function(elm) { return _.pick(elm, toKeep); });
+    // keep only the toKeep columns, in the order of toKeep (as lodash's _.pick did)
+    var subsets = arrData.map(function(elm) {
+        var o = {};
+        toKeep.forEach(function(k) { if (k in elm) o[k] = elm[k]; });
+        return o;
+    });
     var arrData = subsets
 
     // Adding each rows of the table and convert in column 'Sex' M to 1 and F to 2
@@ -603,12 +608,13 @@ function getChildListFromHot(obj,row) { //to do
     };
 }
 
+// Today's date for file names: 2026-12-09 (two-digit month and day, so files sort by date)
 function getFormattedTime() {
     var today = new Date();
     var y = today.getFullYear();
     var m = today.getMonth() + 1; // JavaScript months are 0-based.
     var d = today.getDate();
-    return y + "-" + m + "-" + d;
+    return y + "-" + (m < 10 ? "0" : "") + m + "-" + (d < 10 ? "0" : "") + d;
 }
 
 // BOADICEA / CanRisk check: every family member with a cancer used by CanRisk (breast,
@@ -1174,6 +1180,7 @@ function updateLangage(oldLang, newLang) {
     filesLoaded.then(function() {
         languageSwitching = null;
         populateText();
+        autoStory();  // the clinical history in the new language
         if (typeof window.onLanguageChanged === 'function') window.onLanguageChanged(newLang);
 
         //update hot settings
@@ -1259,10 +1266,24 @@ function updateLangage(oldLang, newLang) {
     });   
 }
 
+// Clinical history text. It takes a few milliseconds (under 5 ms for 80 people), so it is
+// rebuilt by itself after each change of the table (autoStory); the button rebuilds it at once.
+var storyEdited = false;  // the user has typed in the text: kept until the button is clicked
 function loadStory(){
     let myDeepClone = JSON.stringify(hot.getSourceData()),
         obj = FormatToPedigreeJS(JSON.parse(myDeepClone));
     document.getElementById('story').innerHTML = buildStoryText(obj);
+    storyEdited = false;
+}
+
+var autoStoryTimer = null;
+function autoStory() {
+    if (!document.getElementById('story')) return;
+    clearTimeout(autoStoryTimer);
+    autoStoryTimer = setTimeout(function () {
+        if (storyEdited) return;
+        try { loadStory(); } catch (e) { console.warn('story', e); } // table being edited: keep the last text
+    }, 250);
 }
 
 function checkOption(obj,k,key) {

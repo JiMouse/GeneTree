@@ -15,6 +15,7 @@
  *   (single and batch), populateFromArray, updateSettings, render, setCellMeta,
  *   getCellMeta, selectCell, getSelectedLast, getSelected, getCell, countRows,
  *   countCols, scrollViewportTo, getPlugin('exportFile').downloadFile, addHook.
+ * Extra setting: cellClass(row, prop, rows) -> class names added to a cell.
  * Hooks: afterChange, afterSelectionEndByProp, beforeRemoveRow, afterRemoveRow,
  *   beforeRowMove, afterRowMove (and afterChange given in the settings).
  *
@@ -188,7 +189,9 @@
       rowsTouched[row] = true;
     });
     if (this._group) Array.prototype.push.apply(this._group.changes, done);
-    if (this.tbody.rows.length !== this.data.length) this.render();
+    // a change of the links between rows can change the cellClass of other rows: render them all
+    var links = this.settings.cellClass && done.some(function (d) { return /^(IndivID|FathID|MothID|proband)$/.test(d[1]); });
+    if (links || this.tbody.rows.length !== this.data.length) this.render();
     else Object.keys(rowsTouched).forEach(function (r) { self._renderRow(+r); });
     if (done.length) this._run('afterChange', done, source || 'edit');
   };
@@ -406,6 +409,10 @@
     if (this.editor && this.editor.row === r && this.editor.col === c) return;
     var p = this._cellProps(r, c), value = this.data[r] ? this.data[r][p.prop] : null;
     td.className = (p.className || this.settings.className || '') + (p.type === 'numeric' ? ' htNumeric' : '');
+    if (typeof this.settings.cellClass === 'function') {   // extra class from the row's data
+      var extra = this.settings.cellClass.call(this, r, p.prop, this.data);
+      if (extra) td.className += ' ' + extra;
+    }
     td.innerHTML = '';
     if (typeof p.renderer === 'function') p.renderer.call(this, this, td, r, c, p.prop, value, p);
     else if (p.type === 'checkbox') {

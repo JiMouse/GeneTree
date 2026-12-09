@@ -1297,7 +1297,9 @@
         return newdataset;
 	}
 
-	// get height in pixels
+	// get height in pixels (measured once per value: measuring forces a layout of the page,
+	// which made the drawing of a large family slow)
+	var pxCache = {};
 	function getPx(emVal){
 		if (emVal === parseInt(emVal, 10)) // test if integer
 			return emVal;
@@ -1306,9 +1308,11 @@
 			return emVal.replace('px', '');
 		else if(emVal.indexOf("em") === -1)
 			return emVal;
+		if(pxCache[emVal]) return pxCache[emVal];
 		var adiv = $('<div style="display: none; font-size: '+emVal+'; margin: 0; padding:0; height: auto; line-height: 1; border:0;">&nbsp;</div>').appendTo('body');
 		var hgt = adiv.height();
 		adiv.remove();
+		if(hgt > 0) pxCache[emVal] = hgt;
 		return hgt;
 	};
 
