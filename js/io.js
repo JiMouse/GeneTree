@@ -168,7 +168,7 @@
 		// End buttons
 
 		$('#print').click(function(e) {
-			io.print(io.get_printable_svg(opts));
+			io.print_pedigree(opts);
 		});
 
 		$('#svg_download').click(function(e) {
@@ -346,8 +346,75 @@
 		document.body.appendChild(a); a.click(); document.body.removeChild(a);
 	};
 
+	// editing buttons of the drawing (hidden until the mouse is over a person): not printed
+	var EDIT_WIDGETS = '.popup_selection, .indi_rect, .addchild, .addsibling, .addpartner, .addparents, .delete, .settings, .line_drag_selection';
+
+	// Box around what is drawn (symbols, lines, names and labels), in the coordinates of
+	// the .diagram group, without the editing buttons
+	function drawn_bounds(diagram) {
+		var screen = diagram.getScreenCTM();
+		if(!screen) return null;
+		var inv = screen.inverse(), b = {x1: Infinity, y1: Infinity, x2: -Infinity, y2: -Infinity};
+		$(diagram).find('*').each(function() {
+			if(this.tagName === 'g' || !this.getBBox || $(this).closest('defs').length || $(this).is(EDIT_WIDGETS)) return;
+			if(parseFloat(window.getComputedStyle(this).opacity) === 0) return;
+			var bb = this.getBBox(), ctm = this.getScreenCTM();
+			if(!ctm || (!bb.width && !bb.height)) return;
+			var m = inv.multiply(ctm);
+			[[bb.x, bb.y], [bb.x+bb.width, bb.y], [bb.x, bb.y+bb.height], [bb.x+bb.width, bb.y+bb.height]].forEach(function(c) {
+				var x = m.a*c[0] + m.c*c[1] + m.e, y = m.b*c[0] + m.d*c[1] + m.f;
+				if(x < b.x1) b.x1 = x; if(x > b.x2) b.x2 = x;
+				if(y < b.y1) b.y1 = y; if(y > b.y2) b.y2 = y;
+			});
+		});
+		return isFinite(b.x1) ? {x: b.x1, y: b.y1, width: b.x2-b.x1, height: b.y2-b.y1} : null;
+	}
+
+	// A copy of the drawn pedigree cropped to the family (labels included), without the
+	// zoom of the screen, the frame and the editing buttons: it fills the box it is put in.
+	io.fitted_svg = function(opts) {
+		var live = $('#'+opts.targetDiv).find('svg').get(0);
+		if(!live) return null;
+		var diagram = $(live).find('.diagram').get(0), bb = null;
+		try { bb = drawn_bounds(diagram); } catch(e) { console.warn(e); }
+		var copy = $(live.cloneNode(true));
+		copy.children('rect').first().remove();				// frame of the screen
+		copy.find(EDIT_WIDGETS).remove();
+		copy.find('.diagram').removeAttr('transform');		// zoom and drag of the screen
+		if(bb && bb.width > 0 && bb.height > 0) {
+			var pad = opts.symbol_size/2;
+			copy.get(0).setAttribute('viewBox', [bb.x-pad, bb.y-pad, bb.width+2*pad, bb.height+2*pad].join(' '));
+		}
+		copy.get(0).setAttribute('preserveAspectRatio', 'xMidYMid meet');
+		copy.removeAttr('width').removeAttr('height');
+		return copy;
+	};
+
+	// Print the pedigree on one A4 page in landscape (the usual shape of a family tree),
+	// enlarged or reduced to fill the page, with the index case's name and the date above it.
+	io.print_pedigree = function(opts) {
+		var svg = io.fitted_svg(opts);
+		if(!svg) return;
+		var dataset = pedcache.current(opts) || opts.dataset || [], title = '';
+		var proband = $.grep(dataset, function(p){ return p.proband; })[0];
+		if(proband && proband.civil_name) title = String(proband.civil_name);
+		var d = new Date(), pad2 = function(n){ return (n < 10 ? '0' : '') + n; };
+		var date = pad2(d.getDate()) + '/' + pad2(d.getMonth()+1) + '/' + d.getFullYear();
+		var header = $('<div class="print-header"></div>').text((title ? title + ' — ' : '') + date);
+		svg.attr('class', 'print-pedigree');
+		var style = '<style>' +
+			'@page { size: A4 landscape; margin: 10mm; }' +
+			'html, body { margin: 0; padding: 0; background: #fff; }' +
+			'body { font-family: Helvetica, Arial, sans-serif; font-size: ' + $("body").css('font-size') + '; }' +
+			'.print-header { font-size: 10pt; color: #333; height: 7mm; line-height: 7mm; }' +
+			'.print-pedigree { display: block; width: 277mm; height: 180mm; }' +
+			'</style>';
+		io.print($('<div></div>').append(header).append(svg), undefined, style);
+	};
+
 	// open print window for a given element
-	io.print = function(el, id){
+	// style (optional): extra <style> for the print window (e.g. page orientation)
+	io.print = function(el, id, style){
         if(el.constructor !== Array)
         	el = [el];
 
@@ -362,6 +429,7 @@
         for(var i=0; i<cssFiles.length; i++)
         	headContent += '<link href="'+cssFiles[i]+'" rel="stylesheet" type="text/css" media="all">';
         headContent += "<style>body {font-size: " + $("body").css('font-size') + ";}</style>";
+        if(style) headContent += style;
 
             /*var headContent2 = '';
             var links = document.getElementsByTagName('link');
@@ -402,7 +470,11 @@
 	io.save_file = function(opts, content, filename, type){
 		if(opts.DEBUG)
 			console.log(content);
-		if(!filename) filename = 'GeneTree_'+ lang.pedigree +'_'+ getFormattedTime() +"_pedigreejs.json";
+		if(!filename) {
+			let id = '';
+			try { id = familyIdentifier(pedcache.current(opts)); } catch (e) {}
+			filename = 'GeneTree_'+ lang.pedigree +'_'+ (id ? id + '_' : '') + getFormattedTime() +"_pedigreejs.json";
+		}
 		if(!type) type = "text/plain";
 
 	   var file = new Blob([content], {type: type});
@@ -428,7 +500,7 @@
 	};
 
 	io.save_canrisk = function(opts, meta){
-		io.save_file(opts, get_non_anon_pedigree(pedcache.current(opts), meta), "canrisk.txt");
+		saveCanRisk(pedcache.current(opts));
 	};
 
 	io.canrisk_validation = function(opts) {

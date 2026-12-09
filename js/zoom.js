@@ -9,7 +9,7 @@
         let yi = -opts.symbol_size*2.5;
 
         zoom = d3.zoom()
-            .scaleExtent([opts.zoomIn, opts.zoomOut])
+            .scaleExtent([min_scale(opts, svg), opts.zoomOut])
             // .filter(function() {
             // 		if(!opts.zoomSrc || opts.zoomSrc.indexOf('wheel') === -1) {
             // 			if(d3.event.type && d3.event.type === 'wheel') return false
@@ -29,6 +29,21 @@
         .scale(k)
         .translate(x, y);
     svg.call(zoom.transform, transform);
+    }
+
+    // Smallest scale reachable with the mouse wheel: opts.zoomIn, or less for a large family,
+    // so that the whole family can be seen with room around it (70 % of the fitting scale).
+    function min_scale(opts, svg) {
+        let min = opts.zoomIn;
+        try {
+            let d = get_dimensions(opts), size = get_svg_size(svg);
+            let w = size.w || opts.width, h = size.h || opts.height;
+            if (d.wid > 0 && d.hgt > 0 && isFinite(d.wid) && isFinite(d.hgt)) {
+                let fit = Math.min(w / d.wid, h / d.hgt);
+                min = Math.min(min, fit * 0.7);
+            }
+        } catch (e) {}
+        return Math.max(min, 0.02);
     }
 
     function zooming(opts) {
@@ -58,13 +73,13 @@
             // room for the names beside the symbols and the lines of text below them
             k = Math.min((size.w - opts.symbol_size*8)/Math.max(d.wid, 1), (size.h - opts.symbol_size*4)/Math.max(d.hgt, 1));
             if (maxScale !== undefined && k > maxScale) k = maxScale;
-            if(k < opts.zoomIn) zoom.scaleExtent([k, opts.zoomOut]);
+            if(k < zoom.scaleExtent()[0]) zoom.scaleExtent([k, opts.zoomOut]);
             let c = get_pedigree_center(opts);
             svg.call(zoom.transform, d3.zoomIdentity.translate(size.w/2, size.h/2).scale(k).translate(-c.x, -c.y));
             return;
         }
 
-        if(k < opts.zoomIn) zoom.scaleExtent([k, opts.zoomOut]);
+        if(k < zoom.scaleExtent()[0]) zoom.scaleExtent([k, opts.zoomOut]);
 
         let ped = get_pedigree_center(opts);
         svg.call(zoom.translateTo, ped.x, ped.y);

@@ -29,6 +29,16 @@ var hot = new DataGrid(container, {
 	rowHeights: 24,
 	rowHeaderWidth: 20,
 	licenseKey: 'non-commercial-and-evaluation',
+	// the Name cells of the index case's father (blue) and mother (pink), easy to find in the table
+	cellClass: function (row, prop, rows) {
+		if (prop !== 'Name') return '';
+		let index = rows.find(function (r) { return r && (r.proband === true || r.proband === 'true'); }) || rows[0];
+		let me = rows[row];
+		if (!index || !me || me === index || me.IndivID === undefined || me.IndivID === null || String(me.IndivID) === '0') return '';
+		if (String(me.IndivID) === String(index.FathID)) return 'gt-index-father';
+		if (String(me.IndivID) === String(index.MothID)) return 'gt-index-mother';
+		return '';
+	},
 	afterChange: function (change, source) {
 		// save all data to local storge if the edit happens
 		sessionStorage.setItem('hotData', JSON.stringify(this.getSourceData()));

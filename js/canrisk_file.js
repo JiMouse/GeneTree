@@ -13,13 +13,14 @@ $(document).ready(function(){
 	canriskFamId = function(identifier) {
 		return identifier.slice(0, 13);
 	};
-	// Save the CanRisk file at once: canrisk_Dupont_Anne.txt (canrisk.txt when there is no name)
+	// Save the CanRisk file at once, named after the index case and dated:
+	// canrisk_Dupont_Anne_2026-12-09.txt (canrisk_2026-12-09.txt when there is no name)
 	saveCanRisk = function(dataset) {
 		dataset = dataset || pedcache.current(opts);
 		let text = get_non_anon_pedigree(dataset, get_meta(dataset));
 		let id = familyIdentifier(dataset), famid = canriskFamId(id);
 		if(famid) text = text.replace(/^XXXX/mg, famid);
-		io.save_file(opts, text, id ? "canrisk_" + id + ".txt" : "canrisk.txt");
+		io.save_file(opts, text, "canrisk_" + (id ? id + "_" : "") + getFormattedTime() + ".txt");
 	};
 
 	$('#save_canrisk').on('click', function (e) {
