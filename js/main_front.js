@@ -506,8 +506,9 @@ $(document).ready(function() {
     $( ".exportJson" ).click(function(event) {
         event.stopPropagation();
         event.stopImmediatePropagation();
-        let myDeepClone = JSON.stringify(hot.getSourceData());
-        ExportJSON(JSON.parse(myDeepClone));
+        // named after the index case ("Nom Prénom" of Ajouter des informations), if given
+        let rows = JSON.parse(JSON.stringify(hot.getSourceData()));
+        ExportJSON(rows, familyIdentifier(rows));
     });
 
     $( "#exportBOADICEA" ).click(function() {
@@ -518,7 +519,7 @@ $(document).ready(function() {
     $( "#exportPedigreejs" ).click(function() {
         let myDeepClone = JSON.stringify(hot.getSourceData()),
             obj = FormatToPedigreeJS(JSON.parse(myDeepClone));
-        ExportJSON(obj);
+        ExportJSON(obj, familyIdentifier(obj));
     });
     $( "#exportGEDCOM" ).click(function() {
         let myDeepClone = JSON.stringify(hot.getSourceData()),

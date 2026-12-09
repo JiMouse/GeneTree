@@ -273,7 +273,7 @@ test('the oncogenetics letter pasted in: table, drawing ("mélanome: 56, 62") an
   await page.evaluate(() => $('#loadStory').click());
   const story = (await page.evaluate(() => document.getElementById('story').innerHTML)).replace(/<br>/g, '\n');
   for (const want of ['Madame DUPONT Marie est née le 21/11/1960 (65 ans)', 'dans le cadre de deux mélanomes diagnostiqués en 2016 et 2022 à l\'âge de 56 et 62 ans',
-                      'Son père est décédé.', 'Sa grand-mère paternelle est décédée à 49 ans.', 'un frère (décédé) suivi pour un cancer du pancréas'])
+                      'Son père est décédé d\'un lymphome.', 'Sa grand-mère paternelle est décédée à 49 ans d\'un cancer de l\'estomac.', 'un frère décédé d\'un cancer du pancréas'])
     expect(story.includes(want), 'missing: ' + want + '\n' + story);
 });
 
