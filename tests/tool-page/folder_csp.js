@@ -126,6 +126,30 @@ test('6. without the folder API (Firefox, Safari): read-only folder', { lang: 'f
   expect((await csp(page)).length === 0 && t.errors.length === 0, 'errors: ' + (await csp(page)).concat(t.errors).join(' | '));
 });
 
+// Chrome does not fetch ahead the files after a Content-Security-Policy <meta>: each script and
+// stylesheet of the page must be preloaded before it, or the page loads one file after the other.
+// The libraries must not point to source maps either (fetched by the developer tools, blocked by connect-src).
+test('7. every script and stylesheet is preloaded before the CSP; no source map', { lang: 'fr' }, async () => {
+  const root = path.join(__dirname, '..', '..');
+  for (const page of ['tool.html', 'index.html']) {
+    const html = fs.readFileSync(path.join(root, page), 'utf8').replace(/<!--[\s\S]*?-->/g, '');
+    const cut = html.indexOf('http-equiv="Content-Security-Policy"');
+    expect(cut > 0, page + ': no CSP');
+    const before = html.slice(0, cut), after = html.slice(cut);
+    const preloaded = new Set([...before.matchAll(/<link rel="preload" href="([^"]+)"/g)].map(m => m[1]));
+    const used = [...after.matchAll(/<script[^>]*\ssrc="([^"]+)"/g), ...after.matchAll(/<link[^>]*rel="stylesheet"[^>]*href="([^"]+)"|<link[^>]*href="([^"]+)"[^>]*rel="stylesheet"/g)]
+      .map(m => m[1] || m[2]).filter(Boolean);
+    const missing = used.filter(u => !preloaded.has(u));
+    expect(missing.length === 0, page + ': not preloaded before the CSP: ' + missing.join(', '));
+    for (const u of preloaded) expect(fs.existsSync(path.join(root, u.replace(/^\/GeneTree\//, '').split('?')[0])), page + ': preloaded file missing: ' + u);
+  }
+  const maps = [];
+  const walk = (d) => { for (const f of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, f.name);
+    if (f.isDirectory()) walk(p); else if (/\.(js|css)$/.test(f.name) && /sourceMappingURL=/.test(fs.readFileSync(p, 'utf8').slice(-300))) maps.push(path.relative(root, p)); } };
+  ['package', 'js', 'css', 'lang'].forEach(d => walk(path.join(root, d)));
+  expect(maps.length === 0, 'source map comments left: ' + maps.join(', '));
+});
+
 (async () => {
   const b = await chromium.launch(); let failed = 0;
   for (const { name, opts, fn } of tests) {
