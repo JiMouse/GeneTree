@@ -39,13 +39,12 @@ const TOOLS = [
     id: 'clinician',
     icon: (
       <svg width="28" height="28" viewBox="0 0 32 32" fill="none">
-        <rect x="4" y="10" width="10" height="10" rx="2" stroke="currentColor" strokeWidth="1.8"/>
-        <circle cx="9" cy="24" r="5" stroke="currentColor" strokeWidth="1.8"/>
-        <rect x="18" y="4" width="10" height="10" rx="2" stroke="currentColor" strokeWidth="1.8"/>
-        <circle cx="23" cy="24" r="5" stroke="currentColor" strokeWidth="1.8"/>
-        <line x1="9" y1="10" x2="9" y2="5" stroke="currentColor" strokeWidth="1.8"/>
-        <line x1="9" y1="5" x2="23" y2="5" stroke="currentColor" strokeWidth="1.8"/>
-        <line x1="23" y1="14" x2="23" y2="19" stroke="currentColor" strokeWidth="1.8"/>
+        <rect x="3" y="3" width="7" height="7" rx="1" stroke="currentColor" strokeWidth="1.8"/>
+        <circle cx="19.5" cy="6.5" r="3.5" stroke="currentColor" strokeWidth="1.8"/>
+        <path d="M10 6.5H16M13 6.5V13" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/>
+        <rect x="9.5" y="13" width="7" height="7" rx="1" stroke="currentColor" strokeWidth="1.8"/>
+        <path d="M18.5 29.5L19.4 25.6L27.2 17.8C27.9 17.1 29 17.1 29.7 17.8C30.4 18.5 30.4 19.6 29.7 20.3L21.9 28.1Z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round"/>
+        <path d="M25.6 19.4L28.1 21.9" stroke="currentColor" strokeWidth="1.8"/>
       </svg>
     ),
     available: true,
