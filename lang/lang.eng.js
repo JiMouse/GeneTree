@@ -1,5 +1,5 @@
 var lang = {
-    //menu bar (every page) and outil.html
+    //menu bar (every page) and tool.html
     home:"Home",
     nav_tool:"Tool",
     guide:"Guide",
