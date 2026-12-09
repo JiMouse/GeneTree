@@ -1,6 +1,6 @@
 # GeneTree
 
-**https://jimouse.github.io/GeneTree/**
+**https://jimouse.github.io/GeneTree/** (home page, one box per tool) · the tool: **https://jimouse.github.io/GeneTree/outil.html**
 
 GeneTree is an integrated tool for clinical geneticists and genetic counsellors, in French and English. It builds a pedigree quickly, exports it to the usual formats and writes the family-history text of the consultation letter. It has a dedicated mode for cancer genetics consultations and an HPO-based mode.
 
@@ -26,7 +26,7 @@ GeneTree is a static site: everything runs in the browser.
 - No third-party server is contacted: every library is served from this repository.
 - The tool keeps the family in the browser tab's session storage, which is cleared when the tab is closed.
 - The patient interface gives the patient files to download; how they reach the practitioner is the patient's and the department's choice.
-- The tool page has a Content-Security-Policy (a `<meta>` tag at the top of `index.html`): the browser lets the page load files only from GeneTree itself and blocks any request to another site, so the families could not be sent out even if a script were ever changed. Scripts must therefore stay in `.js` files: an inline `<script>` or an `onclick="…"` attribute is blocked.
+- The tool page has a Content-Security-Policy (a `<meta>` tag at the top of `outil.html`; the home page `index.html` has one too): the browser lets the page load files only from GeneTree itself and blocks any request to another site, so the families could not be sent out even if a script were ever changed. Scripts must therefore stay in `.js` files: an inline `<script>` or an `onclick="…"` attribute is blocked.
 
 ## Health data
 
@@ -40,14 +40,17 @@ The institution that uses GeneTree remains responsible for the processing of the
 
 | Page | Role |
 |---|---|
-| `index.html` | The tool: table, pedigree, text, exports |
+| `index.html` | Home page: one box per tool (GeneTree and GenoTree), documentation links |
+| `outil.html` | The tool: table, pedigree, text, exports (menu bar: *Outil* / *Tool*) |
 | `docs/patient.html` | Patient interface |
 | `docs/guide.html`, `docs/about.html` | Guide and description |
 | `genotree/index.html` | GenoTree, built from `genotree-src/`: choice of tool |
 | `genotree/medecin.html` | GenoTree: clinician interface |
 | `genotree/questionnaire.html` | GenoTree: patient questionnaire |
 | `genotree/biometrie.html` | GenoTree: growth assessment |
-| `tool.html`, `docs/user-interface.html` | Former addresses: they forward to the tool and to the patient interface |
+| `tool.html`, `docs/user-interface.html` | Former addresses: they forward to the tool (`outil.html`) and to the patient interface |
+
+Every page has the same menu bar: *Accueil* (home page) · *Outil* (`outil.html`) · *Interface patient* · *GenoTree* · *Guide* · *À propos* (in English: *Home · Tool · Patient interface · GenoTree · Guide · About*). The link of the page being shown is highlighted.
 
 ## GenoTree
 
@@ -74,6 +77,7 @@ npm run build      # optional: the compiled site, in genotree-src/dist/
 - `js/main.js`, `js/main_front.js`, `js/hotTable.js`, `js/indexWidgets.js`: the tool's logic (families, table rules, exports).
 - `js/text-family.js`: reads a free-text family history (French or English): `parseFamilyText()` finds the relatives and what is said of them, `planFamilyText()` gives the new table and the preview.
 - `js/folder-storage.js`: the *Dossier* menu (saved trees read and written in a chosen folder).
+- `js/home.js`, `css/home.css`: the home page (its texts in French and English are in `js/home.js`; it forwards old links of the tool, `/GeneTree/?…` or `/GeneTree/#…`, to `outil.html`).
 - `js/lang-loader.js`, `js/populate-text.js`, `js/grid-init.js`…: the tool page's start-up scripts (kept out of `index.html` for the Content-Security-Policy).
 - `js/user-interface.js`: the patient interface's logic.
 - `js/pedigree.js`, `js/widgets.js`, `js/io.js`, `js/canrisk_file.js`…: pedigree drawing and file formats, from pedigreejs.

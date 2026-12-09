@@ -1,6 +1,7 @@
 var lang = {
-    //index.html
-    home:"Outil",
+    //menu bar (every page) and outil.html
+    home:"Accueil",
+    nav_tool:"Outil",
     guide:"Guide",
     user_friendly:"Interface patient",
     genotree:"GenoTree (nouvelle interface)",

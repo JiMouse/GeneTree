@@ -1,0 +1,113 @@
+/* Home page (index.html): tool boxes, as on GenoTree's home page (genotree-src/src/HomePage.jsx). */
+
+.home-lead {
+	font-size: 21px;
+	font-weight: 200;
+	margin: 20px 0 0 20px;
+	max-width: 900px;
+}
+
+.home-main { padding-top: 30px; padding-bottom: 30px; }
+
+/* section header, as "Table" on the tool page */
+.home-section {
+	background: #dbe9f5;
+	margin: 0 0 20px;
+	padding: 10px 15px;
+	font-size: 24px;
+	font-weight: 500;
+	color: #333;
+}
+.home-section + .tool-grid { margin-bottom: 30px; }
+
+.tool-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+	gap: 20px;
+}
+
+.tool-card,
+.tool-card:link,
+.tool-card:visited {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	padding: 20px;
+	background: #fff;
+	color: #333;
+	border: 1px solid #ccd6e0;
+	border-radius: 4px;
+	box-shadow: 0 1px 1px rgba(0, 0, 0, 0.05);
+	text-decoration: none;
+	transition: border-color .15s, box-shadow .15s;
+}
+.tool-card:hover,
+.tool-card:focus {
+	border-color: #337ab7;
+	box-shadow: 0 2px 8px rgba(51, 122, 183, 0.18);
+	color: #333;
+	text-decoration: none;
+}
+
+.tool-card-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+
+.tool-icon {
+	flex-shrink: 0;
+	width: 48px;
+	height: 48px;
+	border-radius: 4px;
+	background: #dbe9f5;
+	color: #337ab7;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 22px;
+}
+
+.tool-badge {
+	font-size: 11px;
+	text-transform: uppercase;
+	letter-spacing: 0.05em;
+	color: #4a6075;
+	background: #f2f6fa;
+	border: 1px solid #ccd6e0;
+	border-radius: 3px;
+	padding: 2px 7px;
+	text-align: right;
+}
+
+.tool-label { display: block; font-size: 18px; font-weight: 600; color: #173753; }
+.tool-desc { display: block; flex: 1; }
+
+.tool-open {
+	align-self: flex-start;
+	background: #337ab7;
+	border: 1px solid #2e6da4;
+	color: #fff;
+	border-radius: 4px;
+	padding: 6px 12px;
+}
+.tool-card:hover .tool-open,
+.tool-card:focus .tool-open { background: #286090; }
+
+/* documentation: smaller boxes, icon beside the text */
+.tool-card-small,
+.tool-card-small:link,
+.tool-card-small:visited { flex-direction: row; align-items: center; gap: 15px; padding: 15px; }
+.tool-card-small .tool-label { font-size: 16px; }
+.tool-card-small .tool-desc { color: #4a6075; }
+
+.home-privacy { margin: 30px 0 0; color: #4a6075; }
+
+.home-footer {
+	text-align: center;
+	border-top: 1px solid #ccd6e0;
+	padding: 15px 0;
+	color: #4a6075;
+	font-size: 12px;
+}
+
+@media (max-width: 767px) {
+	.home-lead { font-size: 17px; margin-left: 15px; }
+	.jumbotron h1 { font-size: 40px; }
+}
