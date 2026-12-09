@@ -111,7 +111,8 @@ function MenuBar() {
   const [menuOpen, setMenuOpen] = useState(false);
   const flag = (l) => `${GENETREE}data/images/${l === 'fr' ? 'fr' : 'eng'}.svg`;
   const links = [
-    { href: `${GENETREE}index.html`,         label: t('home.nav.tool'), icon: '⌂' },
+    { href: GENETREE,                         label: t('home.nav.home'), icon: '⌂' },
+    { href: `${GENETREE}tool.html`,         label: t('home.nav.tool') },
     { href: `${GENETREE}docs/patient.html`,  label: t('home.nav.patient') },
     { href: 'index.html',                     label: t('home.nav.genotree'), current: true },
     { href: `${GENETREE}docs/guide.html`,    label: t('home.nav.guide'), icon: 'ℹ' },
