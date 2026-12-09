@@ -1,5 +1,5 @@
 // Tests of the table's spreadsheet features on the tool page.
-// usage: node grid_features.js http://localhost:8000/GeneTree/
+// usage: node grid_features.js http://localhost:8000/GeneTree/tool.html
 const { chromium, openTool } = require('./harness');
 const g = require('./grid_driver');
 const drv = require('./drive_new');

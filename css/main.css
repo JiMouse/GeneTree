@@ -318,3 +318,11 @@ p.big {
 #folderList .folder-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #folderList .folder-date { color: #888; white-space: nowrap; }
 #folderList .folder-empty { color: #888; font-style: italic; }
+
+/* menu bar: the link of the page being shown */
+.navbar-default .navbar-nav > .active > a,
+.navbar-default .navbar-nav > .active > a:hover,
+.navbar-default .navbar-nav > .active > a:focus {
+  background-color: rgba(219, 233, 245, 0.15);
+  color: #dbe9f5;
+}

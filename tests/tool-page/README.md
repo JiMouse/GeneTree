@@ -1,6 +1,6 @@
 # Tool page tests
 
-Two sets of tests drive the tool (`index.html`) in a real browser with the mouse and keyboard. The date and `Math.random` (disease colours) are fixed, so every run is reproducible.
+Two sets of tests drive the tool (`tool.html`) in a real browser with the mouse and keyboard. The date and `Math.random` (disease colours) are fixed, so every run is reproducible.
 
 ## 1. Bug tests (`bugs.js`)
 
@@ -28,8 +28,8 @@ npx playwright install chromium   # once
 python3 -m http.server 8000       # in another terminal, from the folder that CONTAINS GeneTree/
 cd GeneTree/tests/tool-page
 
-node bugs.js http://localhost:8000/GeneTree/
-node grid_features.js http://localhost:8000/GeneTree/
-node free_text.js http://localhost:8000/GeneTree/
-node folder_csp.js http://localhost:8000/GeneTree/
+node bugs.js http://localhost:8000/GeneTree/tool.html
+node grid_features.js http://localhost:8000/GeneTree/tool.html
+node free_text.js http://localhost:8000/GeneTree/tool.html
+node folder_csp.js http://localhost:8000/GeneTree/tool.html
 ```
