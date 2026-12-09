@@ -324,6 +324,8 @@ var lang = {
     ft_born:"né(e) le {date}",
     ft_bornIn:"né(e) en {year}",
     ft_inYear:"en {year}",
+    ft_sexM:"homme",
+    ft_sexF:"femme",
     ft_otherPartnerOf:"Autre conjoint(e) de {name}",
     ft_fatherOf:"Père de {name}",
     ft_motherOf:"Mère de {name}",
