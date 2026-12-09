@@ -129,7 +129,8 @@ same('Père : cancer du côlon\n\nmère : cancer du sein', '~Père: cancer colon
 same('Son frère a eu un\ncancer du côlon à 50 ans.', '+Frère: cancer colon (50 ans)');
 same('Père : cancer du côlon\nMère : cancer du sein', '~Père: cancer colon / ~Mère: cancer sein');
 same('Madame X. Son père a eu un lymphome. Il est décédé.', '~Père: lymphome, décédé(e)');
-same('Monsieur Y. Son père a eu un cancer du côlon. Il est décédé à 70 ans.', '~Père: cancer colon, décédé(e) (70 ans)');
+// "Monsieur" on the default family (index a woman): the index becomes a man, said in the preview
+same('Monsieur Y. Son père a eu un cancer du côlon. Il est décédé à 70 ans.', '~Index: homme / ~Père: cancer colon, décédé(e) (70 ans)');
 same('Deux de ses oncles paternels ont eu pour l’un un cancer de l’estomac et pour l’autre un cancer du pancréas, également décédés.',
   '+Grand-Père pat / +Grand-Mère pat / +Oncle pat: cancer estomac, décédé(e) / +Oncle pat2: cancer pancréas, décédé(e)');
 same('Il a deux frères, l\'un a eu un mélanome, l\'autre un cancer du rein.', '+Frère: mélanome / +Frère2: cancer rein');
@@ -168,7 +169,7 @@ same('D\'une deuxième union maternelle : une sœur née en 1990.', '+Autre conj
 same('Sa tante maternelle a eu un cancer du sein à 60 et 85 ans.', '+Grand-Père mat / +Grand-Mère mat / +Tante mat: cancer sein (60 ans), cancer sein2 (85 ans)');
 
 // the index case's identity: "Nom Prénom" (surname in capitals first), date of birth, age today
-same('Monsieur Jean MARTIN, né le 3 mars 1955, consulte.', '~Index: MARTIN Jean, né(e) le 03/03/1955 (71 ans)');
+same('Monsieur Jean MARTIN, né le 3 mars 1955, consulte.', '~Index: homme, MARTIN Jean, né(e) le 03/03/1955 (71 ans)');
 same('Madame LE GALL Anne-Sophie, née le 1er janvier 1980.', '~Index: LE GALL Anne-Sophie, né(e) le 01/01/1980 (46 ans)');
 same('Je vois Madame DUPONT Marie (née le 21.11.1960) pour un cancer du sein à 50 ans.', '~Index: DUPONT Marie, né(e) le 21/11/1960 (65 ans), cancer sein (50 ans)');
 same('Mme DURAND, 42 ans, consulte.', '~Index: DURAND, 42 ans');
@@ -201,6 +202,46 @@ unit('twins: "JumDZ" / "JumMZ" in the Option column', () => {
   const p = plan('Elle a une sœur jumelle. Elle a deux fils, de vrais jumeaux.');
   expect(row(p, 'Index').Option === 'JumDZ' && row(p, 'Sœur').Option === 'JumDZ' && row(p, 'Fils').Option === 'JumMZ' && row(p, 'Fils2').Option === 'JumMZ',
     JSON.stringify(p.rows.map(r => [r.Name, r.Option])));
+});
+
+// sibship: "fratrie de N" counts the person; the brothers and sisters named next are taken from it
+same('Il est issu d\'une fratrie de quatre enfants.', '+Frère/sœur / +Frère/sœur2 / +Frère/sœur3');
+same('Fratrie de 4 : 2 sœurs.', '+Sœur / +Sœur2 / +Frère/sœur');
+same('Elle est la cadette d\'une fratrie de 3 : un frère et une sœur décédée à 50 ans.', '+Frère / +Sœur: décédé(e) (50 ans)');
+same('Sa mère est issue d\'une fratrie de 3 : deux frères.', '+Grand-Père mat / +Grand-Mère mat / +Oncle mat / +Oncle mat2');
+same('Son père est issu d\'une fratrie de 5 enfants dont 2 sœurs.', '+Grand-Père pat / +Grand-Mère pat / +Tante pat / +Tante pat2 / +Oncle/tante pat / +Oncle/tante pat2');
+same('Fratrie de 3 : 2 sœurs dont une décédée d\'un cancer du sein.', '+Sœur: cancer sein, décédé(e) / +Sœur2');
+same('She is one of three children: a brother and a sister.', '+Brother / +Sister', eng);
+// genetic results: in the comment
+same('Sa sœur est porteuse d\'une mutation BRCA1. Pas de mutation BRCA2 chez sa mère.', '+Sœur: BRCA1+ / ~Mère: BRCA2-');
+same('Son frère est PALB2+, sa sœur MLH1 négative.', '+Frère: PALB2+ / +Sœur: MLH1-');
+same('Recherche de mutation BRCA chez sa mère.', '');
+same('Her sister is a BRCA2 mutation carrier. Her mother had breast cancer.', '+Sister: BRCA2+ / ~Mother: breast cancer', eng);
+// a relative's date of birth; a negation after "présente"
+same('Son frère, né le 14/03/1960, a un diabète.', '+Frère: diabète, né(e) le 14/03/1960 (66 ans)');
+same('Monsieur ne présente pas de pathologie cancéreuse. Il a une fille.', '~Index: homme / +Conjoint(e) / +Fille');
+unit('index sex: "Madame" on a male index; not changed when the index already has a child', () => {
+  const m = JSON.parse(JSON.stringify(fr.D)); m[0].Sex = 'M';
+  const p = plan('Madame X a deux fils.', fr, m);
+  expect(row(p, 'Index').Sex === 'F' && row(p, 'Conjoint(e)').Sex === 'M' && row(p, 'Fils').MothID === '1', JSON.stringify(p.rows));
+  const c = JSON.parse(JSON.stringify(fr.D));
+  c.push({ FamID: '1', Name: 'Conjoint', IndivID: '4', FathID: '0', MothID: '0', Sex: 'M' }, { FamID: '1', Name: 'Fils', IndivID: '5', FathID: '4', MothID: '1', Sex: 'M' });
+  const q = plan('Monsieur X.', fr, c);
+  expect(row(q, 'Index').Sex === 'F' && !q.lines.length, JSON.stringify(q.lines));
+});
+// fixtures/courrier-fratrie.txt: "fratrie de quatre enfants", the niece in brackets, lines cut before a bracket
+const FRATRIE = fs.readFileSync(path.join(__dirname, 'fixtures/courrier-fratrie.txt'), 'utf8');
+same(FRATRIE, '~Index: homme / +Sœur: cancer sein, décédé(e) / +Frère: né(e) le 14/05/1962, 64 ans / +Sœur2 / +Conjoint(e) de Sœur / +Nièce: BRCA2+ / '
+  + '+Conjoint(e) / +Fille: né(e) en 2005, 21 ans / +Fille2: né(e) en 1995, 31 ans / +Fils: né(e) en 1998, 28 ans / ~Père: cancer poumon / ~Mère: polypes');
+unit('courrier-fratrie: a man with 3 siblings, a niece BRCA2+ daughter of the deceased sister, 3 children', () => {
+  const p = plan(FRATRIE), r = (n) => row(p, n);
+  expect(r('Index').Sex === 'M' && r('Conjoint(e)').Sex === 'F', 'sex ' + JSON.stringify([r('Index'), r('Conjoint(e)')]));
+  expect(['Sœur', 'Frère', 'Sœur2'].every(n => r(n).FathID === '2' && r(n).MothID === '3') && p.rows.length === 12, 'siblings ' + JSON.stringify(p.rows.map(x => x.Name)));
+  expect(r('Sœur').Deceased === '1' && r('Sœur').Disease1 === 'cancer_sein', 'sister ' + JSON.stringify(r('Sœur')));
+  expect(r('Nièce').MothID === r('Sœur').IndivID && r('Nièce').comment === 'BRCA2+', 'niece ' + JSON.stringify(r('Nièce')));
+  expect(r('Frère').dbirth === '14/05/1962' && r('Frère').Yob === '1962' && r('Frère').Age === '64', 'brother ' + JSON.stringify(r('Frère')));
+  expect(['Fille', 'Fille2', 'Fils'].every(n => r(n).FathID === '1') && r('Fille').Yob === '2005' && r('Fils').Age === '28', 'children');
+  expect(row(p, 'Père').Disease1 === 'cancer_poumon' && row(p, 'Mère').Disease1 === 'polypes' && !p.unhandled.length, 'parents');
 });
 
 unit('the same text twice: the two melanomas are not added again', () => {
