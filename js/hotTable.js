@@ -187,6 +187,12 @@ document.addEventListener("DOMContentLoaded", function() {
     hot.addHook('afterRemoveRow', saveSession);
     hot.addHook('afterCreateRow', saveSession);
 
+    // the clinical history follows the table, without clicking "Régénérer le texte"
+    // (not while the user is editing the text: see storyEdited, main.js)
+    ['afterChange', 'afterRemoveRow', 'afterCreateRow', 'afterRowMove'].forEach(function (h) { hot.addHook(h, autoStory); });
+    $(document).on('input', '#story', function () { storyEdited = true; });
+    autoStory();
+
     // dialog: Continue / Cancel
     function confirmTableUpdate(title, message, onContinue, onCancel) {
         let d = $('<div class="msgDialog" style="white-space: pre-line"></div>').text(message);

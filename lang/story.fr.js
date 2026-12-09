@@ -57,6 +57,24 @@ function articleOf(label) {
   return 'un';
 }
 
+// Has the person a disease (an age at diagnosis key)?
+function hasPatho(o) {
+  return Object.keys(o).some(function (k) { return /_diagnosis_age$/.test(k) && k !== 'approx_diagnosis_age'; });
+}
+
+// A deceased relative with a disease: "décédée d'un cancer du sein" (not "(décédée) suivie
+// pour un cancer du sein"). A deceased relative without a disease keeps "(décédé)".
+function diedOf(o) {
+  return o.hasOwnProperty('status') && hasPatho(o);
+}
+
+// ", décédée à 45 ans" / " décédé", written after the year of birth (textCivil(..., true))
+function deathText(obj, k, civil) {
+  let sex = obj[k].sex;
+  return (civil.trim() != '' ? ',' : '') + ' ' + dico.décés[sex]
+    + (obj[k].age != '' && obj[k].age != null ? ' à ' + obj[k].age + ' ans' : '');
+}
+
 function buildStoryText(obj) { //Meta function to build story
   let indexRow = getIndexRow(obj);  
   let text,
@@ -227,7 +245,8 @@ function textline(obj, i){
   
   //patho
   let text_neg = (result.civil!='' ? '. ' + dico.pronom[sex] : '')  + ' ne '+ dico.presenter[status] + ' pas de pathologie cancéreuse',
-      text_pos = (result.civil!='' ? '. ' + dico.pronom[sex] : '')  + ' ' + dico.etre[status] + " suivi" + dico.accord[sex] + " pour un "; //" et" + 
+      text_pos = (diedOf(obj[i]) ? " d'un "   // "Sa mère est décédée à 60 ans d'un cancer du sein"
+        : (result.civil!='' ? '. ' + dico.pronom[sex] : '')  + ' ' + dico.etre[status] + " suivi" + dico.accord[sex] + " pour un "); //" et" + 
   result.patho = getPatho(obj, i,text_neg, text_pos)+'.';
 
   //fratrie
@@ -238,7 +257,8 @@ function textline(obj, i){
   return name + result.civil + result.patho  + ' ' + result.fratrie
 }
 
-function textCivil(obj,i){  //extra space at the end
+// noDeath: leave out "(décédé à 45 ans)", written after it by deathText
+function textCivil(obj,i,noDeath){  //extra space at the end
   let sex = obj[i].sex,
       status = (obj[i].hasOwnProperty('status') ? 'décés' : 'vie');
 
@@ -253,7 +273,8 @@ function textCivil(obj,i){  //extra space at the end
   }else{
     out += (obj[i].yob != '' && obj[i].yob != null ? ' ' + dico.naissance[sex] + ' en ' + obj[i].yob : '');
   }
-  if (obj[i].age != '' && obj[i].age != null) out += ' (' + (status == 'décés' ? dico.décés[sex] + " à " : "") + obj[i].age +' ans)';
+  if (noDeath && status == 'décés') {}
+  else if (obj[i].age != '' && obj[i].age != null) out += ' (' + (status == 'décés' ? dico.décés[sex] + " à " : "") + obj[i].age +' ans)';
   else if (status == 'décés') out += ' (' + dico.décés[sex] + ')';
   if(obj[i].proband == true && obj[i].yob != '') out += ' et '
   
@@ -301,12 +322,13 @@ function getChildList(obj,i,text_child_neg, suffixe='.') {
     for (var c = 0; c < child.length; c++) {
       let k = child[c]
       result = (result == '' ? result : result + ', ') + dico.enfant[obj[k].sex]
-      result += textCivil(obj, k)
+      let died = diedOf(obj[k]), civil = textCivil(obj, k, died);
+      result += civil + (died ? deathText(obj, k, civil) : '');
 
       //patho
       let text_neg = '',
           sex = obj[k].sex,
-          text_pos = " suivi" + dico.accord[sex] + " pour un "; //" suivi pour un ";
+          text_pos = (died ? " d'un " : " suivi" + dico.accord[sex] + " pour un "); //" suivi pour un ";
       result += getPatho(obj, k,text_neg, text_pos);
     }
     return result
@@ -398,12 +420,13 @@ function getFratList(obj,i,text_frat_neg) {
       let k = frat[f]
       result = (result == '' ? result : result + ', ') + dico.fratrie[obj[k].sex]
       if(typeof(suf) !== 'undefined') result += suf
-      result += textCivil(obj, k)
+      let died = diedOf(obj[k]), civil = textCivil(obj, k, died);
+      result += civil + (died ? deathText(obj, k, civil) : '');
 
       //patho
       let text_neg = '',
           sex = obj[k].sex,
-          text_pos = " suivi" + dico.accord[sex] + " pour un "; //" suivi pour un ";
+          text_pos = (died ? " d'un " : " suivi" + dico.accord[sex] + " pour un "); //" suivi pour un ";
       result += getPatho(obj, k,text_neg, text_pos);
 
       //child

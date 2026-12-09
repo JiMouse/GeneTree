@@ -21,6 +21,16 @@ function getPatho(obj, i,text_neg, text_pos) {
     }; return result + comment
   }
   
+  // A deceased relative with a disease: "who died of a breast cancer" (not "(deceased)
+  // follow-up for a breast cancer"). A deceased relative without a disease keeps "(deceased)".
+  function diedOf(o) {
+    return o.hasOwnProperty('status') && Object.keys(o).some(function (k) { return /_diagnosis_age$/.test(k) && k !== 'approx_diagnosis_age'; });
+  }
+  function deathText(obj, k, civil) {
+    return (civil.trim() != '' ? ',' : '') + ' who died'
+      + (obj[k].age != '' && obj[k].age != null ? ' at the age of ' + obj[k].age : '');
+  }
+
   function buildStoryText(obj) {
     let text,
         indexID = getRowPedigreeJS(obj,1),
@@ -93,7 +103,8 @@ function getPatho(obj, i,text_neg, text_pos) {
   
     //patho
     let text_neg = (result.civil!='' ? '. ' + dico.pronom[sex]:'')  + ' do not '+ dico.presenter[status] + ' any cancer pathology',
-        text_pos = (result.civil!='' ? '. ' + dico.pronom[sex]:'')  + ' ' + dico.presenter[status] + " follow-up for a "; //" et" + 
+        text_pos = (diedOf(obj[i]) ? " of a "   // "Her mother died at the age of 60 of a breast cancer"
+          : (result.civil!='' ? '. ' + dico.pronom[sex]:'')  + ' ' + dico.presenter[status] + " follow-up for a "); //" et" + 
     result.patho = getPatho(obj, i,text_neg, text_pos)+'.';
   
     //fratrie
@@ -104,7 +115,8 @@ function getPatho(obj, i,text_neg, text_pos) {
     return result.civil + result.patho  + ' ' + result.fratrie
   }
   
-  function textCivil(obj,i){
+  // noDeath: leave out "(deceased at 45 year old)", written after it by deathText
+  function textCivil(obj,i,noDeath){
     let sex = obj[i].sex,
         status = (obj[i].hasOwnProperty('status') ? 'décés' : 'vie');
   
@@ -112,7 +124,8 @@ function getPatho(obj, i,text_neg, text_pos) {
               + (obj[i].yob != '' ? dico.etre[status] + ' ':'')
               : '');
     out += (obj[i].yob != '' && obj[i].yob != null  ? ' ' + dico.naissance[sex] + ' in ' + obj[i].yob : '');
-    if (obj[i].age != '' && obj[i].age != null) out += ' (' + (status == 'décés' ? dico.décés[sex] + " at " : "") + obj[i].age +' year old)';
+    if (noDeath && status == 'décés') {}
+    else if (obj[i].age != '' && obj[i].age != null) out += ' (' + (status == 'décés' ? dico.décés[sex] + " at " : "") + obj[i].age +' year old)';
     else if (status == 'décés') out += ' (' + dico.décés[sex] + ')';
     if(obj[i].proband == true && obj[i].yob != '') out += ' and '
     
@@ -155,11 +168,12 @@ function getPatho(obj, i,text_neg, text_pos) {
       for (var c = 0; c < child.length; c++) {
         let k = child[c]
         result = (result == '' ? result : result + ', ') + dico.enfant[obj[k].sex]
-        result += textCivil(obj, k)
+        let died = diedOf(obj[k]), civil = textCivil(obj, k, died);
+        result += civil + (died ? deathText(obj, k, civil) : '');
   
         //patho
         let text_neg = '',
-            text_pos = " follow-up for a ";
+            text_pos = (died ? " of a " : " follow-up for a ");
         result += getPatho(obj, k,text_neg, text_pos);
       }
       return result
@@ -240,11 +254,12 @@ function getPatho(obj, i,text_neg, text_pos) {
         let k = frat[f]
         result = (result == '' ? result : result + ', ') + dico.fratrie[obj[k].sex]
         if(typeof(suf) !== 'undefined') result += suf
-        result += textCivil(obj, k)
+        let died = diedOf(obj[k]), civil = textCivil(obj, k, died);
+        result += civil + (died ? deathText(obj, k, civil) : '');
   
         //patho
         let text_neg = '',
-            text_pos = " follow-up for a ";
+            text_pos = (died ? " of a " : " follow-up for a ");
         result += getPatho(obj, k,text_neg, text_pos);
   
         //child

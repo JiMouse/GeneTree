@@ -199,23 +199,23 @@ test('8b. "Informations" after a table reset while a removed row was selected: n
   expect(name === 'Index', 'name field: ' + name);
 });
 
-test('9. CanRisk: no dialog, file named after the index case ("Nom Prénom")', 'fr', async (page, alerts) => {
+test('9. CanRisk: no dialog, file named after the index case ("Nom Prénom") and dated', 'fr', async (page, alerts) => {
   await template(page, 'nuclear');
   await setRows(page, { 0: { ...index, civil_name: 'Martin Paul' } });
   const dl = page.waitForEvent('download');
   await page.evaluate(() => $('#save_canrisk_fromHot').click());
   const d = await dl, text = require('fs').readFileSync(await d.path(), 'utf8');
   const visible = await page.evaluate(() => $('.ui-dialog:visible').length);
-  expect(d.suggestedFilename() === 'canrisk_Martin_Paul.txt' && /\nMartin_Paul\t/.test(text) && visible === 0,
+  expect(d.suggestedFilename() === 'canrisk_Martin_Paul_2026-11-11.txt' && /\nMartin_Paul\t/.test(text) && visible === 0,
     d.suggestedFilename() + ', dialogs ' + visible + ', FamID lines: ' + text.split('\n').filter(l => !l.startsWith('#')).map(l => l.split('\t')[0]).join(','));
 });
 
-test('9b. CanRisk without a name: canrisk.txt', 'fr', async (page) => {
+test('9b. CanRisk without a name: canrisk_<date>.txt', 'fr', async (page) => {
   await template(page, 'nuclear');
   await setRows(page, { 0: index });
   const dl = page.waitForEvent('download');
   await page.evaluate(() => $('#save_canrisk_fromHot').click());
-  expect((await dl).suggestedFilename() === 'canrisk.txt', (await dl).suggestedFilename());
+  expect((await dl).suggestedFilename() === 'canrisk_2026-11-11.txt', (await dl).suggestedFilename());
 });
 
 // a disease could not be removed: clicking a disease cell always opens the list of cancers
@@ -289,7 +289,8 @@ test('11c. a name typed by the user is kept; an empty "Nom Prénom" changes noth
 });
 
 // summary text of a deceased relative: "Sa grand-mère paternelle est décédée à 49 ans",
-// not "était (décédée à 49 ans)"; a death without an age is written too
+// not "était (décédée à 49 ans)"; a death without an age is written too. A deceased relative
+// with a disease: "décédé d'un lymphome", not "(décédé) suivi pour un lymphome"
 const courrier = require('./fixtures/courrier-oncogenetique.json');
 const story = async (page, rows) => {
   await page.evaluate(r => hot.loadData(JSON.parse(JSON.stringify(r))), rows); await page.waitForTimeout(300);
@@ -297,14 +298,14 @@ const story = async (page, rows) => {
   return page.evaluate(() => document.getElementById('story').innerHTML.replace(/<br>/g, '\n'));
 };
 
-test('12. text: deceased relatives ("est décédée à 49 ans", "Son père est décédé.", "un frère (décédé)"), "d\'une tumeur"', 'fr', async (page) => {
+test('12. text: deceased relatives ("est décédée à 49 ans d\'un cancer de l\'estomac", "Son père est décédé d\'un lymphome.", "un frère décédé d\'un…"), "d\'une tumeur"', 'fr', async (page) => {
   const s = await story(page, courrier);
-  for (const want of ['Sa grand-mère paternelle est décédée à 49 ans. Elle était suivie pour un cancer de l\'estomac.',
-                      'Son père est décédé. Il était suivi pour un lymphome.',
-                      'un frère (décédé) suivi pour un cancer de l\'estomac',
+  for (const want of ['Sa grand-mère paternelle est décédée à 49 ans d\'un cancer de l\'estomac.',
+                      'Son père est décédé d\'un lymphome.',
+                      'un frère décédé d\'un cancer de l\'estomac, un frère décédé d\'un cancer du pancréas',
                       'Sa mère est suivie pour un cancer du côlon et d\'une tumeur cérébrale.'])
     expect(s.includes(want), 'missing: ' + want + '\n' + s);
-  expect(!/était \(|\(\s*\)|undefined/.test(s), s);
+  expect(!/était \(|\(\s*\)|undefined|\(décédée?\) suivie?|était suivie? pour/.test(s), s);
 });
 
 test('12b. text: deceased relative with a year of birth or a "Nom Prénom"; living relatives unchanged', 'fr', async (page) => {
@@ -312,17 +313,22 @@ test('12b. text: deceased relative with a year of birth or a "Nom Prénom"; livi
   Object.assign(rows[4], { Deceased: '1', Yob: '1930', Age: '80' });
   Object.assign(rows[1], { civil_name: 'DUPONT Jean' });
   Object.assign(rows[2], { Yob: '1935', Age: '91' });
+  Object.assign(rows[6], { Yob: '1950', Age: '50', Age1: '48' });
+  rows[3].Deceased = '1';
   const s = await story(page, rows);
   for (const want of ['Son grand-père paternel, né en 1930, est décédé à 80 ans. Il ne présentait pas de pathologie cancéreuse.',
-                      'Son père, Monsieur DUPONT Jean, est décédé.',
+                      'Son père, Monsieur DUPONT Jean, est décédé d\'un lymphome.',
+                      'un frère né en 1950, décédé à 50 ans d\'un cancer de l\'estomac diagnostiqué en 1998 à l\'âge de 48 ans',
+                      'un frère décédé d\'un cancer du côlon diagnostiqué à l\'âge de 45 ans',
                       'Sa mère est née en 1935 (91 ans). Elle est suivie pour un cancer du côlon'])
     expect(s.includes(want), 'missing: ' + want + '\n' + s);
 });
 
-test('12c. same in English: "Her paternal grandmother died at the age of 49.", "Her father died."', 'eng', async (page) => {
+test('12c. same in English: "Her paternal grandmother died at the age of 49 of a…", "Her father died of a…"', 'eng', async (page) => {
   const s = await story(page, courrier);
-  for (const want of ['Her paternal grandmother died at the age of 49.', 'Her father died.', 'a brother (deceased)'])
+  for (const want of ['Her paternal grandmother died at the age of 49 of a ', 'Her father died of a ', 'a brother who died of a '])
     expect(s.includes(want), 'missing: ' + want + '\n' + s);
+  expect(!/\(deceased\) follow-up/.test(s), s);
 });
 
 // the same disease twice with two ages (two melanomas at 56 and 62): both kept on the
@@ -390,6 +396,93 @@ test('13c. same cancer twice, one age unknown: "56, ?"; CanRisk gets the first a
 test('13d. same in English: "2 mélanomes diagnosed at the age of 56 and 62"', 'eng', async (page) => {
   const s = await story(page, courrier);
   expect(s.includes('2 mélanomes diagnosed at the age of 56 and 62 year old'), s.split('\n')[0]);
+});
+
+// the GeneTree file (Enregistrer) is named after the index case, like the CanRisk file
+test('14. Enregistrer: GeneTree_data_<index case>_<date>.json; without a name GeneTree_data_<date>.json', 'fr', async (page) => {
+  await template(page, 'nuclear');
+  let dl = page.waitForEvent('download');
+  await page.evaluate(() => $('#exportJson3').click());
+  const plain = (await dl).suggestedFilename();
+  await setRows(page, { 0: { civil_name: 'Lefèvre Hélène' } });
+  dl = page.waitForEvent('download');
+  await page.evaluate(() => $('#exportJson0').click());
+  const named = (await dl).suggestedFilename();
+  dl = page.waitForEvent('download');
+  await page.evaluate(() => $('#exportPedigreejs').click());
+  const ped = (await dl).suggestedFilename();
+  expect(plain === 'GeneTree_data_2026-11-11.json' && named === 'GeneTree_data_Lefevre_Helene_2026-11-11.json' && ped === named, [plain, named, ped].join(', '));
+});
+
+// the clinical history follows the table without the "Régénérer le texte" button,
+// but a text typed by the user is kept until the button is clicked
+const storyText = (page) => page.evaluate(() => document.getElementById('story').innerText);
+test('15. text: built at load and after each change of the table; a typed text kept until "Régénérer le texte"', 'fr', async (page) => {
+  const atLoad = await storyText(page);
+  await template(page, 'nuclear'); await page.waitForTimeout(400);
+  await setRows(page, { 1: { Disease1: 'lymphome' } }); await page.waitForTimeout(400);
+  const afterEdit = await storyText(page);
+  await page.evaluate(() => { const e = document.getElementById('story'); e.innerHTML += ' NOTE PERSO'; e.dispatchEvent(new Event('input', { bubbles: true })); });
+  await setRows(page, { 2: { Disease1: 'cancer_sein', Age1: '50' } }); await page.waitForTimeout(400);
+  const kept = await storyText(page);
+  await page.evaluate(() => $('#loadStory').click()); await page.waitForTimeout(100);
+  const rebuilt = await storyText(page);
+  expect(/consultation de génétique/.test(atLoad) && /Son père est suivi pour un lymphome/.test(afterEdit)
+    && /NOTE PERSO/.test(kept) && !/cancer du sein/.test(kept)
+    && !/NOTE PERSO/.test(rebuilt) && /Sa mère est suivie pour un cancer du sein/.test(rebuilt),
+    JSON.stringify({ atLoad: atLoad.slice(0, 60), afterEdit, kept, rebuilt }));
+});
+
+// the Name cells of the index case's father (blue) and mother (pink)
+const nameClasses = (page) => page.evaluate(() => {
+  const col = hot.getSettings().columns.findIndex(c => c.data === 'Name');
+  return hot.getSourceData().map((r, i) => r.Name + ':' + ((hot.getCell(i, col).className.match(/gt-index-\w+/) || [''])[0])).filter(x => !/:$/.test(x));
+});
+test('16. table: Name of the index case\'s father in blue, mother in pink; they follow a change of parents', 'fr', async (page) => {
+  await template(page, 'nuclear');
+  const before = await nameClasses(page);
+  const colours = await page.evaluate(() => {
+    const col = hot.getSettings().columns.findIndex(c => c.data === 'Name');
+    return [getComputedStyle(hot.getCell(1, col)).backgroundColor, getComputedStyle(hot.getCell(2, col)).backgroundColor];
+  });
+  await setRows(page, { 0: { FathID: '0', MothID: '0' } });
+  const none = await nameClasses(page);
+  await page.evaluate(() => { hot.undo(); hot.undo(); });   // one undo step per cell
+  const back = await nameClasses(page);
+  expect(JSON.stringify(before) === '["Père:gt-index-father","Mère:gt-index-mother"]' && colours[0] === 'rgb(214, 232, 250)' && colours[1] === 'rgb(251, 219, 231)'
+    && none.length === 0 && JSON.stringify(back) === JSON.stringify(before), JSON.stringify({ before, colours, none, back }));
+});
+
+// zoom out with the mouse wheel on a large family: down to the whole family, not stopped at 0.8
+const bigFamily = require('./fixtures/grande-famille.json');
+test('17. zoom: the mouse wheel zooms out a large family until it is seen whole', 'fr', async (page) => {
+  await page.evaluate(r => { hot.loadData(r); $('#loadFromHot').click(); }, bigFamily); await page.waitForTimeout(500);
+  const svg = page.locator('#pedigree svg'); await svg.scrollIntoViewIfNeeded();
+  const box = await svg.boundingBox();
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  for (let i = 0; i < 40; i++) { await page.mouse.wheel(0, 400); await page.waitForTimeout(10); }
+  await page.waitForTimeout(300);
+  const r = await page.evaluate(() => {
+    const s = document.querySelector('#pedigree svg').getBoundingClientRect(), d = document.querySelector('#pedigree .diagram').getBoundingClientRect();
+    return { k: +(($('#pedigree .diagram').attr('transform') || '').match(/scale\(([\d.]+)\)/) || [0, 1])[1], dw: d.width, sw: s.width };
+  });
+  expect(r.k < 0.8 && r.dw < r.sw, JSON.stringify(r));
+});
+
+// print: one A4 page in landscape, the family filling it, without the editing buttons
+test('18. print: A4 landscape, the family cropped and enlarged to the page, name and date above, no editing buttons', 'fr', async (page) => {
+  await page.evaluate(r => { hot.loadData(r); $('#loadFromHot').click(); }, courrier); await page.waitForTimeout(500);
+  await page.evaluate(() => { const real = window.open; window.open = function () { const w = real.apply(this, arguments); w.print = function () {}; w.close = function () {}; return w; }; });
+  const [pop] = await Promise.all([page.waitForEvent('popup'), page.evaluate(() => $('#print').click())]);
+  await pop.waitForTimeout(500);
+  const r = await pop.evaluate(() => {
+    const svg = document.querySelector('svg.print-pedigree'), box = svg.getBoundingClientRect(), d = svg.querySelector('.diagram').getBoundingClientRect();
+    return { css: [...document.querySelectorAll('style')].map(s => s.textContent).join(' '), header: (document.querySelector('.print-header') || {}).textContent,
+      viewBox: svg.getAttribute('viewBox'), widgets: svg.querySelectorAll('.addchild, .popup_selection, .delete, .settings').length,
+      fillW: d.width / box.width, fillH: d.height / box.height };
+  });
+  expect(/size:\s*A4 landscape/.test(r.css) && r.header === 'DUPONT Marie — 11/11/2026' && r.viewBox && r.widgets === 0 && Math.max(r.fillW, r.fillH) > 0.85,
+    JSON.stringify(Object.assign(r, { css: r.css.slice(0, 80) })));
 });
 
 (async () => {
