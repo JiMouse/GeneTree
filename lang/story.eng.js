@@ -35,20 +35,24 @@ function getPatho(obj, i,text_neg, text_pos) {
   }
 
   function buildStoryText(obj) {
-    let text,
-        indexID = getRowPedigreeJS(obj,1),
-        father = getRowPedigreeJS(obj, obj[indexID].father),
-        mother = getRowPedigreeJS(obj, obj[indexID].mother),
+    let indexID = getRowPedigreeJS(obj,1);
+    if (indexID === undefined) indexID = 0;
+    if (!obj[indexID]) return '';
+    // An index case without parents (a GEDCOM file) is tied to stand-in parents (noparents): none written
+    let noParents = obj[indexID].hasOwnProperty('noparents'),
+        text,
+        father = noParents ? undefined : getRowPedigreeJS(obj, obj[indexID].father),
+        mother = noParents ? undefined : getRowPedigreeJS(obj, obj[indexID].mother),
         sex = obj[indexID].sex;
   
-    if(!obj[father].hasOwnProperty('noparents')) var gpp = getRowPedigreeJS(obj, obj[father].father);
-    if(!obj[father].hasOwnProperty('noparents')) var gmp = getRowPedigreeJS(obj, obj[father].mother);
-    if(!obj[mother].hasOwnProperty('noparents')) var gpm = getRowPedigreeJS(obj, obj[mother].father);
-    if(!obj[mother].hasOwnProperty('noparents')) var gmm = getRowPedigreeJS(obj, obj[mother].mother);
+    if(father !== undefined && !obj[father].hasOwnProperty('noparents')) var gpp = getRowPedigreeJS(obj, obj[father].father);
+    if(father !== undefined && !obj[father].hasOwnProperty('noparents')) var gmp = getRowPedigreeJS(obj, obj[father].mother);
+    if(mother !== undefined && !obj[mother].hasOwnProperty('noparents')) var gpm = getRowPedigreeJS(obj, obj[mother].father);
+    if(mother !== undefined && !obj[mother].hasOwnProperty('noparents')) var gmm = getRowPedigreeJS(obj, obj[mother].mother);
     
     text = textIndex(obj, 0) + '<br>';
-    text += '<br>' + dico.pronom2[sex] +" father" + textline(obj, father);
-    text += '<br>' + dico.pronom2[sex] +" mother" + textline(obj, mother);
+    if (father !== undefined) text += '<br>' + dico.pronom2[sex] +" father" + textline(obj, father);
+    if (mother !== undefined) text += '<br>' + dico.pronom2[sex] +" mother" + textline(obj, mother);
   
     if(typeof(gpp) !== 'undefined') text += '<br>' + dico.pronom2[sex] +" paternal grandfather" + textline(obj, gpp);
     if(typeof(gmp) !== 'undefined') text += '<br>' + dico.pronom2[sex] +" paternal grandmother" + textline(obj, gmp);
