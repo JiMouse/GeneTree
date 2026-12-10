@@ -369,6 +369,7 @@
 		});
 		return isFinite(b.x1) ? {x: b.x1, y: b.y1, width: b.x2-b.x1, height: b.y2-b.y1} : null;
 	}
+	io.drawn_bounds = drawn_bounds;
 
 	// A copy of the drawn pedigree cropped to the family (labels included), without the
 	// zoom of the screen, the frame and the editing buttons: it fills the box it is put in.

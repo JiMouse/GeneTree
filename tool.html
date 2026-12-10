@@ -1199,7 +1199,25 @@
 				</button>
 				<div class="btnDivider"></div>
 
-				<button id="print" class='btn btn-primary lang'></button>
+				<button id="a4_toggle" class='btn btn-default lang' type="button" aria-pressed="false"></button>
+				<div class="btn-group dropup" id="print_group">
+					<button id="print" class='btn btn-primary lang' type="button"></button>
+					<button id="a4_options" class="btn btn-primary dropdown-toggle lang" type="button" data-toggle="dropdown"
+						aria-haspopup="true" aria-expanded="false"><span class="caret"></span></button>
+					<div class="dropdown-menu dropdown-menu-right" id="a4_menu" style="padding:10px 12px;min-width:260px;text-align:left;">
+						<label for="a4_name_mode" class="lang" id="a4_labels" style="display:block;margin-bottom:4px;"></label>
+						<select id="a4_name_mode" class="form-control input-sm" style="margin-bottom:8px;">
+							<option value="name" class="lang" id="a4_mode_name"></option>
+							<option value="number" class="lang" id="a4_mode_number"></option>
+							<option value="none" class="lang" id="a4_mode_none"></option>
+						</select>
+						<label style="font-weight:normal;margin:0;">
+							<input type="checkbox" id="a4_hide_default_box">
+							<span class="lang" id="a4_hide_default"></span>
+						</label>
+					</div>
+				</div>
+				<span id="a4_info" class="a4-info"></span>
 			</div>
 		</div>
 

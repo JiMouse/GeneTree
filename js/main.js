@@ -1187,6 +1187,7 @@ function updateLangage(oldLang, newLang) {
         languageSwitching = null;
         populateText();
         autoStory();  // the clinical history in the new language
+        if (typeof window.updateA4Info === 'function') window.updateA4Info();  // text size on A4
         if (typeof window.onLanguageChanged === 'function') window.onLanguageChanged(newLang);
 
         //update hot settings
@@ -1364,6 +1365,12 @@ function isDefaultName(name, row) {
     });
     var bare = n.replace(/\s*\d+$/, '');                                         // "Oncle pat2", "Frère 3"
     if (labels.some(function (l) { var x = norm(l); return x !== '' && (x === n || x === bare); })) return true;
+    // a child added from the family structure: "Fils2-Tante pat9", "Fille-Frère3", "Enfant-Index"
+    // (lang.son / daughter / child, a number when there are several, "-", the parent's name)
+    var childWords = ['fils', 'fille', 'enfant', 'son', 'daughter', 'child'];
+    ['son', 'daughter', 'child'].forEach(function (k) { if (typeof L[k] === 'string') childWords.push(norm(L[k])); });
+    var composite = n.match(/^(.+?)\s*\d*\s*-\s*(.+)$/);
+    if (composite && childWords.indexOf(composite[1]) >= 0) return true;
     // "Conjoint(e) de Frère"
     if (typeof L.ft_partnerOf === 'string') {
         var parts = norm(L.ft_partnerOf).split('{name}');
