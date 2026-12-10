@@ -142,6 +142,19 @@ var opts = {
     'diseases': $.extend(true, [], DEFAULT_DISEASES),
     'DEBUG': (pedigree_util.urlParam('debug') === null ? false : true)};
 
+// Format A4 and labels of the drawing (tool page): the user's last choice, kept in the browser
+var A4_PREFS_KEY = 'genetree_a4';
+var A4_SCREEN = {compact: false, name_below: false, symbol_size: opts.symbol_size, hgap: 1.0, vgap: 3.0,
+                 family_gap: 2.2, couple_gap: 1.2, name_wrap: 10};      // the usual drawing, restored when A4 is turned off
+if (document.getElementById('a4_toggle')) {
+    try {
+        var a4prefs = JSON.parse(localStorage.getItem(A4_PREFS_KEY) || '{}');
+        opts.a4 = !!a4prefs.a4;
+        if (['name', 'number', 'none'].indexOf(a4prefs.name_mode) >= 0) opts.name_mode = a4prefs.name_mode;
+        opts.hide_default_names = !!a4prefs.hide_default_names;
+    } catch (e) {}
+}
+
 //---Load table functions ---
 $(document).ready(function() {
     loadFile = function (file) {
@@ -894,6 +907,61 @@ $(document).ready(function() {
         sessionStorage.setItem('diseases', JSON.stringify(opts.diseases));
         update_diseases();
         return true;
+    }
+
+    // ---- Format A4, labels and text size on paper (tool page) ----
+    if ($('#a4_toggle').length) {
+        var saveA4Prefs = function () {
+            try {
+                localStorage.setItem(A4_PREFS_KEY, JSON.stringify({a4: !!opts.a4, name_mode: opts.name_mode || 'name',
+                    hide_default_names: !!opts.hide_default_names}));
+            } catch (e) {}
+        };
+        var showA4Controls = function () {
+            $('#a4_toggle').toggleClass('active', !!opts.a4).attr('aria-pressed', opts.a4 ? 'true' : 'false');
+            $('#a4_name_mode').val(opts.name_mode || 'name');
+            $('#a4_hide_default_box').prop('checked', !!opts.hide_default_names)
+                .prop('disabled', (opts.name_mode || 'name') !== 'name');
+        };
+        // drawn again with the same family (no new step for Undo), then fitted to the screen
+        var redrawA4 = function () {
+            var current = pedcache.current(opts);
+            if (!current) return;
+            if (!opts.a4) $.extend(opts, A4_SCREEN);
+            opts.dataset = current;                    // a clean copy, as Undo does
+            $('#' + opts.targetDiv).empty();
+            ptree.build(opts);
+            pzoom.scale_to_fit(opts, 0);
+        };
+        // size of the text of the drawing once printed on an A4 page in landscape (io.print_pedigree)
+        window.updateA4Info = function () {
+            var info = $('#a4_info'), live = $('#' + opts.targetDiv + ' .diagram').get(0);
+            var text = $('#' + opts.targetDiv + ' text.ped_label').filter(function () { return $(this).text().trim() !== ''; }).get(0);
+            var bb = null;
+            try { bb = live && io.drawn_bounds(live); } catch (e) {}
+            if (!bb || !text) { info.text('').removeClass('a4-small'); return; }
+            var px = parseFloat(window.getComputedStyle(text).fontSize);
+            var pt = ptree.paper_text_pt(px, bb.width, bb.height, opts.symbol_size / 2);
+            var shown = pt.toFixed(1).replace('.', lang.a4_decimal || '.');
+            var msg = lang.a4_info.replace('{pt}', shown) + (pt < 7 ? ' (' + lang.a4_warn + ')' : '');
+            info.text(msg).toggleClass('a4-small', pt < 7).attr('data-pt', pt.toFixed(2));
+        };
+        ptree.onbuilt = function () { setTimeout(window.updateA4Info, 0); };
+        showA4Controls();
+
+        $('#a4_toggle').on('click', function () {
+            opts.a4 = !opts.a4;
+            saveA4Prefs(); showA4Controls(); redrawA4();
+        });
+        $('#a4_menu').on('click', function (e) { e.stopPropagation(); });   // the menu stays open while choosing
+        $('#a4_name_mode').on('change', function () {
+            opts.name_mode = $(this).val();
+            saveA4Prefs(); showA4Controls(); redrawA4();
+        });
+        $('#a4_hide_default_box').on('change', function () {
+            opts.hide_default_names = $(this).prop('checked');
+            saveA4Prefs(); redrawA4();
+        });
     }
 
     $('#loadFromHot').click(function() {
