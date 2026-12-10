@@ -485,6 +485,81 @@ test('18. print: A4 landscape, the family cropped and enlarged to the page, name
     JSON.stringify(Object.assign(r, { css: r.css.slice(0, 80) })));
 });
 
+// Format A4: compact drawing spaced to fill an A4 page in landscape, labels, text size on paper
+const defaultNames = require('./fixtures/famille-noms-par-defaut.json');   // 57 people, names given by GeneTree ("Fils2-Tante pat9"...)
+const a4Info = (page) => page.evaluate(() => ({ text: $('#a4_info').text(), pt: +$('#a4_info').attr('data-pt'), small: $('#a4_info').hasClass('a4-small'),
+  active: $('#a4_toggle').hasClass('active'), steps: pedcache.nstore(opts) }));
+const printed = async (page) => {
+  await page.evaluate(() => { const real = window.open; window.open = function () { const w = real.apply(this, arguments); w.print = function () {}; w.close = function () {}; return w; }; });
+  const [pop] = await Promise.all([page.waitForEvent('popup'), page.evaluate(() => $('#print').click())]);
+  await pop.setViewportSize({ width: 1123, height: 794 }); await pop.waitForTimeout(500);
+  return pop.evaluate(() => {
+    const svg = document.querySelector('svg.print-pedigree'), t = [...svg.querySelectorAll('text.ped_label')].filter(e => e.textContent.trim());
+    const r = t.map(e => e.getBoundingClientRect()); let overlaps = 0;
+    for (let i = 0; i < r.length; i++) for (let j = i + 1; j < r.length; j++)
+      if (r[i].left < r[j].right - 1 && r[j].left < r[i].right - 1 && r[i].top < r[j].bottom - 1 && r[j].top < r[i].bottom - 1) overlaps++;
+    return { names: [...svg.querySelectorAll('text.ped_name')].map(e => e.textContent).filter(Boolean), overlaps };
+  });
+};
+const loadDefaultNames = async (page) => { await page.evaluate(r => { hot.loadData(r); $('#loadFromHot').click(); }, defaultNames); await page.waitForTimeout(500); };
+
+test('19. Format A4: the text on paper goes from 3.8 pt to 7 pt or more, no label overlapping, off again, kept after reloading', 'fr', async (page) => {
+  await loadDefaultNames(page);
+  const before = await a4Info(page);
+  await page.evaluate(() => $('#a4_toggle').click()); await page.waitForTimeout(500);
+  const on = await a4Info(page), print = await printed(page);
+  await page.evaluate(() => $('#a4_toggle').click()); await page.waitForTimeout(500);
+  const off = await a4Info(page);
+  expect(before.pt < 4 && before.small && /^Texte sur A4 : 3,8 pt/.test(before.text), 'before: ' + JSON.stringify(before));
+  expect(on.active && on.pt >= 7 && !on.small && on.text === 'Texte sur A4 : ' + on.pt.toFixed(1).replace('.', ',') + ' pt', 'A4: ' + JSON.stringify(on));
+  expect(on.steps === before.steps && off.steps === before.steps, 'no Undo step: ' + JSON.stringify([before.steps, on.steps, off.steps]));
+  expect(print.overlaps === 0 && print.names.some(n => n.startsWith('Grand-')), 'print: ' + JSON.stringify(print).slice(0, 300));
+  expect(!off.active && Math.abs(off.pt - before.pt) < 0.05, 'off: ' + JSON.stringify(off));
+  await page.evaluate(() => $('#a4_toggle').click()); await page.waitForTimeout(300);
+  await page.evaluate(() => sessionStorage.setItem('__keep', '1')); await page.reload({ waitUntil: 'networkidle' }); await page.waitForTimeout(1200);
+  await loadDefaultNames(page);
+  const again = await a4Info(page);
+  expect(again.active && again.pt >= 7, 'after reloading: ' + JSON.stringify(again));
+});
+
+test('20. labels: numbers II-3 on the drawing and the print (generations in roman numerals), or none', 'fr', async (page) => {
+  await loadDefaultNames(page);
+  await page.evaluate(() => { $('#a4_toggle').click(); }); await page.waitForTimeout(300);
+  await page.evaluate(() => { $('#a4_name_mode').val('number').trigger('change'); }); await page.waitForTimeout(500);
+  const info = await a4Info(page), print = await printed(page);
+  const numbers = print.names.join(' ');
+  expect(print.names.length === defaultNames.length && print.names.every(n => /^(I|II|III|IV|V)-\d+$/.test(n)) && /\bI-1\b/.test(numbers) && /\bV-6\b/.test(numbers)
+    && print.overlaps === 0, 'numbers: ' + print.names.length + ' ' + numbers.slice(0, 160) + ' ' + print.overlaps);
+  expect(info.pt >= 8.5, 'text on paper with numbers: ' + JSON.stringify(info));
+  const proband = await page.evaluate(() => $('#pedigree text.ped_name').filter(function () { return /^IV-/.test($(this).text()); }).length);
+  expect(proband === 24, 'generation IV: ' + proband);
+  expect(await page.evaluate(() => $('#a4_hide_default_box').prop('disabled')), 'hiding default names only for names');
+  await page.evaluate(() => { $('#a4_name_mode').val('none').trigger('change'); }); await page.waitForTimeout(400);
+  const none = await page.evaluate(() => $('#pedigree text.ped_name').filter(function () { return $(this).text().trim() !== ''; }).length);
+  expect(none === 0, 'no label: ' + none);
+});
+
+test('21. hide default names: "Fils2-Tante pat9", "Fille-Frère3", "Oncle pat2" hidden, a typed name kept', 'fr', async (page) => {
+  const fam = JSON.parse(JSON.stringify(defaultNames)); fam.find(r => r.IndivID === '45').Name = 'Jeanne Martin';
+  await page.evaluate(r => { hot.loadData(r); $('#loadFromHot').click(); }, fam); await page.waitForTimeout(500);
+  const unit = await page.evaluate(() => ['Fils2-Tante pat9', 'Fille-Frère3', 'Fils-Oncle mat10', 'Fils3-Marie', 'Oncle pat2', 'Jean-Pierre', 'Fillette-Paul', 'Jeanne Martin']
+    .map(n => n + ':' + isDefaultName(n)).join('|'));
+  expect(unit === 'Fils2-Tante pat9:true|Fille-Frère3:true|Fils-Oncle mat10:true|Fils3-Marie:true|Oncle pat2:true|Jean-Pierre:false|Fillette-Paul:false|Jeanne Martin:false', unit);
+  await page.evaluate(() => { $('#a4_hide_default_box').prop('checked', true).trigger('change'); }); await page.waitForTimeout(500);
+  const shown = await page.evaluate(() => [...document.querySelectorAll('#pedigree text.ped_label')].map(e => e.textContent.trim()).filter(Boolean));
+  expect(JSON.stringify(shown) === '["Jeanne Martin"]', 'shown: ' + JSON.stringify(shown));
+});
+
+test('22. Format A4: a family too wide for the page is flagged under 7 pt; a small family stays readable', 'fr', async (page) => {
+  await page.evaluate(r => { hot.loadData(r); $('#loadFromHot').click(); }, bigFamily); await page.waitForTimeout(500);
+  await page.evaluate(() => $('#a4_toggle').click()); await page.waitForTimeout(500);
+  const big = await a4Info(page);
+  expect(big.small && /moins de 7 pt/.test(big.text), 'large family: ' + JSON.stringify(big));
+  await page.evaluate(r => { hot.loadData(r); $('#loadFromHot').click(); }, courrier); await page.waitForTimeout(800);
+  const small = await a4Info(page), print = await printed(page);
+  expect(!small.small && small.pt >= 8.5 && print.overlaps === 0, 'letter: ' + JSON.stringify(small) + ' ' + print.overlaps);
+});
+
 (async () => {
   const b = await chromium.launch(); let failed = 0;
   for (const t of tests) {

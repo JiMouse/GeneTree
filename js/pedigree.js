@@ -522,6 +522,8 @@
 (function(ptree, $, undefined) {
 	ptree.roots = {};
 	ptree.build = function(options) {
+		if(options && options.a4 && !options.measure_only)
+			ptree.a4_apply(options);	// spacing chosen for an A4 page, again when the family changed
         var opts = $.extend({ // defaults
         	targetDiv: 'pedigree_edit',
         	dataset: [ {"name": "m21", "display_name": "father", "sex": "M", "top_level": true},
@@ -541,6 +543,18 @@
 			labels: ['stillbirth', 'age', 'yob', 'alleles'],
 			keep_proband_on_reset: false,
 			font_size: '.75em',
+			// Compact layout (A4): the spacing no longer depends on the size of the screen
+			compact: false,       // true: fixed spacing between symbols, set by hgap and vgap
+			hgap: 1.0,            // horizontal spacing, in symbol widths (between siblings ~1.2*hgap)
+			vgap: 3.0,            // vertical spacing between generations, in symbol heights
+			family_gap: 2.2,      // spacing between two sibships (cousins), in hgap units (siblings: 1.2)
+			couple_gap: 1.2,      // spacing between a partner and the couple's line, in hgap units
+			a4: false,            // "Format A4": compact layout whose spacing is chosen to fill an A4 page
+			measure_only: false,  // internal: a drawing built off screen to be measured (no buttons, no zoom)
+			name_mode: 'name',    // 'name', 'number' (Bennett: II-3, generations in roman numerals) or 'none'
+			name_below: false,    // names centred under the symbol (Bennett), wrapped, not beside it
+			name_wrap: 10,        // characters per line for the names under the symbols
+			hide_default_names: false, // hide the names GeneTree gave ("Oncle pat2", "Fils-Frère4"...)
 			font_family: 'Helvetica',
 			font_weight: 700,
 			background: '#FFF', //"#EEE", 
@@ -548,16 +562,17 @@
 			validate: true,
         	DEBUG: false}, options );
 
-        if ( $( "#fullscreen" ).length === 0 ) {
+        if ( $( "#fullscreen" ).length === 0 && !opts.measure_only) {
         	// add undo, redo, fullscreen buttons and event listeners once
 			pbuttons.add(opts); //add undo, redo, fullscreen buttons 
 			io.add(opts); //event listeners
         }
 
-        if(pedcache.nstore(opts) == -1)
-        	pedcache.add(opts);
-
-        pbuttons.updateButtons(opts);
+        if(!opts.measure_only) {
+	        if(pedcache.nstore(opts) == -1)
+	        	pedcache.add(opts);
+	        pbuttons.updateButtons(opts);
+        }
 
         // validate pedigree data
         ptree.validate_pedigree(opts);
@@ -616,11 +631,23 @@
 					    ' opts.height='+svg_dimensions.height+' height='+tree_dimensions.height);
 
 		var treemap = d3.tree().separation(function(a, b) {
-			return a.parent === b.parent || a.data.hidden || b.data.hidden ? 1.2 : 2.2;
-		}).size([tree_dimensions.width, tree_dimensions.height]);
+			var couple = Math.max(opts.couple_gap, 0.85/opts.hgap);
+			if(a.data.hidden || b.data.hidden)		// a partner and the couple's (hidden) node
+				// compact: partners at least 1.7 symbols apart, so that the line between them is seen
+				return (opts.compact ? couple : 1.2);
+			return a.parent === b.parent ? 1.2 : (opts.compact ? opts.family_gap : 2.2);
+		});
+		if(opts.compact)	// fixed spacing: the drawing is as wide as the family needs, not as the screen
+			treemap.nodeSize([opts.symbol_size*opts.hgap, opts.symbol_size*opts.vgap]);
+		else
+			treemap.size([tree_dimensions.width, tree_dimensions.height]);
 
 		var nodes = treemap(root.sort(function(a, b) { return a.data.id - b.data.id; }));
 		var flattenNodes = nodes.descendants();
+		if(opts.compact) {	// nodeSize centres the root on 0: move the family back to the right of 0
+			var minx = d3.min(flattenNodes, function(d) { return d.x; });
+			flattenNodes.forEach(function(d) { d.x += -minx + opts.symbol_size; });
+		}
 
 		// check the number of visible nodes equals the size of the pedigree dataset
 		var vis_nodes = $.map(opts.dataset, function(p, i){return p.hidden ? null : p;});
@@ -750,11 +777,47 @@
 		    .attr("y2", function(d, i) {return -0.6*opts.symbol_size;});
 
 		// names of individuals
-		addLabel(opts, node, ".25em", -(0.4 * opts.symbol_size), -(0.1 * opts.symbol_size),
-				function(d) {
-					if(opts.DEBUG)
-						return ('display_name' in d.data ? d.data.display_name : d.data.name) + '  ' + d.data.id;
-					return 'display_name' in d.data ? d.data.display_name : '';});
+		var name_text = function(d) {
+			if(opts.DEBUG)
+				return ('display_name' in d.data ? d.data.display_name : d.data.name) + '  ' + d.data.id;
+			if(opts.name_mode === 'none') return '';
+			if(opts.name_mode === 'number') return bennett_numbers[d.data.name] || '';
+			var n = 'display_name' in d.data ? d.data.display_name : '';
+			if(opts.hide_default_names && typeof isDefaultName === 'function' && isDefaultName(n, {IndivID: d.data.name}))
+				return '';
+			return n;
+		};
+		// Bennett numbering: generation in roman numerals, individuals numbered left to right
+		var bennett_numbers = {};
+		if(opts.name_mode === 'number') {
+			var roman = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
+			var bygen = {};
+			flattenNodes.forEach(function(d) { if(!d.data.hidden) (bygen[d.depth] = bygen[d.depth] || []).push(d); });
+			Object.keys(bygen).sort(function(a, b){ return a-b; }).forEach(function(depth, g) {
+				bygen[depth].sort(function(a, b){ return a.x - b.x; }).forEach(function(d, i) {
+					bennett_numbers[d.data.name] = (roman[g+1] || (g+1)) + '-' + (i+1);
+				});
+			});
+		}
+		var name_lines = {};	// lines of each name under its symbol (name_below)
+		var name_lh = parseFloat(getPx(opts.font_size))*1.1 + 1;	// height of a line of text under a symbol
+		if(opts.name_below) {
+			node.filter(function (d) { return !d.data.hidden || opts.DEBUG; }).each(function(d) {
+				var lines = wrap_name(name_text(d), opts.name_wrap);
+				name_lines[d.data.name] = lines.length;
+				var t = d3.select(this).append("text")
+					.attr("class", "ped_label ped_name")
+					.attr("text-anchor", "middle")
+					.attr("font-family", opts.font_family)
+					.attr("font-size", opts.font_size)
+					.attr("font-weight", opts.font_weight);
+				lines.forEach(function(l, i) {
+					t.append("tspan").attr("x", 0).attr("y", opts.symbol_size*0.5 + (i+1)*name_lh).text(l);
+				});
+			});
+		} else {
+			addLabel(opts, node, ".25em", -(0.4 * opts.symbol_size), -(0.1 * opts.symbol_size), name_text, 'ped_name');
+		}
 
 /*		var warn = node.filter(function (d) {
     		return (!d.data.age || !d.data.yob) && !d.data.hidden;
@@ -769,12 +832,13 @@
 		// display label defined in opts.labels e.g. alleles/genotype data
 		for(var ilab=0; ilab<opts.labels.length; ilab++) {
 			var label = opts.labels[ilab];
-			addLabel(opts, node, ".25em", -(0.7 * opts.symbol_size),
+			addLabel(opts, node, ".25em", (opts.name_below ? 0 : -(0.7 * opts.symbol_size)),
 				function(d) {
 					if(!d.data[label] || (label === 'yob' && d.data.hasOwnProperty('dbirth'))) // not return year if full year is specified
 						return;
 					if(label === 'civil_name' && d.data.civil_name === d.data.display_name) return; // already shown as the name
-					d.y_offset = (ilab === 0 || !d.y_offset ? font_size*2.25 : d.y_offset+font_size);
+					var first = (opts.name_below ? opts.symbol_size*0.5 + ((name_lines[d.data.name]||0)+1)*name_lh : font_size*2.25);
+					d.y_offset = (ilab === 0 || !d.y_offset ? first : d.y_offset+font_size);
 					return d.y_offset;
 				},
 				function(d) {
@@ -805,9 +869,10 @@
 		// individuals disease details
 		for(var i=0;i<opts.diseases.length; i++) {
 			var disease = opts.diseases[i].type;
-			addLabel(opts, node, ".25em", -(opts.symbol_size),
+			addLabel(opts, node, ".25em", (opts.name_below ? 0 : -(opts.symbol_size)),
 					function(d) {
-						var y_offset = (d.y_offset ? d.y_offset+font_size: font_size*2.2);
+						var y_offset = (d.y_offset ? d.y_offset+font_size:
+							(opts.name_below ? opts.symbol_size*0.5 + ((name_lines[d.data.name]||0)+1)*name_lh : font_size*2.2));
 						for(var j=0;j<opts.diseases.length; j++) {
 							if(disease === opts.diseases[j].type)
 								break;
@@ -1032,7 +1097,10 @@
 		}
 
 		// drag and zoom
-		pzoom.init_zoom(opts,svg);
+		if(!opts.measure_only) {
+			pzoom.init_zoom(opts,svg);
+			if(typeof ptree.onbuilt === 'function') ptree.onbuilt(opts);
+		}
 
 		return opts;
 	};
@@ -1316,11 +1384,29 @@
 		return hgt;
 	};
 
+	// A name cut into lines of about max characters, at spaces and hyphens ("Fils2-Tante pat9"
+	// -> "Fils2-", "Tante pat9"); a word longer than max stays whole.
+	function wrap_name(text, max) {
+		text = String(text || '').trim();
+		if(!text) return [];
+		if(!max || text.length <= max) return [text];
+		var words = text.match(/[^\s-]+-?|\s+/g).filter(function(w){ return w.trim() !== ''; });
+		var lines = [], cur = '';
+		words.forEach(function(w) {
+			var sep = (cur && !/-$/.test(cur) ? ' ' : '');
+			if(cur && (cur + sep + w).length > max) { lines.push(cur); cur = w; }
+			else cur = cur + sep + w;
+		});
+		if(cur) lines.push(cur);
+		return lines;
+	}
+
 	// Add label
 	function addLabel(opts, node, size, fx, fy, ftext, class_label) {
 		node.filter(function (d) {
     		return d.data.hidden && !opts.DEBUG ? false : true;
 		}).append("text")
+		.attr("text-anchor", (opts.name_below && class_label ? "middle" : null))
 		.attr("class", class_label + ' ped_label' || "ped_label")
 		.attr("x", fx)
 		.attr("y", fy)
@@ -1330,6 +1416,160 @@
 		.attr("font-weight", opts.font_weight)
 		.text(ftext);
     }
+
+	// ---- Format A4 -----------------------------------------------------------------------
+	// The printed page: A4 in landscape, 10 mm margins, 7 mm of header (see io.print_pedigree).
+	ptree.A4 = {width: 277, height: 180};
+	var PT_PER_MM = 1/0.3528;
+
+	// Size, on the printed page, of the text of a drawing of width x height (drawing units)
+	// whose font is font_px drawing units high; pad: margin added around the drawing.
+	ptree.paper_text_pt = function(font_px, width, height, pad) {
+		var mm = Math.min(ptree.A4.width/(width+2*pad), ptree.A4.height/(height+2*pad));
+		return font_px * mm * PT_PER_MM;
+	};
+
+	// a copy of the people without what a drawing adds to them (links to tree nodes)
+	function clean_dataset(dataset) {
+		return JSON.parse(JSON.stringify(dataset, function(k, v) {
+			return (k === 'parent_node' || k === 'children' || k === 'id') ? undefined : v;
+		}));
+	}
+
+	// Draw the family off screen with the given settings and measure it: size of the drawing,
+	// labels overlapping each other or another person's symbol, lowest label under a symbol.
+	function a4_measure(options, params) {
+		var div = $('#a4_measure');
+		if(!div.length)
+			div = $('<div id="a4_measure" aria-hidden="true" style="position:absolute;left:-20000px;top:0;visibility:hidden;"></div>').appendTo('body');
+		div.empty();
+		var o = $.extend({}, options, params, {targetDiv: 'a4_measure', measure_only: true, preview: true, a4: false,
+			compact: true, name_below: true, DEBUG: false, dataset: clean_dataset(options.dataset)});
+		o = ptree.build(o);
+		var s = o.symbol_size, texts = [], syms = [], depths = {}, parents = {};
+		var MARGIN = 3;		// room left between two labels, about a space
+		(options.dataset || []).forEach(function(p) { if(p.mother) parents[p.mother] = true; if(p.father) parents[p.father] = true; });
+		var y0 = Infinity, y1 = -Infinity, x0 = Infinity, x1 = -Infinity, below = 0;
+		d3.select('#a4_measure').selectAll('.diagram > g').each(function(d) {
+			if(!d || !d.data || d.data.hidden) return;
+			depths[d.depth] = true;
+			var box = {x1: d.x-s/2, x2: d.x+s/2, y1: d.y-s/2, y2: d.y+s/2, who: d.data.name};
+			syms.push(box);
+			d3.select(this).selectAll('text.ped_label').each(function() {
+				if(!this.textContent.trim()) return;
+				var bb = this.getBBox();
+				if(!bb.width) return;
+				texts.push({x1: d.x+bb.x-MARGIN, x2: d.x+bb.x+bb.width+MARGIN, y1: d.y+bb.y, y2: d.y+bb.y+bb.height, who: d.data.name});
+				if(parents[d.data.name]) below = Math.max(below, bb.y+bb.height);	// above the line of the children
+			});
+		});
+		texts.concat(syms).forEach(function(b) {
+			var m = (b.x2-b.x1 > s ? MARGIN : 0);
+			x0 = Math.min(x0, b.x1+m); x1 = Math.max(x1, b.x2-m); y0 = Math.min(y0, b.y1); y1 = Math.max(y1, b.y2);
+		});
+		// what is printed: the same box as the print (lines and the index case's arrow included)
+		var diagram = $('#a4_measure .diagram').get(0), bb = null;
+		try { bb = (typeof io !== 'undefined' && io.drawn_bounds && diagram ? io.drawn_bounds(diagram) : null); } catch(e) {}
+		if(bb) { x0 = bb.x; x1 = bb.x+bb.width; y0 = bb.y; y1 = bb.y+bb.height; }
+		var hit = function(a, b) { return a.x1 < b.x2-0.5 && b.x1 < a.x2-0.5 && a.y1 < b.y2-0.5 && b.y1 < a.y2-0.5; };
+		var overlaps = 0;
+		for(var i=0; i<texts.length; i++) {
+			for(var j=i+1; j<texts.length; j++)
+				if(texts[i].who !== texts[j].who && hit(texts[i], texts[j])) overlaps++;
+			for(var k=0; k<syms.length; k++)
+				if(texts[i].who !== syms[k].who && hit(texts[i], syms[k])) overlaps++;
+		}
+		div.empty();
+		return {width: x1-x0, height: y1-y0, overlaps: overlaps, below: below,
+				generations: Object.keys(depths).length, symbol_size: s};
+	}
+
+	ptree.a4_measure = a4_measure;
+
+	// Settings that make the family as legible as possible on an A4 page in landscape:
+	// for a few symbol sizes, the tightest horizontal spacing with no label overlapping,
+	// then the generations spread over the height the page leaves free. The text size is
+	// what counts; among sizes within 5 % of the best text, the largest symbols win.
+	ptree.a4_fit = function(options) {
+		var font = parseFloat(getPx(options.font_size)) || 10;
+		var base = {vgap: 3, family_gap: 1.5, couple_gap: 0.75, name_wrap: options.name_wrap || 10};
+
+		// one symbol size: the tightest spacing without overlap, then the height of the generations
+		function fit_size(s, wrap) {
+			var b = $.extend({}, base, {symbol_size: s, name_wrap: wrap});
+			var lo = 0.9, hi = 3.0;
+			var m = a4_measure(options, $.extend({}, b, {hgap: hi}));
+			while(m.overlaps && hi < 8) { lo = hi; hi *= 1.6; m = a4_measure(options, $.extend({}, b, {hgap: hi})); }
+			for(var it=0; it<5; it++) {
+				var mid = (lo+hi)/2, mm = a4_measure(options, $.extend({}, b, {hgap: mid}));
+				if(mm.overlaps === 0) { hi = mid; m = mm; } else lo = mid;
+			}
+			var hgap = Math.round(hi*100)/100;
+			// room under the labels of the parents before the line of their children
+			var gaps = Math.max(m.generations-1, 1), ratio = ptree.A4.height/ptree.A4.width;
+			var vmin = Math.max(2.4, 2*(m.below+4)/s);
+			var hmin = m.height + gaps*s*(vmin-3);
+			var vgap = vmin, target = m.width*ratio;
+			if(hmin < target) vgap = Math.min(5.5, vmin + (target-hmin)/(gaps*s));	// fill the free height
+			// check on the drawing itself, and lower the generations if the page is too short
+			var p = $.extend({}, b, {hgap: hgap, vgap: vgap}), f = a4_measure(options, p);
+			for(var k=0; k<2 && f.height > f.width*ratio*1.01 && vgap > vmin; k++) {
+				vgap = Math.max(vmin, vgap - (f.height - f.width*ratio)/(gaps*s));
+				f = a4_measure(options, $.extend(p, {vgap: vgap}));
+			}
+			return {symbol_size: s, hgap: hgap, vgap: Math.round(vgap*100)/100, family_gap: base.family_gap,
+					couple_gap: base.couple_gap, name_wrap: wrap, overlaps: f.overlaps,
+					pt: ptree.paper_text_pt(font, f.width, f.height, s/2)};
+		}
+		var better = function(a, b) { return !b || (!a.overlaps && (b.overlaps || a.pt > b.pt)); };
+
+		// names: the width of their lines, tried at a middle symbol size
+		var middle = null;
+		if((options.name_mode || 'name') === 'name') {
+			[6, 9, 13].forEach(function(w) { var r = fit_size(24, w); if(better(r, middle)) middle = r; });
+		} else {
+			middle = fit_size(24, base.name_wrap);
+		}
+		// symbols: the text size counts; among sizes within 5 % of the best text, the largest symbols
+		var results = [fit_size(18, middle.name_wrap), middle, fit_size(30, middle.name_wrap)];
+		var top = Math.max.apply(null, results.map(function(r){ return r.overlaps ? 0 : r.pt; }));
+		var best = null;
+		results.forEach(function(r) {
+			if(!r.overlaps && r.pt >= 0.95*top && (!best || r.symbol_size > best.symbol_size)) best = r;
+		});
+		return best || results[0];
+	};
+
+	// what the A4 settings depend on: the people, their links and what is written under them
+	function a4_signature(options) {
+		var keep = ['name', 'display_name', 'mother', 'father', 'sex', 'noparents', 'mztwin', 'dztwin',
+					'age', 'yob', 'stillbirth', 'comment', 'dbirth', 'civil_name', 'alleles'];
+		var rows = (options.dataset || []).map(function(p) {
+			var r = {};
+			keep.forEach(function(k) { if(k in p) r[k] = p[k]; });
+			Object.keys(p).forEach(function(k) { if(/_diagnosis_age$/.test(k)) r[k] = p[k]; });
+			return r;
+		});
+		return JSON.stringify([rows, options.name_mode, options.hide_default_names, options.font_size, options.labels]);
+	}
+
+	// Put the A4 settings in options, measured again only when the family has changed.
+	ptree.a4_apply = function(options) {
+		if(!options.dataset || !options.dataset.length) return;
+		var sig = a4_signature(options);
+		if(options._a4_sig !== sig || !options._a4_fit) {
+			try {
+				options._a4_fit = ptree.a4_fit(options);
+			} catch(e) {
+				console.warn('Format A4', e);
+				options._a4_fit = {symbol_size: options.symbol_size, hgap: 1.5, vgap: 3.2, family_gap: 1.5, couple_gap: 0.75, name_wrap: 10};
+			}
+			options._a4_sig = sig;
+		}
+		var f = options._a4_fit;
+		$.extend(options, {compact: true, name_below: true, symbol_size: f.symbol_size, hgap: f.hgap, vgap: f.vgap,
+						   family_gap: f.family_gap, couple_gap: f.couple_gap, name_wrap: f.name_wrap || 10});
+	};
 
 	ptree.rebuild = function(opts) {
 		$("#"+opts.targetDiv).empty();
