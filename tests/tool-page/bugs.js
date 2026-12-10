@@ -562,7 +562,7 @@ test('22. Format A4: a family too wide for the page is flagged under 7 pt; a sma
   expect(!small.small && small.pt >= 8.5 && print.overlaps === 0, 'letter: ' + JSON.stringify(small) + ' ' + print.overlaps);
 });
 
-test('23. print legend: with numbers, the name of each number and the comments at the foot of the page, the comments off the drawing', 'fr', async (page) => {
+test('23. print legend: with numbers, the name of each number at the foot of the page; the comments stay on the drawing, in the legend once hidden', 'fr', async (page) => {
   const fam = JSON.parse(JSON.stringify(defaultNames));
   fam.find(r => r.IndivID === '1').comment = 'BRCA2 c.68_69del';
   Object.assign(fam.find(r => r.IndivID === '45'), { Name: 'Jeanne Martin', comment: 'cancer du sein bilatéral' });
@@ -572,7 +572,11 @@ test('23. print legend: with numbers, the name of each number and the comments a
   await page.evaluate(() => $('#a4_toggle').click()); await page.waitForTimeout(300);
   await page.evaluate(() => $('#a4_name_mode').val('number').trigger('change')); await page.waitForTimeout(500); await a4Idle(page);
   const box = await page.evaluate(() => $('#a4_legend_box').prop('checked'));
-  expect(box && await comments() === 0, 'numbers: legend ticked, comments off the drawing: ' + box);
+  const named = await page.evaluate(() => ptree.legends.pedigree.filter(e => e.comment).length);
+  expect(box && await comments() === 2 && named === 0, 'numbers: legend ticked, the comments still on the drawing, not in the legend: ' + JSON.stringify([box, named]));
+  // comments hidden with the button: off the drawing, at the foot of the printed page
+  await page.evaluate(() => $('#comments_toggle').click()); await page.waitForTimeout(300); await a4Idle(page);
+  expect(await comments() === 0, 'hidden: comments off the drawing');
   await page.evaluate(() => { const real = window.open; window.open = function () { const w = real.apply(this, arguments); w.print = function () {}; w.close = function () {}; return w; }; });
   const [pop] = await Promise.all([page.waitForEvent('popup'), page.evaluate(() => $('#print').click())]);
   await pop.setViewportSize({ width: 1123, height: 794 }); await pop.waitForTimeout(500);
@@ -586,8 +590,31 @@ test('23. print legend: with numbers, the name of each number and the comments a
   await page.evaluate(() => $('#a4_hide_default_box').prop('checked', true).trigger('change')); await page.waitForTimeout(500); await a4Idle(page);
   const short = await page.evaluate(() => ptree.legends.pedigree.map(e => e.key + ' ' + e.name + (e.comment ? ' — ' + e.comment : '')));
   expect(short.length === 2 && /^III-\d+ Jeanne Martin — cancer du sein bilatéral$/.test(short[0]) && short[1] === 'IV-10  — BRCA2 c.68_69del', 'hidden default names: ' + JSON.stringify(short));
-  await page.evaluate(() => $('#a4_legend_box').prop('checked', false).trigger('change')); await page.waitForTimeout(500); await a4Idle(page);
-  expect(await comments() === 2, 'no legend: the comments back on the drawing');
+  await page.evaluate(() => $('#comments_toggle').click()); await page.waitForTimeout(500); await a4Idle(page);
+  expect(await comments() === 2, 'shown again: the comments back on the drawing');
+});
+
+test('23b. Commentaires button: comments shown by default, hidden then shown again on the screen drawing, the choice kept after reloading; numbers chosen once no longer hide them', 'fr', async (page) => {
+  const fam = JSON.parse(JSON.stringify(defaultNames));
+  fam.find(r => r.IndivID === '1').comment = 'BRCA2 c.68_69del';
+  const load = async () => { await page.evaluate(r => { hot.loadData(r); $('#loadFromHot').click(); }, fam); await page.waitForTimeout(500); };
+  const shown = () => page.evaluate(() => [...document.querySelectorAll('#pedigree text.indi_details')].filter(e => /BRCA2/.test(e.textContent)).length);
+  const state = () => page.evaluate(() => ({ text: $('#comments_toggle').text().trim(), pressed: $('#comments_toggle').attr('aria-pressed'), active: $('#comments_toggle').hasClass('active') }));
+  await load();
+  let s = await state();
+  expect(await shown() === 1 && s.text === 'Commentaires' && s.pressed === 'true' && s.active, 'shown by default: ' + JSON.stringify(s));
+  // a choice of numbers and legend saved by an earlier version: the comments stay on the screen drawing
+  await page.evaluate(() => localStorage.setItem('genetree_a4', JSON.stringify({ a4: false, name_mode: 'number', hide_default_names: false, print_legend: true })));
+  await page.evaluate(() => sessionStorage.setItem('__keep', '1'));
+  await page.reload({ waitUntil: 'networkidle' }); await page.waitForTimeout(1200); await load();
+  expect(await shown() === 1, 'numbers and legend saved before: comments still drawn');
+  await page.evaluate(() => $('#comments_toggle').click()); await page.waitForTimeout(500);
+  s = await state();
+  expect(await shown() === 0 && s.pressed === 'false' && !s.active, 'hidden: ' + JSON.stringify(s));
+  await page.reload({ waitUntil: 'networkidle' }); await page.waitForTimeout(1200); await load();
+  expect(await shown() === 0 && (await state()).pressed === 'false', 'hidden after reloading');
+  await page.evaluate(() => $('#comments_toggle').click()); await page.waitForTimeout(500);
+  expect(await shown() === 1 && (await state()).pressed === 'true', 'shown again');
 });
 
 test('24. Format A4: a loading box while measuring; the family edited with A4 on drawn at once, then measured again; the legend ticked with the numbers', 'fr', async (page) => {
