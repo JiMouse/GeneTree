@@ -241,15 +241,16 @@ $(document).ready(function() {
         $.each(fam, function(index, value) {
             $('#'+value).val("")
         });
-        $('#freeText').val('');
-        $('#freeTextResult').empty();
-        $('#freeTextApply').hide();
         e.stopPropagation();
     });
 
     // Free text -> relatives, diseases, deaths and ages (js/text-family.js, in the
-    // browser: nothing is sent anywhere). "Analyser" shows what would change;
-    // "Ajouter à l'arbre" applies it to the current table.
+    // browser: nothing is sent anywhere). Its own section above the table, marked beta.
+    // "Analyser" shows what would change; "Ajouter à l'arbre" applies it to the current table.
+    (function () {
+        var d = String(window.textFamilyUpdated || '').split('-');   // "2026-12-10"
+        $('#freeTextUpdated').text(d.length === 3 && load_lang === 'fr' ? d[2] + '/' + d[1] + '/' + d[0] : (window.textFamilyUpdated || ''));
+    })();
     function freeTextPlan() {
         return planFamilyText(hot.getSourceData(), parseFamilyText($('#freeText').val()),
                               {L: lang, cancerKeys: onco_full(), year: new Date().getFullYear()});
@@ -261,8 +262,7 @@ $(document).ready(function() {
             return u.text + (reasons[u.reason] ? ' (' + reasons[u.reason] + ')' : '');
         }).join(' ; ')));
     }
-    $( "#freeTextAnalyse" ).click(function(e) {
-        e.stopPropagation(); // keep the menu open
+    $( "#freeTextAnalyse" ).click(function() {
         var plan = freeTextPlan(),
             $out = $('#freeTextResult').empty();
         $('#freeTextApply').toggle(plan.lines.length > 0);
@@ -282,8 +282,7 @@ $(document).ready(function() {
         }
         freeTextUnhandled($out, plan.unhandled);
     });
-    $( "#freeTextApply" ).click(function(e) {
-        e.stopPropagation();
+    $( "#freeTextApply" ).click(function() {
         var plan = freeTextPlan();
         if (plan.lines.length) {
             hot.loadData(plan.rows);
@@ -292,6 +291,11 @@ $(document).ready(function() {
         $(this).hide();
         $('#freeTextResult').empty().append($('<div>').css('color', 'green').text(lang.freeTextDone));
         freeTextUnhandled($('#freeTextResult'), plan.unhandled);
+    });
+    $( "#freeTextClear" ).click(function() {
+        $('#freeText').val('').focus();
+        $('#freeTextResult').empty();
+        $('#freeTextApply').hide();
     });
     $( "#freeText" ).on('keydown', function(e) {
         if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) $('#freeTextAnalyse').click();

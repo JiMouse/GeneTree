@@ -14,6 +14,7 @@ import { ControlPanel, ExportPanel } from './components/ControlPanel.jsx';
 import DataManager from './components/DataManager.jsx';
 import { ValidationPanel, CreateFamilyModal } from './components/ValidationPanel.jsx';
 import { ClinicalNotesModal } from './components/ClinicalNotesModal.jsx';
+import { FreeTextModal } from './components/FreeTextModal.jsx';
 import { HelpModal } from './components/HelpModal.jsx';
 import { HpoPickerModal } from './components/HpoPickerModal.jsx';
 import { CanRiskModal } from './components/CanRiskModal.jsx';
@@ -589,6 +590,7 @@ export default function GenoTreeApp({ onBack }) {
   const [showErrors, setShowErrors] = useState(false);
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [showClinicalNotes, setShowClinicalNotes] = useState(false);
+  const [showFreeText, setShowFreeText] = useState(false);
   const [showBiometricTool, setShowBiometricTool] = useState(false);
   const [biometricInitialNode, setBiometricInitialNode] = useState(null);
   const [showHelp, setShowHelp] = useState(false);
@@ -2521,6 +2523,7 @@ const parseGEDCOM = (content) => {
         showErrors={showErrors}
         onToggleErrors={handleToggleErrors}
         onShowCreateModal={handleShowCreateModal}
+        onShowFreeText={() => setShowFreeText(true)}
         onUndo={undo}
         onRedo={redo}
         onAutoLayout={() => {
@@ -2667,6 +2670,15 @@ const parseGEDCOM = (content) => {
         <ClinicalNotesModal
           data={data}
           onClose={() => setShowClinicalNotes(false)}
+        />
+      )}
+
+      {/* Free-text family history (beta) */}
+      {showFreeText && (
+        <FreeTextModal
+          data={data}
+          onApply={(newData) => { pushToHistory(newData); safeSetTimeout(() => centerView(), 150); }}
+          onClose={() => setShowFreeText(false)}
         />
       )}
 

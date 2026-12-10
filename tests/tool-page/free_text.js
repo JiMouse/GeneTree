@@ -301,14 +301,12 @@ for (const u of units) {
 // ---- 2. In the tool.
 const tests = [];
 const test = (name, lang, fn) => tests.push({ name, lang, fn });
-const openMenu = (page) => page.evaluate(() => $('#dropdownFam .dropdown-toggle').click());
 const data = (page) => page.evaluate(() => hot.getSourceData());
 const TEXT = 'Elle a 2 sœurs dont une décédée d\'un cancer du sein à 45 ans. Son père a un demi-frère paternel. Une cousine.';
 
-test('Analyser: preview, menu open, nothing changed yet', 'fr', async (page) => {
+test('Analyser: preview, nothing changed yet', 'fr', async (page) => {
   await page.evaluate(() => $('#nuclear').click()); await page.waitForTimeout(400);
   const before = JSON.stringify(await data(page));
-  await openMenu(page);
   await page.fill('#freeText', TEXT);
   await page.click('#freeTextAnalyse');
   const lines = await page.$$eval('#freeTextResult li', li => li.map(x => x.textContent));
@@ -316,13 +314,12 @@ test('Analyser: preview, menu open, nothing changed yet', 'fr', async (page) => 
   expect(lines.length === 6 && lines[0] === 'Sœur (nouveau) : cancer sein (45 ans), décédé(e)' && lines[5] === 'Demi-oncle pat (nouveau)', 'lines: ' + JSON.stringify(lines));
   const result = await page.textContent('#freeTextResult');
   expect(/Vérifiez avant/.test(result) && /Non ajoutés.*Une cousine/.test(result) && !/Non ajoutés.*demi-frère/.test(result), 'result: ' + result);
-  expect(await page.isVisible('#freeTextApply') && await page.isVisible('#freeText'), 'apply button or menu');
+  expect(await page.isVisible('#freeTextApply') && await page.isVisible('#freeText'), 'apply button or text box');
   expect(JSON.stringify(await data(page)) === before, 'table changed before Ajouter');
 });
 
 test('Ajouter à l\'arbre: rows, disease, death; drawn; story written', 'fr', async (page) => {
   await page.evaluate(() => $('#nuclear').click()); await page.waitForTimeout(400);
-  await openMenu(page);
   await page.fill('#freeText', TEXT);
   await page.click('#freeTextAnalyse');
   await page.click('#freeTextApply');
@@ -342,7 +339,6 @@ test('Ajouter à l\'arbre: rows, disease, death; drawn; story written', 'fr', as
 
 test('the oncogenetics letter pasted in: table, drawing ("mélanome: 56, 62") and text of the letter', 'fr', async (page) => {
   await page.evaluate(() => $('#nuclear').click()); await page.waitForTimeout(400);
-  await openMenu(page);
   await page.fill('#freeText', COURRIER);
   await page.click('#freeTextAnalyse');
   const preview = await page.textContent('#freeTextResult');
@@ -361,7 +357,6 @@ test('the oncogenetics letter pasted in: table, drawing ("mélanome: 56, 62") an
 
 test('the telegraphic history pasted in: 34 people drawn, great-grandparents included, no error', 'fr', async (page) => {
   await page.evaluate(() => $('#nuclear').click()); await page.waitForTimeout(400);
-  await openMenu(page);
   await page.fill('#freeText', TELEGRAPHIC);
   await page.click('#freeTextAnalyse');
   const preview = await page.textContent('#freeTextResult');
@@ -377,7 +372,6 @@ test('the telegraphic history pasted in: 34 people drawn, great-grandparents inc
 
 test('twins in the text: Option column, drawn as twins', 'fr', async (page) => {
   await page.evaluate(() => $('#nuclear').click()); await page.waitForTimeout(400);
-  await openMenu(page);
   await page.fill('#freeText', 'Elle a une sœur jumelle. Elle a deux fils, de vrais jumeaux.');
   await page.click('#freeTextAnalyse'); await page.click('#freeTextApply'); await page.waitForTimeout(700);
   const d = await data(page);
@@ -388,7 +382,6 @@ test('twins in the text: Option column, drawn as twins', 'fr', async (page) => {
 
 test('half-siblings and a grandparent drawn in the pedigree', 'fr', async (page) => {
   await page.evaluate(() => $('#nuclear').click()); await page.waitForTimeout(400);
-  await openMenu(page);
   await page.fill('#freeText', 'Il a un demi-frère paternel et une demi-sœur maternelle. Grand-mère paternelle : K pancréas à 70 ans.');
   await page.click('#freeTextAnalyse');
   await page.click('#freeTextApply');
@@ -400,8 +393,22 @@ test('half-siblings and a grandparent drawn in the pedigree', 'fr', async (page)
   expect(nodes >= d.length, 'pedigree nodes ' + nodes + ' for ' + d.length + ' rows');
 });
 
+test('its own section above the table, marked beta with the date; no longer in Nouvelle famille; Effacer', 'fr', async (page) => {
+  const pos = await page.evaluate(() => {
+    const sec = document.getElementById('freeTextPanel'), table = document.getElementById('title_table');
+    return { before: !!(sec.compareDocumentPosition(table) & Node.DOCUMENT_POSITION_FOLLOWING), inMenu: !!document.querySelector('#dropdownFam #freeText') };
+  });
+  expect(pos.before && !pos.inMenu, JSON.stringify(pos));
+  expect(await page.isVisible('#freeText') && await page.isVisible('#freeTextAnalyse'), 'text box not shown without opening a menu');
+  const beta = await page.textContent('#freeTextBeta');
+  expect(/^version bêta, encore en test, dernière mise à jour : \d\d\/\d\d\/\d{4}$/.test(beta.trim()), 'beta label: ' + beta);
+  await page.fill('#freeText', 'Il a 2 frères.');
+  await page.click('#freeTextAnalyse');
+  await page.click('#freeTextClear');
+  expect(await page.inputValue('#freeText') === '' && (await page.textContent('#freeTextResult')) === '' && !(await page.isVisible('#freeTextApply')), 'not cleared');
+});
+
 test('editing the text hides the old preview', 'fr', async (page) => {
-  await openMenu(page);
   await page.fill('#freeText', 'Il a 2 frères.');
   await page.click('#freeTextAnalyse');
   expect(await page.isVisible('#freeTextApply'), 'no apply button');
@@ -410,7 +417,6 @@ test('editing the text hides the old preview', 'fr', async (page) => {
 });
 
 test('nothing recognised: a hint, no button', 'fr', async (page) => {
-  await openMenu(page);
   await page.fill('#freeText', 'Consultation pour conseil génétique.');
   await page.click('#freeTextAnalyse');
   expect(/Rien de reconnu/.test(await page.textContent('#freeTextResult')) && !(await page.isVisible('#freeTextApply')), 'hint');
@@ -418,8 +424,8 @@ test('nothing recognised: a hint, no button', 'fr', async (page) => {
 
 test('English page: labels, English keys, Ctrl+Enter', 'eng', async (page) => {
   await page.evaluate(() => $('#nuclear').click()); await page.waitForTimeout(400);
-  await openMenu(page);
   expect(await page.textContent('#freeTextAnalyse') === 'Analyse', 'button: ' + await page.textContent('#freeTextAnalyse'));
+  expect(/^beta version, still in test, last update: \d{4}-\d\d-\d\d$/.test((await page.textContent('#freeTextBeta')).trim()), 'beta label: ' + await page.textContent('#freeTextBeta'));
   await page.fill('#freeText', 'Her mother had breast cancer at 45. She has a brother.');
   await page.press('#freeText', 'Control+Enter');
   await page.click('#freeTextApply');

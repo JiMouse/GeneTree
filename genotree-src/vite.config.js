@@ -9,6 +9,8 @@ import tailwindcss from '@tailwindcss/vite'
 // Relative paths, so the build works under any address.
 export default defineConfig({
   base: './',
+  // src/utils/freeTextFamily.js reads GeneTree's ../js/text-family.js
+  server: { fs: { allow: ['..'] } },
   plugins: [
     react(),
     tailwindcss(),
