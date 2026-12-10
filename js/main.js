@@ -64,6 +64,7 @@ function FormatToPedigreeJS(JSONData, UpdateLevel=true) {
         UpdateKeys(obj, i, old_key, new_key);
         UpdateFields(obj, i);
     };
+    obj = checkNoChildren(obj);
 
     if (UpdateLevel) {
         UpdateLevels(obj);
@@ -89,6 +90,69 @@ function FormatToPedigreeJS(JSONData, UpdateLevel=true) {
         }
     }
     return obj;
+}
+
+// "SansEnfant" (Option column): a couple with no children (Bennett). It is not a person: the row
+// is a child of the couple, so that the couple exists in the file, drawn as a line under the couple
+// ending with a bar, with no symbol. It is left out of the clinical history and of the exports.
+function isNoChildrenOption(value) {
+    var v = String(value == null ? '' : value).trim().toLowerCase();
+    return v !== '' && (v === 'sansenfant' || v === 'sans enfant' || v === 'no children' || v === 'nochildren'
+        || (typeof lang !== 'undefined' && lang.no_children && v === String(lang.no_children).toLowerCase()));
+}
+
+// pedigreejs dataset: a "SansEnfant" row must have both parents and no child of its own; when the
+// couple has children after all, or two such rows, the bar is not drawn (or drawn once)
+function checkNoChildren(obj) {
+    if (!obj.some(function (p) { return p.no_children; })) return obj;
+    obj.forEach(function (p) {
+        if (!p.no_children) return;
+        if (obj.some(function (c) { return c.father === p.name || c.mother === p.name; })) throw new Error('no_children_parent:' + p.name);
+        if (!p.father || !p.mother) throw new Error('no_children_parents:' + p.name);
+    });
+    var seen = {};
+    return obj.filter(function (p) {
+        if (!p.no_children) return true;
+        var couple = p.father + '|' + p.mother;
+        if (seen[couple]) return false;
+        seen[couple] = true;
+        return !obj.some(function (c) { return !c.no_children && c.father === p.father && c.mother === p.mother; });
+    });
+}
+
+// pedigreejs dataset without the "SansEnfant" rows, nor the partners tied to the family only by
+// one of them (a founder with no other child): for the clinical history and the exports
+function withoutNoChildren(dataset) {
+    if (!dataset || !dataset.some(function (p) { return p.no_children; })) return dataset;
+    var rest = dataset.filter(function (p) { return !p.no_children; }),
+        parents = {};
+    rest.forEach(function (p) { if (p.father && !p.noparents) parents[p.father] = 1; if (p.mother && !p.noparents) parents[p.mother] = 1; });
+    var drop = {};
+    dataset.forEach(function (p) {
+        if (!p.no_children) return;
+        [p.father, p.mother].forEach(function (id) {
+            var q = rest.find(function (r) { return r.name === id; });
+            if (q && !parents[id] && !q.proband && (!q.father || q.noparents)) drop[id] = 1;
+        });
+    });
+    return rest.filter(function (p) { return !drop[p.name]; });
+}
+
+// the same for the rows of the table (FathID / MothID / Option)
+function withoutNoChildrenRows(rows) {
+    if (!rows || !rows.some(function (r) { return isNoChildrenOption(r.Option); })) return rows;
+    var rest = rows.filter(function (r) { return !isNoChildrenOption(r.Option); }),
+        parents = {};
+    rest.forEach(function (r) { parents[r.FathID] = 1; parents[r.MothID] = 1; });
+    var drop = {};
+    rows.forEach(function (r) {
+        if (!isNoChildrenOption(r.Option)) return;
+        [r.FathID, r.MothID].forEach(function (id) {
+            var q = rest.find(function (x) { return String(x.IndivID) === String(id); });
+            if (q && !parents[id] && !q.proband && String(q.FathID || '0') === '0') drop[id] = 1;
+        });
+    });
+    return rest.filter(function (r) { return !drop[r.IndivID]; });
 }
 
 function UpdateKeys(o, i, old_key, new_key) {
@@ -301,6 +365,12 @@ function isDiagnosisKey(k) {
 }
 
 function UpdateOptions(o,i) {
+    if (isNoChildrenOption(o[i][ "Option" ])) {   // a couple with no children: no symbol, a bar under the couple
+        o[i][ "no_children" ] = true;
+        o[i][ "sex" ] = "U";
+        delete o[i][ "Option" ];
+        return;
+    }
     var content = o[i][ "Option" ],
         options1 = [lang.miscarriage, lang.termination, lang.adopted_in],
         output1 = ['miscarriage', 'termination', 'adopted_in'];
@@ -344,6 +414,7 @@ function FormatToTable(JSONData) {
             if(obj[i].hasOwnProperty('mztwin')) opt =  lang.mztwin;
             if(obj[i].hasOwnProperty('dztwin')) opt =  lang.dztwin;
             if(obj[i].sex == 'U') opt =  lang.pregnancy;
+            if(obj[i].no_children) opt = lang.no_children;
             return opt;
         }
 
@@ -366,7 +437,7 @@ function FormatToTable(JSONData) {
         //save all other fields in other object
         const toRemove = new Set(['famid','display_name','name','father','mother','sex', 'affected', 'status','yob','age'
                                     ,'proband','top_level','noparents','miscarriage','termination','adopted_in','mztwin','dztwin'
-                                    , 'Option', 'level']);
+                                    , 'Option', 'level', 'no_children']);
         let otherKeys = keys.filter( x => !toRemove.has(x) && !isDiagnosisKey(x) );
         let otherObj = {};
         // more diseases than the table's columns: the others stay in the drawing's form
@@ -1098,6 +1169,11 @@ function createFamily(famObj, hotObj){
             case 'spouse':
                 newChild(obj,index,'F', 1, true);
                 break;
+            case 'spouseNoChild':   // a new partner, the couple with no children (Bennett: a barred line)
+                newChild(obj,index,'U', 1, true);
+                obj[index+1].Name = lang.no_children_name;
+                obj[index+1].Option = lang.no_children;
+                break;
             default:
                 break;
         }
@@ -1278,7 +1354,7 @@ function updateLangage(oldLang, newLang) {
 var storyEdited = false;  // the user has typed in the text: kept until the button is clicked
 function loadStory(){
     let myDeepClone = JSON.stringify(hot.getSourceData()),
-        obj = FormatToPedigreeJS(JSON.parse(myDeepClone));
+        obj = withoutNoChildren(FormatToPedigreeJS(JSON.parse(myDeepClone)));
     document.getElementById('story').innerHTML = buildStoryText(obj);
     storyEdited = false;
 }

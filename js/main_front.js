@@ -447,6 +447,10 @@ $(document).ready(function() {
         famObj = {spouse:1};
         createFamily(famObj,hot);
     });
+    $( "#add-partner-nochild" ).click(function() {
+        famObj = {spouseNoChild:1};
+        createFamily(famObj,hot);
+    });
     $( "#add-miscarriage" ).click(function() {
         famObj = {son:1};
         createFamily(famObj,hot);
@@ -565,22 +569,22 @@ $(document).ready(function() {
 
     $( "#exportBOADICEA" ).click(function() {
         let myDeepClone = JSON.stringify(hot.getSourceData()),
-            Tdata = FormatToPedigreeJS(JSON.parse(myDeepClone));
+            Tdata = withoutNoChildren(FormatToPedigreeJS(JSON.parse(myDeepClone)));
         ExportBOADICEv4(Tdata);
     });
     $( "#exportPedigreejs" ).click(function() {
         let myDeepClone = JSON.stringify(hot.getSourceData()),
-            obj = FormatToPedigreeJS(JSON.parse(myDeepClone));
+            obj = withoutNoChildren(FormatToPedigreeJS(JSON.parse(myDeepClone)));
         ExportJSON(obj, familyIdentifier(obj));
     });
     $( "#exportGEDCOM" ).click(function() {
         let myDeepClone = JSON.stringify(hot.getSourceData()),
-            Tdata = FormatToPedigreeJS(JSON.parse(myDeepClone));
+            Tdata = withoutNoChildren(FormatToPedigreeJS(JSON.parse(myDeepClone)));
         ExportGEDCOM(Tdata);
     });
     $( "#savePed" ).click(function() {
         let toKeep = ['FamID','IndivID','FathID','MothID','Sex','Affected'];
-        JSONToPEDConvertor(hot.getSourceData(), toKeep);
+        JSONToPEDConvertor(withoutNoChildrenRows(hot.getSourceData()), toKeep);
     });
     $( "#export_file" ).click(function() {
         var exportPlugin1 = hot.getPlugin('exportFile');
@@ -854,6 +858,12 @@ $(document).ready(function() {
             if (L.pregnancy && r.Option == L.pregnancy &&
                 rows.some(function (c) { return c.FathID == r.IndivID || c.MothID == r.IndivID; }) && L.alert_pregnancy_parent)
                 return L.alert_pregnancy_parent.split('{name}').join(r.Name || ('Id. ' + r.IndivID));
+        }
+        // "SansEnfant" (a couple with no children) given children, or without its couple
+        let m = String(error && error.message || '').match(/^no_children_(parents?):(.*)$/);
+        if (m) {
+            let r = rows.find(function (x) { return String(x.IndivID) === m[2]; }) || {}, msg = L['alert_no_children_' + m[1]];
+            if (msg) return msg.split('{name}').join(r.Name || ('Id. ' + m[2]));
         }
         // the patient's own row (proband) is no longer in the table
         if (rows.length && !rows.some(function (r) { return r.proband === true || r.proband === 'true'; }) && L.alert_no_index)

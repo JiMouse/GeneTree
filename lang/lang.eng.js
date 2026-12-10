@@ -84,6 +84,7 @@ var lang = {
     add_daughter:" dau.",
     add_spouse:" spouse",
     add_miscarriage:" miscarriage",
+    add_spouse_nochild:" spouse, no children",
     title_pedigree:"Pedigree",
     loadFromHotText:"Load the table ",
     legend:" Update legend",
@@ -111,6 +112,8 @@ var lang = {
     mztwin:"mztwin",
     dztwin:"dztwin",
     pregnancy:"pregnancy",
+    no_children:"no children",
+    no_children_name:"No children",
     Acknowledgment: "Tool initiated in the clinical genetics service of the CHRU of Nancy.",
     contact:" Contact me",
     unknown: "unknown",
@@ -523,6 +526,8 @@ var lang = {
     alert_pedigree:"The pedigree cannot be drawn from the current table. The previous drawing is kept.\n\nDetail:",
     alert_pregnancy_parent:"{name} is marked as 'pregnancy' in the Option column but has children in the table.\n\n'pregnancy' stands for an ongoing pregnancy (unborn child): remove this option for {name}.\n\nThe previous drawing is kept.",
     alert_missing_parent:"The row of {name} gives a {parent} (Id. {id}) who is not in the table.\n\nAdd this person or correct the Father / Mother columns of {name}.\n\nThe previous drawing is kept.",
+    alert_no_children_parent:"{name} is marked as 'no children' in the Option column but has children in the table.\n\n'no children' is not a person: it is the barred line showing that a couple has no children. Remove this option, or delete the row of {name}.\n\nThe previous drawing is kept.",
+    alert_no_children_parents:"{name} ('no children') must have a father and a mother: the couple with no children.\n\nFill in the Father / Mother columns of {name}.\n\nThe previous drawing is kept.",
     alert_father:"father", alert_mother:"mother",
     alert_no_index:"The row of the index case (the person consulting) is no longer in the table: the pedigree cannot be drawn.\n\nLoad the family again from a saved file, or recreate the index case row (as the first row).\n\nThe previous drawing is kept.",
 };
@@ -544,6 +549,7 @@ var title = {
     add_son:"Add a son",
     add_daughter:"Add a daughter",
     add_spouse:"Adding a new spouse with a child",
+    add_spouse_nochild:"Add a spouse with no children (Bennett: a barred line under the couple)",
     add_miscarriage:"Add a miscarriage",
     reset_dialog:"Confirmation of disease reset",
     clearFam:"Clear the fields",
@@ -671,7 +677,7 @@ var dataset = [
 var switches_fr = ["Adopted (in)", "Adopted (out)", "Miscarriage", "Stillbirth", "Termination"];
 
 var optionList = function(){
-    return ['miscarriage', 'termination', 'pregnancy','mztwin', 'dztwin', 'Adopted'];
+    return ['miscarriage', 'termination', 'pregnancy','mztwin', 'dztwin', 'Adopted', 'no children'];
 }
 
 var cols_header = ['Name', 'Id.', 'Father', 'Mother', 'Gender', 'Deceased', 'Age', 'Yob', 'Option', 'Disease1', 'Age1', 'Disease2', 'Age2', 'Disease3', 'Age3','Comment.'];
