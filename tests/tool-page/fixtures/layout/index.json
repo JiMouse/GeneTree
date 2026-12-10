@@ -1,0 +1,142 @@
+[
+ {
+  "file": "01-base-nucleaire.json",
+  "title": "Famille nucléaire et grands-parents",
+  "tests": "Témoin : le cas le plus simple, doit rester parfait.",
+  "target_crossings": 0,
+  "people": 9
+ },
+ {
+  "file": "02-oncles-tantes-maries.json",
+  "title": "Oncles et tantes mariés des deux côtés",
+  "tests": "Conjoints rapportés des collatéraux, cousins des deux côtés, largeur moyenne.",
+  "target_crossings": 0,
+  "people": 36
+ },
+ {
+  "file": "03-pere-remarie.json",
+  "title": "Père remarié : demi-fratrie paternelle",
+  "tests": "Un homme avec deux épouses : Mère d'un côté, 2e épouse de l'autre, demi-frères à leur place.",
+  "target_crossings": 0,
+  "people": 13
+ },
+ {
+  "file": "04-deux-parents-remaries.json",
+  "title": "Père et mère remariés chacun de leur côté",
+  "tests": "Ex-conjoints aux extrémités : 1re épouse – Père – Mère – 2e mari, chaque demi-fratrie sous son couple.",
+  "target_crossings": 0,
+  "people": 16
+ },
+ {
+  "file": "05-trois-unions.json",
+  "title": "Une femme avec trois partenaires successifs",
+  "tests": "Trois couples autour d'une même personne, des enfants avec chacun, sans croisement des traits de couple.",
+  "target_crossings": 0,
+  "people": 14
+ },
+ {
+  "file": "06-chaine-unions.json",
+  "title": "Chaîne de remariages sur cinq personnes",
+  "tests": "A–B, B–C, C–D, D–E : chaque personne relie deux couples, ordre linéaire obligatoire.",
+  "target_crossings": 0,
+  "people": 15
+ },
+ {
+  "file": "07-cousins-germains.json",
+  "title": "Parents cousins germains",
+  "tests": "Une boucle de consanguinité : double trait, ascendance commune. Bennett autorise de dupliquer un individu.",
+  "target_crossings": 1,
+  "people": 15
+ },
+ {
+  "file": "08-doubles-cousins.json",
+  "title": "Deux frères épousent deux sœurs",
+  "tests": "Deux couples entre les mêmes fratries : doubles cousins germains.",
+  "target_crossings": 0,
+  "people": 14
+ },
+ {
+  "file": "09-endogamie-2-boucles.json",
+  "title": "Endogamie : deux boucles de consanguinité",
+  "tests": "Cousins germains à la génération III puis cousins issus de germains à la génération IV.",
+  "target_crossings": 2,
+  "people": 21
+ },
+ {
+  "file": "10-familles-croisees.json",
+  "title": "Échange entre deux fratries",
+  "tests": "Père × Mère et Tante paternelle × Oncle maternel : deux couples entre les deux familles.",
+  "target_crossings": 1,
+  "people": 19
+ },
+ {
+  "file": "11-belle-famille.json",
+  "title": "Belle-famille dessinée",
+  "tests": "Le conjoint du cas index avec ses parents, sa fratrie et leurs enfants ; enfants et petits-enfants du couple.",
+  "target_crossings": 0,
+  "people": 23
+ },
+ {
+  "file": "12-fondateurs-decales.json",
+  "title": "Fondateurs à toutes les générations",
+  "tests": "Conjoints sans parents en générations II, III, IV et V : chacun sur la ligne de sa génération.",
+  "target_crossings": 0,
+  "people": 21
+ },
+ {
+  "file": "13-jumeaux.json",
+  "title": "Jumeaux MZ et DZ",
+  "tests": "Jumeaux au milieu d'une fratrie, jumeaux mariés avec enfants, une paire par fratrie.",
+  "target_crossings": 0,
+  "people": 27
+ },
+ {
+  "file": "14-options-speciales.json",
+  "title": "Options : adopté, FCS, IMG, grossesse, sexe inconnu",
+  "tests": "Symboles particuliers (triangle, losange, traits pointillés) au milieu des fratries.",
+  "target_crossings": 0,
+  "people": 20
+ },
+ {
+  "file": "15-fratrie-large.json",
+  "title": "Fratrie de 12, tous mariés avec enfants",
+  "tests": "Largeur : 12 couples côte à côte et une trentaine de cousins.",
+  "target_crossings": 0,
+  "people": 61
+ },
+ {
+  "file": "16-sept-generations.json",
+  "title": "Sept générations",
+  "tests": "Profondeur : des arrière-arrière-grands-parents aux petits-enfants du cas index, un collatéral par génération.",
+  "target_crossings": 0,
+  "people": 28
+ },
+ {
+  "file": "17-onco-libelles-longs.json",
+  "title": "Famille sein-ovaire avec libellés longs",
+  "tests": "Chevauchement des libellés : jusqu'à 3 maladies par personne, textes libres longs, fratries serrées.",
+  "target_crossings": 0,
+  "people": 40
+ },
+ {
+  "file": "18-index-deux-unions.json",
+  "title": "Cas index avec deux unions et belle-famille croisée",
+  "tests": "Deux partenaires du cas index ; sa sœur épouse le frère du 1er partenaire, dont les parents sont dessinés.",
+  "target_crossings": 1,
+  "people": 18
+ },
+ {
+  "file": "19-lynch-asymetrique.json",
+  "title": "Famille Lynch très asymétrique",
+  "tests": "Côté maternel chargé (6 frères et sœurs mariés avec enfants), côté paternel vide : équilibre gauche/droite.",
+  "target_crossings": 0,
+  "people": 34
+ },
+ {
+  "file": "20-monstre.json",
+  "title": "Tout à la fois (environ 50 personnes)",
+  "tests": "Parents cousins germains, remariages des deux parents, jumeaux, belle-famille, cinq générations.",
+  "target_crossings": 3,
+  "people": 49
+ }
+]

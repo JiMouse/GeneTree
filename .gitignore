@@ -4,3 +4,6 @@ node_modules/*
 # GenoTree (genotree-src/): dependencies and build output
 genotree-src/node_modules/
 genotree-src/dist/
+
+# layout tests (tests/tool-page/layout.js): output of a run, the reference is layout-baseline/
+tests/tool-page/layout-output/
