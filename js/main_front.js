@@ -152,6 +152,7 @@ if (document.getElementById('a4_toggle')) {
         opts.a4 = !!a4prefs.a4;
         if (['name', 'number', 'none'].indexOf(a4prefs.name_mode) >= 0) opts.name_mode = a4prefs.name_mode;
         opts.hide_default_names = !!a4prefs.hide_default_names;
+        opts.print_legend = !!a4prefs.print_legend;
     } catch (e) {}
 }
 
@@ -914,14 +915,15 @@ $(document).ready(function() {
         var saveA4Prefs = function () {
             try {
                 localStorage.setItem(A4_PREFS_KEY, JSON.stringify({a4: !!opts.a4, name_mode: opts.name_mode || 'name',
-                    hide_default_names: !!opts.hide_default_names}));
+                    hide_default_names: !!opts.hide_default_names, print_legend: !!opts.print_legend}));
             } catch (e) {}
         };
         var showA4Controls = function () {
             $('#a4_toggle').toggleClass('active', !!opts.a4).attr('aria-pressed', opts.a4 ? 'true' : 'false');
             $('#a4_name_mode').val(opts.name_mode || 'name');
             $('#a4_hide_default_box').prop('checked', !!opts.hide_default_names)
-                .prop('disabled', (opts.name_mode || 'name') !== 'name');
+                .prop('disabled', (opts.name_mode || 'name') === 'none');
+            $('#a4_legend_box').prop('checked', !!opts.print_legend).prop('disabled', (opts.name_mode || 'name') === 'none');
         };
         // drawn again with the same family (no new step for Undo), then fitted to the screen
         var redrawA4 = function () {
@@ -941,7 +943,8 @@ $(document).ready(function() {
             try { bb = live && io.drawn_bounds(live); } catch (e) {}
             if (!bb || !text) { info.text('').removeClass('a4-small'); return; }
             var px = parseFloat(window.getComputedStyle(text).fontSize);
-            var pt = ptree.paper_text_pt(px, bb.width, bb.height, opts.symbol_size / 2);
+            var legend = opts.print_legend ? (ptree.legends[opts.targetDiv] || []) : [];
+            var pt = ptree.paper_text_pt(px, bb.width, bb.height, opts.symbol_size / 2, ptree.drawing_mm(legend));
             var shown = pt.toFixed(1).replace('.', lang.a4_decimal || '.');
             var msg = lang.a4_info.replace('{pt}', shown) + (pt < 7 ? ' (' + lang.a4_warn + ')' : '');
             info.text(msg).toggleClass('a4-small', pt < 7).attr('data-pt', pt.toFixed(2));
@@ -956,7 +959,12 @@ $(document).ready(function() {
         $('#a4_menu').on('click', function (e) { e.stopPropagation(); });   // the menu stays open while choosing
         $('#a4_name_mode').on('change', function () {
             opts.name_mode = $(this).val();
+            if (opts.name_mode === 'number') opts.print_legend = true;   // numbers: their names at the foot of the page
             saveA4Prefs(); showA4Controls(); redrawA4();
+        });
+        $('#a4_legend_box').on('change', function () {
+            opts.print_legend = $(this).prop('checked');
+            saveA4Prefs(); redrawA4();
         });
         $('#a4_hide_default_box').on('change', function () {
             opts.hide_default_names = $(this).prop('checked');
