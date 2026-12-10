@@ -93,6 +93,7 @@ var lang = {
     a4_mode_name:"Names",
     a4_mode_number:"Numbers (II-3)",
     a4_mode_none:"None",
+    a4_legend:"Legend at the foot of the page (names of the numbers, comments)",
     a4_hide_default:"Hide default names",
     a4_info:"Text on A4: {pt} pt",
     a4_warn:"under 7 pt: try the numbers",
@@ -526,6 +527,7 @@ var lang = {
 
 var title = {
     a4_toggle:"Compact drawing, spaced to fill an A4 page in landscape",
+    a4_legend:"Prints under the pedigree the name of each number and the comments, which are no longer written on the drawing",
     a4_options:"Print options",
     a4_info:"Size of the text once the pedigree is printed on an A4 page in landscape (7 pt: the usual size of figures)",
     loadFileTitle:"Accepted files : GeneTree (JSON), Boadicea, CanRisk, PedigreeJS (JSON), GEDCOM",

@@ -533,7 +533,6 @@ test('20. labels: numbers II-3 on the drawing and the print (generations in roma
   expect(info.pt >= 8.5, 'text on paper with numbers: ' + JSON.stringify(info));
   const proband = await page.evaluate(() => $('#pedigree text.ped_name').filter(function () { return /^IV-/.test($(this).text()); }).length);
   expect(proband === 24, 'generation IV: ' + proband);
-  expect(await page.evaluate(() => $('#a4_hide_default_box').prop('disabled')), 'hiding default names only for names');
   await page.evaluate(() => { $('#a4_name_mode').val('none').trigger('change'); }); await page.waitForTimeout(400);
   const none = await page.evaluate(() => $('#pedigree text.ped_name').filter(function () { return $(this).text().trim() !== ''; }).length);
   expect(none === 0, 'no label: ' + none);
@@ -558,6 +557,34 @@ test('22. Format A4: a family too wide for the page is flagged under 7 pt; a sma
   await page.evaluate(r => { hot.loadData(r); $('#loadFromHot').click(); }, courrier); await page.waitForTimeout(800);
   const small = await a4Info(page), print = await printed(page);
   expect(!small.small && small.pt >= 8.5 && print.overlaps === 0, 'letter: ' + JSON.stringify(small) + ' ' + print.overlaps);
+});
+
+test('23. print legend: with numbers, the name of each number and the comments at the foot of the page, the comments off the drawing', 'fr', async (page) => {
+  const fam = JSON.parse(JSON.stringify(defaultNames));
+  fam.find(r => r.IndivID === '1').comment = 'BRCA2 c.68_69del';
+  Object.assign(fam.find(r => r.IndivID === '45'), { Name: 'Jeanne Martin', comment: 'cancer du sein bilatéral' });
+  await page.evaluate(r => { hot.loadData(r); $('#loadFromHot').click(); }, fam); await page.waitForTimeout(500);
+  const comments = () => page.evaluate(() => [...document.querySelectorAll('#pedigree text.indi_details')].map(e => e.textContent).filter(t => /BRCA2|bilatéral/.test(t)).length);
+  expect(await comments() === 2, 'comments on the drawing without legend');
+  await page.evaluate(() => $('#a4_toggle').click()); await page.waitForTimeout(300);
+  await page.evaluate(() => $('#a4_name_mode').val('number').trigger('change')); await page.waitForTimeout(500);
+  const box = await page.evaluate(() => $('#a4_legend_box').prop('checked'));
+  expect(box && await comments() === 0, 'numbers: legend ticked, comments off the drawing: ' + box);
+  await page.evaluate(() => { const real = window.open; window.open = function () { const w = real.apply(this, arguments); w.print = function () {}; w.close = function () {}; return w; }; });
+  const [pop] = await Promise.all([page.waitForEvent('popup'), page.evaluate(() => $('#print').click())]);
+  await pop.setViewportSize({ width: 1123, height: 794 }); await pop.waitForTimeout(500);
+  const r = await pop.evaluate(() => ({ items: [...document.querySelectorAll('.print-legend-item')].map(e => e.textContent),
+    svgH: document.querySelector('svg.print-pedigree').getBoundingClientRect().height, legendBottom: document.querySelector('.print-legend').getBoundingClientRect().bottom }));
+  const index = r.items.find(i => /BRCA2/.test(i)), aunt = r.items.find(i => /Jeanne/.test(i));
+  expect(r.items.length === fam.filter(p => p.Name || p.comment).length && /^IV-10 Index — BRCA2 c\.68_69del$/.test(index) && /^III-\d+ Jeanne Martin — cancer du sein bilatéral$/.test(aunt)
+    && r.items[0] === 'II-2 Grand-Père pat' && r.legendBottom < 794, 'legend: ' + JSON.stringify({ n: r.items.length, index, aunt, first: r.items[0], bottom: r.legendBottom }));
+  await pop.close();
+  // default names hidden: only the names typed and the comments
+  await page.evaluate(() => $('#a4_hide_default_box').prop('checked', true).trigger('change')); await page.waitForTimeout(500);
+  const short = await page.evaluate(() => ptree.legends.pedigree.map(e => e.key + ' ' + e.name + (e.comment ? ' — ' + e.comment : '')));
+  expect(short.length === 2 && /^III-\d+ Jeanne Martin — cancer du sein bilatéral$/.test(short[0]) && short[1] === 'IV-10  — BRCA2 c.68_69del', 'hidden default names: ' + JSON.stringify(short));
+  await page.evaluate(() => $('#a4_legend_box').prop('checked', false).trigger('change')); await page.waitForTimeout(500);
+  expect(await comments() === 2, 'no legend: the comments back on the drawing');
 });
 
 (async () => {

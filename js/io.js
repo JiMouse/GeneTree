@@ -403,14 +403,31 @@
 		var date = pad2(d.getDate()) + '/' + pad2(d.getMonth()+1) + '/' + d.getFullYear();
 		var header = $('<div class="print-header"></div>').text((title ? title + ' — ' : '') + date);
 		svg.attr('class', 'print-pedigree');
+		// legend at the foot of the page (names of the numbers, comments): the drawing gets the rest
+		var entries = (ptree.legends && ptree.legends[opts.targetDiv]) || [];
+		var legend = null, drawing_mm = 180;
+		if(opts.print_legend && entries.length) {
+			drawing_mm = ptree.drawing_mm(entries);
+			legend = $('<div class="print-legend"></div>');
+			entries.forEach(function(e) {
+				var item = $('<div class="print-legend-item"></div>');
+				item.append($('<b></b>').text(e.key));
+				if(e.name) item.append(document.createTextNode(' ' + e.name));
+				if(e.comment) item.append(document.createTextNode((e.name ? ' — ' : ' : ') + e.comment));
+				legend.append(item);
+			});
+		}
 		var style = '<style>' +
 			'@page { size: A4 landscape; margin: 10mm; }' +
 			'html, body { margin: 0; padding: 0; background: #fff; }' +
 			'body { font-family: Helvetica, Arial, sans-serif; font-size: ' + $("body").css('font-size') + '; }' +
 			'.print-header { font-size: 10pt; color: #333; height: 7mm; line-height: 7mm; }' +
-			'.print-pedigree { display: block; width: 277mm; height: 180mm; }' +
+			'.print-pedigree { display: block; width: 277mm; height: ' + drawing_mm + 'mm; }' +
+			'.print-legend { column-count: ' + ptree.LEGEND.columns + '; column-gap: 5mm; font-size: 8pt; line-height: ' + ptree.LEGEND.line_mm + 'mm;' +
+			' padding-top: 2mm; border-top: 0.2mm solid #999; color: #000; }' +
+			'.print-legend-item { break-inside: avoid; }' +
 			'</style>';
-		io.print($('<div></div>').append(header).append(svg), undefined, style);
+		io.print($('<div></div>').append(header).append(svg).append(legend), undefined, style);
 	};
 
 	// open print window for a given element
