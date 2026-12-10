@@ -363,6 +363,8 @@
     // receives the keyboard and the clipboard while a cell is selected (like Handsontable's hidden textarea)
     this.focusCatcher = document.createElement('textarea');
     this.focusCatcher.className = 'dg-focus';
+    this.focusCatcher.name = 'dg-focus';
+    this.focusCatcher.setAttribute('aria-label', 'table');
     this.focusCatcher.setAttribute('aria-hidden', 'true');
     this.focusCatcher.tabIndex = -1;
     root.appendChild(this.focusCatcher);
@@ -418,6 +420,10 @@
     else if (p.type === 'checkbox') {
       var box = document.createElement('input');
       box.type = 'checkbox'; box.tabIndex = -1;
+      // a name and a label for the browser (column title, row number)
+      var heads = this.settings.colHeaders;
+      box.name = p.prop + '_' + (r + 1);
+      box.setAttribute('aria-label', (Array.isArray(heads) && heads[c] != null ? String(heads[c]).replace(/<[^>]*>/g, '') : p.prop) + ' ' + (r + 1));
       box.checked = String(value) === String(p.checkedTemplate);
       td.appendChild(box);
     } else DataGrid.renderText(this, td, r, c, p.prop, value, p);

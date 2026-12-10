@@ -81,7 +81,7 @@ var folderStorage = (function () {
         $('#folderReconnect').text(t('folder_reconnect')).toggle(!!(dir && !granted));
         $('#folderSave').text(t('folder_save')).toggle(!!(dir && granted));
         $('#folderNote').text(canWrite ? t('folder_hint') : t('folder_readonly_note'));
-        $('#folderFilter').attr('placeholder', t('folder_filter')).toggle(!!connected);
+        $('#folderFilter').attr({ placeholder: t('folder_filter'), 'aria-label': t('folder_filter') }).toggle(!!connected);
 
         if (!connected) return;
         var q = ($('#folderFilter').val() || '').toLowerCase();
