@@ -97,6 +97,7 @@ var lang = {
     a4_hide_default:"Hide default names",
     a4_info:"Text on A4: {pt} pt",
     a4_warn:"under 7 pt: try the numbers",
+    a4_loading_text:"A4 layout…",
     a4_decimal:".",
     exportText:"Export",
     copyToClip:"Copy",
