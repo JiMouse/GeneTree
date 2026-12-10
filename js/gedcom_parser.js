@@ -126,7 +126,7 @@
       } else {parents.FathID = "0"}
       if(row.hasOwnProperty("WIFE")) {
         parents.MothID=row.WIFE.match(numberPattern)[0]
-      } else {parents.FathID = "0"}
+      } else {parents.MothID = "0"}
       objParents[row.FAM] = parents
     }
     // alert(JSON.stringify(objParents))
@@ -155,7 +155,14 @@
       ind["Deceased"] = "0"
       obj.push(ind)
     }
-    // "proband": true => set proband
+    // A GEDCOM file names no index case: take person 1 (GeneTree's index), else the first one,
+    // and put it first like in GeneTree's own files. Without it the clinical history failed.
+    if (obj.length) {
+      let p = obj.findIndex(function (o) { return o.IndivID === "1"; });
+      if (p < 0) p = 0;
+      obj[p].proband = true;
+      if (p > 0) obj.unshift(obj.splice(p, 1)[0]);
+    }
     return obj;
   }
   function searchKey(nameKey, obj) {
