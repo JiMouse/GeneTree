@@ -86,6 +86,7 @@ var lang = {
     add_daughter:" fille",
     add_spouse:" conjoint",
     add_miscarriage:" fausse-couche",
+    add_spouse_nochild:" conjoint sans enfant",
     title_pedigree:"Arbre généalogique",
     loadFromHotText:"Charger le tableau ",
     legend:" Modifier la légende",
@@ -113,6 +114,8 @@ var lang = {
     mztwin:"JumMZ",
     dztwin:"JumDZ",
     pregnancy:"Grossesse",
+    no_children:"SansEnfant",
+    no_children_name:"Sans enfant",
     Acknowledgment: "Outil initié au sein du service de génétique clinique du CHRU de Nancy.",
     contact:" Me contacter",
     unknown: "Inconnu",
@@ -528,6 +531,8 @@ var lang = {
     alert_pedigree:"L'arbre ne peut pas être dessiné avec le tableau actuel. Le dessin précédent est conservé.\n\nDétail :",
     alert_pregnancy_parent:"{name} est marqué(e) « Grossesse » dans la colonne Option, mais a des enfants dans le tableau.\n\n« Grossesse » désigne une grossesse en cours (enfant à naître) : retirez cette option pour {name}.\n\nLe dessin précédent est conservé.",
     alert_missing_parent:"La ligne de {name} indique un(e) {parent} (Id. {id}) qui n'est pas dans le tableau.\n\nAjoutez cette personne ou corrigez les colonnes Père / Mère de {name}.\n\nLe dessin précédent est conservé.",
+    alert_no_children_parent:"{name} est marqué(e) « SansEnfant » dans la colonne Option, mais a des enfants dans le tableau.\n\n« SansEnfant » n'est pas une personne : c'est le trait barré qui montre qu'un couple n'a pas d'enfant. Retirez cette option, ou supprimez la ligne de {name}.\n\nLe dessin précédent est conservé.",
+    alert_no_children_parents:"{name} (« SansEnfant ») doit avoir un père et une mère : c'est le couple sans enfant.\n\nRenseignez les colonnes Père / Mère de {name}.\n\nLe dessin précédent est conservé.",
     alert_father:"père", alert_mother:"mère",
     alert_no_index:"La ligne du cas index (la personne qui consulte) n'est plus dans le tableau : l'arbre ne peut pas être dessiné.\n\nRechargez la famille depuis un fichier enregistré, ou recréez la ligne du cas index (en première ligne).\n\nLe dessin précédent est conservé.",
 };
@@ -550,6 +555,7 @@ var title = {
     add_daughter:"Ajouter une fille",
     add_spouse:"Ajouter un nouveau conjoint avec un enfant",
     add_miscarriage:"Ajouter une fausse-couche",
+    add_spouse_nochild:"Ajouter un conjoint sans enfant (Bennett : trait barré sous le couple)",
     reset_dialog:"Confirmation de la réinitialisation des maladies",
     clearFam:"Vider les champs",
     sibU:"Frères et sœurs dont le sexe n'est pas précisé",
@@ -676,7 +682,7 @@ var dataset = [
 var switches_fr = ["Adopté (dans)", "Adopté (hors)", "Fausse-couche", "Mort-né", "IMG"];
 
 var optionList = function(){
-    return ['FCS', 'IMG', 'Grossesse','JumMZ', 'JumDZ', 'Adopté'];
+    return ['FCS', 'IMG', 'Grossesse','JumMZ', 'JumDZ', 'Adopté', 'SansEnfant'];
 }
 
 var cols_header = ['Nom', 'Id.', 'Père', 'Mère', 'Sexe', 'Décès', 'Âge', 'Ddn', 'Option', 'Maladie1', 'Âge1', 'Maladie2', 'Âge2', 'Maladie3', 'Âge3','Comment.'];

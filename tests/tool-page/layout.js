@@ -53,7 +53,7 @@ function extract() {
   const persons = [], labels = [], paths = [];
   diag.querySelectorAll(':scope > g').forEach(g => {
     const d = g.__data__;
-    if (!d || !d.data || d.data.hidden) return;
+    if (!d || !d.data || d.data.hidden || d.data.no_children) return;   // "SansEnfant": a bar, not a person
     const shape = g.querySelector(':scope > path');
     const b = shape ? box(shape) : null;
     persons.push({ id: d.data.name, x: d.x, y: d.y, half: b ? Math.max(b[2] - b[0], b[3] - b[1]) / 2 : opts.symbol_size / 2 });
@@ -244,7 +244,7 @@ function measure(g, rows) {
   }
   m.twins_apart = tw;
   const ids = new Set(g.persons.map(p => p.id));
-  m.missing = Math.max(0, rows.length - ids.size);   // a person duplicated (Bennett) is drawn twice: counted once here
+  m.missing = Math.max(0, rows.filter(r => !/^(SansEnfant|no children)$/i.test(r.Option)).length - ids.size);   // a person duplicated (Bennett) is drawn twice: counted once here
   const xs = g.persons.map(p => p.x), ys = g.persons.map(p => p.y);
   m.width = Math.round(Math.max(...xs) - Math.min(...xs)); m.height = Math.round(Math.max(...ys) - Math.min(...ys));
   m.people = g.persons.length;
