@@ -138,5 +138,12 @@
   "tests": "Parents cousins germains, remariages des deux parents, jumeaux, belle-famille, cinq générations.",
   "target_crossings": 3,
   "people": 49
+ },
+ {
+  "file": "21-sans-enfant.json",
+  "title": "Couples sans enfant (SansEnfant)",
+  "tests": "Option SansEnfant : cas index, frère, tante, 2e épouse du père et 1re union d'un oncle sans enfant ; un trait barré sous chaque couple, pas de symbole.",
+  "target_crossings": 0,
+  "people": 29
  }
 ]

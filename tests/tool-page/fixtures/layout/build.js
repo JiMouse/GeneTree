@@ -451,6 +451,37 @@ fam('20-monstre', 'Tout à la fois (environ 50 personnes)', 'Parents cousins ger
   void k2;
 });
 
+// 21 — couples with no children (Option "SansEnfant": a bar under the couple, Bennett)
+fam('21-sans-enfant', 'Couples sans enfant (SansEnfant)', 'Option SansEnfant : cas index, frère, tante, 2e épouse du père et 1re union d\'un oncle sans enfant ; un trait barré sous chaque couple, pas de symbole.', 0, f => {
+  const none = (fa, mo) => f.kids(fa, mo, [['U', 'Sans enfant', null, { opt: 'SansEnfant' }]]);
+  const ix = f.F('Index', 1980, { dis: [K('cancer_sein', 43)] });
+  const gpp = f.M('GP pat', 1925, { dec: 1, age: 79 }), gmp = f.F('GM pat', 1928, { dec: 1, age: 84 });
+  const gpm = f.M('GP mat', 1927, { dec: 1, age: 70 }), gmm = f.F('GM mat', 1930, { dec: 1, age: 62, dis: [K('cancer_ovaire', 60)] });
+  const [tp] = f.kids(gpp, gmp, [['F', 'Tante pat', 1949]]);
+  const [pe] = f.kids(gpp, gmp, [['M', 'Père', 1951]]);
+  const [op] = f.kids(gpp, gmp, [['M', 'Oncle pat', 1955]]);
+  const [me] = f.kids(gpm, gmm, [['F', 'Mère', 1953, { dis: [K('cancer_sein', 58)] }]]);
+  const [om] = f.kids(gpm, gmm, [['M', 'Oncle mat', 1957]]);
+  f.par(ix, pe, me);
+  const [fr] = f.kids(pe, me, [['M', 'Frère', 1977]]);
+  const [so] = f.kids(pe, me, [['F', 'Sœur', 1984]]);
+  const sp = f.M('Conjoint', 1978);
+  none(sp, ix);                                    // the index case and her husband
+  const w2 = f.F('2e épouse', 1958);
+  none(pe, w2);                                    // the father's second marriage
+  const wfr = f.F('Belle-sœur', 1979);
+  none(fr, wfr);
+  const hso = f.M('Beau-frère', 1982);
+  f.kids(hso, so, [['F', 'Nièce', 2010], ['M', 'Neveu', 2013]]);
+  const htp = f.M('Époux tante pat', 1947);
+  none(htp, tp);
+  const wop = f.F('Épouse oncle pat', 1957);
+  f.kids(op, wop, [['M', 'Cousin pat', 1985]]);
+  const w1om = f.F('1re compagne', 1958), w2om = f.F('2e compagne', 1962);
+  none(om, w1om);                                  // first union without children, second with
+  f.kids(om, w2om, [['F', 'Cousine mat', 1992]]);
+});
+
 // ---------- checks (GeneTree_rules) and output ----------
 const KEYS = ['FamID', 'Name', 'IndivID', 'FathID', 'MothID', 'Sex', 'Affected', 'Deceased', 'Age', 'Yob', 'Option',
   'Disease1', 'Age1', 'Disease2', 'Age2', 'Disease3', 'Age3', 'comment'];
@@ -468,7 +499,12 @@ function check(fm) {
     if (r.FathID !== '0' && (!byId.has(r.FathID) || !byId.has(r.MothID))) err.push(r.Name + ': unknown parent');
     const cancer = [r.Disease1, r.Disease2, r.Disease3].some(d => CANCER.test(d));
     if ((r.proband || cancer) && !r.Yob) err.push(r.Name + ': Yob missing');
-    if (!['', 'FCS', 'IMG', 'Grossesse', 'JumMZ', 'JumDZ', 'Adopté'].includes(r.Option)) err.push(r.Name + ': bad Option');
+    if (!['', 'FCS', 'IMG', 'Grossesse', 'JumMZ', 'JumDZ', 'Adopté', 'SansEnfant'].includes(r.Option)) err.push(r.Name + ': bad Option');
+    if (r.Option === 'SansEnfant') {   // the bar under a couple with no children: not a person
+      if (r.FathID === '0' || r.Sex !== 'U') err.push(r.Name + ': SansEnfant needs both parents and Sex U');
+      if (rows.some(c => c.FathID === r.IndivID || c.MothID === r.IndivID)) err.push(r.Name + ': SansEnfant with children');
+      if (rows.some(c => c !== r && c.FathID === r.FathID && c.MothID === r.MothID)) err.push(r.Name + ': SansEnfant beside children of the couple');
+    }
   }
   // no cycle
   const seen = new Map();

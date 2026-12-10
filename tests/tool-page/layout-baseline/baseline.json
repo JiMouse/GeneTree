@@ -838,5 +838,47 @@
    "people": 49,
    "clash_logs": 104
   }
+ },
+ "21-sans-enfant.json": {
+  "normal": {
+   "crossings": 1,
+   "overlaps": 0,
+   "through_symbol": 0,
+   "symbol_overlap": 0,
+   "label_overlap": 4,
+   "label_on_symbol": 5,
+   "label_on_line": 4,
+   "separated_couples": 1,
+   "partners_not_level": 0,
+   "man_right": 4,
+   "child_not_below": 0,
+   "sibling_order": 2,
+   "twins_apart": 0,
+   "missing": 0,
+   "width": 1010,
+   "height": 353,
+   "people": 24,
+   "clash_logs": 1
+  },
+  "a4": {
+   "crossings": 1,
+   "overlaps": 0,
+   "through_symbol": 0,
+   "symbol_overlap": 0,
+   "label_overlap": 0,
+   "label_on_symbol": 0,
+   "label_on_line": 0,
+   "separated_couples": 1,
+   "partners_not_level": 0,
+   "man_right": 4,
+   "child_not_below": 0,
+   "sibling_order": 2,
+   "twins_apart": 0,
+   "missing": 0,
+   "width": 1432,
+   "height": 495,
+   "people": 24,
+   "clash_logs": 49
+  }
  }
 }

@@ -76,7 +76,7 @@ test('tick box with the mouse and with Space', async (page) => {
 test('a single click opens the Sexe / Option list; click, arrows + Enter, or typing choose a value', async (page) => {
   const listShown = () => page.evaluate(() => { const l = document.querySelector('.dg-dropdown'); return l && l.style.display !== 'none' ? [...l.children].map(o => o.textContent) : null; });
   await g.click(page, 1, 8); await page.waitForTimeout(150);
-  expect(JSON.stringify(await listShown()) === JSON.stringify(['FCS', 'IMG', 'Grossesse', 'JumMZ', 'JumDZ', 'Adopté']), 'Option list: ' + JSON.stringify(await listShown()));
+  expect(JSON.stringify(await listShown()) === JSON.stringify(['FCS', 'IMG', 'Grossesse', 'JumMZ', 'JumDZ', 'Adopté', 'SansEnfant']), 'Option list: ' + JSON.stringify(await listShown()));
   await page.locator('.dg-dropdown .dg-option', { hasText: 'Adopté' }).click(); await page.waitForTimeout(150);
   expect((await data(page))[1].Option === 'Adopté' && !(await listShown()), 'click on a value: ' + (await data(page))[1].Option);
   await g.click(page, 2, 4);                                     // Sexe of the mother: F
