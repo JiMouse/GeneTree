@@ -14,6 +14,7 @@ if (local_lang !== undefined && local_lang !== null) {
 	load_lang = default_lang;
 }
 
-//load languages scripts
-document.write('<scr' + 'ipt type="text/javascript" src="lang/lang.' + load_lang + '.js"></sc' + 'ript>');
-document.write('<scr' + 'ipt type="text/javascript" src="lang/story.' + load_lang + '.js"></sc' + 'ript>');
+// The language files are listed in tool.html (deferred, so they download in parallel with the
+// other scripts); each one runs only if it is the chosen language. document.write, used
+// before, made the page load its scripts one after the other.
+window.GT_LANG = load_lang;

@@ -14,7 +14,7 @@
 	<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; connect-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self'; object-src 'none'; form-action 'none'; base-uri 'self'">
 
 	<!-- load bootstrap dependencies -->
-	<script src="package/vendor/popper/popper.min.js"></script>
+	<script src="package/vendor/popper/popper.min.js" defer></script>
 
 	<!-- load pedigreejs dependencies : jquery, bootstrap, font-awesome, d3 -->
 	<!-- css -->
@@ -26,57 +26,61 @@
 
 	<!-- <link href="package/font-awesome-4.7.0/css/font-awesome.min.css" rel="stylesheet"
 		type="text/css" media="all" /> -->
-	<link rel="stylesheet" href="package\font-awesome-4.7.0\css\font-awesome.min.css">
+	<link rel="stylesheet" href="package/font-awesome-4.7.0/css/font-awesome.min.css">
 
 	<!-- javascript -->
-	<script src="package/vendor/jquery/jquery.min.js"></script>
-	<!-- <script src="package/bootstrap.min.js"></script> -->
-	<script src="package/bootstrap.min.js"></script>
-	<script src="package/vendor/d3/d3.min.js"></script>
-	<script src="package/vendor/jquery-ui/jquery-ui.min.js"></script>
+	<script src="package/vendor/jquery/jquery.min.js" defer></script>
+	<!-- <script src="package/bootstrap.min.js" defer></script> -->
+	<script src="package/bootstrap.min.js" defer></script>
+	<script src="package/vendor/d3/d3.min.js" defer></script>
+	<script src="package/vendor/jquery-ui/jquery-ui.min.js" defer></script>
 
-	<script src="package/jquery.inputmask.min.js"></script>
+	<script src="package/jquery.inputmask.min.js" defer></script>
 
 	<!-- languages script -->
-	<script src="js/lang-loader.js"></script>
+	<script src="js/lang-loader.js" defer></script>
+	<script src="lang/lang.fr.js" defer></script>
+	<script src="lang/lang.eng.js" defer></script>
+	<script src="lang/story.fr.js" defer></script>
+	<script src="lang/story.eng.js" defer></script>
 
 	<!-- load pedigreejs -->
-	<script src="js/io.js"></script>
-	<script src="js/pedigree_form.js"></script>
-	<script src="js/pedigree.js"></script>
-	<script src="js/undo_redo_refresh.js"></script>
-	<script src="js/widgets.js"></script>
-	<script src="js/zoom.js"></script>
-	<script src="js/canrisk_file.js"></script>
+	<script src="js/io.js" defer></script>
+	<script src="js/pedigree_form.js" defer></script>
+	<script src="js/pedigree.js" defer></script>
+	<script src="js/undo_redo_refresh.js" defer></script>
+	<script src="js/widgets.js" defer></script>
+	<script src="js/zoom.js" defer></script>
+	<script src="js/canrisk_file.js" defer></script>
 
 	<!-- main scripts -->
-	<script type="text/javascript" src="js/main.js"></script>
-	<script type="text/javascript" src="js/main_front.js"></script>
-	<script type="text/javascript" src="js/hotTable.js"></script>
-	<script type="text/javascript" src="js/indexWidgets.js"></script>
-	<script type="text/javascript" src="js/user-interface.js"></script>
-	<script type="text/javascript" src="js/gedcom_parser.js"></script>
-	<script type="text/javascript" src="js/loadFiles.js"></script>
-	<script type="text/javascript" src="js/text-family.js"></script>
-	<script type="text/javascript" src="js/folder-storage.js"></script>
+	<script type="text/javascript" src="js/main.js" defer></script>
+	<script type="text/javascript" src="js/main_front.js" defer></script>
+	<script type="text/javascript" src="js/hotTable.js" defer></script>
+	<script type="text/javascript" src="js/indexWidgets.js" defer></script>
+	<script type="text/javascript" src="js/user-interface.js" defer></script>
+	<script type="text/javascript" src="js/gedcom_parser.js" defer></script>
+	<script type="text/javascript" src="js/loadFiles.js" defer></script>
+	<script type="text/javascript" src="js/text-family.js" defer></script>
+	<script type="text/javascript" src="js/folder-storage.js" defer></script>
 
 	<!-- main css -->
 	<link rel="stylesheet" type="text/css" href="css/main.css">
 	<link rel="stylesheet" type="text/css" href="css/pedigreejs.css">
 
 	<!-- family table: DataGrid, no third-party code (see js/data-grid.js) -->
-	<script type="text/javascript" src="js/data-grid.js"></script>
+	<script type="text/javascript" src="js/data-grid.js" defer></script>
 	<link rel="stylesheet" type="text/css" href="css/data-grid.css">
 
 	<!-- Display a loading icon until the page loads completely -->
-	<script src="js/preloader.js"></script>
+	<script src="js/preloader.js" defer></script>
 </head>
 
 <body>
 	<div class="se-pre-con"></div>
-	<script src="js/leave-warning.js"></script>
+	<script src="js/leave-warning.js" defer></script>
 
-	<script src="js/populate-text.js"></script>
+	<script src="js/populate-text.js" defer></script>
 	<nav class="navbar navbar-default header">		
 		<div class="container-fluid">
 			<!-- Brand and toggle get grouped for better mobile display -->
@@ -207,7 +211,7 @@
 									background:#DDD;
 								}
 							</style>
-							<script src="js/file-selector.js"></script>
+							<script src="js/file-selector.js" defer></script>
 						</li>
 						<li>
 							<label id="exportJson0" class="btn btn-default exportJson" style="margin-right:5px;">
@@ -231,10 +235,10 @@
 										<button id="folderSave" class="btn btn-primary btn-sm" type="button" style="display:none"></button>
 									</div>
 									<p id="folderSaved" class="text-success" style="display:none"></p>
-									<input id="folderFilter" class="form-control input-sm" type="search" style="display:none">
+									<input id="folderFilter" name="folderFilter" class="form-control input-sm" type="search" style="display:none">
 									<ul id="folderList" class="list-unstyled"></ul>
 									<p id="folderNote" class="text-muted small"></p>
-									<input id="folderInput" type="file" webkitdirectory multiple style="display:none">
+									<input id="folderInput" name="folderInput" aria-labelledby="folderChoose" type="file" webkitdirectory multiple style="display:none">
 								</div>
 							</div>
 						</li>
@@ -264,7 +268,7 @@
 		<div class="row" id="freeTextBlock" style="padding:0px 20px 15px;">
 			<div class="col-sm-12">
 				<p><span id="freeTextIntro" class="lang"></span></p>
-				<textarea id="freeText" class="lang form-control" rows="4" style="resize: vertical;"></textarea>
+				<textarea id="freeText" name="freeText" aria-labelledby="freeTextTitle freeTextIntro" class="lang form-control" rows="4" style="resize: vertical;"></textarea>
 				<div style="padding-top: 6px;">
 					<button id="freeTextAnalyse" type="button" class="btn btn-default lang"></button>
 					<button id="freeTextApply" type="button" class="btn btn-primary lang" style="display: none;"></button>
@@ -322,31 +326,31 @@
 							</div>
 							<p>
 							<div class="row" style='padding-bottom: 5px;'>
-								<div class="col-sm-2 text-right"><label style='font-weight: normal;' id="bro"
+								<div class="col-sm-2 text-right"><label for="brother" style='font-weight: normal;'  id="bro"
 										class="lang"></label></div>
 								<div class="col-sm-3"><input type="number" id="brother" min="0" max="20"></div>
 
-								<div class="col-sm-2 text-right"><label style='font-weight: normal;' id="sis"
+								<div class="col-sm-2 text-right"><label for="sister" style='font-weight: normal;'  id="sis"
 										class="lang"></label></div>
 								<div class="col-sm-2"><input type="number" id="sister" min="0" max="20"></div>
 							</div>
 
 							<div class="row">
-								<div class="col-sm-2 text-right"><label style='font-weight: normal;' id="sons"
+								<div class="col-sm-2 text-right"><label for="son" style='font-weight: normal;'  id="sons"
 										class="lang"></label></label></div>
 								<div class="col-sm-3"><input type="number" id="son" min="0" max="20"></div>
 
-								<div class="col-sm-2 text-right"><label style='font-weight: normal;' id="daugh"
+								<div class="col-sm-2 text-right"><label for="daughter" style='font-weight: normal;'  id="daugh"
 										class="lang"></label></label></div>
 								<div class="col-sm-2"><input type="number" id="daughter" min="0" max="20"></div>
 							</div>
 
 							<div class="row" style='padding-top: 5px;'>
-								<div class="col-sm-2 text-right"><label style='font-weight: normal;' id="sibU"
+								<div class="col-sm-2 text-right"><label for="sibling" style='font-weight: normal;'  id="sibU"
 										class="lang"></label></div>
 								<div class="col-sm-3"><input type="number" id="sibling" min="0" max="20"></div>
 
-								<div class="col-sm-2 text-right"><label style='font-weight: normal;' id="childU"
+								<div class="col-sm-2 text-right"><label for="child" style='font-weight: normal;'  id="childU"
 										class="lang"></label></div>
 								<div class="col-sm-2"><input type="number" id="child" min="0" max="20"></div>
 							</div>
@@ -354,11 +358,11 @@
 							<div class="row text-center" style='padding-bottom: 5px;'><i><span id="patBranch"
 										class="lang"></span></i></div>
 							<div class="row">
-								<div class="col-sm-2 text-right"><label style='font-weight: normal;' id="unc"
+								<div class="col-sm-2 text-right"><label for="uncleP" style='font-weight: normal;'  id="unc"
 										class="lang"></label></div>
 								<div class="col-sm-3"><input type="number" id="uncleP" min="0" max="20"></div>
 
-								<div class="col-sm-2 text-right"><label style='font-weight: normal;' id="aunt"
+								<div class="col-sm-2 text-right"><label for="auntP" style='font-weight: normal;'  id="aunt"
 										class="lang"></label></div>
 								<div class="col-sm-2"><input type="number" id="auntP" min="0" max="20"></div>
 							</div>
@@ -367,11 +371,11 @@
 							<div class="row text-center" style='padding-bottom: 5px;'><i><span id="matBranch"
 										class="lang"></span></i></div>
 							<div class="row">
-								<div class="col-sm-2 text-right"><label style='font-weight: normal;' id="unc2"
+								<div class="col-sm-2 text-right"><label for="uncleM" style='font-weight: normal;'  id="unc2"
 										class="lang"></label></div>
 								<div class="col-sm-3"><input type="number" id="uncleM" min="0" max="20"></div>
 
-								<div class="col-sm-2 text-right"><label style='font-weight: normal;' id="aunt2"
+								<div class="col-sm-2 text-right"><label for="auntM" style='font-weight: normal;'  id="aunt2"
 										class="lang"></label></div>
 								<div class="col-sm-2"><input type="number" id="auntM" min="0" max="20"></div>
 							</div>
@@ -466,7 +470,7 @@
 							</div>
 							<div class="row">
 								<div class="col-sm-5 text-right">
-									<label for="id_sex">
+									<label for="id_sex_0">
 										<span id="sex_txt" class="lang"></span>
 									</label>
 								</div>
@@ -843,8 +847,7 @@
 												</div>
 											</div>
 											<div class="row row-std">
-												<div class="field_label col-lg-4 text-right"><label
-														for="brca1_gene_test"><i>BRCA1</i></label>
+												<div class="field_label col-lg-4 text-right"><label id="brca1_gene_lbl" for="brca1_gene_test"><i>BRCA1</i></label>
 												</div>
 												<div class="field col-lg-4">
 													<select name="brca1_gene_test" class="form-control valid"
@@ -857,7 +860,7 @@
 												</div>
 												<div class="field col-lg-4">
 													<select name="brca1_gene_test_result" class="form-control valid"
-														id="brca1_gene_test_result" aria-invalid="false">
+														id="brca1_gene_test_result" aria-labelledby="brca1_gene_lbl result" aria-invalid="false">
 														<option value="-">-</option>
 														<option value="0" class="lang lang-unknown"></option>
 														<option value="P" class="lang lang-pos"></option>
@@ -866,8 +869,7 @@
 												</div>
 											</div>
 											<div class="row row-std">
-												<div class="field_label col-lg-4 text-right"><label
-														for="brca2_gene_test"><i>BRCA2</i></label></div>
+												<div class="field_label col-lg-4 text-right"><label id="brca2_gene_lbl" for="brca2_gene_test"><i>BRCA2</i></label></div>
 												<div class="field col-lg-4"><select name="brca2_gene_test"
 														class="form-control valid" id="brca2_gene_test"
 														aria-invalid="false">
@@ -877,7 +879,7 @@
 														<option value="T" class="lang lang-targeted"></option>
 													</select></div>
 												<div class="field col-lg-4"><select name="brca2_gene_test_result"
-														class="form-control valid" id="brca2_gene_test_result"
+														class="form-control valid" id="brca2_gene_test_result" aria-labelledby="brca2_gene_lbl result"
 														aria-invalid="false">
 														<option value="-">-</option>
 														<option value="0" class="lang lang-unknown"></option>
@@ -886,8 +888,7 @@
 													</select></div>
 											</div>
 											<div class="row row-std">
-												<div class="field_label col-lg-4 text-right"><label
-														for="palb2_gene_test"><i>PALB2</i></label></div>
+												<div class="field_label col-lg-4 text-right"><label id="palb2_gene_lbl" for="palb2_gene_test"><i>PALB2</i></label></div>
 												<div class="field col-lg-4"><select name="palb2_gene_test"
 														class="form-control valid" id="palb2_gene_test"
 														aria-invalid="false">
@@ -897,7 +898,7 @@
 														<option value="T" class="lang lang-targeted"></option>
 													</select></div>
 												<div class="field col-lg-4"><select name="palb2_gene_test_result"
-														class="form-control valid" id="palb2_gene_test_result"
+														class="form-control valid" id="palb2_gene_test_result" aria-labelledby="palb2_gene_lbl result"
 														aria-invalid="false">
 														<option value="-">-</option>
 														<option value="0" class="lang lang-unknown"></option>
@@ -906,8 +907,7 @@
 													</select></div>
 											</div>
 											<div class="row row-std">
-												<div class="field_label col-lg-4 text-right"><label
-														for="chek2_gene_test"><i>CHEK2</i></label></div>
+												<div class="field_label col-lg-4 text-right"><label id="chek2_gene_lbl" for="chek2_gene_test"><i>CHEK2</i></label></div>
 												<div class="field col-lg-4"><select name="chek2_gene_test"
 														class="form-control valid" id="chek2_gene_test"
 														aria-invalid="false">
@@ -917,7 +917,7 @@
 														<option value="T" class="lang lang-targeted"></option>
 													</select></div>
 												<div class="field col-lg-4"><select name="chek2_gene_test_result"
-														class="form-control valid" id="chek2_gene_test_result"
+														class="form-control valid" id="chek2_gene_test_result" aria-labelledby="chek2_gene_lbl result"
 														aria-invalid="false">
 														<option value="-">-</option>
 														<option value="0" class="lang lang-unknown"></option>
@@ -926,8 +926,7 @@
 													</select></div>
 											</div>
 											<div class="row row-std">
-												<div class="field_label col-lg-4 text-right"><label
-														for="atm_gene_test"><i>ATM</i></label></div>
+												<div class="field_label col-lg-4 text-right"><label id="atm_gene_lbl" for="atm_gene_test"><i>ATM</i></label></div>
 												<div class="field col-lg-4"><select name="atm_gene_test"
 														class="form-control valid" id="atm_gene_test"
 														aria-invalid="false">
@@ -937,7 +936,7 @@
 														<option value="T" class="lang lang-targeted"></option>
 													</select></div>
 												<div class="field col-lg-4"><select name="atm_gene_test_result"
-														class="form-control valid" id="atm_gene_test_result"
+														class="form-control valid" id="atm_gene_test_result" aria-labelledby="atm_gene_lbl result"
 														aria-invalid="false">
 														<option value="-">-</option>
 														<option value="0" class="lang lang-unknown"></option>
@@ -946,8 +945,7 @@
 													</select></div>
 											</div>
 											<div class="row row-std">
-												<div class="field_label col-lg-4 text-right"><label
-														for="rad51d_gene_test"><i>RAD51D</i></label></div>
+												<div class="field_label col-lg-4 text-right"><label id="rad51d_gene_lbl" for="rad51d_gene_test"><i>RAD51D</i></label></div>
 												<div class="field col-lg-4"><select name="rad51d_gene_test"
 														class="form-control valid" id="rad51d_gene_test"
 														aria-invalid="false">
@@ -957,7 +955,7 @@
 														<option value="T" class="lang lang-targeted"></option>
 													</select></div>
 												<div class="field col-lg-4"><select name="rad51d_gene_test_result"
-														class="form-control valid" id="rad51d_gene_test_result"
+														class="form-control valid" id="rad51d_gene_test_result" aria-labelledby="rad51d_gene_lbl result"
 														aria-invalid="false">
 														<option value="-">-</option>
 														<option value="0" class="lang lang-unknown"></option>
@@ -966,8 +964,7 @@
 													</select></div>
 											</div>
 											<div class="row row-std">
-												<div class="field_label col-lg-4 text-right"><label
-														for="rad51c_gene_test"><i>RAD51C</i></label></div>
+												<div class="field_label col-lg-4 text-right"><label id="rad51c_gene_lbl" for="rad51c_gene_test"><i>RAD51C</i></label></div>
 												<div class="field col-lg-4"><select name="rad51c_gene_test"
 														class="form-control valid" id="rad51c_gene_test"
 														aria-invalid="false">
@@ -977,7 +974,7 @@
 														<option value="T" class="lang lang-targeted"></option>
 													</select></div>
 												<div class="field col-lg-4"><select name="rad51c_gene_test_result"
-														class="form-control valid" id="rad51c_gene_test_result"
+														class="form-control valid" id="rad51c_gene_test_result" aria-labelledby="rad51c_gene_lbl result"
 														aria-invalid="false">
 														<option value="-">-</option>
 														<option value="0" class="lang lang-unknown"></option>
@@ -986,8 +983,7 @@
 													</select></div>
 											</div>
 											<div class="row row-std">
-												<div class="field_label col-lg-4 text-right"><label
-														for="brip1_gene_test"><i>BRIP1</i></label></div>
+												<div class="field_label col-lg-4 text-right"><label id="brip1_gene_lbl" for="brip1_gene_test"><i>BRIP1</i></label></div>
 												<div class="field col-lg-4"><select name="brip1_gene_test"
 														class="form-control valid" id="brip1_gene_test"
 														aria-invalid="false">
@@ -997,7 +993,7 @@
 														<option value="T" class="lang lang-targeted"></option>
 													</select></div>
 												<div class="field col-lg-4"><select name="brip1_gene_test_result"
-														class="form-control valid" id="brip1_gene_test_result"
+														class="form-control valid" id="brip1_gene_test_result" aria-labelledby="brip1_gene_lbl result"
 														aria-invalid="false">
 														<option value="-">-</option>
 														<option value="0" class="lang lang-unknown"></option>
@@ -1053,7 +1049,7 @@
 				</div>
 				<div id="cancerList" style="background-color: white;" class='container'></div>
 
-				<script src="js/grid-init.js"></script>
+				<script src="js/grid-init.js" defer></script>
 
 				<!-- create export buttons -->
 				<div style="padding-top: 15px;">
@@ -1226,7 +1222,7 @@
 						<input type="number" id="wine" name="wine" min="0" max="20">
 					</div>
 					<div class="col-sm-6 text-left">
-						<label style='font-weight: normal;'><span id="wine_txt" class="lang"></span></label>
+						<label for="wine" style='font-weight: normal;'><span id="wine_txt" class="lang"></span></label>
 					</div>
 				</div>
 				<div class="row text-center" style="padding-bottom: 10px;">
@@ -1234,7 +1230,7 @@
 						<input type="number" id="pint" name="pint" min="0" max="20">
 					</div>
 					<div class="col-sm-6 text-left">
-						<label style='font-weight: normal;'><span id="pint_txt" class="lang"></span></label>
+						<label for="pint" style='font-weight: normal;'><span id="pint_txt" class="lang"></span></label>
 					</div>
 				</div>
 				<div class="row text-center" style="padding-bottom: 10px;">
@@ -1242,7 +1238,7 @@
 						<input type="number" id="beer" name="beer" min="0" max="20">
 					</div>
 					<div class="col-sm-6 text-left">
-						<label style='font-weight: normal;'><span id="beer_txt" class="lang"></span></label>
+						<label for="beer" style='font-weight: normal;'><span id="beer_txt" class="lang"></span></label>
 					</div>
 				</div>
 				<div class="row text-center" style="padding-bottom: 10px;">
@@ -1250,7 +1246,7 @@
 						<input type="number" id="shots" name="shots" min="0" max="20">
 					</div>
 					<div class="col-sm-6 text-left">
-						<label style='font-weight: normal;'><span id="shots_txt" class="lang"></span></label>
+						<label for="shots" style='font-weight: normal;'><span id="shots_txt" class="lang"></span></label>
 					</div>
 				</div>
 			</fieldset>
@@ -1351,7 +1347,7 @@
 						<div class="col-sm-1"></div>
 						<div class="input-group col-sm-5">
 							<span id="years" class="input-group-addon lang"></span>
-							<input id="mht_use_yrs" name="mht_use_yrs" type="number" class="form-control"
+							<input id="mht_use_yrs" aria-labelledby="mht_use_q_txt years" name="mht_use_yrs" type="number" class="form-control"
 							data-decimals="0" placeholder="--" min="0" max="40" step="1">
 						</div>
 					</div>
@@ -1482,7 +1478,7 @@
 			</defs>
 		</svg>
 	</div>
-	<script src="js/patterns.js"></script>
+	<script src="js/patterns.js" defer></script>
 </body>
 
 </html>
