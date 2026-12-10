@@ -152,7 +152,8 @@ if (document.getElementById('a4_toggle')) {
         opts.a4 = !!a4prefs.a4;
         if (['name', 'number', 'none'].indexOf(a4prefs.name_mode) >= 0) opts.name_mode = a4prefs.name_mode;
         opts.hide_default_names = !!a4prefs.hide_default_names;
-        opts.print_legend = !!a4prefs.print_legend;
+        // the legend of the numbers, ticked by default with the numbers (choices saved before it existed too)
+        opts.print_legend = ('print_legend' in a4prefs ? !!a4prefs.print_legend : opts.name_mode === 'number');
     } catch (e) {}
 }
 
@@ -925,15 +926,59 @@ $(document).ready(function() {
                 .prop('disabled', (opts.name_mode || 'name') === 'none');
             $('#a4_legend_box').prop('checked', !!opts.print_legend).prop('disabled', (opts.name_mode || 'name') === 'none');
         };
-        // drawn again with the same family (no new step for Undo), then fitted to the screen
-        var redrawA4 = function () {
+        // drawn again with the same family (no new step for Undo), the A4 spacing measured now;
+        // fitted to the screen unless keepZoom
+        var redrawA4 = function (keepZoom) {
             var current = pedcache.current(opts);
             if (!current) return;
             if (!opts.a4) $.extend(opts, A4_SCREEN);
             opts.dataset = current;                    // a clean copy, as Undo does
             $('#' + opts.targetDiv).empty();
-            ptree.build(opts);
-            pzoom.scale_to_fit(opts, 0);
+            opts._a4_sync = true;
+            try {
+                ptree.build(opts);
+            } finally {
+                opts._a4_sync = false;
+            }
+            if (!keepZoom) pzoom.scale_to_fit(opts, 0);
+        };
+        // Loading box while the A4 spacing is measured (one to a few seconds): shown, painted by
+        // the browser, then the work; window.a4Busy counts what is still to do.
+        window.a4Busy = 0;
+        var withA4Loading = function (work) {
+            window.a4Busy++;
+            $('#a4_loading').show();
+            $('#a4_toggle').attr('aria-busy', 'true');
+            requestAnimationFrame(function () {
+                setTimeout(function () {
+                    try {
+                        work();
+                    } finally {
+                        window.a4Busy--;
+                        if (!window.a4Busy) {
+                            $('#a4_loading').hide();
+                            $('#a4_toggle').removeAttr('aria-busy');
+                        }
+                    }
+                }, 0);
+            });
+        };
+        // with A4 on, the measuring is slow: behind the loading box, unless the change is quick
+        var redrawWithLoading = function (slow) {
+            if (slow) withA4Loading(redrawA4);
+            else redrawA4();
+        };
+        // the family changed with A4 on (table, Undo, a click on the drawing): it is drawn at once
+        // with the previous spacing, then measured again behind the loading box (see ptree.a4_apply)
+        var a4Pending = false;
+        ptree.a4_deferred = function () {
+            if (a4Pending) return;
+            a4Pending = true;
+            var keepZoom = !!opts._a4_fit;             // the first A4 drawing is fitted to the screen
+            withA4Loading(function () {
+                a4Pending = false;
+                if (opts.a4) redrawA4(keepZoom);
+            });
         };
         // size of the text of the drawing once printed on an A4 page in landscape (io.print_pedigree)
         window.updateA4Info = function () {
@@ -953,22 +998,23 @@ $(document).ready(function() {
         showA4Controls();
 
         $('#a4_toggle').on('click', function () {
+            if (window.a4Busy) return;                 // still measuring
             opts.a4 = !opts.a4;
-            saveA4Prefs(); showA4Controls(); redrawA4();
+            saveA4Prefs(); showA4Controls(); redrawWithLoading(true);
         });
         $('#a4_menu').on('click', function (e) { e.stopPropagation(); });   // the menu stays open while choosing
         $('#a4_name_mode').on('change', function () {
             opts.name_mode = $(this).val();
             if (opts.name_mode === 'number') opts.print_legend = true;   // numbers: their names at the foot of the page
-            saveA4Prefs(); showA4Controls(); redrawA4();
+            saveA4Prefs(); showA4Controls(); redrawWithLoading(opts.a4);
         });
         $('#a4_legend_box').on('change', function () {
             opts.print_legend = $(this).prop('checked');
-            saveA4Prefs(); redrawA4();
+            saveA4Prefs(); redrawWithLoading(opts.a4);
         });
         $('#a4_hide_default_box').on('change', function () {
             opts.hide_default_names = $(this).prop('checked');
-            saveA4Prefs(); redrawA4();
+            saveA4Prefs(); redrawWithLoading(opts.a4);
         });
     }
 

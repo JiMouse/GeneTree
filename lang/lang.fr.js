@@ -99,6 +99,7 @@ var lang = {
     a4_hide_default:"Masquer les noms par défaut",
     a4_info:"Texte sur A4 : {pt} pt",
     a4_warn:"moins de 7 pt : essayer les numéros",
+    a4_loading_text:"Mise en page A4…",
     a4_decimal:",",
     exportText:"Exporter",
     copyToClip:"Copier",
