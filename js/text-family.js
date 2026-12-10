@@ -14,6 +14,9 @@
 (function (root) {
     'use strict';
 
+    // Shown beside the "beta" label in GeneTree and GenoTree: change it with the rules.
+    var UPDATED = '2026-12-10';
+
     // ------------------------------------------------------------------ text
 
     // Lower case, no accents, "œ" -> "oe", single spaces, "l'" -> "l ".
@@ -1263,5 +1266,6 @@
 
     root.parseFamilyText = parseFamilyText;
     root.planFamilyText = planFamilyText;
-    if (typeof module !== 'undefined' && module.exports) module.exports = { parseFamilyText: parseFamilyText, planFamilyText: planFamilyText };
+    root.textFamilyUpdated = UPDATED;
+    if (typeof module !== 'undefined' && module.exports) module.exports = { parseFamilyText: parseFamilyText, planFamilyText: planFamilyText, updated: UPDATED };
 })(typeof window !== 'undefined' ? window : this);

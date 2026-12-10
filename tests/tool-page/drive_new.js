@@ -6,8 +6,10 @@ async function removeRow(page, r) {
 // drag row `from` by its handle and drop it before row `dropIndex` (0..number of rows)
 async function moveRow(page, from, dropIndex) {
   const box = await page.evaluate(([f, d]) => {
-    const rows = document.querySelectorAll('#dataTable tbody tr'), h = rows[f].querySelector('.dg-handle').getBoundingClientRect();
-    rows[Math.min(d, rows.length - 1)].scrollIntoView({ block: 'nearest' });
+    // the whole table in view first, then measure (scrolling moves the rows)
+    const rows = document.querySelectorAll('#dataTable tbody tr');
+    document.getElementById('dataTable').scrollIntoView({ block: 'center' });
+    const h = rows[f].querySelector('.dg-handle').getBoundingClientRect();
     const t = rows[Math.min(d, rows.length - 1)].getBoundingClientRect();
     return { x: h.x + h.width / 2, y: h.y + h.height / 2, ty: d < rows.length ? t.top + 4 : t.bottom - 4 };
   }, [from, dropIndex]);
