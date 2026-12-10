@@ -19,7 +19,7 @@ var lang = {
     LangSetterTextFr:"Fr",
     LangSetterTextEng:"Eng",
     NewFam:"New family",
-    loadFile : " Upload a file or drag and drop a file here",
+    loadFile : " Upload a file (or drop it anywhere on the page)",
     dragAndDrop:"Drag and drop a file here!",
     drop:"Drop a file here!",
     savePedigree:"Save",

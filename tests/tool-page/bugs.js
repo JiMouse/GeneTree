@@ -1,6 +1,7 @@
 // One test per fixed bug of the tool.
 // usage: node bugs.js <tool url>
 const path = require('path');
+const fs = require('fs');
 const { chromium, openTool } = require('./harness');
 const g = require('./grid_driver');
 const [url] = process.argv.slice(2);
@@ -644,6 +645,42 @@ test('24. Format A4: a loading box while measuring; the family edited with A4 on
   await page.evaluate(() => localStorage.setItem('genetree_a4', JSON.stringify({ a4: false, name_mode: 'number', hide_default_names: false })));
   await page.reload({ waitUntil: 'networkidle' }); await page.waitForTimeout(1200);
   expect(await page.evaluate(() => $('#a4_legend_box').prop('checked') && opts.print_legend === true), 'legend ticked from an older saved choice');
+});
+
+test('25. a file dropped anywhere on the page is loaded (GeneTree JSON, CanRisk); a drag of no file shows nothing', 'fr', async (page) => {
+  const drop = (text, name, where) => page.evaluate(([text, name, where]) => {
+    const dt = new DataTransfer(); dt.items.add(new File([text], name, { type: 'text/plain' }));
+    document.querySelector(where).dispatchEvent(new DragEvent('dragenter', { dataTransfer: dt, bubbles: true, cancelable: true }));
+    const ov = document.getElementById('page-drop-overlay'), shown = getComputedStyle(ov).display, label = ov.innerText.trim();
+    ov.dispatchEvent(new DragEvent('drop', { dataTransfer: dt, bubbles: true, cancelable: true }));
+    return { shown, label, hidden: getComputedStyle(ov).display };
+  }, [text, name, where]);
+  // GeneTree JSON dropped on the drawing
+  const json = fs.readFileSync(path.join(__dirname, 'fixtures', 'grande-famille.json'), 'utf8');
+  const r1 = await drop(json, 'famille.json', '#pedigree');
+  await page.waitForTimeout(800);
+  expect(r1.shown === 'flex' && r1.label === 'Déposer le fichier !' && r1.hidden === 'none', 'overlay: ' + JSON.stringify(r1));
+  expect(await page.evaluate(() => hot.countRows()) === 77, 'JSON dropped on the drawing: 77 rows');
+  // a CanRisk file saved by the tool, dropped back on the page
+  await template(page, 'nuclear');
+  await setRows(page, { 0: { ...index, civil_name: 'Martin Paul' } });
+  const n = await page.evaluate(() => hot.countRows());
+  const dl = page.waitForEvent('download');
+  await page.evaluate(() => $('#save_canrisk_fromHot').click());
+  const canrisk = fs.readFileSync(await (await dl).path(), 'utf8');
+  await page.evaluate(() => hot.loadData(JSON.parse(myDataExtended1Safe)));
+  expect(await page.evaluate(() => hot.countRows()) !== n, 'another family loaded before the drop');
+  await drop(canrisk, 'canrisk.txt', 'body');
+  await page.waitForTimeout(800);
+  const back = await page.evaluate(() => ({ rows: hot.countRows(), name: hot.getSourceData()[0].civil_name }));
+  expect(back.rows === n, 'CanRisk dropped on the page: ' + JSON.stringify(back) + ' expected ' + n + ' rows');
+  // a drag that carries no file (text, a table row) shows no overlay
+  const none = await page.evaluate(() => {
+    const dt = new DataTransfer(); dt.setData('text/plain', 'x');
+    window.dispatchEvent(new DragEvent('dragenter', { dataTransfer: dt, bubbles: true, cancelable: true }));
+    return getComputedStyle(document.getElementById('page-drop-overlay')).display;
+  });
+  expect(none === 'none', 'no overlay for a drag of text: ' + none);
 });
 
 (async () => {
