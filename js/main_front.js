@@ -173,9 +173,9 @@ $(document).ready(function() {
                 content = canrisk_data[1];
                 content = FormatToTable(content);
                 get_risk_factors(content, risk_factors) //add risk_factors as new keys
-                hot.loadData(content);
-                loadFromHot(); //Load pedigreeJS
-                loadStory(); //load text
+                // loaded below like the other formats; it used to fall through to
+                // hot.loadData(data) with the family of the previously loaded file
+                data = content;
             } else if(event.target.result.startsWith("0 HEAD")) { //GEDCOM
                 data = gedCom_to_GeneTree(event.target.result);
             } else {
@@ -206,43 +206,71 @@ $(document).ready(function() {
         document.getElementById('dropdownFam').classList.remove('open');
     });
 
-    //drag and drop
-    //https://custom-drag-and-drop.glitch.me/
-    // https://stackoverflow.com/questions/28226021/entire-page-as-a-dropzone-for-drag-and-drop
-    const fileSelector = document.getElementById('file-selector');
+    // Drag and drop: a file can be dropped anywhere on the page.
+    // A full-page overlay appears while a file is dragged over the window;
+    // dropping on it loads the file (JSON, CanRisk, Boadicea, GEDCOM: loadFile picks).
+    // Only drags that carry files are caught, so in-page drags (table rows) still work.
+    if (window.FileList && window.File) {
+        var dropOverlay = document.createElement('div');
+        dropOverlay.id = 'page-drop-overlay';
+        dropOverlay.style.cssText = 'display:none;position:fixed;top:0;left:0;right:0;bottom:0;' +
+            'z-index:100000;background:rgba(228,191,159,0.55);border:6px dashed #b5845a;' +
+            'box-sizing:border-box;align-items:center;justify-content:center;' +
+            'font-size:28px;font-weight:bold;color:#5a3d22;';
+        var dropLabel = document.createElement('div');
+        dropLabel.style.cssText = 'pointer-events:none;background:#fff;padding:20px 36px;' +
+            'border-radius:8px;box-shadow:0 2px 12px rgba(0,0,0,0.25);';
+        dropOverlay.appendChild(dropLabel);
+        document.body.appendChild(dropOverlay);
 
-    if (window.FileList && window.File && fileSelector!=null) {
-        fileSelector.addEventListener('dragover', event => {
-            event.stopPropagation();
+        var hasFiles = function (event) {
+            var types = event.dataTransfer && event.dataTransfer.types;
+            return !!types && Array.prototype.indexOf.call(types, 'Files') !== -1;
+        };
+        var showOverlay = function () {
+            dropLabel.innerHTML = '<i class="fa fa-folder-open" aria-hidden="true"></i> ' +
+                ((typeof lang !== 'undefined' && lang.drop) || 'Drop the file!');
+            dropOverlay.style.display = 'flex';
+        };
+        var hideOverlay = function () { dropOverlay.style.display = 'none'; };
+
+        window.addEventListener('dragenter', function (event) {
+            if (!hasFiles(event)) return;
+            event.preventDefault();
+            showOverlay();
+        });
+        // Without this, a file dropped outside the overlay would be opened by the
+        // browser in place of the page, and the tree on screen would be lost.
+        window.addEventListener('dragover', function (event) {
+            if (!hasFiles(event)) return;
             event.preventDefault();
             event.dataTransfer.dropEffect = 'copy';
-            $("#file-selector").css("background-color","#e4bf9f");
-            $("#loadFile").text(lang.drop);
         });
-
-        fileSelector.addEventListener('dragleave', event => {
-            event.stopPropagation();
+        window.addEventListener('drop', function (event) {
+            if (!hasFiles(event)) return;
             event.preventDefault();
-            $("#file-selector").css("background-color","#fff");
-            $("#loadFile").text(lang.dragAndDrop);
+            hideOverlay();
         });
-
-        fileSelector.addEventListener('drop', event => {
-            event.stopPropagation();
+        // The overlay covers the whole window: leaving it means leaving the page.
+        dropOverlay.addEventListener('dragleave', function (event) {
+            if (event.target === dropOverlay) hideOverlay();
+        });
+        dropOverlay.addEventListener('drop', function (event) {
             event.preventDefault();
-            const files = event.dataTransfer.files;
-            const file = files[0];
-
-            if(file) {
+            event.stopPropagation();
+            hideOverlay();
+            var file = event.dataTransfer.files[0];
+            if (file) {
                 loadFile(file);
+                var fam = document.getElementById('dropdownFam');
+                if (fam) fam.classList.remove('open');
             } else {
                 console.error("File could not be read!");
             }
-            $("#file-selector").css("background-color","#fff;");
-            $("#loadFile").text(lang.dragAndDrop);
-        }); 
+        });
+        window.addEventListener('dragend', hideOverlay);
     }
-    
+
     $( "#nuclear" ).click(function() {
         hot.loadData(JSON.parse(myDataSafe));
         loadFromHot();
