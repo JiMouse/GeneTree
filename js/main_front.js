@@ -120,7 +120,10 @@ function autRenderer2(instance, td, row, col, prop, value, cellProperties) {
 //---Pedigreejs variables---
 if(utils.isIE() || utils.isEdge()) {
     //<!-- canvg used to convert svf to png image -->
-    document.write('<script src="package/vendor/canvg/canvg.min.js"><\/script>');
+    // added as an element: document.write is ignored in a deferred script
+    var canvgScript = document.createElement('script');
+    canvgScript.src = 'package/vendor/canvg/canvg.min.js';
+    document.head.appendChild(canvgScript);
 }
 
 var opts = {

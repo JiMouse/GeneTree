@@ -1,3 +1,6 @@
+// Runs only for the chosen language: tool.html loads both languages (deferred), and the
+// pages in docs/ load one file, with no GT_LANG set.
+if (typeof GT_LANG === 'undefined' || GT_LANG === 'eng') {
 function getPatho(obj, i,text_neg, text_pos) {
     let keys = Object.keys(obj[i]).filter(function (k) { return /_diagnosis_age$/.test(k) && k !== 'approx_diagnosis_age'; }),
         tag = '_diagnosis_age',
@@ -297,3 +300,4 @@ function getPatho(obj, i,text_neg, text_pos) {
     return frat;
     
   }
+}

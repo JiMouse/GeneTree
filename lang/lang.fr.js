@@ -1,3 +1,6 @@
+// Runs only for the chosen language: tool.html loads both languages (deferred), and the
+// pages in docs/ load one file, with no GT_LANG set.
+if (typeof GT_LANG === 'undefined' || GT_LANG === 'fr') {
 var lang = {
     //menu bar (every page) and tool.html
     home:"Accueil",
@@ -762,3 +765,4 @@ var dico = {
         {"FamID": "1","Name": "Grand-père maternel","IndivID": "6","FathID": "0","MothID": "0","Sex": "M","Affected":"1","Deceased":"0"},
         {"FamID": "1","Name": "Grand-mère maternelle","IndivID": "7","FathID": "0","MothID": "0","Sex": "F","Affected":"1","Deceased":"0"}
         ]
+}

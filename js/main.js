@@ -1125,9 +1125,12 @@ function createFamily(famObj, hotObj){
 function replacejscssfile(oldfilename, newfilename, filetype){
     var targetelement=(filetype=="js")? "script" : (filetype=="css")? "link" : "none" //determine element type to create nodelist using
     var targetattr=(filetype=="js")? "src" : (filetype=="css")? "href" : "none" //determine corresponding attribute to test for
-    var allsuspects=document.getElementsByTagName(targetelement), loaded=[]
+    var allsuspects=document.getElementsByTagName(targetelement), loaded=[], replaced=false
     for (var i=allsuspects.length; i>=0; i--){ //search backwards within nodelist for matching elements to remove
         if (allsuspects[i] && allsuspects[i].getAttribute(targetattr)!=null && allsuspects[i].getAttribute(targetattr).indexOf(oldfilename)!=-1){
+            // tool.html lists both languages: replace one file, drop the others, so it runs once
+            if (replaced) { allsuspects[i].parentNode.removeChild(allsuspects[i]); continue; }
+            replaced=true
             var newelement=createjscssfile(newfilename, filetype)
             // resolves once the new file has run (or failed), so callers can wait for it
             loaded.push(new Promise(function (resolve) { newelement.onload = resolve; newelement.onerror = resolve; }))
@@ -1159,6 +1162,9 @@ function setLanguage(oldLang, newLang){
     // pages in docs/ load the language files from one level up; the tool pages
     // (/GeneTree/, index.html) from their own folder
     if (/\/docs\//.test(window.location.pathname)) root='../'
+
+    // the language files run only for the language in GT_LANG (see lang-loader.js)
+    window.GT_LANG = newLang;
 
     return Promise.all([
         replacejscssfile(root+"lang/lang."+oldLang+".js", root+"lang/lang."+newLang+".js", "js"),
