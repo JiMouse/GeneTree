@@ -154,6 +154,8 @@ if (document.getElementById('a4_toggle')) {
         opts.hide_default_names = !!a4prefs.hide_default_names;
         // the legend of the numbers, ticked by default with the numbers (choices saved before it existed too)
         opts.print_legend = ('print_legend' in a4prefs ? !!a4prefs.print_legend : opts.name_mode === 'number');
+        // comments on the drawing: shown unless the user hid them
+        opts.show_comments = ('show_comments' in a4prefs ? !!a4prefs.show_comments : true);
     } catch (e) {}
 }
 
@@ -916,7 +918,8 @@ $(document).ready(function() {
         var saveA4Prefs = function () {
             try {
                 localStorage.setItem(A4_PREFS_KEY, JSON.stringify({a4: !!opts.a4, name_mode: opts.name_mode || 'name',
-                    hide_default_names: !!opts.hide_default_names, print_legend: !!opts.print_legend}));
+                    hide_default_names: !!opts.hide_default_names, print_legend: !!opts.print_legend,
+                    show_comments: opts.show_comments !== false}));
             } catch (e) {}
         };
         var showA4Controls = function () {
@@ -925,6 +928,8 @@ $(document).ready(function() {
             $('#a4_hide_default_box').prop('checked', !!opts.hide_default_names)
                 .prop('disabled', (opts.name_mode || 'name') === 'none');
             $('#a4_legend_box').prop('checked', !!opts.print_legend).prop('disabled', (opts.name_mode || 'name') === 'none');
+            $('#comments_toggle').toggleClass('active', opts.show_comments !== false)
+                .attr('aria-pressed', opts.show_comments !== false ? 'true' : 'false');
         };
         // drawn again with the same family (no new step for Undo), the A4 spacing measured now;
         // fitted to the screen unless keepZoom
@@ -1001,6 +1006,12 @@ $(document).ready(function() {
             if (window.a4Busy) return;                 // still measuring
             opts.a4 = !opts.a4;
             saveA4Prefs(); showA4Controls(); redrawWithLoading(true);
+        });
+        // comments written under the symbols, or hidden (then in the legend when it is ticked)
+        $('#comments_toggle').on('click', function () {
+            if (window.a4Busy) return;
+            opts.show_comments = (opts.show_comments === false);
+            saveA4Prefs(); showA4Controls(); redrawWithLoading(opts.a4);
         });
         $('#a4_menu').on('click', function (e) { e.stopPropagation(); });   // the menu stays open while choosing
         $('#a4_name_mode').on('change', function () {

@@ -95,7 +95,8 @@ var lang = {
     a4_mode_name:"Noms",
     a4_mode_number:"Numéros (II-3)",
     a4_mode_none:"Aucune",
-    a4_legend:"Légende en bas de page (noms des numéros, commentaires)",
+    a4_legend:"Légende en bas de page (noms des numéros, commentaires masqués)",
+    comments_toggle:"Commentaires",
     a4_hide_default:"Masquer les noms par défaut",
     a4_info:"Texte sur A4 : {pt} pt",
     a4_warn:"moins de 7 pt : essayer les numéros",
@@ -533,7 +534,8 @@ var lang = {
 
 var title = {
     a4_toggle:"Dessin compact, espacé pour remplir une page A4 en paysage",
-    a4_legend:"Imprime sous l'arbre le nom de chaque numéro et les commentaires, qui ne sont plus écrits sur le dessin",
+    a4_legend:"Imprime sous l'arbre le nom de chaque numéro et les commentaires masqués sur le dessin (bouton Commentaires)",
+    comments_toggle:"Afficher ou masquer les commentaires sous les symboles de l'arbre",
     a4_options:"Options d'impression",
     a4_info:"Taille du texte une fois l'arbre imprimé sur une page A4 en paysage (7 pt : taille habituelle des figures)",
     loadFile:"Formats acceptés : GeneTree (JSON), Boadicea, CanRisk, PedigreeJS (JSON), GEDCOM",
