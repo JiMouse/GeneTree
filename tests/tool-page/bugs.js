@@ -487,9 +487,12 @@ test('18. print: A4 landscape, the family cropped and enlarged to the page, name
 
 // Format A4: compact drawing spaced to fill an A4 page in landscape, labels, text size on paper
 const defaultNames = require('./fixtures/famille-noms-par-defaut.json');   // 57 people, names given by GeneTree ("Fils2-Tante pat9"...)
-const a4Info = (page) => page.evaluate(() => ({ text: $('#a4_info').text(), pt: +$('#a4_info').attr('data-pt'), small: $('#a4_info').hasClass('a4-small'),
+// the A4 spacing is measured behind a loading box: wait until it is done
+const a4Idle = (page) => page.waitForFunction(() => !window.a4Busy, null, { timeout: 30000 }).then(() => page.waitForTimeout(100));
+const a4Info = async (page) => (await a4Idle(page), page).evaluate(() => ({ text: $('#a4_info').text(), pt: +$('#a4_info').attr('data-pt'), small: $('#a4_info').hasClass('a4-small'),
   active: $('#a4_toggle').hasClass('active'), steps: pedcache.nstore(opts) }));
 const printed = async (page) => {
+  await a4Idle(page);
   await page.evaluate(() => { const real = window.open; window.open = function () { const w = real.apply(this, arguments); w.print = function () {}; w.close = function () {}; return w; }; });
   const [pop] = await Promise.all([page.waitForEvent('popup'), page.evaluate(() => $('#print').click())]);
   await pop.setViewportSize({ width: 1123, height: 794 }); await pop.waitForTimeout(500);
@@ -533,7 +536,7 @@ test('20. labels: numbers II-3 on the drawing and the print (generations in roma
   expect(info.pt >= 8.5, 'text on paper with numbers: ' + JSON.stringify(info));
   const proband = await page.evaluate(() => $('#pedigree text.ped_name').filter(function () { return /^IV-/.test($(this).text()); }).length);
   expect(proband === 24, 'generation IV: ' + proband);
-  await page.evaluate(() => { $('#a4_name_mode').val('none').trigger('change'); }); await page.waitForTimeout(400);
+  await page.evaluate(() => { $('#a4_name_mode').val('none').trigger('change'); }); await page.waitForTimeout(400); await a4Idle(page);
   const none = await page.evaluate(() => $('#pedigree text.ped_name').filter(function () { return $(this).text().trim() !== ''; }).length);
   expect(none === 0, 'no label: ' + none);
 });
@@ -544,7 +547,7 @@ test('21. hide default names: "Fils2-Tante pat9", "Fille-Frère3", "Oncle pat2" 
   const unit = await page.evaluate(() => ['Fils2-Tante pat9', 'Fille-Frère3', 'Fils-Oncle mat10', 'Fils3-Marie', 'Oncle pat2', 'Jean-Pierre', 'Fillette-Paul', 'Jeanne Martin']
     .map(n => n + ':' + isDefaultName(n)).join('|'));
   expect(unit === 'Fils2-Tante pat9:true|Fille-Frère3:true|Fils-Oncle mat10:true|Fils3-Marie:true|Oncle pat2:true|Jean-Pierre:false|Fillette-Paul:false|Jeanne Martin:false', unit);
-  await page.evaluate(() => { $('#a4_hide_default_box').prop('checked', true).trigger('change'); }); await page.waitForTimeout(500);
+  await page.evaluate(() => { $('#a4_hide_default_box').prop('checked', true).trigger('change'); }); await page.waitForTimeout(500); await a4Idle(page);
   const shown = await page.evaluate(() => [...document.querySelectorAll('#pedigree text.ped_label')].map(e => e.textContent.trim()).filter(Boolean));
   expect(JSON.stringify(shown) === '["Jeanne Martin"]', 'shown: ' + JSON.stringify(shown));
 });
@@ -567,7 +570,7 @@ test('23. print legend: with numbers, the name of each number and the comments a
   const comments = () => page.evaluate(() => [...document.querySelectorAll('#pedigree text.indi_details')].map(e => e.textContent).filter(t => /BRCA2|bilatéral/.test(t)).length);
   expect(await comments() === 2, 'comments on the drawing without legend');
   await page.evaluate(() => $('#a4_toggle').click()); await page.waitForTimeout(300);
-  await page.evaluate(() => $('#a4_name_mode').val('number').trigger('change')); await page.waitForTimeout(500);
+  await page.evaluate(() => $('#a4_name_mode').val('number').trigger('change')); await page.waitForTimeout(500); await a4Idle(page);
   const box = await page.evaluate(() => $('#a4_legend_box').prop('checked'));
   expect(box && await comments() === 0, 'numbers: legend ticked, comments off the drawing: ' + box);
   await page.evaluate(() => { const real = window.open; window.open = function () { const w = real.apply(this, arguments); w.print = function () {}; w.close = function () {}; return w; }; });
@@ -580,11 +583,40 @@ test('23. print legend: with numbers, the name of each number and the comments a
     && r.items[0] === 'II-2 Grand-Père pat' && r.legendBottom < 794, 'legend: ' + JSON.stringify({ n: r.items.length, index, aunt, first: r.items[0], bottom: r.legendBottom }));
   await pop.close();
   // default names hidden: only the names typed and the comments
-  await page.evaluate(() => $('#a4_hide_default_box').prop('checked', true).trigger('change')); await page.waitForTimeout(500);
+  await page.evaluate(() => $('#a4_hide_default_box').prop('checked', true).trigger('change')); await page.waitForTimeout(500); await a4Idle(page);
   const short = await page.evaluate(() => ptree.legends.pedigree.map(e => e.key + ' ' + e.name + (e.comment ? ' — ' + e.comment : '')));
   expect(short.length === 2 && /^III-\d+ Jeanne Martin — cancer du sein bilatéral$/.test(short[0]) && short[1] === 'IV-10  — BRCA2 c.68_69del', 'hidden default names: ' + JSON.stringify(short));
-  await page.evaluate(() => $('#a4_legend_box').prop('checked', false).trigger('change')); await page.waitForTimeout(500);
+  await page.evaluate(() => $('#a4_legend_box').prop('checked', false).trigger('change')); await page.waitForTimeout(500); await a4Idle(page);
   expect(await comments() === 2, 'no legend: the comments back on the drawing');
+});
+
+test('24. Format A4: a loading box while measuring; the family edited with A4 on drawn at once, then measured again; the legend ticked with the numbers', 'fr', async (page) => {
+  await loadDefaultNames(page);
+  const shown = await page.evaluate(() => new Promise(done => {
+    $('#a4_toggle').click();
+    requestAnimationFrame(() => done({ box: $('#a4_loading').is(':visible'), text: $('#a4_loading').text().trim(), busy: window.a4Busy }));
+  }));
+  expect(shown.box && shown.text === 'Mise en page A4…' && shown.busy === 1, 'loading box: ' + JSON.stringify(shown));
+  const on = await a4Info(page);
+  expect(on.active && on.pt >= 7 && !(await page.evaluate(() => $('#a4_loading').is(':visible'))), 'measured, box hidden: ' + JSON.stringify(on));
+  // an edit with A4 on: the new person is drawn at once, then the spacing measured again
+  const edit = await page.evaluate(() => {
+    const t0 = performance.now(), d = pedcache.current(opts);
+    d.push({ famid: d[0].famid, name: 'nouveau', display_name: 'Cousin ajouté', sex: 'M', mother: '12', father: '37' });
+    opts.dataset = d; ptree.rebuild(opts);
+    return { ms: performance.now() - t0, drawn: $('#pedigree text.ped_name').filter(function () { return $(this).text().indexOf('ajouté') >= 0; }).length > 0,
+      box: $('#a4_loading').is(':visible') || window.a4Busy > 0, compact: !!opts.compact };
+  });
+  await a4Idle(page);
+  const after = await page.evaluate(() => ({ drawn: $('#pedigree text.ped_name').filter(function () { return $(this).text().indexOf('ajouté') >= 0; }).length > 0,
+    box: $('#a4_loading').is(':visible'), sig: opts._a4_sig.indexOf('Cousin ajouté') >= 0 }));
+  expect(edit.drawn && edit.box && edit.compact && edit.ms < 1000 && after.drawn && !after.box && after.sig, 'edit: ' + JSON.stringify([edit, after]));
+  // numbers: legend ticked, also for a choice saved before the legend existed
+  await page.evaluate(() => $('#a4_name_mode').val('number').trigger('change')); await a4Idle(page);
+  expect(await page.evaluate(() => $('#a4_legend_box').prop('checked')), 'legend ticked with the numbers');
+  await page.evaluate(() => localStorage.setItem('genetree_a4', JSON.stringify({ a4: false, name_mode: 'number', hide_default_names: false })));
+  await page.reload({ waitUntil: 'networkidle' }); await page.waitForTimeout(1200);
+  expect(await page.evaluate(() => $('#a4_legend_box').prop('checked') && opts.print_legend === true), 'legend ticked from an older saved choice');
 });
 
 (async () => {

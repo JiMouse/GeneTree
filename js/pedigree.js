@@ -1604,6 +1604,16 @@
 		if(!options.dataset || !options.dataset.length) return;
 		var sig = a4_signature(options);
 		if(options._a4_sig !== sig || !options._a4_fit) {
+			// the page can measure later, behind a loading box (ptree.a4_deferred): drawn now with
+			// the previous spacing, or the usual drawing when there is none yet
+			if(!options._a4_sync && typeof ptree.a4_deferred === 'function') {
+				ptree.a4_deferred(options);
+				if(!options._a4_fit) return;
+				var p = options._a4_fit;
+				$.extend(options, {compact: true, name_below: true, symbol_size: p.symbol_size, hgap: p.hgap, vgap: p.vgap,
+								   family_gap: p.family_gap, couple_gap: p.couple_gap, name_wrap: p.name_wrap || 10});
+				return;
+			}
 			try {
 				options._a4_fit = ptree.a4_fit(options);
 			} catch(e) {
