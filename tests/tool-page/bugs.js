@@ -693,6 +693,65 @@ for (const [lg, none] of [['fr', 'Son père'], ['eng', 'father']]) {
   });
 }
 
+// "SansEnfant" (Option): a couple with no children, Bennett's barred line; not a person
+const noChildren = require('./fixtures/layout/21-sans-enfant.json');   // 29 rows, 5 couples with no children
+const bars = (page) => page.evaluate(() => ({
+  bars: $('#pedigree .diagram > path').filter(function () { const d = this.__data__; return d && d.target && d.target.data.no_children; })
+    .map(function () { return this.getAttribute('d'); }).get(),
+  empty: $('#pedigree .diagram > g').filter(function () { const d = this.__data__; return d && d.data && d.data.no_children; })
+    .map(function () { return this.childNodes.length; }).get(),
+  people: $('#pedigree .diagram > g').filter(function () { const d = this.__data__; return d && d.data && !d.data.hidden && !d.data.no_children; }).length
+}));
+test('27. SansEnfant: a bar under each couple and no symbol; left out of the story and of CanRisk; kept in the table', 'fr', async (page, alerts) => {
+  await page.evaluate(r => { hot.loadData(r); $('#loadFromHot').click(); }, noChildren); await page.waitForTimeout(800);
+  const d = await bars(page);
+  expect(d.bars.length === 5 && d.bars.every(x => (x.match(/M/g) || []).length === 2) && d.empty.length === 5 && d.empty.every(n => n === 0) && d.people === 24,
+    'drawing: ' + JSON.stringify(d));
+  expect(!alerts.length, 'alerts: ' + alerts.join(' | '));
+  // the story is the one of the family without these rows and without the partners tied only by them
+  await page.evaluate(() => $('#loadStory').click());
+  const story = await page.evaluate(() => document.getElementById('story').innerText);
+  const plain = await page.evaluate(() => { const o = withoutNoChildrenRows(hot.getSourceData()); return [o.length, buildStoryText(FormatToPedigreeJS(JSON.parse(JSON.stringify(o))))]; });
+  const plainText = await page.evaluate(h => { const e = document.createElement('div'); e.innerHTML = h; document.body.appendChild(e); const t = e.innerText; e.remove(); return t; }, plain[1]);
+  expect(plain[0] === 19 && story === plainText && !/sans enfant/i.test(story), 'story: ' + story.slice(0, 200));
+  // CanRisk: 19 people, none named "Sans enfant", no lone partner
+  const dl = page.waitForEvent('download');
+  await page.evaluate(() => $('#save_canrisk_fromHot').click());
+  const canrisk = fs.readFileSync(await (await dl).path(), 'utf8');
+  const lines = canrisk.split(/\r?\n/).filter(l => l.trim() && !l.startsWith('##'));
+  expect(lines.length === 19 && !/Sans enfant|2e épouse|1re compagne/.test(canrisk), 'CanRisk: ' + lines.length + ' people');
+  // back from the drawing to the table: the 5 rows are still "SansEnfant"
+  const back = await page.evaluate(() => FormatToTable(JSON.parse(JSON.stringify(pedcache.current(opts)))).filter(r => r.Option === 'SansEnfant').map(r => r.Name));
+  expect(back.length === 5 && back.every(n => n === 'Sans enfant'), 'table: ' + JSON.stringify(back));
+});
+
+test('27b. SansEnfant: the button adds a partner and the bar; a couple given a child drops the bar; SansEnfant with children is refused', 'fr', async (page, alerts) => {
+  await template(page, 'nuclear');
+  await page.evaluate(() => { hot.selectCell(0, 0); $('#add-partner-nochild').click(); }); await page.waitForTimeout(300);
+  const rows = await data(page);
+  const ph = rows.find(r => r.Option === 'SansEnfant'), idx = rows.find(r => r.proband);
+  const partner = ph && rows.find(r => r.IndivID === (idx.Sex === 'F' ? ph.FathID : ph.MothID));
+  expect(ph && ph.Name === 'Sans enfant' && ph.Sex === 'U' && partner && partner.Sex !== idx.Sex && String(partner.FathID) === '0'
+    && (idx.Sex === 'F' ? ph.MothID : ph.FathID) === idx.IndivID, 'rows: ' + JSON.stringify(rows.slice(0, 4)));
+  await page.evaluate(() => $('#loadFromHot').click()); await page.waitForTimeout(500);
+  expect((await bars(page)).bars.length === 1, 'one bar drawn');
+  // the couple has a child after all: the bar is no longer drawn
+  await page.evaluate(([f, m]) => { hot.loadData(hot.getSourceData().concat([{ FamID: '1', Name: 'Fils', IndivID: '99', FathID: f, MothID: m, Sex: 'M', Affected: '1', Deceased: '0', Option: '' }])); $('#loadFromHot').click(); },
+    [ph.FathID, ph.MothID]); await page.waitForTimeout(500);
+  const after = await bars(page);
+  expect(after.bars.length === 0 && after.empty.length === 0, 'no bar beside a child: ' + JSON.stringify(after));
+  // "SansEnfant" on someone who has children: refused, the drawing kept
+  await page.evaluate(() => { const r = hot.getSourceData(); const f = r.find(x => x.IndivID === r[0].FathID); f.Option = 'SansEnfant'; hot.loadData(r); $('#loadFromHot').click(); });
+  await page.waitForTimeout(500);
+  expect(alerts.some(a => /« SansEnfant »/.test(a) && /a des enfants/.test(a)), 'alert: ' + alerts.join(' | '));
+});
+
+test('27c. SansEnfant in English: "no children" in the list, a French file still drawn with its bars', 'eng', async (page, alerts) => {
+  expect(await page.evaluate(() => optionList().indexOf('no children') >= 0), 'option list');
+  await page.evaluate(r => { hot.loadData(r); $('#loadFromHot').click(); }, noChildren); await page.waitForTimeout(800);
+  expect((await bars(page)).bars.length === 5 && !alerts.length, 'bars in English');
+});
+
 (async () => {
   const b = await chromium.launch(); let failed = 0;
   for (const t of tests) {

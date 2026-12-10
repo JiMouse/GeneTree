@@ -795,7 +795,7 @@
 		if(opts.name_mode === 'number') {
 			var roman = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
 			var bygen = {};
-			flattenNodes.forEach(function(d) { if(!d.data.hidden) (bygen[d.depth] = bygen[d.depth] || []).push(d); });
+			flattenNodes.forEach(function(d) { if(!d.data.hidden && !d.data.no_children) (bygen[d.depth] = bygen[d.depth] || []).push(d); });
 			Object.keys(bygen).sort(function(a, b){ return a-b; }).forEach(function(depth, g) {
 				bygen[depth].sort(function(a, b){ return a.x - b.x; }).forEach(function(d, i) {
 					bennett_numbers[d.data.name] = (roman[g+1] || (g+1)) + '-' + (i+1);
@@ -809,7 +809,7 @@
 		// from the drawing. A comment shown on the drawing is never taken off it by the legend.
 		var legend = [];
 		if(opts.print_legend && opts.name_mode !== 'none') {
-			flattenNodes.filter(function(d) { return !d.data.hidden; })
+			flattenNodes.filter(function(d) { return !d.data.hidden && !d.data.no_children; })
 				.sort(function(a, b) { return a.depth - b.depth || a.x - b.x; })
 				.forEach(function(d) {
 					var key = (opts.name_mode === 'number' ? bennett_numbers[d.data.name] : name_text(d));
@@ -918,6 +918,8 @@
 
 		// editing buttons around each person (none on a preview, e.g. the patient page)
 		if(!opts.preview) widgets.addWidgets(opts, node);
+		// "SansEnfant" (a couple with no children): no symbol, no label, no button; only the link drawn below
+		node.filter(function (d) { return d.data.no_children; }).selectAll('*').remove();
 
 		// links between partners
 		var clash_depth = {};
@@ -1048,6 +1050,16 @@
 					return "auto";
 				})
 				.attr("d", function(d, i) {
+					if(d.target.data.no_children) {
+						// Bennett, no children: a short line down from the couple ending with a bar
+						var dy = d.target.y - d.source.y, ybar = d.source.y + 0.4*dy;
+						return "M" + (d.source.x) + "," + (d.source.y) +
+						       "V" + (d.source.y + 0.2*dy) +
+						       "H" + (d.target.x) +
+						       "V" + ybar +
+						       "M" + (d.target.x - opts.symbol_size/2) + "," + ybar +
+						       "H" + (d.target.x + opts.symbol_size/2);
+					}
 					if(d.target.data.mztwin || d.target.data.dztwin) {
 						// get twin position
 						var twins = pedigree_util.getTwins(opts.dataset, d.target.data);

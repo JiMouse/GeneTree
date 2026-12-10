@@ -174,6 +174,7 @@ $(document).ready(function(){
 	}
 
 	get_pedigree=function(dataset, famid, meta, isanon, version=2) { //Write CanRisk File
+		if(typeof withoutNoChildren === 'function') dataset = withoutNoChildren(dataset);  // "SansEnfant": not a person
 		let cancers = cancers_canrisk //language dependant
 
 		let genetic_test1 = ['brca1', 'brca2', 'palb2', 'atm', 'chek2', 'rad51d', 'rad51c', 'brip1'];
