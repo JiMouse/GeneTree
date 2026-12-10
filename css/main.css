@@ -330,8 +330,8 @@ p.big {
 /* Format A4: text size of the pedigree once printed, beside the Print button */
 .a4-info { display: inline-block; margin-left: 8px; font-size: 0.9em; color: #555; vertical-align: middle; }
 .a4-info.a4-small { color: #b35900; font-weight: bold; }
-#a4_toggle.active { background-color: #337ab7; color: #fff; border-color: #2e6da4; }
-#a4_toggle.active::before { font-family: FontAwesome; content: "\f00c"; margin-right: 5px; }
+#a4_toggle.active, #comments_toggle.active { background-color: #337ab7; color: #fff; border-color: #2e6da4; }
+#a4_toggle.active::before, #comments_toggle.active::before { font-family: FontAwesome; content: "\f00c"; margin-right: 5px; }
 /* Format A4: box shown while the spacing is measured */
 .a4-loading { position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 2000; background: rgba(255, 255, 255, 0.45);
   display: flex; align-items: center; justify-content: center; cursor: progress; }

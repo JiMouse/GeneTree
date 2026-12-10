@@ -556,7 +556,8 @@
 			name_below: false,    // names centred under the symbol (Bennett), wrapped, not beside it
 			name_wrap: 10,        // characters per line for the names under the symbols
 			hide_default_names: false, // hide the names GeneTree gave ("Oncle pat2", "Fils-Frère4"...)
-			print_legend: false,  // legend at the foot of the printed page: names of the numbers, comments
+			print_legend: false,  // legend at the foot of the printed page: names of the numbers, hidden comments
+			show_comments: true,  // comments written under the symbols (false: hidden, or in the legend)
 			font_family: 'Helvetica',
 			font_weight: 700,
 			background: '#FFF', //"#EEE", 
@@ -801,10 +802,12 @@
 				});
 			});
 		}
+		// Comments on the drawing: shown unless the user hid them (button "Commentaires").
+		var show_comments = (opts.show_comments !== false);
 		// Legend at the foot of the printed page: each person by the label of the drawing (number
-		// or name), with the name when the label is a number, and the comment, then left out of
-		// the drawing. Without a label (no labels, a name hidden) the comment stays on the drawing.
-		var legend = [], in_legend = {};
+		// or name), with the name when the label is a number, and the comment when it is hidden
+		// from the drawing. A comment shown on the drawing is never taken off it by the legend.
+		var legend = [];
 		if(opts.print_legend && opts.name_mode !== 'none') {
 			flattenNodes.filter(function(d) { return !d.data.hidden; })
 				.sort(function(a, b) { return a.depth - b.depth || a.x - b.x; })
@@ -817,8 +820,7 @@
 						if(opts.hide_default_names && typeof isDefaultName === 'function' && isDefaultName(name, {IndivID: d.data.name}))
 							name = '';
 					}
-					var comment = (d.data.comment ? String(d.data.comment).trim() : '');
-					if(comment) in_legend[d.data.name] = true;
+					var comment = (!show_comments && d.data.comment ? String(d.data.comment).trim() : '');
 					if(name || comment) legend.push({key: key, name: name, comment: comment});
 				});
 		}
@@ -862,13 +864,13 @@
 					if(!d.data[label] || (label === 'yob' && d.data.hasOwnProperty('dbirth'))) // not return year if full year is specified
 						return;
 					if(label === 'civil_name' && d.data.civil_name === d.data.display_name) return; // already shown as the name
-					if(label === 'comment' && in_legend[d.data.name]) return; // at the foot of the page
+					if(label === 'comment' && !show_comments) return; // hidden by the user
 					var first = (opts.name_below ? opts.symbol_size*0.5 + ((name_lines[d.data.name]||0)+1)*name_lh : font_size*2.25);
 					d.y_offset = (ilab === 0 || !d.y_offset ? first : d.y_offset+font_size);
 					return d.y_offset;
 				},
 				function(d) {
-					if(label === 'comment' && in_legend[d.data.name]) return;
+					if(label === 'comment' && !show_comments) return;
 					if(d.data[label]) {
 						if(label === 'alleles') {
 							var alleles = "";
@@ -1596,7 +1598,7 @@
 			Object.keys(p).forEach(function(k) { if(/_diagnosis_age$/.test(k)) r[k] = p[k]; });
 			return r;
 		});
-		return JSON.stringify([rows, options.name_mode, options.hide_default_names, options.print_legend, options.font_size, options.labels]);
+		return JSON.stringify([rows, options.name_mode, options.hide_default_names, options.print_legend, options.show_comments !== false, options.font_size, options.labels]);
 	}
 
 	// Put the A4 settings in options, measured again only when the family has changed.
