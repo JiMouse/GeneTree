@@ -683,6 +683,16 @@ test('25. a file dropped anywhere on the page is loaded (GeneTree JSON, CanRisk)
   expect(none === 'none', 'no overlay for a drag of text: ' + none);
 });
 
+for (const [lg, none] of [['fr', 'Son père'], ['eng', 'father']]) {
+  test('26' + (lg === 'eng' ? 'b' : '') + '. GEDCOM (' + lg + '): person 1 is the index case, the clinical history written without the parents it has not', lg, async (page) => {
+    await page.setInputFiles('#submitLoad', path.join(__dirname, '..', '..', 'data', 'LincolnFamily.ged'));
+    await page.waitForTimeout(1200);
+    const r = await page.evaluate(() => ({ rows: hot.countRows(), first: hot.getSourceData()[0], story: document.getElementById('story').innerText }));
+    expect(r.rows === 20 && r.first.IndivID === '1' && r.first.proband === true, 'index case: ' + JSON.stringify(r.first));
+    expect(/1723/.test(r.story) && /1745/.test(r.story) && r.story.indexOf(none) < 0, 'story: ' + r.story);
+  });
+}
+
 (async () => {
   const b = await chromium.launch(); let failed = 0;
   for (const t of tests) {
