@@ -8,6 +8,18 @@
 	<meta name="viewport" content="width=device-width,maximum-scale=2">
 	<meta name="author" content="Jean-Marie Ravel">
 	<meta name="description" content="GeneTree : outils de génétique clinique (arbre généalogique, histoire familiale, questionnaire patient, bilan auxologique). Tout fonctionne dans le navigateur.">
+	<!-- Chrome does not fetch ahead the files that come after the Content-Security-Policy <meta>
+	     below: without this list they were downloaded one after the other (about 40 round trips
+	     before the page shows). Listed here, before the policy, they are all fetched at once.
+	     Every <script> and stylesheet of the page must be listed (checked by tests/tool-page/folder_csp.js). -->
+	<link rel="preload" href="package/bootstrap.min.css" as="style">
+	<link rel="preload" href="package/font-awesome-4.7.0/css/font-awesome.min.css" as="style">
+	<link rel="preload" href="css/main.css" as="style">
+	<link rel="preload" href="css/home.css" as="style">
+	<link rel="preload" href="js/home.js" as="script">
+	<link rel="preload" href="package/vendor/jquery/jquery.min.js" as="script">
+	<link rel="preload" href="package/bootstrap.min.js" as="script">
+	<link rel="preload" href="package/font-awesome-4.7.0/fonts/fontawesome-webfont.woff2?v=4.7.0" as="font" type="font/woff2" crossorigin>
 	<!-- Home page: one box per tool. Same Content-Security-Policy as the tool: files from
 	     GeneTree only, nothing sent anywhere. Keep scripts in .js files (no inline <script>). -->
 	<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; connect-src 'none'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self'; object-src 'none'; form-action 'none'; base-uri 'self'">

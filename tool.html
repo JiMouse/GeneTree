@@ -8,6 +8,48 @@
 	<meta name="viewport" content="width=device-width,maximum-scale=2">
 	<meta name="author" content="Jean-Marie Ravel">
 	<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+	<!-- Chrome does not fetch ahead the files that come after the Content-Security-Policy <meta>
+	     below: without this list they were downloaded one after the other (about 40 round trips
+	     before the page shows). Listed here, before the policy, they are all fetched at once.
+	     Every <script> and stylesheet of the page must be listed (checked by tests/tool-page/folder_csp.js). -->
+	<link rel="preload" href="package/vendor/jquery-ui/themes/cupertino/jquery-ui.css" as="style">
+	<link rel="preload" href="package/bootstrap.min.css" as="style">
+	<link rel="preload" href="package/font-awesome-4.7.0/css/font-awesome.min.css" as="style">
+	<link rel="preload" href="css/main.css" as="style">
+	<link rel="preload" href="css/pedigreejs.css" as="style">
+	<link rel="preload" href="css/data-grid.css" as="style">
+	<link rel="preload" href="package/vendor/popper/popper.min.js" as="script">
+	<link rel="preload" href="package/vendor/jquery/jquery.min.js" as="script">
+	<link rel="preload" href="package/bootstrap.min.js" as="script">
+	<link rel="preload" href="package/vendor/d3/d3.min.js" as="script">
+	<link rel="preload" href="package/vendor/jquery-ui/jquery-ui.min.js" as="script">
+	<link rel="preload" href="package/jquery.inputmask.min.js" as="script">
+	<link rel="preload" href="js/lang-loader.js" as="script">
+	<link rel="preload" href="js/io.js" as="script">
+	<link rel="preload" href="js/pedigree_form.js" as="script">
+	<link rel="preload" href="js/pedigree.js" as="script">
+	<link rel="preload" href="js/undo_redo_refresh.js" as="script">
+	<link rel="preload" href="js/widgets.js" as="script">
+	<link rel="preload" href="js/zoom.js" as="script">
+	<link rel="preload" href="js/canrisk_file.js" as="script">
+	<link rel="preload" href="js/main.js" as="script">
+	<link rel="preload" href="js/main_front.js" as="script">
+	<link rel="preload" href="js/hotTable.js" as="script">
+	<link rel="preload" href="js/indexWidgets.js" as="script">
+	<link rel="preload" href="js/user-interface.js" as="script">
+	<link rel="preload" href="js/gedcom_parser.js" as="script">
+	<link rel="preload" href="js/loadFiles.js" as="script">
+	<link rel="preload" href="js/text-family.js" as="script">
+	<link rel="preload" href="js/folder-storage.js" as="script">
+	<link rel="preload" href="js/data-grid.js" as="script">
+	<link rel="preload" href="js/preloader.js" as="script">
+	<link rel="preload" href="js/leave-warning.js" as="script">
+	<link rel="preload" href="js/populate-text.js" as="script">
+	<link rel="preload" href="js/file-selector.js" as="script">
+	<link rel="preload" href="js/grid-init.js" as="script">
+	<link rel="preload" href="js/patterns.js" as="script">
+	<link rel="preload" href="package/font-awesome-4.7.0/fonts/fontawesome-webfont.woff2?v=4.7.0" as="font" type="font/woff2" crossorigin>
+	<link rel="preload" href="/GeneTree/data/images/Preloader_3.gif" as="image">
 	<!-- Content-Security-Policy: the page may only load files from GeneTree itself and may send
 	     nothing to another site. With the folder storage, this keeps the families in the folder
 	     even if a script were ever changed. Keep scripts in .js files (no inline <script>). -->
