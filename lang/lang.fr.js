@@ -20,7 +20,7 @@ var lang = {
     LangSetterTextFr:"Fr",
     LangSetterTextEng:"Eng",
     NewFam:"Nouvelle famille",
-    loadFile : " Charger un fichier ou glisser-déposer un fichier ici",
+    loadFile : " Charger un fichier (ou le glisser-déposer sur la page)",
     dragAndDrop:" Glisser-déposer un fichier ici !",
     drop:"Déposer le fichier !",
     savePedigree:" Enregistrer",
