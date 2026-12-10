@@ -20,6 +20,12 @@ Two sets of tests drive the tool (`tool.html`) in a real browser with the mouse 
 
 7 tests: the tool works under its Content-Security-Policy with nothing blocked and no inline script left (table, drawing, text), a request to another site is blocked, the *Dossier* menu (choose a folder, save the family named after the index case, the question before replacing a file of the same name, reopen it from the list), the folder remembered on the next visit and the search box, the English texts and the language switch, and the read-only folder of browsers without the folder API (only the files at the top of the folder, in the formats the tool reads). Chrome's folder picker cannot be driven by a test: it is replaced by the browser's private folder (`navigator.storage.getDirectory()`), a real folder handle. The last test checks that every script and stylesheet of `tool.html` and `index.html` is preloaded before the policy (Chrome does not fetch ahead the files after a CSP `<meta>`, so without it they load one after the other) and that no library points to a source map (the developer tools fetch it, and `connect-src` blocks it).
 
+## 5. Layout (`layout.js`)
+
+20 invented families (`fixtures/layout/`, 493 people, built by `fixtures/layout/build.js` and checked against the GeneTree file rules) drawn on the screen and in *Format A4* (compact), each made to trouble the layout in one way: married-in spouses of uncles and aunts, a father remarried, both parents remarried, three partners, a chain of five unions, parents first cousins, two brothers married to two sisters, two loops of consanguinity, two sibships married to each other, in-laws with their own ancestry, founders entering at every generation, MZ and DZ twins, special symbols (adopted, FCS, IMG, pregnancy, unknown sex), a sibship of 12, seven generations, long disease labels, an index case with two partners, a one-sided Lynch family, and all of these at once. `fixtures/layout/index.json` gives each family's title, what it tests and its target (the crossings a good layout should not exceed: 0, or 1 to 3 for loops, where Bennett allows drawing a person twice).
+
+The drawing is measured from the SVG: crossings of lines, lines drawn over each other, lines over the symbol of someone else, symbols or labels overlapping, a label over a symbol, couples with someone between them, partners on two levels, a child not below its parents, twins with a sibling between them, people missing (all failing when worse than the reference), and, reported only, a label crossed by a line, a man on his wife's right and a sibship out of birth order (Bennett), width and height. `layout-baseline/` holds the reference: `baseline.json`, the drawings (`NN-name.normal.svg`, `NN-name.a4.svg`) and `README.md` (the scores). A run writes the same in `layout-output/` (not versioned) with `index.html`, every drawing beside its scores; `--update` rewrites the reference once a change is better. Only `extract()` in `layout.js` knows the drawing (one `<g>` per person, one `<path>` per couple and per link to a child): a new layout engine needs only its own.
+
 ## Run
 
 ```bash
@@ -32,4 +38,6 @@ node bugs.js http://localhost:8000/GeneTree/tool.html
 node grid_features.js http://localhost:8000/GeneTree/tool.html
 node free_text.js http://localhost:8000/GeneTree/tool.html
 node folder_csp.js http://localhost:8000/GeneTree/tool.html
+node layout.js http://localhost:8000/GeneTree/tool.html            # --update to write a new reference, --only 07,13, --mode a4
+node fixtures/layout/build.js                                      # after a change of the families
 ```
