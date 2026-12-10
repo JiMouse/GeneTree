@@ -25,6 +25,7 @@ npm run dev          # http://localhost:5173/medecin.html, questionnaire.html…
 npm run build        # the compiled site in dist/ (what GitHub publishes)
 npm run preview      # serves dist/ to check the build
 npm run test:layout  # layout test of the pedigree renderer
+npm run test:free-text  # free-text family history, without a browser
 ```
 
 Publishing is automatic: on every push to `master`, the GitHub Action `../.github/workflows/pages.yml` runs `npm ci && npm run build`, and publishes `dist/` as `genotree/` with the rest of GeneTree. To add a tool, add it to `VIEWS` in `src/main.jsx`, to `TOOLS` in `src/HomePage.jsx` and to `STATIC_PAGES` in `src/config/staticMode.js`. Then add an HTML page like `medecin.html`, and add it to `build.rollupOptions.input` in `vite.config.js`.
@@ -40,6 +41,11 @@ Publishing is automatic: on every push to `master`, the GitHub Action `../.githu
 - Floating context menu per node: add parents, partner, sibling, child, foetus/pregnancy outcome, or delete
 - Merge individuals: select two individuals (Shift+Click), click Merge to fuse them into one — resolves field conflicts interactively, auto-detects consanguinity, fully undoable
 - Quick-family creator: nuclear family, three-generation, or fully custom structure
+
+### Family history in free text (beta)
+- *Texte libre* button of the toolbar: a family history typed or pasted (a letter, notes) is read in the browser, nothing is sent. *Analyser* shows what will be added; *Ajouter à l'arbre* adds it to the pedigree, as one step that Ctrl+Z undoes. Marked *beta, still in test*, with the date of the last update of the rules.
+- The reader is GeneTree's own (`../js/text-family.js`), not a copy: `src/utils/freeTextFamily.js` turns the pedigree into rows of GeneTree's table, reads the text with them and writes back only what the text added or changed (new relatives, conditions, death, ages, dates of birth, twins, comment); the rest of each individual (CanRisk, NeuroDev, HPO…) is kept. The index case must be marked.
+- The names of new relatives come from GeneTree's `lang/` files: `scripts/sync-text-family.mjs` copies them into `src/utils/textFamilyLang.js` before `npm run dev` and `npm run build`. Names longer than GenoTree's 13 characters are shortened ("GP pat.", "AGM mat."), the full name kept in the comment when it must be cut.
 
 ### Individual Data Panel
 **Personal tab:** Name, sex, year of birth/death, age, gender identity, ART/donor roles, proband/consultand flag, deceased, carrier status, copy number, Ashkenazi Jewish ancestry, twins (MZ/DZ), adoption type, consanguinity, divorce, notes.

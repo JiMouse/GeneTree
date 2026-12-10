@@ -4,11 +4,14 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
+    "predev": "node scripts/sync-text-family.mjs",
     "dev": "vite",
+    "prebuild": "node scripts/sync-text-family.mjs",
     "build": "vite build",
     "preview": "vite preview",
     "lint": "eslint .",
-    "test:layout": "node test-layout.mjs"
+    "test:layout": "node test-layout.mjs",
+    "test:free-text": "node test-free-text.mjs"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.1.18",

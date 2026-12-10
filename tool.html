@@ -252,6 +252,28 @@
 				</div>
 			</nav>
 		</div>
+		<!-- Free-text family history (beta): read in the browser by js/text-family.js, nothing is sent -->
+		<div class="panel" id="freeTextPanel">
+			<div class="panel-heading" style="background-color: #dbe9f5;">
+				<h3>
+					<span id="freeTextTitle" class="lang"></span>
+					<span id="freeTextBeta" class="label label-warning" style="font-size: 50%; vertical-align: middle; margin-left: 8px;"><span id="freeTextBetaText" class="lang"></span> <span id="freeTextUpdated"></span></span>
+				</h3>
+			</div>
+		</div>
+		<div class="row" id="freeTextBlock" style="padding:0px 20px 15px;">
+			<div class="col-sm-12">
+				<p><span id="freeTextIntro" class="lang"></span></p>
+				<textarea id="freeText" class="lang form-control" rows="4" style="resize: vertical;"></textarea>
+				<div style="padding-top: 6px;">
+					<button id="freeTextAnalyse" type="button" class="btn btn-default lang"></button>
+					<button id="freeTextApply" type="button" class="btn btn-primary lang" style="display: none;"></button>
+					<button id="freeTextClear" type="button" class="btn btn-link lang"></button>
+				</div>
+				<div id="freeTextResult" class="small" style="padding-top: 6px; max-height: 260px; overflow-y: auto;" aria-live="polite"></div>
+			</div>
+		</div>
+
 		<div class="panel">
 			<div class="panel-heading" style="background-color: #dbe9f5;">
 				<h3 id="title_table" class="lang"></h3>
@@ -297,18 +319,6 @@
 								<b><span id="AddFam" class="lang"></span></b>
 								<div class="btnDivider"></div>
 								<i id="clearFam" class="fa fa-eraser lang" aria-hidden="true" style="color: grey;"></i>
-							</div>
-							<!-- free text: read in the browser by js/text-family.js, fills the fields below -->
-							<div id="freeTextBlock" style="padding: 5px 10px 0;">
-								<div style="font-style: italic; padding-bottom: 3px;"><span id="freeTextTitle" class="lang"></span></div>
-								<textarea id="freeText" class="lang form-control input-sm" rows="3" style="resize: vertical;"></textarea>
-								<div class="text-center" style="padding-top: 4px;">
-									<button id="freeTextAnalyse" type="button" class="btn btn-default btn-sm lang"></button>
-								</div>
-								<div id="freeTextResult" class="small" style="padding-top: 4px; max-height: 220px; overflow-y: auto;" aria-live="polite"></div>
-								<div class="text-center" style="padding-top: 4px;">
-									<button id="freeTextApply" type="button" class="btn btn-primary btn-sm lang" style="display: none;"></button>
-								</div>
 							</div>
 							<p>
 							<div class="row" style='padding-bottom: 5px;'>

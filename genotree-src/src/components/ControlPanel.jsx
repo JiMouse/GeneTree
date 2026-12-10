@@ -7,7 +7,7 @@
 import React, { useRef, useState, useEffect } from 'react';
 import {
   RefreshCw, FileUp, FileDown, FileText, Image as ImageIcon,
-  Trash2, FilePlus, Undo2, Redo2, RotateCcw, AlertTriangle, Flame, Settings, Save, HelpCircle, Home
+  Trash2, FilePlus, Undo2, Redo2, RotateCcw, AlertTriangle, Flame, Settings, Save, HelpCircle, Home, ScrollText
 } from 'lucide-react';
 import { ClinicalButton } from './ClinicalUI.jsx';
 import { useLanguage } from '../i18n/LanguageContext.jsx';
@@ -21,6 +21,7 @@ export const ControlPanel = ({
   showErrors,
   onToggleErrors,
   onShowCreateModal,
+  onShowFreeText,
   onUndo,
   onRedo,
   onAutoLayout,
@@ -89,6 +90,19 @@ export const ControlPanel = ({
         <FilePlus size={18}/>
         <span className="text-xs font-bold uppercase">{t('toolbar.create')}</span>
       </ClinicalButton>
+      {/* Free-text family history (beta): GeneTree's reader, in the browser */}
+      {onShowFreeText && (
+        <button
+          onClick={onShowFreeText}
+          disabled={disabled}
+          className="p-2 hover:bg-slate-100 rounded flex items-center gap-1 text-slate-600 disabled:opacity-30"
+          title={t('toolbar.freeTextTitle')}
+        >
+          <ScrollText size={18}/>
+          <span className="text-xs font-bold uppercase">{t('toolbar.freeText')}</span>
+          <span className="text-[9px] font-bold px-1 rounded bg-amber-100 text-amber-800 border border-amber-300">β</span>
+        </button>
+      )}
       <div className="w-px bg-slate-200 mx-1"></div>
 
       {/* Undo/Redo */}
