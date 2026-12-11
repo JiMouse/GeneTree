@@ -357,6 +357,11 @@
 		var inv = screen.inverse(), b = {x1: Infinity, y1: Infinity, x2: -Infinity, y2: -Infinity};
 		$(diagram).find('*').each(function() {
 			if(this.tagName === 'g' || !this.getBBox || $(this).closest('defs').length || $(this).is(EDIT_WIDGETS)) return;
+			// shapes of the hidden nodes (the root of the tree, the couples): not drawn, not in the frame
+			var top = this, d;
+			while(top.parentNode && top.parentNode !== diagram) top = top.parentNode;
+			d = top.__data__;
+			if(top.tagName === 'g' && d && d.data && d.data.hidden && !d.data.ghost_of) return;
 			if(parseFloat(window.getComputedStyle(this).opacity) === 0) return;
 			var bb = this.getBBox(), ctm = this.getScreenCTM();
 			if(!ctm || (!bb.width && !bb.height)) return;
@@ -391,43 +396,82 @@
 		return copy;
 	};
 
+	// The family drawn off screen for the print: the labels chosen for the print (numbers and legend by
+	// default), the A4 spacing (measured for these labels, kept for the next print), whatever the screen shows.
+	io.print_render = function(opts) {
+		var div = $('#print_render');
+		if(!div.length)
+			div = $('<div id="print_render" aria-hidden="true" style="position:absolute;left:-30000px;top:0;visibility:hidden;"></div>').appendTo('body');
+		div.empty();
+		var dataset = pedcache.current(opts) || opts.dataset;
+		var o = $.extend({}, opts, {targetDiv: 'print_render', dataset: JSON.parse(JSON.stringify(dataset)),
+			preview: true, a4: true, _a4_sync: true, screen_names: false});
+		ptree.a4_apply(o);
+		opts._a4_fit = o._a4_fit; opts._a4_sig = o._a4_sig;	// measured once for the screen and the print
+		ptree.build(o);
+		return o;
+	};
+
 	// Print the pedigree on one A4 page in landscape (the usual shape of a family tree),
-	// enlarged or reduced to fill the page, with the index case's name and the date above it.
+	// enlarged or reduced to fill the page, with the index case's name and the date above it;
+	// at the foot, the legend (numbers, diseases, hidden comments) and the colours of the diseases.
 	io.print_pedigree = function(opts) {
-		var svg = io.fitted_svg(opts);
+		var o = io.print_render(opts);
+		var svg = io.fitted_svg(o);
 		if(!svg) return;
-		var dataset = pedcache.current(opts) || opts.dataset || [], title = '';
+		var dataset = o.dataset || [], title = '';
 		var proband = $.grep(dataset, function(p){ return p.proband; })[0];
 		if(proband && proband.civil_name) title = String(proband.civil_name);
 		var d = new Date(), pad2 = function(n){ return (n < 10 ? '0' : '') + n; };
 		var date = pad2(d.getDate()) + '/' + pad2(d.getMonth()+1) + '/' + d.getFullYear();
 		var header = $('<div class="print-header"></div>').text((title ? title + ' — ' : '') + date);
 		svg.attr('class', 'print-pedigree');
-		// legend at the foot of the page (names of the numbers, comments): the drawing gets the rest
-		var entries = (ptree.legends && ptree.legends[opts.targetDiv]) || [];
-		var legend = null, drawing_mm = 180;
-		if(opts.print_legend && entries.length) {
-			drawing_mm = ptree.drawing_mm(entries);
-			legend = $('<div class="print-legend"></div>');
+		// legend at the foot of the page: the drawing gets the rest
+		var entries = (ptree.legends && ptree.legends[o.targetDiv]) || [];
+		var keys = (o.print_legend && ptree.disease_keys && ptree.disease_keys[o.targetDiv]) || [];
+		var footer = null, drawing_mm = 180;
+		if(o.print_legend && entries.length) {
+			drawing_mm = ptree.drawing_mm(entries, keys);
+			footer = $('<div class="print-footer"></div>');
+			if(keys.length) {
+				var key = $('<div class="print-keys"></div>');
+				keys.forEach(function(k) {
+					key.append($('<div class="print-key"></div>')
+						.append($('<span class="print-swatch"></span>').css('background', k.colour))
+						.append(document.createTextNode(' ' + k.label)));
+				});
+				footer.append(key);
+			}
+			var legend = $('<div class="print-legend"></div>');
 			entries.forEach(function(e) {
 				var item = $('<div class="print-legend-item"></div>');
 				item.append($('<b></b>').text(e.key));
-				if(e.name) item.append(document.createTextNode(' ' + e.name));
-				if(e.comment) item.append(document.createTextNode((e.name ? ' — ' : ' : ') + e.comment));
+				// "IV-5 Index — ca. sein: 40 — comment"; without a name: "IV-5 : ca. sein: 40 — comment"
+				var text = (e.name ? ' ' + e.name : ''), sep = (e.name ? ' — ' : ' : ');
+				[e.diseases, e.comment].forEach(function(t) { if(t) { text += sep + t; sep = ' — '; } });
+				item.append(document.createTextNode(text));
 				legend.append(item);
 			});
+			footer.append(legend);
 		}
+		$('#print_render').empty();
+		var columns = ptree.LEGEND.columns - (keys.length ? 1 : 0);
 		var style = '<style>' +
 			'@page { size: A4 landscape; margin: 10mm; }' +
 			'html, body { margin: 0; padding: 0; background: #fff; }' +
 			'body { font-family: Helvetica, Arial, sans-serif; font-size: ' + $("body").css('font-size') + '; }' +
 			'.print-header { font-size: 10pt; color: #333; height: 7mm; line-height: 7mm; }' +
 			'.print-pedigree { display: block; width: 277mm; height: ' + drawing_mm + 'mm; }' +
-			'.print-legend { column-count: ' + ptree.LEGEND.columns + '; column-gap: 5mm; font-size: 8pt; line-height: ' + ptree.LEGEND.line_mm + 'mm;' +
-			' padding-top: 2mm; border-top: 0.2mm solid #999; color: #000; }' +
+			'.print-footer { display: flex; gap: 5mm; padding-top: 2mm; border-top: 0.2mm solid #999; color: #000;' +
+			' font-size: 8pt; line-height: ' + ptree.LEGEND.line_mm + 'mm; }' +
+			'.print-keys { flex: 0 0 auto; max-width: 60mm; }' +
+			'.print-key { white-space: nowrap; }' +
+			'.print-swatch { display: inline-block; width: 3mm; height: 3mm; border: 0.2mm solid #555; vertical-align: -0.4mm;' +
+			' -webkit-print-color-adjust: exact; print-color-adjust: exact; }' +
+			'.print-legend { flex: 1 1 auto; column-count: ' + columns + '; column-gap: 5mm; }' +
 			'.print-legend-item { break-inside: avoid; }' +
 			'</style>';
-		io.print($('<div></div>').append(header).append(svg).append(legend), undefined, style);
+		io.print($('<div></div>').append(header).append(svg).append(footer), undefined, style);
 	};
 
 	// open print window for a given element
