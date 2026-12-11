@@ -379,7 +379,7 @@
 			return [null, null];
 		var pos = [parseInt(get_browser_store(opts, get_prefix(opts)+'_X')),
 			   	   parseInt(get_browser_store(opts, get_prefix(opts)+'_Y'))];
-		if(get_browser_store(get_prefix(opts)+'_ZOOM') !== null)
+		if(get_browser_store(opts, get_prefix(opts)+'_ZOOM') !== null)	// (opts was missing: the zoom was never restored)
 			pos.push(parseFloat(get_browser_store(opts, get_prefix(opts)+'_ZOOM')));
 		return pos;
 	};

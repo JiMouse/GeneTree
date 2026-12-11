@@ -46,23 +46,43 @@
         return Math.max(min, 0.02);
     }
 
+    // the user moved or zoomed the drawing (wheel, drag, + and - buttons): kept when the family is
+    // drawn again; set back by scale_to_fit
+    pzoom.user_moved = false;
+
     function zooming(opts) {
         (opts.DEBUG && console.log("zoom", d3.event, d3.event.transform));
         let t = d3.event.transform;
-        let k = (t.k && t.k !== 1 ? t.k : undefined);
+        if (d3.event.sourceEvent) pzoom.user_moved = true;
+        let k = (t.k ? t.k : 1);   // stored also when back to 1 (an older zoom stayed in the cache)
         pedcache.setposition(opts, t.x, t.y, k);
         let ped = d3.select("#"+opts.targetDiv).select(".diagram");
         ped.attr('transform', 'translate(' + t.x + ',' + t.y + ')' + (k ? ' scale(' + k + ')' : ''));
     };
 
+    // Is every person of the drawing inside the drawing area (with the current zoom and position)?
+    pzoom.fits_in_view = function(opts) {
+        let svg = d3.select("#"+opts.targetDiv).select("svg");
+        if (svg.empty()) return true;
+        let size = get_svg_size(svg), t = d3.zoomTransform(svg.node()), half = opts.symbol_size/2, ok = true;
+        d3.select("#"+opts.targetDiv).selectAll('.diagram > g').each(function(d) {
+            if (!ok || !d || !d.data || (d.data.hidden && !d.data.ghost_of) || typeof d.x !== 'number') return;
+            let x = t.applyX(d.x), y = t.applyY(d.y), r = half*t.k;
+            if (x - r < 0 || x + r > size.w || y - r < 0 || y + r > size.h) ok = false;
+        });
+        return ok;
+    };
+
     // scale size the pedigree
     pzoom.btn_zoom=function(opts, scale) {
+        pzoom.user_moved = true;
         let svg = d3.select("#"+opts.targetDiv).select("svg");
         svg.transition().duration(50).call(zoom.scaleBy, scale);
     }
 
     // maxScale: never enlarge beyond it (a small family stays at its normal size)
     pzoom.scale_to_fit=function(opts, duration=700, maxScale) {
+        pzoom.user_moved = false;
         let d = get_dimensions(opts);
         let svg = d3.select("#"+opts.targetDiv).select("svg");
         let size = get_svg_size(svg);

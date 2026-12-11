@@ -834,6 +834,31 @@ test('30. print: numbers and legend by default whatever the screen shows, the di
   expect(r.fill > 0.98, 'the family fills the drawing box: ' + r.fill);
 });
 
+// Framing after a load: a new family fitted and centred; the same family edited keeps the zoom of the user
+test('31. a family loaded from a file is fitted and centred; an edit keeps the zoom chosen by the user', 'fr', async (page) => {
+  const view = () => page.evaluate(() => {
+    const s = document.querySelector('#pedigree svg').getBoundingClientRect(); let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9, out = 0;
+    document.querySelectorAll('#pedigree .diagram > g').forEach(g => { const d = g.__data__; if (!d || !d.data || (d.data.hidden && !d.data.ghost_of)) return;
+      const p = g.querySelector(':scope > path'); if (!p) return; const r = p.getBoundingClientRect();
+      x0 = Math.min(x0, r.left); x1 = Math.max(x1, r.right); y0 = Math.min(y0, r.top); y1 = Math.max(y1, r.bottom);
+      if (r.left < s.left - 0.5 || r.right > s.right + 0.5 || r.top < s.top - 0.5 || r.bottom > s.bottom + 0.5) out++; });
+    return { out, dx: Math.round((x0 + x1) / 2 - (s.left + s.right) / 2), dy: Math.round((y0 + y1) / 2 - (s.top + s.bottom) / 2),
+      k: d3.zoomTransform(document.querySelector('#pedigree svg')).k };
+  });
+  const big = path.join(__dirname, 'fixtures', 'grande-famille.json');
+  await page.setInputFiles('#submitLoad', big); await page.waitForTimeout(1200);
+  const loaded = await view();
+  expect(loaded.out === 0 && Math.abs(loaded.dx) <= 2 && Math.abs(loaded.dy) <= 2 && loaded.k < 1, 'loaded: ' + JSON.stringify(loaded));
+  await page.evaluate(() => pzoom.btn_zoom(opts, 1.6)); await page.waitForTimeout(300);
+  const zoomed = await view();
+  await page.evaluate(() => { const d = hot.getSourceData(); d[0].Age = '33'; hot.loadData(d); $('#loadFromHot').click(); }); await page.waitForTimeout(400);
+  const edited = await view();
+  expect(Math.abs(edited.k - zoomed.k) < 0.01 && Math.abs(edited.dx - zoomed.dx) <= 2, 'zoom kept: ' + JSON.stringify([zoomed, edited]));
+  await page.setInputFiles('#submitLoad', path.join(__dirname, 'fixtures', 'layout', '01-base-nucleaire.json')); await page.waitForTimeout(800);
+  const small = await view();
+  expect(small.out === 0 && Math.abs(small.dx) <= 2 && small.k <= 1, 'a small family: centred, not enlarged: ' + JSON.stringify(small));
+});
+
 (async () => {
   const b = await chromium.launch(); let failed = 0;
   for (const t of tests) {
