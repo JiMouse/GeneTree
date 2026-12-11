@@ -1110,7 +1110,8 @@
 						}
 					}
 
-					if(Math.abs(tg.x - d.source.x) < opts.symbol_size*0.2 && !d.source.bar_level)	// nearly under the couple: straight down, no small step
+					var only_child = (d.source.children || []).filter(function(c) { return !c.data.hidden && c.data.noparents === undefined; }).length === 1;
+					if(only_child && Math.abs(tg.x - d.source.x) < opts.symbol_size*0.2 && !d.source.bar_level)	// an only child nearly under the couple: straight down, no small step
 						return "M" + (tg.x) + "," + (d.source.y) + "V" + (tg.y);
 					return "M" + (d.source.x) + "," + (d.source.y ) +
 					       "V" + sibship_y(opts, d.source, tg) +
@@ -1645,13 +1646,13 @@
 		d3.select('#a4_measure').selectAll('.diagram > g').each(function(d) {
 			if(!d || !d.data || d.data.hidden) return;
 			depths[d.depth] = true;
-			var box = {x1: d.x-s/2, x2: d.x+s/2, y1: d.y-s/2, y2: d.y+s/2, who: d.data.name};
+			var box = {x1: d.x-s/2, x2: d.x+s/2, y1: d.y-s/2, y2: d.y+s/2, who: d.data.name, depth: d.depth};
 			syms.push(box);
 			d3.select(this).selectAll('text.ped_label').each(function() {
 				if(!this.textContent.trim()) return;
 				var bb = this.getBBox();
 				if(!bb.width) return;
-				texts.push({x1: d.x+bb.x-MARGIN, x2: d.x+bb.x+bb.width+MARGIN, y1: d.y+bb.y, y2: d.y+bb.y+bb.height, who: d.data.name});
+				texts.push({x1: d.x+bb.x-MARGIN, x2: d.x+bb.x+bb.width+MARGIN, y1: d.y+bb.y, y2: d.y+bb.y+bb.height, who: d.data.name, depth: d.depth});
 				if(parents[d.data.name]) below = Math.max(below, bb.y+bb.height);	// above the line of the children
 			});
 		});
@@ -1664,17 +1665,18 @@
 		try { bb = (typeof io !== 'undefined' && io.drawn_bounds && diagram ? io.drawn_bounds(diagram) : null); } catch(e) {}
 		if(bb) { x0 = bb.x; x1 = bb.x+bb.width; y0 = bb.y; y1 = bb.y+bb.height; }
 		var hit = function(a, b) { return a.x1 < b.x2-0.5 && b.x1 < a.x2-0.5 && a.y1 < b.y2-0.5 && b.y1 < a.y2-0.5; };
-		var overlaps = 0;
+		// overlaps on one generation (what the horizontal spacing can fix) and in all (a tall label over
+		// the generation below is fixed by the vertical spacing, from 'below')
+		var overlaps = 0, same = 0;
+		var count = function(a, b) { if(a.who !== b.who && hit(a, b)) { overlaps++; if(a.depth === b.depth) same++; } };
 		for(var i=0; i<texts.length; i++) {
-			for(var j=i+1; j<texts.length; j++)
-				if(texts[i].who !== texts[j].who && hit(texts[i], texts[j])) overlaps++;
-			for(var k=0; k<syms.length; k++)
-				if(texts[i].who !== syms[k].who && hit(texts[i], syms[k])) overlaps++;
+			for(var j=i+1; j<texts.length; j++) count(texts[i], texts[j]);
+			for(var k=0; k<syms.length; k++) count(texts[i], syms[k]);
 		}
 		var legend = ptree.legends.a4_measure || [];
 		delete ptree.legends.a4_measure;
 		div.empty();
-		return {width: x1-x0, height: y1-y0, overlaps: overlaps, below: below, page_height: ptree.drawing_mm(legend),
+		return {width: x1-x0, height: y1-y0, overlaps: overlaps, same_generation: same, below: below, page_height: ptree.drawing_mm(legend),
 				generations: Object.keys(depths).length, symbol_size: s};
 	}
 
@@ -1693,10 +1695,10 @@
 			var b = $.extend({}, base, {symbol_size: s, name_wrap: wrap});
 			var lo = 0.9, hi = 3.0;
 			var m = a4_measure(options, $.extend({}, b, {hgap: hi}));
-			while(m.overlaps && hi < 8) { lo = hi; hi *= 1.6; m = a4_measure(options, $.extend({}, b, {hgap: hi})); }
+			while(m.same_generation && hi < 8) { lo = hi; hi *= 1.6; m = a4_measure(options, $.extend({}, b, {hgap: hi})); }
 			for(var it=0; it<5; it++) {
 				var mid = (lo+hi)/2, mm = a4_measure(options, $.extend({}, b, {hgap: mid}));
-				if(mm.overlaps === 0) { hi = mid; m = mm; } else lo = mid;
+				if(mm.same_generation === 0) { hi = mid; m = mm; } else lo = mid;
 			}
 			var hgap = Math.round(hi*100)/100;
 			// room under the labels of the parents before the line of their children
