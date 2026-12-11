@@ -150,6 +150,10 @@ if (document.getElementById('a4_toggle')) {
     try {
         var a4prefs = JSON.parse(localStorage.getItem(A4_PREFS_KEY) || '{}');
         opts.a4 = !!a4prefs.a4;
+        // labels of the print and of its preview (Format A4): numbers and legend unless chosen otherwise;
+        // the usual screen drawing keeps the names (screen_names)
+        opts.screen_names = true;
+        opts.name_mode = 'number';
         if (['name', 'number', 'none'].indexOf(a4prefs.name_mode) >= 0) opts.name_mode = a4prefs.name_mode;
         opts.hide_default_names = !!a4prefs.hide_default_names;
         // the legend of the numbers, ticked by default with the numbers (choices saved before it existed too)

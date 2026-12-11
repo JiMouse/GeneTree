@@ -88,7 +88,7 @@
 			delete spouse.father; delete spouse.mother; delete spouse.proband;
 			if (p.proband) spouse.proband = true;
 			out.push(spouse);
-			var copy = {name: p.name + GHOST, sex: p.sex, yob: p.yob, father: p.father, mother: p.mother};
+			var copy = {name: p.name + GHOST, sex: p.sex, yob: p.yob, father: p.father, mother: p.mother, copy_of: p.name};
 			out.push(copy);
 		});
 		return out;
@@ -102,7 +102,7 @@
 			P[p.name] = {id: p.name, sex: p.sex, yob: (p.yob && !isNaN(+p.yob)) ? +p.yob : null, idx: i,
 				father: (!p.noparents && p.father) || null, mother: (!p.noparents && p.mother) || null,
 				twin: p.mztwin ? 'mz' + p.mztwin : (p.dztwin ? 'dz' + p.dztwin : null), proband: !!p.proband,
-				couples: []};
+				copy_of: p.copy_of || null, couples: []};
 			ids.push(p.name);
 		});
 		ids.forEach(function (id) {   // parents not in the dataset: none
@@ -147,6 +147,12 @@
 						if (!p.father) return;
 						var g = Math.max(gen[p.father], gen[p.mother]) + 1;
 						if (gen[id] < g) { gen[id] = g; changed = true; }
+					});
+					ids.forEach(function (id) {   // a copy (Bennett) on the generation of the person it copies
+						var o = P[id].copy_of;
+						if (!o || gen[o] === undefined) return;
+						var g = Math.max(gen[id], gen[o]);
+						if (gen[id] !== g || gen[o] !== g) { gen[id] = gen[o] = g; changed = true; }
 					});
 					couples.forEach(function (c) {
 						var g = Math.max(gen[c.f], gen[c.m]);

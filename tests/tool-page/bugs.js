@@ -509,6 +509,7 @@ const loadDefaultNames = async (page) => { await page.evaluate(r => { hot.loadDa
 
 test('19. Format A4: the text on paper goes from under 4 pt to 7 pt or more, no label overlapping, off again, kept after reloading', 'fr', async (page) => {
   await loadDefaultNames(page);
+  await page.evaluate(() => $('#a4_name_mode').val('name').trigger('change')); await page.waitForTimeout(400);   // names (the default is numbers)
   const before = await a4Info(page);
   await page.evaluate(() => $('#a4_toggle').click()); await page.waitForTimeout(500);
   const on = await a4Info(page), print = await printed(page);
@@ -620,6 +621,7 @@ test('23b. Commentaires button: comments shown by default, hidden then shown aga
 
 test('24. Format A4: a loading box while measuring; the family edited with A4 on drawn at once, then measured again; the legend ticked with the numbers', 'fr', async (page) => {
   await loadDefaultNames(page);
+  await page.evaluate(() => $('#a4_name_mode').val('name').trigger('change')); await page.waitForTimeout(400);   // names, to see the new person by name
   const shown = await page.evaluate(() => new Promise(done => {
     $('#a4_toggle').click();
     requestAnimationFrame(() => done({ box: $('#a4_loading').is(':visible'), text: $('#a4_loading').text().trim(), busy: window.a4Busy }));
@@ -800,6 +802,36 @@ test('29. Format A4: a family with a remarried grandfather stays compact (10 pt 
   const doubledA4 = await verticals();
   await page.evaluate(() => $('#a4_toggle').click()); await page.waitForTimeout(400);
   expect(pt >= 10 && !doubled && !doubledA4, JSON.stringify({ info, doubled, doubledA4 }));
+});
+
+// Print by default: numbers and legend, the screen drawing with its names; the diseases in the legend
+// (not under the symbols) with the key of their colours; a person drawn twice on one generation
+test('30. print: numbers and legend by default whatever the screen shows, the diseases in the legend with their colours, the frame on the family', 'fr', async (page) => {
+  const fam = require('./fixtures/layout/20-monstre.json');
+  await page.evaluate(r => { hot.loadData(r); $('#loadFromHot').click(); }, fam); await page.waitForTimeout(800);
+  const screen = await page.evaluate(() => ({ mode: opts.name_mode, legend: opts.print_legend, a4: !!opts.a4,
+    names: [...document.querySelectorAll('#pedigree text.ped_name')].map(t => t.textContent).filter(t => /^Index$|^AGP$/.test(t)).length,
+    diseases: [...document.querySelectorAll('#pedigree text.indi_details')].filter(t => /^ca\. /.test(t.textContent)).length }));
+  await page.evaluate(() => { const real = window.open; window.open = function () { const w = real.apply(this, arguments); w.print = function () {}; w.close = function () {}; return w; }; });
+  const [pop] = await Promise.all([page.waitForEvent('popup'), page.evaluate(() => $('#print').click())]);
+  await pop.setViewportSize({ width: 1123, height: 794 }); await pop.waitForTimeout(500);
+  const r = await pop.evaluate(() => {
+    const svg = document.querySelector('svg.print-pedigree'), box = svg.getBoundingClientRect(), vb = svg.viewBox.baseVal;
+    const k = Math.min(box.width / vb.width, box.height / vb.height);
+    return { numbers: [...svg.querySelectorAll('text.ped_name')].map(e => e.textContent).filter(Boolean),
+      diseasesOnDrawing: [...svg.querySelectorAll('text')].filter(e => /^ca\. /.test(e.textContent)).length,
+      items: [...document.querySelectorAll('.print-legend-item')].map(e => e.textContent),
+      keys: [...document.querySelectorAll('.print-key')].map(e => e.textContent.trim()),
+      swatches: [...document.querySelectorAll('.print-swatch')].map(e => getComputedStyle(e).backgroundColor),
+      fill: Math.max(vb.width * k / box.width, vb.height * k / box.height) };
+  });
+  await pop.close();
+  const index = r.items.find(i => / Index /.test(i)), beau = r.items.find(i => /Beau-père/.test(i));
+  expect(screen.mode === 'number' && screen.legend && !screen.a4 && screen.names === 2 && screen.diseases > 0, 'screen: names and diseases, print settings numbers + legend: ' + JSON.stringify(screen));
+  expect(r.numbers.length >= 49 && r.numbers.every(n => /^[IVX]+-\d+$/.test(n)) && r.diseasesOnDrawing === 0, 'print drawing: numbers only, no disease label: ' + JSON.stringify([r.numbers.slice(0, 5), r.diseasesOnDrawing]));
+  expect(/^IV-\d+ Index — ca\. sein: 40, ca\. ovaire: 49$/.test(index) && /^III-\d+ Beau-père — ca\. colon: 66$/.test(beau), 'legend: ' + JSON.stringify([index, beau]));
+  expect(JSON.stringify(r.keys) === '["ca. sein","ca. ovaire","ca. colon"]' && r.swatches.every(c => c && c !== 'rgba(0, 0, 0, 0)'), 'key: ' + JSON.stringify([r.keys, r.swatches]));
+  expect(r.fill > 0.98, 'the family fills the drawing box: ' + r.fill);
 });
 
 (async () => {
