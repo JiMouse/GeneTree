@@ -30,8 +30,8 @@
  {
   "file": "05-trois-unions.json",
   "title": "Une femme avec trois partenaires successifs",
-  "tests": "Trois couples autour d'une même personne, des enfants avec chacun, sans croisement des traits de couple.",
-  "target_crossings": 0,
+  "tests": "Trois couples autour d'une même personne, des enfants avec chacun : un trait de couple passe forcément au-dessus d'un autre partenaire.",
+  "target_crossings": 1,
   "people": 14
  },
  {
@@ -51,8 +51,8 @@
  {
   "file": "08-doubles-cousins.json",
   "title": "Deux frères épousent deux sœurs",
-  "tests": "Deux couples entre les mêmes fratries : doubles cousins germains.",
-  "target_crossings": 0,
+  "tests": "Deux couples entre les mêmes fratries : doubles cousins germains (une boucle : un croisement inévitable).",
+  "target_crossings": 1,
   "people": 14
  },
  {
