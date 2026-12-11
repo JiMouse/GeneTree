@@ -112,7 +112,7 @@ fam('04-deux-parents-remaries', 'Père et mère remariés chacun de leur côté'
 });
 
 // 05 — the mother has three successive partners
-fam('05-trois-unions', 'Une femme avec trois partenaires successifs', 'Trois couples autour d\'une même personne, des enfants avec chacun, sans croisement des traits de couple.', 0, f => {
+fam('05-trois-unions', 'Une femme avec trois partenaires successifs', 'Trois couples autour d\'une même personne, des enfants avec chacun : un trait de couple passe forcément au-dessus d\'un autre partenaire.', 1, f => {
   const ix = f.F('Index', 1985, { dis: [K('cancer_sein', 38)] });
   const gpm = f.M('GP mat', 1930, { dec: 1, age: 70 }), gmm = f.F('GM mat', 1932, { dec: 1, age: 66, dis: [K('cancer_ovaire', 64)] });
   const me = f.F('Mère', 1955);
@@ -160,7 +160,7 @@ fam('07-cousins-germains', 'Parents cousins germains', 'Une boucle de consanguin
 });
 
 // 08 — two brothers marry two sisters
-fam('08-doubles-cousins', 'Deux frères épousent deux sœurs', 'Deux couples entre les mêmes fratries : doubles cousins germains.', 0, f => {
+fam('08-doubles-cousins', 'Deux frères épousent deux sœurs', 'Deux couples entre les mêmes fratries : doubles cousins germains (une boucle : un croisement inévitable).', 1, f => {
   const ix = f.F('Index', 1978, { dis: [K('cancer_colon', 45)] });
   const gpp = f.M('GP pat', 1920, { dec: 1, age: 70, dis: [K('cancer_colon', 66)] }), gmp = f.F('GM pat', 1923, { dec: 1, age: 82 });
   const gpm = f.M('GP mat', 1922, { dec: 1, age: 77 }), gmm = f.F('GM mat', 1925, { dec: 1, age: 80, dis: [K('cancer_utérus', 55)] });

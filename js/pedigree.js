@@ -545,6 +545,7 @@
 			keep_proband_on_reset: false,
 			font_size: '.75em',
 			// Compact layout (A4): the spacing no longer depends on the size of the screen
+			layout: 'layered',    // 'layered' (js/layout.js: generations, fewest crossings, Bennett order) or 'tree' (d3.tree, as before)
 			compact: false,       // true: fixed spacing between symbols, set by hgap and vgap
 			hgap: 1.0,            // horizontal spacing, in symbol widths (between siblings ~1.2*hgap)
 			vgap: 3.0,            // vertical spacing between generations, in symbol heights
@@ -659,6 +660,8 @@
 		}
 
 		pedigree_util.adjust_coords(opts, nodes, flattenNodes);
+		if(opts.layout !== 'tree' && typeof pedigree_layout !== 'undefined')
+			ptree.layered_coords(opts, flattenNodes, tree_dimensions);
 
 		var ptrLinkNodes = pedigree_util.linkNodes(flattenNodes, partners);
 		check_ptr_links(opts, ptrLinkNodes);   // check for crossing of partner lines
@@ -920,6 +923,7 @@
 		if(!opts.preview) widgets.addWidgets(opts, node);
 		// "SansEnfant" (a couple with no children): no symbol, no label, no button; only the link drawn below
 		node.filter(function (d) { return d.data.no_children; }).selectAll('*').remove();
+		draw_ghosts(opts, ped, node);
 
 		// links between partners
 		var clash_depth = {};
@@ -1075,7 +1079,7 @@
 							}
 
 							var xmid = ((d.target.x + twinx) / (twins.length+1));
-							var ymid = ((d.source.y + d.target.y) / 2);
+							var ymid = sibship_y(opts, d.source, d.target);
 
 							var xhbar = "";
 							if(xmin === d.target.x && d.target.data.mztwin) {
@@ -1094,21 +1098,24 @@
 						}
 					}
 
+					var tg = link_target(opts, d);
 					if(d.source.data.mother) {   // check parents depth to see if they are at the same level in the tree
 						var ma = pedigree_util.getNodeByName(flattenNodes, d.source.data.mother.name);
 						var pa = pedigree_util.getNodeByName(flattenNodes, d.source.data.father.name);
 
 						if(ma.depth !== pa.depth) {
 							return "M" + (d.source.x) + "," + ((ma.y + pa.y) / 2) +
-							       "H" + (d.target.x) +
-						           "V" + (d.target.y);
+							       "H" + (tg.x) +
+						           "V" + (tg.y);
 						}
 					}
 
+					if(Math.abs(tg.x - d.source.x) < opts.symbol_size*0.2 && !d.source.bar_level)	// nearly under the couple: straight down, no small step
+						return "M" + (tg.x) + "," + (d.source.y) + "V" + (tg.y);
 					return "M" + (d.source.x) + "," + (d.source.y ) +
-					       "V" + ((d.source.y + d.target.y) / 2) +
-					       "H" + (d.target.x) +
-					       "V" + (d.target.y);
+					       "V" + sibship_y(opts, d.source, tg) +
+					       "H" + (tg.x) +
+					       "V" + (tg.y);
 				});
 
 		// draw proband arrow
@@ -1290,6 +1297,133 @@
 	    for(var i=0; i<arr2.length; i++)
 	    	if($.inArray( arr2[i], arr1 ) == -1) arr1.push(arr2[i]);
 	}
+
+	// Positions from the layered layout (js/layout.js) in place of d3.tree(): generations, order of each
+	// generation chosen to avoid crossings (Bennett: twins side by side, the eldest on the left, the man on
+	// the left), each family under its parents. The d3 hierarchy is kept (links, buttons); only x, y and
+	// depth change. depth becomes the generation (1 = the top one); the depth in the tree is kept in tree_depth.
+	ptree.layered_coords = function(opts, flattenNodes, dims) {
+		var couple = (opts.compact ? Math.max(opts.couple_gap, 0.85/opts.hgap) : 1.2);
+		var L = pedigree_layout.compute(opts.dataset, {partner: 2*couple, sibling: 1.2, family: (opts.compact ? opts.family_gap : 2.2)});
+		ptree.layouts[opts.targetDiv] = L;
+		var unit, offset, vy;
+		if(opts.compact) {
+			unit = opts.symbol_size*opts.hgap;
+			offset = opts.symbol_size;
+			vy = function(g) { return (g+1)*opts.symbol_size*opts.vgap; };
+		} else {	// the screen: as wide as the drawing area allows, within readable limits
+			unit = Math.min(Math.max(dims.width/Math.max(L.span, 1), opts.symbol_size), opts.symbol_size*3);
+			offset = Math.max((dims.width - L.span*unit)/2, 0);
+			vy = function(g) { return (g+1)/L.ngen*dims.height; };
+		}
+		var byName = {};
+		flattenNodes.forEach(function(d) {
+			d.tree_depth = d.depth;
+			if(!d.data.hidden && L.x[d.data.name] !== undefined) {
+				d.x = offset + L.x[d.data.name]*unit;
+				d.y = vy(L.gen[d.data.name]);
+				d.depth = L.gen[d.data.name]+1;
+				byName[d.data.name] = d;
+			}
+		});
+		flattenNodes.forEach(function(d) {	// a couple's hidden node: between the partners
+			if(d.data.hidden && d.data.father && d.data.mother) {
+				var f = byName[d.data.father.name], m = byName[d.data.mother.name];
+				var drop = L.drop[d.data.father.name + '|' + d.data.mother.name];
+				if(f && m) { d.x = (drop !== undefined ? offset + drop*unit : (f.x + m.x)/2); d.y = f.y; d.depth = f.depth; }
+			}
+		});
+		// people drawn twice (Bennett): the copy's place, in its sibship
+		var ghosts = {};
+		Object.keys(L.ghosts || {}).forEach(function(name) {
+			var g = L.ghosts[name];
+			if(byName[name] && g && g.x !== undefined) ghosts[name] = {x: offset + g.x*unit, y: vy(g.gen)};
+		});
+		ptree.ghosts[opts.targetDiv] = ghosts;
+		ptree.sibship_levels(flattenNodes, ghosts);
+	};
+	ptree.ghosts = {};
+	// where the line from the parents ends: the copy of someone drawn twice, otherwise the person
+	function link_target(opts, d) {
+		var g = (ptree.ghosts[opts.targetDiv] || {})[d.target.data.name];
+		return g ? {x: g.x, y: g.y} : {x: d.target.x, y: d.target.y};
+	}
+
+	// Two families whose lines to their children would overlap on the same height: the family whose
+	// vertical line comes down over the other's children is drawn higher (bar_level), so that the lines
+	// never lie on each other and cross only where they must.
+	ptree.sibship_levels = function(flattenNodes, ghosts) {
+		ghosts = ghosts || {};
+		var bars = [];
+		flattenNodes.forEach(function(d) {
+			if(!(d.data.hidden && d.data.father && d.children)) return;
+			d.bar_level = 0;
+			var kids = d.children.filter(function(c) { return !c.data.hidden && c.data.noparents === undefined; });
+			if(!kids.length) return;
+			var xs = kids.map(function(c) { return ghosts[c.data.name] ? ghosts[c.data.name].x : c.x; });
+			bars.push({d: d, y: kids[0].y, lo: Math.min.apply(null, xs), hi: Math.max.apply(null, xs), x: d.x});
+		});
+		var above = bars.map(function() { return []; });	// above[i]: bars that bar i must be drawn above
+		for(var i=0; i<bars.length; i++) for(var j=i+1; j<bars.length; j++) {
+			var a = bars[i], b = bars[j];
+			if(Math.abs(a.y - b.y) > 1) continue;
+			var alo = Math.min(a.lo, a.x), ahi = Math.max(a.hi, a.x), blo = Math.min(b.lo, b.x), bhi = Math.max(b.hi, b.x);
+			if(Math.min(ahi, bhi) - Math.max(alo, blo) <= 1) continue;
+			var aOverB = a.x > b.lo - 1 && a.x < b.hi + 1, bOverA = b.x > a.lo - 1 && b.x < a.hi + 1;
+			if(aOverB && !bOverA) above[i].push(j);
+			else if(bOverA && !aOverB) above[j].push(i);
+			else (a.x < b.x ? above[i] : above[j]).push(a.x < b.x ? j : i);
+		}
+		var level = {}, seen = {};
+		function lvl(i) {
+			if(level[i] !== undefined) return level[i];
+			if(seen[i]) return 0;		// a cycle: keep it simple
+			seen[i] = true;
+			var l = 0;
+			above[i].forEach(function(j) { l = Math.max(l, lvl(j) + 1); });
+			return (level[i] = l);
+		}
+		bars.forEach(function(b, i) { b.d.bar_level = lvl(i); });
+	};
+	// Bennett: a person drawn twice. The copy (symbol and name, no buttons) stands in the sibship, the
+	// line from the parents ends on it, and a dashed line joins the two.
+	function draw_ghosts(opts, ped, node) {
+		var ghosts = ptree.ghosts[opts.targetDiv] || {}, s = opts.symbol_size;
+		node.each(function(d) {
+			var g = ghosts[d.data.name];
+			if(!g) return;
+			var copy = this.cloneNode(true);
+			$(copy).find('.popup_selection, .indi_rect, .line_drag_selection, text.indi_details').remove();
+			$(copy).find('text').filter(function() { return !$(this).hasClass('ped_label'); }).remove();
+			$(copy).find('[id]').removeAttr('id');
+			copy.setAttribute('transform', 'translate(' + g.x + ',' + g.y + ')');
+			copy.setAttribute('class', 'ghost');
+			copy.setAttribute('data-ghost-of', d.data.name);
+			copy.style.pointerEvents = 'none';
+			// data for the code that walks the drawing (bounds of the zoom...): a hidden node, not a person
+			var datum = {x: g.x, y: g.y, depth: d.depth, data: {name: d.data.name + '_copy', hidden: true, ghost_of: d.data.name}};
+			copy.__data__ = datum;
+			copy.querySelectorAll('*').forEach(function(el) { el.__data__ = datum; });
+			this.parentNode.appendChild(copy);
+			var up = Math.min(d.y, g.y) - s*1.4;
+			ped.insert("path", "g")
+				.attr("class", "ghost_link")
+				.attr("data-ghost-of", d.data.name)
+				.attr("fill", "none")
+				.attr("stroke", "#000")
+				.attr("stroke-dasharray", "4,3")
+				.attr("d", "M" + d.x + "," + (d.y - s/2) + "C" + d.x + "," + up + " " + g.x + "," + up + " " + g.x + "," + (g.y - s/2));
+		});
+	}
+
+	// height of the line from a couple to its children: half way, raised by its bar_level
+	function sibship_y(opts, source, target) {
+		var mid = (source.y + target.y) / 2;
+		if(!source.bar_level) return mid;
+		var step = Math.min(opts.symbol_size*0.35, (target.y - source.y)/2 / (source.bar_level + 1.5));
+		return mid - source.bar_level*step;
+	}
+	ptree.layouts = {};
 
 	// check for crossing of partner lines
 	function check_ptr_links(opts, ptrLinkNodes){
@@ -1812,7 +1946,7 @@
 		var flat_tree = pedigree_util.flatten(root);
 		var tree_node = pedigree_util.getNodeByName(flat_tree, name);
 		var node  = tree_node.data;
-		var depth = tree_node.depth;   // depth of the node in relation to the root (depth = 1 is a top_level node)
+		var depth = (tree_node.tree_depth !== undefined ? tree_node.tree_depth : tree_node.depth);   // depth in the tree (1 = a top_level node)
 
 		var pid = -101;
 		var ptr_name;

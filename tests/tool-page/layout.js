@@ -30,13 +30,13 @@ const index = require(path.join(FIX, 'index.json')).filter(f => !only || only.so
 const DEFECTS = ['crossings', 'overlaps', 'through_symbol', 'symbol_overlap', 'label_overlap', 'label_on_symbol',
   'separated_couples', 'partners_not_level', 'child_not_below', 'twins_apart', 'missing'];
 // conventions and readability: reported, never failing
-const INFO = ['label_on_line', 'man_right', 'sibling_order', 'width', 'height', 'people'];
+const INFO = ['label_on_line', 'man_right', 'sibling_order', 'copies', 'width', 'height', 'people'];
 const LABELS = {
   crossings: 'croisements de traits', overlaps: 'traits superposés', through_symbol: 'traits sur un symbole',
   symbol_overlap: 'symboles chevauchés', label_overlap: 'libellés chevauchés', label_on_symbol: 'libellé sur un symbole',
   separated_couples: 'couples séparés', partners_not_level: 'conjoints décalés', child_not_below: 'enfant pas sous ses parents',
   twins_apart: 'jumeaux séparés', missing: 'personnes absentes', label_on_line: 'libellé barré par un trait', man_right: 'homme à droite',
-  sibling_order: 'fratrie hors ordre de naissance', width: 'largeur', height: 'hauteur', people: 'personnes dessinées'
+  sibling_order: 'fratrie hors ordre de naissance', copies: 'personnes dessinées deux fois (Bennett)', width: 'largeur', height: 'hauteur', people: 'personnes dessinées'
 };
 
 // ---------- in the page: geometry of the drawing, in the coordinates of .diagram ----------
@@ -61,6 +61,13 @@ function extract() {
       if (!t.textContent.trim() || getComputedStyle(t).display === 'none' || +getComputedStyle(t).opacity === 0) return;
       labels.push({ owner: d.data.name, text: t.textContent.trim(), box: box(t) });
     });
+  });
+  // a person drawn twice (Bennett): the copy, in its sibship
+  diag.querySelectorAll(':scope > g.ghost').forEach(g => {
+    const id = g.getAttribute('data-ghost-of'), shape = g.querySelector(':scope > path'), b = shape ? box(shape) : null;
+    const m = g.transform.baseVal.consolidate().matrix;
+    persons.push({ id, ghost: true, x: m.e, y: m.f, half: b ? Math.max(b[2] - b[0], b[3] - b[1]) / 2 : opts.symbol_size / 2 });
+    g.querySelectorAll('text.ped_label').forEach(t => { if (t.textContent.trim()) labels.push({ owner: id, text: t.textContent.trim(), box: box(t) }); });
   });
   diag.querySelectorAll(':scope > path').forEach(p => {
     const d = p.__data__;
@@ -160,7 +167,9 @@ const boxesMeet = (a, b, m = 0) => a[0] + m < b[2] && b[0] + m < a[2] && a[1] + 
 const shrink = (b, m) => [b[0] + m, b[1] + m, b[2] - m, b[3] - m];
 
 function measure(g, rows) {
-  const P = new Map(g.persons.map(p => [p.id, p]));
+  const P = new Map(g.persons.filter(p => !p.ghost).map(p => [p.id, p]));
+  const asChild = new Map(g.persons.filter(p => p.ghost).map(p => [p.id, p]));   // where someone drawn twice is a child
+  const childPos = id => asChild.get(id) || P.get(id);
   const sbox = (p, k = 1) => [p.x - p.half * k, p.y - p.half * k, p.x + p.half * k, p.y + p.half * k];
   // lines grouped by couple: a couple's line and the links to its children may touch or overlap each other
   const groups = new Map();
@@ -221,33 +230,34 @@ function measure(g, rows) {
   let below = 0;
   for (const c of g.dataset) {
     if (!c.father) continue;
-    const pc = P.get(c.id);
+    const pc = childPos(c.id);
     for (const par of [c.father, c.mother]) if (pc && P.get(par) && pc.y <= P.get(par).y + 1) below++;
   }
   m.child_not_below = below;
   let inv = 0;   // birth order inside each full sibship (Bennett: the eldest on the left)
   for (const [fa, mo] of couples.values()) {
-    const sib = g.dataset.filter(p => p.father === fa && p.mother === mo && p.yob && P.get(p.id)).map(p => [P.get(p.id).x, p.yob]);
+    const sib = g.dataset.filter(p => p.father === fa && p.mother === mo && p.yob && childPos(p.id)).map(p => [childPos(p.id).x, p.yob]);
     for (let i = 0; i < sib.length; i++) for (let j = 0; j < sib.length; j++)
       if (sib[i][0] < sib[j][0] && sib[i][1] > sib[j][1]) inv++;
   }
   m.sibling_order = inv;
   let tw = 0;   // twins of a sibship drawn side by side: no other sibling between them
   for (const [fa, mo] of couples.values()) {
-    const sib = g.dataset.filter(p => p.father === fa && p.mother === mo && P.get(p.id));
+    const sib = g.dataset.filter(p => p.father === fa && p.mother === mo && childPos(p.id));
     for (const kind of ['mz', 'dz']) {
-      const xs = sib.filter(p => p.twin === kind).map(p => P.get(p.id).x);
+      const xs = sib.filter(p => p.twin === kind).map(p => childPos(p.id).x);
       if (xs.length < 2) continue;
       const lo = Math.min(...xs), hi = Math.max(...xs);
-      tw += sib.filter(p => p.twin !== kind && P.get(p.id).x > lo && P.get(p.id).x < hi).length;
+      tw += sib.filter(p => p.twin !== kind && childPos(p.id).x > lo && childPos(p.id).x < hi).length;
     }
   }
   m.twins_apart = tw;
   const ids = new Set(g.persons.map(p => p.id));
+  m.copies = g.persons.filter(p => p.ghost).length;
   m.missing = Math.max(0, rows.filter(r => !/^(SansEnfant|no children)$/i.test(r.Option)).length - ids.size);   // a person duplicated (Bennett) is drawn twice: counted once here
   const xs = g.persons.map(p => p.x), ys = g.persons.map(p => p.y);
   m.width = Math.round(Math.max(...xs) - Math.min(...xs)); m.height = Math.round(Math.max(...ys) - Math.min(...ys));
-  m.people = g.persons.length;
+  m.people = g.persons.filter(p => !p.ghost).length;
   return m;
 }
 
