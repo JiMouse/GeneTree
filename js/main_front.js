@@ -886,6 +886,19 @@ $(document).ready(function() {
         return (L.alert_pedigree || "The pedigree cannot be drawn:") + '\n\n' + (error && error.message ? error.message : error);
     }
 
+    // Framing after a drawing from the table: another family (a file, a template, the free text...) is
+    // fitted to the drawing area; the same family edited keeps the zoom, and is fitted again only when
+    // someone is out of view and the user has not moved or zoomed the drawing.
+    var lastFamily = null;
+    function fitNewFamily(rows) {
+        var family = {}, n = 0, same = 0;
+        (rows || []).forEach(function (r) { family[r.IndivID + ':' + (r.Name || '')] = 1; n++; });
+        if (lastFamily) Object.keys(family).forEach(function (k) { if (lastFamily[k]) same++; });
+        var other = !lastFamily || same < 0.5*Math.max(n, Object.keys(lastFamily).length);
+        lastFamily = family;
+        if (other || (!pzoom.user_moved && !pzoom.fits_in_view(opts))) pzoom.scale_to_fit(opts, 0, 1);
+    }
+
     // Update dataset from the table
     function loadFromHot(hotTable=hot) {
         loadFromObj(hotTable.getSourceData());
@@ -948,6 +961,7 @@ $(document).ready(function() {
             return false;
         }
         lastDrawnDataset = cleanCopy;
+        fitNewFamily(hotData);
 
         opts.diseases = new_diseases;
         sessionStorage.setItem('diseases', JSON.stringify(opts.diseases));
@@ -987,7 +1001,7 @@ $(document).ready(function() {
             } finally {
                 opts._a4_sync = false;
             }
-            if (!keepZoom) pzoom.scale_to_fit(opts, 0);
+            if (!keepZoom || (!pzoom.user_moved && !pzoom.fits_in_view(opts))) pzoom.scale_to_fit(opts, 0);
         };
         // Loading box while the A4 spacing is measured (one to a few seconds): shown, painted by
         // the browser, then the work; window.a4Busy counts what is still to do.
