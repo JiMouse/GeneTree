@@ -21,7 +21,7 @@
 }(this, function () {
 	'use strict';
 
-	var W_CROSS = 1000, W_TWINS = 2000, W_SIB = 10, W_SEX = 1;   // twins apart: worse than a crossing
+	var W_CROSS = 1000, W_TWINS = 2000, W_SIB = 10, W_SPOUSE = 5, W_SEX = 1;   // twins apart: worse than a crossing
 
 	// Bennett: someone may be drawn twice, joined by a dashed line, when that avoids crossings (a partner
 	// whose own family is drawn far away, a loop of consanguinity). Tried for each person with parents who
@@ -289,9 +289,9 @@
 			return {pos: pos, width: Math.max(x, 1)};
 		}
 		function gapBetween(a, b) {
-			var pa = {};
-			a.members.forEach(function (m) { if (P[m].father) pa[P[m].father + '|' + P[m].mother] = 1; });
-			return b.members.some(function (m) { return P[m].father && pa[P[m].father + '|' + P[m].mother]; }) ? o.sibling : o.family;
+			var pa = {};   // siblings and half-siblings: the gap of a sibship
+			a.members.forEach(function (m) { if (P[m].father) { pa[P[m].father] = 1; pa[P[m].mother] = 1; } });
+			return b.members.some(function (m) { return P[m].father && (pa[P[m].father] || pa[P[m].mother]); }) ? o.sibling : o.family;
 		}
 		function packAll() { return layers.map(pack); }
 		// normalised position (0..1) of each person
@@ -445,6 +445,20 @@
 				});
 			});
 			layer.forEach(function (b) { s += W_SEX * sexScore(b.members); });
+			// a partner without parents in the drawing between someone and that person's siblings: the
+			// sibship is cut and the drawing spreads (worse than the woman on the left, not than birth order)
+			layer.forEach(function (b) {
+				if (b.members.length < 2) return;
+				b.members.forEach(function (m) {
+					if (!P[m].father) return;
+					var sib = bySib[P[m].father + '|' + P[m].mother] || [];
+					var cut = b.members.some(function (q) {
+						if (P[q].father) return false;
+						return sib.some(function (x) { return x !== m && ((pos[q] - pos[m]) * (pos[x] - pos[q]) > 0); });
+					});
+					if (cut) s += W_SPOUSE;
+				});
+			});
 			return s;
 		}
 		// swaps of neighbouring blocks, flips of blocks and other orders of a block, kept when the score is
