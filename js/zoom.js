@@ -105,7 +105,8 @@
         let ymax = -1000000;
         let sym2 = opts.symbol_size/2;
         ped.selectAll('g').each(function(d, _i) {
-            if(d.x && d.data.name !== 'hidden_root') {
+            // x may be 0 (the person furthest left): test that it is a number, not that it is truthy
+            if(d && d.data && typeof d.x === 'number' && isFinite(d.x) && isFinite(d.y) && d.data.name !== 'hidden_root') {
                 if(d.x-sym2 < xmin) xmin = d.x-sym2;
                 if(d.x+sym2 > xmax) xmax = d.x+sym2;
                 if(d.y-sym2 < ymin) ymin = d.y-sym2;

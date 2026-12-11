@@ -752,6 +752,31 @@ test('27c. SansEnfant in English: "no children" in the list, a French file still
   expect((await bars(page)).bars.length === 5 && !alerts.length, 'bars in English');
 });
 
+// "Centrer l'arbre": every symbol inside the drawing area, also the person furthest left (x = 0 counted)
+const visibleAfterCenter = (page) => page.evaluate(() => {
+  const s = document.querySelector('#pedigree svg').getBoundingClientRect(), out = [];
+  document.querySelectorAll('#pedigree .diagram > g').forEach(g => {
+    const d = g.__data__;
+    if (!d || !d.data || (d.data.hidden && !d.data.ghost_of)) return;
+    const shape = g.querySelector(':scope > path');
+    if (!shape) return;
+    const b = shape.getBoundingClientRect();
+    if (b.left < s.left - 0.5 || b.right > s.right + 0.5 || b.top < s.top - 0.5 || b.bottom > s.bottom + 0.5) out.push(d.data.display_name || d.data.name);
+  });
+  return out;
+});
+test('28. Centrer l\'arbre: the whole family visible, on the screen and in Format A4 (crossed families, the leftmost person at x = 0)', 'fr', async (page) => {
+  const fam = require('./fixtures/layout/10-familles-croisees.json');
+  await page.evaluate(r => { hot.loadData(r); $('#loadFromHot').click(); }, fam); await page.waitForTimeout(800);
+  await page.evaluate(() => $('#center').click()); await page.waitForTimeout(1600);
+  const screen = await visibleAfterCenter(page);
+  await page.evaluate(() => $('#a4_toggle').click()); await page.waitForFunction(() => !window.a4Busy && opts.a4, null, { timeout: 30000 });
+  await page.evaluate(() => $('#center').click()); await page.waitForTimeout(1600);
+  const a4 = await visibleAfterCenter(page);
+  await page.evaluate(() => $('#a4_toggle').click()); await page.waitForTimeout(500);
+  expect(!screen.length && !a4.length, 'outside the drawing area: ' + JSON.stringify({ screen, a4 }));
+});
+
 (async () => {
   const b = await chromium.launch(); let failed = 0;
   for (const t of tests) {

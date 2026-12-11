@@ -1313,7 +1313,7 @@
 			vy = function(g) { return (g+1)*opts.symbol_size*opts.vgap; };
 		} else {	// the screen: as wide as the drawing area allows, within readable limits
 			unit = Math.min(Math.max(dims.width/Math.max(L.span, 1), opts.symbol_size), opts.symbol_size*3);
-			offset = Math.max((dims.width - L.span*unit)/2, 0);
+			offset = Math.max((dims.width - L.span*unit)/2, opts.symbol_size);	// the symbol furthest left not cut
 			vy = function(g) { return (g+1)/L.ngen*dims.height; };
 		}
 		var byName = {};
