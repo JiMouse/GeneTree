@@ -522,6 +522,7 @@
 (function(ptree, $, undefined) {
 	ptree.roots = {};
 	ptree.legends = {};		// legend of each drawing, for the print (see print_legend)
+	ptree.disease_keys = {};	// colours of the diseases of each drawing, for the print
 	ptree.build = function(options) {
 		if(options && options.a4 && !options.measure_only)
 			ptree.a4_apply(options);	// spacing chosen for an A4 page, again when the family changed
@@ -782,12 +783,17 @@
 		    .attr("x2", function(d, i) {return 0.6*opts.symbol_size;})
 		    .attr("y2", function(d, i) {return -0.6*opts.symbol_size;});
 
+		// The labels chosen for the print (name_mode: names, numbers or none) are those of the A4 page and
+		// of its preview; with screen_names, the usual screen drawing (not compact) keeps the names.
+		var name_mode = (opts.screen_names && !opts.compact ? 'name' : (opts.name_mode || 'name'));
+		// numbers and legend: the diseases are written in the legend, not under the symbols
+		var diseases_in_legend = (name_mode === 'number' && opts.print_legend && opts.legend_diseases !== false);
 		// names of individuals
 		var name_text = function(d) {
 			if(opts.DEBUG)
 				return ('display_name' in d.data ? d.data.display_name : d.data.name) + '  ' + d.data.id;
-			if(opts.name_mode === 'none') return '';
-			if(opts.name_mode === 'number') return bennett_numbers[d.data.name] || '';
+			if(name_mode === 'none') return '';
+			if(name_mode === 'number') return bennett_numbers[d.data.name] || '';
 			var n = 'display_name' in d.data ? d.data.display_name : '';
 			if(opts.hide_default_names && typeof isDefaultName === 'function' && isDefaultName(n, {IndivID: d.data.name}))
 				return '';
@@ -795,7 +801,7 @@
 		};
 		// Bennett numbering: generation in roman numerals, individuals numbered left to right
 		var bennett_numbers = {};
-		if(opts.name_mode === 'number') {
+		if(name_mode === 'number') {
 			var roman = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
 			var bygen = {};
 			flattenNodes.forEach(function(d) { if(!d.data.hidden && !d.data.no_children) (bygen[d.depth] = bygen[d.depth] || []).push(d); });
@@ -811,23 +817,36 @@
 		// or name), with the name when the label is a number, and the comment when it is hidden
 		// from the drawing. A comment shown on the drawing is never taken off it by the legend.
 		var legend = [];
-		if(opts.print_legend && opts.name_mode !== 'none') {
+		var disease_text = function(d) {	// "ca. sein: 40, ca. ovaire: 49", as under the symbols
+			var out = [];
+			for(var j=0; j<opts.diseases.length; j++) {
+				var t = opts.diseases[j].type;
+				if(t+'_diagnosis_age' in d.data) out.push(t.replace('_', ' ').replace('cancer', 'ca.') + ': ' + d.data[t+'_diagnosis_age']);
+			}
+			return out.join(', ');
+		};
+		if(opts.print_legend && name_mode !== 'none') {
 			flattenNodes.filter(function(d) { return !d.data.hidden && !d.data.no_children; })
 				.sort(function(a, b) { return a.depth - b.depth || a.x - b.x; })
 				.forEach(function(d) {
-					var key = (opts.name_mode === 'number' ? bennett_numbers[d.data.name] : name_text(d));
+					var key = (name_mode === 'number' ? bennett_numbers[d.data.name] : name_text(d));
 					if(!key) return;
 					var name = '';
-					if(opts.name_mode === 'number') {
+					if(name_mode === 'number') {
 						name = 'display_name' in d.data ? String(d.data.display_name || '') : '';
 						if(opts.hide_default_names && typeof isDefaultName === 'function' && isDefaultName(name, {IndivID: d.data.name}))
 							name = '';
 					}
 					var comment = (!show_comments && d.data.comment ? String(d.data.comment).trim() : '');
-					if(name || comment) legend.push({key: key, name: name, comment: comment});
+					var diseases = (diseases_in_legend ? disease_text(d) : '');
+					if(name || comment || diseases) legend.push({key: key, name: name, diseases: diseases, comment: comment});
 				});
 		}
 		ptree.legends[opts.targetDiv] = legend;
+		// key of the colours of the diseases present in the family (for the print)
+		ptree.disease_keys[opts.targetDiv] = opts.diseases.filter(function(dis) {
+			return opts.dataset.some(function(p) { return (dis.type+'_diagnosis_age') in p; });
+		}).map(function(dis) { return {label: dis.type.replace('_', ' ').replace('cancer', 'ca.'), colour: dis.colour}; });
 
 		var name_lines = {};	// lines of each name under its symbol (name_below)
 		var name_lh = parseFloat(getPx(opts.font_size))*1.1 + 1;	// height of a line of text under a symbol
@@ -914,6 +933,7 @@
 						return y_offset;
 					},
 					function(d) {
+						if(diseases_in_legend) return '';	// in the legend of the page
 						var dis = disease.replace('_', ' ').replace('cancer', 'ca.');
 						return disease+'_diagnosis_age' in d.data ? dis +": "+ d.data[disease+'_diagnosis_age'] : '';
 					}, 'indi_details');
@@ -1385,6 +1405,10 @@
 			return (level[i] = l);
 		}
 		bars.forEach(function(b, i) { b.d.bar_level = lvl(i); });
+		// highest level on each generation: that line at the usual height, the others below it
+		var top = {};
+		bars.forEach(function(b) { var k = Math.round(b.y); top[k] = Math.max(top[k] || 0, b.d.bar_level); });
+		bars.forEach(function(b) { b.d.bar_max = top[Math.round(b.y)]; });
 	};
 	// Bennett: a person drawn twice. The copy (symbol and name, no buttons) stands in the sibship, the
 	// line from the parents ends on it, and a dashed line joins the two.
@@ -1417,12 +1441,21 @@
 		});
 	}
 
+	// where the line of a sibship stands between the parents and the children: half way on the screen;
+	// lower with the names under the symbols (Format A4), to pass under the labels of the parents with
+	// generations closer together (Bennett: the sibship line nearer the children)
+	function sibship_at(opts) { return opts.name_below ? 0.65 : 0.5; }
+	ptree.sibship_at = sibship_at;
+
 	// height of the line from a couple to its children: half way, raised by its bar_level
+	// (bar_level: the families whose lines would overlap are drawn one under the other, the highest at
+	// the usual height, so that no line goes up into the labels of the parents)
 	function sibship_y(opts, source, target) {
-		var mid = (source.y + target.y) / 2;
-		if(!source.bar_level) return mid;
-		var step = Math.min(opts.symbol_size*0.35, (target.y - source.y)/2 / (source.bar_level + 1.5));
-		return mid - source.bar_level*step;
+		var mid = source.y + (target.y - source.y) * sibship_at(opts);
+		if(!source.bar_max) return mid;
+		var room = (target.y - opts.symbol_size/2 - 4) - mid;		// down to just above the children
+		var step = Math.max(0, Math.min(opts.symbol_size*0.35, room / source.bar_max));
+		return mid + (source.bar_max - (source.bar_level || 0))*step;
 	}
 	ptree.layouts = {};
 
@@ -1615,18 +1648,20 @@
 	// Height (mm) of the legend at the foot of the printed page: 4 columns of 8 pt text,
 	// about 40 characters a line; 0 without legend. The drawing gets what is left.
 	ptree.LEGEND = {columns: 4, chars: 40, line_mm: 3.4, margin_mm: 4};
-	ptree.legend_mm = function(entries) {
+	// keys: colours of the diseases, in a column on the left of the legend (one line each)
+	ptree.legend_mm = function(entries, keys) {
 		if(!entries || !entries.length) return 0;
-		var lines = 0;
+		var lines = 0, columns = ptree.LEGEND.columns - (keys && keys.length ? 1 : 0);
 		entries.forEach(function(e) {
-			var len = e.key.length + 1 + e.name.length + (e.comment ? e.comment.length + 3 : 0);
+			var len = e.key.length + 1 + e.name.length + (e.diseases ? e.diseases.length + 3 : 0) + (e.comment ? e.comment.length + 3 : 0);
 			lines += Math.max(1, Math.ceil(len/ptree.LEGEND.chars));
 		});
-		return Math.ceil(lines/ptree.LEGEND.columns)*ptree.LEGEND.line_mm + ptree.LEGEND.margin_mm;
+		var rows = Math.max(Math.ceil(lines/columns), keys && keys.length ? keys.length + 1 : 0);
+		return rows*ptree.LEGEND.line_mm + ptree.LEGEND.margin_mm;
 	};
 	// height left to the drawing on the printed page (never less than half the page)
-	ptree.drawing_mm = function(entries) {
-		return Math.max(ptree.A4.height/2, ptree.A4.height - ptree.legend_mm(entries));
+	ptree.drawing_mm = function(entries, keys) {
+		return Math.max(ptree.A4.height/2, ptree.A4.height - ptree.legend_mm(entries, keys));
 	};
 
 	// Draw the family off screen with the given settings and measure it: size of the drawing,
@@ -1673,10 +1708,10 @@
 			for(var j=i+1; j<texts.length; j++) count(texts[i], texts[j]);
 			for(var k=0; k<syms.length; k++) count(texts[i], syms[k]);
 		}
-		var legend = ptree.legends.a4_measure || [];
-		delete ptree.legends.a4_measure;
+		var legend = ptree.legends.a4_measure || [], keys = ptree.disease_keys.a4_measure || [];
+		delete ptree.legends.a4_measure; delete ptree.disease_keys.a4_measure;
 		div.empty();
-		return {width: x1-x0, height: y1-y0, overlaps: overlaps, same_generation: same, below: below, page_height: ptree.drawing_mm(legend),
+		return {width: x1-x0, height: y1-y0, overlaps: overlaps, same_generation: same, below: below, page_height: ptree.drawing_mm(legend, keys),
 				generations: Object.keys(depths).length, symbol_size: s};
 	}
 
@@ -1703,7 +1738,7 @@
 			var hgap = Math.round(hi*100)/100;
 			// room under the labels of the parents before the line of their children
 			var gaps = Math.max(m.generations-1, 1), ratio = m.page_height/ptree.A4.width;
-			var vmin = Math.max(2.4, 2*(m.below+4)/s);
+			var vmin = Math.max(2.4, (m.below+4)/(s*sibship_at($.extend({}, options, {name_below: true}))));
 			var hmin = m.height + gaps*s*(vmin-3);
 			var vgap = vmin, target = m.width*ratio;
 			if(hmin < target) vgap = Math.min(5.5, vmin + (target-hmin)/(gaps*s));	// fill the free height
@@ -1712,6 +1747,13 @@
 			for(var k=0; k<2 && f.height > f.width*ratio*1.01 && vgap > vmin; k++) {
 				vgap = Math.max(vmin, vgap - (f.height - f.width*ratio)/(gaps*s));
 				f = a4_measure(options, $.extend(p, {vgap: vgap}));
+			}
+			// still higher than the page allows (a narrow family): the text cannot grow, so the people are
+			// spread out to fill the width of the page instead of leaving it empty on both sides
+			if(f.height > f.width*ratio*1.05) {
+				var wide = Math.min(hgap*3, hgap*(f.height/ratio)/f.width);
+				var fw = a4_measure(options, $.extend({}, p, {hgap: wide}));
+				if(fw.same_generation === 0 && fw.width*ratio <= fw.height*1.02) { hgap = Math.round(wide*100)/100; f = fw; p.hgap = hgap; }
 			}
 			return {symbol_size: s, hgap: hgap, vgap: Math.round(vgap*100)/100, family_gap: base.family_gap,
 					couple_gap: base.couple_gap, name_wrap: wrap, overlaps: f.overlaps,
@@ -1746,7 +1788,7 @@
 			Object.keys(p).forEach(function(k) { if(/_diagnosis_age$/.test(k)) r[k] = p[k]; });
 			return r;
 		});
-		return JSON.stringify([rows, options.name_mode, options.hide_default_names, options.print_legend, options.show_comments !== false, options.font_size, options.labels]);
+		return JSON.stringify([rows, options.name_mode, options.hide_default_names, options.print_legend, options.legend_diseases !== false, options.show_comments !== false, options.font_size, options.labels]);
 	}
 
 	// Put the A4 settings in options, measured again only when the family has changed.

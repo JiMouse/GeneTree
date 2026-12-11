@@ -53,6 +53,8 @@ for (const fx of index) {
     const xs = tw.map(p => childX(p.name)), lo = Math.min(...xs), hi = Math.max(...xs), g = childGen(tw[0].name);
     spots.forEach(([sg, x, name]) => { if (sg === g && x > lo + 1e-6 && x < hi - 1e-6 && !tw.some(t => t.name === name)) errs.push('someone (' + name + ') between twins'); });
   }));
+  // a person drawn twice: both on one generation (the same person)
+  Object.keys(ghosts).forEach(k => { if (ghosts[k].gen !== r.gen[k]) errs.push(k + ': copy on generation ' + ghosts[k].gen + ', person on ' + r.gen[k]); });
   if (r.crossings > fx.target_crossings) errs.push(r.crossings + ' crossings, target ' + fx.target_crossings);
   if (JSON.stringify(r.x) !== JSON.stringify(again.x)) errs.push('not the same result twice');
   const tag = fx.file.replace('.json', '');

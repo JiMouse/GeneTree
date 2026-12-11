@@ -37,8 +37,8 @@
    "twins_apart": 0,
    "copies": 0,
    "missing": 0,
-   "width": 147,
-   "height": 273,
+   "width": 315,
+   "height": 166,
    "people": 9,
    "clash_logs": 0
   }
@@ -81,8 +81,8 @@
    "twins_apart": 0,
    "copies": 0,
    "missing": 0,
-   "width": 1066,
-   "height": 481,
+   "width": 663,
+   "height": 269,
    "people": 36,
    "clash_logs": 0
   }
@@ -125,8 +125,8 @@
    "twins_apart": 0,
    "copies": 0,
    "missing": 0,
-   "width": 242,
-   "height": 284,
+   "width": 341,
+   "height": 166,
    "people": 13,
    "clash_logs": 0
   }
@@ -169,8 +169,8 @@
    "twins_apart": 0,
    "copies": 0,
    "missing": 0,
-   "width": 356,
-   "height": 288,
+   "width": 360,
+   "height": 166,
    "people": 16,
    "clash_logs": 0
   }
@@ -213,10 +213,10 @@
    "twins_apart": 0,
    "copies": 0,
    "missing": 0,
-   "width": 234,
-   "height": 273,
+   "width": 343,
+   "height": 166,
    "people": 14,
-   "clash_logs": 37
+   "clash_logs": 26
   }
  },
  "06-chaine-unions.json": {
@@ -257,8 +257,8 @@
    "twins_apart": 0,
    "copies": 0,
    "missing": 0,
-   "width": 325,
-   "height": 273,
+   "width": 348,
+   "height": 166,
    "people": 15,
    "clash_logs": 0
   }
@@ -301,8 +301,8 @@
    "twins_apart": 0,
    "copies": 0,
    "missing": 0,
-   "width": 528,
-   "height": 325,
+   "width": 460,
+   "height": 249,
    "people": 15,
    "clash_logs": 0
   }
@@ -345,8 +345,8 @@
    "twins_apart": 0,
    "copies": 1,
    "missing": 0,
-   "width": 366,
-   "height": 273,
+   "width": 358,
+   "height": 166,
    "people": 14,
    "clash_logs": 0
   }
@@ -389,8 +389,8 @@
    "twins_apart": 0,
    "copies": 0,
    "missing": 0,
-   "width": 377,
-   "height": 433,
+   "width": 655,
+   "height": 333,
    "people": 21,
    "clash_logs": 0
   }
@@ -433,8 +433,8 @@
    "twins_apart": 0,
    "copies": 1,
    "missing": 0,
-   "width": 489,
-   "height": 273,
+   "width": 388,
+   "height": 166,
    "people": 19,
    "clash_logs": 0
   }
@@ -477,8 +477,8 @@
    "twins_apart": 0,
    "copies": 0,
    "missing": 0,
-   "width": 533,
-   "height": 415,
+   "width": 535,
+   "height": 249,
    "people": 23,
    "clash_logs": 0
   }
@@ -521,8 +521,8 @@
    "twins_apart": 0,
    "copies": 0,
    "missing": 0,
-   "width": 408,
-   "height": 836,
+   "width": 777,
+   "height": 416,
    "people": 21,
    "clash_logs": 0
   }
@@ -565,8 +565,8 @@
    "twins_apart": 0,
    "copies": 0,
    "missing": 0,
-   "width": 928,
-   "height": 396,
+   "width": 565,
+   "height": 249,
    "people": 27,
    "clash_logs": 0
   }
@@ -600,7 +600,7 @@
    "symbol_overlap": 0,
    "label_overlap": 0,
    "label_on_symbol": 0,
-   "label_on_line": 1,
+   "label_on_line": 0,
    "separated_couples": 0,
    "partners_not_level": 0,
    "man_right": 0,
@@ -609,8 +609,8 @@
    "twins_apart": 0,
    "copies": 0,
    "missing": 0,
-   "width": 273,
-   "height": 409,
+   "width": 505,
+   "height": 249,
    "people": 20,
    "clash_logs": 0
   }
@@ -653,7 +653,7 @@
    "twins_apart": 0,
    "copies": 0,
    "missing": 0,
-   "width": 1535,
+   "width": 1455,
    "height": 330,
    "people": 61,
    "clash_logs": 0
@@ -697,8 +697,8 @@
    "twins_apart": 0,
    "copies": 0,
    "missing": 0,
-   "width": 595,
-   "height": 818,
+   "width": 1019,
+   "height": 499,
    "people": 28,
    "clash_logs": 0
   }
@@ -741,8 +741,8 @@
    "twins_apart": 0,
    "copies": 0,
    "missing": 0,
-   "width": 2496,
-   "height": 495,
+   "width": 774,
+   "height": 264,
    "people": 40,
    "clash_logs": 0
   }
@@ -785,8 +785,8 @@
    "twins_apart": 0,
    "copies": 1,
    "missing": 0,
-   "width": 553,
-   "height": 415,
+   "width": 504,
+   "height": 249,
    "people": 18,
    "clash_logs": 0
   }
@@ -829,8 +829,8 @@
    "twins_apart": 0,
    "copies": 0,
    "missing": 0,
-   "width": 1345,
-   "height": 330,
+   "width": 725,
+   "height": 264,
    "people": 34,
    "clash_logs": 0
   }
@@ -841,8 +841,8 @@
    "overlaps": 0,
    "through_symbol": 0,
    "symbol_overlap": 0,
-   "label_overlap": 7,
-   "label_on_symbol": 9,
+   "label_overlap": 8,
+   "label_on_symbol": 8,
    "label_on_line": 1,
    "separated_couples": 0,
    "partners_not_level": 0,
@@ -873,8 +873,8 @@
    "twins_apart": 0,
    "copies": 1,
    "missing": 0,
-   "width": 1412,
-   "height": 495,
+   "width": 1085,
+   "height": 416,
    "people": 49,
    "clash_logs": 0
   }
@@ -908,7 +908,7 @@
    "symbol_overlap": 0,
    "label_overlap": 0,
    "label_on_symbol": 0,
-   "label_on_line": 2,
+   "label_on_line": 1,
    "separated_couples": 0,
    "partners_not_level": 0,
    "man_right": 4,
@@ -917,8 +917,8 @@
    "twins_apart": 0,
    "copies": 0,
    "missing": 0,
-   "width": 890,
-   "height": 396,
+   "width": 533,
+   "height": 249,
    "people": 24,
    "clash_logs": 0
   }
