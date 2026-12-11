@@ -457,8 +457,11 @@
 		$('#print_render').empty();
 		var columns = ptree.LEGEND.columns - (keys.length ? 1 : 0);
 		var style = '<style>' +
-			'@page { size: A4 landscape; margin: 10mm; }' +
+			// no page margin: the browser then prints no header or footer (date, about:blank, page number);
+			// the 10 mm white border is padding instead, repeated on each page if the print ever runs over
+			'@page { size: A4 landscape; margin: 0; }' +
 			'html, body { margin: 0; padding: 0; background: #fff; }' +
+			'body { padding: 10mm 10mm 0; -webkit-box-decoration-break: clone; box-decoration-break: clone; }' +
 			'body { font-family: Helvetica, Arial, sans-serif; font-size: ' + $("body").css('font-size') + '; }' +
 			'.print-header { font-size: 10pt; color: #333; height: 7mm; line-height: 7mm; }' +
 			'.print-pedigree { display: block; width: 277mm; height: ' + drawing_mm + 'mm; }' +
@@ -471,12 +474,14 @@
 			'.print-legend { flex: 1 1 auto; column-count: ' + columns + '; column-gap: 5mm; }' +
 			'.print-legend-item { break-inside: avoid; }' +
 			'</style>';
-		io.print($('<div></div>').append(header).append(svg).append(footer), undefined, style);
+		io.print($('<div></div>').append(header).append(svg).append(footer), undefined, style,
+			'GeneTree — ' + header.text());
 	};
 
 	// open print window for a given element
 	// style (optional): extra <style> for the print window (e.g. page orientation)
-	io.print = function(el, id, style){
+	// title (optional): the window's title, used as the PDF's name instead of about:blank
+	io.print = function(el, id, style, title){
         if(el.constructor !== Array)
         	el = [el];
 
@@ -487,7 +492,7 @@
         	new URL('package/font-awesome-4.7.0/css/font-awesome.min.css', document.baseURI).href
         ];
         var printWindow = window.open('', 'PrintMap', 'width=' + width + ',height=' + height);
-        var headContent = '';
+        var headContent = '<meta charset="utf-8"><title>' + $('<div></div>').text(title || 'GeneTree').html() + '</title>';
         for(var i=0; i<cssFiles.length; i++)
         	headContent += '<link href="'+cssFiles[i]+'" rel="stylesheet" type="text/css" media="all">';
         headContent += "<style>body {font-size: " + $("body").css('font-size') + ";}</style>";
