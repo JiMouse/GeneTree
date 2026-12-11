@@ -585,7 +585,7 @@ test('23. print legend: with numbers, the name of each number at the foot of the
     svgH: document.querySelector('svg.print-pedigree').getBoundingClientRect().height, legendBottom: document.querySelector('.print-legend').getBoundingClientRect().bottom }));
   const index = r.items.find(i => /BRCA2/.test(i)), aunt = r.items.find(i => /Jeanne/.test(i));
   expect(r.items.length === fam.filter(p => p.Name || p.comment).length && /^IV-10 Index — BRCA2 c\.68_69del$/.test(index) && /^III-\d+ Jeanne Martin — cancer du sein bilatéral$/.test(aunt)
-    && /^II-\d+ Grand-Père pat$/.test(r.items[0]) && r.legendBottom < 794, 'legend: ' + JSON.stringify({ n: r.items.length, index, aunt, first: r.items[0], bottom: r.legendBottom }));
+    && /^II-\d+ Grand-(Père|Mère) pat$/.test(r.items[0]) && r.legendBottom < 794,   /* who is first depends on the layout */ 'legend: ' + JSON.stringify({ n: r.items.length, index, aunt, first: r.items[0], bottom: r.legendBottom }));
   await pop.close();
   // default names hidden: only the names typed and the comments
   await page.evaluate(() => $('#a4_hide_default_box').prop('checked', true).trigger('change')); await page.waitForTimeout(500); await a4Idle(page);
@@ -775,6 +775,31 @@ test('28. Centrer l\'arbre: the whole family visible, on the screen and in Forma
   const a4 = await visibleAfterCenter(page);
   await page.evaluate(() => $('#a4_toggle').click()); await page.waitForTimeout(500);
   expect(!screen.length && !a4.length, 'outside the drawing area: ' + JSON.stringify({ screen, a4 }));
+});
+
+// Format A4 with the layered layout: the father between his wife and his sisters (not his wife between
+// them), the spacing chosen on the overlaps of one generation (a tall label over the next generation is
+// for the vertical spacing), one line from the couple down to the bar of its children
+test('29. Format A4: a family with a remarried grandfather stays compact (10 pt or more), no doubled line under a couple', 'fr', async (page) => {
+  const fam = require('./fixtures/a4-demi-oncle.json');
+  await page.evaluate(r => { hot.loadData(r); $('#loadFromHot').click(); }, fam); await page.waitForTimeout(600);
+  const verticals = () => page.evaluate(() => {   // the verticals leaving each couple: one x per couple
+    const by = {};
+    d3.selectAll('#pedigree .diagram > path').each(function (d) {
+      if (!d || !d.source || !d.target) return;
+      const m = (this.getAttribute('d') || '').match(/^M([\d.-]+),([\d.-]+)/);
+      if (m) (by[d.source.data.name] = by[d.source.data.name] || new Set()).add(Math.round(+m[1]));
+    });
+    return Object.values(by).filter(s => s.size > 1).length;
+  });
+  const doubled = await verticals();
+  await page.evaluate(() => $('#a4_toggle').click()); await page.waitForFunction(() => !window.a4Busy && opts.a4, null, { timeout: 30000 });
+  await page.waitForTimeout(300);
+  const info = await page.evaluate(() => $('#a4_info').text());
+  const pt = parseFloat((info.match(/([\d,]+) pt/) || [])[1].replace(',', '.'));
+  const doubledA4 = await verticals();
+  await page.evaluate(() => $('#a4_toggle').click()); await page.waitForTimeout(400);
+  expect(pt >= 10 && !doubled && !doubledA4, JSON.stringify({ info, doubled, doubledA4 }));
 });
 
 (async () => {
