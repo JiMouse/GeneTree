@@ -275,6 +275,9 @@ async function draw(browser, fx, mode) {
       await page.waitForFunction(() => !window.a4Busy && opts.a4, null, { timeout: 30000 });
       await page.waitForTimeout(300);
     }
+    // measured at scale 1: the drawing is fitted to the screen after loading, and text measured at
+    // another scale differs by a pixel (font hinting)
+    await page.evaluate(() => document.querySelector('#pedigree .diagram').setAttribute('transform', 'translate(0,0)'));
     const g = await page.evaluate(extract);
     const m = measure(g, rows);
     m.clash_logs = logs.filter(l => /CLASH/.test(l)).length;
