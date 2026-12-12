@@ -4,6 +4,7 @@
 //   node run.js                 score every text, write results.md
 //   node run.js 03 19           only these texts, with the details of each
 //   node run.js --show 03       what the parser gives for a text, nothing else
+//   node run.js --nouveaux      the texts of nouveaux/: written before any correction, to measure (writes nouveaux/mesure.md)
 //
 // NN-name.txt           the text, as it would be pasted
 // NN-name.expected.txt  one line per person, as in the preview of the tool:
@@ -99,17 +100,19 @@ module.exports = { all, score, readExpected };
 if (require.main !== module) return;
 
 const args = process.argv.slice(2);
+// --nouveaux: the texts written but not yet worked on (nouveaux/), to measure before correcting
+const DIR = args.includes('--nouveaux') ? path.join(__dirname, 'nouveaux') : __dirname;
 const showOnly = args[0] === '--show';
 const wanted = args.filter(a => /^\d+$/.test(a));
-const cases = fs.readdirSync(__dirname).filter(f => /^\d+-.*\.txt$/.test(f) && !f.endsWith('.expected.txt'))
+const cases = fs.readdirSync(DIR).filter(f => /^\d+-.*\.txt$/.test(f) && !f.endsWith('.expected.txt'))
   .map(f => f.replace(/\.txt$/, '')).filter(c => !wanted.length || wanted.some(w => c.startsWith(w.padStart(2, '0'))));
 
 const rows = [];
 const totals = { people: 0, peopleOk: 0, details: 0, detailsOk: 0, extra: 0, warnings: 0, warningsOk: 0, pass: 0 };
 for (const c of cases) {
-  const text = fs.readFileSync(path.join(__dirname, c + '.txt'), 'utf8');
+  const text = fs.readFileSync(path.join(DIR, c + '.txt'), 'utf8');
   if (showOnly) { console.log('== ' + c + '\n' + show(score(text, { people: [], warnings: [] }))); continue; }
-  const exp = path.join(__dirname, c + '.expected.txt');
+  const exp = path.join(DIR, c + '.expected.txt');
   if (!fs.existsSync(exp)) { console.log('-- ' + c + ': no .expected.txt'); continue; }
   const r = score(text, readExpected(exp));
   for (const k of ['people', 'peopleOk', 'details', 'detailsOk', 'warnings', 'warningsOk']) totals[k] += r[k];
@@ -132,6 +135,6 @@ if (!showOnly && rows.length) {
     const md = ['# Résultats du corpus texte libre', '', `\`js/text-family.js\` du ${require(path.join(ROOT, 'js/text-family.js')).updated}. ${line}.`, '',
       '| Texte | | Personnes | Détails | En trop | Signalés |', '|---|---|---|---|---|---|']
       .concat(rows.map(({ c, r }) => `| ${c} | ${r.pass ? 'OK' : '**FAIL**'} | ${r.peopleOk}/${r.people} | ${r.detailsOk}/${r.details} | ${r.extra.length} | ${r.warnings ? r.warningsOk + '/' + r.warnings : ''} |`));
-    fs.writeFileSync(path.join(__dirname, 'results.md'), md.join('\n') + '\n');
+    fs.writeFileSync(path.join(DIR, DIR === __dirname ? 'results.md' : 'mesure.md'), md.join('\n') + '\n');
   }
 }

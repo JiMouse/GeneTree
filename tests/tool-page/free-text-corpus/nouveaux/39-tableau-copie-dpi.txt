@@ -1,0 +1,4 @@
+Lien	Pathologie	Âge
+Mère	Cancer du sein	46
+Tante maternelle	Cancer de l'ovaire	52
+Grand-père paternel	Cancer du pancréas	68
