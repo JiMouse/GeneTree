@@ -72,12 +72,13 @@ Phénomènes à lire :
 
 ## 4. Boucle d'itération
 
+0. **Mesurer avant de corriger** : écrire 10 nouveaux textes et leurs attendus dans `nouveaux/` **sans les passer dans le parseur**, puis lancer `node run.js --nouveaux`. Le score obtenu (`nouveaux/mesure.md`) est la qualité réelle, sur des textes que le parseur n'a jamais vus. Il est noté au §8 avant toute correction. Les textes de `nouveaux/` ne sont pas exigés par `free_text.js`.
 1. `node run.js` : noter le score global (bas de `results.md`).
 2. Choisir un cas **FAIL** et le détailler avec `node run.js NN`.
 3. Corriger `js/text-family.js`.
 4. Relancer `node run.js`. Le score ne doit baisser sur aucun autre texte.
 5. Lancer `node ../free_text.js <url>`, qui doit rester entièrement vert.
-6. Recopier le cas passé à OK dans `free_text.js` (`same(texte, sortie)`).
+6. Déplacer dans le dossier du corpus les textes de `nouveaux/` qui passent à OK : `free_text.js` exige alors qu'ils restent justes. Ajouter un `same(texte, sortie)` pour chaque nouvelle règle.
 7. Changer la date `UPDATED` de `text-family.js`, affichée à côté du label bêta.
 8. Une PR par famille de règles, avec dans sa description le score avant et après.
 
@@ -154,4 +155,22 @@ Règles ajoutées :
     - « ; elle a deux filles » désigne l'apparenté de la proposition précédente ;
     - « Il a une sœur … et un frère » dit du père donne deux enfants du grand-père (une tante et un oncle).
 
-Prochaine étape : écrire 10 nouveaux textes avant de toucher au parseur (31 à 40), sur les manques listés au §3.
+### 12/12/2026, textes 31 à 40, mesure avant correction (master `b4e781e`)
+
+Textes écrits avant d'être passés dans le parseur, dans `nouveaux/` : 5 justes sur 10. Personnes : 54/61 (89 %). Détails : 44/54 (81 %). Trois personnes en trop. Une grande famille (76 lignes) est lue en 3 ms.
+
+| Texte | Résultat | Écart |
+|---|---|---|
+| 31 unions du cas index | OK | — |
+| 32 « Monsieur » en milieu de texte | OK | — |
+| 33 fautes de frappe | FAIL | « cancr » non corrigé ; « une soeure de 40 ans » donne un nom « soeure de » au cas index au lieu d'une sœur |
+| 34 anglais abrégé (MGM, PGF, « ca », « d. 75 ») | FAIL | les sigles anglais des grands-parents ne sont pas lus : 4 personnes manquent ; « 1 sister, 41, well » perd l'âge |
+| 35 maladies rares | OK | — |
+| 36 années seules | OK | — |
+| 37 grande famille, télégraphique (24 apparentés) | OK | — |
+| 38 « ; ses deux fils » | FAIL | les fils de l'oncle deviennent les fils de la patiente (2 en trop, 2 cousins manquent) |
+| 39 tableau copié du DPI (tabulations) | FAIL | l'âge seul dans la colonne d'après n'est pas lu comme âge au diagnostic |
+| 40 négation, incertitude | FAIL | « mastectomie prophylactique » devient « mastectomie » |
+
+Plus grave pour CanRisk : 38, puis 39 et 34. L'incertitude de « ? à confirmer » (40) n'est pas notée ; c'est à décider (D6 : la noter en commentaire ?).
+
