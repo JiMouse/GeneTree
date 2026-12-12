@@ -127,6 +127,7 @@ Les attendus du corpus suivent ces règles.
 - **D6. Antécédent incertain** (« aurait eu », « peut-être », « ? à confirmer ») : saisi comme un antécédent certain, sans mention de l'incertitude.
 - **D7. Notation obstétricale** (« G2P2 ») : celle du cas index ; P (parité) donne le nombre d'enfants (G2P2 : 2 enfants).
 - **D8. Fausse couche** : une ligne FCS dans l'arbre, comme le bouton « fausse couche » de l'outil (enfant de la personne concernée, nom « FCS », sexe inconnu, option FCS), et non un commentaire.
+- **D9. Fourchette d'âges** (« vers 50-55 ans », « entre 50 et 55 ans ») : la borne basse (50 ans).
 - **D5. Facteurs de risque** (« fumeur », « (tabac) ») : pas encore décidé ; aucun attendu ne les compte.
 
 ## 8. Passages
