@@ -1,0 +1,4 @@
+! Un oncle a eu un cancer du côlon [side]
+! Une cousine a eu une leucémie [*]
+! Sa grand-mère a eu un cancer du sein [side]
+! cancer de l'estomac dans la famille [*]
