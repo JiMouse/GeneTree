@@ -317,6 +317,14 @@ const parseGeneTreeJSON = (content) => {
   return result;
 };
 
+// Options of the layout from the settings. duplicatePeople (on by default, also for settings saved before
+// it existed): a person may be drawn twice to avoid a crossing (Bennett).
+const layoutOptions = (settings) => ({
+  symbol_size: settings.nodeSpacing,
+  sortByBirthOrder: settings.sortByBirthOrder,
+  duplicate: settings.duplicatePeople !== false,
+});
+
 const generatePedigreeString = (data) => {
     const twinGroupMap = new Map();
     let twinCounter = 1;
@@ -525,7 +533,7 @@ export default function GenoTreeApp({ onBack }) {
   const [showMergeModal, setShowMergeModal] = useState(false);
   const [conditionLabelPositions, setConditionLabelPositions] = useState({});
   const [commentPositions, setCommentPositions] = useState({});
-  const [settings, setSettings] = useState({ showGenerationNumbers: false, nodeSpacing: 36, conditionMode: 'oncological', hideNames: false, showClinicalTab: true, showCanriskTab: true, showNeurodevTab: true });
+  const [settings, setSettings] = useState({ showGenerationNumbers: false, nodeSpacing: 36, duplicatePeople: true, conditionMode: 'oncological', hideNames: false, showClinicalTab: true, showCanriskTab: true, showNeurodevTab: true });
 
   // Refs
   const svgRef = useRef(null);
@@ -884,8 +892,8 @@ export default function GenoTreeApp({ onBack }) {
   };
 
 useEffect(() => {
-    calculateDirectGitHubLayout(data, setNodes, { symbol_size: settings.nodeSpacing, sortByBirthOrder: settings.sortByBirthOrder });
-  }, [data, settings.nodeSpacing]);
+    calculateDirectGitHubLayout(data, setNodes, layoutOptions(settings));
+  }, [data, settings.nodeSpacing, settings.sortByBirthOrder, settings.duplicatePeople]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Auto-select chaining: after layout recalculates, select the pending new node
   useEffect(() => {
@@ -1467,7 +1475,7 @@ const handleKeyDown = useCallback((e) => {
       pushToHistory(newData);
       
       // Manually trigger layout recalculation with updated data
-      safeSetTimeout(() => calculateDirectGitHubLayout(newData, setNodes, { symbol_size: settings.nodeSpacing, sortByBirthOrder: settings.sortByBirthOrder }), 50);
+      safeSetTimeout(() => calculateDirectGitHubLayout(newData, setNodes, layoutOptions(settings)), 50);
       return fatherId;
   };
 
@@ -1780,7 +1788,7 @@ const handleImportFHIR = (e) => {
         setSelectedNodeIds(new Set());
         setTransform({ k: 0.8, x: 100, y: 50 });
         pushToHistory(parsed);
-        safeSetTimeout(() => calculateDirectGitHubLayout(parsed, setNodes, { symbol_size: settings.nodeSpacing, sortByBirthOrder: settings.sortByBirthOrder }), 50);
+        safeSetTimeout(() => calculateDirectGitHubLayout(parsed, setNodes, layoutOptions(settings)), 50);
       } else {
         alert(t('alert.invalidFHIR'));
       }
@@ -2443,7 +2451,7 @@ const parseGEDCOM = (content) => {
         onRedo={redo}
         onAutoLayout={() => {
             setConditionLabelPositions({});
-            calculateDirectGitHubLayout(data, setNodes, { symbol_size: settings.nodeSpacing, sortByBirthOrder: settings.sortByBirthOrder });
+            calculateDirectGitHubLayout(data, setNodes, layoutOptions(settings));
             safeSetTimeout(() => centerView(), 100);
         }}
         onImport={handleImport}

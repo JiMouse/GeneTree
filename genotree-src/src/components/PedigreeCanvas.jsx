@@ -7,6 +7,7 @@
 import React, { useRef, useEffect, useMemo, useCallback, useState } from 'react';
 import * as d3 from 'd3';
 import { renderRelationships } from '../renderer/relationship-renderer.jsx';
+import { ghostLinks } from '../renderer/relationship-geometry.js';
 import { colors, spacing } from '../styles/design-system.js';
 import { useLanguage } from '../i18n/LanguageContext.jsx';
 import { ClinicalButton } from './ClinicalUI.jsx';
@@ -439,6 +440,29 @@ const ClinicalNodeShape = ({ node, size }) => {
   );
 };
 
+// Bennett: a person drawn twice. The copy (symbol and name, no menu, not draggable) stands in the
+// sibship, where the line from the parents ends; a dashed line joins it to the person.
+const GhostNode = ({ node, individual, settings }) => {
+  const person = individual || node.individual || node;
+  return (
+    <g transform={`translate(${node.ghost.x},${node.ghost.y})`} className="ghost pointer-events-none" data-ghost-of={node.id}>
+      <ClinicalNodeShape node={person} size={NODE_SIZE} />
+      {person?.status === 1 && (
+        <line x1={-NODE_SIZE/2} y1={NODE_SIZE/2} x2={NODE_SIZE/2} y2={-NODE_SIZE/2} stroke="#1f2937" strokeWidth="2" />
+      )}
+      {!settings?.hideNames && (
+        <text
+          y={NODE_SIZE/2 + 20}
+          textAnchor="middle"
+          className="text-[11px] font-bold fill-slate-700 select-none pointer-events-none uppercase tracking-wide"
+        >
+          {person?.display_name || person?.name || node.id}
+        </text>
+      )}
+    </g>
+  );
+};
+
 const DraggableNode = ({ node, individual, onDrag, isSelected, onClick, conditionLabelPositions, setConditionLabelPositions, settings }) => {
   const ref = useRef(null);
   const nodeRef = useRef(node);
@@ -767,6 +791,15 @@ export const PedigreeCanvas = ({
           })()}
 
           {nodes.length > 0 && renderRelationships(nodes, data)}
+
+          {/* people drawn twice (Bennett): the dashed line and the copy */}
+          {ghostLinks(nodes).map(l => (
+            <path key={`ghost-link-${l.id}`} className="ghost_link" data-ghost-of={l.id} d={l.d}
+              fill="none" stroke="#334155" strokeWidth="1.5" strokeDasharray="4 3" />
+          ))}
+          {nodes.filter(n => n.ghost).map(n => (
+            <GhostNode key={`ghost-${n.id}`} node={n} individual={data.individuals.find(ind => ind.name === n.id)} settings={settings} />
+          ))}
 
           {/* a "SansEnfant" mark is not a person: only its bar, drawn with the lines */}
           {nodes.filter(n => !n.individual?.no_children).map(n => (

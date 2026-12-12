@@ -4,7 +4,10 @@
  * By default the positions come from GeneTree's layered engine (js/layout.js, also used by tool.html):
  * generations, the order of each generation chosen to avoid crossings (twins side by side, then, when
  * sortByBirthOrder is on, the eldest on the left; the man on the left of his wife), each family under
- * its parents. options.engine = 'legacy' gives back GenoTree's former bottom-up placement.
+ * its parents. With options.duplicate (on unless false), a person whose own family is drawn far from their
+ * partner's may be drawn twice when that avoids a crossing (Bennett): the copy stands in the sibship, the
+ * line from the parents ends on it, and a dashed line joins it to the person (node.ghost).
+ * options.engine = 'legacy' gives back GenoTree's former bottom-up placement.
  */
 import pedigreeLayout from './layoutEngine.js';
 import { drawnIndividuals } from '../utils/geneTreeFormat.js';
@@ -223,7 +226,7 @@ export class PedigreeRenderer {
             mztwin: ind.mztwin, dztwin: ind.dztwin, proband: ind.proband,
         })), {
             partner: SPACING.partner, sibling: SPACING.sibling, family: SPACING.family,
-            duplicate: false,   // a person drawn twice (Bennett) is not drawn by GenoTree
+            duplicate: this.options.duplicate !== false,   // a person drawn twice (Bennett), when that avoids a crossing
         });
         this.layout = L;
 
@@ -241,7 +244,19 @@ export class PedigreeRenderer {
             });
         }
         this.generationGroups = genGroups;
-        this.centerDiagramOnCanvas(width);
+
+        // people drawn twice: where the copy stands, in its sibship
+        this.ghosts = new Map();
+        for (const [name, g] of Object.entries(L.ghosts || {})) {
+            if (this.nodePositions.has(name) && g && g.x !== undefined)
+                this.ghosts.set(name, { x: padding + g.x * unit, y: padding + g.gen * verticalSpacing });
+        }
+        // centred with the copies
+        const xs = [...this.nodePositions.values(), ...this.ghosts.values()].map(p => p.x);
+        this.centerOffset = xs.length ? (width - (Math.max(...xs) - Math.min(...xs))) / 2 - Math.min(...xs) : 0;
+        for (const p of this.nodePositions.values()) p.x += this.centerOffset;
+        for (const g of this.ghosts.values()) g.x += this.centerOffset;
+        for (const [name, g] of this.ghosts) this.nodePositions.get(name).ghost = g;
 
         // where the line to the children leaves each couple, as a fraction of the way from the father to
         // the mother (half way, except when someone stands between them): kept when a partner is dragged
@@ -735,7 +750,7 @@ export class PedigreeRenderer {
 }
 
 /**
- * The nodes drawn by PedigreeCanvas: { id, x, y, individual, drops? } (drops: where the line to the
+ * The nodes drawn by PedigreeCanvas: { id, x, y, individual, drops?, ghost? } (drops: where the line to the
  * children leaves the couple, see calculatePositionsLayered). Used by d3-rendering.jsx and test-layout.mjs.
  */
 export function layoutNodes(data, options = {}) {
@@ -745,12 +760,14 @@ export function layoutNodes(data, options = {}) {
         symbol_size: options.symbol_size ?? 36,
         sortByBirthOrder: options.sortByBirthOrder ?? false,
         engine: options.engine,
+        duplicate: options.duplicate,
     });
     renderer.calculatePositions();
     const nodes = [];
     for (const [name, pos] of renderer.nodePositions) {
         const node = { id: name, x: pos.x, y: pos.y, individual: pos.individual };
         if (pos.drops) node.drops = pos.drops;
+        if (pos.ghost) node.ghost = { ...pos.ghost };   // the copy of a person drawn twice (Bennett)
         nodes.push(node);
     }
     return nodes;
