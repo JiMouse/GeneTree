@@ -201,7 +201,7 @@ Par gravité pour CanRisk (« signalé » : le passage est listé dans « non aj
 | 42 notes ATCDf | « oncle pat. : leucémie 30a » : la leucémie est perdue ; « G2P2 » (2 enfants, D7) n'est pas lu | oui (leucémie) |
 | 41, 49 familles recomposées | « Sa mère s'est remariée et a eu une fille », « Sa mère a deux filles avec son nouveau conjoint » : demi-sœurs maternelles non créées | oui |
 | 45 fautes | « tantte », « sien » (pour sein), « poumonn » | oui |
-| 48 grossesses | « une fausse couche » du cas index ne crée pas de ligne FCS (D8) | non |
+| 48 grossesses | « une fausse couche » du cas index ne crée pas de ligne FCS (D8). **Corrigé depuis** (D8 appliquée, PR « D7, D8 ») | non |
 | 43 sœur décédée, consultante | OK | — |
 
 Prochaine étape : corriger dans cet ordre, puis écrire les textes 51 à 60.
