@@ -242,6 +242,22 @@ export const ControlPanel = ({
               </button>
             </label>
 
+            <label className="flex items-center justify-between gap-3 cursor-pointer py-2 px-1 hover:bg-slate-50 rounded" title={t('settings.duplicatePeopleTitle')}>
+              <span className="text-sm text-slate-700">{t('settings.duplicatePeople')}</span>
+              <button
+                role="switch"
+                aria-checked={settings?.duplicatePeople !== false}
+                onClick={() => onUpdateSettings('duplicatePeople', settings?.duplicatePeople === false)}
+                className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${
+                  settings?.duplicatePeople !== false ? 'bg-blue-600' : 'bg-slate-300'
+                }`}
+              >
+                <span className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow transition-transform ${
+                  settings?.duplicatePeople !== false ? 'translate-x-4' : 'translate-x-1'
+                }`}/>
+              </button>
+            </label>
+
             <label className="flex items-center justify-between gap-3 cursor-pointer py-2 px-1 hover:bg-slate-50 rounded">
               <span className="text-sm text-slate-700">{t('settings.showLegend')}</span>
               <button
