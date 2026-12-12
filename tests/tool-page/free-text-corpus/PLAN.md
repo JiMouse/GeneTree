@@ -125,6 +125,8 @@ Les attendus du corpus suivent ces règles.
 - **D3. Consanguinité** (« parents cousins germains ») : signalée seulement, sans créer de boucle.
 - **D4. Texte ajouté deux fois** : une personne nommée par son lien unique (mère, père, grands-parents, cas index) est **mise à jour** : ses champs sont complétés, et une maladie déjà présente avec le même âge n'est pas ajoutée une deuxième fois. Un apparenté que le texte compte (« une sœur », « 2 oncles paternels ») est **ajouté** : ajouter deux fois « Elle a une sœur » donne deux sœurs. Ce cas ne peut pas être écrit dans le corpus, qui part toujours de la famille par défaut : il se vérifie dans `free_text.js` (test « the same text applied twice ») et par U5.
 - **D6. Antécédent incertain** (« aurait eu », « peut-être », « ? à confirmer ») : saisi comme un antécédent certain, sans mention de l'incertitude.
+- **D7. Notation obstétricale** (« G2P2 ») : celle du cas index ; P (parité) donne le nombre d'enfants (G2P2 : 2 enfants).
+- **D8. Fausse couche** : une ligne FCS dans l'arbre, comme le bouton « fausse couche » de l'outil (enfant de la personne concernée, nom « FCS », sexe inconnu, option FCS), et non un commentaire.
 - **D5. Facteurs de risque** (« fumeur », « (tabac) ») : pas encore décidé ; aucun attendu ne les compte.
 
 ## 8. Passages
@@ -196,10 +198,10 @@ Par gravité pour CanRisk (« signalé » : le passage est listé dans « non aj
 | 44 courrier anglais | « has prostate cancer diagnosed at 62 » : le cas index perd son âge au diagnostic ; « one daughter aged 30 » perd l'âge | non |
 | 46 très grande famille | « 2 fils nés en 2005 et 2008 » : les deux fils reçoivent 2005 | non |
 | 47 « à l'âge de », « à environ 65 ans » | « décédé à environ 65 ans d'un cancer » : le cancer n'a pas d'âge (D1 non appliquée avec « environ ») | non |
-| 42 notes ATCDf | « oncle pat. : leucémie 30a » : la leucémie est perdue ; « G2P2 » (2 enfants) n'est pas lu | oui (leucémie) |
+| 42 notes ATCDf | « oncle pat. : leucémie 30a » : la leucémie est perdue ; « G2P2 » (2 enfants, D7) n'est pas lu | oui (leucémie) |
 | 41, 49 familles recomposées | « Sa mère s'est remariée et a eu une fille », « Sa mère a deux filles avec son nouveau conjoint » : demi-sœurs maternelles non créées | oui |
 | 45 fautes | « tantte », « sien » (pour sein), « poumonn » | oui |
-| 48 grossesses | « une fausse couche » du cas index n'est pas notée | non |
+| 48 grossesses | « une fausse couche » du cas index ne crée pas de ligne FCS (D8) | non |
 | 43 sœur décédée, consultante | OK | — |
 
 Prochaine étape : corriger dans cet ordre, puis écrire les textes 51 à 60.
