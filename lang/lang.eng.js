@@ -374,6 +374,7 @@ var lang = {
     halfUncleAuntMat:"Maternal half-uncle/aunt",
     ft_mztwin:"identical twin",
     ft_dztwin:"fraternal twin",
+    ft_adopted:"adopted",
     father:"Father",
     mother:"Mother",
     unclePat:"Uncle pat",
