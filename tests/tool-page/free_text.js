@@ -345,6 +345,26 @@ unit('FCS rows: children of both parents, sex unknown, option FCS, not added aga
   expect(f.MothID === m.IndivID && f.FathID === d.IndivID && f.Sex === 'U' && f.Option === 'FCS', JSON.stringify(f));
   expect(summary(plan('Sa mère a fait deux fausses couches.', fr, p.rows)) === '', 'applied twice');
 });
+// "la tante de la patiente" is not the index case; "sa fille, la tante …" one person; "Cette tante" the one named
+same('Du côté maternel, la grand-mère a eu un cancer du sein à 70 ans et sa fille, la tante de la patiente, un cancer du sein à 41 ans. Cette tante a un fils atteint d\'un cancer de la prostate à 55 ans.',
+  '+Grand-Père mat / +Grand-Mère mat: cancer sein (70 ans) / +Tante mat: cancer sein (41 ans) / +Conjoint(e) de Tante mat / +Cousin: cancer prostate (55 ans)');
+same('La grand-mère maternelle a eu un cancer du sein à 70 ans et sa fille, la tante de la patiente, un cancer du sein à 41 ans. Cette tante a un fils.',
+  '+Grand-Père mat / +Grand-Mère mat: cancer sein (70 ans) / +Tante mat: cancer sein (41 ans) / +Conjoint(e) de Tante mat / +Cousin');
+same('Sa grand-mère a eu un cancer et sa fille, la tante de la patiente, un cancer du sein.', ' ! Sa grand-mère a eu un cancer [side] | la tante de la patiente, un cancer du sein [side]');
+same('Son frère a eu un cancer du rein. Ce frère a deux fils.', '+Frère: cancer rein / +Conjoint(e) de Frère / +Neveu / +Neveu2');
+// ages: "diagnosed at 62", "aged 30", "à environ 65 ans", "2 fils nés en 2005 et 2008" after "3 enfants :"
+same('He has prostate cancer diagnosed at 62. He has one daughter aged 30.', '+Conjoint(e) / +Fille: 30 ans / ~Index: cancer prostate (62 ans)');
+same('Son grand-père paternel est décédé à environ 65 ans d\'un cancer du poumon.', '+Grand-Père pat: cancer poumon (65 ans), décédé(e) (65 ans) / +Grand-Mère pat');
+same('3 enfants : 2 fils nés en 2005 et 2008 et 1 fille née en 2010.', '+Conjoint(e) / +Fils: né(e) en 2005 / +Fils2: né(e) en 2008 / +Fille: né(e) en 2010');
+// "oncle pat. :", G2P2 (D7), a parent's new union, typos
+same('oncle pat. : leucémie 30a', '+Grand-Père pat / +Grand-Mère pat / +Oncle pat: leucémie (30 ans)');
+same('G2P2.', '+Conjoint(e) / +Enfant / +Enfant2');
+same('G3P2. Elle a un fils de 12 ans.', '+Conjoint(e) / +Fils: 12 ans / +Enfant');
+same('Sa mère s\'est remariée et a eu une fille, atteinte d\'un cancer du sein à 35 ans.', '+Autre conjoint de la mère / +Demi-sœur mat: cancer sein (35 ans)');
+same('Sa mère a deux filles avec son nouveau conjoint.', '+Autre conjoint de la mère / +Demi-sœur mat / +Demi-sœur mat2');
+same('Sa tantte paternelle : cancer du sien à 48 ans. Son grand pere maternel a eu un cancer du poumonn à 70 ans.',
+  '+Grand-Père pat / +Grand-Mère pat / +Tante pat: cancer sein (48 ans) / +Grand-Père mat: cancer poumon (70 ans) / +Grand-Mère mat');
+unit('G2P2 applied twice: no more children', () => { const p = plan('G2P2.'); expect(summary(plan('G2P2.', fr, p.rows)) === '', summary(plan('G2P2.', fr, p.rows))); });
 // the corpus of invented histories (free-text-corpus/, plan in PLAN.md): every text read as a clinician expects
 unit('free-text corpus: every text read as expected (free-text-corpus/run.js)', () => {
   const bad = require('./free-text-corpus/run.js').all().filter(c => !c.result.pass).map(c => c.name);
