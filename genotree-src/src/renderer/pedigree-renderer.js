@@ -1,7 +1,16 @@
 /**
- * Pedigree layout engine - Bottom-up positioning algorithm
- * Computes node (x, y) positions only; rendering is handled by React components.
+ * Pedigree layout: node (x, y) positions only; rendering is handled by React components.
+ *
+ * By default the positions come from GeneTree's layered engine (js/layout.js, also used by tool.html):
+ * generations, the order of each generation chosen to avoid crossings (twins side by side, then, when
+ * sortByBirthOrder is on, the eldest on the left; the man on the left of his wife), each family under
+ * its parents. options.engine = 'legacy' gives back GenoTree's former bottom-up placement.
  */
+import pedigreeLayout from './layoutEngine.js';
+import { drawnIndividuals } from '../utils/geneTreeFormat.js';
+
+// gaps of the layered engine, in its units (unit = 2.5 symbols): partners, siblings, two families
+export const SPACING = { partner: 1.2, sibling: 1.2, family: 2.2 };
 
 const DEFAULT_OPTIONS = {
     width: 1200, height: 800, symbol_size: 30,
@@ -192,6 +201,60 @@ export class PedigreeRenderer {
     }
 
     calculatePositions() {
+        if (this.options.engine === 'legacy') return this.calculatePositionsLegacy();
+        return this.calculatePositionsLayered();
+    }
+
+    calculatePositionsLayered() {
+        const { width, height, symbol_size } = this.options;
+        const padding = symbol_size * 2;
+        // a "SansEnfant" mark of a couple that has a child after all is not drawn
+        const people = drawnIndividuals(this.dataset);
+        this.buildPartnerships();
+        const year = new Date().getFullYear();
+        const birth = (ind) => {
+            const y = parseInt(ind.yob, 10), a = parseInt(ind.age, 10);
+            return !isNaN(y) ? y : (!isNaN(a) ? year - a : undefined);
+        };
+        const L = pedigreeLayout.compute(people.map(ind => ({
+            name: ind.name, sex: ind.sex, father: ind.father, mother: ind.mother,
+            // the engine puts the eldest on the left when it knows the years of birth
+            yob: this.options.sortByBirthOrder ? birth(ind) : undefined,
+            mztwin: ind.mztwin, dztwin: ind.dztwin, proband: ind.proband,
+        })), {
+            partner: SPACING.partner, sibling: SPACING.sibling, family: SPACING.family,
+            duplicate: false,   // a person drawn twice (Bennett) is not drawn by GenoTree
+        });
+        this.layout = L;
+
+        // one unit of the engine: 1.2 units between siblings = 3 symbols, as GenoTree's former spacing
+        const unit = symbol_size * 2.5;
+        const maxVertical = Math.round(symbol_size * 200 / 30); // scales with symbol_size (200px at default 30)
+        const verticalSpacing = Math.min(maxVertical, (height - 2 * padding) / Math.max(L.ngen - 1, 1));
+        const genGroups = new Map();
+        for (const ind of people) {
+            const gen = L.gen[ind.name] ?? 0;
+            if (!genGroups.has(gen)) genGroups.set(gen, []);
+            genGroups.get(gen).push(ind);
+            this.nodePositions.set(ind.name, {
+                individual: ind, x: padding + (L.x[ind.name] ?? 0) * unit, y: padding + gen * verticalSpacing, generation: gen,
+            });
+        }
+        this.generationGroups = genGroups;
+        this.centerDiagramOnCanvas(width);
+
+        // where the line to the children leaves each couple, as a fraction of the way from the father to
+        // the mother (half way, except when someone stands between them): kept when a partner is dragged
+        for (const [key, xDrop] of Object.entries(L.drop || {})) {
+            const [f, m] = key.split('|');
+            const pf = this.nodePositions.get(f), pm = this.nodePositions.get(m);
+            if (!pf || !pm || pf.x === pm.x) continue;
+            const t = (padding + xDrop * unit + this.centerOffset - pf.x) / (pm.x - pf.x);
+            if (Math.abs(t - 0.5) > 0.01) (pf.drops ||= {})[m] = t;
+        }
+    }
+
+    calculatePositionsLegacy() {
         // Step 1: Layer assignment
         let generations = this.calculateGenerations();
         this.buildPartnerships();
@@ -662,10 +725,33 @@ export class PedigreeRenderer {
         const maxX = Math.max(...positions.map(p => p.x));
         const diagramWidth = maxX - minX;
         const offset = (canvasWidth - diagramWidth) / 2 - minX;
+        this.centerOffset = offset;
         
         for (const pos of positions) {
             pos.x += offset;
         }
     }
 
+}
+
+/**
+ * The nodes drawn by PedigreeCanvas: { id, x, y, individual, drops? } (drops: where the line to the
+ * children leaves the couple, see calculatePositionsLayered). Used by d3-rendering.jsx and test-layout.mjs.
+ */
+export function layoutNodes(data, options = {}) {
+    const renderer = new PedigreeRenderer(data, {
+        width: 1200,
+        height: 800,
+        symbol_size: options.symbol_size ?? 36,
+        sortByBirthOrder: options.sortByBirthOrder ?? false,
+        engine: options.engine,
+    });
+    renderer.calculatePositions();
+    const nodes = [];
+    for (const [name, pos] of renderer.nodePositions) {
+        const node = { id: name, x: pos.x, y: pos.y, individual: pos.individual };
+        if (pos.drops) node.drops = pos.drops;
+        nodes.push(node);
+    }
+    return nodes;
 }
