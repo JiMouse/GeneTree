@@ -11,9 +11,9 @@
 var HOME_TEXT = {
 	fr: {
 		home: 'Accueil',
-		nav_tool: 'Outil',
+		nav_tool: 'Interface médecin',
 		user_friendly: 'Interface patient',
-		genotree: 'GenoTree (nouvelle interface)',
+		genotree: 'Interface médecin (v2)',
 		guide: 'Guide',
 		about: 'À propos',
 		home_lead: 'Outils de génétique clinique : arbre généalogique, histoire familiale du compte rendu, questionnaires patient et bilan auxologique.',
@@ -45,9 +45,9 @@ var HOME_TEXT = {
 	},
 	eng: {
 		home: 'Home',
-		nav_tool: 'Tool',
+		nav_tool: 'Clinician interface',
 		user_friendly: 'Patient interface',
-		genotree: 'GenoTree (new interface)',
+		genotree: 'Clinician interface (v2)',
 		guide: 'Guide',
 		about: 'About',
 		home_lead: 'Clinical genetics tools: pedigree drawing, the family history of the consultation letter, patient questionnaires and growth assessment.',
