@@ -1,0 +1,25 @@
+~Mère: né(e) en 1960
++Grand-Père mat: cancer poumon (70 ans), décédé(e) (70 ans)
++Grand-Mère mat: décédé(e) (90 ans)
++Oncle mat: né(e) en 1950
++Oncle mat: né(e) en 1952
++Oncle mat: né(e) en 1954
++Tante mat: cancer sein (45 ans), né(e) en 1956
++Cousin(e)
++Cousin(e)
++Cousin(e)
++Tante mat: né(e) en 1958
++Cousin
++Cousin
+?+Arrière-grand-père mat
+?+Arrière-grand-mère mat
++Grand-tante mat: cancer sein (40 ans), décédé(e) (40 ans)
++Grand-tante mat
++Grand-tante mat
+~Père: né(e) en 1958
++Grand-Père pat: infarctus (60 ans), décédé(e) (60 ans)
++Grand-Mère pat: décédé(e) (85 ans)
++Oncle pat: cancer colon (50 ans), décédé(e) (50 ans)
++Cousine
++Cousine
++Oncle pat
