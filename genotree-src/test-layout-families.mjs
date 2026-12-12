@@ -15,8 +15,11 @@
  *   child_not_below    a child not below its parents
  *   twins_apart        someone between twins
  *   missing / extra    people not drawn / drawn but not in the file ("SansEnfant" is not a person)
- * Reported only: target_crossings of index.json (what a good layout reaches; GeneTree reaches it by
- * drawing some people twice, which GenoTree does not), width, height.
+ * Reported only: target_crossings of index.json (what a good layout should reach), copies (people drawn
+ * twice, Bennett), width, height.
+ *
+ * Each family is drawn twice: as by default, a person drawn twice when that avoids a crossing (a copy is
+ * a symbol like the others for the measures), and with that setting off ("no copies").
  *
  *   node test-layout.mjs            measure and compare
  *   node test-layout.mjs --update   measure and write test-layout-baseline.json
@@ -66,15 +69,17 @@ function throughBox(s, b) {   // the segment runs through the box (Liang-Barsky)
 }
 
 // ---------- one family ----------
-export function drawFamily(rows) {
+export function drawFamily(rows, duplicate = true) {
   const data = parseGeneTreeRows(rows);
-  const nodes = layoutNodes(data, { symbol_size: 36 });
+  const nodes = layoutNodes(data, { symbol_size: 36, duplicate });
   return { data, nodes, fams: relationshipGeometry(nodes, data) };
 }
 
-export function measure(rows) {
-  const { data, nodes, fams } = drawFamily(rows);
-  const people = nodes.filter(n => !n.individual?.no_children);
+export function measure(rows, duplicate = true) {
+  const { data, nodes, fams } = drawFamily(rows, duplicate);
+  const persons = nodes.filter(n => !n.individual?.no_children);
+  // the symbols drawn: the people and the copies of those drawn twice (of: the person copied)
+  const people = persons.concat(persons.filter(n => n.ghost).map(n => ({ id: `${n.id}#copy`, of: n.id, x: n.ghost.x, y: n.ghost.y })));
   const byId = new Map(nodes.map(n => [n.id, n]));
   const m = {};
 
@@ -96,7 +101,7 @@ export function measure(rows) {
 
   let through = 0;
   for (const l of lines) for (const s of l.segs) for (const n of people) {
-    if (l.on.has(n.id)) continue;
+    if (l.on.has(n.of || n.id)) continue;
     const h = HALF * 0.85;
     if (throughBox(s, [n.x - h, n.y - h, n.x + h, n.y + h])) through++;
   }
@@ -134,14 +139,15 @@ export function measure(rows) {
   m.twins_apart = twins;
 
   const expected = data.individuals.filter(i => !isNoChildren(i)).map(i => i.name);
-  const drawn = new Set(people.map(n => n.id));
+  const drawn = new Set(persons.map(n => n.id));
   m.missing = expected.filter(id => !drawn.has(id)).length;
-  m.extra = people.filter(n => !expected.includes(n.id)).length;
+  m.extra = persons.filter(n => !expected.includes(n.id)).length;
+  m.copies = people.length - persons.length;
 
   const xs = people.map(n => n.x), ys = people.map(n => n.y);
   m.width = Math.round(Math.max(...xs) - Math.min(...xs));
   m.height = Math.round(Math.max(...ys) - Math.min(...ys));
-  m.people = people.length;
+  m.people = persons.length;
   return m;
 }
 
@@ -157,15 +163,16 @@ export async function testFamilies() {
   const baseline = existsSync(BASE) ? JSON.parse(readFileSync(BASE, 'utf8')) : {};
   const out = {};
   let failed = 0, onTarget = 0;
-  for (const fx of index) {
+  for (const fx of index) for (const duplicate of [true, false]) {
     const rows = JSON.parse(readFileSync(join(FIX, fx.file), 'utf8'));
-    const tag = fx.file.replace('.json', '');
+    const key = duplicate ? fx.file : `${fx.file} (no copies)`;
+    const tag = fx.file.replace('.json', '') + (duplicate ? '' : ' (no copies)');
     let m;
     try {
       const t0 = Date.now();
-      m = measure(rows);
+      m = measure(rows, duplicate);
       const ms = Date.now() - t0;
-      const again = measure(rows);   // the same drawing twice
+      const again = measure(rows, duplicate);   // the same drawing twice
       if (JSON.stringify(again) !== JSON.stringify(m)) throw new Error('not the same drawing twice');
       m.ms = ms;
     } catch (e) {
@@ -174,25 +181,28 @@ export async function testFamilies() {
       continue;
     }
     const { ms, ...kept } = m;
-    out[fx.file] = kept;
-    if (m.crossings <= fx.target_crossings) onTarget++;
-    const b = baseline[fx.file];
+    out[key] = kept;
+    if (duplicate && m.crossings <= fx.target_crossings) onTarget++;
+    const b = baseline[key];
     const worse = b ? DEFECTS.filter(k => (m[k] || 0) > (b[k] || 0)) : [];
     const better = b ? DEFECTS.filter(k => (m[k] || 0) < (b[k] || 0)) : [];
     const detail = DEFECTS.filter(k => k !== 'crossings' && m[k]).map(k => `${k} ${m[k]}`).join(', ') || 'no other defect';
-    if (worse.length && !update) {
+    if (!b && !update) {
+      failed++;
+      console.log(`  ❌ ${tag}: not in the baseline (node test-layout.mjs --update)`);
+    } else if (worse.length && !update) {
       failed++;
       console.log(`  ❌ ${tag}: worse than the baseline (${worse.map(k => `${k} ${b[k] || 0} → ${m[k]}`).join(', ')})`);
     } else {
       console.log(`  ✓  ${tag}: ${detail}${better.length ? ` (better: ${better.join(', ')})` : ''}, ` +
-        `crossings ${m.crossings} (target ≤ ${fx.target_crossings}), ${m.people} people, ${ms} ms`);
+        `crossings ${m.crossings} (target ≤ ${fx.target_crossings})${m.copies ? `, ${m.copies} drawn twice` : ''}, ${m.people} people, ${ms} ms`);
     }
   }
   if (update) {
     writeFileSync(BASE, JSON.stringify(out, null, 1) + '\n');
     console.log(`  baseline written: ${BASE}`);
   }
-  console.log(`\n=== Families: ${index.length - failed}/${index.length} passed, ${onTarget}/${index.length} on target ===\n`);
+  console.log(`\n=== Families: ${2 * index.length - failed}/${2 * index.length} passed (with and without copies), ${onTarget}/${index.length} on target ===\n`);
   return failed;
 }
 
