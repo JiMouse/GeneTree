@@ -184,5 +184,23 @@ Les textes 31 à 40 ont rejoint le corpus. Corpus : 40/40 justes, 239/239 person
 4. **Fautes de frappe** : « cancr », « soeure » (cas 33).
 5. **Chirurgie** : les qualificatifs sont gardés (« mastectomie prophylactique », « annexectomie bilatérale prophylactique ») (cas 40).
 
-Prochaine étape : écrire les textes 41 à 50 dans `nouveaux/` et mesurer avant toute correction.
+### 12/12/2026, textes 41 à 50, mesure avant correction (master `4f8fba9`)
+
+Textes écrits avant d'être passés dans le parseur, dans `nouveaux/` : 1 juste sur 10. Personnes : 89/98 (91 %). Détails : 53/62 (85 %). Trois personnes en trop. La très grande famille (texte 46, 80 lignes) est lue en 3 ms, avec toutes ses personnes.
+
+Par gravité pour CanRisk (« signalé » : le passage est listé dans « non ajoutés », l'utilisateur le voit) :
+
+| Texte | Écart | Signalé |
+|---|---|---|
+| 50 « la grand-mère… et sa fille, la tante de la patiente, un cancer… Cette tante a un fils » | **Le cancer de la tante est donné au cas index**, et trois personnes sont en trop (une fille et une deuxième tante) | non |
+| 44 courrier anglais | « has prostate cancer diagnosed at 62 » : le cas index perd son âge au diagnostic ; « one daughter aged 30 » perd l'âge | non |
+| 46 très grande famille | « 2 fils nés en 2005 et 2008 » : les deux fils reçoivent 2005 | non |
+| 47 « à l'âge de », « à environ 65 ans » | « décédé à environ 65 ans d'un cancer » : le cancer n'a pas d'âge (D1 non appliquée avec « environ ») | non |
+| 42 notes ATCDf | « oncle pat. : leucémie 30a » : la leucémie est perdue ; « G2P2 » (2 enfants) n'est pas lu | oui (leucémie) |
+| 41, 49 familles recomposées | « Sa mère s'est remariée et a eu une fille », « Sa mère a deux filles avec son nouveau conjoint » : demi-sœurs maternelles non créées | oui |
+| 45 fautes | « tantte », « sien » (pour sein), « poumonn » | oui |
+| 48 grossesses | « une fausse couche » du cas index n'est pas notée | non |
+| 43 sœur décédée, consultante | OK | — |
+
+Prochaine étape : corriger dans cet ordre, puis écrire les textes 51 à 60.
 

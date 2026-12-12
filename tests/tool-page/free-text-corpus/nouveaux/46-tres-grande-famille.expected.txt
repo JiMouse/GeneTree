@@ -1,0 +1,67 @@
+~Père: né(e) en 1950
++Grand-Père pat: décédé(e) (75 ans)
++Grand-Mère pat: décédé(e) (80 ans)
++Oncle pat: né(e) en 1945
++Cousin(e)
++Cousin(e)
++Cousin(e)
++Oncle pat: né(e) en 1947
++Cousin
++Cousin
++Oncle pat: né(e) en 1952
++Tante pat: cancer sein (50 ans), né(e) en 1948
++Cousin(e)
++Cousin(e)
++Cousin(e)
++Cousin(e)
++Tante pat: né(e) en 1955
++Cousine
++Cousine
+?+Arrière-grand-père pat
+?+Arrière-grand-mère pat
+?+Arrière-grand-père pat
+?+Arrière-grand-mère pat
++Grand-oncle pat: cancer estomac (60 ans), décédé(e) (60 ans)
++Grand-oncle pat
++Grand-oncle pat
++Grand-oncle pat
++Grand-tante pat
++Grand-tante pat
++Grand-tante pat
+~Mère: né(e) en 1953
++Grand-Père mat: cancer colon (70 ans), décédé(e) (70 ans)
++Grand-Mère mat: décédé(e) (90 ans)
++Oncle mat: né(e) en 1949
++Cousin
++Cousin
++Oncle mat: né(e) en 1951
++Cousine
++Tante mat: cancer ovaire (55 ans), né(e) en 1956
++Cousin(e)
++Cousin(e)
++Cousin(e)
++Tante mat: né(e) en 1960
++Cousin
++Cousin
+?+Arrière-grand-père mat
+?+Arrière-grand-mère mat
+?+Arrière-grand-père mat
+?+Arrière-grand-mère mat
++Grand-tante mat
++Grand-tante mat
++Grand-oncle mat
++Grand-oncle mat
++Grand-oncle mat
++Grand-oncle mat
++Grand-oncle mat
++Frère: né(e) en 1978
++Neveu/nièce
++Neveu/nièce
++Frère: né(e) en 1982
++Neveu
++Sœur: cancer sein (38 ans), né(e) en 1985
++Nièce
++Nièce
++Fils: né(e) en 2005
++Fils: né(e) en 2008
++Fille: né(e) en 2010
