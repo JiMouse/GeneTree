@@ -234,5 +234,18 @@ Par gravité pour CanRisk :
 | 60 notes « Côté paternel : - GP : …, - GM : … » | « GP » et « GM » (sans p/m) ne sont pas lus : la mort et le cancer du grand-père, la mort de la grand-mère sont perdus | oui (grand-père seul) |
 | 55, 57, 58, 59 | OK | — |
 
-Prochaine étape : corriger dans cet ordre, puis écrire les textes 61 à 70.
+### 12/12/2026, après la PR « corrections des textes 51 à 60 »
+
+Les textes 51 à 60 ont rejoint le corpus : 60/60 justes. Non-régression : sur 199 textes (corpus, 5 courriers réels anonymisés, textes des tests), seuls les 6 textes visés donnent une autre sortie que master.
+
+Erreurs silencieuses corrigées d'abord :
+1. **« le fils de sa sœur », « fille de son frère », « fils d'un oncle »** : l'enfant de l'apparenté nommé ensuite, décrit par la suite de la phrase. Le cancer du neveu n'est plus donné à la sœur, ni la leucémie de la nièce au frère (52). « Sa nièce, fille de son frère » n'est plus listée comme non placée. « Son cousin germain paternel, fils d'un oncle » donne l'oncle du côté dit du cousin (53).
+2. **« lui …, elle … »** après un couple : chacun le sien, et non le cas index (56). Une ellipse (« lui du poumon à 70 ans », « lui d'un infarctus à 80 ans ») précise l'organe ou la cause, avec D1.
+3. **Énumération puis verbe au pluriel** (« Sa mère, sa tante maternelle et sa grand-mère maternelle ont eu un cancer du sein ») : la maladie à chacune (51). Avec plusieurs âges (« à 45 et 50 ans »), un âge à chacune dans l'ordre.
+
+Puis :
+4. **Âges en lettres** (« à quarante-cinq ans »), **fourchettes** (« vers 50-55 ans », « entre 60 et 65 ans » : la borne basse, D9) (54).
+5. **« GP : », « GM : »** sous « Côté paternel » (60).
+
+Prochaine étape : écrire les textes 61 à 70 dans `nouveaux/` et mesurer avant toute correction.
 
