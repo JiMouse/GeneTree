@@ -14,11 +14,13 @@
 //    conventions (twins side by side, the eldest on the left, the man on the left of his wife).
 // 4. Coordinates: each block as close as possible to its parents and to its children, the order
 //    kept and a minimum gap between blocks (isotonic regression, pool adjacent violators).
+// Loaded as a plain script (tool.html: window.pedigree_layout), by require() (the tests) or as an ES module's
+// import (GenoTree, genotree-src/src/renderer/layoutEngine.js: globalThis.pedigree_layout).
 (function (root, factory) {
 	var api = factory();
 	if (typeof module === 'object' && module.exports) module.exports = api;
-	else root.pedigree_layout = api;
-}(this, function () {
+	if (root) root.pedigree_layout = api;
+}(typeof globalThis !== 'undefined' ? globalThis : this, function () {
 	'use strict';
 
 	var W_CROSS = 1000, W_TWINS = 2000, W_SIB = 10, W_SPOUSE = 5, W_SEX = 1;   // twins apart: worse than a crossing

@@ -15,19 +15,8 @@
  */
 
 import '../../../js/text-family.js';   // sets window.parseFamilyText, planFamilyText, textFamilyUpdated
-import { ONCOLOGICAL_DISEASES } from '../config/diseases.js';
+import { CODE_KEYS, conditionKey, keyCondition, isNoChildren } from './geneTreeFormat.js';
 import { TEXT_FAMILY_LANG } from './textFamilyLang.js';
-
-// GenoTree's cancer codes and GeneTree's disease keys (French table, English table)
-const CODE_KEYS = {
-  BC1: ['cancer_sein', 'breast_cancer'],      BC2: ['cancer_sein2', 'breast_cancer2'],
-  OC:  ['cancer_ovaire', 'ovarian_cancer'],   PRO: ['cancer_prostate', 'prostate_cancer'],
-  PAN: ['cancer_pancréas', 'pancreatic_cancer'], COL: ['cancer_colon', 'colon_cancer'],
-  GAS: ['cancer_estomac', 'stomach_cancer'],  LUN: ['cancer_poumon', 'lung_cancer'],
-  UTE: ['cancer_utérus', 'uterus_cancer'],    KID: ['cancer_rein', 'kidney_cancer'],
-  LIV: ['cancer_foie', 'liver_cancer'],       MEL: ['mélanome', 'melanoma'],
-  HEA: ['cancer_orl', 'head_cancer'],         POL: ['polypes', 'polypes'],
-};
 
 /** Date of the reader's last change ("2026-12-10"), shown beside the beta label. */
 export const freeTextUpdated = () => window.textFamilyUpdated || '';
@@ -35,21 +24,6 @@ export const freeTextUpdated = () => window.textFamilyUpdated || '';
 const zero = (id) => id == null || id === '' || String(id) === '0';
 const str = (v) => (v == null ? '' : String(v));
 const num = (v) => { const n = parseInt(v, 10); return isNaN(n) ? undefined : n; };
-
-function conditionKey(cond, li) {
-  const n = String(cond.name || '').toLowerCase();
-  const d = ONCOLOGICAL_DISEASES.find(x => x.name.toLowerCase() === n || String(x.nameEn || '').toLowerCase() === n);
-  return d && CODE_KEYS[d.code] ? CODE_KEYS[d.code][li] : (cond.name || '');
-}
-
-function keyCondition(key, age) {
-  const code = Object.keys(CODE_KEYS).find(c => CODE_KEYS[c].includes(key));
-  const d = code && ONCOLOGICAL_DISEASES.find(x => x.code === code);
-  const c = { name: d ? d.name : String(key).replace(/_/g, ' ') };
-  const a = num(age);
-  if (a !== undefined) c.age = a;
-  return c;
-}
 
 // GenoTree's display names have 13 characters at most (as its own default names:
 // "GP Pat.", "Oncle pat."): GeneTree's longer names are shortened the same way, and a name
@@ -81,7 +55,8 @@ const toIso = (d) => { const m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(d || '')
 const fromIso = (d) => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(d || ''); return m ? `${m[3]}/${m[2]}/${m[1]}` : ''; };
 
 function toRows(individuals, L, li) {
-  return individuals.map(ind => {
+  // a "SansEnfant" mark is not a person: not given to the reader
+  return individuals.filter(ind => !isNoChildren(ind)).map(ind => {
     const conds = ind.conditions || [];
     const row = {
       FamID: '1', Name: ind.display_name || ind.name, IndivID: ind.name,
