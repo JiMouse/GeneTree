@@ -204,5 +204,18 @@ Par gravité pour CanRisk (« signalé » : le passage est listé dans « non aj
 | 48 grossesses | « une fausse couche » du cas index ne crée pas de ligne FCS (D8). **Corrigé depuis** (D8 appliquée, PR « D7, D8 ») | non |
 | 43 sœur décédée, consultante | OK | — |
 
-Prochaine étape : corriger dans cet ordre, puis écrire les textes 51 à 60.
+### 12/12/2026, après la PR « corrections des textes 41 à 50 »
+
+Les textes 41 à 50 ont rejoint le corpus : 50/50 justes, 338/338 personnes, 287/287 détails, aucune personne en trop. Non-régression : sur 176 textes (corpus, 5 courriers réels anonymisés, textes des tests), seuls les 8 textes visés donnent une autre sortie que master.
+
+Règles ajoutées, par gravité pour CanRisk :
+1. **« la tante de la patiente »** n'est plus lu comme le cas index : le cancer de la tante n'est plus donné à la patiente (cas 50). « sa fille, la tante de la patiente » est une seule personne. « Cette tante », « ce frère » désignent l'apparenté déjà nommé. Sans « côté maternel », la tante prend le côté de la grand-mère nommée avant dans la phrase.
+2. **Âges** : « diagnosed at 62 », « aged 30 » (44) ; « 3 enfants : 2 fils nés en 2005 et 2008 » donne une année à chacun (46) ; « à environ 65 ans » (47).
+3. **ATCDf** : le point de « pat. » ou « mat. » ne coupe plus la phrase ; « G2P2 » donne 2 enfants au cas index (D7), avec ceux déjà nommés, sans doublon à l'ajout répété (42).
+4. **Familles recomposées** : « Sa mère s'est remariée et a eu une fille », « deux filles avec son nouveau conjoint » donnent des demi-sœurs maternelles (41, 49).
+5. **Fautes de frappe** : « tantte », « cancer du sien », « poumonn » (45).
+
+Limite connue, à mettre dans les textes 51 à 60 : un prédicat partagé par une énumération (« Sa mère, sa tante maternelle et sa cousine ont eu un cancer du sein ») ne donne la maladie à personne. Le passage est signalé, comme sur master.
+
+Prochaine étape : écrire les textes 51 à 60 dans `nouveaux/` et mesurer avant toute correction.
 
