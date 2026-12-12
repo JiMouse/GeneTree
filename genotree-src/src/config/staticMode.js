@@ -11,7 +11,7 @@ export const STATIC = true;
 
 // Tools offered in the static build, and the page that opens each one.
 export const STATIC_PAGES = {
-  clinician: 'medecin.html',
+  clinician: 'tool.html',
   patient:   'questionnaire.html',
   biometric: 'biometrie.html',
 };

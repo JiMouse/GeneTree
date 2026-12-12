@@ -4,10 +4,10 @@ if (typeof GT_LANG === 'undefined' || GT_LANG === 'fr') {
 var lang = {
     //menu bar (every page) and tool.html
     home:"Accueil",
-    nav_tool:"Outil",
+    nav_tool:"Interface médecin",
     guide:"Guide",
     user_friendly:"Interface patient",
-    genotree:"GenoTree (nouvelle interface)",
+    genotree:"Interface médecin (v2)",
     greeting : "Bonjour",
     title:"GeneTree",
     subtitle:"Un outil intégré pour construire un arbre généalogique, téléchargeable en fichier BOADICEA, et l'histoire clinique d'une famille.",

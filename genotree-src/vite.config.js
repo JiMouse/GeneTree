@@ -20,7 +20,7 @@ export default defineConfig({
       // One page per tool, plus index.html to choose one.
       input: {
         index:         resolve(__dirname, 'index.html'),
-        medecin:       resolve(__dirname, 'medecin.html'),
+        tool:          resolve(__dirname, 'tool.html'),
         questionnaire: resolve(__dirname, 'questionnaire.html'),
         biometrie:     resolve(__dirname, 'biometrie.html'),
       },

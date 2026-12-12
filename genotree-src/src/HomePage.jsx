@@ -113,7 +113,7 @@ function MenuBar() {
     { href: GENETREE,                         label: t('home.nav.home'), icon: '⌂' },
     { href: `${GENETREE}tool.html`,         label: t('home.nav.tool') },
     { href: `${GENETREE}docs/patient.html`,  label: t('home.nav.patient') },
-    { href: 'index.html',                     label: t('home.nav.genotree'), current: true },
+    { href: 'tool.html',                      label: t('home.nav.genotree'), current: true },
     { href: `${GENETREE}docs/guide.html`,    label: t('home.nav.guide'), icon: 'ℹ' },
     { href: `${GENETREE}docs/about.html`,    label: t('home.nav.about') },
   ];
