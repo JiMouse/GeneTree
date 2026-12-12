@@ -24,7 +24,7 @@ npm install          # once
 npm run dev          # http://localhost:5173/medecin.html, questionnaire.html…; reloads on every change
 npm run build        # the compiled site in dist/ (what GitHub publishes)
 npm run preview      # serves dist/ to check the build
-npm run test:layout  # layout test of the pedigree renderer
+npm run test:layout  # layout of the pedigree, without a browser: complex_example1 and GeneTree's 21 test families
 npm run test:free-text  # free-text family history, without a browser
 ```
 
@@ -37,7 +37,7 @@ Publishing is automatic: on every push to `master`, the GitHub Action `../.githu
 - Box-select (Shift + drag) to select multiple nodes at once
 - Keyboard shortcuts: Ctrl/Cmd+Z (undo), Ctrl/Cmd+Shift+Z (redo), Delete/Backspace, arrow keys (navigate family: UP=father, Shift+UP=mother, DOWN=child, LEFT/RIGHT=siblings), Escape (deselect)
 - Full undo/redo history
-- Auto-layout engine with generation-aware node placement
+- Auto-layout with GeneTree's engine (`../js/layout.js`, the one `tool.html` uses, loaded by `src/renderer/layoutEngine.js`): generations, the order of each generation chosen to avoid crossings (twins side by side, the eldest on the left when *sort by birth order* is on, the man on the left of his wife), each family under its parents. The lines of two families that would lie on each other are drawn on two heights (`src/renderer/relationship-geometry.js`). GenoTree's former placement stays in `pedigree-renderer.js` (`engine: 'legacy'`); a person drawn twice (Bennett), which GeneTree can do to avoid a crossing, is not drawn by GenoTree.
 - Floating context menu per node: add parents, partner, sibling, child, foetus/pregnancy outcome, or delete
 - Merge individuals: select two individuals (Shift+Click), click Merge to fuse them into one — resolves field conflicts interactively, auto-detects consanguinity, fully undoable
 - Quick-family creator: nuclear family, three-generation, or fully custom structure
@@ -67,7 +67,7 @@ Publishing is automatic: on every push to `master`, the GitHub Action `../.githu
 - GenoTree native JSON
 - BOADICEA v4 TSV
 - CanRisk v4 text (`##CanRisk` header)
-- GeneTree JSON
+- GeneTree JSON (`src/utils/geneTreeFormat.js`): diseases 1 to 3 and the *Option* column (twins JumMZ/JumDZ, FCS, IMG, adopted, pregnancy, *SansEnfant*: a couple with no children, drawn with Bennett's bar and left out of the exports and the clinical notes)
 - FHIR R4 Bundle JSON
 - GEDCOM 5.5.5
 
@@ -75,7 +75,7 @@ Publishing is automatic: on every push to `master`, the GitHub Action `../.githu
 - GenoTree native JSON
 - BOADICEA v4 TSV (`.txt`) — loadable directly into BOADICEA risk calculator
 - CanRisk v4 text — loadable into canrisk.org, including full questionnaire data
-- GeneTree JSON
+- GeneTree JSON — diseases 1 to 3 and the *Option* column, as GeneTree reads them
 - GEDCOM 5.5.5 (`.ged`)
 - FHIR R4 Bundle JSON
 - PNG image (2× pixel ratio, tight bounds)
