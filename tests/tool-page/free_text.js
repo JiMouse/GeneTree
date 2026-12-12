@@ -336,6 +336,15 @@ same('1 sister, 41, well.', '+Sœur: 41 ans');
 // typos; an operation with its qualifiers
 same('Sa mere a eu un cancr du sein a 47ans. Elle a une soeure de 40 ans.', '+Sœur: 40 ans / ~Mère: cancer sein (47 ans)');
 same('Sa mère a eu une annexectomie bilatérale prophylactique à 45 ans.', '~Mère: annexectomie bilatérale prophylactique (45 ans)');
+// D8: a miscarriage is an FCS row (child of the person, as the tool's button), not a comment
+same('Sa mère a fait deux fausses couches.', '+FCS / +FCS2');
+same('Elle a eu 3 grossesses : une fausse couche, un fils de 10 ans et une fille décédée à la naissance.', '+Conjoint(e) / +Fils: 10 ans / +Fille: décédé(e) / +FCS');
+same('Pas de fausse couche.', '');
+unit('FCS rows: children of both parents, sex unknown, option FCS, not added again', () => {
+  const p = plan('Sa mère a fait deux fausses couches.'), f = row(p, 'FCS'), m = row(p, 'Mère'), d = row(p, 'Père');
+  expect(f.MothID === m.IndivID && f.FathID === d.IndivID && f.Sex === 'U' && f.Option === 'FCS', JSON.stringify(f));
+  expect(summary(plan('Sa mère a fait deux fausses couches.', fr, p.rows)) === '', 'applied twice');
+});
 // the corpus of invented histories (free-text-corpus/, plan in PLAN.md): every text read as a clinician expects
 unit('free-text corpus: every text read as expected (free-text-corpus/run.js)', () => {
   const bad = require('./free-text-corpus/run.js').all().filter(c => !c.result.pass).map(c => c.name);

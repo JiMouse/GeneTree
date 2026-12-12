@@ -1,6 +1,6 @@
 # Résultats du corpus texte libre
 
-`js/text-family.js` du 2026-12-12. 1/10 textes justes · personnes 89/98 (91 %) · détails 53/61 (87 %) · en trop 3 · signalés 0/0.
+`js/text-family.js` du 2026-12-12. 2/10 textes justes · personnes 90/98 (92 %) · détails 53/61 (87 %) · en trop 3 · signalés 0/0.
 
 | Texte | | Personnes | Détails | En trop | Signalés |
 |---|---|---|---|---|---|
@@ -11,6 +11,6 @@
 | 45-fautes-variees | **FAIL** | 3/6 | 2/3 | 0 |  |
 | 46-tres-grande-famille | **FAIL** | 59/59 | 26/27 | 0 |  |
 | 47-a-l-age-de-environ | **FAIL** | 3/3 | 3/4 | 0 |  |
-| 48-grossesses | **FAIL** | 2/3 | 2/2 | 0 |  |
+| 48-grossesses | OK | 3/3 | 2/2 | 0 |  |
 | 49-parents-separes | **FAIL** | 1/3 | 2/2 | 0 |  |
 | 50-branche-et-reprise | **FAIL** | 4/4 | 2/3 | 3 |  |
