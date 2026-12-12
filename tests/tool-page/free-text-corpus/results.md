@@ -1,6 +1,6 @@
 # Résultats du corpus texte libre
 
-`js/text-family.js` du 2026-12-12. 40/40 textes justes · personnes 240/240 (100 %) · détails 226/226 (100 %) · en trop 0 · signalés 7/7.
+`js/text-family.js` du 2026-12-12. 50/50 textes justes · personnes 338/338 (100 %) · détails 287/287 (100 %) · en trop 0 · signalés 7/7.
 
 | Texte | | Personnes | Détails | En trop | Signalés |
 |---|---|---|---|---|---|
@@ -44,3 +44,13 @@
 | 38-pronoms-groupes | OK | 6/6 | 2/2 | 0 |  |
 | 39-tableau-copie-dpi | OK | 6/6 | 3/3 | 0 |  |
 | 40-negation-incertitude | OK | 3/3 | 3/3 | 0 |  |
+| 41-recomposee-parents | OK | 3/3 | 1/1 | 0 |  |
+| 42-atcdf-dpi | OK | 8/8 | 4/4 | 0 |  |
+| 43-apparente-decede-consultante | OK | 3/3 | 6/6 | 0 |  |
+| 44-courrier-anglais | OK | 6/6 | 9/9 | 0 |  |
+| 45-fautes-variees | OK | 6/6 | 3/3 | 0 |  |
+| 46-tres-grande-famille | OK | 59/59 | 27/27 | 0 |  |
+| 47-a-l-age-de-environ | OK | 3/3 | 4/4 | 0 |  |
+| 48-grossesses | OK | 3/3 | 2/2 | 0 |  |
+| 49-parents-separes | OK | 3/3 | 2/2 | 0 |  |
+| 50-branche-et-reprise | OK | 4/4 | 3/3 | 0 |  |
