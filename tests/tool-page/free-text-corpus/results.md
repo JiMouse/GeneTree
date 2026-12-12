@@ -1,6 +1,6 @@
 # Résultats du corpus texte libre
 
-`js/text-family.js` du 2026-12-12. 50/50 textes justes · personnes 338/338 (100 %) · détails 287/287 (100 %) · en trop 0 · signalés 7/7.
+`js/text-family.js` du 2026-12-12. 60/60 textes justes · personnes 382/382 (100 %) · détails 314/314 (100 %) · en trop 0 · signalés 9/9.
 
 | Texte | | Personnes | Détails | En trop | Signalés |
 |---|---|---|---|---|---|
@@ -54,3 +54,13 @@
 | 48-grossesses | OK | 3/3 | 2/2 | 0 |  |
 | 49-parents-separes | OK | 3/3 | 2/2 | 0 |  |
 | 50-branche-et-reprise | OK | 4/4 | 3/3 | 0 |  |
+| 51-enumeration-predicat-partage | OK | 4/4 | 3/3 | 0 |  |
+| 52-neveux-periphrase | OK | 4/4 | 2/2 | 0 |  |
+| 53-cousin-germain | OK | 4/4 | 1/1 | 0 |  |
+| 54-ages-en-lettres-fourchettes | OK | 5/5 | 4/4 | 0 |  |
+| 55-plusieurs-cancers | OK | 1/1 | 3/3 | 0 |  |
+| 56-couple-lui-elle | OK | 2/2 | 4/4 | 0 |  |
+| 57-dpi-ras | OK | 7/7 | 2/2 | 0 |  |
+| 58-anglais-cousins | OK | 7/7 | 1/1 | 0 | 1/1 |
+| 59-jumelle-de-la-mere-beau-pere | OK | 4/4 | 3/3 | 0 | 1/1 |
+| 60-dpi-branches-tirets | OK | 6/6 | 4/4 | 0 |  |

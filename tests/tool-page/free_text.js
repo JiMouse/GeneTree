@@ -365,6 +365,26 @@ same('Sa mère a deux filles avec son nouveau conjoint.', '+Autre conjoint de la
 same('Sa tantte paternelle : cancer du sien à 48 ans. Son grand pere maternel a eu un cancer du poumonn à 70 ans.',
   '+Grand-Père pat / +Grand-Mère pat / +Tante pat: cancer sein (48 ans) / +Grand-Père mat: cancer poumon (70 ans) / +Grand-Mère mat');
 unit('G2P2 applied twice: no more children', () => { const p = plan('G2P2.'); expect(summary(plan('G2P2.', fr, p.rows)) === '', summary(plan('G2P2.', fr, p.rows))); });
+// "le fils de sa sœur", "fille de son frère", "fils d'un oncle": the child, described by what follows
+same('Le fils de sa sœur a eu un cancer du testicule à 25 ans. Sa nièce, fille de son frère, a une leucémie.',
+  '+Sœur / +Conjoint(e) de Sœur / +Neveu: cancer du testicule (25 ans) / +Frère / +Conjoint(e) de Frère / +Nièce: leucémie');
+same('La fille de son oncle paternel a eu un cancer du sein.', '+Grand-Père pat / +Grand-Mère pat / +Oncle pat / +Conjoint(e) de Oncle pat / +Cousine: cancer sein');
+same('Le fils de son fils a une mucoviscidose.', '+Conjoint(e) / +Fils / +Conjoint(e) de Fils / +Petit-fils: mucoviscidose');
+same('Son cousin germain paternel, fils d\'un oncle, a eu un cancer du côlon à 38 ans.', '+Grand-Père pat / +Grand-Mère pat / +Oncle pat / +Conjoint(e) de Oncle pat / +Cousin: cancer colon (38 ans)');
+// ", lui du poumon à 70 ans, elle du pancréas à 75 ans": one of the couple each, not the index case
+same('Ses grands-parents paternels sont décédés tous les deux d\'un cancer, lui du poumon à 70 ans, elle du pancréas à 75 ans.',
+  '+Grand-Père pat: cancer poumon (70 ans), décédé(e) (70 ans) / +Grand-Mère pat: cancer pancréas (75 ans), décédé(e) (75 ans)');
+same('Ses parents sont décédés, lui d\'un infarctus à 80 ans, elle d\'un cancer du sein à 78 ans.', '~Père: infarctus (80 ans), décédé(e) (80 ans) / ~Mère: cancer sein (78 ans), décédé(e) (78 ans)');
+// relatives only listed, then a plural verb: each of them; ages in that order
+same('Sa mère, sa tante maternelle et sa grand-mère maternelle ont eu un cancer du sein.', '+Grand-Père mat / +Grand-Mère mat: cancer sein / +Tante mat: cancer sein / ~Mère: cancer sein');
+same('Son père et son oncle paternel sont décédés d\'un cancer du côlon.', '+Grand-Père pat / +Grand-Mère pat / +Oncle pat: cancer colon, décédé(e) / ~Père: cancer colon, décédé(e)');
+same('Sa mère et sa sœur ont eu un cancer du sein à 45 et 50 ans.', '+Sœur: cancer sein (50 ans) / ~Mère: cancer sein (45 ans)');
+same('Sa mère a un cancer et sa sœur a un mélanome.', '+Sœur: mélanome / ~Mère: cancer');
+// an age in words; a range (D9: the lower bound); "GP :", "GM :" under "Côté paternel"
+same('Sa mère a eu un cancer du sein à quarante-cinq ans.', '~Mère: cancer sein (45 ans)');
+same('Sa tante maternelle a eu un cancer de l\'ovaire vers 50-55 ans.', '+Grand-Père mat / +Grand-Mère mat / +Tante mat: cancer ovaire (50 ans)');
+same('Son père a eu un cancer du côlon entre 60 et 65 ans.', '~Père: cancer colon (60 ans)');
+same('Côté paternel :\n- GP : DCD 80 ans, K prostate 75 ans\n- GM : DCD 85 ans', '+Grand-Père pat: cancer prostate (75 ans), décédé(e) (80 ans) / +Grand-Mère pat: décédé(e) (85 ans)');
 // the corpus of invented histories (free-text-corpus/, plan in PLAN.md): every text read as a clinician expects
 unit('free-text corpus: every text read as expected (free-text-corpus/run.js)', () => {
   const bad = require('./free-text-corpus/run.js').all().filter(c => !c.result.pass).map(c => c.name);
