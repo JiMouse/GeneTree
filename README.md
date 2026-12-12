@@ -42,16 +42,17 @@ The institution that uses GeneTree remains responsible for the processing of the
 | Page | Role |
 |---|---|
 | `index.html` | Home page: one box per tool (GeneTree and GenoTree), documentation links |
-| `tool.html` | The tool: table, pedigree, text, exports (menu bar: *Outil* / *Tool*) |
+| `tool.html` | The tool: table, pedigree, text, exports (menu bar: *Interface médecin* / *Clinician interface*) |
 | `docs/patient.html` | Patient interface |
 | `docs/guide.html`, `docs/about.html` | Guide and description |
 | `genotree/index.html` | GenoTree, built from `genotree-src/`: choice of tool |
-| `genotree/medecin.html` | GenoTree: clinician interface |
+| `genotree/tool.html` | GenoTree: clinician interface (menu bar: *Interface médecin (v2)* / *Clinician interface (v2)*) |
+| `genotree/medecin.html` | Former address: it forwards to `genotree/tool.html` |
 | `genotree/questionnaire.html` | GenoTree: patient questionnaire |
 | `genotree/biometrie.html` | GenoTree: growth assessment |
 | `docs/user-interface.html` | Former address: it forwards to the patient interface |
 
-Every page has the same menu bar: *Accueil* (home page) · *Outil* (`tool.html`) · *Interface patient* · *GenoTree* · *Guide* · *À propos* (in English: *Home · Tool · Patient interface · GenoTree · Guide · About*). The link of the page being shown is highlighted.
+Every page has the same menu bar: *Accueil* (home page) · *Interface médecin* (`tool.html`) · *Interface patient* · *Interface médecin (v2)* (`genotree/tool.html`) · *Guide* · *À propos* (in English: *Home · Clinician interface · Patient interface · Clinician interface (v2) · Guide · About*). The link of the page being shown is highlighted.
 
 ## GenoTree
 

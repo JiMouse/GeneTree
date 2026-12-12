@@ -4,10 +4,10 @@ if (typeof GT_LANG === 'undefined' || GT_LANG === 'eng') {
 var lang = {
     //menu bar (every page) and tool.html
     home:"Home",
-    nav_tool:"Tool",
+    nav_tool:"Clinician interface",
     guide:"Guide",
     user_friendly:"Patient interface",
-    genotree:"GenoTree (new interface)",
+    genotree:"Clinician interface (v2)",
     greeting : "Hello",
     title:"GeneTree",
     subtitle:"An integrated tool to build a family tree, downloadable as a BOADICEA file, and the clinical history of a family.",
