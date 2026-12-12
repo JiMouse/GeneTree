@@ -325,6 +325,17 @@ same('Le père a une sœur décédée d\'un cancer de l\'ovaire à 56 ans et un 
 same('Sa mère a eu un cancer du sein ? à confirmer.', '~Mère: cancer sein');
 same('Son père aurait eu un cancer du côlon vers 60 ans.', '~Père: cancer colon (60 ans)');
 same('Sa tante maternelle a peut-être eu un cancer de l\'ovaire.', '+Grand-Père mat / +Grand-Mère mat / +Tante mat: cancer ovaire');
+// "; ses deux fils", ", ses deux fils": the relative the clause before was about
+same('Son oncle paternel a eu un cancer de l\'estomac à 60 ans ; ses deux fils sont en bonne santé.', '+Grand-Père pat / +Grand-Mère pat / +Oncle pat: cancer estomac (60 ans) / +Conjoint(e) de Oncle pat / +Cousin / +Cousin2');
+same('Son oncle paternel a eu un cancer de l\'estomac, ses deux fils vont bien.', '+Grand-Père pat / +Grand-Mère pat / +Oncle pat: cancer estomac / +Conjoint(e) de Oncle pat / +Cousin / +Cousin2');
+// a table copied from the patient record: the age alone in the next column
+same('Mère\tCancer du sein\t46', '~Mère: cancer sein (46 ans)');
+// English abbreviations: MGM, PGF, "breast ca", "d. 75", "41, well"
+same('MGM breast ca at 55. PGF prostate ca at 70, d. 75.', '+Grand-Père mat / +Grand-Mère mat: cancer sein (55 ans) / +Grand-Père pat: cancer prostate (70 ans), décédé(e) (75 ans) / +Grand-Mère pat');
+same('1 sister, 41, well.', '+Sœur: 41 ans');
+// typos; an operation with its qualifiers
+same('Sa mere a eu un cancr du sein a 47ans. Elle a une soeure de 40 ans.', '+Sœur: 40 ans / ~Mère: cancer sein (47 ans)');
+same('Sa mère a eu une annexectomie bilatérale prophylactique à 45 ans.', '~Mère: annexectomie bilatérale prophylactique (45 ans)');
 // the corpus of invented histories (free-text-corpus/, plan in PLAN.md): every text read as a clinician expects
 unit('free-text corpus: every text read as expected (free-text-corpus/run.js)', () => {
   const bad = require('./free-text-corpus/run.js').all().filter(c => !c.result.pass).map(c => c.name);
