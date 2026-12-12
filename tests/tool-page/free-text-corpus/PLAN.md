@@ -106,7 +106,7 @@ Un courrier réel ne va **jamais** dans le dépôt, qui est public. On en écrit
 | U2 | *Ajouter à l'arbre* | Lignes ajoutées, arbre redessiné, texte du compte rendu mis à jour |
 | U3 | Ctrl+Z après l'ajout | Tout l'ajout est annulé d'un coup |
 | U4 | Modifier le texte après *Analyser* | L'aperçu disparaît |
-| U5 | Même texte ajouté deux fois | Champs des personnes déjà présentes mis à jour, le nouveau ajouté (D4) ; aujourd’hui, ajoutées en double |
+| U5 | « Elle a une sœur. Sa mère a eu un cancer du sein à 48 ans. » ajouté deux fois | Deux sœurs ; la mère a un seul cancer du sein (D4). Aujourd'hui, elle en a deux |
 | U6 | Texte sans rien de reconnu | Message d'aide avec un exemple |
 | U7 | Page anglaise | Libellés en anglais et texte anglais lu |
 | U8 | GenoTree sans cas index désigné | Message demandant de désigner le cas index |
@@ -122,7 +122,7 @@ Les attendus du corpus suivent ces règles.
 - **D1. « Décédé d'un cancer du côlon à 52 ans », et aussi « décédé à 52 ans d'un cancer du côlon »** : 52 ans est à la fois l'âge au décès et l'âge au diagnostic, quel que soit l'ordre des mots. CanRisk dispose ainsi d'un âge au diagnostic.
 - **D2. Grand-oncle ou grand-tante sans branche** (« une grand-tante maternelle ») : signalé dans « non ajoutés », jamais placé d'office du côté de la GMM ou du GPM.
 - **D3. Consanguinité** (« parents cousins germains ») : signalée seulement, sans créer de boucle.
-- **D4. Texte ajouté deux fois** : les champs des personnes déjà présentes sont mis à jour, et ce qui est nouveau est ajouté. Le détail reste à préciser (voir la PR).
+- **D4. Texte ajouté deux fois** : une personne nommée par son lien unique (mère, père, grands-parents, cas index) est **mise à jour** : ses champs sont complétés, et une maladie déjà présente avec le même âge n'est pas ajoutée une deuxième fois. Un apparenté que le texte compte (« une sœur », « 2 oncles paternels ») est **ajouté** : ajouter deux fois « Elle a une sœur » donne deux sœurs. Ce cas ne peut pas être écrit dans le corpus, qui part toujours de la famille par défaut : il se vérifie dans `free_text.js` (test « the same text applied twice ») et par U5.
 - **D5. Facteurs de risque** (« fumeur », « (tabac) ») : pas encore décidé ; aucun attendu ne les compte.
 
 ## 8. Premier passage (12/12/2026, master `a34e7db`, décisions D1 à D3 appliquées)
