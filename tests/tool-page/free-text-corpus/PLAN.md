@@ -68,7 +68,7 @@ Phénomènes à lire :
 | Consanguinité, adoption, fausses couches | 18 |
 | Histoire longue des deux côtés | 19 |
 
-À ajouter ensuite : un parent décédé jeune avec son âge en année seule, plusieurs unions du cas index, un cas index masculin avec « Monsieur » en milieu de texte, des fautes de frappe (« cancr », « soeure »), un texte très long (50 apparentés) pour le temps de réponse, des maladies rares (mode HPO), et l'anglais télégraphique (« PGF », « MGM »).
+Couverts par les textes 31 à 40 : unions du cas index, « Monsieur » en milieu de texte, fautes de frappe, grande famille (temps de réponse), maladies rares, années seules, anglais abrégé, tableau copié du DPI, incertitude. À ajouter ensuite : un texte de 50 apparentés ou plus, des fautes de frappe plus variées, des abréviations de DPI (« ATCDf », « Mme X G2P2 »), des familles recomposées côté parents, un cas index décédé (courrier pour un apparenté), des courriers en anglais rédigés.
 
 ## 4. Boucle d'itération
 
@@ -174,4 +174,15 @@ Textes écrits avant d'être passés dans le parseur, dans `nouveaux/` : 5 juste
 | 40 négation, incertitude | FAIL | « mastectomie prophylactique » devient « mastectomie » |
 
 Plus grave pour CanRisk : 38, puis 39 et 34. L'incertitude de « ? à confirmer » (40) est volontairement ignorée : l'antécédent est saisi comme certain (D6).
+
+### 12/12/2026, après la PR « corrections des textes 31 à 40 »
+
+Les textes 31 à 40 ont rejoint le corpus. Corpus : 40/40 justes, 239/239 personnes, 227/227 détails, aucune personne en trop, 7/7 passages signalés. Règles ajoutées, par gravité pour CanRisk :
+1. **« ; ses deux fils », « , ses deux fils »** : les enfants de l'apparenté dont parle la proposition précédente (cas 38). « Il a deux fils. » dans une nouvelle phrase reste attribué au cas index, faute de pouvoir trancher.
+2. **Tableau copié du DPI** : un nombre seul en fin de ligne, juste après la maladie, est l'âge au diagnostic (cas 39).
+3. **Anglais abrégé** : MGM, MGF, PGM, PGF ; « breast ca » ; « d. 75 » et « DCD 70 » (âge au décès sans « à ») ; « 41, well » (cas 34).
+4. **Fautes de frappe** : « cancr », « soeure » (cas 33).
+5. **Chirurgie** : les qualificatifs sont gardés (« mastectomie prophylactique », « annexectomie bilatérale prophylactique ») (cas 40).
+
+Prochaine étape : écrire les textes 41 à 50 dans `nouveaux/` et mesurer avant toute correction.
 

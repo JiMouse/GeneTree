@@ -1,6 +1,6 @@
 # Résultats du corpus texte libre
 
-`js/text-family.js` du 2026-12-12. 30/30 textes justes · personnes 178/178 (100 %) · détails 173/173 (100 %) · en trop 0 · signalés 7/7.
+`js/text-family.js` du 2026-12-12. 40/40 textes justes · personnes 239/239 (100 %) · détails 227/227 (100 %) · en trop 0 · signalés 7/7.
 
 | Texte | | Personnes | Détails | En trop | Signalés |
 |---|---|---|---|---|---|
@@ -34,3 +34,13 @@
 | 28-negations-cote | OK | 2/2 | 1/1 | 0 |  |
 | 29-genetique-bilateral | OK | 5/5 | 5/5 | 0 |  |
 | 30-petits-enfants-ambigu | OK | 4/4 | 0/0 | 0 | 1/1 |
+| 31-unions-du-cas-index | OK | 5/5 | 6/6 | 0 |  |
+| 32-monsieur-en-milieu-de-texte | OK | 4/4 | 6/6 | 0 |  |
+| 33-fautes-de-frappe | OK | 3/3 | 3/3 | 0 |  |
+| 34-anglais-abrege | OK | 6/6 | 5/5 | 0 |  |
+| 35-maladies-rares | OK | 3/3 | 4/4 | 0 |  |
+| 36-annees-seules | OK | 2/2 | 4/4 | 0 |  |
+| 37-grande-famille | OK | 23/23 | 18/18 | 0 |  |
+| 38-pronoms-groupes | OK | 6/6 | 2/2 | 0 |  |
+| 39-tableau-copie-dpi | OK | 6/6 | 3/3 | 0 |  |
+| 40-negation-incertitude | OK | 3/3 | 3/3 | 0 |  |
