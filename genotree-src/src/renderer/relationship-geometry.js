@@ -1,0 +1,178 @@
+/**
+ * Geometry of the lines between people: partners, the line down to the children (the "rail"), each
+ * child's line, twins, and Bennett's bar for a couple with no children ("SansEnfant" mark).
+ *
+ * Pure (no React): relationship-renderer.jsx draws these segments, and test-layout.mjs measures them.
+ *
+ * Two families whose rails would lie on each other at the same height are drawn on two heights, as in
+ * GeneTree's tool.html (js/pedigree.js, sibship_levels): the family whose line comes down over the
+ * other's children is drawn higher, so that lines never overlap and cross only where they must. Unlike
+ * tool.html, only the families that clash move: in each group of them the highest at the usual height,
+ * the others one step lower each; a family that clashes with none keeps the usual height.
+ */
+
+export const NODE_SIZE = 30;      // matches symbol_size in PedigreeRenderer
+const RAIL = 60;                  // usual height of the rail under the couple
+const LEVEL_STEP = 12;            // between two rails drawn one under the other
+const BAR = 12;                   // half width of the "no children" bar
+
+/** Relationships from direct parent references: one per couple with its children. */
+export function buildRelationships(individuals) {
+    const relationships = [];
+    const processed = new Set();
+    individuals.forEach(child => {
+        if (child.father && child.mother && !processed.has(child.name)) {
+            const siblings = individuals.filter(ind => ind.father === child.father && ind.mother === child.mother);
+            siblings.forEach(sib => processed.add(sib.name));
+            relationships.push({
+                id: `rel_${child.father}_${child.mother}`,
+                partners: [child.father, child.mother],
+                children: siblings.map(sib => ({ id: sib.name })),
+            });
+        }
+    });
+    return relationships;
+}
+
+// where the line to the children leaves the couple: the engine's point (a fraction of the way from the
+// first partner to the second, kept when someone is dragged), otherwise half way
+function dropX(p1, p2) {
+    const t = p1.drops?.[p2.id] ?? (p2.drops?.[p1.id] !== undefined ? 1 - p2.drops[p1.id] : 0.5);
+    return p1.x + (p2.x - p1.x) * t;
+}
+
+/**
+ * @returns [{ id, partners: [p1, p2], midX, midY, railY, consanguineous, divorced, informal,
+ *             segments: [{ key, kind, x1, y1, x2, y2 }] }]
+ *   kind: partner, partner2 (consanguinity), drop (couple to rail), rail, child, twin, nochild (bar)
+ */
+export function relationshipGeometry(nodes, data) {
+    if (!nodes || nodes.length === 0 || !data || !data.individuals) return [];
+    const nodeMap = new Map(nodes.map(n => [n.id, n]));
+    const individualMap = new Map(data.individuals.map(i => [i.name, i]));
+    const relationships = data.relationships || buildRelationships(data.individuals);
+
+    const fams = [];
+    for (const rel of relationships) {
+        const p1 = nodeMap.get(rel.partners[0]);
+        const p2 = nodeMap.get(rel.partners[1]);
+        if (!p1 || !p2) continue;
+        const ind1 = individualMap.get(rel.partners[0]);
+        const ind2 = individualMap.get(rel.partners[1]);
+        const kids = rel.children.map(c => ({ ...c, n: nodeMap.get(c.id), ind: individualMap.get(c.id) })).filter(k => k.n);
+        const midY = (p1.y + p2.y) / 2;
+        fams.push({
+            id: rel.id, partners: [p1, p2], kids,
+            midX: kids.length ? dropX(p1, p2) : (p1.x + p2.x) / 2, midY,
+            consanguineous: kids.some(k => k.ind && k.ind.consanguineous),
+            divorced: (ind1?.divorced || ind2?.divorced) === true,
+            informal: (ind1?.informal || ind2?.informal) === true,
+        });
+    }
+
+    // x of each line hanging from the rail: one per child, one per group of twins
+    for (const f of fams) {
+        const points = [], groups = new Map();
+        for (const k of f.kids) {
+            const g = k.ind?.mztwin ? `mz:${k.ind.mztwin}` : k.ind?.dztwin ? `dz:${k.ind.dztwin}` : null;
+            if (!g) { points.push(k.n.x); continue; }
+            if (!groups.has(g)) groups.set(g, []);
+            groups.get(g).push(k);
+        }
+        // a twin "group" of one is drawn as a single child
+        for (const [g, ks] of [...groups]) if (ks.length < 2) { points.push(ks[0].n.x); groups.delete(g); }
+        for (const ks of groups.values()) points.push(ks.reduce((s, k) => s + k.n.x, 0) / ks.length);
+        f.points = points;
+        f.twinGroups = groups;
+        f.kidY = f.kids.length ? Math.min(...f.kids.map(k => k.n.y)) : null;
+    }
+
+    // levels: families whose rails share a height and overlap
+    const bars = fams.filter(f => f.kids.length);
+    const above = bars.map(() => []);
+    for (let i = 0; i < bars.length; i++) for (let j = i + 1; j < bars.length; j++) {
+        const a = bars[i], b = bars[j];
+        if (Math.abs(a.kidY - b.kidY) > 1 || Math.abs(a.midY - b.midY) > 1) continue;
+        const alo = Math.min(a.midX, ...a.points), ahi = Math.max(a.midX, ...a.points);
+        const blo = Math.min(b.midX, ...b.points), bhi = Math.max(b.midX, ...b.points);
+        if (Math.min(ahi, bhi) - Math.max(alo, blo) <= 1) continue;
+        const aOverB = a.midX > blo - 1 && a.midX < bhi + 1, bOverA = b.midX > alo - 1 && b.midX < ahi + 1;
+        if (aOverB && !bOverA) above[i].push(j);
+        else if (bOverA && !aOverB) above[j].push(i);
+        else if (a.midX < b.midX) above[i].push(j);
+        else above[j].push(i);
+    }
+    const level = [], seen = [];
+    const lvl = (i) => {
+        if (level[i] !== undefined) return level[i];
+        if (seen[i]) return 0;      // a cycle: keep it simple
+        seen[i] = true;
+        let l = 0;
+        for (const j of above[i]) l = Math.max(l, lvl(j) + 1);
+        return (level[i] = l);
+    };
+    // families tied by clashes: in each group the highest level at the usual height, the others below it;
+    // a family that clashes with none keeps the usual height
+    const group = bars.map((_, i) => i);
+    const find = (i) => (group[i] === i ? i : (group[i] = find(group[i])));
+    above.forEach((js, i) => js.forEach(j => { group[find(i)] = find(j); }));
+    const top = new Map();
+    bars.forEach((b, i) => { b.level = lvl(i); b.group = find(i); top.set(b.group, Math.max(top.get(b.group) || 0, b.level)); });
+
+    for (const f of fams) {
+        const { partners: [p1, p2] } = f;
+        const seg = [];
+        const add = (key, kind, x1, y1, x2, y2) => seg.push({ key, kind, x1, y1, x2, y2 });
+        add('partner', 'partner', p1.x, p1.y, p2.x, p2.y);
+        if (f.consanguineous) add('partner2', 'partner2', p1.x, p1.y + 4, p2.x, p2.y + 4);
+        f.segments = seg;
+        if (!f.kids.length) continue;
+
+        // the rail: at the usual height, the families below it one step lower each
+        const kidTop = f.kidY - NODE_SIZE / 2;
+        let railY = f.midY + RAIL;
+        const max = f.group !== undefined ? top.get(f.group) || 0 : 0;
+        if (max) {
+            const room = (kidTop - 4) - railY;
+            const step = Math.max(0, Math.min(LEVEL_STEP, room / max));
+            railY += (max - (f.level || 0)) * step;
+        }
+        f.railY = railY;
+
+        add('drop', 'drop', f.midX, f.midY, f.midX, railY);
+        add('rail', 'rail', Math.min(f.midX, ...f.points), railY, Math.max(f.midX, ...f.points), railY);
+
+        const twinIds = new Set([...f.twinGroups.values()].flat().map(k => k.id));
+        for (const k of f.kids) {
+            if (twinIds.has(k.id)) continue;
+            if (k.ind?.no_children) {
+                // Bennett: no children, a line ending in a bar, no symbol
+                const y = k.n.y - NODE_SIZE / 2;
+                add(`nc-${k.id}`, 'child', k.n.x, railY, k.n.x, y);
+                add(`ncbar-${k.id}`, 'nochild', k.n.x - BAR, y, k.n.x + BAR, y);
+                continue;
+            }
+            add(k.id, 'child', k.n.x, railY, k.n.x, k.n.y - NODE_SIZE / 2);
+        }
+
+        for (const [g, ks] of f.twinGroups) {
+            const mz = g.startsWith('mz:');
+            const twinMidX = ks.reduce((s, k) => s + k.n.x, 0) / ks.length;
+            const tops = ks.map(k => ({ id: k.id, x: k.n.x, y: k.n.y - NODE_SIZE / 2 }));
+            const avgTopY = tops.reduce((s, t) => s + t.y, 0) / tops.length;
+            const vertexY = (railY + avgTopY) / 2;
+            add(`${g}-vert`, 'twin', twinMidX, railY, twinMidX, vertexY);
+            for (const t of tops) add(`${g}-obl-${t.id}`, 'twin', twinMidX, vertexY, t.x, t.y);
+            if (mz) {
+                // identical twins: a bar between the two lines
+                const barY = (vertexY + avgTopY) / 2;
+                const barXs = tops.map(t => {
+                    const span = t.y - vertexY;
+                    return Math.abs(span) < 0.001 ? twinMidX : twinMidX + (t.x - twinMidX) * (barY - vertexY) / span;
+                });
+                add(`${g}-bar`, 'twin', Math.min(...barXs), barY, Math.max(...barXs), barY);
+            }
+        }
+    }
+    return fams;
+}
