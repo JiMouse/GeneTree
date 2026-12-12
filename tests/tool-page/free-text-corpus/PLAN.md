@@ -124,6 +124,7 @@ Les attendus du corpus suivent ces règles.
 - **D2. Grand-oncle ou grand-tante sans branche** (« une grand-tante maternelle ») : signalé dans « non ajoutés », jamais placé d'office du côté de la GMM ou du GPM.
 - **D3. Consanguinité** (« parents cousins germains ») : signalée seulement, sans créer de boucle.
 - **D4. Texte ajouté deux fois** : une personne nommée par son lien unique (mère, père, grands-parents, cas index) est **mise à jour** : ses champs sont complétés, et une maladie déjà présente avec le même âge n'est pas ajoutée une deuxième fois. Un apparenté que le texte compte (« une sœur », « 2 oncles paternels ») est **ajouté** : ajouter deux fois « Elle a une sœur » donne deux sœurs. Ce cas ne peut pas être écrit dans le corpus, qui part toujours de la famille par défaut : il se vérifie dans `free_text.js` (test « the same text applied twice ») et par U5.
+- **D6. Antécédent incertain** (« aurait eu », « peut-être », « ? à confirmer ») : saisi comme un antécédent certain, sans mention de l'incertitude.
 - **D5. Facteurs de risque** (« fumeur », « (tabac) ») : pas encore décidé ; aucun attendu ne les compte.
 
 ## 8. Passages
@@ -172,5 +173,5 @@ Textes écrits avant d'être passés dans le parseur, dans `nouveaux/` : 5 juste
 | 39 tableau copié du DPI (tabulations) | FAIL | l'âge seul dans la colonne d'après n'est pas lu comme âge au diagnostic |
 | 40 négation, incertitude | FAIL | « mastectomie prophylactique » devient « mastectomie » |
 
-Plus grave pour CanRisk : 38, puis 39 et 34. L'incertitude de « ? à confirmer » (40) n'est pas notée ; c'est à décider (D6 : la noter en commentaire ?).
+Plus grave pour CanRisk : 38, puis 39 et 34. L'incertitude de « ? à confirmer » (40) est volontairement ignorée : l'antécédent est saisi comme certain (D6).
 
