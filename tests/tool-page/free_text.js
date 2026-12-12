@@ -321,6 +321,10 @@ same('Née en 1979. Sa mère a eu un cancer du sein.', '~Index: né(e) en 1979 /
 same('Father: healthy, 70. One brother, 40.', '+Frère: 40 ans / ~Père: 70 ans');
 same('Sa sœur a eu un cancer du sein à 44 ans ; elle a deux filles.', '+Sœur: cancer sein (44 ans) / +Conjoint(e) de Sœur / +Nièce / +Nièce2');
 same('Le père a une sœur décédée d\'un cancer de l\'ovaire à 56 ans et un frère en bonne santé.', '+Grand-Père pat / +Grand-Mère pat / +Tante pat: cancer ovaire (56 ans), décédé(e) (56 ans) / +Oncle pat');
+// D6: an uncertain history ("aurait eu", "peut-être", "? à confirmer") is entered as certain
+same('Sa mère a eu un cancer du sein ? à confirmer.', '~Mère: cancer sein');
+same('Son père aurait eu un cancer du côlon vers 60 ans.', '~Père: cancer colon (60 ans)');
+same('Sa tante maternelle a peut-être eu un cancer de l\'ovaire.', '+Grand-Père mat / +Grand-Mère mat / +Tante mat: cancer ovaire');
 // the corpus of invented histories (free-text-corpus/, plan in PLAN.md): every text read as a clinician expects
 unit('free-text corpus: every text read as expected (free-text-corpus/run.js)', () => {
   const bad = require('./free-text-corpus/run.js').all().filter(c => !c.result.pass).map(c => c.name);
