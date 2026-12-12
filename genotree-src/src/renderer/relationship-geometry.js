@@ -4,6 +4,9 @@
  *
  * Pure (no React): relationship-renderer.jsx draws these segments, and test-layout.mjs measures them.
  *
+ * A person drawn twice (Bennett, node.ghost): the line from the parents ends on the copy, which stands in
+ * the sibship; ghostLinks() gives the dashed line joining the copy to the person.
+ *
  * Two families whose rails would lie on each other at the same height are drawn on two heights, as in
  * GeneTree's tool.html (js/pedigree.js, sibship_levels): the family whose line comes down over the
  * other's children is drawn higher, so that lines never overlap and cross only where they must. Unlike
@@ -59,7 +62,11 @@ export function relationshipGeometry(nodes, data) {
         if (!p1 || !p2) continue;
         const ind1 = individualMap.get(rel.partners[0]);
         const ind2 = individualMap.get(rel.partners[1]);
-        const kids = rel.children.map(c => ({ ...c, n: nodeMap.get(c.id), ind: individualMap.get(c.id) })).filter(k => k.n);
+        // a child drawn twice: its line from the parents ends on the copy
+        const kids = rel.children.map(c => {
+            const n = nodeMap.get(c.id);
+            return { ...c, n: n && n.ghost ? { ...n, x: n.ghost.x, y: n.ghost.y } : n, ind: individualMap.get(c.id) };
+        }).filter(k => k.n);
         const midY = (p1.y + p2.y) / 2;
         fams.push({
             id: rel.id, partners: [p1, p2], kids,
@@ -175,4 +182,20 @@ export function relationshipGeometry(nodes, data) {
         }
     }
     return fams;
+}
+
+/**
+ * People drawn twice (Bennett): a dashed curve from the person to the copy, over both symbols.
+ * @returns [{ id, d, from: {x, y}, to: {x, y} }]
+ */
+export function ghostLinks(nodes) {
+    return (nodes || []).filter(n => n.ghost).map(n => {
+        const g = n.ghost, s = NODE_SIZE;
+        const up = Math.min(n.y, g.y) - s * 1.4;
+        return {
+            id: n.id,
+            d: `M${n.x},${n.y - s / 2}C${n.x},${up} ${g.x},${up} ${g.x},${g.y - s / 2}`,
+            from: { x: n.x, y: n.y }, to: { x: g.x, y: g.y },
+        };
+    });
 }
