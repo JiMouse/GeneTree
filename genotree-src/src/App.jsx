@@ -24,6 +24,7 @@ import Navbar from './components/Navbar.jsx';
 import BiometricTool from './components/BiometricTool.jsx';
 import PedigreeLibrary from './components/PedigreeLibrary.jsx';
 import { generateCanRiskFile, parseCanRiskFile } from './utils/canriskFormat.js';
+import { parseGeneTreeRows, toGeneTreeRows, withoutNoChildren, isNoChildren } from './utils/geneTreeFormat.js';
 import { ONCOLOGICAL_DISEASES, DISEASE_MAP, REVERSE_DISEASE_MAP } from './config/diseases.js';
 import { useLanguage } from './i18n/LanguageContext.jsx';
 import { translations } from './i18n/translations.js';
@@ -149,8 +150,9 @@ const validatePedigreeData = (data) => {
     names.add(ind.name);
   });
   
-  // Validate each individual
+  // Validate each individual (a "SansEnfant" mark is not a person: no name, no sex)
   data.individuals.forEach((individual, index) => {
+    if (isNoChildren(individual)) return;
     const individualErrors = validateIndividual(individual, data.individuals);
     individualErrors.forEach(error => {
       errors.push(`Individual "${individual.name}" (${index + 1}): ${error}`);
@@ -300,106 +302,18 @@ const parsePedigreeString = (content) => {
   return result;
 };
 
-const generateGeneTreeJSON = (data) => {
-  return data.individuals.map(ind => {
-    const cleanValue = (val) => {
-        if (val === "0" || val === 0 || !val) return "";
-        return String(val);
-    };
-
-    // Determine if truly affected by a condition 
-    const hasCondition = ind.conditions && ind.conditions.length > 0;
-
-    const base = {
-      FamID: data.familyId || "1",
-      Name: ind.display_name || ind.name,
-      IndivID: ind.name,
-      FathID: ind.father || "0",
-      MothID: ind.mother || "0",
-      Sex: ind.sex,
-      // FIX: Only "1" if they have a disease, otherwise "0" to keep the shape white 
-      Affected: hasCondition ? "1" : "",
-      Deceased: ind.status === 1 ? "1" : "0",
-      Age: cleanValue(ind.age),
-      Yob: cleanValue(ind.yob)
-    };
-
-    if (ind.proband) base.proband = true;
-
-    if (hasCondition) {
-      const c = ind.conditions[0];
-      // Normalize condition name for GeneTree compatibility 
-      base.Disease1 = c.name.toLowerCase().replace(/ /g, "_").replace(/cancer_du_/g, "cancer_");
-      base.Age1 = cleanValue(c.age);
-    }
-
-    return base;
-  });
-};
+// GeneTree's table (src/utils/geneTreeFormat.js): diseases 1 to 3 and the Option column
+const generateGeneTreeJSON = (data) => toGeneTreeRows(data);
 
 const parseGeneTreeJSON = (content) => {
-  const rawData = JSON.parse(content);
-  const individuals = [];
+  const result = parseGeneTreeRows(JSON.parse(content));
 
-  // Parse individuals directly to GitHub format
-  rawData.forEach(item => {
-    const conditions = [];
-    if (String(item.Affected) === "1" && item.Disease1) {
-      const normalizedName = item.Disease1.toLowerCase().replace(/_/g, " ");
-      const template = ONCOLOGICAL_DISEASES.find(d => 
-        d.name.toLowerCase() === normalizedName || 
-        d.name.toLowerCase().includes(normalizedName.replace('cancer ', ''))
-      );
-
-      conditions.push({
-        name: template ? template.name : normalizedName,
-        age: parseInt(item.Age1) || 0
-      });
-    }
-
-    // Get parent references directly
-    const fatherId = String(item.FathID || "0");
-    const motherId = String(item.MothID || "0");
-
-    // Construct Individual in GitHub format
-    const individual = {
-      name: String(item.IndivID),                    // Use IndivID as name (GitHub format)
-      display_name: item.Name || `ID ${item.IndivID}`,
-      sex: item.Sex || 'F',
-      top_level: (fatherId === "0") && (motherId === "0"),
-      proband: item.proband === true,
-      status: String(item.Deceased) === "1" ? 1 : 0,
-      age: (item.Age === "" || item.Age === undefined) ? undefined : String(item.Age),
-      yob: (item.Yob === "" || item.Yob === undefined) ? undefined : String(item.Yob),
-      conditions: conditions,
-      // Direct parent references (GitHub format)
-      father: fatherId !== "0" ? fatherId : undefined,
-      mother: motherId !== "0" ? motherId : undefined,
-      
-      // Bennett standard indicators
-      mztwin: undefined,
-      dztwin: undefined,
-      carrier: false,
-      pregnant: false,
-      terminated: false,
-      divorced: false,
-      noparents: false
-    };
-
-    individuals.push(individual);
-  });
-
-  // Return GitHub format (no relationships array)
-  const result = {
-    individuals: individuals
-  };
-  
   // Validate against pedigree-mcp standard
   const validationErrors = validatePedigreeData(result);
   if (validationErrors.length > 0) {
     console.warn('⚠️ GeneTree JSON validation warnings:', validationErrors);
   }
-  
+
   return result;
 };
 
@@ -1838,7 +1752,7 @@ const handleKeyDown = useCallback((e) => {
   };
 
   const handleExportFHIR = () => {
-    const bundle = generateFHIR(data);
+    const bundle = generateFHIR(withoutNoChildren(data));
     const json = JSON.stringify(bundle, null, 2);
     downloadBlob(new Blob([json], { type: "application/json" }), `pedigree_fhir_${data.familyId}.json`);
   };
@@ -1925,7 +1839,8 @@ const handleImportFHIR = (e) => {
   };
 
   const handleExportText = (type) => {
-    const txt = type === 'CANRISK' ? generateCanRiskFile(data) : generatePedigreeString(data);
+    const exported = withoutNoChildren(data);   // "SansEnfant" marks are not people
+    const txt = type === 'CANRISK' ? generateCanRiskFile(exported) : generatePedigreeString(exported);
     downloadBlob(new Blob([txt], {type:"text/plain"}), `pedigree_${type}_${data.familyId}.txt`);
   };
 
@@ -1956,7 +1871,7 @@ const handleImportFHIR = (e) => {
   };
 
   const handleExportGEDCOM = () => {
-    const content = generateGEDCOM(data);
+    const content = generateGEDCOM(withoutNoChildren(data));
     downloadBlob(new Blob([content], { type: "text/plain" }), `pedigree_${data.familyId}.ged`);
   };
 
@@ -2668,7 +2583,7 @@ const parseGEDCOM = (content) => {
       {/* Clinical Notes Modal */}
       {showClinicalNotes && (
         <ClinicalNotesModal
-          data={data}
+          data={withoutNoChildren(data)}
           onClose={() => setShowClinicalNotes(false)}
         />
       )}
@@ -2710,7 +2625,7 @@ const parseGEDCOM = (content) => {
       {showCanRiskModal && canRiskNode && (
         <CanRiskModal
           selectedNode={canRiskNode}
-          data={data}
+          data={withoutNoChildren(data)}
           onSave={handleSaveCanRisk}
           onClose={() => { dmForceTabRef.current = 'canrisk'; setSelectedNodeIds(new Set([canRiskNode.name])); setShowCanRiskModal(false); setCanRiskNode(null); }}
         />
