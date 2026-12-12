@@ -13,6 +13,7 @@
 //   ! début du passage [side]  a passage the tool must list as "not added" ([*]: any reason)
 // Partners created to hold children ("Conjoint(e)…", "Autre conjoint…") are not scored.
 // Names are compared without their number ("Oncle pat2" = "Oncle pat").
+// ../free_text.js requires every text of the corpus to be read right: require('./run.js').all().
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
@@ -87,6 +88,15 @@ function score(text, expected) {
 
 const show = (r) => r.lines.map(l => '      ' + (l.isNew ? '+' : '~') + l.name + (l.details.length ? ': ' + l.details.join(', ') : ''))
   .concat(r.unhandled.map(u => '      ! ' + u.text + ' [' + u.reason + ']')).join('\n');
+
+// every text of the corpus, scored (used by ../free_text.js)
+function all() {
+  return fs.readdirSync(__dirname).filter(f => /^\d+-.*\.txt$/.test(f) && !f.endsWith('.expected.txt')).map(f => f.replace(/\.txt$/, ''))
+    .filter(c => fs.existsSync(path.join(__dirname, c + '.expected.txt')))
+    .map(c => ({ name: c, result: score(fs.readFileSync(path.join(__dirname, c + '.txt'), 'utf8'), readExpected(path.join(__dirname, c + '.expected.txt'))) }));
+}
+module.exports = { all, score, readExpected };
+if (require.main !== module) return;
 
 const args = process.argv.slice(2);
 const showOnly = args[0] === '--show';
