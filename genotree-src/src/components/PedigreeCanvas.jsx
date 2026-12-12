@@ -768,7 +768,8 @@ export const PedigreeCanvas = ({
 
           {nodes.length > 0 && renderRelationships(nodes, data)}
 
-          {nodes.map(n => (
+          {/* a "SansEnfant" mark is not a person: only its bar, drawn with the lines */}
+          {nodes.filter(n => !n.individual?.no_children).map(n => (
             <DraggableNode
               key={n.id}
               node={n}
