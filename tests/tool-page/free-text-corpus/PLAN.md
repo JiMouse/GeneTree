@@ -125,24 +125,33 @@ Les attendus du corpus suivent ces règles.
 - **D4. Texte ajouté deux fois** : une personne nommée par son lien unique (mère, père, grands-parents, cas index) est **mise à jour** : ses champs sont complétés, et une maladie déjà présente avec le même âge n'est pas ajoutée une deuxième fois. Un apparenté que le texte compte (« une sœur », « 2 oncles paternels ») est **ajouté** : ajouter deux fois « Elle a une sœur » donne deux sœurs. Ce cas ne peut pas être écrit dans le corpus, qui part toujours de la famille par défaut : il se vérifie dans `free_text.js` (test « the same text applied twice ») et par U5.
 - **D5. Facteurs de risque** (« fumeur », « (tabac) ») : pas encore décidé ; aucun attendu ne les compte.
 
-## 8. Premier passage (12/12/2026, master `a34e7db`, décisions D1 à D3 appliquées)
+## 8. Passages
 
-5 textes justes sur 20. Personnes : 127/130 (98 %). Détails : 95/127 (75 %). Une personne en trop. Les 6 passages ambigus attendus sont tous signalés. Le détail est dans `results.md`.
+### 12/12/2026, master `a34e7db` (avant corrections, D1 à D3 appliquées aux attendus)
 
-Défauts trouvés, par priorité (impact CanRisk d'abord) :
+5 textes justes sur 20. Personnes : 127/130 (98 %). Détails : 95/127 (75 %). Une personne en trop. Les 6 passages ambigus attendus sont tous signalés.
 
-1. **D1 pas encore appliquée.** « Décédé d'un X à N ans » et « décédé à N ans d'un X » ne mettent N qu'à un seul des deux âges. C'est la plus grande part des écarts : cas 04, 05, 08, 12, 13, 14, 15, 16, 17, 19.
-2. **Âge au diagnostic pris pour un âge actuel** quand l'âge suit « chez X » ou une liste : « K gastrique chez 2 oncles paternels à 48 et 55 ans » donne « 81 ans » aux deux oncles (l'âge de la GMP de la phrase d'avant). Cas 01.
-3. **Années de diagnostic non converties en âge** quand l'année de naissance est connue : « née en 1950, cancer du sein en 1998 » devrait donner 48 ans. Cas 20.
-4. **Abréviations** : « ca ovaire », « CCR » et « 45a » ne sont pas lus. Cas 02.
-5. **Frère du père pris pour un frère de la patiente** : dans « Il a une sœur … et un frère » après « le père », « il » désigne le père. Cas 19.
-6. **« K du pancréas chez son père à 52 ans et chez sa GMP à 81 ans »** : le cancer n'est donné qu'au premier apparenté. Cas 01.
-7. **« Deux filles de 30 et 27 ans »** : les deux filles reçoivent 27 ans. Cas 03.
-8. **Césure de PDF** (« can-⏎cer ») : la maladie n'est pas reconnue. Cas 03.
-9. **Maladie non cancéreuse sans verbe** : « Mère née en 1953, hypothyroïdie » perd l'hypothyroïdie, alors que « thyroïdectomie » est gardée. Cas 04.
-10. **Chirurgie avec âge et cause** : « hystérectomie à 45 ans pour fibrome » donne « hystérectomie, à 45 ans » sans fibrome. Cas 08.
-11. **Adoption** non reportée dans la colonne Option. Cas 18.
-12. **Anglais** : « Her father is 79 » est ignoré. Cas 14.
-13. **Date de naissance seule du cas index** (« Née en 1979. ») non reprise. Cas 01.
+### 12/12/2026, après la PR « corrections du corpus » (`text-family.js` du 2026-12-12)
 
-La grand-tante maternelle sans branche du cas 01 est déjà signalée comme le veut D2.
+- **Textes 01 à 20**, ceux qui ont servi à corriger : 20/20 justes.
+- **Textes 21 à 30**, écrits avant d'être passés dans le parseur, pour mesurer sans biais : 6/10 justes du premier coup, 96 % des détails. Les 4 échecs relevaient de règles générales, corrigées ensuite : âges sans « à », « CCR » pris pour un nom, âge au décès calculé à partir des années, âge isolé en style télégraphique, « elle » après un point-virgule.
+- **Total** : 30/30 justes, 178/178 personnes, 173/173 détails, aucune personne en trop, 7/7 passages signalés.
+
+Règles ajoutées :
+1. **D1** : « décédé d'un X à N ans » et « décédé à N ans d'un X » donnent N à la maladie et au décès. C'est le cas aussi quand l'âge vient des années (« né en 1948, décédé en 2010 d'un cancer »).
+2. **D4** : un texte ajouté deux fois ne donne pas de maladie en double à une personne déjà présente, y compris pour un cancer du sein (avant, il devenait un « cancer sein2 »). L'aperçu ne répète plus un décès ou un âge déjà présents dans le tableau.
+3. **« chez »** : chaque apparenté garde l'âge qui le suit, et « … et chez sa GMP à 81 ans » reprend la même maladie.
+4. **Groupes** : « deux filles de 30 et 27 ans » et « 2 oncles à 48 et 55 ans » donnent un âge, ou une maladie, à chacun.
+5. **Années** : « née en 1950, cancer du sein en 1998 » donne 48 ans, et « décédée en 2015 » donne 65 ans.
+6. **Abréviations** : CCR, « ca ovaire », « 45a ». Les sigles (CCR, AVC, HTA, RAS…) ne sont plus pris pour des noms.
+7. **Mise en page** : un mot coupé en fin de ligne (« can-⏎cer ») est recollé.
+8. **Autres maladies sans verbe** : hypothyroïdie, hypertension, endométriose, fibrome.
+9. **Chirurgie** : « hystérectomie à 45 ans pour fibrome » donne le fibrome en maladie et « hystérectomie (45 ans) » en commentaire.
+10. **Adoption** : « adopté(e) » remplit la colonne Option.
+11. **Qui** :
+    - « Née en 1979. » en tête de texte est le cas index ;
+    - « Father: healthy, 70 » donne un âge ;
+    - « ; elle a deux filles » désigne l'apparenté de la proposition précédente ;
+    - « Il a une sœur … et un frère » dit du père donne deux enfants du grand-père (une tante et un oncle).
+
+Prochaine étape : écrire 10 nouveaux textes avant de toucher au parseur (31 à 40), sur les manques listés au §3.

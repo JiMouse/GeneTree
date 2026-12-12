@@ -378,6 +378,7 @@ var lang = {
     halfUncleAuntMat:"Demi-oncle/tante mat",
     ft_mztwin:"jumeau/jumelle monozygote",
     ft_dztwin:"jumeau/jumelle dizygote",
+    ft_adopted:"adopté(e)",
     father:"Père",
     mother:"Mère",
     unclePat:"Oncle pat",
