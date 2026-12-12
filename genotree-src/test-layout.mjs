@@ -1,4 +1,14 @@
 /**
+ * Layout tests of the pedigree renderer, without a browser.
+ *
+ * 1. complex_example1.json: siblings of a person to the LEFT of that person's spouse.
+ * 2. The 21 families of GeneTree's layout tests (../tests/tool-page/fixtures/layout/), read as GenoTree
+ *    reads a GeneTree file, placed by the renderer and measured on the lines that GenoTree draws
+ *    (src/renderer/relationship-geometry.js). A family fails when one of its defects is worse than in
+ *    test-layout-baseline.json; `node test-layout.mjs --update` rewrites the baseline once a change is
+ *    better. The labels (text) are not measured here: they need a browser.
+ * 3. The same 21 files read (every disease, every Option) and written back unchanged.
+ *
  * Layout crossing test for complex_example1.json
  *
  * Verifies that siblings of a person are placed to the LEFT of that person's spouse,
@@ -12,6 +22,7 @@
 
 import { readFileSync } from 'fs';
 import { PedigreeRenderer } from './src/renderer/pedigree-renderer.js';
+import { testFamilies, testImport } from './test-layout-families.mjs';
 
 const json = JSON.parse(readFileSync('./examples/complex_example1.json', 'utf8'));
 
@@ -106,4 +117,7 @@ for (const { main, shouldBeLeft, shouldBeRight } of checkPairs) {
 }
 
 console.log(`\n=== Result: ${crossingsFound === 0 ? '✅ No crossings detected' : `❌ ${crossingsFound} crossing(s) found`} ===\n`);
-process.exit(crossingsFound === 0 ? 0 : 1);
+
+const familiesFailed = await testFamilies();
+const importFailed = testImport();
+process.exit(crossingsFound === 0 && familiesFailed === 0 && importFailed === 0 ? 0 : 1);
