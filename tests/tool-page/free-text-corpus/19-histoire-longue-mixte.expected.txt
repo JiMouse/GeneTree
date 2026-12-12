@@ -1,0 +1,13 @@
+~Index: MARTIN Claire, cancer sein (44 ans), 46 ans
+~Père: cancer prostate (68 ans), 75 ans
++Grand-Père pat
++Grand-Mère pat: cancer sein (60 ans), décédé(e) (60 ans)
++Tante pat: cancer ovaire (56 ans), décédé(e) (56 ans)
++Oncle pat
+~Mère: 72 ans
++Grand-Père mat: cancer pancréas (80 ans), décédé(e) (80 ans)
++Grand-Mère mat
++Frère: 48 ans
++Sœur: 40 ans
++Fils: 15 ans
++Fille: 12 ans
