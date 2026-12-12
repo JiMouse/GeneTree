@@ -41,7 +41,7 @@ const VIEWS = {
 
 // ─── Racine de l'application ─────────────────────────────────────────────────
 
-// Page that opens one tool directly (medecin.html…): <div id="root" data-view="…">
+// Page that opens one tool directly (tool.html…): <div id="root" data-view="…">
 const INITIAL_VIEW = document.getElementById('root')?.dataset.view || 'home';
 
 function Root() {
