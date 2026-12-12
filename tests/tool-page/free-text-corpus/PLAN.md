@@ -217,5 +217,21 @@ Règles ajoutées, par gravité pour CanRisk :
 
 Limite connue, à mettre dans les textes 51 à 60 : un prédicat partagé par une énumération (« Sa mère, sa tante maternelle et sa cousine ont eu un cancer du sein ») ne donne la maladie à personne. Le passage est signalé, comme sur master.
 
-Prochaine étape : écrire les textes 51 à 60 dans `nouveaux/` et mesurer avant toute correction.
+### 12/12/2026, textes 51 à 60, mesure avant correction (master `e8c1189`)
+
+Textes écrits avant d'être passés dans le parseur, dans `nouveaux/` : 4 justes sur 10. Personnes : 37/44 (84 %). Détails : 15/27 (56 %). Quatre personnes en trop. L'attendu du texte 58 a été corrigé après la mesure : il exigeait les mots « maternal first » dans le passage signalé, alors que le parseur signale bien le cousin (« cousin had breast cancer at 33 »).
+
+Par gravité pour CanRisk :
+
+| Texte | Écart | Signalé |
+|---|---|---|
+| 52 « Le fils de sa sœur… Sa nièce, fille de son frère… » | **Le cancer du testicule est donné à la sœur et la leucémie au frère** ; un fils et une fille sont créés chez la patiente | non (la nièce seule) |
+| 56 « décédés tous les deux d'un cancer, lui du poumon à 70 ans, elle du pancréas à 75 ans » | **Le cas index reçoit 75 ans** ; la grand-mère reçoit 70 ans ; les cancers n'ont pas d'organe | non |
+| 51 « Sa mère, sa tante maternelle et sa grand-mère maternelle ont eu un cancer du sein » | Seule la grand-mère a le cancer : **la mère et la tante le perdent** | non |
+| 54 âges en lettres, fourchette | « à quarante-cinq ans » est perdu ; « vers 50-55 ans » donne un âge actuel de 55 ans | non |
+| 53 « Son cousin germain paternel, fils d'un oncle » | Un fils est créé chez la patiente ; le cousin et son cancer ne sont pas placés | oui (le cousin) |
+| 60 notes « Côté paternel : - GP : …, - GM : … » | « GP » et « GM » (sans p/m) ne sont pas lus : la mort et le cancer du grand-père, la mort de la grand-mère sont perdus | oui (grand-père seul) |
+| 55, 57, 58, 59 | OK | — |
+
+Prochaine étape : corriger dans cet ordre, puis écrire les textes 61 à 70.
 
