@@ -49,27 +49,27 @@ unit('half-siblings share the father, not the mother; one new partner for all', 
 });
 // diseases, deaths, ages
 same('Elle a 2 sœurs dont une décédée d\'un cancer du sein à 45 ans. Sa mère a eu un cancer de l\'ovaire à 52 ans, elle est décédée à 60 ans.',
-  '+Sœur: cancer sein (45 ans), décédé(e) / +Sœur2 / ~Mère: cancer ovaire (52 ans), décédé(e) (60 ans)');
+  '+Sœur: cancer sein (45 ans), décédé(e) (45 ans) / +Sœur2 / ~Mère: cancer ovaire (52 ans), décédé(e) (60 ans)');
 same('Père : K prostate (65), DCD 72 ans. Mère : cancer du sein bilatéral à 40 et 55 ans.',
   '~Père: cancer prostate (65 ans), décédé(e) (72 ans) / ~Mère: cancer sein (40 ans), cancer sein2 (55 ans)');
 same('Cancer du sein chez sa mère à 48 ans. Son frère, 40 ans, a eu un mélanome à 35 ans.', '+Frère: mélanome (35 ans), 40 ans / ~Mère: cancer sein (48 ans)');
 same('Côté maternel : grand-père DCD d\'un infarctus à 60 ans, une tante atteinte d\'un cancer de l\'endomètre à 50 ans.',
-  '+Grand-Père mat: infarctus (60 ans), décédé(e) / +Grand-Mère mat / +Tante mat: cancer utérus (50 ans)');
+  '+Grand-Père mat: infarctus (60 ans), décédé(e) (60 ans) / +Grand-Mère mat / +Tante mat: cancer utérus (50 ans)');
 same('Sa tante maternelle a un diabète de type 2 et un cancer du col de l\'utérus.', '+Grand-Père mat / +Grand-Mère mat / +Tante mat: diabète de type 2, cancer du col de l\'utérus');
 same('Sa mère n\'a pas eu de cancer. Pas de cancer dans la famille. Son père est en bonne santé, 70 ans.', '~Père: 70 ans');
 same('Il a 45 ans. Ses grands-parents paternels sont décédés. Sa grand-mère a eu un cancer du pancréas.',
   '+Grand-Père pat: décédé(e) / +Grand-Mère pat: cancer pancréas, décédé(e) / ~Index: 45 ans');
 // nephews, cousins, grandchildren through a named relative
 same('Son petit frère a 3 enfants, dont un fils atteint de leucémie.', '+Frère / +Conjoint(e) de Frère / +Neveu: leucémie / +Neveu/nièce / +Neveu/nièce2');
-same('Sa tante paternelle a une fille, décédée d\'un sarcome à 20 ans.', '+Grand-Père pat / +Grand-Mère pat / +Tante pat / +Conjoint(e) de Tante pat / +Cousine: sarcome (20 ans), décédé(e)');
+same('Sa tante paternelle a une fille, décédée d\'un sarcome à 20 ans.', '+Grand-Père pat / +Grand-Mère pat / +Tante pat / +Conjoint(e) de Tante pat / +Cousine: sarcome (20 ans), décédé(e) (20 ans)');
 // enumerations, a long anamnesis
 same('Elle a 2 enfants, un fils de 15 ans et une fille de 12 ans.', '+Conjoint(e) / +Fils: 15 ans / +Fille: 12 ans');
 same('Il a 3 frères et sœurs : 2 frères et une sœur.', '+Frère / +Frère2 / +Sœur');
 same('Madame X, 42 ans, consulte pour un cancer du sein diagnostiqué à 38 ans. Elle a un frère de 45 ans en bonne santé et une sœur décédée d\'un cancer de l\'ovaire à 41 ans. '
    + 'Elle a également un demi-frère paternel. Sa mère, 68 ans, a été traitée pour un cancer du sein à 55 ans. Son père est décédé à 70 ans d\'un infarctus. '
    + 'Côté maternel, la grand-mère est décédée d\'un cancer du sein à 60 ans ; une tante maternelle a eu un cancer du pancréas à 58 ans. Pas d\'autre antécédent.',
-  '+Frère: 45 ans / +Sœur: cancer ovaire (41 ans), décédé(e) / +Autre conjointe du père / +Demi-frère pat / +Grand-Père mat / +Grand-Mère mat: cancer sein (60 ans), décédé(e) / '
-  + '+Tante mat: cancer pancréas (58 ans) / ~Index: cancer sein (38 ans), 42 ans / ~Mère: cancer sein (55 ans), 68 ans / ~Père: infarctus, décédé(e) (70 ans)');
+  '+Frère: 45 ans / +Sœur: cancer ovaire (41 ans), décédé(e) (41 ans) / +Autre conjointe du père / +Demi-frère pat / +Grand-Père mat / +Grand-Mère mat: cancer sein (60 ans), décédé(e) (60 ans) / '
+  + '+Tante mat: cancer pancréas (58 ans) / ~Index: cancer sein (38 ans), 42 ans / ~Mère: cancer sein (55 ans), 68 ans / ~Père: infarctus (70 ans), décédé(e) (70 ans)');
 // what is left to the user
 same('Un oncle a eu un cancer du poumon. Sa cousine a eu une leucémie. Antécédent de cancer du pancréas.',
   ' ! Un oncle a eu un cancer du poumon [side] | Sa cousine a eu une leucémie [relative] | Antécédent de cancer du pancréas [orphan]');
@@ -148,7 +148,7 @@ same(TELEGRAPHIC, '~Index: MORO Lina / +Grand-Père pat: décédé(e) (41 ans) /
   + '+Conjoint(e) de Tante pat / +Cousin(e) / +Cousin(e)2 / +Conjoint(e) de Tante pat2 / +Cousin / +Conjoint(e) de Tante pat3 / +Cousin2 / '
   + '+Autre conjoint(e) de Grand-Mère pat / +Demi-tante pat: né(e) en 1976 / +Conjoint(e) de Demi-tante pat / +Cousine / '
   + '+Grand-Père mat: décédé(e) (92 ans) / +Grand-Mère mat: cancer sein (75 ans), cancer sein2 (75 ans), décédé(e) (78 ans) / '
-  + '+Tante mat: cancer sein (46 ans), né(e) en 1969 / +Arrière-grand-père mat / +Arrière-grand-mère mat: cancer gynécologique, décédé(e) (40 ans) en 1950 / '
+  + '+Tante mat: cancer sein (46 ans), né(e) en 1969 / +Arrière-grand-père mat / +Arrière-grand-mère mat: cancer gynécologique (40 ans), décédé(e) (40 ans) en 1950 / '
   + '+Grand-oncle mat: 80 ans / +Grand-oncle mat2: 80 ans / +Arrière-grand-père mat2 / +Arrière-grand-mère mat2 / +Grand-oncle mat3: décédé(e) / +Grand-oncle mat4: décédé(e) / '
   + '+Grand-tante mat: cancer sein (60 ans), cancer sein2 (85 ans) / +Grand-tante mat2: cancer de la vessie / +Frère: né(e) en 2001 / '
   + '+Sœur: cancer sein (24 ans), MORO Zoé / ~Père: né(e) en 1972 / ~Mère: thyroïdectomie, né(e) en 1966');
@@ -161,7 +161,7 @@ unit('telegraphic history: the cousins are the children of the right aunt, the g
 });
 same('Père né en 1970. Fratrie de 3 : 2 sœurs.', '+Grand-Père pat / +Grand-Mère pat / +Tante pat / +Tante pat2 / ~Père: né(e) en 1970');
 same('GPM décédé à 90 ans. Fratrie de 2 : 1 frère. Mère décédée vers 40 ans d\'un cancer de l\'ovaire.',
-  '+Grand-Père mat: décédé(e) (90 ans) / +Grand-Mère mat / +Arrière-grand-père mat / +Arrière-grand-mère mat: cancer ovaire, décédé(e) (40 ans) / +Grand-oncle mat');
+  '+Grand-Père mat: décédé(e) (90 ans) / +Grand-Mère mat / +Arrière-grand-père mat / +Arrière-grand-mère mat: cancer ovaire (40 ans), décédé(e) (40 ans) / +Grand-oncle mat');
 same('Père : cancer du côlon. Mère : cancer du sein.', '~Père: cancer colon / ~Mère: cancer sein');
 same('Elle a 2 sœurs nées en 1980 (1 fils) et 1985 (pas d\'enfant).', '+Sœur: né(e) en 1980 / +Sœur2: né(e) en 1985 / +Conjoint(e) de Sœur / +Neveu');
 same('Il a un frère (2 enfants).', '+Frère / +Conjoint(e) de Frère / +Neveu/nièce / +Neveu/nièce2');
@@ -290,6 +290,41 @@ unit('the same text twice: the two melanomas are not added again', () => {
   const once = plan(t), twice = plan(t, fr, once.rows), i = row(twice, 'Index'), m = row(twice, 'Mère');
   expect(i.Disease1 === 'mélanome' && i.Age1 === '50' && i.Disease2 === 'mélanome' && i.Age2 === '56' && i.Disease3 === '', JSON.stringify(i));
   expect(m.Disease1 === 'mélanome' && m.Disease2 === 'mélanome' && m.Disease3 === '', JSON.stringify(m));
+});
+
+// D1: "décédé(e) d'un X à N ans", "décédé(e) à N ans d'un X": N is the age at death and at diagnosis
+same('Son père est décédé d\'un cancer du côlon à 52 ans.', '~Père: cancer colon (52 ans), décédé(e) (52 ans)');
+same('Sa mère est décédée à 60 ans d\'un cancer de l\'ovaire.', '~Mère: cancer ovaire (60 ans), décédé(e) (60 ans)');
+same('Son père, né en 1948, est décédé en 2010 d\'un cancer du pancréas.', '~Père: cancer pancréas (62 ans), né(e) en 1948, décédé(e) (62 ans) en 2010');
+same('Son frère est décédé d\'un AVC à 50 ans.', '+Frère: AVC (50 ans), décédé(e) (50 ans)');
+// D4: the same text applied twice: the mother keeps one breast cancer, "une sœur" is one more sister
+unit('the same text twice (D4): fields of a unique relative updated, a counted relative added', () => {
+  const T = 'Elle a une sœur. Sa mère a eu un cancer du sein bilatéral à 40 et 55 ans. Son père est décédé à 70 ans d\'un cancer du poumon.';
+  const p1 = plan(T), p2 = plan(T, fr, p1.rows), m = row(p2, 'Mère');
+  expect(summary(p2) === '+Sœur2', summary(p2));
+  expect([1, 2, 3].map(i => m['Disease' + i] + ':' + m['Age' + i]).join(' ') === 'cancer_sein:40 cancer_sein2:55 :', JSON.stringify(m));
+});
+// ages: "chez X à N ans", a list of ages for a group, years turned into ages
+same('K du pancréas chez son père à 52 ans et chez sa GMP à 81 ans.', '+Grand-Père pat / +Grand-Mère pat: cancer pancréas (81 ans) / ~Père: cancer pancréas (52 ans)');
+same('K gastrique chez 2 oncles paternels à 48 et 55 ans.', '+Grand-Père pat / +Grand-Mère pat / +Oncle pat: cancer estomac (48 ans) / +Oncle pat2: cancer estomac (55 ans)');
+same('Elle a deux filles de 30 et 27 ans.', '+Conjoint(e) / +Fille: 30 ans / +Fille2: 27 ans');
+same('2 tantes mat : K sein 50 et 58 ans.', '+Grand-Père mat / +Grand-Mère mat / +Tante mat: cancer sein (50 ans) / +Tante mat2: cancer sein (58 ans)');
+same('Sa mère, née en 1950, a eu un cancer du sein en 1998. Elle est décédée en 2015.', '~Mère: cancer sein (48 ans), né(e) en 1950, décédé(e) (65 ans) en 2015');
+// abbreviations, a word cut at the end of a line, other diseases, an operation, adoption
+same('Mère K sein 45a. GMM ca ovaire 62a. Oncle mat : CCR 40 ans.', '+Grand-Père mat / +Grand-Mère mat: cancer ovaire (62 ans) / +Oncle mat: cancer colon (40 ans) / ~Mère: cancer sein (45 ans)');
+same('Sa mère est décédée d\'un can-\ncer de l\'ovaire.', '~Mère: cancer ovaire, décédé(e)');
+same('Mère née en 1953, hypothyroïdie.', '~Mère: hypothyroïdie, né(e) en 1953');
+same('Sa sœur a eu une hystérectomie à 45 ans pour fibrome.', '+Sœur: fibrome, hystérectomie (45 ans)');
+same('Son frère a été adopté.', '+Frère: adopté(e)');
+// who: the index case's year of birth alone, "Father: healthy, 70", "elle" after a semicolon, the father's brother
+same('Née en 1979. Sa mère a eu un cancer du sein.', '~Index: né(e) en 1979 / ~Mère: cancer sein');
+same('Father: healthy, 70. One brother, 40.', '+Frère: 40 ans / ~Père: 70 ans');
+same('Sa sœur a eu un cancer du sein à 44 ans ; elle a deux filles.', '+Sœur: cancer sein (44 ans) / +Conjoint(e) de Sœur / +Nièce / +Nièce2');
+same('Le père a une sœur décédée d\'un cancer de l\'ovaire à 56 ans et un frère en bonne santé.', '+Grand-Père pat / +Grand-Mère pat / +Tante pat: cancer ovaire (56 ans), décédé(e) (56 ans) / +Oncle pat');
+// the corpus of invented histories (free-text-corpus/, plan in PLAN.md): every text read as a clinician expects
+unit('free-text corpus: every text read as expected (free-text-corpus/run.js)', () => {
+  const bad = require('./free-text-corpus/run.js').all().filter(c => !c.result.pass).map(c => c.name);
+  expect(!bad.length, ' ' + bad.join(', ') + ' (node free-text-corpus/run.js NN for the details)');
 });
 
 let unitFailed = 0;
