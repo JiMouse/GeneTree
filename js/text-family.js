@@ -500,6 +500,13 @@
             gene(m[1], !NEGATION.test(s.slice(Math.max(0, m.index - 15), m.index)), m.index, m.index + m[0].length);
         }
         if (/\badopte(?:e|s|es)?\b|\badopted\b/.test(s) && !/\b(?:a|ont|avait|have|has|had)\s+adopte/.test(s)) a.adopted = true;
+        // D8: "deux fausses couches", "une FCS", "two miscarriages": one FCS row each, not a comment
+        var mc, MISC = /\b(?:(\d{1,2}|une?|deux|trois|quatre|cinq|a|one|two|three|four|five)\s+)?(?:fausses?[- ]couches?|fcs|miscarriages?)\b/g;
+        while ((mc = MISC.exec(s)) !== null) {
+            if (!free(mc.index, mc.index + mc[0].length) || NEGATION.test(s.slice(Math.max(0, mc.index - 15), mc.index))) continue;
+            a.miscarriages = (a.miscarriages || 0) + (mc[1] ? toNumber(mc[1]) || 1 : 1);
+            used.push([mc.index, mc.index + mc[0].length]);
+        }
         // death first: "décédé à 60 ans", "DCD 70 ans"
         DEATH.lastIndex = 0;
         while ((m = DEATH.exec(s)) !== null) {
@@ -600,7 +607,7 @@
         return a;
     }
 
-    function hasAttributes(a) { return a.deceased || a.adopted || a.age != null || a.yob != null || a.civil || a.diseases.length > 0 || (a.genes || []).length > 0 || (a.notes || []).length > 0; }
+    function hasAttributes(a) { return a.deceased || a.adopted || a.miscarriages || a.age != null || a.yob != null || a.civil || a.diseases.length > 0 || (a.genes || []).length > 0 || (a.notes || []).length > 0; }
     function merge(into, a) {
         a.diseases.forEach(function (d) { into.diseases.push(JSON.parse(JSON.stringify(d))); });
         (a.genes || []).forEach(function (g) { into.genes = into.genes || []; if (into.genes.indexOf(g) < 0) into.genes.push(g); });
@@ -608,6 +615,7 @@
         if (a.dbirth) { into.dbirth = a.dbirth; into.bday = a.bday; into.bmonth = a.bmonth; }
         if (a.deceased) into.deceased = true;
         if (a.adopted) into.adopted = true;
+        if (a.miscarriages) into.miscarriages = (into.miscarriages || 0) + a.miscarriages;
         if (a.deathAge != null) into.deathAge = a.deathAge;
         if (a.deathYear != null) into.deathYear = a.deathYear;
         if (a.age != null) into.age = a.age;
@@ -1332,6 +1340,18 @@
             }
         });
 
+        // D8: "elle a fait deux fausses couches": FCS rows, as the tool's miscarriage button (child, "FCS", sex unknown)
+        parsed.persons.forEach(function (p) {
+            var r = rowOf[p.id], n = p.attrs.miscarriages || 0;
+            if (!r || !n) return;
+            var already = obj.filter(function (x) { return (String(x.FathID) === String(r.IndivID) || String(x.MothID) === String(r.IndivID)) && String(x.Option || '') === String(t('miscarriage', 'FCS')); }).length;
+            var mate = n > already ? partnerOf(r, null, r === index ? t('ft_partner', 'Conjoint(e)') : String(t('ft_partnerOf', 'Conjoint(e) de {name}')).replace('{name}', r.Name || r.IndivID)) : null;
+            for (var i = already; i < n && mate; i++) {
+                var f = childOf(r, mate, 'FCS', 'U');
+                f.Name = 'FCS' + (i ? i + 1 : '');
+                f.Option = t('miscarriage', 'FCS');
+            }
+        });
         // "son frère a été adopté": the Option column
         parsed.persons.forEach(function (p) {
             var r = rowOf[p.id];

@@ -1,6 +1,6 @@
 # Résultats du corpus texte libre
 
-`js/text-family.js` du 2026-12-12. 40/40 textes justes · personnes 239/239 (100 %) · détails 227/227 (100 %) · en trop 0 · signalés 7/7.
+`js/text-family.js` du 2026-12-12. 40/40 textes justes · personnes 240/240 (100 %) · détails 226/226 (100 %) · en trop 0 · signalés 7/7.
 
 | Texte | | Personnes | Détails | En trop | Signalés |
 |---|---|---|---|---|---|
@@ -21,7 +21,7 @@
 | 15-sans-accents-majuscules | OK | 4/4 | 4/4 | 0 |  |
 | 16-descendance | OK | 7/7 | 4/4 | 0 |  |
 | 17-grands-oncles-cousins | OK | 10/10 | 4/4 | 0 |  |
-| 18-consanguinite-adoption | OK | 2/2 | 2/2 | 0 | 1/1 |
+| 18-consanguinite-adoption | OK | 3/3 | 1/1 | 0 | 1/1 |
 | 19-histoire-longue-mixte | OK | 13/13 | 16/16 | 0 |  |
 | 20-dates-et-annees | OK | 2/2 | 6/6 | 0 |  |
 | 21-atcd-abreviations-2 | OK | 8/8 | 6/6 | 0 |  |
