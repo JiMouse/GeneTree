@@ -1,0 +1,16 @@
+~Index: M. Sophie, né(e) le 14/03/1984 (42 ans), cancer sein (39 ans)
++Fils: 14 ans
++Fille: 11 ans
++Sœur: 45 ans
++Nièce: 18 ans
++Nièce: 16 ans
+~Mère: cancer ovaire (61 ans), 68 ans
++Grand-Mère mat: cancer sein (54 ans), cancer sein2 (54 ans), décédé(e) (54 ans)
++Grand-Père mat: infarctus du myocarde (78 ans), décédé(e) (78 ans)
++Oncle mat: 65 ans
++Cousin
++Cousin
++Cousin
+~Père: hypertension|hypertendu, 70 ans
++Grand-Père pat: décédé(e) (85 ans)
++Grand-Mère pat: décédé(e) (89 ans)

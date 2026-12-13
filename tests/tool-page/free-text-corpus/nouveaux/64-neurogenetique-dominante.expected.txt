@@ -1,0 +1,13 @@
+~Index: homme, K., ataxie cérébelleuse progressive (40 ans), 47 ans
+~Père: accident de la voie publique, décédé(e) (44 ans)
++Grand-Père pat: troubles de la marche similaires (50 ans)|troubles de la marche (50 ans), décédé(e) (67 ans)
++Grand-Mère pat
++Frère: dysarthrie discrète|dysarthrie, 44 ans
++Sœur: 41 ans
++Fils: 19 ans
++Fille: 16 ans
+~Mère: 72 ans
++Grand-Père mat
++Grand-Mère mat
++Tante mat: 69 ans
++Tante mat: 65 ans

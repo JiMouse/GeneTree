@@ -385,6 +385,19 @@ same('Sa mère a eu un cancer du sein à quarante-cinq ans.', '~Mère: cancer se
 same('Sa tante maternelle a eu un cancer de l\'ovaire vers 50-55 ans.', '+Grand-Père mat / +Grand-Mère mat / +Tante mat: cancer ovaire (50 ans)');
 same('Son père a eu un cancer du côlon entre 60 et 65 ans.', '~Père: cancer colon (60 ans)');
 same('Côté paternel :\n- GP : DCD 80 ans, K prostate 75 ans\n- GM : DCD 85 ans', '+Grand-Père pat: cancer prostate (75 ans), décédé(e) (80 ans) / +Grand-Mère pat: décédé(e) (85 ans)');
+// identity with an initial ("Madame Sophie M.", "Monsieur K.", "M. Lucas D."); a name is not a disease ("K" is not a cancer)
+same('Madame Sophie M., née le 14/03/1984 (42 ans), suivie pour un cancer du sein diagnostiqué à 39 ans.', '~Index: M. Sophie, né(e) le 14/03/1984 (42 ans), cancer sein (39 ans)');
+same('Monsieur K., 47 ans, atteint d\'une ataxie.', '~Index: homme, K., ataxie, 47 ans');
+same('M. Lucas D., 28 ans, asymptomatique. Son père est décédé.', '~Index: homme, D. Lucas, 28 ans / ~Père: décédé(e)');
+same('Madame X. Son père a eu un lymphome.', '~Père: lymphome');
+// the numbers of the pedigree ("(II.2)", "(I.1)") are not text and do not end the sentence
+same('Sa mère (II.2), âgée de 68 ans, a présenté un carcinome séreux de l\'ovaire à 61 ans. Le grand-père maternel (I.1) est décédé à 78 ans d\'un infarctus.',
+  '+Grand-Père mat: infarctus (78 ans), décédé(e) (78 ans) / +Grand-Mère mat / ~Mère: cancer ovaire (61 ans), 68 ans');
+// "La mère de celle-ci": a parent of the relative just named; listed when that cannot be placed
+same('Sa mère a un cancer. La mère de celle-ci est décédée à 54 ans d\'un cancer du sein bilatéral.',
+  '+Grand-Père mat / +Grand-Mère mat: cancer sein (54 ans), cancer sein2 (54 ans), décédé(e) (54 ans) / ~Mère: cancer');
+same('Son père a eu un cancer. Le père de ce dernier est décédé à 80 ans.', '+Grand-Père pat: décédé(e) (80 ans) / +Grand-Mère pat / ~Père: cancer');
+same('Sa sœur a un cancer. La mère de celle-ci est décédée.', '+Sœur: cancer ! La mère de celle-ci [relative]');
 // the corpus of invented histories (free-text-corpus/, plan in PLAN.md): every text read as a clinician expects
 unit('free-text corpus: every text read as expected (free-text-corpus/run.js)', () => {
   const bad = require('./free-text-corpus/run.js').all().filter(c => !c.result.pass).map(c => c.name);
