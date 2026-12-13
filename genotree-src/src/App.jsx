@@ -246,11 +246,10 @@ const parsePedigreeString = (content) => {
               
               // If the value is a valid age > 0, it counts as a diagnosis
               if (val && !isNaN(ageVal) && ageVal > 0) {
-                  const diseaseName = REVERSE_DISEASE_MAP[internalCode];
-                  const template = ONCOLOGICAL_DISEASES.find(d => d.name === diseaseName);
-                  
-                  conditions.push({ 
-                      name: diseaseName || internalCode, 
+                  // REVERSE_DISEASE_MAP gives the disease (an object): its name is the condition's name
+                  const disease = REVERSE_DISEASE_MAP[internalCode];
+                  conditions.push({
+                      name: (disease && disease.name) || internalCode,
                       age: ageVal
                   });
               }
@@ -1849,10 +1848,18 @@ const handleImportFHIR = (e) => {
     e.target.value = null;
   };
 
+  // the Import button's file field
   const handleImport = (e) => {
     const file = e.target.files[0];
+    e.target.value = null;
+    importFile(file);
+  };
+
+  // Reads a family from a file: JSON (GenoTree, GeneTree, FHIR bundle), CanRisk, BOADICEA, GEDCOM.
+  // Used by the Import button and by a file dropped anywhere on the page.
+  const importFile = (file) => {
     if (!file) return;
-    
+
     const isGedcom = file.name.toLowerCase().endsWith('.ged');
     const isJson = file.name.toLowerCase().endsWith('.json');
     const reader = new FileReader();
@@ -1895,8 +1902,42 @@ const handleImportFHIR = (e) => {
       }
     }, "Error reading file");
     reader.readAsText(file);
-    e.target.value = null;
   };
+  const importFileRef = useRef(importFile);
+  useEffect(() => { importFileRef.current = importFile; });
+
+  // A file dragged over the page (as in GeneTree's tool): an overlay says where it goes, and dropping it
+  // anywhere opens it as the Import button does. Only drags that carry files are caught, so moving
+  // people, labels and the legend still works; and a file dropped next to the overlay is not opened by
+  // the browser in place of the page (which would lose the tree on screen).
+  const [fileDragOver, setFileDragOver] = useState(false);
+  useEffect(() => {
+    const hasFiles = (e) => !!e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files');
+    const onEnter = (e) => { if (!hasFiles(e)) return; e.preventDefault(); setFileDragOver(true); };
+    const onOver = (e) => { if (!hasFiles(e)) return; e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; };
+    const onDrop = (e) => {
+      if (!hasFiles(e)) return;
+      e.preventDefault();
+      setFileDragOver(false);
+      const file = e.dataTransfer.files && e.dataTransfer.files[0];
+      if (file) importFileRef.current(file);
+    };
+    // leaving the window (relatedTarget null) or ending the drag: the overlay goes
+    const onLeave = (e) => { if (!e.relatedTarget) setFileDragOver(false); };
+    const onEnd = () => setFileDragOver(false);
+    window.addEventListener('dragenter', onEnter);
+    window.addEventListener('dragover', onOver);
+    window.addEventListener('drop', onDrop);
+    window.addEventListener('dragleave', onLeave);
+    window.addEventListener('dragend', onEnd);
+    return () => {
+      window.removeEventListener('dragenter', onEnter);
+      window.removeEventListener('dragover', onOver);
+      window.removeEventListener('drop', onDrop);
+      window.removeEventListener('dragleave', onLeave);
+      window.removeEventListener('dragend', onEnd);
+    };
+  }, []);
 
   const handleExportText = (type) => {
     const exported = withoutNoChildren(data);   // "SansEnfant" marks are not people
@@ -2479,6 +2520,14 @@ const parseGEDCOM = (content) => {
 
   return (
     <div className="flex h-screen bg-slate-50 text-slate-800 font-sans overflow-hidden">
+      {fileDragOver && (
+        <div className="fixed inset-0 z-[100000] flex items-center justify-center bg-blue-100/60 border-[6px] border-dashed border-blue-400 pointer-events-none" data-testid="drop-overlay">
+          <div className="bg-white px-9 py-5 rounded-lg shadow-xl text-center">
+            <div className="text-2xl font-bold text-slate-700">{t('drop.title')}</div>
+            <div className="text-sm text-slate-500 mt-1">{t('drop.formats')}</div>
+          </div>
+        </div>
+      )}
       {!STATIC && (
         <Navbar
           onOpenLibrary={() => setLibraryOpen(true)}
