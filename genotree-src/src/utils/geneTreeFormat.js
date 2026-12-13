@@ -150,7 +150,12 @@ export function parseGeneTreeRows(rows) {
     };
     if (option === 'miscarriage') individual.terminated_type = 'SAB';
     if (option === 'termination') individual.terminated_type = 'TOP';
-    if (option === 'stillbirth') individual.terminated_type = 'SB';
+    if (option === 'stillbirth') {
+      individual.terminated_type = 'SB';
+      // the term, written in GeneTree's comment ("26 SA"): drawn under the symbol ("MFIU 26 SA", Bennett's "SB 26 wk")
+      const term = str(item.comment).match(/(\d{1,2})\s*(?:SA|sem\w*|wk|weeks?|w|GA)\b/i);
+      if (term) individual.pregnancy_weeks = Number(term[1]);
+    }
     if (option === 'adopted') individual.adoption_type = 'in';
     if (option === 'pregnancy') individual.foetus = true;
     if (option === 'mztwin' || option === 'dztwin') {
@@ -209,6 +214,9 @@ export function toGeneTreeRows(data) {
       row['Age' + i] = c ? clean(c.age) : '';
     }
     if (ind.comment) row.comment = ind.comment;
+    // a stillbirth's term, in the comment for GeneTree ("26 SA"), unless it is there already
+    if (ind.terminated_type === 'SB' && ind.pregnancy_weeks && !new RegExp('\\b' + ind.pregnancy_weeks + '\\s*(?:SA|sem|wk|w)', 'i').test(row.comment || ''))
+      row.comment = (row.comment ? row.comment + ', ' : '') + ind.pregnancy_weeks + ' SA';
     if (ind.proband) row.proband = true;
     return row;
   });

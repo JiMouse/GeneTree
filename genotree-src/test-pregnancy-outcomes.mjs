@@ -30,6 +30,14 @@ test('GeneTree "MFIU" -> a stillbirth: terminated_type "SB", deceased, its sex k
   expect(sb.terminated && sb.terminated_type === 'SB' && sb.status === 1 && sb.sex === 'F', JSON.stringify(sb));
 });
 
+test('the term in GeneTree\'s comment ("26 SA") -> pregnancy_weeks, drawn "MFIU 26 SA"; and back, not written twice', () => {
+  const d = parseGeneTreeRows(rows), sb = d.individuals.find(i => i.name === '4');
+  expect(sb.pregnancy_weeks === 26, JSON.stringify(sb));
+  expect(toGeneTreeRows(d).find(r => r.IndivID === '4').comment === '26 SA', 'comment written twice');
+  const noComment = parseGeneTreeRows(rows); const n = noComment.individuals.find(i => i.name === '4'); delete n.comment; n.pregnancy_weeks = 30;
+  expect(toGeneTreeRows(noComment).find(r => r.IndivID === '4').comment === '30 SA', 'term not written');
+});
+
 test('the English label "stillbirth" too', () => {
   const d = parseGeneTreeRows([row({ Name: 'Index', IndivID: '1', proband: true }), row({ Name: 'SB', IndivID: '2', MothID: '1', Sex: 'U', Option: 'stillbirth' })]);
   expect(d.individuals.find(i => i.name === '2').terminated_type === 'SB', 'stillbirth not read');
