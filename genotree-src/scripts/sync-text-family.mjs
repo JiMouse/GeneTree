@@ -8,7 +8,7 @@ import { dirname, resolve } from 'node:path';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '..', '..');               // GeneTree
-const KEYS = /^(ft_(?!reason).*|brother|sister|sibling|child|son|daughter|father|mother|g[pm][pm]|nephew|niece|nephewNiece|grand(son|daughter|child)|cousin[MFU]|[md]ztwin|half(Brother|Sister|Sibling|Uncle|Aunt|UncleAunt)(Pat|Mat)|(uncle|aunt|parentSibling)(Pat|Mat)|gg(pa|ma)(Pat|Mat)|great(Uncle|Aunt|UncleAunt)(Pat|Mat))$/;
+const KEYS = /^(ft_(?!reason).*|miscarriage|termination|stillbirth|stillbirth_term|pregnancy|adopted_in|brother|sister|sibling|child|son|daughter|father|mother|g[pm][pm]|nephew|niece|nephewNiece|grand(son|daughter|child)|cousin[MFU]|[md]ztwin|half(Brother|Sister|Sibling|Uncle|Aunt|UncleAunt)(Pat|Mat)|(uncle|aunt|parentSibling)(Pat|Mat)|gg(pa|ma)(Pat|Mat)|great(Uncle|Aunt|UncleAunt)(Pat|Mat))$/;
 
 const out = {};
 for (const [file, code] of [['lang.fr.js', 'fr'], ['lang.eng.js', 'en']]) {

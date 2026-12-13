@@ -111,6 +111,26 @@ test('the oncogenetics letter of GeneTree\'s tests: no error, every parent exist
   expect(r.data.individuals.find(i => i.proband).conditions.filter(c => c.name === 'Mélanome').length === 2, 'two melanomas');
 });
 
+test('pregnancy outcomes: FCS, MFIU with its term, ongoing pregnancy (D8, D11, D12); not added twice', () => {
+  const t = "Elle a fait 2 fausses couches et une mort fœtale in utero à 26 SA (fœtus féminin). Elle est enceinte de 14 SA.";
+  const once = planFreeText(base(), t, 'fr').data;
+  const kids = once.individuals.filter(i => i.mother === 'p3' || i.father === 'p3');
+  const sab = kids.filter(i => i.terminated && i.terminated_type === 'SAB');
+  const sb = kids.filter(i => i.terminated_type === 'SB');
+  const fo = kids.filter(i => i.foetus);
+  expect(sab.length === 2 && sb.length === 1 && fo.length === 1, JSON.stringify(kids));
+  expect(sb[0].status === 1 && sb[0].pregnancy_weeks === 26 && sb[0].sex === 'F', JSON.stringify(sb[0]));
+  expect(by(once, 'Index').pregnant === true, 'mother not pregnant');
+  const twice = planFreeText(once, t, 'fr');
+  expect(twice.data === null, 'changed again: ' + JSON.stringify(twice.lines));
+});
+
+test('English: the stillbirth row in English', () => {
+  const d = planFreeText(base(), 'She had a stillbirth at 30 weeks.', 'en').data;
+  const sb = d.individuals.find(i => i.terminated_type === 'SB');
+  expect(sb && sb.pregnancy_weeks === 30 && sb.comment === '30 wk', JSON.stringify(sb));
+});
+
 test('nothing recognised: no change', () => {
   const r = planFreeText(base(), 'Consultation pour conseil génétique.', 'fr');
   expect(r.data === null && r.lines.length === 0, JSON.stringify(r));
