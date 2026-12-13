@@ -21,13 +21,74 @@ const BAR = 12;                   // half width of the "no children" bar
 const RAIL_GAP = 8;               // between the lowest line of text and the rail
 const RAIL_ABOVE_KIDS = 16;       // the rail stays at least this far above the children's symbols
 
+const NAME_CHAR_PX = 8;           // width of a character of a name (bold capitals, 11 px): 7.5 measured
+const NAME_LINE = 13;             // between two lines of a name
+const NAME_MAX_LINES = 3;
+
+/**
+ * How many characters of a name fit on one line under each symbol: a name may be as wide as the
+ * distance to the nearest symbol of the same row (both names then take half of it at most), less a
+ * margin. A symbol alone in its row gets a long line.
+ * @returns Map id -> characters per line
+ */
+export function nameMaxChars(nodes) {
+  const pts = [];
+  for (const n of nodes || []) {
+    if (typeof n.x === 'number' && typeof n.y === 'number') pts.push({ id: n.id, x: n.x, y: n.y });
+    if (n.ghost) pts.push({ id: null, x: n.ghost.x, y: n.ghost.y });   // a copy takes its room too
+  }
+  const out = new Map();
+  for (const p of pts) {
+    if (p.id === null) continue;
+    let gap = Infinity;
+    for (const q of pts) if (q !== p && Math.abs(q.y - p.y) < 1) gap = Math.min(gap, Math.abs(q.x - p.x));
+    const chars = gap === Infinity ? 30 : Math.floor((gap - 10) / NAME_CHAR_PX);
+    out.set(p.id, Math.max(6, Math.min(30, chars)));
+  }
+  return out;
+}
+
+/**
+ * A name cut into lines of at most maxChars characters, between words or after a hyphen
+ * ("ÉPOUSE GRAND-ONCLE" -> "ÉPOUSE", "GRAND-ONCLE"); a word longer than a line is cut; at most 3 lines,
+ * the last ending with "…" when the name is longer.
+ */
+export function wrapName(text, maxChars) {
+  const name = String(text ?? '').trim().replace(/\s+/g, ' ');
+  if (!maxChars || name.length <= maxChars) return name ? [name] : [];
+  // pieces: words, and the parts of a hyphenated word (the hyphen stays at the end of its part)
+  const pieces = [];
+  for (const word of name.split(' ')) {
+    const parts = word.split(/(?<=-)/);
+    parts.forEach((part, i) => pieces.push({ text: part, space: i === 0 && pieces.length > 0 }));
+  }
+  const lines = [];
+  let line = '';
+  for (const piece of pieces) {
+    let t = piece.text;
+    const joined = line ? line + (piece.space ? ' ' : '') + t : t;
+    if (joined.length <= maxChars) { line = joined; continue; }
+    if (line) lines.push(line);
+    while (t.length > maxChars) { lines.push(t.slice(0, maxChars)); t = t.slice(maxChars); }
+    line = t;
+  }
+  if (line) lines.push(line);
+  if (lines.length > NAME_MAX_LINES) {
+    const kept = lines.slice(0, NAME_MAX_LINES);
+    const last = kept[NAME_MAX_LINES - 1];
+    kept[NAME_MAX_LINES - 1] = (last.length >= maxChars ? last.slice(0, maxChars - 1) : last) + '…';
+    return kept;
+  }
+  return lines;
+}
+
 /**
  * Where the text under a symbol goes, from the centre of the symbol (y down, in px): the name, the age
  * (or year of birth, or age at death), each genetic test, then the block of conditions. Used by the
  * drawing (PedigreeCanvas.jsx) and here, so that the line to the children passes under the text.
- * opts: { nodeSize (drawn size of the symbols, 50 in GenoTree's canvas), hideNames }
- * @returns { nameY, ageY|null, geneYs: [], genes: [], conditionsY|null, bottom }
- *   nameY, ageY, geneYs: baselines; conditionsY: top of the conditions block (its first baseline is 6
+ * opts: { nodeSize (drawn size of the symbols, 50 in GenoTree's canvas), hideNames, nameMaxChars }
+ * @returns { nameY, nameLines: [], ageY|null, geneYs: [], genes: [], conditionsY|null, bottom }
+ *   nameY: baseline of the name's first line (one line every 13 below); ageY, geneYs: baselines; conditionsY: top of the conditions block (its first baseline is 6
  *   lower, then one line every 12); bottom: lowest point of the text
  */
 export function labelLayout(person, opts = {}) {
@@ -35,21 +96,24 @@ export function labelLayout(person, opts = {}) {
     const half = (opts.nodeSize || NODE_SIZE) / 2;      // the size the symbols are drawn at
     const shift = p.terminated_type === 'SB' ? 10 : 0;      // the stillbirth's "SB 26 wk" under the symbol
     const nameY = half + 20 + shift;
-    let last = opts.hideNames ? half + 6 + shift : nameY;
+    const nameLines = opts.hideNames ? [] : wrapName(p.display_name || p.name || '', opts.nameMaxChars);
+    // the lines under the name move down with it when it takes more than one line
+    const nameLast = nameY + Math.max(0, nameLines.length - 1) * NAME_LINE;
+    let last = opts.hideNames ? half + 6 + shift : nameLast;
     const deceasedAge = (p.yod && p.yob) ? p.yod - p.yob : null;
     const isDeceased = p.status === 1 || p.terminated_type === 'SB';
     const hasAgeOrYob = Boolean(p.age || p.yob);
     const foetusWeeks = p.foetus === true && !p.terminated && p.pregnancy_weeks;   // "28 SA" under a pregnancy
-    const ageY = (hasAgeOrYob || (isDeceased && deceasedAge !== null) || foetusWeeks) ? half + 35 + shift : null;
+    const ageY = (hasAgeOrYob || (isDeceased && deceasedAge !== null) || foetusWeeks) ? nameLast + 15 : null;
     if (ageY !== null) last = ageY;
     const genes = geneTestLabels(p);
-    const geneYs = genes.map((_, i) => (ageY !== null ? ageY + 14 : half + 35 + shift) + i * 13);
+    const geneYs = genes.map((_, i) => (ageY !== null ? ageY + 14 : nameLast + 15) + i * 13);
     if (geneYs.length) last = geneYs[geneYs.length - 1];
     const n = (p.conditions || []).length;
     // the block's first baseline is 6 below its top, then one line every 12 (PedigreeCanvas.jsx)
-    const conditionsY = n ? (ageY !== null || genes.length ? last + 15 : half + 35 + shift) : null;
+    const conditionsY = n ? (ageY !== null || genes.length ? last + 15 : nameLast + 15) : null;
     const bottom = n ? conditionsY + (n - 1) * 12 + 10 : last + 4;
-    return { nameY, ageY, geneYs, genes, conditionsY, bottom };
+    return { nameY, nameLines, ageY, geneYs, genes, conditionsY, bottom };
 }
 
 /** The genetic tests written under a symbol: "BRCA1+", "BRCA2-", "HTT~" (in progress). */
@@ -183,11 +247,13 @@ export function relationshipGeometry(nodes, data, opts = {}) {
     // lowest text of each generation (by the y of its symbols): the rails of that generation go under it,
     // all at one height, so that families which clash still share their usual height (levels above)
     const textBottom = new Map();
+    const chars = nameMaxChars(nodes);
     for (const n of nodes) {
         if (typeof n.y !== 'number') continue;
         const ind = individualMap.get(n.id) || n.individual || n;
         const key = Math.round(n.y);
-        textBottom.set(key, Math.max(textBottom.get(key) ?? -Infinity, n.y + labelLayout(ind, opts).bottom));
+        const bottom = labelLayout(ind, { ...opts, nameMaxChars: chars.get(n.id) }).bottom;
+        textBottom.set(key, Math.max(textBottom.get(key) ?? -Infinity, n.y + bottom));
     }
 
     for (const f of fams) {
