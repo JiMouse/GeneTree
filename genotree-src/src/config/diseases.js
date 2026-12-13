@@ -113,72 +113,79 @@ export function getDiseaseByNameOrCode(nameOrCode) {
 }
 
 /**
- * Generate a random color that avoids collisions with existing colors
+ * Colours of the conditions outside the catalogues above (diabetes, asthma, a free-text condition...).
+ * Chosen to be far from every catalogue colour and from each other (CIE76 delta E >= 20), and dark
+ * enough to be seen on white paper.
  */
-export function generateUniqueColor(existingColors = []) {
-  const usedColors = new Set(existingColors);
-  
-  // Also add all known disease colors to avoid collisions
-  ONCOLOGICAL_DISEASES.forEach(disease => usedColors.add(disease.color));
-  
-  // Generate colors with good contrast and visibility
-  const generateColor = () => {
-    const hue = Math.floor(Math.random() * 360);
-    const saturation = 60 + Math.floor(Math.random() * 30); // 60-90% for good visibility
-    const lightness = 45 + Math.floor(Math.random() * 20);  // 45-65% for good contrast
-    
-    return hslToHex(hue, saturation, lightness);
-  };
-  
-  let attempts = 0;
-  let color;
-  
-  // Try to generate a unique color (max 100 attempts to avoid infinite loop)
-  do {
-    color = generateColor();
-    attempts++;
-  } while (usedColors.has(color) && attempts < 100);
-  
-  return color;
+export const EXTRA_DISEASE_COLORS = [
+  '#a06b22', '#2bca60', '#a0a022', '#a02295', '#2237a0', '#a03722', '#39a3ef', '#2256a0',
+  '#ef39c1', '#56a022', '#0fb30f', '#6b22a0', '#e28c12', '#da7d4e', '#daa04e', '#1212e2',
+];
+
+// FNV-1a: the same name always gives the same number, on every computer
+function hashName(name) {
+  let h = 0x811c9dc5;
+  for (const ch of String(name).toLowerCase().trim()) {
+    h ^= ch.codePointAt(0);
+    h = Math.imul(h, 0x01000193) >>> 0;
+  }
+  return h;
 }
 
 /**
- * Convert HSL to Hex color
+ * Colour of a condition: its catalogue colour, otherwise one of EXTRA_DISEASE_COLORS chosen from its
+ * name, so that "Diabetes" has the same colour every time. usedColors: colours already taken in the
+ * family; the next colour of the list is taken when the name's own colour is one of them.
  */
-function hslToHex(h, s, l) {
-  l /= 100;
-  const a = s * Math.min(l, 1 - l) / 100;
-  const f = n => {
-    const k = (n + h / 30) % 12;
-    const color = l - a * Math.max(Math.min(k - 3, 9 - k, 1), -1);
-    return Math.round(255 * color).toString(16).padStart(2, '0');
-  };
-  return `#${f(0)}${f(8)}${f(4)}`;
-}
-
-// Cache for dynamically generated colors — ensures the same condition name
-// always gets the same color across all rendering locations.
-const _dynamicColorCache = new Map();
-
-/**
- * Get disease color by name or code, with automatic color generation for unknown diseases
- */
-export function getDiseaseColor(nameOrCode, existingColors = []) {
+export function getDiseaseColor(nameOrCode, usedColors = []) {
   const disease = getDiseaseByNameOrCode(nameOrCode);
-  if (disease) {
-    return disease.color;
+  if (disease) return disease.color;
+  const used = new Set((usedColors || []).map(c => String(c).toLowerCase()));
+  const n = EXTRA_DISEASE_COLORS.length;
+  const start = hashName(nameOrCode) % n;
+  for (let i = 0; i < n; i++) {
+    const c = EXTRA_DISEASE_COLORS[(start + i) % n];
+    if (!used.has(c)) return c;
   }
+  return EXTRA_DISEASE_COLORS[start];      // more conditions than colours: they repeat
+}
 
-  const key = nameOrCode.toLowerCase().trim();
-  if (_dynamicColorCache.has(key)) {
-    return _dynamicColorCache.get(key);
+/**
+ * Gives a colour, saved in the family, to each condition outside the catalogues that has none, so that
+ * the drawing, the legend and the exports keep the same colours. The same condition (same name, any
+ * case) has one colour in the whole family: the one already chosen for it if any. A new condition
+ * avoids the colours already in the family. Returns the same object when nothing changes.
+ */
+export function assignDiseaseColors(data) {
+  if (!data || !Array.isArray(data.individuals)) return data;
+  const key = (name) => String(name).toLowerCase().trim();
+  const byName = new Map(), used = [];
+  for (const ind of data.individuals) for (const c of (ind?.conditions || [])) {
+    if (!c || !c.name) continue;
+    const cat = getDiseaseByNameOrCode(c.name);
+    const color = c.color || (cat && cat.color);
+    if (color) { used.push(color); if (c.color && !byName.has(key(c.name))) byName.set(key(c.name), c.color); }
   }
-
-  // Generate unique color avoiding all already-cached colors
-  const cachedColors = Array.from(_dynamicColorCache.values());
-  const color = generateUniqueColor([...existingColors, ...cachedColors]);
-  _dynamicColorCache.set(key, color);
-  return color;
+  let changed = false;
+  const individuals = data.individuals.map(ind => {
+    if (!ind || !Array.isArray(ind.conditions)) return ind;
+    let indChanged = false;
+    const conditions = ind.conditions.map(c => {
+      if (!c || !c.name || c.color || getDiseaseByNameOrCode(c.name)) return c;
+      let color = byName.get(key(c.name));
+      if (!color) {
+        color = getDiseaseColor(c.name, used);
+        byName.set(key(c.name), color);
+        used.push(color);
+      }
+      indChanged = true;
+      return { ...c, color };
+    });
+    if (!indChanged) return ind;
+    changed = true;
+    return { ...ind, conditions };
+  });
+  return changed ? { ...data, individuals } : data;
 }
 
 /**

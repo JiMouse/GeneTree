@@ -95,11 +95,13 @@ export const DataManager = ({
       index === conditionIndex ? { ...con, color: newColor } : con
     );
     setLocalConditions(updatedConditions);
-    const newInds = data.individuals.map(ind =>
-      ind.name === selectedNode.name
-        ? { ...ind, conditions: ind.conditions?.map((con, index) => index === conditionIndex ? { ...con, color: newColor } : con) || [] }
-        : ind
-    );
+    // one colour per condition in the whole family (the legend shows one): everyone who has it changes
+    const changed = localConditions[conditionIndex]?.name;
+    const key = (n) => String(n || '').toLowerCase().trim();
+    const newInds = data.individuals.map(ind => {
+      if (!ind.conditions?.some(con => key(con.name) === key(changed))) return ind;
+      return { ...ind, conditions: ind.conditions.map(con => key(con.name) === key(changed) ? { ...con, color: newColor } : con) };
+    });
     onPushToHistory({ ...data, individuals: newInds });
   };
 
