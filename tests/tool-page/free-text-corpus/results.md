@@ -1,6 +1,6 @@
 # Résultats du corpus texte libre
 
-`js/text-family.js` du 2026-12-12. 60/60 textes justes · personnes 382/382 (100 %) · détails 314/314 (100 %) · en trop 0 · signalés 9/9.
+`js/text-family.js` du 2026-12-12. 65/65 textes justes · personnes 444/444 (100 %) · détails 393/393 (100 %) · en trop 0 · signalés 11/11.
 
 | Texte | | Personnes | Détails | En trop | Signalés |
 |---|---|---|---|---|---|
@@ -64,3 +64,8 @@
 | 58-anglais-cousins | OK | 7/7 | 1/1 | 0 | 1/1 |
 | 59-jumelle-de-la-mere-beau-pere | OK | 4/4 | 3/3 | 0 | 1/1 |
 | 60-dpi-branches-tirets | OK | 6/6 | 4/4 | 0 |  |
+| 61-oncogenetique-structure | OK | 16/16 | 20/20 | 0 |  |
+| 62-mail-confrere-telegraphique | OK | 13/13 | 18/18 | 0 |  |
+| 63-note-coordination-grossesses-jumeaux | OK | 11/11 | 14/14 | 0 | 1/1 |
+| 64-neurogenetique-dominante | OK | 13/13 | 16/16 | 0 |  |
+| 65-cas-limites-adoption-don | OK | 9/9 | 11/11 | 0 | 1/1 |
