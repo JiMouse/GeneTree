@@ -7,7 +7,7 @@
 import React, { useRef, useEffect, useMemo, useCallback, useState } from 'react';
 import * as d3 from 'd3';
 import { renderRelationships } from '../renderer/relationship-renderer.jsx';
-import { ghostLinks, labelLayout } from '../renderer/relationship-geometry.js';
+import { ghostLinks, labelLayout, nameMaxChars, wrapName } from '../renderer/relationship-geometry.js';
 import { isOngoingFoetus } from '../utils/pregnancy.js';
 import { colors, spacing } from '../styles/design-system.js';
 import { useLanguage } from '../i18n/LanguageContext.jsx';
@@ -17,6 +17,21 @@ import { getDiseaseColor } from '../config/diseases.js';
 const NODE_SIZE = spacing.pedigree.nodeSize;
 
 // Helper Components
+// A name on one or more lines (wrapName), the first at y, one every 13 px below
+const NameText = ({ lines, y, halo = true }) => (
+  <text
+    y={y}
+    textAnchor="middle"
+    {...(halo ? HALO : {})}
+    className="text-[11px] font-bold fill-slate-700 select-none pointer-events-none uppercase tracking-wide"
+    data-testid="node-name"
+  >
+    {lines.map((line, i) => (
+      <tspan key={i} x={0} dy={i === 0 ? 0 : 13}>{line}</tspan>
+    ))}
+  </text>
+);
+
 // A thin white outline around the text under the symbols: a line that has to cross it (the line from a
 // couple down to its children) stops at the letters instead of running through them
 const HALO = { stroke: '#ffffff', strokeWidth: 3, paintOrder: 'stroke', strokeLinejoin: 'round' };
@@ -460,19 +475,13 @@ const GhostNode = ({ node, individual, settings }) => {
         <line x1={-NODE_SIZE/2} y1={NODE_SIZE/2} x2={NODE_SIZE/2} y2={-NODE_SIZE/2} stroke="#1f2937" strokeWidth="2" />
       )}
       {!settings?.hideNames && (
-        <text
-          y={NODE_SIZE/2 + 20}
-          textAnchor="middle"
-          className="text-[11px] font-bold fill-slate-700 select-none pointer-events-none uppercase tracking-wide"
-        >
-          {person?.display_name || person?.name || node.id}
-        </text>
+        <NameText lines={wrapName(person?.display_name || person?.name || node.id, 12)} y={NODE_SIZE/2 + 20} halo={false} />
       )}
     </g>
   );
 };
 
-const DraggableNode = ({ node, individual, onDrag, onDragEnd, isSelected, onClick, conditionLabelPositions, setConditionLabelPositions, settings }) => {
+const DraggableNode = ({ node, individual, maxNameChars, onDrag, onDragEnd, isSelected, onClick, conditionLabelPositions, setConditionLabelPositions, settings }) => {
   const { lang } = useLanguage();
   const ref = useRef(null);
   const nodeRef = useRef(node);
@@ -498,7 +507,8 @@ const DraggableNode = ({ node, individual, onDrag, onDragEnd, isSelected, onClic
   }, [person?.conditions]);
 
   // Where each line of text goes under the symbol (shared with the lines to the children)
-  const labels = useMemo(() => labelLayout(person, { nodeSize: NODE_SIZE, hideNames: settings?.hideNames }), [person, settings?.hideNames]);
+  const labels = useMemo(() => labelLayout(person, { nodeSize: NODE_SIZE, hideNames: settings?.hideNames, nameMaxChars: maxNameChars }),
+    [person, settings?.hideNames, maxNameChars]);
   const geneTestLabels = labels.genes;
 
   // Age / death display
@@ -603,14 +613,7 @@ const DraggableNode = ({ node, individual, onDrag, onDragEnd, isSelected, onClic
 
       {/* Display name */}
       {!settings?.hideNames && (
-        <text
-          y={labels.nameY}
-          textAnchor="middle"
-          {...HALO}
-          className="text-[11px] font-bold fill-slate-700 select-none pointer-events-none uppercase tracking-wide"
-        >
-          {person?.display_name || person?.name || node.id}
-        </text>
+        <NameText lines={labels.nameLines.length ? labels.nameLines : [String(node.id)]} y={labels.nameY} />
       )}
 
       {/* Age / YOB / death display */}
@@ -710,6 +713,8 @@ export const PedigreeCanvas = ({
   viewReady = true
 }) => {
   const svgRef = useRef(null);
+  // characters per line of each name: as wide as the distance to the nearest symbol of its row allows
+  const nameChars = useMemo(() => nameMaxChars(nodes), [nodes]);
 
   const svgCallback = useCallback((element) => {
     svgRef.current = element;
@@ -809,6 +814,7 @@ export const PedigreeCanvas = ({
             <DraggableNode
               key={n.id}
               node={n}
+              maxNameChars={nameChars.get(n.id)}
               individual={data.individuals.find(ind => ind.name === n.id)}
               isSelected={selectedNodeIds.has(n.id)}
               onClick={onNodeClick}
