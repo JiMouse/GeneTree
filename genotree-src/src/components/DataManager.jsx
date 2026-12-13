@@ -8,6 +8,7 @@ import { useState, useEffect, useMemo } from 'react';
 import { X, Plus, Trash2, Link2, Link2Off, ChevronDown, ChevronUp } from 'lucide-react';
 import { getDiseaseColor, ONCOLOGICAL_DISEASES, NEURODEV_DISEASES, getNeurodevByField } from '../config/diseases.js';
 import { useLanguage } from '../i18n/LanguageContext.jsx';
+import { ongoingFoetuses, isEmptyFoetus, endPregnancy, setPregnancyWeeks } from '../utils/pregnancy.js';
 import { BIOMETRIC_REFS, computeSD, formatSD, calcAge } from '../config/biometricReferences.js';
 
 // ── Reusable checkbox row ──────────────────────────────────────────────────
@@ -59,6 +60,8 @@ export const DataManager = ({
   const [newConditionName, setNewConditionName] = useState('');
   const [showIdentityMore, setShowIdentityMore] = useState(false);
   const [activeTab, setActiveTab] = useState('personal');
+  // the woman whose pregnancy is being ended (the question "what happened?" is shown for her)
+  const [endingPregnancyOf, setEndingPregnancyOf] = useState(null);
   const [yobPrompt, setYobPrompt] = useState(null); // { conditionIndex, year }
   const [yobPromptValue, setYobPromptValue] = useState({ yob: '', age: '' });
 
@@ -191,7 +194,17 @@ export const DataManager = ({
   };
 
   const isTerminated = selectedNode.terminated;
-  const isPregnant = selectedNode.pregnant;
+  // the pregnancy is her ongoing foetus(es): the checkbox follows them
+  const foetuses = ongoingFoetuses(data.individuals, selectedNode.name);
+  const isPregnant = foetuses.length > 0;
+  const pregnancyWeeks = foetuses.find(f => f.pregnancy_weeks)?.pregnancy_weeks ?? '';
+  const askingEnd = isPregnant && endingPregnancyOf === selectedNode.name;
+  const finishPregnancy = (outcome) => {
+    setEndingPregnancyOf(null);
+    const names = lang === 'fr' ? { born: 'Enfant', SAB: 'FCS', TOP: 'IMG', SB: 'MFIU' }
+                                : { born: 'Child', SAB: 'SAB', TOP: 'TOP', SB: 'SB' };
+    onPushToHistory({ ...data, individuals: endPregnancy(data.individuals, selectedNode.name, outcome, names) });
+  };
   const hasNoParents = selectedNode.noparents;
 
   // ── CanRisk summary helper ─────────────────────────────────────────────
@@ -566,23 +579,41 @@ export const DataManager = ({
               {/* Pregnancy */}
               <div className="space-y-1">
                 <SectionLabel>{t('dm.pregnancy')}</SectionLabel>
-                <CheckRow label={t('dm.currentlyPregnant')} checked={selectedNode.pregnant} onChange={(v) => {
+                <CheckRow label={t('dm.currentlyPregnant')} checked={isPregnant} onChange={(v) => {
                   if (v) {
-                    onAddFoetus(selectedNode.name, 'ongoing', null);
+                    if (!isPregnant) onAddFoetus(selectedNode.name, 'ongoing', null);
+                  } else if (foetuses.every(isEmptyFoetus) && foetuses.length === 1) {
+                    finishPregnancy('remove');          // nothing written about it: removed (Undo brings it back)
                   } else {
-                    update('pregnant', false);
+                    setEndingPregnancyOf(selectedNode.name);
                   }
                 }} />
-                {isPregnant && (
+                {askingEnd && (
+                  <div className="ml-6 p-2 rounded border border-amber-300 bg-amber-50 space-y-1.5" data-testid="pregnancy-end">
+                    <div className="text-xs font-semibold text-amber-900">
+                      {foetuses.length > 1 ? t('dm.pregnancyEnd.questionMany') : t('dm.pregnancyEnd.question')}
+                    </div>
+                    <div className="grid grid-cols-2 gap-1">
+                      <button onClick={() => finishPregnancy('born')} className="px-2 py-1 text-xs rounded bg-white border hover:bg-slate-50" data-outcome="born">{t('dm.pregnancyEnd.born')}</button>
+                      <button onClick={() => finishPregnancy('SAB')} className="px-2 py-1 text-xs rounded bg-white border hover:bg-slate-50" data-outcome="SAB">{t('dm.pregnancyEnd.sab')}</button>
+                      <button onClick={() => finishPregnancy('TOP')} className="px-2 py-1 text-xs rounded bg-white border hover:bg-slate-50" data-outcome="TOP">{t('dm.pregnancyEnd.top')}</button>
+                      <button onClick={() => finishPregnancy('SB')} className="px-2 py-1 text-xs rounded bg-white border hover:bg-slate-50" data-outcome="SB">{t('dm.pregnancyEnd.sb')}</button>
+                      <button onClick={() => finishPregnancy('remove')} className="px-2 py-1 text-xs rounded bg-white border text-red-700 hover:bg-red-50" data-outcome="remove">{t('dm.pregnancyEnd.remove')}</button>
+                      <button onClick={() => setEndingPregnancyOf(null)} className="px-2 py-1 text-xs rounded bg-white border text-slate-600 hover:bg-slate-50" data-outcome="cancel">{t('dm.pregnancyEnd.cancel')}</button>
+                    </div>
+                  </div>
+                )}
+                {isPregnant && !askingEnd && (
                   <div className="pl-6">
                     <label className="text-[10px] text-slate-500 block mb-1">{t('dm.gestationalAge')}</label>
                     <input
                       type="number"
-                      value={selectedNode.pregnancy_weeks || ''}
-                      onChange={(e) => update('pregnancy_weeks', e.target.value ? Number(e.target.value) : null)}
+                      value={pregnancyWeeks}
+                      onChange={(e) => onPushToHistory({ ...data, individuals: setPregnancyWeeks(data.individuals, selectedNode.name, e.target.value ? Number(e.target.value) : null) })}
                       className="w-24 p-1.5 border rounded text-sm"
                       placeholder="28"
                       min="1" max="42"
+                      data-testid="pregnancy-weeks"
                     />
                   </div>
                 )}
