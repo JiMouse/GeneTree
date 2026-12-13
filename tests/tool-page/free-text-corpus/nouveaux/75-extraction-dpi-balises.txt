@@ -1,0 +1,9 @@
+[ATCD_FAMILIAUX]
+Pere: Vivant | Age: 64 | Pathologie: Diabete T2, HTA | Neoplasie: Non
+Mere: Decedee | Age_deces: 51 | Cause_deces: Carcinome mammaire | Neoplasie: Oui
+Fratrie_1: Sexe: F | Age: 38 | Statut: Vivante | Pathologie: RAS
+Fratrie_2: Sexe: M | Age: 35 | Statut: Vivant | Pathologie: Cancer du testicule a 29 ans
+Fratrie_3: Sexe: F | Age: 31 | Statut: Vivante | Pathologie: Melanome malin (30 ans)
+Enfants_Propositus: Nombre: 2 | Detail: 1G (8a, sain), 1F (5a, saine)
+Branche_Mat: Oncle_1 (DCD 60a, K poumon, tabagisme actif) ; Tante_1 (Vivante 68a, K sein a 62a) ; GM_Mat (DCD 74a, K colon) ; GP_Mat (DCD 80a, cause inconnue).
+Branche_Pat: RAS.
