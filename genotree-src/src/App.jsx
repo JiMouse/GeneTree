@@ -1100,15 +1100,18 @@ useEffect(() => {
   };
 
 
-  // Center view on initial mount, once the family has been laid out
+  // At launch: centre the family as soon as it is drawn, with the drawing hidden until then, so that it
+  // appears in its place instead of jumping there. Checked at each frame, for 3 s at most.
+  const [viewReady, setViewReady] = useState(false);
   useEffect(() => {
-    let tries = 0, timer = null;
+    let frame = null;
+    const started = performance.now();
     const checkAndCenter = () => {
-      if (centerView(0)) return;
-      if (++tries < 30) timer = setTimeout(checkAndCenter, 100);   // up to 3 s
+      if (centerView(0) || performance.now() - started > 3000) { setViewReady(true); return; }
+      frame = requestAnimationFrame(checkAndCenter);
     };
-    timer = setTimeout(checkAndCenter, 300);
-    return () => clearTimeout(timer);
+    frame = requestAnimationFrame(checkAndCenter);
+    return () => cancelAnimationFrame(frame);
   }, []); // Empty dependency array means this runs only once
 
   // --- ACTIONS & HISTORY ---
@@ -2543,6 +2546,7 @@ const parseGEDCOM = (content) => {
       <div className="flex-1 flex relative">
         {/* Pedigree Canvas */}
         <PedigreeCanvas
+          viewReady={viewReady}
           data={data}
           nodes={nodes}
           selectedNodeIds={selectedNodeIds}

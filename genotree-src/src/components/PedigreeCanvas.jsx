@@ -712,7 +712,8 @@ export const PedigreeCanvas = ({
   onTransform,
   zoomBehaviorRef,
   onSvgRef,
-  settings
+  settings,
+  viewReady = true
 }) => {
   const svgRef = useRef(null);
 
@@ -740,13 +741,9 @@ export const PedigreeCanvas = ({
       selection.on(".zoom", null);
       selection.call(zoom);
 
-      try {
-        const currentTransform = d3.zoomTransform(svgRef.current);
-        if (currentTransform.x === 0 && currentTransform.y === 0) {
-          selection.call(zoom.transform, d3.zoomIdentity.scale(0.5));
-        }
-      } catch (e) { console.warn('Zoom initialization error:', e); }
-    }, 100);
+      // no starting zoom here: App's centerView() fits the family once it is drawn (a zoom of 0.5 set
+      // here made the drawing jump at launch: full size, then half size in the corner, then centred)
+    }, 0);
     return () => clearTimeout(timer);
   }, [refreshKey]);
 
@@ -766,6 +763,8 @@ export const PedigreeCanvas = ({
         </pattern>
         <rect width="100%" height="100%" fill="url(#grid)" />
 
+        {/* hidden until the family is centred at launch, then shown with a short fade (no jump) */}
+        <g className="pedigree-view" style={{ opacity: viewReady ? 1 : 0, transition: 'opacity 180ms ease-out' }}>
         {(settings?.showLegend ?? true) && (
           <DraggableLegend diseases={uniqueDiseases} position={legendPos} onDrag={onLegendDrag} />
         )}
@@ -842,6 +841,7 @@ export const PedigreeCanvas = ({
               />
             );
           })}
+        </g>
         </g>
       </svg>
     </div>
