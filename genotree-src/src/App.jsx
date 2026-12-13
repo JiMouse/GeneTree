@@ -1802,6 +1802,19 @@ const handleKeyDown = useCallback((e) => {
   };
 
   // Helper to download a blob and revoke the Object URL to prevent memory leaks
+  // What the exported files are named after: the family's id, or today's date when it has none
+  // (the files were named "pedigree_undefined...")
+  // the user's own date (toISOString gives UTC: the day before, after midnight in France)
+  const today = () => {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  };
+  const fileStem = () => {
+    const id = data.familyId;
+    const clean = (id === undefined || id === null) ? '' : String(id).trim().replace(/[\\/:*?"<>|]+/g, '-');
+    return clean || today();
+  };
+
   const downloadBlob = (blob, filename) => {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
@@ -1814,7 +1827,7 @@ const handleKeyDown = useCallback((e) => {
   const handleExportFHIR = () => {
     const bundle = generateFHIR(withoutNoChildren(data));
     const json = JSON.stringify(bundle, null, 2);
-    downloadBlob(new Blob([json], { type: "application/json" }), `pedigree_fhir_${data.familyId}.json`);
+    downloadBlob(new Blob([json], { type: "application/json" }), `pedigree_fhir_${fileStem()}.json`);
   };
 
   // Error boundary wrapper for async operations
@@ -1901,7 +1914,7 @@ const handleImportFHIR = (e) => {
   const handleExportText = (type) => {
     const exported = withoutNoChildren(data);   // "SansEnfant" marks are not people
     const txt = type === 'CANRISK' ? generateCanRiskFile(exported) : generatePedigreeString(exported);
-    downloadBlob(new Blob([txt], {type:"text/plain"}), `pedigree_${type}_${data.familyId}.txt`);
+    downloadBlob(new Blob([txt], {type:"text/plain"}), `pedigree_${type}_${fileStem()}.txt`);
   };
 
   // Pedigree data + view state (layout, settings) as one saveable object
@@ -1927,12 +1940,12 @@ const handleImportFHIR = (e) => {
   };
 
   const handleExportJSON = () => {
-    downloadBlob(new Blob([JSON.stringify(buildSavedState(),null,2)], {type:"application/json"}), `pedigree_${data.familyId}.json`);
+    downloadBlob(new Blob([JSON.stringify(buildSavedState(),null,2)], {type:"application/json"}), `pedigree_${fileStem()}.json`);
   };
 
   const handleExportGEDCOM = () => {
     const content = generateGEDCOM(withoutNoChildren(data));
-    downloadBlob(new Blob([content], { type: "text/plain" }), `pedigree_${data.familyId}.ged`);
+    downloadBlob(new Blob([content], { type: "text/plain" }), `pedigree_${fileStem()}.ged`);
   };
 
   // Image export (JPG/PNG): an A4 landscape page at 300 dpi. The legend of the conditions goes in a
@@ -2041,8 +2054,7 @@ const handleImportFHIR = (e) => {
     img.onload = () => {
       ctx.drawImage(img, 0, 0, PAGE_W, PAGE_H);
       const a = document.createElement("a");
-      const name = data.familyId || new Date().toISOString().split('T')[0];
-      a.download = `pedigree_${name}.${format}`;
+      a.download = `pedigree_${fileStem()}.${format}`;
       a.href = canvas.toDataURL(format === 'jpg' ? "image/jpeg" : "image/png", 0.95);
       a.click();
       URL.revokeObjectURL(url);
@@ -2053,7 +2065,7 @@ const handleImportFHIR = (e) => {
   const handleExportGeneTree = () => {
     const geneTreeData = generateGeneTreeJSON(data);
     const jsonContent = JSON.stringify(geneTreeData, null, 2);
-    downloadBlob(new Blob([jsonContent], { type: "application/json" }), `GeneTree_${data.familyId}_${new Date().toISOString().split('T')[0]}.json`);
+    downloadBlob(new Blob([jsonContent], { type: "application/json" }), `GeneTree_${fileStem() === today() ? '' : fileStem() + '_'}${today()}.json`);
   };
 
   const generateGEDCOM = (data) => {
