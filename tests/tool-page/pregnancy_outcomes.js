@@ -1,0 +1,73 @@
+// Pregnancy outcomes in the table and in the letter's text, without a browser:
+// the stillbirth (Option "MFIU" / "stillbirth", Bennett's "SB"), the miscarriage (FCS) and the termination (IMG).
+// usage: node pregnancy_outcomes.js
+const fs = require('fs');
+const path = require('path');
+const vm = require('vm');
+const ROOT = path.join(__dirname, '../..');
+let failed = 0;
+const test = (name, fn) => { try { fn(); console.log('PASS ' + name); } catch (e) { failed++; console.log('FAIL ' + name + '\n     ' + e.message); } };
+const expect = (ok, msg) => { if (!ok) throw new Error(msg); };
+
+// js/main.js and lang/story.*.js need jQuery, the page and the table's columns only when they are used
+function tool(code) {
+  const any = new Proxy(function () {}, { get: (t, k) => (k === Symbol.toPrimitive ? () => '' : any), apply: () => any, construct: () => any });
+  const ctx = { console, window: any, document: any, $: any, jQuery: any, navigator: {}, localStorage: any, setTimeout() {}, alert() {}, d3: any,
+    hot: any, pedigree_util: any, pedcache: any, colsDiseases: ['Disease1', 'Disease2', 'Disease3'], colsAges: ['Age1', 'Age2', 'Age3'] };
+  vm.createContext(ctx);
+  for (const f of [`lang/lang.${code}.js`, `lang/story.${code}.js`, 'js/main.js']) vm.runInContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), ctx, { filename: f });
+  return ctx;
+}
+const fr = tool('fr'), eng = tool('eng');
+
+// the drawing's data (pedigreejs): the index case, her partner, a son, a stillborn girl, a stillbirth of unknown sex, a miscarriage
+const family = () => [
+  { name: '1', display_name: 'Index', sex: 'F', proband: true, top_level: true }, { name: '2', display_name: 'Conjoint', sex: 'M', top_level: true },
+  { name: '3', display_name: 'Fils', sex: 'M', father: '2', mother: '1', age: '10' },
+  { name: '4', display_name: 'MFIU', sex: 'F', father: '2', mother: '1', stillbirth: true, status: '1', comment: '26 SA' },
+  { name: '5', display_name: 'MFIU2', sex: 'U', father: '2', mother: '1', stillbirth: true, status: '1' },
+  { name: '6', display_name: 'FCS', sex: 'U', father: '2', mother: '1', miscarriage: true },
+];
+
+test('table -> drawing: "MFIU" is a stillbirth, deceased (Bennett: struck through, "SB")', () => {
+  const o = [{ Option: 'MFIU', Sex: 'F' }]; fr.UpdateOptions(o, 0);
+  expect(o[0].stillbirth === true && o[0].status === '1' && !('Option' in o[0]), JSON.stringify(o[0]));
+  const e = [{ Option: 'stillbirth', Sex: 'U' }]; eng.UpdateOptions(e, 0);
+  expect(e[0].stillbirth === true && e[0].status === '1' && e[0].Sex === 'U', JSON.stringify(e[0]));
+});
+test('drawing -> table: a stillbirth is "MFIU", also of unknown sex (not "Grossesse")', () => {
+  const back = fr.FormatToTable(family()).filter(r => /^MFIU/.test(r.Name)).map(r => r.Option + '/' + r.Sex + '/' + r.Deceased);
+  expect(JSON.stringify(back) === '["MFIU/F/1","MFIU/U/1"]', JSON.stringify(back));
+  const fcs = fr.FormatToTable(family()).find(r => r.Name === 'FCS');
+  expect(fcs.Option === 'FCS', JSON.stringify(fcs));
+});
+test('an ongoing pregnancy (unknown sex, no loss) is still "Grossesse"', () => {
+  const back = fr.FormatToTable([{ name: '1', display_name: 'Index', sex: 'F', proband: true, top_level: true }, { name: '2', display_name: 'Conjoint', sex: 'M', top_level: true },
+    { name: '3', display_name: 'Grossesse', sex: 'U', father: '2', mother: '1' }]).find(r => r.Name === 'Grossesse');
+  expect(back.Option === 'Grossesse', JSON.stringify(back));
+});
+test('the Option list has MFIU after IMG; the miscarriage button still uses the first one (FCS)', () => {
+  expect(JSON.stringify(fr.optionList().slice(0, 4)) === '["FCS","IMG","MFIU","Grossesse"]', fr.optionList().join());
+  expect(eng.optionList()[2] === 'stillbirth', eng.optionList().join());
+});
+test('the letter: the children, then the pregnancy losses apart ("un fils (10 ans), 1 fausse-couche, 2 MFIU")', () => {
+  const t = fr.getChildList(family(), 0, "Pas d'enfant.", '');
+  expect(t === 'Elle a un enfant : un fils (10 ans), 1 fausse-couche, 2 MFIU', t);
+  const e = eng.getChildList(family(), 0, 'No child.', '');
+  expect(/a son \(10 year old\), 1 miscarriage, 2 stillbirths/.test(e), e);
+});
+test('a loss after the first child of the same union is not a child (the FCS was already told as one)', () => {
+  const f = family(); f.push(f.splice(2, 1)[0]);   // the son last
+  const t = fr.getChildList(f, 0, "Pas d'enfant.", '');
+  expect(/un enfant : un fils/.test(t) && /1 fausse-couche, 2 MFIU/.test(t), t);
+});
+test('the sibship: "Ses parents ont eu 1 MFIU." (with its space)', () => {
+  const f = [{ name: '1', display_name: 'Index', sex: 'F', proband: true, father: '6', mother: '7' }, { name: '6', display_name: 'Père', sex: 'M', top_level: true },
+    { name: '7', display_name: 'Mère', sex: 'F', top_level: true }, { name: '8', display_name: 'Frère', sex: 'M', father: '6', mother: '7' },
+    { name: '9', display_name: 'MFIU', sex: 'U', father: '6', mother: '7', stillbirth: true, status: '1' }];
+  const t = fr.getFratList(f, 0, 'Pas de fratrie.');
+  expect(/un frère\. Ses parents ont eu 1 MFIU\./.test(t), t);
+});
+
+console.log(failed ? failed + ' failed' : 'all passed');
+process.exit(failed ? 1 : 0);

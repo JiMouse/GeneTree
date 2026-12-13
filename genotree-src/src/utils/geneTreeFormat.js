@@ -6,6 +6,8 @@
  *   JumMZ / JumDZ        twins            -> mztwin / dztwin (one group per sibship)
  *   FCS                  miscarriage      -> terminated, terminated_type "SAB"
  *   IMG                  termination      -> terminated, terminated_type "TOP"
+ *   MFIU                 stillbirth       -> terminated, terminated_type "SB", deceased (Bennett: the symbol of
+ *                                             the sex, struck through, "SB" under it)
  *   Adopté               adopted in       -> adoption_type "in"
  *   Grossesse            pregnancy        -> a foetus (foetus), its mother pregnant (GenoTree's "P")
  *   SansEnfant           no children      -> no_children: not a person but a mark under the couple
@@ -50,11 +52,11 @@ export function keyCondition(key, age) {
 // the Option column, French and English labels of GeneTree's table (lang/lang.fr.js, lang/lang.eng.js)
 const OPTIONS = {
   mztwin: ['jummz', 'mztwin'], dztwin: ['jumdz', 'dztwin'],
-  miscarriage: ['fcs', 'miscarriage'], termination: ['img', 'termination'],
+  miscarriage: ['fcs', 'miscarriage'], termination: ['img', 'termination'], stillbirth: ['mfiu', 'stillbirth', 'sb'],
   adopted: ['adopté', 'adopte', 'adopted'], pregnancy: ['grossesse', 'pregnancy'],
   noChildren: ['sansenfant', 'sans enfant', 'no children', 'nochildren'],
 };
-const OPTION_FR = { mztwin: 'JumMZ', dztwin: 'JumDZ', miscarriage: 'FCS', termination: 'IMG', adopted: 'Adopté', pregnancy: 'Grossesse', noChildren: 'SansEnfant' };
+const OPTION_FR = { mztwin: 'JumMZ', dztwin: 'JumDZ', miscarriage: 'FCS', termination: 'IMG', stillbirth: 'MFIU', adopted: 'Adopté', pregnancy: 'Grossesse', noChildren: 'SansEnfant' };
 export function optionOf(value) {
   const v = str(value).trim().toLowerCase();
   if (!v) return null;
@@ -132,7 +134,7 @@ export function parseGeneTreeRows(rows) {
       sex: item.Sex || 'F',
       top_level: zero(fatherId) && zero(motherId),
       proband: item.proband === true,
-      status: str(item.Deceased) === '1' ? 1 : 0,
+      status: str(item.Deceased) === '1' || option === 'stillbirth' ? 1 : 0,
       age: (item.Age === '' || item.Age === undefined) ? undefined : str(item.Age),
       yob: (item.Yob === '' || item.Yob === undefined) ? undefined : str(item.Yob),
       conditions,
@@ -142,12 +144,18 @@ export function parseGeneTreeRows(rows) {
       dztwin: undefined,
       carrier: false,
       pregnant: false,
-      terminated: option === 'miscarriage' || option === 'termination',
+      terminated: option === 'miscarriage' || option === 'termination' || option === 'stillbirth',
       divorced: false,
       noparents: false,
     };
     if (option === 'miscarriage') individual.terminated_type = 'SAB';
     if (option === 'termination') individual.terminated_type = 'TOP';
+    if (option === 'stillbirth') {
+      individual.terminated_type = 'SB';
+      // the term, written in GeneTree's comment ("26 SA"): drawn under the symbol ("MFIU 26 SA", Bennett's "SB 26 wk")
+      const term = str(item.comment).match(/(\d{1,2})\s*(?:SA|sem\w*|wk|weeks?|w|GA)\b/i);
+      if (term) individual.pregnancy_weeks = Number(term[1]);
+    }
     if (option === 'adopted') individual.adoption_type = 'in';
     if (option === 'pregnancy') individual.foetus = true;
     if (option === 'mztwin' || option === 'dztwin') {
@@ -175,6 +183,7 @@ function optionLabel(ind) {
   if (ind.dztwin) return OPTION_FR.dztwin;
   if (ind.terminated && ind.terminated_type === 'TOP') return OPTION_FR.termination;
   if (ind.terminated && ind.terminated_type === 'SAB') return OPTION_FR.miscarriage;
+  if (ind.terminated_type === 'SB') return OPTION_FR.stillbirth;
   if (ind.adoption_type === 'in') return OPTION_FR.adopted;
   if (ind.foetus) return OPTION_FR.pregnancy;
   return '';
@@ -205,6 +214,9 @@ export function toGeneTreeRows(data) {
       row['Age' + i] = c ? clean(c.age) : '';
     }
     if (ind.comment) row.comment = ind.comment;
+    // a stillbirth's term, in the comment for GeneTree ("26 SA"), unless it is there already
+    if (ind.terminated_type === 'SB' && ind.pregnancy_weeks && !new RegExp('\\b' + ind.pregnancy_weeks + '\\s*(?:SA|sem|wk|w)', 'i').test(row.comment || ''))
+      row.comment = (row.comment ? row.comment + ', ' : '') + ind.pregnancy_weeks + ' SA';
     if (ind.proband) row.proband = true;
     return row;
   });

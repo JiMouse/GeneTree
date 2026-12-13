@@ -887,12 +887,14 @@
 						return;
 					if(label === 'civil_name' && d.data.civil_name === d.data.display_name) return; // already shown as the name
 					if(label === 'comment' && !show_comments) return; // hidden by the user
+					if(label === 'comment' && stillbirthTermOnly(d.data)) return;    // already in "MFIU 26 SA"
 					var first = (opts.name_below ? opts.symbol_size*0.5 + ((name_lines[d.data.name]||0)+1)*name_lh : font_size*2.25);
 					d.y_offset = (ilab === 0 || !d.y_offset ? first : d.y_offset+font_size);
 					return d.y_offset;
 				},
 				function(d) {
 					if(label === 'comment' && !show_comments) return;
+					if(label === 'comment' && stillbirthTermOnly(d.data)) return;
 					if(d.data[label]) {
 						if(label === 'alleles') {
 							var alleles = "";
@@ -904,7 +906,9 @@
 						} else if(label === 'age') {
 							return d.data[label] +' ans'; // switch 'y' to ' ans'
 						} else if(label === 'stillbirth') {
-							return "SB";
+							// Bennett: "SB 26 wk"; in French "MFIU 26 SA" (the term is written in the comment)
+							var L = (typeof lang !== 'undefined' && lang) || {}, term = stillbirthTerm(d.data);
+							return (L.stillbirth_label || 'SB') + (term ? ' ' + term + ' ' + (L.stillbirth_term || 'wk') : '');
 						} else if(label === 'yob' && d.data.hasOwnProperty('dbirth')) { // not return year if full year is specified
 							return
 						} else if(label === 'civil_name' && d.data.civil_name === d.data.display_name) { // already shown as the name
@@ -1611,6 +1615,16 @@
 	}
 
 	// Add label
+	// The term of a stillbirth, written in its comment ("26 SA", "26 sem", "26 wk"): 26
+	function stillbirthTerm(data) {
+		var m = data && data.stillbirth && String(data.comment || '').match(/(\d{1,2})\s*(?:SA|sem\w*|wk|weeks?|w|GA)\b/i);
+		return m ? m[1] : '';
+	}
+	// a comment that is only that term: not written twice
+	function stillbirthTermOnly(data) {
+		return !!stillbirthTerm(data) && /^\s*(?:à\s*|a\s*)?\d{1,2}\s*(?:SA|sem\w*|wk|weeks?|w|GA)\s*\.?\s*$/i.test(String(data.comment || ''));
+	}
+
 	function addLabel(opts, node, size, fx, fy, ftext, class_label) {
 		node.filter(function (d) {
     		return d.data.hidden && !opts.DEBUG ? false : true;

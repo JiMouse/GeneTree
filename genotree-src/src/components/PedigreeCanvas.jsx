@@ -138,6 +138,10 @@ const DraggableLegend = ({ diseases, position, onDrag }) => {
   );
 };
 
+// A stillbirth's comment that is only its term ("26 SA"): already under the symbol ("MFIU 26 SA")
+const stillbirthTermOnly = (ind) => ind.terminated_type === 'SB'
+  && /^\s*(?:à\s*|a\s*)?\d{1,2}\s*(?:SA|sem\w*|wk|weeks?|w|GA)\s*\.?\s*$/i.test(String(ind.comment || ''));
+
 // ── Draggable comment text box ──────────────────────────────────────────
 const DraggableComment = ({ nodeId, text, position, onDrag }) => {
   const ref = useRef(null);
@@ -224,7 +228,8 @@ const ClinicalNodeShape = ({ node, size }) => {
 
   const hasConditions = conditions && conditions.length > 0;
   const conditionList = conditions || [];
-  const isTerminated = terminated || terminated_type;
+  // a stillbirth (SB, MFIU) is not drawn as a pregnancy loss: Bennett gives it the symbol of the sex, struck through
+  const isTerminated = (terminated || terminated_type) && terminated_type !== 'SB';
 
   // 1. Base shape path
   let shapePath = "";
@@ -447,7 +452,7 @@ const GhostNode = ({ node, individual, settings }) => {
   return (
     <g transform={`translate(${node.ghost.x},${node.ghost.y})`} className="ghost pointer-events-none" data-ghost-of={node.id}>
       <ClinicalNodeShape node={person} size={NODE_SIZE} />
-      {person?.status === 1 && (
+      {(person?.status === 1 || person?.terminated_type === 'SB') && (
         <line x1={-NODE_SIZE/2} y1={NODE_SIZE/2} x2={NODE_SIZE/2} y2={-NODE_SIZE/2} stroke="#1f2937" strokeWidth="2" />
       )}
       {!settings?.hideNames && (
@@ -464,6 +469,7 @@ const GhostNode = ({ node, individual, settings }) => {
 };
 
 const DraggableNode = ({ node, individual, onDrag, isSelected, onClick, conditionLabelPositions, setConditionLabelPositions, settings }) => {
+  const { lang } = useLanguage();
   const ref = useRef(null);
   const nodeRef = useRef(node);
   nodeRef.current = node;
@@ -516,7 +522,8 @@ const DraggableNode = ({ node, individual, onDrag, isSelected, onClick, conditio
 
   // Age / death display
   const deceasedAge = (person?.yod && person?.yob) ? person.yod - person.yob : null;
-  const isDeceased = person?.status === 1;
+  const isStillbirth = person?.terminated_type === 'SB';
+  const isDeceased = person?.status === 1 || isStillbirth;
   const showDeceasedAge = isDeceased && deceasedAge !== null;
   const hasAgeOrYob = Boolean(person?.age || person?.yob || node.age || node.yob);
 
@@ -577,8 +584,22 @@ const DraggableNode = ({ node, individual, onDrag, isSelected, onClick, conditio
           </g>
         )}
 
+        {/* Stillbirth (Bennett): "SB" and the term under the symbol, "SB 26 wk"; in French "MFIU 26 SA" */}
+        {isStillbirth && (
+          <text
+            y={NODE_SIZE/2 + 12}
+            textAnchor="middle"
+            fill="#475569"
+            fontSize="9"
+            className="select-none"
+            data-testid="stillbirth-label"
+          >
+            {(lang === 'fr' ? 'MFIU' : 'SB') + (person?.pregnancy_weeks ? ` ${person.pregnancy_weeks} ${lang === 'fr' ? 'SA' : 'wk'}` : '')}
+          </text>
+        )}
+
         {/* Terminated type label above triangle */}
-        {person?.terminated_type && person.terminated_type !== 'ectopic' && (
+        {person?.terminated_type && person.terminated_type !== 'ectopic' && !isStillbirth && (
           <text
             y={-NODE_SIZE/2 - 6}
             textAnchor="middle"
@@ -608,7 +629,7 @@ const DraggableNode = ({ node, individual, onDrag, isSelected, onClick, conditio
       {/* Display name */}
       {!settings?.hideNames && (
         <text
-          y={NODE_SIZE/2 + 20}
+          y={NODE_SIZE/2 + 20 + (isStillbirth ? 10 : 0)}
           textAnchor="middle"
           className="text-[11px] font-bold fill-slate-700 select-none pointer-events-none uppercase tracking-wide"
         >
@@ -817,7 +838,7 @@ export const PedigreeCanvas = ({
           ))}
 
           {/* Comment text boxes */}
-          {commentPositions && setCommentPositions && data?.individuals?.filter(ind => ind.comment).map(ind => {
+          {commentPositions && setCommentPositions && data?.individuals?.filter(ind => ind.comment && !stillbirthTermOnly(ind)).map(ind => {
             const node = nodes.find(n => n.id === ind.name);
             if (!node) return null;
             const pos = commentPositions[ind.name] || { x: node.x + 35, y: node.y - 50 };

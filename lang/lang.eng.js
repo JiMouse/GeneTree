@@ -108,6 +108,9 @@ var lang = {
     title_reference:"References",
     miscarriage:'miscarriage',
     termination:'termination',
+    stillbirth:'stillbirth',            // stillbirth (Bennett: symbol of the sex, struck through, "SB")
+    stillbirth_label:'SB',              // under the symbol, with the term: "SB 26 wk"
+    stillbirth_term:'wk',
     adopted_in:'adopted',
     mztwin:"mztwin",
     dztwin:"dztwin",
@@ -678,7 +681,7 @@ var dataset = [
 var switches_fr = ["Adopted (in)", "Adopted (out)", "Miscarriage", "Stillbirth", "Termination"];
 
 var optionList = function(){
-    return ['miscarriage', 'termination', 'pregnancy','mztwin', 'dztwin', 'Adopted', 'no children'];
+    return ['miscarriage', 'termination', 'stillbirth', 'pregnancy','mztwin', 'dztwin', 'Adopted', 'no children'];
 }
 
 var cols_header = ['Name', 'Id.', 'Father', 'Mother', 'Gender', 'Deceased', 'Age', 'Yob', 'Option', 'Disease1', 'Age1', 'Disease2', 'Age2', 'Disease3', 'Age3','Comment.'];

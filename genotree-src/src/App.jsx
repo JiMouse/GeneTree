@@ -1671,6 +1671,7 @@ const handleKeyDown = useCallback((e) => {
       extraFields.terminated = true;
       const typeMap = { FCS: 'SAB', MFIU: 'SB', IMG: 'TOP', ectopic: 'ectopic' };
       extraFields.terminated_type = typeMap[pregnancyType];
+      if (pregnancyType === 'MFIU') extraFields.status = 1;   // a stillbirth: deceased (Bennett: struck through)
     }
 
     const existingChildren = data.individuals.filter(ind =>
