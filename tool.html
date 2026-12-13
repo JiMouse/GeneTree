@@ -41,6 +41,7 @@
 	<link rel="preload" href="js/gedcom_parser.js" as="script">
 	<link rel="preload" href="js/loadFiles.js" as="script">
 	<link rel="preload" href="js/text-family.js" as="script">
+<link rel="preload" href="js/voice-dictation.js" as="script">
 	<link rel="preload" href="js/folder-storage.js" as="script">
 	<link rel="preload" href="js/data-grid.js" as="script">
 	<link rel="preload" href="js/preloader.js" as="script">
@@ -53,8 +54,10 @@
 	<link rel="preload" href="/GeneTree/data/images/Preloader_3.gif" as="image">
 	<!-- Content-Security-Policy: the page may only load files from GeneTree itself and may send
 	     nothing to another site. With the folder storage, this keeps the families in the folder
-	     even if a script were ever changed. Keep scripts in .js files (no inline <script>). -->
-	<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; connect-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self'; object-src 'none'; form-action 'none'; base-uri 'self'">
+	     even if a script were ever changed. Keep scripts in .js files (no inline <script>).
+	     'wasm-unsafe-eval' only lets the dictation run its speech model (WebAssembly, from GeneTree's
+	     own folder); it allows no other site and no inline script. -->
+	<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self'; object-src 'none'; form-action 'none'; base-uri 'self'">
 
 	<!-- load bootstrap dependencies -->
 	<script src="package/vendor/popper/popper.min.js" defer></script>
@@ -106,6 +109,7 @@
 	<script type="text/javascript" src="js/gedcom_parser.js" defer></script>
 	<script type="text/javascript" src="js/loadFiles.js" defer></script>
 	<script type="text/javascript" src="js/text-family.js" defer></script>
+<script type="text/javascript" src="js/voice-dictation.js" defer></script>
 	<script type="text/javascript" src="js/folder-storage.js" defer></script>
 
 	<!-- main css -->
@@ -314,10 +318,17 @@
 				<p><span id="freeTextIntro" class="lang"></span></p>
 				<textarea id="freeText" name="freeText" aria-labelledby="freeTextTitle freeTextIntro" class="lang form-control" rows="4" style="resize: vertical;"></textarea>
 				<div style="padding-top: 6px;">
+					<!-- Dictation: transcribed on this computer (js/voice-dictation.js), nothing is sent -->
+					<button id="freeTextDictate" type="button" class="btn btn-default lang" aria-pressed="false"><i class="fa fa-microphone" aria-hidden="true"></i> <span id="freeTextDictateText" class="lang"></span></button>
+					<select id="freeTextDictateEngine" class="lang input-sm" style="height: 30px; margin-right: 6px;">
+						<option value="auto" id="dictEngineAuto" class="lang"></option>
+						<option value="whisper" id="dictEngineWhisper" class="lang"></option>
+					</select>
 					<button id="freeTextAnalyse" type="button" class="btn btn-default lang"></button>
 					<button id="freeTextApply" type="button" class="btn btn-primary lang" style="display: none;"></button>
 					<button id="freeTextClear" type="button" class="btn btn-link lang"></button>
 				</div>
+				<div class="small" style="padding-top: 4px;" aria-live="polite"><span id="freeTextDictateStatus"></span> <i id="freeTextDictateInterim" style="color: grey;"></i></div>
 				<div id="freeTextResult" class="small" style="padding-top: 6px; max-height: 260px; overflow-y: auto;" aria-live="polite"></div>
 			</div>
 		</div>
