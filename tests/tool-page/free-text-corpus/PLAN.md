@@ -128,6 +128,7 @@ Les attendus du corpus suivent ces règles.
 - **D7. Notation obstétricale** (« G2P2 ») : celle du cas index ; P (parité) donne le nombre d'enfants (G2P2 : 2 enfants).
 - **D8. Fausse couche** : une ligne FCS dans l'arbre, comme le bouton « fausse couche » de l'outil (enfant de la personne concernée, nom « FCS », sexe inconnu, option FCS), et non un commentaire.
 - **D9. Fourchette d'âges** (« vers 50-55 ans », « entre 50 et 55 ans ») : la borne basse (50 ans).
+- **D10. Interruption médicale de grossesse (IMG)** : une ligne IMG dans l'arbre, comme D8 pour une fausse couche (enfant des parents concernés, option IMG de l'outil, sexe du fœtus quand il est dit).
 - **D5. Facteurs de risque** (« fumeur », « (tabac) ») : pas encore décidé ; aucun attendu ne les compte.
 
 ## 8. Passages
@@ -247,5 +248,28 @@ Puis :
 4. **Âges en lettres** (« à quarante-cinq ans »), **fourchettes** (« vers 50-55 ans », « entre 60 et 65 ans » : la borne basse, D9) (54).
 5. **« GP : », « GM : »** sous « Côté paternel » (60).
 
-Prochaine étape : écrire les textes 61 à 70 dans `nouveaux/` et mesurer avant toute correction.
+### 13/12/2026, textes 61 à 65 : 5 histoires proposées par l'utilisateur
+
+Cinq textes plus proches de vrais courriers, dans `nouveaux/` : compte rendu d'oncogénétique structuré avec numéros de l'arbre (« (III.2) »), mail de confrère abrégé, note d'infirmière (jumeaux, IMG, fausse couche, consanguinité), courrier de neurogénétique, cas limites (adoption, don de gamètes, belle-sœur).
+
+Corrigé d'abord, dans la PR qui les ajoute (aucune autre sortie ne change, sur 213 textes) :
+- **Identité avec une initiale** : « Madame Sophie M., née le 14/03/1984 », « Monsieur K., 47 ans », « M. Lucas D. ». Le point de l'initiale ne coupe plus la phrase, l'initiale est lue comme nom (« M. Sophie »), et « M. » (Monsieur) est reconnu. « Madame X. Son père… » reste sans nom.
+- **Le nom n'est plus relu comme une description** : « Monsieur K., 47 ans » donnait au cas index un cancer « K » à 47 ans (aussi sur master).
+- **Numéros de l'arbre** (« (II.2) », « (I.1) ») : ignorés ; leur point coupait la phrase.
+- **« La mère de celle-ci », « le père de ce dernier »** : le parent de l'apparenté qu'on vient de nommer (sans cette règle, la correction précédente donnait le cancer de la grand-mère à la mère). Signalé quand ce n'est pas plaçable.
+- **D1 pour les deux cancers d'un cancer du sein bilatéral.**
+
+Mesure après ces corrections : 0 juste sur 5. Personnes : 54/62 (87 %). Détails : 55/79 (70 %). Huit personnes en trop. Le texte 64 est presque juste (deux libellés).
+
+Par gravité pour CanRisk (aucun de ces écarts n'est signalé) :
+
+| Texte | Écart |
+|---|---|
+| 62 | **L'âge du cas index (28 ans) va à la tante** ; la tante est créée deux fois ; « 2 frères de la mère (54 et 50 ans) » deviennent des frères du cas index, et la mère reçoit 50 ans ; « premier mariage avec 2 enfants » crée 2 enfants en trop ; la grand-mère perd ses 86 ans |
+| 65 | **La mère de Claire reçoit l'âge de la mère de Julien** (59 ans au lieu de 60) ; l'âge du frère (35 ans) va au neveu, qui perd sa mucoviscidose ; l'âge de Claire (31 ans) est perdu |
+| 61 | « une sœur aînée … qui a elle-même deux filles » : les nièces deviennent les filles du cas index ; « décédés à un âge avancé (85 et 89 ans) » : âge au décès perdu, « âge avancé » pris pour une maladie ; « hypertendu » non lu |
+| 63 | IMG et fausse couche non créées ; « développement normal » pris pour une maladie ; une sœur en trop ; le motif (« retard psychomoteur et épilepsie chez le propositus, Léo, 5 ans ») et les prénoms non repris |
+| 64 | « débutée » reste dans le libellé ; « dysarthrie discrète » non lue |
+
+Une IMG crée une ligne IMG (D10, décidé le 13/12/2026) ; pas encore appliqué par le parseur.
 
