@@ -128,6 +128,7 @@ Les attendus du corpus suivent ces règles.
 - **D7. Notation obstétricale** (« G2P2 ») : celle du cas index ; P (parité) donne le nombre d'enfants (G2P2 : 2 enfants).
 - **D8. Fausse couche** : une ligne FCS dans l'arbre, comme le bouton « fausse couche » de l'outil (enfant de la personne concernée, nom « FCS », sexe inconnu, option FCS), et non un commentaire.
 - **D9. Fourchette d'âges** (« vers 50-55 ans », « entre 50 et 55 ans ») : la borne basse (50 ans).
+- **D10. Interruption médicale de grossesse (IMG)** : une ligne IMG dans l'arbre, comme D8 pour une fausse couche (enfant des parents concernés, option IMG de l'outil, sexe du fœtus quand il est dit).
 - **D5. Facteurs de risque** (« fumeur », « (tabac) ») : pas encore décidé ; aucun attendu ne les compte.
 
 ## 8. Passages
@@ -270,5 +271,5 @@ Par gravité pour CanRisk (aucun de ces écarts n'est signalé) :
 | 63 | IMG et fausse couche non créées ; « développement normal » pris pour une maladie ; une sœur en trop ; le motif (« retard psychomoteur et épilepsie chez le propositus, Léo, 5 ans ») et les prénoms non repris |
 | 64 | « débutée » reste dans le libellé ; « dysarthrie discrète » non lue |
 
-Décision à confirmer : une IMG crée une ligne IMG (option IMG de l'outil), comme D8 pour une fausse couche.
+Une IMG crée une ligne IMG (D10, décidé le 13/12/2026) ; pas encore appliqué par le parseur.
 
