@@ -8,7 +8,7 @@ import * as d3 from 'd3';
 import { calculateDirectGitHubLayout } from './renderer/d3-rendering.jsx';
 import { colors, spacing } from './styles/design-system.js';
 import { ClinicalButton } from './components/ClinicalUI.jsx';
-import { getDiseaseColor } from './config/diseases.js';
+import { getDiseaseColor, assignDiseaseColors } from './config/diseases.js';
 import PedigreeCanvas from './components/PedigreeCanvas.jsx';
 import { ControlPanel, ExportPanel } from './components/ControlPanel.jsx';
 import DataManager from './components/DataManager.jsx';
@@ -1119,6 +1119,8 @@ useEffect(() => {
     if (!newFamily && !('_positions' in newData) && data && data._positions) {
       newData = { ...newData, _positions: data._positions };
     }
+    // each condition outside the catalogues gets its colour now, saved with the family
+    newData = assignDiseaseColors(newData);
     // Validate against pedigree-mcp standard before pushing to history
     const validationErrors = validatePedigreeData(newData);
     if (validationErrors.length > 0) {
@@ -2711,7 +2713,7 @@ const parseGEDCOM = (content) => {
         onLoad={({ individuals: inds, partnerships: _parts, extra, pedigreeId, readOnly: ro, keepOpen }) => {
           // Older saves have no _layout: reset label positions so the previous pedigree's don't linger
           const pedigreeExtra = applySavedState({ _layout: {}, ...(extra || {}) });
-          setData(prev => ({ familyId: prev.familyId, ...pedigreeExtra, individuals: inds }));
+          setData(prev => assignDiseaseColors({ familyId: prev.familyId, ...pedigreeExtra, individuals: inds }));
           setActivePedigreeId(pedigreeId);
           setReadOnly(ro || false);
           if (!keepOpen) setLibraryOpen(false);
