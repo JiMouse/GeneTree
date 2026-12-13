@@ -28,6 +28,10 @@
             // a word cut at the end of a line ("can-\ncer", text copied from a PDF): joined again
             var cut = src[i] === '-' && i > 0 && /[A-Za-zÀ-ÿ]/.test(src[i - 1]) && src.slice(i, i + 6).match(/^-[ \t]*\r?\n[ \t]*(?=[a-zà-ÿ])/);
             if (cut) { i += cut[0].length - 1; continue; }
+            // "M. Lucas D." (Monsieur): "mr", same length
+            if (src[i] === 'M' && src[i + 1] === '.' && (i === 0 || /[\s(,:;]/.test(src[i - 1])) && /^\s+[A-ZÀ-Ý]/.test(src.slice(i + 2, i + 5))) { out += 'mr'; map.push(i, i + 1); i++; continue; }
+            // the dot of an initial ("Madame Sophie M., née le…", "Monsieur K., 47 ans") when the sentence goes on
+            if (src[i] === '.' && i > 1 && /[A-Z]/.test(src[i - 1]) && /[\s(]/.test(src[i - 2]) && /^\s*[,;:(a-zà-ÿ0-9]/.test(src.slice(i + 1, i + 4))) { out += ' '; map.push(i); continue; }
             var c = src[i].toLowerCase();
             c = c === 'œ' ? 'oe' : c === 'æ' ? 'ae' : c.normalize('NFD').replace(/[̀-ͯ]/g, '');
             if (/[’`´]/.test(c)) c = "'";
@@ -38,14 +42,15 @@
             for (var j = 0; j < c.length; j++) { out += c[j]; map.push(i); }
         }
         out = out.replace(/\b([jdlnsc]|qu)'/g, function (m, a) { return a + ' '; }); // same length
-        out = out.replace(/(\d)\.(?=\d)/g, '$1/');
-        out = out.replace(/\b(d)\.(?=\s*\d)/g, '$1 ');
+        out = out.replace(/\(\s*[ivx]{1,4}\s*[.-]\s*\d{1,3}\s*\)/g, function (m) { return m.replace(/./g, ' '); });   // "(III.2)": same length
+        out = out.replace(/(\d)\.(?=\d)/g, '$1/');                                    // "21.11.1960", same length
+        out = out.replace(/\b(d)\.(?=\s*\d)/g, '$1 ');                                 // "d. 75": died at 75, same length
         out = out.replace(/\b(pat|mat)\.(?=\s*[:,(a-z0-9])/g, '$1 ');                    // "oncle pat. : leucémie", same length
         // frequent typos, same length: "soeure" -> "soeur", "tantte" -> "tante", "poumonn" -> "poumon", "cancer du sien" -> "du sein"
         out = out.replace(/\bsoeure(s?)\b/g, function (m, pl) { return 'soeur' + pl + ' '; });
         out = out.replace(/\btantte(s?)\b/g, function (m, pl) { return 'tante' + pl + ' '; });
         out = out.replace(/\bpoumonn\b/g, 'poumon ');
-        out = out.replace(/\b(cancers?|k|ca|carcinome) du sien\b/g, function (m, w) { return w + ' du sein'; });                                   // "d. 75": died at 75, same length                                       // "21.11.1960", same length
+        out = out.replace(/\b(cancers?|k|ca|carcinome) du sien\b/g, function (m, w) { return w + ' du sein'; });
         map.push(src.length);
         return { text: out, map: map, src: src };
     }
@@ -650,7 +655,10 @@
         if (a.causeAt != null) {
             var cd = a.diseases.filter(function (d) { return d.at >= a.causeAt && d.at - a.causeAt <= 25; })[0];
             if (cd) cd.cause = true;
-            if (cd && cd.age == null && a.deathAge != null) cd.age = a.deathAge;
+            if (cd && cd.age == null && a.deathAge != null) {
+                // "décédée à 54 ans d'un cancer du sein bilatéral": both
+                a.diseases.forEach(function (d) { if (d.at === cd.at && d.age == null) d.age = a.deathAge; });
+            }
             else if (cd && cd.age != null && a.deathAge == null && !cd.year) a.deathAge = cd.age;
         }
         delete a.causeAt;
@@ -716,7 +724,8 @@
     var CIVIL = new RegExp('(?:^|[^\\w])(Madame|Mademoiselle|Monsieur|Mme|Mlle|M\\.|Mr\\.?|Mrs\\.?|Ms\\.?|Miss)\\s+'
         + '(' + NAME_WORD() + '(?:[ \\t]+' + NAME_WORD() + '){0,3})');
     // "DUPONT", "LE-GALL", "Marie", "Anne-Sophie", "O'Neil"
-    function NAME_WORD() { return '(?:[' + UP + '][' + UP + "'’-]+(?![" + LOW + '])|[' + UP + '][' + LOW + "'’]+(?:-[" + UP + '][' + LOW + "'’]+)*)"; }
+    // or an initial: "Madame Sophie M.", "Monsieur K."
+    function NAME_WORD() { return '(?:[' + UP + '][' + UP + "'’-]+(?![" + LOW + '])|[' + UP + '][' + LOW + "'’]+(?:-[" + UP + '][' + LOW + "'’]+)*" + '|[' + UP + ']\\.(?=\\s*[,;)]|\\s+[a-zà-ÿ0-9(]))'; }
     var BIRTH = /^[^.;\n]{0,80}?(?:^|[^\wéè])(?:n[ée]{1,2}e?|born)(?=[\s,(:])(?:\s+(?:on\s+)?[^\d.;\n]{0,40}?)?\s*(?:le\s+|on\s+)?(\d{1,2})(?:er)?\s*(?:[\/.-]\s*(\d{1,2})\s*[\/.-]|\s+([a-zéû]+)\s+)\s*(\d{4})\b/i;
 
     function identity(src) {
@@ -872,7 +881,25 @@
                 } else if (t.type === 'person') {
                     var list = t.roles;
                     if (t.civil && !civilOfIndex) civilOfIndex = { at: norm.map[base + t.start] };
-                    if (t.role === 'grandparent' || t.role === 'grandparents') {
+                    if (t.civil) {
+                        var cAt = norm.map[base + t.start], cm = CIVIL.exec(norm.src.slice(Math.max(0, cAt - 1)));
+                        if (cm && cm.index <= 1) {
+                            var cEnd = cAt - 1 + cm.index + cm[0].length, ce = t.end;
+                            while (base + ce < norm.text.length && norm.map[base + ce] < cEnd) ce++;
+                            if (ce > t.end && ce <= sentence.length) t.end = ce;
+                        }
+                    }
+                    // "La mère de celle-ci", "le père de ce dernier": a parent of the relative just named
+                    var latter = list && list.length === 1 && (list[0] === 'mother' || list[0] === 'father')
+                        && sentence.slice(t.end).match(/^\s*(?:de|d)\s+(?:celle-ci|celui-ci|cette derniere|ce dernier|celle ci|celui ci|elle|lui)\b|^\s*of (?:the latter|her|him)\b/);
+                    if (latter) {
+                        var ofWhom = lastSingle || prevSubject, up = null;
+                        if (ofWhom && (ofWhom.role === 'mother' || ofWhom.role === 'father')) up = (list[0] === 'mother' ? 'gm' : 'gp') + (ofWhom.role === 'mother' ? 'm' : 'p');
+                        if (up) { list = [up]; t.end += latter[0].length; }
+                        else { skip(raw(t) + latter[0], 'relative'); t.skipped = unhandled[unhandled.length - 1]; t.targets = []; list = null; t.end += latter[0].length; }
+                    }
+                    if (latter && !list) { /* listed as not placed */ }
+                    else if (t.role === 'grandparent' || t.role === 'grandparents') {
                         var side = t.side || branch;
                         if (!side && t.role === 'grandparent') { // "sa grand-mère" after "sa grand-mère paternelle"
                             var known = ['p', 'm'].filter(function (x) { return roles[(t.sex === 'M' ? 'gp' : 'gm') + x]; });
@@ -887,6 +914,7 @@
                     if (list && bare && (k > 0 || !lineFirst) && lineSubject && GRANDPARENT.test(lineSubject.role) && /^(father|mother)$/.test(list[0]) && list.length === 1)
                         t.targets = [parentOf(lineSubject, list[0] === 'father' ? 'M' : 'F')];
                     else if (list) t.targets = list.map(role);
+                    else if (latter) { t.targets = []; }                       // "la mère de celle-ci", not placed: listed above
                     else if (t.twinWithOwner && holder && (holder.role === 'father' || holder.role === 'mother')) {
                         // "son père a un frère jumeau": an uncle, twin of the father
                         t.targets = [claim('parentSibling', t.sex, holder.role === 'father' ? 'P' : 'M')];
