@@ -432,6 +432,68 @@ same('À noter que les parents sont cousins germains (la mère du père et le p�
 same('Motif : Bilan de retard psychomoteur et épilepsie chez le propositus, Léo, 5 ans.', '~Index: homme, retard psychomoteur, épilepsie, Léo, 5 ans');
 same('Un petit frère de 2 ans, Mathis, est en bonne santé.', '+Frère: Mathis, 2 ans');
 same('Sa mère a une ataxie débutée vers 40 ans. Son père est hypertendu. Son frère présente une dysarthrie discrète.', '+Frère: dysarthrie discrète / ~Mère: ataxie (40 ans) / ~Père: hypertendu');
+// texts 66-75: "GM mat", ages in notes ("54a"); "le conjoint de Mme A." and "la sœur de Mme D." are not the index case
+same('Sa GM mat DCD 50a K ovaire. Son père 54a va bien.', '+Grand-Père mat / +Grand-Mère mat: cancer ovaire, décédé(e) (50 ans) / ~Père: 54 ans');
+same('Mme A., 26 ans. Le conjoint de Mme A. (28a) est sain.', '~Index: A., 26 ans ! Le conjoint de Mme A [relative]');
+same('Mme D., 37 ans. La sœur de Mme D. (34 ans) a eu deux fausses couches et un garçon de 3 ans. Les parents de Mme D. (65 et 67 ans) vont bien.',
+  '~Index: D., 37 ans / +Sœur: 34 ans / +Conjoint(e) de Sœur / +Neveu: 3 ans / ~Père: 65 ans / ~Mère: 67 ans / +FCS / +FCS2');
+// D11, D12: an MFIU row (term in its comment), a Grossesse row; the obstetric history listed after the letter is the index case's, counted once
+same('Elle a fait 2 fausses couches et une mort fœtale in utero à 26 SA (fœtus féminin). Elle est enceinte de 14 SA.',
+  '+Conjoint(e) / +FCS / +FCS2 / +MFIU: 26 SA / +Grossesse: 14 SA');
+same('Mme D., 37 ans, G3P1 (1 enfant vivant, 1 FCS).\nAntécédents obstétricaux :\n* 2019 : FCS à 9 SA.\n* 2023 : MFIU à 26 SA.',
+  '~Index: D., 37 ans / +Conjoint(e) / +Enfant / +FCS / +MFIU: 26 SA');
+// D13: the partner's child from an earlier union, child of the partner and of another partner
+same('Conjoint : M. D., 40 ans, sain. A eu une fille d\'une première union (15 ans).',
+  '+Conjoint(e) / +Autre conjoint(e) de Conjoint(e) / +Fille de Conjoint(e): 15 ans');
+same('Son mari a un fils d\'un premier mariage, âgé de 12 ans.', '+Conjoint(e) / +Autre conjoint(e) de Conjoint(e) / +Fils de Conjoint(e): 12 ans');
+// "est un garçon de 4 ans"; "avec X et Y"; denied consanguinity; "(d'une union de la mère)"; "(3 FCS)"
+same('Le proband est un garçon de 4 ans avec severe intellectual disability et hypotonia.', '~Index: homme, severe intellectual disability, hypotonia, 4 ans');
+same('Parents non-consanguins, healthy (mother 33 yo, father 35 yo).', '~Père: 35 ans / ~Mère: 33 ans');
+same('Il a un demi-frère maternel de 11 ans (d\'une précédente union de la mère) qui a un autisme.',
+  '+Autre conjoint de la mère / +Demi-frère mat: autisme, 11 ans');
+same('Sa grand-mère maternelle a eu des fausses couches à répétition (3 FCS).', '+Grand-Père mat / +Grand-Mère mat / +FCS / +FCS2 / +FCS3');
+// written by the patient: "Moi c'est…", "la même chose", "son petit garçon", "(tonton Patrick)", "papy"
+same('Moi c\'est Kévin, 31 ans, j\'ai des problèmes de reins (polykystose). Mon papa (58 ans) est dialysé depuis 2 ans pour la même chose.',
+  '~Index: polykystose, Kévin, 31 ans / ~Père: polykystose, 58 ans');
+same('J\'ai une grande sœur Mélanie (34 ans) qui a passé une échographie et elle a aussi des kystes, et son petit garçon Léo (6 ans) n\'a pas été vérifié.',
+  '+Sœur: kystes, Mélanie, 34 ans / +Conjoint(e) de Sœur / +Neveu: Léo, 6 ans');
+same('Mon papa avait un frère jumeau (tonton Patrick) qui est mort dans un accident de moto à 25 ans, et une petite sœur (tata Sandrine, 52 ans).',
+  '+Grand-Père pat / +Grand-Mère pat / +Oncle pat: Patrick, accident de moto (25 ans), décédé(e) (25 ans), jumeau/jumelle dizygote / +Tante pat: Sandrine, 52 ans / ~Père: jumeau/jumelle dizygote');
+same('Mon papy paternel est mort des reins vers 60 ans.', '+Grand-Père pat: reins (60 ans), décédé(e) (60 ans) / +Grand-Mère pat');
+// "Mlle", deafness, GJB2; "ayant chacune deux enfants"; a table squashed on one line ("F 39")
+same('Cas index : Mlle Sarah L., 22 ans, surdité de perception (mutation GJB2 homozygote). Deux tantes maternelles (52 et 44 ans), ayant chacune deux enfants (3 garçons et 1 ﬁlle).',
+  '~Index: L. Sarah, surdité de perception, GJB2+, 22 ans / +Grand-Père mat / +Grand-Mère mat / +Tante mat: 52 ans / +Tante mat2: 44 ans / +Conjoint(e) de Tante mat / +Cousin(e) / +Cousin(e)2 / +Conjoint(e) de Tante mat2 / +Cousin(e)3 / +Cousin(e)4');
+same('Propositus (III.4) F 39 Atteinte Cancer du sein canal. inf. (36 ans) Oncle mat. (II.4) M 60 Décédé K pancréas à 57 ans Cousine mat. (III.6) F 33 Porteur sain Mutation BRCA1 identifiée',
+  '+Grand-Père mat / +Grand-Mère mat / +Oncle mat: cancer pancréas (57 ans), décédé(e) (60 ans) / ~Index: cancer sein (36 ans), 39 ans ! Cousine mat F 33 Porteur sain Mutation BRCA1 identifiée [relative]');
+// two columns of a PDF: "(garçon 4 ans, fille 1 an)", "M. Thomas R." after "le propositus", "depuis l'âge de", a name after a line break, "docu-\nmentée"
+same('Il a 2 enfants (garçon 4 ans, fille 1 an).', '+Conjoint(e) / +Fils: 4 ans / +Fille: 1 ans');
+same('Le propositus, M. Thomas R. (34 ans), présente une polypose adénomateuse atténuée. Son oncle paternel est suivi pour des polypes depuis l\'âge de 50 ans.',
+  '~Index: homme, R. Thomas, polypose adénomateuse atténuée, 34 ans / +Grand-Père pat / +Grand-Mère pat / +Oncle pat: polypes (50 ans)');
+same('Son père avait une sœur,\nMarie (62 ans), et un frère décédé d\'une tumeur non docu-\nmentée.',
+  '+Grand-Père pat / +Grand-Mère pat / +Tante pat: Marie, 62 ans / +Oncle pat: tumeur non documentée, décédé(e)');
+// dictated: lowercase "madame", "donc", "un de 32 ans … un autre de 25 ans", "subitement", "opérée de"
+same('madame Chloé Viguier 29 ans atteinte d\'un syndrome de Marfan donc elle a deux frères un de 32 ans avec un souffle cardiaque et un autre de 25 ans son père est décédé subitement à 41 ans d\'une dissection aortique',
+  '~Index: Viguier Chloé, syndrome de Marfan, 29 ans / +Frère: souffle cardiaque, 32 ans / +Frère2: 25 ans / ~Père: dissection aortique (41 ans), décédé(e) (41 ans)');
+same('Sa tante paternelle a été opérée de l\'aorte à 48 ans.', '+Grand-Père pat / +Grand-Mère pat / +Tante pat: aorte (48 ans)');
+// literary: "la jeune", "sa génitrice", "l'aîné de la fratrie, un garçon", "l'aïeule", ages in words
+same('La jeune Éléonore, âgée de sept ans, est porteuse d\'une neurofibromatose de type 1. Sa génitrice, âgée de trente-huit printemps, présente des neurofibromes cutanés. L\'aîné de la fratrie, un garçon de dix ans, est indemne. Du côté maternel, l\'aïeule est décédée à l\'âge de cinquante-deux ans.',
+  '+Frère: 10 ans / +Grand-Père mat / +Grand-Mère mat: décédé(e) (52 ans) / ~Index: neurofibromatose de type 1, Éléonore, 7 ans / ~Mère: neurofibromes cutanés, 38 ans');
+// a record from the patient file: "Age: 64 | Sexe: F", "Fratrie_1", "1G (8a)", "Neoplasie: Oui"
+same('Mere: Decedee | Age_deces: 51 | Cause_deces: Carcinome mammaire | Neoplasie: Oui\nFratrie_1: Sexe: F | Age: 38 | Pathologie: RAS\nEnfants_Propositus: Nombre: 2 | Detail: 1G (8a, sain), 1F (5a, saine)\nBranche_Mat: Oncle_1 (DCD 60a, K poumon)',
+  '+Sœur: 38 ans / +Conjoint(e) / +Fils: 8 ans / +Fille: 5 ans / +Grand-Père mat / +Grand-Mère mat / +Oncle mat: cancer poumon, décédé(e) (60 ans) / ~Mère: cancer sein (51 ans), décédé(e) (51 ans)');
+unit('MFIU and Grossesse rows (D11, D12): children of the couple, option, sex, term in the comment; not added again', () => {
+  const T = 'Elle a eu une mort fœtale in utero à 26 SA (fœtus féminin). Elle est enceinte de 14 SA.', p = plan(T);
+  const sb = row(p, 'MFIU'), pr = row(p, 'Grossesse'), idx = p.rows.find(r => r.proband === true || r.proband === 'true');
+  expect(sb.Option === 'MFIU' && sb.Sex === 'F' && sb.comment === '26 SA' && (sb.MothID === idx.IndivID || sb.FathID === idx.IndivID), JSON.stringify(sb));
+  expect(pr.Option === 'Grossesse' && pr.Sex === 'U' && pr.comment === '14 SA' && pr.FathID === sb.FathID && pr.MothID === sb.MothID, JSON.stringify(pr));
+  expect(summary(plan(T, fr, p.rows)) === '', 'applied twice');
+  const en = plan('She had a stillbirth at 30 weeks.', eng);
+  expect(row(en, 'stillbirth').Option === 'stillbirth' && row(en, 'stillbirth').comment === '30 wk', JSON.stringify(en.rows.slice(-1)));
+});
+unit('D13: the partner\'s daughter has the partner as a parent, not the index case', () => {
+  const p = plan('Son mari a une fille d\'un premier mariage.'), d = row(p, 'Fille de Conjoint(e)'), c = row(p, 'Conjoint(e)'), idx = p.rows.find(r => r.proband === true || r.proband === 'true');
+  expect(d.FathID === c.IndivID && d.MothID !== idx.IndivID && row(p, 'Autre conjoint(e) de Conjoint(e)').IndivID === d.MothID, JSON.stringify(p.rows.slice(-3)));
+});
 // the corpus of invented histories (free-text-corpus/, plan in PLAN.md): every text read as a clinician expects
 unit('free-text corpus: every text read as expected (free-text-corpus/run.js)', () => {
   const bad = require('./free-text-corpus/run.js').all().filter(c => !c.result.pass).map(c => c.name);

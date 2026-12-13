@@ -1,6 +1,6 @@
 # Résultats du corpus texte libre
 
-`js/text-family.js` du 2026-12-12. 65/65 textes justes · personnes 444/444 (100 %) · détails 393/393 (100 %) · en trop 0 · signalés 11/11.
+`js/text-family.js` du 2026-12-12. 75/75 textes justes · personnes 553/553 (100 %) · détails 547/547 (100 %) · en trop 0 · signalés 13/13.
 
 | Texte | | Personnes | Détails | En trop | Signalés |
 |---|---|---|---|---|---|
@@ -69,3 +69,13 @@
 | 63-note-coordination-grossesses-jumeaux | OK | 11/11 | 14/14 | 0 | 1/1 |
 | 64-neurogenetique-dominante | OK | 13/13 | 16/16 | 0 |  |
 | 65-cas-limites-adoption-don | OK | 9/9 | 11/11 | 0 | 1/1 |
+| 66-pdf-deux-colonnes-cesures | OK | 9/9 | 18/18 | 0 |  |
+| 67-dictee-vocale-sans-ponctuation | OK | 12/12 | 15/15 | 0 |  |
+| 68-tableau-pdf-ecrase | OK | 9/9 | 13/13 | 0 | 1/1 |
+| 69-mail-interne-abreviations | OK | 11/11 | 12/12 | 0 | 1/1 |
+| 70-puph-style-litteraire | OK | 6/6 | 11/11 | 0 |  |
+| 71-questionnaire-patient | OK | 9/9 | 23/23 | 0 |  |
+| 72-pdf-ligatures-puces | OK | 13/13 | 14/14 | 0 |  |
+| 73-franglais-genetique | OK | 15/15 | 15/15 | 0 |  |
+| 74-fiche-obstetricale | OK | 14/14 | 14/14 | 0 |  |
+| 75-extraction-dpi-balises | OK | 11/11 | 19/19 | 0 |  |
