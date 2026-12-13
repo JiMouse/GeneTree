@@ -139,6 +139,17 @@ function getPatho(obj, i,text_neg, text_pos) {
     return out
   }
   
+
+// The pregnancy losses after the children of a union: ", 2 miscarriages, 1 stillbirth" (nothing before them after "… :")
+function storyLosses(before, parts) {
+  var out = '';
+  for (var p = 0; p < parts.length; p++) {
+    var n = parts[p][0];
+    if (n > 0) out += (/:\s*$/.test(before + out) ? '' : ', ') + n + ' ' + (n > 1 ? parts[p][1] : parts[p][2]);
+  }
+  return out;
+}
+
   function getChildList(obj,i,text_child_neg, suffixe='.') {
     let child,
         child1 = [],
@@ -148,27 +159,35 @@ function getPatho(obj, i,text_neg, text_pos) {
         sex = obj[i].sex;
     var fcs1=0, fcs2=0; //miscarriage
     var img1=0, img2=0; //termination
+    var mfiu1=0, mfiu2=0; //stillbirth (MFIU)
     //grossesse : obj[k].sex == "U"
   
     for (var k = 0; k < obj.length; k++) {
-      if (obj[k].sex == "U" || obj[k].hasOwnProperty('noparents')) continue
+      if ((obj[k].sex == "U" && !obj[k].stillbirth && !obj[k].miscarriage && !obj[k].termination) || obj[k].hasOwnProperty('noparents')) continue
       if (obj[k]['father'] == obj[i]['name'] || obj[k]['mother'] == obj[i]['name']) {
         if (typeof fath === 'undefined') {
           fath = obj[k]['father']
           moth = obj[k]['mother']
           if (checkOption(obj,k,'miscarriage')) {fcs1+=1
           } else if (checkOption(obj,k,'termination')) {img1+=1
+          } else if (checkOption(obj,k,'stillbirth')) {mfiu1+=1
           }else{child1.push(k)}
         } else if(fath != obj[k]['father'] || moth != obj[k]['mother']) { //si 2ième union
           if (checkOption(obj,k,'miscarriage')) {fcs2+=1
           }else if (checkOption(obj,k,'termination')) {img2+=1
+          } else if (checkOption(obj,k,'stillbirth')) {mfiu2+=1
           }else{child1.push(k)}
-        } else child1.push(k)
+        } else {   // the same union: a pregnancy loss is not a child (miscarriage, termination, stillbirth)
+          if (checkOption(obj,k,'miscarriage')) {fcs1+=1
+          } else if (checkOption(obj,k,'termination')) {img1+=1
+          } else if (checkOption(obj,k,'stillbirth')) {mfiu1+=1
+          } else child1.push(k)
+        }
       };
     };
   
     //if no child and/or no miscariage
-    if(child1 =='' && fcs1 == 0 && img1 == 0) return text_child_neg
+    if(child1 =='' && fcs1 == 0 && img1 == 0 && mfiu1 == 0) return text_child_neg
   
     function childText(child) {
       let result = [];
@@ -190,19 +209,16 @@ function getPatho(obj, i,text_neg, text_pos) {
     if(child2!="") {
       child = (child1.length>0 ? child1.length:'none') + (child1.length>1 ? ' children' : ' child') + " of a first union : ";
       child += childText(child1);
-      child += textOption(fcs1,'miscarriages','miscarriage');
-      child += textOption(img1,'terminations','termination',' ');
+      child += storyLosses(child, [[fcs1,'miscarriages','miscarriage'],[img1,'terminations','termination'],[mfiu1,'stillbirths','stillbirth']]);   // "un fils (10 ans), 2 fausses-couches, 1 MFIU"
       child += ' ; ' + (child2.length>0 ? child2.length:'none') + (child2.length>1 ? ' children' : ' child') + " of a second union : ";
       child += childText(child2);
       //child += '.'; //suffixe
-      child += textOption(fcs2,'miscarriages','miscarriage','.');
-      child +=textOption(img2,'terminations','termination','.');
+      child += storyLosses(child, [[fcs2,'miscarriages','miscarriage'],[img2,'terminations','termination'],[mfiu2,'stillbirths','stillbirth']]);   // "un fils (10 ans), 2 fausses-couches, 1 MFIU"
     } else {
       child = (child1.length>0 ? child1.length:'none') + (child1.length>1 ? ' children' : ' child') + ' : ';
       child += childText(child1);
       //child += '.';
-      child += textOption(fcs1,'miscarriages','miscarriage','.');
-      child += textOption(img1,'terminations','termination','.');
+      child += storyLosses(child, [[fcs1,'miscarriages','miscarriage'],[img1,'terminations','termination'],[mfiu1,'stillbirths','stillbirth']]);   // "un fils (10 ans), 2 fausses-couches, 1 MFIU"
     }
     if(obj[i].proband == true) child = dico.pronom[sex]+ " a " + child
   
@@ -225,35 +241,40 @@ function getPatho(obj, i,text_neg, text_pos) {
   
     var fcs1=0,fcs2=0,fcs3=0;
     var img1=0, img2=0,img3=0;
+    var mfiu1=0, mfiu2=0, mfiu3=0, mfiu; // stillbirths (MFIU)
         
     //si pas de parents définis
     if (typeof(fath) === 'undefined' || obj[i].hasOwnProperty('noparents')) return ''
     
     //select siblings
     for (var k = 0; k < obj.length; k++) {
-      if (obj[k].sex == "U") continue
+      if (obj[k].sex == "U" && !obj[k].stillbirth && !obj[k].miscarriage && !obj[k].termination) continue   // a pregnancy loss of unknown sex is told
       if (!obj[k].hasOwnProperty('noparents') && obj[k]['father'] == fath && obj[k]['mother'] == moth && k != i) {
         if (checkOption(obj,k,'miscarriage')) {fcs1+=1
         }else if (checkOption(obj,k,'termination')) {img1+=1
+        } else if (checkOption(obj,k,'stillbirth')) {mfiu1+=1
         }else{fratpm.push(k)}
       }
       if (!obj[k].hasOwnProperty('noparents') && obj[k]['father'] == fath && obj[k]['mother'] != moth && k != i) {
         if (checkOption(obj,k,'miscarriage')) {fcs1+=1
         }else if (checkOption(obj,k,'termination')) {img1+=1
+        } else if (checkOption(obj,k,'stillbirth')) {mfiu1+=1
         }else{fratp.push(k)}
       }
       if (!obj[k].hasOwnProperty('noparents') && obj[k]['father'] != fath && obj[k]['mother'] == moth && k != i) {
         if (checkOption(obj,k,'miscarriage')) {fcs1+=1
         }else if (checkOption(obj,k,'termination')) {img1+=1
+        } else if (checkOption(obj,k,'stillbirth')) {mfiu1+=1
         }else{fratm.push(k)}
       }
     };
   
     fcs = Number(fcs1)+Number(fcs2)+Number(fcs3)
     img = Number(img1)+Number(img2)+Number(img3)
+    mfiu = Number(mfiu1)+Number(mfiu2)+Number(mfiu3)
   
     //if no siblings and no miscarriage
-    if(fratpm == '' && fratp == '' && fratm == '' && fcs == 0 && img == 0) return text_frat_neg
+    if(fratpm == '' && fratp == '' && fratm == '' && fcs == 0 && img == 0 && mfiu == 0) return text_frat_neg
     
     function fratText(frat, suf) {
       let result = [];
@@ -284,6 +305,7 @@ function getPatho(obj, i,text_neg, text_pos) {
     if(fratpm == '') frat = text_frat_neg
     frat += ' ' + textOption(fcs1,'miscarriages','miscarriage', dico.pronom2[sex]+' parents had ','.');
     frat += ' ' + textOption(img1,'terminations','termination', dico.pronom2[sex]+' parents had ','.');
+    frat += ' ' + textOption(mfiu1,'stillbirths','stillbirth', dico.pronom2[sex]+' parents had ','.');
   
     if(fratp != ''){
       frat += ' ' + dico.pronom[sex] + " a ";
@@ -291,6 +313,7 @@ function getPatho(obj, i,text_neg, text_pos) {
       frat += '.';
       frat += ' ' + textOption(fcs2,'miscarriages','miscarriage',dico.pronom2[sex]+' parents had ','.');
       frat += ' ' + textOption(img2,'terminations','termination',dico.pronom2[sex]+' parents had ','.');
+      frat += ' ' + textOption(mfiu2,'stillbirths','stillbirth',dico.pronom2[sex]+' parents had ','.');
     }
   
     if(fratm != ''){
@@ -299,6 +322,7 @@ function getPatho(obj, i,text_neg, text_pos) {
       frat += '.';
       frat += ' ' + textOption(fcs3,'miscarriages','miscarriage',dico.pronom2[sex]+' parents had ','.');
       frat += ' ' + textOption(img3,'terminations','termination',dico.pronom2[sex]+' parents had ','.');
+      frat += ' ' + textOption(mfiu3,'stillbirths','stillbirth',dico.pronom2[sex]+' parents had ','.');
     }
     
     return frat;
