@@ -398,6 +398,40 @@ same('Sa mère a un cancer. La mère de celle-ci est décédée à 54 ans d\'un 
   '+Grand-Père mat / +Grand-Mère mat: cancer sein (54 ans), cancer sein2 (54 ans), décédé(e) (54 ans) / ~Mère: cancer');
 same('Son père a eu un cancer. Le père de ce dernier est décédé à 80 ans.', '+Grand-Père pat: décédé(e) (80 ans) / +Grand-Mère pat / ~Père: cancer');
 same('Sa sœur a un cancer. La mère de celle-ci est décédée.', '+Sœur: cancer ! La mère de celle-ci [relative]');
+// texts 61-65: an age before "chez"; another union of a parent; "La tante" named again; the parent's brothers; "GM"
+same('Je t\'adresse en cs M. Lucas D., 28 ans, asymptomatique, pour enquête familiale (mutation BRCA2 identifiée chez sa tante paternelle).',
+  '~Index: homme, D. Lucas, 28 ans / +Grand-Père pat / +Grand-Mère pat / +Tante pat: BRCA2+');
+same('Son père a eu un premier mariage avec 2 enfants (un demi-frère de 38 ans RAS et une demi-sœur de 35 ans opérée d\'un mélanome à 30 ans).',
+  '+Autre conjointe du père / +Demi-frère pat: 38 ans / +Demi-sœur pat: mélanome (30 ans), 35 ans');
+same('Pour enquête familiale (mutation BRCA2 identifiée chez sa tante paternelle). La tante paternelle porteuse de la mutation a 58 ans, ATCD de K sein à 49 ans.',
+  '+Grand-Père pat / +Grand-Mère pat / +Tante pat: cancer sein (49 ans), BRCA2+, 58 ans');
+same('Côté maternel : mère 56 ans RAS, 2 frères de la mère (54 et 50 ans) en bonne santé.', '+Grand-Père mat / +Grand-Mère mat / +Oncle mat: 54 ans / +Oncle mat2: 50 ans / ~Mère: 56 ans');
+same('Grands-parents paternels : GP décédé à 64 ans d\'un K prostate, GM 86 ans vivante et saine.', '+Grand-Père pat: cancer prostate (64 ans), décédé(e) (64 ans) / +Grand-Mère pat: 86 ans');
+// the partner's family is listed, not placed ("Son mari a un frère", "il a été élevé par sa mère biologique")
+same('La mère de Claire (60 ans) est saine. Enfin, le conjoint de Claire, Julien, est issu d\'un don ; il a été élevé par sa mère biologique (59 ans) et son père légal.',
+  '~Mère: 60 ans ! le conjoint [relative] | sa mère [relative] | et son père [relative]');
+same('Son mari a un frère.', ' ! Son mari [relative] | un frère [relative]');
+// "son neveu (fils de son frère aîné de 35 ans)": what follows the brother describes him, the nephew gets what was said of him
+same('Madame Claire B. (31 ans) consulte en raison d\'une mucoviscidose diagnostiquée chez son neveu (fils de son frère aîné de 35 ans et de sa belle-sœur).',
+  '~Index: B. Claire, 31 ans / +Frère: 35 ans / +Conjoint(e) de Frère / +Neveu: mucoviscidose ! de sa belle-sœur [relative]');
+same('Une cousine germaine du côté paternel (fille de l\'oncle paternel) présente une déficience intellectuelle légère (âge : 9 ans).',
+  '+Grand-Père pat / +Grand-Mère pat / +Oncle pat / +Conjoint(e) de Oncle pat / +Cousine: déficience intellectuelle légère, 9 ans');
+// "qui a elle-même deux filles"; "décédés à un âge avancé (85 et 89 ans)"
+same('Elle a une sœur aînée de 45 ans, indemne, qui a elle-même deux filles de 18 et 16 ans sans antécédent.', '+Sœur: 45 ans / +Conjoint(e) de Sœur / +Nièce: 18 ans / +Nièce2: 16 ans');
+same('Grands-parents paternels décédés à un âge avancé (85 et 89 ans) sans pathologie tumorale connue.', '+Grand-Père pat: décédé(e) (85 ans) / +Grand-Mère pat: décédé(e) (89 ans)');
+// D10: an IMG row (with the sex of the foetus), the FCS of a couple once; D3: a sentence on consanguinity listed whole
+same('Avant eux, le couple a eu une interruption médicale de grossesse (IMG) à 22 SA pour polymalformations (fœtus masculin) et une fausse couche spontanée précoce à 8 SA.', '+FCS / +IMG');
+unit('IMG row: child of both parents, sex of the foetus, option IMG; not added again', () => {
+  const T = 'Le couple a eu une IMG à 22 SA (fœtus masculin).', p = plan(T), r = row(p, 'IMG');
+  expect(r.Sex === 'M' && r.Option === 'IMG' && r.FathID === row(p, 'Père').IndivID && r.MothID === row(p, 'Mère').IndivID, JSON.stringify(r));
+  expect(summary(plan(T, fr, p.rows)) === '', 'applied twice');
+});
+same('À noter que les parents sont cousins germains (la mère du père et le père de la mère sont frère et sœur). Il a un frère.',
+  '+Frère ! À noter que les parents sont cousins germains (la mère du père et le père de la mère sont frère et sœur) [relative]');
+// the propositus, his first name; a first name after the age; "débutée vers 40 ans"; "hypertendu", "dysarthrie"
+same('Motif : Bilan de retard psychomoteur et épilepsie chez le propositus, Léo, 5 ans.', '~Index: homme, retard psychomoteur, épilepsie, Léo, 5 ans');
+same('Un petit frère de 2 ans, Mathis, est en bonne santé.', '+Frère: Mathis, 2 ans');
+same('Sa mère a une ataxie débutée vers 40 ans. Son père est hypertendu. Son frère présente une dysarthrie discrète.', '+Frère: dysarthrie discrète / ~Mère: ataxie (40 ans) / ~Père: hypertendu');
 // the corpus of invented histories (free-text-corpus/, plan in PLAN.md): every text read as a clinician expects
 unit('free-text corpus: every text read as expected (free-text-corpus/run.js)', () => {
   const bad = require('./free-text-corpus/run.js').all().filter(c => !c.result.pass).map(c => c.name);
