@@ -549,6 +549,8 @@ export default function GenoTreeApp({ onBack }) {
   useEffect(() => { dataRef.current = data; }, [data]);
   useEffect(() => { nodesRef.current = nodes; }, [nodes]);
   useEffect(() => { selectedNodeIdsRef.current = selectedNodeIds; }, [selectedNodeIds]);
+  const pushToHistoryRef = useRef(null);
+  useEffect(() => { pushToHistoryRef.current = pushToHistory; });
 
   // Use timeout hook for safe setTimeout management
   const { setTimeout: safeSetTimeout } = useTimeout();
@@ -710,6 +712,22 @@ export default function GenoTreeApp({ onBack }) {
       }
       return node;
     }));
+  }, []);
+
+  // End of a drag (dx, dy: the whole move): added to the offsets of the people moved, as one history
+  // step. The people moved are the selection when the dragged person is in it, else that person alone.
+  const handleNodeDragEnd = useCallback((id, dx, dy) => {
+    if (!isFinite(dx) || !isFinite(dy) || (Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5)) return;   // a click
+    const sel = selectedNodeIdsRef.current;
+    const moved = sel.has(id) ? Array.from(sel) : [id];
+    const current = dataRef.current;
+    const moves = { ...(current._positions || {}) };
+    moved.forEach(m => {
+      const o = moves[m] || { dx: 0, dy: 0 };
+      const n = { dx: Math.round(o.dx + dx), dy: Math.round(o.dy + dy) };
+      if (n.dx === 0 && n.dy === 0) delete moves[m]; else moves[m] = n;
+    });
+    pushToHistoryRef.current({ ...current, _positions: moves });
   }, []);
 
   const handleGridMouseDown = (e) => {
@@ -962,7 +980,7 @@ useEffect(() => {
       const dId = addInd(t('default.index'), "F", 3, true, mId, fId); // Child has parents
 
       if (type === 'nuclear') {
-          pushToHistory({ individuals });
+          pushToHistory({ individuals }, { newFamily: true });
           setActivePedigreeId(null);
           setReadOnly(false);
           handleCloseCreateModal();
@@ -1040,7 +1058,7 @@ useEffect(() => {
               }
           }
           
-          pushToHistory({ individuals });
+          pushToHistory({ individuals }, { newFamily: true });
           setActivePedigreeId(null);
           setReadOnly(false);
           handleCloseCreateModal();
@@ -1095,7 +1113,12 @@ useEffect(() => {
 
   // --- ACTIONS & HISTORY ---
 
-  const pushToHistory = (newData) => {
+  // newFamily: the data is another family (new tree, import, free text...), so the people moved by
+  // hand in the previous one are forgotten; otherwise those moves are carried over to the new step
+  const pushToHistory = (newData, { newFamily = false } = {}) => {
+    if (!newFamily && !('_positions' in newData) && data && data._positions) {
+      newData = { ...newData, _positions: data._positions };
+    }
     // Validate against pedigree-mcp standard before pushing to history
     const validationErrors = validatePedigreeData(newData);
     if (validationErrors.length > 0) {
@@ -1755,13 +1778,13 @@ const handleKeyDown = useCallback((e) => {
   };
 
   // --- I/O HANDLERS ---
+  // New tree: asks first, then is a step of the history (Undo brings the previous tree back)
   const handleReset = () => {
+    if (!window.confirm(t('toolbar.newTreeConfirm'))) return;
     const fresh = getInitialPedigreeData();
 
     setSelectedNodeIds(new Set());
-    setHistory([fresh]);
-    setHistoryIndex(0);
-    setData(fresh);
+    pushToHistory(fresh, { newFamily: true });
     setActivePedigreeId(null);
     setReadOnly(false);
     // Center the view after reset
@@ -1806,7 +1829,7 @@ const handleImportFHIR = (e) => {
       if (parsed && parsed.individuals.length > 0) {
         setSelectedNodeIds(new Set());
         setTransform({ k: 0.8, x: 100, y: 50 });
-        pushToHistory(parsed);
+        pushToHistory(parsed, { newFamily: true });
         safeSetTimeout(() => calculateDirectGitHubLayout(parsed, setNodes, layoutOptions(settings)), 50);
       } else {
         alert(t('alert.invalidFHIR'));
@@ -1848,7 +1871,7 @@ const handleImportFHIR = (e) => {
         
         if (parsedData && parsedData.individuals && parsedData.individuals.length > 0) {
           setSelectedNodeIds(new Set());
-          pushToHistory(parsedData);
+          pushToHistory(parsedData, { newFamily: !('_positions' in parsedData) });
           setActivePedigreeId(null);
           setReadOnly(false);
           // Center the view after importing
@@ -2469,10 +2492,13 @@ const parseGEDCOM = (content) => {
         onUndo={undo}
         onRedo={redo}
         onAutoLayout={() => {
-            setConditionLabelPositions({});
-            calculateDirectGitHubLayout(data, setNodes, layoutOptions(settings));
+            // everyone back in their automatic place, as a history step (Undo brings the moves back)
+            if (!data._positions || Object.keys(data._positions).length === 0) return;
+            pushToHistory({ ...data, _positions: {} });
             safeSetTimeout(() => centerView(), 100);
         }}
+        onRecenter={() => centerView()}
+        hasManualPositions={!!data._positions && Object.keys(data._positions).length > 0}
         onImport={handleImport}
         onReset={handleReset}
         historyIndex={historyIndex}
@@ -2526,6 +2552,7 @@ const parseGEDCOM = (content) => {
           refreshKey={refreshKey}
           onNodeClick={handleNodeClick}
           onNodeDrag={handleNodeDrag}
+          onNodeDragEnd={handleNodeDragEnd}
           onBackgroundClick={handleBackgroundClick}
           onGridMouseDown={handleGridMouseDown}
           onGridMouseMove={handleGridMouseMove}
@@ -2619,7 +2646,7 @@ const parseGEDCOM = (content) => {
       {showFreeText && (
         <FreeTextModal
           data={data}
-          onApply={(newData) => { pushToHistory(newData); safeSetTimeout(() => centerView(), 150); }}
+          onApply={(newData) => { pushToHistory(newData, { newFamily: true }); safeSetTimeout(() => centerView(), 150); }}
           onClose={() => setShowFreeText(false)}
         />
       )}

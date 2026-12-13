@@ -468,7 +468,7 @@ const GhostNode = ({ node, individual, settings }) => {
   );
 };
 
-const DraggableNode = ({ node, individual, onDrag, isSelected, onClick, conditionLabelPositions, setConditionLabelPositions, settings }) => {
+const DraggableNode = ({ node, individual, onDrag, onDragEnd, isSelected, onClick, conditionLabelPositions, setConditionLabelPositions, settings }) => {
   const { lang } = useLanguage();
   const ref = useRef(null);
   const nodeRef = useRef(node);
@@ -530,15 +530,21 @@ const DraggableNode = ({ node, individual, onDrag, isSelected, onClick, conditio
   useEffect(() => {
     if (!ref.current) return;
     const element = d3.select(ref.current);
+    let start = null;
     const drag = d3.drag()
       .clickDistance(5)
       .subject(() => ({ x: nodeRef.current.x, y: nodeRef.current.y }))
-      .on('start', () => element.attr("cursor", "grabbing"))
+      .on('start', (e) => { start = { x: e.x, y: e.y }; element.attr("cursor", "grabbing"); })
       .on('drag', (e) => { onDrag(nodeRef.current.id, e.x, e.y, e.dx, e.dy); })
-      .on('end', () => element.attr("cursor", "grab"));
+      .on('end', (e) => {
+        element.attr("cursor", "grab");
+        // the whole move, from the drag itself (the last move may not be drawn yet)
+        if (onDragEnd && start) onDragEnd(nodeRef.current.id, e.x - start.x, e.y - start.y);
+        start = null;
+      });
     element.call(drag);
     return () => element.on('.drag', null);
-  }, [onDrag]);
+  }, [onDrag, onDragEnd]);
 
   return (
     <g
@@ -714,6 +720,7 @@ export const PedigreeCanvas = ({
   refreshKey,
   onNodeClick,
   onNodeDrag,
+  onNodeDragEnd,
   onBackgroundClick,
   onGridMouseDown,
   onGridMouseMove,
@@ -831,6 +838,7 @@ export const PedigreeCanvas = ({
               isSelected={selectedNodeIds.has(n.id)}
               onClick={onNodeClick}
               onDrag={onNodeDrag}
+              onDragEnd={onNodeDragEnd}
               conditionLabelPositions={conditionLabelPositions}
               setConditionLabelPositions={setConditionLabelPositions}
               settings={settings}
