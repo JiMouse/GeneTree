@@ -1,0 +1,13 @@
+~Index: homme, D. Lucas, 28 ans
+~Père: cancer pancréas (52 ans), décédé(e) (52 ans)
++Demi-frère pat: 38 ans
++Demi-sœur pat: mélanome (30 ans), 35 ans
++Grand-Père pat: cancer prostate (64 ans), décédé(e) (64 ans)
++Grand-Mère pat: 86 ans
++Tante pat: BRCA2+, cancer sein (49 ans), 58 ans
++Cousine: 29 ans
+~Mère: 56 ans
++Grand-Père mat
++Grand-Mère mat
++Oncle mat: 54 ans
++Oncle mat: 50 ans

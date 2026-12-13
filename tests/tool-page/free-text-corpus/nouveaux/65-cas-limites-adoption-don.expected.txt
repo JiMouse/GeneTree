@@ -1,0 +1,10 @@
+~Index: B. Claire, 31 ans
++Frère: 35 ans
++Neveu: mucoviscidose
++Sœur: 26 ans, adopté(e)
+~Père: hémochromatose, 62 ans, jumeau/jumelle monozygote
++Grand-Père pat
++Grand-Mère pat
++Oncle pat: jumeau/jumelle monozygote
+~Mère: 60 ans
+! mère biologique [*]
