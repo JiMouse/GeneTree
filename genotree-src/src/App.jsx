@@ -1925,112 +1925,118 @@ const handleImportFHIR = (e) => {
     downloadBlob(new Blob([content], { type: "text/plain" }), `pedigree_${data.familyId}.ged`);
   };
 
+  // Image export (JPG/PNG): an A4 landscape page at 300 dpi. The legend of the conditions goes in a
+  // corner of the page, beside or above the drawing, never on it; the drawing is fitted in the rest.
   const handleExportImage = (format = 'png') => {
-    let svgElement = null;
-    let bounds = { minX: 0, minY: 0, maxX: 800, maxY: 600 };
+    const svgElement = document.querySelector('.d3-pedigree-renderer svg') ||
+                       document.querySelector('.pedigree-container svg');
+    if (!svgElement) return;
 
-    // 1. Identify SVG and Bounds
-    const d3Svg = document.querySelector('.d3-pedigree-renderer svg') || 
-                  document.querySelector('.pedigree-container svg');
-    if (!d3Svg) return;
-    
-    svgElement = d3Svg;
+    const PAGE_W = 3508, PAGE_H = 2480;      // A4 landscape, 300 dpi
+    const MARGIN = 150;                      // about 1.3 cm
+    const GAP = 80;                          // between the legend and the drawing
+    const MAX_SCALE = 5;                     // a small family is not blown up (10 px text -> about 12 pt)
 
-    if (nodes.length > 0) {
-      const pad = (settings?.nodeSpacing ?? 36) * 2.5;
-      const xs = nodes.map(n => n.x);
-      const ys = nodes.map(n => n.y);
-      bounds = {
-        minX: Math.min(...xs) - pad,
-        minY: Math.min(...ys) - pad,
-        maxX: Math.max(...xs) + pad,
-        maxY: Math.max(...ys) + pad,
-      };
-    }
-
-    const treeW = bounds.maxX - bounds.minX;
-    const treeH = bounds.maxY - bounds.minY;
-
-    // 2. Clone and Clean SVG (Inline Styles)
+    // 1. Copy of the drawing, cleaned and with print fonts
     const clone = svgElement.cloneNode(true);
     clone.querySelectorAll('.selection-halo, rect[fill="url(#grid)"]').forEach(el => el.remove());
-    
-    // Apply inline styles for canvas compatibility
+    clone.querySelectorAll('#pedigree-root-group > rect[stroke-dasharray]').forEach(el => el.remove());   // selection box
     clone.querySelectorAll('text').forEach(el => {
       el.style.fontFamily = "sans-serif";
-      
-      // Check if this is a condition label text element
+      el.style.fontSize = '10px';
       const parentGroup = el.closest('.condition-labels-block');
       if (parentGroup) {
-        // Use 10px font size for condition labels with increased interline spacing
-        el.style.fontSize = '10px';
-        // Adjust positioning for increased interline spacing
-        const currentY = parseFloat(el.getAttribute('y') || 0);
         const index = Array.from(parentGroup.querySelectorAll('text')).indexOf(el);
         el.setAttribute('y', index * 16 + 5); // 10px font + 6px spacing
-      } else {
-        // Standardize all other text to 10px for consistency
-        el.style.fontSize = '10px';
       }
-      
       if (el.classList.contains('font-bold')) el.style.fontWeight = 'bold';
       if (el.classList.contains('fill-slate-700')) el.style.fill = '#334155';
       if (el.classList.contains('fill-slate-500')) el.style.fill = '#64748b';
     });
-
     const graphGroup = clone.querySelector('#pedigree-root-group');
-    let gTx = 0, gTy = 0, gK = 1;
-    if (graphGroup) {
-      const tr = graphGroup.getAttribute('transform') || '';
-      const tm = tr.match(/translate\(([^,]+),\s*([^)]+)\)/);
-      const sm = tr.match(/scale\(([^)]+)\)/);
-      if (tm) { gTx = parseFloat(tm[1]); gTy = parseFloat(tm[2]); }
-      if (sm) { gK = parseFloat(sm[1]); }
-    }
-
-    // Reposition legend from SVG screen-space to tree-space within export bounds
     const legendEl = clone.querySelector('#legend-group');
+    if (graphGroup) graphGroup.setAttribute('transform', '');
     if (legendEl) {
-      const LEGEND_W = 215;
-      const treeLx = (legendPos.x - gTx) / gK;
-      const treeLy = (legendPos.y - gTy) / gK;
-      const clampedX = Math.max(bounds.minX + 5, Math.min(treeLx, bounds.maxX - LEGEND_W - 5));
-      const clampedY = Math.max(bounds.minY + 5, treeLy);
-      legendEl.setAttribute('transform', `translate(${clampedX},${clampedY})`);
+      legendEl.setAttribute('transform', '');
+      const shadow = legendEl.querySelector('rect[filter]');
+      if (shadow) shadow.removeAttribute('filter');            // flat on paper
     }
 
-    if (graphGroup) graphGroup.setAttribute('transform', '');
+    // 2. Measure the copy as it will be printed (names, gene tests and condition labels included)
+    clone.setAttribute('width', PAGE_W);
+    clone.setAttribute('height', PAGE_H);
+    clone.style.position = 'fixed';
+    clone.style.left = '-100000px';
+    clone.style.top = '0';
+    document.body.appendChild(clone);
+    let tree = null, legend = null;
+    try {
+      const b = graphGroup && graphGroup.getBBox();
+      if (b && b.width > 0 && b.height > 0) tree = { x: b.x, y: b.y, w: b.width, h: b.height };
+      if (legendEl) {
+        // the legend's box as wide as its longest name
+        const texts = Array.from(legendEl.querySelectorAll('text'));
+        const right = texts.reduce((m, t) => {
+          const tb = t.getBBox();
+          const ctm = t.parentNode !== legendEl && t.parentNode.transform.baseVal.consolidate();
+          return Math.max(m, tb.x + tb.width + (ctm ? ctm.matrix.e : 0));
+        }, 0);
+        const box = legendEl.querySelector('rect');
+        if (box && right + 15 > parseFloat(box.getAttribute('width'))) box.setAttribute('width', Math.ceil(right + 15));
+        const lb = legendEl.getBBox();
+        if (lb.width > 0 && lb.height > 0) legend = { x: lb.x, y: lb.y, w: lb.width, h: lb.height };
+      }
+    } finally {
+      document.body.removeChild(clone);
+      clone.style.position = clone.style.left = clone.style.top = '';
+    }
+    if (!tree) tree = { x: 0, y: 0, w: 800, h: 600 };
 
-    clone.setAttribute("viewBox", `${bounds.minX} ${bounds.minY} ${treeW} ${treeH}`);
-    clone.setAttribute("width", treeW);
-    clone.setAttribute("height", treeH);
+    // 3. Layout: the legend in a column on the right or a band at the top, whichever leaves the
+    //    drawing larger; legend and drawing at the same scale, so their text is the same size
+    const W = PAGE_W - 2 * MARGIN, H = PAGE_H - 2 * MARGIN;
+    let k, layout = 'none';
+    if (!legend) {
+      k = Math.min(W / tree.w, H / tree.h);
+    } else {
+      const kSide = Math.min((W - GAP) / (tree.w + legend.w), H / Math.max(tree.h, legend.h));
+      const kTop = Math.min(W / Math.max(tree.w, legend.w), (H - GAP) / (tree.h + legend.h));
+      layout = kSide >= kTop ? 'side' : 'top';
+      k = Math.max(kSide, kTop);
+    }
+    k = Math.min(k, MAX_SCALE);
+    // area left for the drawing, which is centred in it
+    let area = { x: MARGIN, y: MARGIN, w: W, h: H };
+    if (layout === 'side') area = { x: MARGIN, y: MARGIN, w: W - legend.w * k - GAP, h: H };
+    if (layout === 'top') area = { x: MARGIN, y: MARGIN + legend.h * k + GAP, w: W, h: H - legend.h * k - GAP };
+    const tx = area.x + (area.w - tree.w * k) / 2 - tree.x * k;
+    const ty = area.y + (area.h - tree.h * k) / 2 - tree.y * k;
+    if (graphGroup) graphGroup.setAttribute('transform', `translate(${tx},${ty}) scale(${k})`);
+    if (legendEl && legend) {
+      // top-right corner of the page
+      const lx = PAGE_W - MARGIN - legend.w * k - legend.x * k;
+      const ly = MARGIN - legend.y * k;
+      legendEl.setAttribute('transform', `translate(${lx},${ly}) scale(${k})`);
+    }
+    clone.setAttribute('viewBox', `0 0 ${PAGE_W} ${PAGE_H}`);
 
-    // 3. Canvas Rendering
+    // 4. Canvas rendering
     const canvas = document.createElement("canvas");
-    // If JPG, use fixed A4 dimensions for high quality; PNG uses 2× pixel ratio for sharpness
-    const PNG_SCALE = 2;
-    canvas.width = format === 'jpg' ? 3508 : treeW * PNG_SCALE;
-    canvas.height = format === 'jpg' ? 2480 : treeH * PNG_SCALE;
-
+    canvas.width = PAGE_W;
+    canvas.height = PAGE_H;
     const ctx = canvas.getContext("2d");
     ctx.fillStyle = "white";
     ctx.fillRect(0, 0, canvas.width, canvas.height);
-    if (format !== 'jpg') ctx.scale(PNG_SCALE, PNG_SCALE);
 
     const serializer = new XMLSerializer();
     const img = new Image();
     const url = URL.createObjectURL(new Blob([serializer.serializeToString(clone)], { type: "image/svg+xml;charset=utf-8" }));
 
     img.onload = () => {
-      if (format === 'jpg') {
-        const scale = Math.min((canvas.width - 300) / treeW, (canvas.height - 300) / treeH);
-        ctx.drawImage(img, (canvas.width - treeW * scale) / 2, (canvas.height - treeH * scale) / 2, treeW * scale, treeH * scale);
-      } else {
-        ctx.drawImage(img, 0, 0);
-      }
-
+      ctx.drawImage(img, 0, 0, PAGE_W, PAGE_H);
       const a = document.createElement("a");
-      a.download = `pedigree_${data.familyId}.${format}`;
+      const name = data.familyId || new Date().toISOString().split('T')[0];
+      a.download = `pedigree_${name}.${format}`;
       a.href = canvas.toDataURL(format === 'jpg' ? "image/jpeg" : "image/png", 0.95);
       a.click();
       URL.revokeObjectURL(url);
