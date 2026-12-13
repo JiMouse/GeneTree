@@ -138,6 +138,10 @@ const DraggableLegend = ({ diseases, position, onDrag }) => {
   );
 };
 
+// A stillbirth's comment that is only its term ("26 SA"): already under the symbol ("MFIU 26 SA")
+const stillbirthTermOnly = (ind) => ind.terminated_type === 'SB'
+  && /^\s*(?:à\s*|a\s*)?\d{1,2}\s*(?:SA|sem\w*|wk|weeks?|w|GA)\s*\.?\s*$/i.test(String(ind.comment || ''));
+
 // ── Draggable comment text box ──────────────────────────────────────────
 const DraggableComment = ({ nodeId, text, position, onDrag }) => {
   const ref = useRef(null);
@@ -465,6 +469,7 @@ const GhostNode = ({ node, individual, settings }) => {
 };
 
 const DraggableNode = ({ node, individual, onDrag, isSelected, onClick, conditionLabelPositions, setConditionLabelPositions, settings }) => {
+  const { lang } = useLanguage();
   const ref = useRef(null);
   const nodeRef = useRef(node);
   nodeRef.current = node;
@@ -579,7 +584,7 @@ const DraggableNode = ({ node, individual, onDrag, isSelected, onClick, conditio
           </g>
         )}
 
-        {/* Stillbirth (Bennett): "SB" and the term under the symbol, e.g. "SB 26 wk" */}
+        {/* Stillbirth (Bennett): "SB" and the term under the symbol, "SB 26 wk"; in French "MFIU 26 SA" */}
         {isStillbirth && (
           <text
             y={NODE_SIZE/2 + 12}
@@ -589,7 +594,7 @@ const DraggableNode = ({ node, individual, onDrag, isSelected, onClick, conditio
             className="select-none"
             data-testid="stillbirth-label"
           >
-            {'SB' + (person?.pregnancy_weeks ? ` ${person.pregnancy_weeks} wk` : '')}
+            {(lang === 'fr' ? 'MFIU' : 'SB') + (person?.pregnancy_weeks ? ` ${person.pregnancy_weeks} ${lang === 'fr' ? 'SA' : 'wk'}` : '')}
           </text>
         )}
 
@@ -833,7 +838,7 @@ export const PedigreeCanvas = ({
           ))}
 
           {/* Comment text boxes */}
-          {commentPositions && setCommentPositions && data?.individuals?.filter(ind => ind.comment).map(ind => {
+          {commentPositions && setCommentPositions && data?.individuals?.filter(ind => ind.comment && !stillbirthTermOnly(ind)).map(ind => {
             const node = nodes.find(n => n.id === ind.name);
             if (!node) return null;
             const pos = commentPositions[ind.name] || { x: node.x + 35, y: node.y - 50 };

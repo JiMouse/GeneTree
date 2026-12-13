@@ -111,6 +111,8 @@ var lang = {
     miscarriage:'FCS',
     termination:'IMG',
     stillbirth:'MFIU',            // mort fœtale in utero (Bennett: symbol of the sex, struck through, "SB")
+    stillbirth_label:'MFIU',      // under the symbol, with the term: "MFIU 26 SA"
+    stillbirth_term:'SA',
     adopted_in:'Adopté',
     mztwin:"JumMZ",
     dztwin:"JumDZ",

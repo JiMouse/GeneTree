@@ -108,7 +108,9 @@ var lang = {
     title_reference:"References",
     miscarriage:'miscarriage',
     termination:'termination',
-    stillbirth:'stillbirth',            // mort fœtale in utero (Bennett: symbol of the sex, struck through, "SB")
+    stillbirth:'stillbirth',            // stillbirth (Bennett: symbol of the sex, struck through, "SB")
+    stillbirth_label:'SB',              // under the symbol, with the term: "SB 26 wk"
+    stillbirth_term:'wk',
     adopted_in:'adopted',
     mztwin:"mztwin",
     dztwin:"dztwin",

@@ -860,7 +860,7 @@ test('31. a family loaded from a file is fitted and centred; an edit keeps the z
 });
 
 // MFIU (stillbirth): an option of the table, drawn as Bennett does: the symbol of the sex (a diamond if unknown),
-// struck through, "SB" under it (not the small triangle of a miscarriage); told apart in the letter
+// struck through, "SB 26 wk" under it, in French "MFIU 26 SA" (not the small triangle of a miscarriage); told apart in the letter
 const mfiuRow = (o) => Object.assign({ FamID: '1', Name: '', IndivID: '', FathID: '0', MothID: '0', Sex: 'F', Affected: '1', Deceased: '0', Age: '', Yob: '', Option: '',
   Disease1: '', Age1: '', Disease2: '', Age2: '', Disease3: '', Age3: '', comment: '' }, o);
 const mfiuFamily = (opt) => [
@@ -869,15 +869,17 @@ const mfiuFamily = (opt) => [
   mfiuRow({ Name: 'MFIU', IndivID: '4', FathID: '2', MothID: '1', Sex: 'F', Option: opt, comment: '26 SA' }),
   mfiuRow({ Name: 'MFIU2', IndivID: '5', FathID: '2', MothID: '1', Sex: 'U', Option: opt }),
 ];
-const mfiuCheck = async (page, opt, words) => {
+const mfiuCheck = async (page, opt, words, labels) => {
   await page.evaluate(r => { hot.loadData(r); $('#loadFromHot').click(); }, mfiuFamily(opt)); await page.waitForTimeout(800);
   const d = await page.evaluate(() => {
     const g = $('#pedigree .diagram > g').filter(function () { const x = this.__data__; return x && x.data && x.data.stillbirth; });
     return { n: g.length, deceased: g.map(function () { return String(this.__data__.data.status); }).get(),
       triangles: g.filter(function () { return this.__data__.data.miscarriage || this.__data__.data.termination; }).length,
-      sb: $('#pedigree text').filter(function () { return this.textContent.trim() === 'SB'; }).length };
+      texts: $('#pedigree text').map(function () { return this.textContent.trim(); }).get() };
   });
-  expect(d.n === 2 && d.deceased.every(x => x === '1') && d.triangles === 0 && d.sb === 2, 'drawing: ' + JSON.stringify(d));
+  // the term is under the symbol, and the comment that holds only the term is not written a second time
+  expect(d.n === 2 && d.deceased.every(x => x === '1') && d.triangles === 0 && labels.every(l => d.texts.includes(l)) && !d.texts.includes('26 SA'),
+    'drawing: ' + JSON.stringify(d));
   await page.evaluate(() => $('#loadStory').click());
   const story = await page.evaluate(() => document.getElementById('story').innerText);
   expect(words.test(story) && !/trois enfants|three children|3 children/.test(story), 'story: ' + story.slice(0, 300));
@@ -885,10 +887,10 @@ const mfiuCheck = async (page, opt, words) => {
   expect(back.length === 2 && back.every(x => x.indexOf(opt + '/') === 0), 'table: ' + JSON.stringify(back));
 };
 test('32. MFIU: drawn as Bennett (symbol of the sex, struck through, SB), told apart in the story, kept in the table', 'fr', async (page, alerts) => {
-  await mfiuCheck(page, 'MFIU', /un fils \(8 ans\), 2 MFIU/);
+  await mfiuCheck(page, 'MFIU', /un fils \(8 ans\), 2 MFIU/, ['MFIU 26 SA', 'MFIU']);
   expect(!alerts.length, 'alerts: ' + alerts.join(' | '));
 });
-test('32b. same in English ("stillbirth")', 'eng', async (page) => { await mfiuCheck(page, 'stillbirth', /2 stillbirths/); });
+test('32b. same in English ("stillbirth", "SB 26 wk")', 'eng', async (page) => { await mfiuCheck(page, 'stillbirth', /2 stillbirths/, ['SB 26 wk', 'SB']); });
 
 (async () => {
   const b = await chromium.launch(); let failed = 0;
