@@ -68,6 +68,8 @@ Phénomènes à lire :
 | Consanguinité, adoption, fausses couches | 18 |
 | Histoire longue des deux côtés | 19 |
 
+Couverts par les textes 66 à 75 : PDF à deux colonnes avec césures, dictée vocale sans ponctuation, tableau écrasé sur une ligne, mail d'interne abrégé, style littéraire, questionnaire rempli par le patient, ligatures, franglais, fiche obstétricale (FCS, MFIU, grossesse en cours, enfant du conjoint), extraction de DPI à champs.
+
 Couverts par les textes 31 à 40 : unions du cas index, « Monsieur » en milieu de texte, fautes de frappe, grande famille (temps de réponse), maladies rares, années seules, anglais abrégé, tableau copié du DPI, incertitude. À ajouter ensuite : un texte de 50 apparentés ou plus, des fautes de frappe plus variées, des abréviations de DPI (« ATCDf », « Mme X G2P2 »), des familles recomposées côté parents, un cas index décédé (courrier pour un apparenté), des courriers en anglais rédigés.
 
 ## 4. Boucle d'itération
@@ -325,4 +327,29 @@ Pertes sans erreur de personne :
 | 72 | Ligatures « ﬁ » et puces «  » : lues, mais « (mutation GJB2 homozygote) » n'est pas reporté |
 
 À décider avant de corriger : la **mort fœtale in utero** (MFIU, pas d'option dans l'outil), la **grossesse en cours** (« enceinte 14 SA », « 1 grossesse en cours à 18 SA » : ligne Grossesse ?), l'**enfant du conjoint d'une première union** (signalé, ou placé comme enfant du conjoint seul ?).
+
+### 13/12/2026, après la PR « corrections des textes 66 à 75 »
+
+Les textes 66 à 75 ont rejoint le corpus : **75/75 justes**, 553/553 personnes, 547/547 détails, aucune personne en trop, 13/13 passages signalés. Sur les dix textes : 10/10 justes, 109/109 personnes, 154/154 détails (avant : 0/10, 73 % et 37 %, onze personnes en trop). Non-régression : sur 252 textes (corpus, fixtures, textes des tests), seuls les 10 textes visés donnent une autre sortie que master. Le même texte appliqué deux fois n'ajoute rien à une personne existante (D4).
+
+Attendus changés après la mesure, en le disant : 69 et 74 suivent D11 à D13 (« +Grossesse: 14 SA », « +MFIU: 26 SA », « +Fille de Conjoint(e): 15 ans ») ; 74, les enfants gardent aussi l'âge entre parenthèses (« né(e) en 2018, 8 ans »).
+
+Erreurs silencieuses corrigées d'abord :
+1. **« sa GM mat DCD 50a »** : la grand-mère maternelle, et non plus la mère (69) ; « 23a », « 54a » lus comme des âges.
+2. **« Le conjoint de Mme A. (28a) », « La sœur de Mme D. (34 ans) », « Les parents de Mme D. (65 et 67 ans) »** : ces âges ne vont plus au cas index (69, 74).
+3. **La fille du conjoint d'une première union** (D13) : enfant du conjoint et d'un autre conjoint du conjoint (74). **« a eu deux fausses couches et un garçon »** : le garçon est le fils de la sœur (74). **« G5P2 (2 enfants vivants, 2 FCS, 1 grossesse en cours) »** : les FCS sont celles du cas index, pas des enfants ; « * 2019 : FCS à 9 SA » dans les antécédents obstétricaux est l'une d'elles.
+4. **« (d'un précédent union de la mère) qui a un autisme »** : l'autisme va au demi-frère, pas à la mère ; **« Le proband est un garçon de 4 ans »** : le cas index, un garçon, et non un fils ; « recurrent miscarriages (3 FCS) » : trois FCS, pas quatre (73).
+5. **« son petit garçon Léo »** après la sœur : son fils ; **« un frère jumeau (tonton Patrick) …, et une petite sœur (tata Sandrine) »** : une tante, sœur du père (71).
+6. **« Deux tantes maternelles …, ayant chacune deux enfants (3 garçons et 1 fille) »** : deux cousins par tante, plus de fils en trop (72).
+7. **Tableau écrasé sur une ligne** : « F 39 », « M 60 Décédé » (colonnes Sexe et Âge), « (45 et 52 ans) » un âge par cancer du sein, « canal. inf. » ne coupe plus la phrase (68).
+8. **« (garçon 4 ans, fille 1 an) »**, « 1 an » ; « une sœur,⏎Marie (62 ans) » (ligne coupée après une virgule) ; « polypose adénomateuse atténuée » gardée telle quelle (66). **« un de 32 ans … et un autre de 25 ans »** : un âge chacun (67).
+
+Puis les pertes :
+9. **D11 et D12** : « mort fœtale in utero (MFIU) à 26 SA (fœtus féminin) » donne une ligne MFIU (sexe, terme en commentaire) ; « enceinte 14 SA », « 1 grossesse en cours à 18 SA » une ligne Grossesse ; « mort fœtale » n'est pas un décès. GenoTree reçoit ces lignes avec ses propres champs (FCS, IMG, MFIU avec le terme, Grossesse et mère enceinte, adoption).
+10. **Style littéraire** (70) : « la jeune Éléonore », « l'enfant », « sa génitrice », « l'aïeule », « l'aïeul », « l'aîné de la fratrie, un garçon de dix ans », âges en lettres (« sept ans », « trente-huit printemps »), neurofibromatose, neurofibromes, nodules de Lisch.
+11. **Extraction de DPI** (75) : champs « Age: 64 », « Age_deces: 51 », « Cause_deces: … », « Sexe: F », « Pathologie: … », « Fratrie_1 », « 1G (8a) », « Branche_Mat: », « GM_Mat » ; « Neoplasie: Non/Oui » n'est pas une maladie.
+12. **Texte du patient** (71) : « Moi c'est Kévin », « j'ai », « des problèmes de reins (polykystose) », « pour la même chose », « depuis 2 ans » (pas un âge), « mort dans un accident de moto à 25 ans », « mon papy paternel est mort des reins vers 60 ans ».
+13. **Dictée** (67) : « madame Chloé Viguier » (prénom puis nom : « Viguier Chloé »), « donc », « déjà », « décédé subitement à 41 ans d'une dissection aortique », « opérée de l'aorte » ; **franglais** (73) : « avec severe intellectual disability et hypotonia », « non-consanguins » n'est plus signalé ; **PDF** (72) : ligatures « ﬁ », « Mlle », surdité, GJB2 ; « docu-⏎mentée » recollé dans le libellé (66).
+
+Limite connue : « un cancer du sein à 50 ans avec une récidive à 60 ans » donne encore 60 ans d'âge actuel (comme sur master) ; la récidive n'est plus une maladie.
 
