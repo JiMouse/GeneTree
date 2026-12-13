@@ -273,3 +273,23 @@ Par gravité pour CanRisk (aucun de ces écarts n'est signalé) :
 
 Une IMG crée une ligne IMG (D10, décidé le 13/12/2026) ; pas encore appliqué par le parseur.
 
+### 13/12/2026, après la PR « corrections des textes 61 à 65 »
+
+Les textes 61 à 65 ont rejoint le corpus : 65/65 justes, 444/444 personnes, 393/393 détails, aucune personne en trop, 11/11 passages signalés. Non-régression : sur 226 textes, seuls les 5 textes visés et le texte 18 donnent une autre sortie que master (le 18 : toute la phrase sur la consanguinité est signalée, et non plus le seul mot « cousins »).
+
+Erreurs silencieuses corrigées d'abord :
+1. **L'âge du cas index avant « chez »** (« M. Lucas D., 28 ans, … chez sa tante », « Madame Claire B. (31 ans) … chez son neveu ») n'est plus donné à l'apparenté (62, 65).
+2. **La famille du conjoint** (« le conjoint de Claire, Julien… ; il a été élevé par sa mère biologique », « Son mari a un frère ») est signalée, au lieu de donner l'âge de sa mère à la mère de la patiente ou ses frères à la patiente (65 ; « Son mari a un frère » était faux aussi sur master).
+3. **« 2 frères de la mère (54 et 50 ans) »** : des oncles maternels, avec un âge chacun ; la mère garde le sien (62).
+4. **« La tante paternelle »**, déjà nommée, n'est plus créée deux fois ; « porteuse de la mutation » n'est pas une maladie (62).
+5. **« un premier mariage avec 2 enfants (un demi-frère … et une demi-sœur …) »** : deux demi-frère et sœur paternels, sans « 2 enfants » en trop (62).
+6. **« une sœur aînée … qui a elle-même deux filles »** : des nièces, pas des filles du cas index ; « elle-même » ne désigne plus la patiente (61).
+7. **« son neveu (fils de son frère aîné de 35 ans) »** : l'âge reste au frère, la mucoviscidose va au neveu. Après « le fils de sa sœur », la suite décrit l'enfant seulement si un verbe suit (règle de la PR 51-60 précisée).
+
+Puis :
+8. **D10** : une IMG crée une ligne IMG (sexe du fœtus quand il est dit) ; « le couple » désigne les parents ; leurs lignes FCS et IMG ne sont créées qu'une fois (63).
+9. **D3** : une phrase sur la consanguinité est signalée en entier ; les apparentés qu'elle cite ne sont plus créés (63).
+10. **« décédés à un âge avancé (85 et 89 ans) »** : un âge au décès chacun ; « âge avancé » n'est plus une maladie (61).
+11. **« propositus »** (un garçon) et « proposita » ; le prénom après un apparenté, même après l'âge (« un petit frère de 2 ans, Mathis ») ; « développement normal » n'est pas une maladie (63).
+12. **« GM 86 ans »** après une virgule (62) ; **« débutée vers 40 ans »** (64) ; **hypertendu, retard psychomoteur, dysarthrie** (61, 63, 64).
+
