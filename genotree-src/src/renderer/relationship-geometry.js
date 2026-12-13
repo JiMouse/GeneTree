@@ -39,7 +39,8 @@ export function labelLayout(person, opts = {}) {
     const deceasedAge = (p.yod && p.yob) ? p.yod - p.yob : null;
     const isDeceased = p.status === 1 || p.terminated_type === 'SB';
     const hasAgeOrYob = Boolean(p.age || p.yob);
-    const ageY = (hasAgeOrYob || (isDeceased && deceasedAge !== null)) ? half + 35 + shift : null;
+    const foetusWeeks = p.foetus === true && !p.terminated && p.pregnancy_weeks;   // "28 SA" under a pregnancy
+    const ageY = (hasAgeOrYob || (isDeceased && deceasedAge !== null) || foetusWeeks) ? half + 35 + shift : null;
     if (ageY !== null) last = ageY;
     const genes = geneTestLabels(p);
     const geneYs = genes.map((_, i) => (ageY !== null ? ageY + 14 : half + 35 + shift) + i * 13);

@@ -9,6 +9,7 @@ import { calculateDirectGitHubLayout } from './renderer/d3-rendering.jsx';
 import { colors, spacing } from './styles/design-system.js';
 import { ClinicalButton } from './components/ClinicalUI.jsx';
 import { getDiseaseColor, assignDiseaseColors } from './config/diseases.js';
+import { syncPregnancies } from './utils/pregnancy.js';
 import PedigreeCanvas from './components/PedigreeCanvas.jsx';
 import { ControlPanel, ExportPanel } from './components/ControlPanel.jsx';
 import DataManager from './components/DataManager.jsx';
@@ -1118,12 +1119,15 @@ useEffect(() => {
 
   // newFamily: the data is another family (new tree, import, free text...), so the people moved by
   // hand in the previous one are forgotten; otherwise those moves are carried over to the new step
-  const pushToHistory = (newData, { newFamily = false } = {}) => {
+  // loading: the family was read from a file (or a new family): older pregnancy data is completed
+  const pushToHistory = (newData, { newFamily = false, loading = false } = {}) => {
     if (!newFamily && !('_positions' in newData) && data && data._positions) {
       newData = { ...newData, _positions: data._positions };
     }
     // each condition outside the catalogues gets its colour now, saved with the family
     newData = assignDiseaseColors(newData);
+    // the pregnancy is the foetus (foetus: true); the mother's pregnant flag is recomputed from it
+    newData = syncPregnancies(newData, getNextId, { loading: newFamily || loading });
     // Validate against pedigree-mcp standard before pushing to history
     const validationErrors = validatePedigreeData(newData);
     if (validationErrors.length > 0) {
@@ -1712,7 +1716,8 @@ const handleKeyDown = useCallback((e) => {
     const extraFields = { display_name: displayNames[pregnancyType] || '' };
     if (weeks) extraFields.pregnancy_weeks = Number(weeks);
     if (pregnancyType === 'ongoing') {
-      // pregnant flag goes on the mother only, not on the foetus
+      // the pregnancy is the foetus (Bennett: "P" in its symbol); the mother's pregnant flag follows it
+      extraFields.foetus = true;
     } else {
       extraFields.terminated = true;
       const typeMap = { FCS: 'SAB', MFIU: 'SB', IMG: 'TOP', ectopic: 'ectopic' };
@@ -1876,7 +1881,7 @@ const handleImportFHIR = (e) => {
         
         if (parsedData && parsedData.individuals && parsedData.individuals.length > 0) {
           setSelectedNodeIds(new Set());
-          pushToHistory(parsedData, { newFamily: !('_positions' in parsedData) });
+          pushToHistory(parsedData, { newFamily: !('_positions' in parsedData), loading: true });
           setActivePedigreeId(null);
           setReadOnly(false);
           // Center the view after importing
@@ -2717,7 +2722,7 @@ const parseGEDCOM = (content) => {
         onLoad={({ individuals: inds, partnerships: _parts, extra, pedigreeId, readOnly: ro, keepOpen }) => {
           // Older saves have no _layout: reset label positions so the previous pedigree's don't linger
           const pedigreeExtra = applySavedState({ _layout: {}, ...(extra || {}) });
-          setData(prev => assignDiseaseColors({ familyId: prev.familyId, ...pedigreeExtra, individuals: inds }));
+          setData(prev => syncPregnancies(assignDiseaseColors({ familyId: prev.familyId, ...pedigreeExtra, individuals: inds }), getNextId, { loading: true }));
           setActivePedigreeId(pedigreeId);
           setReadOnly(ro || false);
           if (!keepOpen) setLibraryOpen(false);
