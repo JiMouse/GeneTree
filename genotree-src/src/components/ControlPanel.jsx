@@ -54,7 +54,7 @@ export const ControlPanel = ({
   }, [showSettings]);
 
   return (
-    <div className="absolute top-4 left-4 z-10 flex gap-2 bg-white p-2 rounded-lg shadow border border-slate-200">
+    <div data-overlay="top" className="absolute top-4 left-4 z-10 flex gap-2 bg-white p-2 rounded-lg shadow border border-slate-200">
       {/* Back to the tool chooser: first item of the toolbar */}
       {onBack && (
         <>
@@ -395,7 +395,7 @@ export const ExportPanel = ({
   onExportImage
 }) => {
   return (
-    <div className="absolute bottom-4 left-4 z-10 flex flex-col gap-2">
+    <div data-overlay="bottom" className="absolute bottom-4 left-4 z-10 flex flex-col gap-2">
       <div className="flex gap-2 bg-white p-2 rounded-lg shadow border border-slate-200">
         <button
           onClick={onExportJSON}
