@@ -12,14 +12,14 @@ import { relationshipGeometry } from './relationship-geometry.js';
  * Render relationships with smooth dynamic lines that follow node movements.
  * The geometry (relationship-geometry.js) is shared with the layout test.
  */
-export const renderRelationships = (nodes, data) => {
+export const renderRelationships = (nodes, data, opts = {}) => {
     const lineStyle = {
         stroke: "#334155",
         strokeWidth: 2,
         fill: "none"
     };
 
-    return relationshipGeometry(nodes, data).map(f => (
+    return relationshipGeometry(nodes, data, opts).map(f => (
         <g key={f.id}>
             {f.segments.map(s => (
                 <line
