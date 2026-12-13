@@ -3,6 +3,7 @@
  * Export and import pedigree data in CanRisk 4 text format.
  */
 
+import { exportIdMap, famIdField, nameField } from './exportFields.js';
 import { ONCOLOGICAL_DISEASES } from '../config/diseases.js';
 
 // ── Column order for the CanRisk data table ───────────────────────────────────
@@ -159,14 +160,17 @@ export function generateCanRiskFile(data) {
   ];
   header.push(`##${cols.join('\t')}`);
 
-  // Data rows
+  // Data rows: ids of at most 7 characters, FamID alphanumeric (13), a name without spaces
+  const ids = exportIdMap(data.individuals);
+  const idOf = (name) => (name ? ids.get(name) || '0' : '0');
+  const famId = famIdField(data.familyId);
   const rows = data.individuals.map((ind) => [
-    data.familyId || '1',
-    ind.display_name || 'NA',
+    famId,
+    nameField(ind.display_name) || 'NA',
     ind.proband ? '1' : '0',
-    ind.name,
-    ind.father || '0',
-    ind.mother || '0',
+    idOf(ind.name),
+    idOf(ind.father),
+    idOf(ind.mother),
     ind.sex || 'F',
     ind.mztwin || '0',
     ind.status === 1 ? '1' : '0',
@@ -192,7 +196,7 @@ export function generateCanRiskFile(data) {
     if (extras.length > 0) {
       extras.forEach((gt) => {
         const result = gt.result === 'P' ? 'positive' : gt.result === 'N' ? 'negative' : 'in_progress';
-        extraGeneLines.push(`##extra_gene\t${ind.name}\t${gt.gene}\t${result}`);
+        extraGeneLines.push(`##extra_gene\t${idOf(ind.name)}\t${gt.gene}\t${result}`);
       });
     }
   });
