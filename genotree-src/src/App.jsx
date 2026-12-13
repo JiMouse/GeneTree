@@ -1048,31 +1048,49 @@ useEffect(() => {
 
   };
 
-  const centerView = () => {
-      if(svgRef.current && zoomBehaviorRef.current) {
-          d3.select(svgRef.current).transition().duration(750)
-            .call(zoomBehaviorRef.current.transform, d3.zoomIdentity.translate(50, 100).scale(0.7));
-      }
+  // Fit the family to the drawing area and put its centre in the middle of the part of the screen
+  // left free by the toolbar (top) and the export buttons (bottom). Returns false when nothing is
+  // drawn yet, so that the caller can try again once the layout is done.
+  const centerView = (duration = 750) => {
+      const svg = svgRef.current, zoom = zoomBehaviorRef.current;
+      if (!svg || !zoom) return false;
+      const group = svg.querySelector('#pedigree-root-group');
+      const rect = svg.getBoundingClientRect();
+      let bb = null;
+      try { bb = group && group.getBBox(); } catch { /* not rendered yet */ }
+      if (!bb || !bb.width || !bb.height || !rect.width || !rect.height) return false;
+
+      // free area: below the toolbar and above the export buttons when they cover the drawing
+      let top = 0, bottom = rect.height;
+      document.querySelectorAll('[data-overlay="top"], [data-overlay="bottom"]').forEach(el => {
+          const r = el.getBoundingClientRect();
+          if (!r.width || !r.height) return;
+          if (el.dataset.overlay === 'top') top = Math.max(top, r.bottom - rect.top);
+          else bottom = Math.min(bottom, r.top - rect.top);
+      });
+      if (bottom - top < rect.height / 3) { top = 0; bottom = rect.height; }   // odd layout: use it all
+
+      const margin = 60;                                   // room for the names and the labels
+      const w = rect.width - 2 * margin, h = bottom - top - 2 * margin;
+      const k = Math.max(0.1, Math.min(1, w / bb.width, h / bb.height));   // never above 100 %
+      const cx = bb.x + bb.width / 2, cy = bb.y + bb.height / 2;
+      const target = d3.zoomIdentity.translate(rect.width / 2, (top + bottom) / 2).scale(k).translate(-cx, -cy);
+      const sel = d3.select(svg);
+      if (duration > 0) sel.transition().duration(duration).call(zoom.transform, target);
+      else sel.call(zoom.transform, target);
+      return true;
   };
 
 
-  // Center view on initial mount
+  // Center view on initial mount, once the family has been laid out
   useEffect(() => {
-    // Only center on initial mount, not on every data change
-    const timer = setTimeout(() => {
-      // Check if SVG and zoom are ready before centering
-      const checkAndCenter = () => {
-        if (svgRef.current && zoomBehaviorRef.current) {
-          centerView();
-        } else {
-          // If not ready, try again in 100ms
-          const retryTimer = setTimeout(checkAndCenter, 100);
-          return () => clearTimeout(retryTimer); // Cleanup retry timer
-        }
-      };
-      checkAndCenter();
-    }, 300); // Wait for initial setup
-    return () => clearTimeout(timer); // Cleanup main timer
+    let tries = 0, timer = null;
+    const checkAndCenter = () => {
+      if (centerView(0)) return;
+      if (++tries < 30) timer = setTimeout(checkAndCenter, 100);   // up to 3 s
+    };
+    timer = setTimeout(checkAndCenter, 300);
+    return () => clearTimeout(timer);
   }, []); // Empty dependency array means this runs only once
 
   // --- ACTIONS & HISTORY ---
