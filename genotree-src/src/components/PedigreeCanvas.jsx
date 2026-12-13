@@ -7,7 +7,7 @@
 import React, { useRef, useEffect, useMemo, useCallback, useState } from 'react';
 import * as d3 from 'd3';
 import { renderRelationships } from '../renderer/relationship-renderer.jsx';
-import { ghostLinks } from '../renderer/relationship-geometry.js';
+import { ghostLinks, labelLayout } from '../renderer/relationship-geometry.js';
 import { colors, spacing } from '../styles/design-system.js';
 import { useLanguage } from '../i18n/LanguageContext.jsx';
 import { ClinicalButton } from './ClinicalUI.jsx';
@@ -16,17 +16,20 @@ import { getDiseaseColor } from '../config/diseases.js';
 const NODE_SIZE = spacing.pedigree.nodeSize;
 
 // Helper Components
-const DraggableConditionLabels = ({ nodeId, conditionLabels, nodeSize, hasAgeOrYob, conditionLabelPositions, setConditionLabelPositions }) => {
+// A thin white outline around the text under the symbols: a line that has to cross it (the line from a
+// couple down to its children) stops at the letters instead of running through them
+const HALO = { stroke: '#ffffff', strokeWidth: 3, paintOrder: 'stroke', strokeLinejoin: 'round' };
+
+const DraggableConditionLabels = ({ nodeId, conditionLabels, baseY, conditionLabelPositions, setConditionLabelPositions }) => {
   const blockRef = useRef(null);
   const position = conditionLabelPositions[nodeId] || { x: 0, y: 0 };
 
   useEffect(() => {
     if (blockRef.current) {
       const element = d3.select(blockRef.current);
-      const baseY = nodeSize / 2 + (hasAgeOrYob ? 50 : 35);
       element.attr('transform', `translate(${position.x}, ${position.y + baseY})`);
     }
-  }, [position, nodeSize, hasAgeOrYob]);
+  }, [position, baseY]);
 
   useEffect(() => {
     if (!blockRef.current || conditionLabels.length === 0) return;
@@ -43,14 +46,13 @@ const DraggableConditionLabels = ({ nodeId, conditionLabels, nodeSize, hasAgeOrY
           ...prev,
           [nodeId]: { x: newX, y: newY }
         }));
-        const baseY = nodeSize / 2 + (hasAgeOrYob ? 50 : 35);
         element.attr('transform', `translate(${newX}, ${newY + baseY})`);
       })
       .on('end', () => element.attr("cursor", "grab"));
 
     element.call(drag);
     return () => element.on('.drag', null);
-  }, [conditionLabels.length, nodeId, setConditionLabelPositions]);
+  }, [conditionLabels.length, nodeId, setConditionLabelPositions, baseY]);
 
   if (conditionLabels.length === 0) return null;
 
@@ -58,7 +60,6 @@ const DraggableConditionLabels = ({ nodeId, conditionLabels, nodeSize, hasAgeOrY
   const padding = 4;
   const blockWidth = 120;
   const blockHeight = conditionLabels.length * lineHeight + padding * 2;
-  const baseY = nodeSize / 2 + (hasAgeOrYob ? 50 : 35);
 
   return (
     <g
@@ -68,12 +69,13 @@ const DraggableConditionLabels = ({ nodeId, conditionLabels, nodeSize, hasAgeOrY
       data-node-id={nodeId}
       data-block-type="condition-labels"
     >
+      {/* hit area to drag the block; no background: the text's outline keeps it readable over a line */}
       <rect
         x={-blockWidth/2}
         y={-padding}
         width={blockWidth}
         height={blockHeight}
-        fill="rgba(255, 255, 255, 0.95)"
+        fill="transparent"
         stroke="none"
         rx="3"
       />
@@ -83,6 +85,7 @@ const DraggableConditionLabels = ({ nodeId, conditionLabels, nodeSize, hasAgeOrY
           x={0}
           y={i * lineHeight + lineHeight / 2}
           textAnchor="middle"
+          {...HALO}
           className="text-[10px] fill-slate-700 select-none pointer-events-none"
         >
           {label}
@@ -493,32 +496,9 @@ const DraggableNode = ({ node, individual, onDrag, onDragEnd, isSelected, onClic
     });
   }, [person?.conditions]);
 
-  // Gene test labels
-  const geneTestLabels = useMemo(() => {
-    const labels = [];
-    // New format: gene_tests array
-    if (person?.gene_tests?.length) {
-      for (const gt of person.gene_tests) {
-        if (!gt.gene || gt.type === '-') continue;
-        if (gt.type === 'T') labels.push(gt.result === 'P' ? `${gt.gene}+` : `${gt.gene}-`);
-        else if (gt.type === 'S') labels.push(`${gt.gene}~`);
-      }
-    }
-    // Legacy format backwards compat
-    if (!person?.gene_tests) {
-      if (person?.brca1_gene_test) {
-        const gt = person.brca1_gene_test;
-        if (gt.type === 'T') labels.push(gt.result === 'P' ? 'BRCA1+' : 'BRCA1-');
-        else if (gt.type === 'S') labels.push('BRCA1~');
-      }
-      if (person?.htt_gene_test) {
-        const gt = person.htt_gene_test;
-        if (gt.type === 'T') labels.push(gt.result === 'P' ? 'HTT+' : 'HTT-');
-        else if (gt.type === 'S') labels.push('HTT~');
-      }
-    }
-    return labels;
-  }, [person?.gene_tests, person?.brca1_gene_test, person?.htt_gene_test]);
+  // Where each line of text goes under the symbol (shared with the lines to the children)
+  const labels = useMemo(() => labelLayout(person, { nodeSize: NODE_SIZE, hideNames: settings?.hideNames }), [person, settings?.hideNames]);
+  const geneTestLabels = labels.genes;
 
   // Age / death display
   const deceasedAge = (person?.yod && person?.yob) ? person.yod - person.yob : null;
@@ -597,6 +577,7 @@ const DraggableNode = ({ node, individual, onDrag, onDragEnd, isSelected, onClic
             textAnchor="middle"
             fill="#475569"
             fontSize="9"
+            {...HALO}
             className="select-none"
             data-testid="stillbirth-label"
           >
@@ -635,8 +616,9 @@ const DraggableNode = ({ node, individual, onDrag, onDragEnd, isSelected, onClic
       {/* Display name */}
       {!settings?.hideNames && (
         <text
-          y={NODE_SIZE/2 + 20 + (isStillbirth ? 10 : 0)}
+          y={labels.nameY}
           textAnchor="middle"
+          {...HALO}
           className="text-[11px] font-bold fill-slate-700 select-none pointer-events-none uppercase tracking-wide"
         >
           {person?.display_name || person?.name || node.id}
@@ -645,12 +627,12 @@ const DraggableNode = ({ node, individual, onDrag, onDragEnd, isSelected, onClic
 
       {/* Age / YOB / death display */}
       {showDeceasedAge && (
-        <text y={NODE_SIZE/2 + 35} textAnchor="middle" className="text-[10px] fill-slate-500 select-none pointer-events-none">
+        <text y={labels.ageY ?? NODE_SIZE/2 + 35} textAnchor="middle" {...HALO} className="text-[10px] fill-slate-500 select-none pointer-events-none">
           d. {deceasedAge}y
         </text>
       )}
       {!showDeceasedAge && hasAgeOrYob && (
-        <text y={NODE_SIZE/2 + 35} textAnchor="middle" className="text-[10px] fill-slate-500 select-none pointer-events-none">
+        <text y={labels.ageY ?? NODE_SIZE/2 + 35} textAnchor="middle" {...HALO} className="text-[10px] fill-slate-500 select-none pointer-events-none">
           {person?.yob ? `b.${person.yob}` : (node.yob ? `b.${node.yob}` : '')}
           {person?.age ? ` (${person.age}y)` : (node.age ? ` (${node.age}y)` : '')}
         </text>
@@ -660,8 +642,9 @@ const DraggableNode = ({ node, individual, onDrag, onDragEnd, isSelected, onClic
       {geneTestLabels.map((label, i) => (
         <text
           key={i}
-          y={NODE_SIZE/2 + 35 + (hasAgeOrYob ? 14 : 0) + i * 13}
+          y={labels.geneYs[i]}
           textAnchor="middle"
+          {...HALO}
           className="text-[10px] fill-slate-500 select-none pointer-events-none"
         >
           {label}
@@ -672,8 +655,7 @@ const DraggableNode = ({ node, individual, onDrag, onDragEnd, isSelected, onClic
       <DraggableConditionLabels
         nodeId={node.id}
         conditionLabels={conditionLabels}
-        nodeSize={NODE_SIZE}
-        hasAgeOrYob={hasAgeOrYob || geneTestLabels.length > 0}
+        baseY={labels.conditionsY ?? 0}
         conditionLabelPositions={conditionLabelPositions}
         setConditionLabelPositions={setConditionLabelPositions}
       />
@@ -818,7 +800,7 @@ export const PedigreeCanvas = ({
             ));
           })()}
 
-          {nodes.length > 0 && renderRelationships(nodes, data)}
+          {nodes.length > 0 && renderRelationships(nodes, data, { nodeSize: NODE_SIZE, hideNames: settings?.hideNames })}
 
           {/* people drawn twice (Bennett): the dashed line and the copy */}
           {ghostLinks(nodes).map(l => (

@@ -18,6 +18,59 @@ export const NODE_SIZE = 30;      // matches symbol_size in PedigreeRenderer
 const RAIL = 60;                  // usual height of the rail under the couple
 const LEVEL_STEP = 12;            // between two rails drawn one under the other
 const BAR = 12;                   // half width of the "no children" bar
+const RAIL_GAP = 8;               // between the lowest line of text and the rail
+const RAIL_ABOVE_KIDS = 16;       // the rail stays at least this far above the children's symbols
+
+/**
+ * Where the text under a symbol goes, from the centre of the symbol (y down, in px): the name, the age
+ * (or year of birth, or age at death), each genetic test, then the block of conditions. Used by the
+ * drawing (PedigreeCanvas.jsx) and here, so that the line to the children passes under the text.
+ * opts: { nodeSize (drawn size of the symbols, 50 in GenoTree's canvas), hideNames }
+ * @returns { nameY, ageY|null, geneYs: [], genes: [], conditionsY|null, bottom }
+ *   nameY, ageY, geneYs: baselines; conditionsY: top of the conditions block (its first baseline is 6
+ *   lower, then one line every 12); bottom: lowest point of the text
+ */
+export function labelLayout(person, opts = {}) {
+    const p = person || {};
+    const half = (opts.nodeSize || NODE_SIZE) / 2;      // the size the symbols are drawn at
+    const shift = p.terminated_type === 'SB' ? 10 : 0;      // the stillbirth's "SB 26 wk" under the symbol
+    const nameY = half + 20 + shift;
+    let last = opts.hideNames ? half + 6 + shift : nameY;
+    const deceasedAge = (p.yod && p.yob) ? p.yod - p.yob : null;
+    const isDeceased = p.status === 1 || p.terminated_type === 'SB';
+    const hasAgeOrYob = Boolean(p.age || p.yob);
+    const ageY = (hasAgeOrYob || (isDeceased && deceasedAge !== null)) ? half + 35 + shift : null;
+    if (ageY !== null) last = ageY;
+    const genes = geneTestLabels(p);
+    const geneYs = genes.map((_, i) => (ageY !== null ? ageY + 14 : half + 35 + shift) + i * 13);
+    if (geneYs.length) last = geneYs[geneYs.length - 1];
+    const n = (p.conditions || []).length;
+    // the block's first baseline is 6 below its top, then one line every 12 (PedigreeCanvas.jsx)
+    const conditionsY = n ? (ageY !== null || genes.length ? last + 15 : half + 35 + shift) : null;
+    const bottom = n ? conditionsY + (n - 1) * 12 + 10 : last + 4;
+    return { nameY, ageY, geneYs, genes, conditionsY, bottom };
+}
+
+/** The genetic tests written under a symbol: "BRCA1+", "BRCA2-", "HTT~" (in progress). */
+export function geneTestLabels(p) {
+    const labels = [];
+    if (p?.gene_tests?.length) {
+        for (const gt of p.gene_tests) {
+            if (!gt.gene || gt.type === '-') continue;
+            if (gt.type === 'T') labels.push(gt.result === 'P' ? `${gt.gene}+` : `${gt.gene}-`);
+            else if (gt.type === 'S') labels.push(`${gt.gene}~`);
+        }
+    }
+    if (!p?.gene_tests) {     // older format
+        for (const [key, gene] of [['brca1_gene_test', 'BRCA1'], ['htt_gene_test', 'HTT']]) {
+            const gt = p?.[key];
+            if (!gt) continue;
+            if (gt.type === 'T') labels.push(gt.result === 'P' ? `${gene}+` : `${gene}-`);
+            else if (gt.type === 'S') labels.push(`${gene}~`);
+        }
+    }
+    return labels;
+}
 
 /** Relationships from direct parent references: one per couple with its children. */
 export function buildRelationships(individuals) {
@@ -49,7 +102,7 @@ function dropX(p1, p2) {
  *             segments: [{ key, kind, x1, y1, x2, y2 }] }]
  *   kind: partner, partner2 (consanguinity), drop (couple to rail), rail, child, twin, nochild (bar)
  */
-export function relationshipGeometry(nodes, data) {
+export function relationshipGeometry(nodes, data, opts = {}) {
     if (!nodes || nodes.length === 0 || !data || !data.individuals) return [];
     const nodeMap = new Map(nodes.map(n => [n.id, n]));
     const individualMap = new Map(data.individuals.map(i => [i.name, i]));
@@ -126,6 +179,16 @@ export function relationshipGeometry(nodes, data) {
     const top = new Map();
     bars.forEach((b, i) => { b.level = lvl(i); b.group = find(i); top.set(b.group, Math.max(top.get(b.group) || 0, b.level)); });
 
+    // lowest text of each generation (by the y of its symbols): the rails of that generation go under it,
+    // all at one height, so that families which clash still share their usual height (levels above)
+    const textBottom = new Map();
+    for (const n of nodes) {
+        if (typeof n.y !== 'number') continue;
+        const ind = individualMap.get(n.id) || n.individual || n;
+        const key = Math.round(n.y);
+        textBottom.set(key, Math.max(textBottom.get(key) ?? -Infinity, n.y + labelLayout(ind, opts).bottom));
+    }
+
     for (const f of fams) {
         const { partners: [p1, p2] } = f;
         const seg = [];
@@ -138,6 +201,9 @@ export function relationshipGeometry(nodes, data) {
         // the rail: at the usual height, the families below it one step lower each
         const kidTop = f.kidY - NODE_SIZE / 2;
         let railY = f.midY + RAIL;
+        // under the text of the parents' generation, but well above the children
+        const below = (textBottom.get(Math.round(f.midY)) ?? -Infinity) + RAIL_GAP;
+        if (below > railY) railY = Math.max(f.midY + RAIL, Math.min(below, kidTop - RAIL_ABOVE_KIDS));
         const max = f.group !== undefined ? top.get(f.group) || 0 : 0;
         if (max) {
             const room = (kidTop - 4) - railY;
