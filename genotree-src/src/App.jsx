@@ -10,6 +10,7 @@ import { colors, spacing } from './styles/design-system.js';
 import { ClinicalButton } from './components/ClinicalUI.jsx';
 import { getDiseaseColor, assignDiseaseColors } from './config/diseases.js';
 import { syncPregnancies } from './utils/pregnancy.js';
+import { exportIdMap, famIdField, nameField } from './utils/exportFields.js';
 import PedigreeCanvas from './components/PedigreeCanvas.jsx';
 import { ControlPanel, ExportPanel } from './components/ControlPanel.jsx';
 import DataManager from './components/DataManager.jsx';
@@ -72,21 +73,16 @@ const validateIndividual = (individual, allIndividuals = []) => {
   const individualNames = new Set(allIndividuals.map(ind => ind.name));
   
   // Validate required fields
+  // (no length limits here: the CanRisk / BOADICEA exports fit the ids and names to their formats,
+  // see utils/exportFields.js; the drawing takes names of any length)
   if (!individual.name || individual.name.length === 0) {
     errors.push('Individual name is required');
-  } else if (individual.name.length > 7) {
-    errors.push('Individual name must be max 7 characters');
   }
   
   // Validate sex
   const validSexValues = ['M', 'F', 'U'];
   if (!validSexValues.includes(individual.sex)) {
     errors.push(`Sex must be one of: ${validSexValues.join(', ')}`);
-  }
-  
-  // Validate display name
-  if (individual.display_name && individual.display_name.length > 13) {
-    errors.push('Display name must be max 13 characters');
   }
   
   // Validate parent references exist
@@ -347,6 +343,11 @@ const generatePedigreeString = (data) => {
         "ATMt", "ATMr", "CHEK2t", "CHEK2r", "ER", "PR", "HER2", "CK14", "CK56"
     ];
     
+    // ids of at most 7 characters, FamID alphanumeric (13), names of at most 8 characters, no spaces
+    const ids = exportIdMap(data.individuals);
+    const idOf = (name) => (name ? ids.get(name) || 0 : 0);
+    const famId = famIdField(data.familyId);
+
     // Format 4.0 indicator line 
     const rows = [
         "BOADICEA import pedigree file format 4.0",
@@ -372,12 +373,12 @@ const generatePedigreeString = (data) => {
         }
 
         const row = [
-            data.familyId || "1",
-            (ind.display_name || ind.name).replace(/\s+/g, '_'),
+            famId,
+            nameField(ind.display_name || ind.name, 8),
             ind.proband ? 1 : 0,
-            ind.name,
-            ind.father || 0,
-            ind.mother || 0,
+            idOf(ind.name),
+            idOf(ind.father),
+            idOf(ind.mother),
             ind.sex,
             twinVal,
             ind.status === 1 ? 1 : 0,
