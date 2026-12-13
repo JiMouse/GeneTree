@@ -158,7 +158,11 @@ export const translations = {
     'dm.clinicalConditions': 'Clinical conditions',
     'dm.addCondition': 'Add condition...',
     'dm.agePlaceholder': 'Age',
-    'dm.conditionYear': 'Year:',
+    'dm.diagnosedAt': 'Diagnosed at',
+    'dm.diagnosedYears': 'y',
+    'dm.diagnosedIn': 'in',
+    'dm.ageAtDiagnosis': 'Age at diagnosis',
+    'dm.yearOfDiagnosis': 'Year of diagnosis',
     'dm.yearPlaceholder': 'YYYY',
     'dm.yobPrompt.title': 'Birth year / age missing',
     'dm.yobPrompt.message': 'Enter the birth year or age to auto-calculate age at diagnosis.',
@@ -175,7 +179,7 @@ export const translations = {
 
     // ── DataManager — Tabs ────────────────────────────────────────────────
     'dm.tab.personal': 'Personal',
-    'dm.tab.clinical': 'Clinical',
+    'dm.tab.clinical': 'Diagnostics',
     'dm.tab.canrisk': 'CanRisk',
     'dm.tab.neurodev': 'NeuroDev',
 
@@ -792,7 +796,11 @@ export const translations = {
     'dm.clinicalConditions': 'Pathologies',
     'dm.addCondition': 'Ajouter une pathologie...',
     'dm.agePlaceholder': 'Âge',
-    'dm.conditionYear': 'Année :',
+    'dm.diagnosedAt': 'Diagnostic à',
+    'dm.diagnosedYears': 'ans',
+    'dm.diagnosedIn': 'en',
+    'dm.ageAtDiagnosis': 'Âge au diagnostic',
+    'dm.yearOfDiagnosis': 'Année du diagnostic',
     'dm.yearPlaceholder': 'AAAA',
     'dm.yobPrompt.title': 'Année / âge de naissance manquant',
     'dm.yobPrompt.message': 'Renseignez l\'année ou l\'âge de naissance pour calculer l\'âge au diagnostic.',
@@ -809,7 +817,7 @@ export const translations = {
 
     // ── DataManager — Tabs ────────────────────────────────────────────────
     'dm.tab.personal': 'Personnel',
-    'dm.tab.clinical': 'Clinique',
+    'dm.tab.clinical': 'Diagnostics',
     'dm.tab.canrisk': 'CanRisk',
     'dm.tab.neurodev': 'NeuroDév',
 

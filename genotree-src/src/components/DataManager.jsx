@@ -714,25 +714,30 @@ export const DataManager = ({
                         className="w-6 h-6 border rounded cursor-pointer"
                       />
                       <span className="flex-1 text-xs">{getLocalizedDiseaseName(c.name)}</span>
+                      <button onClick={() => onRemoveDisease(selectedNode.name, i)} className="text-slate-400 hover:text-red-500">
+                        <Trash2 size={14}/>
+                      </button>
+                    </div>
+                    {/* When it was diagnosed: age and year side by side */}
+                    <div className="pl-8 flex items-center gap-1 text-[11px] text-slate-500" data-field="diagnosis">
+                      <span>{t('dm.diagnosedAt')}</span>
                       <input
                         type="number"
                         value={c.age || ''}
                         onChange={(e) => handleConditionAgeChange(i, e.target.value)}
                         placeholder={t('dm.agePlaceholder')}
-                        className="w-12 p-1 border rounded text-xs"
+                        aria-label={t('dm.ageAtDiagnosis')}
+                        className="w-14 p-1 border rounded text-xs"
                       />
-                      <button onClick={() => onRemoveDisease(selectedNode.name, i)} className="text-slate-400 hover:text-red-500">
-                        <Trash2 size={14}/>
-                      </button>
-                    </div>
-                    <div className="pl-1 flex items-center gap-1">
-                      <label className="text-[10px] text-slate-400">{t('dm.conditionYear')}</label>
+                      <span>{t('dm.diagnosedYears')}</span>
+                      <span className="ml-1">{t('dm.diagnosedIn')}</span>
                       <input
                         type="number"
                         value={c.year || ''}
                         onChange={(e) => handleConditionYearChange(i, e.target.value)}
                         placeholder={t('dm.yearPlaceholder')}
-                        className="w-20 p-1 border rounded text-xs"
+                        aria-label={t('dm.yearOfDiagnosis')}
+                        className="w-16 p-1 border rounded text-xs"
                       />
                     </div>
                   </div>
