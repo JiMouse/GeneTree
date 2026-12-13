@@ -15,7 +15,7 @@
  */
 
 import '../../../js/text-family.js';   // sets window.parseFamilyText, planFamilyText, textFamilyUpdated
-import { CODE_KEYS, conditionKey, keyCondition, isNoChildren } from './geneTreeFormat.js';
+import { CODE_KEYS, conditionKey, keyCondition, isNoChildren, optionOf } from './geneTreeFormat.js';
 import { TEXT_FAMILY_LANG } from './textFamilyLang.js';
 
 /** Date of the reader's last change ("2026-12-10"), shown beside the beta label. */
@@ -54,6 +54,36 @@ const withFull = (comment, full) => (full ? (comment ? `${full}, ${comment}` : f
 const toIso = (d) => { const m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(d || ''); return m ? `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}` : null; };
 const fromIso = (d) => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(d || ''); return m ? `${m[3]}/${m[2]}/${m[1]}` : ''; };
 
+// GeneTree's Option column, in the reader's language: what the text adds is then not added twice
+function optionOfInd(ind, L) {
+  if (ind.mztwin) return L.mztwin;
+  if (ind.dztwin) return L.dztwin;
+  if (ind.terminated_type === 'SAB') return L.miscarriage || 'FCS';
+  if (ind.terminated_type === 'TOP') return L.termination || 'IMG';
+  if (ind.terminated_type === 'SB') return L.stillbirth || 'MFIU';
+  if (ind.foetus) return L.pregnancy || 'Grossesse';
+  if (ind.adoption_type === 'in') return L.adopted_in || 'Adopté';
+  return '';
+}
+
+// a row the text marked as a miscarriage, a termination, a stillbirth (MFIU, with its term), an ongoing
+// pregnancy or an adoption: GenoTree's own fields, as when a GeneTree table is opened (geneTreeFormat.js)
+function optionFields(r) {
+  const option = optionOf(r.Option), f = {};
+  if (option === 'miscarriage' || option === 'termination' || option === 'stillbirth') {
+    f.terminated = true;
+    f.terminated_type = option === 'miscarriage' ? 'SAB' : option === 'termination' ? 'TOP' : 'SB';
+  }
+  if (option === 'stillbirth') {
+    f.status = 1;
+    const term = String(r.comment || '').match(/(\d{1,2})\s*(?:SA|sem\w*|wk|weeks?|w|GA)\b/i);
+    if (term) f.pregnancy_weeks = Number(term[1]);
+  }
+  if (option === 'pregnancy') f.foetus = true;
+  if (option === 'adopted') f.adoption_type = 'in';
+  return f;
+}
+
 function toRows(individuals, L, li) {
   // a "SansEnfant" mark is not a person: not given to the reader
   return individuals.filter(ind => !isNoChildren(ind)).map(ind => {
@@ -63,7 +93,7 @@ function toRows(individuals, L, li) {
       FathID: ind.father || '0', MothID: ind.mother || '0', Sex: ind.sex || 'U',
       Affected: conds.length ? '1' : '', Deceased: ind.status === 1 ? '1' : '0',
       Age: str(ind.age), Yob: str(ind.yob),
-      Option: ind.mztwin ? L.mztwin : ind.dztwin ? L.dztwin : '',
+      Option: optionOfInd(ind, L),
       comment: ind.comment || '',
     };
     for (let i = 1; i <= 3; i++) {
@@ -142,6 +172,7 @@ export function planFreeText(data, text, lang) {
       if (toIso(r.dbirth)) ind.dob = toIso(r.dbirth);
       if (withFull(r.comment, label.full)) ind.comment = withFull(r.comment, label.full);
       if (twin) ind[twin[0]] = twin[1];
+      Object.assign(ind, optionFields(r));
       changed.set(ind.name, ind);
       return;
     }
@@ -164,10 +195,14 @@ export function planFreeText(data, text, lang) {
       if (label.full) patch.comment = withFull(patch.comment ?? ind.comment, label.full);
     }
     if (twin) patch[twin[0]] = twin[1];
+    if (r.Option && r.Option !== old.Option && !twin) Object.assign(patch, optionFields(r));   // "son frère a été adopté"
     if (Object.keys(patch).length) changed.set(ind.name, { ...ind, ...patch });
   });
 
-  const out = individuals.map(i => changed.get(i.name) || i)
+  let out = individuals.map(i => changed.get(i.name) || i)
     .concat([...changed.values()].filter(i => !byId.has(i.name)));
+  // an ongoing pregnancy: GenoTree marks the mother (as its own "add a foetus" does)
+  const mothers = new Set(out.filter(i => i.foetus && i.mother && changed.has(i.name)).map(i => i.mother));
+  if (mothers.size) out = out.map(i => (mothers.has(i.name) && !i.pregnant ? { ...i, pregnant: true } : i));
   return { lines: plan.lines, unhandled: plan.unhandled, data: { ...data, individuals: out } };
 }

@@ -1,5 +1,5 @@
 ~Index: A., 26 ans
-?+Grossesse
++Grossesse: 14 SA
 ~Mère: cancer sein (45 ans)|cancer sein, décédé(e) (45 ans)
 +Grand-Père mat
 +Grand-Mère mat: cancer ovaire (50 ans)|cancer ovaire, décédé(e) (50 ans)
