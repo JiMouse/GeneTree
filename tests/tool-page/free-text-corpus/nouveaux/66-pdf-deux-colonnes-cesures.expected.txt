@@ -1,0 +1,13 @@
+~Index: homme, R. Thomas, polypose adénomateuse atténuée|polypose adénomateuse|polypose, 34 ans
+~Père: cancer colon (59 ans), décédé(e) (59 ans)
++Grand-Père pat: tumeur digestive (48 ans)|tumeur digestive non documentée (48 ans)|cancer (48 ans), décédé(e) (48 ans)
++Grand-Mère pat: AVC (81 ans), décédé(e) (81 ans)
++Oncle pat: Jean-Marc, polypes (50 ans)|polypes multiples (50 ans), 66 ans
++Tante pat: Marie, 62 ans
+~Mère: 61 ans
+?+Grand-Père mat
+?+Grand-Mère mat
+?+Oncle mat: 30 ans
+?+Frère: 30 ans
++Fils: 4 ans
++Fille: 1 an|1 ans

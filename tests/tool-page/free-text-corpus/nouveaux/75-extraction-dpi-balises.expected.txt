@@ -1,0 +1,11 @@
+~Père: diabète T2|Diabete T2|diabète, hypertension|HTA, 64 ans
+~Mère: cancer sein (51 ans), décédé(e) (51 ans)
++Sœur: 38 ans
++Frère: cancer du testicule (29 ans), 35 ans
++Sœur: mélanome (30 ans)|Melanome malin (30 ans)|mélanome malin (30 ans), 31 ans
++Fils: 8 ans
++Fille: 5 ans
++Grand-Père mat: décédé(e) (80 ans)
++Grand-Mère mat: cancer colon, décédé(e) (74 ans)
++Oncle mat: cancer poumon, décédé(e) (60 ans)
++Tante mat: cancer sein (62 ans), 68 ans

@@ -1,0 +1,12 @@
+~Index: A., 26 ans
+?+Grossesse
+~Mère: cancer sein (45 ans)|cancer sein, décédé(e) (45 ans)
++Grand-Père mat
++Grand-Mère mat: cancer ovaire (50 ans)|cancer ovaire, décédé(e) (50 ans)
++Frère: 23 ans
++Demi-frère mat: 19 ans
+~Père: 54 ans
++Grand-Père pat
++Grand-Mère pat
++Tante pat: cancer sein (47 ans), 50 ans
+! son frère [*]

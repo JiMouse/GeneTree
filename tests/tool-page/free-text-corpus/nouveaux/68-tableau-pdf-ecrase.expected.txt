@@ -1,0 +1,10 @@
+~Index: cancer sein (36 ans), 39 ans
++Sœur: 42 ans
++Frère: 35 ans
+~Mère: cancer ovaire (58 ans), 67 ans
+~Père: hypertension|HTA, 69 ans
++Grand-Père mat
++Grand-Mère mat
++Tante mat: cancer sein (45 ans), cancer sein2 (52 ans), 64 ans
++Oncle mat: cancer pancréas (57 ans), décédé(e) (60 ans)|décédé(e)
+! Cousine mat [*]
