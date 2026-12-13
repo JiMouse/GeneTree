@@ -8,6 +8,7 @@ import React, { useRef, useEffect, useMemo, useCallback, useState } from 'react'
 import * as d3 from 'd3';
 import { renderRelationships } from '../renderer/relationship-renderer.jsx';
 import { ghostLinks, labelLayout } from '../renderer/relationship-geometry.js';
+import { isOngoingFoetus } from '../utils/pregnancy.js';
 import { colors, spacing } from '../styles/design-system.js';
 import { useLanguage } from '../i18n/LanguageContext.jsx';
 import { ClinicalButton } from './ClinicalUI.jsx';
@@ -226,7 +227,7 @@ const ClinicalNodeShape = ({ node, size }) => {
   const {
     sex, conditions, carrier, obligate, terminated, terminated_type,
     adoption_type, copy_number, donor_type, ashkenazi,
-    infertility, pregnant, anticipation, gender_identity
+    infertility, foetus, anticipation, gender_identity
   } = node;
 
   const hasConditions = conditions && conditions.length > 0;
@@ -369,8 +370,8 @@ const ClinicalNodeShape = ({ node, size }) => {
         <path d={shapePath} fill="none" stroke="#334155" strokeWidth="2.5" />
       )}
 
-      {/* Pregnant: "P" inside circle */}
-      {pregnant && sex === 'F' && !isTerminated && (
+      {/* An ongoing pregnancy (Bennett): "P" inside the foetus's symbol, not in the mother's */}
+      {foetus && !terminated && (
         <text
           textAnchor="middle"
           y={Math.round(size * 0.22)}
@@ -598,19 +599,6 @@ const DraggableNode = ({ node, individual, onDrag, onDragEnd, isSelected, onClic
           </text>
         )}
 
-        {/* Pregnancy weeks label to the right */}
-        {person?.pregnant && person?.pregnancy_weeks && (
-          <text
-            x={NODE_SIZE/2 + 6}
-            y={5}
-            fill="#475569"
-            fontSize="9"
-            textAnchor="start"
-            className="select-none"
-          >
-            {person.pregnancy_weeks}w
-          </text>
-        )}
       </g>
 
       {/* Display name */}
@@ -629,6 +617,12 @@ const DraggableNode = ({ node, individual, onDrag, onDragEnd, isSelected, onClic
       {showDeceasedAge && (
         <text y={labels.ageY ?? NODE_SIZE/2 + 35} textAnchor="middle" {...HALO} className="text-[10px] fill-slate-500 select-none pointer-events-none">
           d. {deceasedAge}y
+        </text>
+      )}
+      {/* an ongoing pregnancy: its gestational age under the symbol (Bennett), "28 SA" / "28 wk" */}
+      {!showDeceasedAge && !hasAgeOrYob && isOngoingFoetus(person) && person?.pregnancy_weeks && (
+        <text y={labels.ageY ?? NODE_SIZE/2 + 35} textAnchor="middle" {...HALO} className="text-[10px] fill-slate-500 select-none pointer-events-none" data-testid="foetus-weeks">
+          {person.pregnancy_weeks} {lang === 'fr' ? 'SA' : 'wk'}
         </text>
       )}
       {!showDeceasedAge && hasAgeOrYob && (
