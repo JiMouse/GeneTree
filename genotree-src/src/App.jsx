@@ -1944,11 +1944,7 @@ const handleImportFHIR = (e) => {
     clone.querySelectorAll('text').forEach(el => {
       el.style.fontFamily = "sans-serif";
       el.style.fontSize = '10px';
-      const parentGroup = el.closest('.condition-labels-block');
-      if (parentGroup) {
-        const index = Array.from(parentGroup.querySelectorAll('text')).indexOf(el);
-        el.setAttribute('y', index * 16 + 5); // 10px font + 6px spacing
-      }
+      // the conditions keep their spacing on screen (12 px): the line to the children is placed under it
       if (el.classList.contains('font-bold')) el.style.fontWeight = 'bold';
       if (el.classList.contains('fill-slate-700')) el.style.fill = '#334155';
       if (el.classList.contains('fill-slate-500')) el.style.fill = '#64748b';
