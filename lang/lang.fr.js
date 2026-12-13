@@ -110,6 +110,9 @@ var lang = {
     title_reference:"Références",
     miscarriage:'FCS',
     termination:'IMG',
+    stillbirth:'MFIU',            // mort fœtale in utero (Bennett: symbol of the sex, struck through, "SB")
+    stillbirth_label:'MFIU',      // under the symbol, with the term: "MFIU 26 SA"
+    stillbirth_term:'SA',
     adopted_in:'Adopté',
     mztwin:"JumMZ",
     dztwin:"JumDZ",
@@ -683,7 +686,7 @@ var dataset = [
 var switches_fr = ["Adopté (dans)", "Adopté (hors)", "Fausse-couche", "Mort-né", "IMG"];
 
 var optionList = function(){
-    return ['FCS', 'IMG', 'Grossesse','JumMZ', 'JumDZ', 'Adopté', 'SansEnfant'];
+    return ['FCS', 'IMG', 'MFIU', 'Grossesse','JumMZ', 'JumDZ', 'Adopté', 'SansEnfant'];
 }
 
 var cols_header = ['Nom', 'Id.', 'Père', 'Mère', 'Sexe', 'Décès', 'Âge', 'Ddn', 'Option', 'Maladie1', 'Âge1', 'Maladie2', 'Âge2', 'Maladie3', 'Âge3','Comment.'];
