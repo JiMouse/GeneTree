@@ -372,14 +372,16 @@ function UpdateOptions(o,i) {
         return;
     }
     var content = o[i][ "Option" ],
-        options1 = [lang.miscarriage, lang.termination, lang.adopted_in],
-        output1 = ['miscarriage', 'termination', 'adopted_in'];
+        options1 = [lang.miscarriage, lang.termination, lang.adopted_in, lang.stillbirth],
+        output1 = ['miscarriage', 'termination', 'adopted_in', 'stillbirth'];
 
     if (content != "" && content != null && typeof(content) !="undefined"){
         for (var j = 0; j < options1.length; j++) {
             if (o[i][ "Option" ] == options1[j ]) {
                 o[i][output1[j]] = true;
                 if (o[i][ "Option" ]==lang.termination) o[i][ "status" ]= "1"
+                // a stillbirth (MFIU), as Bennett draws it: the symbol of the sex (a diamond if unknown), struck through, "SB" under it
+                if (o[i][ "Option" ]==lang.stillbirth) o[i][ "status" ]= "1"
                 delete o[i][ "Option" ];
             }
         if (o[i][ "Option" ]==lang.mztwin) {o[i][ "mztwin" ]= "1" ; delete o[i][ "Option" ] }
@@ -413,7 +415,9 @@ function FormatToTable(JSONData) {
             if(obj[i].hasOwnProperty('adopted_in')) opt =  lang.adopted_in;
             if(obj[i].hasOwnProperty('mztwin')) opt =  lang.mztwin;
             if(obj[i].hasOwnProperty('dztwin')) opt =  lang.dztwin;
-            if(obj[i].sex == 'U') opt =  lang.pregnancy;
+            // an ongoing pregnancy: a person of unknown sex who is not a pregnancy loss (a miscarriage is of unknown sex too)
+            if(obj[i].sex == 'U' && !obj[i].miscarriage && !obj[i].termination && !obj[i].stillbirth) opt =  lang.pregnancy;
+            if(obj[i].stillbirth) opt = lang.stillbirth;
             if(obj[i].no_children) opt = lang.no_children;
             return opt;
         }

@@ -71,7 +71,11 @@ function isTerminated(ind) {
 }
 
 function isMiscarriage(ind) {
-  return ind.miscarriage === true;
+  return ind.miscarriage === true || ind.terminated_type === 'SAB';
+}
+
+function isStillbirth(ind) {
+  return ind.terminated_type === 'SB';
 }
 
 function isSpecialNode(ind) {
@@ -184,7 +188,9 @@ function textCivil(ind, lang) {
 function textOption(n, pluralWord, singularWord, lang, prefix = '', suffix = '') {
   if (n <= 0) return '';
   const word = n > 1 ? pluralWord : singularWord;
-  return `${prefix}${inWords(n, lang)} ${word}${suffix}`;
+  // "une fausse couche", "une IMG", "une MFIU": feminine in French
+  const count = lang === 'fr' && n === 1 && /^(fausse|IMG|MFIU)/.test(word) ? 'une' : inWords(n, lang);
+  return `${prefix}${count} ${word}${suffix}`;
 }
 
 // ── Child list ────────────────────────────────────────────────────────────
@@ -197,16 +203,17 @@ function getChildList(individuals, ind, lang, textChildNeg, suffix = '.') {
   const allChildren = findChildren(individuals, ind.name);
 
   let child1 = [];
-  let fcs1 = 0, img1 = 0;
+  let fcs1 = 0, img1 = 0, mfiu1 = 0;
 
   for (const k of allChildren) {
     if (k.noparents) continue;
-    if (isMiscarriage(k)) { fcs1++; }
+    if (isStillbirth(k)) { mfiu1++; }
+    else if (isMiscarriage(k)) { fcs1++; }
     else if (isTerminated(k)) { img1++; }
     else { child1.push(k); }
   }
 
-  if (child1.length === 0 && fcs1 === 0 && img1 === 0) return textChildNeg;
+  if (child1.length === 0 && fcs1 === 0 && img1 === 0 && mfiu1 === 0) return textChildNeg;
 
   function childText(children) {
     let result = '';
@@ -227,14 +234,16 @@ function getChildList(individuals, ind, lang, textChildNeg, suffix = '.') {
     const childWord = nChildren > 1 ? 'enfants' : 'enfant';
     child = `${inWords(nChildren, lang)} ${childWord} : `;
     child += childText(child1);
-    child += textOption(fcs1, 'fausses couches', 'fausse couche', lang, ' ');
-    child += textOption(img1, 'IMG', 'IMG', lang, ' ');
+    child += textOption(fcs1, 'fausses couches', 'fausse couche', lang, /:\s*$/.test(child) ? '' : ', ');
+    child += textOption(img1, 'IMG', 'IMG', lang, /:\s*$/.test(child) ? '' : ', ');
+    child += textOption(mfiu1, 'MFIU', 'MFIU', lang, /:\s*$/.test(child) ? '' : ', ');
   } else {
     const childWord = nChildren > 1 ? 'children' : 'child';
     child = `${nChildren} ${childWord}: `;
     child += childText(child1);
-    child += textOption(fcs1, 'miscarriages', 'miscarriage', lang, ' ');
-    child += textOption(img1, 'terminations', 'termination', lang, ' ');
+    child += textOption(fcs1, 'miscarriages', 'miscarriage', lang, /:\s*$/.test(child) ? '' : ', ');
+    child += textOption(img1, 'terminations', 'termination', lang, /:\s*$/.test(child) ? '' : ', ');
+    child += textOption(mfiu1, 'stillbirths', 'stillbirth', lang, /:\s*$/.test(child) ? '' : ', ');
   }
 
   if (ind.proband) {
@@ -259,12 +268,18 @@ function getFratList(individuals, ind, lang, textFratNeg) {
   const moth = ind.mother;
 
   let fratpm = [], fratp = [], fratm = [];
-  let fcs = 0, img = 0;
+  let fcs = 0, img = 0, mfiu = 0;
 
   for (const k of individuals) {
     if (k.name === ind.name) continue;
     if (k.noparents) continue;
-    if (isMiscarriage(k) || isTerminated(k)) { fcs++; continue; }
+    // a pregnancy loss of the parents only (not of an aunt or a cousin); kept apart: FCS, IMG, MFIU
+    if (isMiscarriage(k) || isTerminated(k) || isStillbirth(k)) {
+      if ((fath && k.father === fath) || (moth && k.mother === moth)) {
+        if (isStillbirth(k)) mfiu++; else if (isMiscarriage(k)) fcs++; else img++;
+      }
+      continue;
+    }
     if (k.sex === 'U') {
       // Unknown sex could be a pregnancy node — skip
       if (!k.display_name) continue;
@@ -278,7 +293,7 @@ function getFratList(individuals, ind, lang, textFratNeg) {
     else if (!sameFath && sameMoth && moth) fratm.push(k);
   }
 
-  if (fratpm.length === 0 && fratp.length === 0 && fratm.length === 0 && fcs === 0 && img === 0) {
+  if (fratpm.length === 0 && fratp.length === 0 && fratm.length === 0 && fcs === 0 && img === 0 && mfiu === 0) {
     return textFratNeg;
   }
 
@@ -315,12 +330,13 @@ function getFratList(individuals, ind, lang, textFratNeg) {
     frat = textFratNeg;
   }
 
-  if (fcs > 0 || img > 0) {
+  if (fcs > 0 || img > 0 || mfiu > 0) {
     const parentStr = lang === 'fr'
       ? `${d.pronom2[sex]} parents ont eu `
       : `${d.pronom2[sex]} parents had `;
     frat += ' ' + textOption(fcs, lang === 'fr' ? 'fausses couches' : 'miscarriages', lang === 'fr' ? 'fausse couche' : 'miscarriage', lang, parentStr, '.');
-    frat += ' ' + textOption(img, 'IMG', 'IMG', lang, parentStr, '.');
+    frat += ' ' + textOption(img, lang === 'fr' ? 'IMG' : 'terminations', lang === 'fr' ? 'IMG' : 'termination', lang, parentStr, '.');
+    frat += ' ' + textOption(mfiu, lang === 'fr' ? 'MFIU' : 'stillbirths', lang === 'fr' ? 'MFIU' : 'stillbirth', lang, parentStr, '.');
   }
 
   if (fratp.length > 0) {

@@ -129,6 +129,9 @@ Les attendus du corpus suivent ces règles.
 - **D8. Fausse couche** : une ligne FCS dans l'arbre, comme le bouton « fausse couche » de l'outil (enfant de la personne concernée, nom « FCS », sexe inconnu, option FCS), et non un commentaire.
 - **D9. Fourchette d'âges** (« vers 50-55 ans », « entre 50 et 55 ans ») : la borne basse (50 ans).
 - **D10. Interruption médicale de grossesse (IMG)** : une ligne IMG dans l'arbre, comme D8 pour une fausse couche (enfant des parents concernés, option IMG de l'outil, sexe du fœtus quand il est dit).
+- **D11. Mort fœtale in utero (MFIU)** : une ligne avec la nouvelle option MFIU de l'outil (GeneTree et GenoTree), dessinée selon Bennett : le symbole du sexe (losange si inconnu), barré, « SB » et le terme dessous ; le terme en commentaire. L'option a été ajoutée à l'outil avant de corriger la lecture du texte.
+- **D12. Grossesse en cours** (« enceinte 14 SA », « 1 grossesse en cours à 18 SA ») : une ligne Grossesse, le terme en commentaire.
+- **D13. Enfant du conjoint d'une union antérieure** (« Conjoint : … A eu une fille d'une première union ») : créé, enfant du conjoint et d'un autre conjoint ajouté au conjoint.
 - **D5. Facteurs de risque** (« fumeur », « (tabac) ») : pas encore décidé ; aucun attendu ne les compte.
 
 ## 8. Passages
