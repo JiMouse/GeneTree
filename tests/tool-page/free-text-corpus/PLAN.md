@@ -293,3 +293,33 @@ Puis :
 11. **« propositus »** (un garçon) et « proposita » ; le prénom après un apparenté, même après l'âge (« un petit frère de 2 ans, Mathis ») ; « développement normal » n'est pas une maladie (63).
 12. **« GM 86 ans »** après une virgule (62) ; **« débutée vers 40 ans »** (64) ; **hypertendu, retard psychomoteur, dysarthrie** (61, 63, 64).
 
+### 13/12/2026, textes 66 à 75, mesure avant correction (master `3dcc5fb`)
+
+Dix cas proposés par l'utilisateur, qui imitent des rédacteurs variés et les artefacts de copier-coller : PDF à deux colonnes avec césures, dictée vocale sans ponctuation, tableau PDF écrasé sur une ligne, mail d'interne en abréviations, compte rendu au style littéraire, questionnaire rempli par le patient, PDF avec ligatures et puces cassées, franglais, fiche obstétricale, extraction de DPI avec balises. Attendus écrits avant de passer les textes dans le parseur ; les lignes vraiment ambiguës sont facultatives (66 : « 1 frère de 30 ans » sous « Côté maternel », oncle ou frère ; 72 : répartition des cousins).
+
+Mesure : **0 juste sur 10**. Personnes : 77/105 (73 %). Détails : 55/148 (37 %). **Onze personnes en trop.**
+
+Erreurs silencieuses (mauvaise personne ou mauvaise valeur), les plus graves pour CanRisk d'abord :
+
+| Texte | Écart |
+|---|---|
+| 69 | « sa mère DCD 45a K sein, sa GM mat DCD 50a K ovaire » : **la mère reçoit le cancer de l'ovaire et le décès à 50 ans de la grand-mère**, qui n'est pas créée ; « 23a », « 19a », « 54a » perdus |
+| 74 | **Le cas index reçoit 67 ans** (« Les parents de Mme D. (65 et 67 ans) ») ; la fille du conjoint (« d'une première union ») devient une fille du cas index ; le garçon de la sœur devient un fils du cas index |
+| 73 | **La mère reçoit l'autisme du demi-frère** ; le proband n'est pas reconnu et devient un fils de 4 ans ; une 4e FCS en trop |
+| 71 | **Le cas index reçoit l'âge de son neveu** (« son petit garçon Léo (6 ans) ») ; « tata Sandrine » devient une sœur |
+| 72 | « Deux tantes maternelles … ayant chacune deux enfants (3 garçons et 1 fille) » : trois fils en trop chez le cas index |
+| 68 | Tableau écrasé : le cas index devient un homme (colonne « F »… « M » mal lue), les âges des colonnes sont perdus, le 2e cancer du sein bilatéral reçoit 45 ans au lieu de 52 |
+| 66 | « 2 enfants en bas âge (garçon 4 ans, fille 1 an) » : un enfant et une fille de 4 ans ; une sœur en trop ; les polypes de l'oncle aussi donnés au cas index |
+| 67 | Le 2e frère reçoit 32 ans (celui du 1er) |
+
+Pertes sans erreur de personne :
+
+| Texte | Écart |
+|---|---|
+| 70 | Rien n'est lu : prénom seul du cas index (« la jeune Éléonore »), périphrases (« sa génitrice », « l'aïeule », « l'aïeul », « le père de l'enfant »), âges en lettres sans dizaine (« sept ans », « trente-huit printemps ») |
+| 75 | DPI à champs (« Pere: … \| Age: 64 \| Pathologie: … », « Fratrie_1: Sexe: F \| Age: 38 », « Branche_Mat: Oncle_1 (…) ») : presque tout perdu ; « Neoplasie: Non » lu comme une maladie |
+| 66, 67 | Libellés avec mots parasites (« donc », « déjà », « non docu- mentée ») ; « 1 an » non lu |
+| 72 | Ligatures « ﬁ » et puces «  » : lues, mais « (mutation GJB2 homozygote) » n'est pas reporté |
+
+À décider avant de corriger : la **mort fœtale in utero** (MFIU, pas d'option dans l'outil), la **grossesse en cours** (« enceinte 14 SA », « 1 grossesse en cours à 18 SA » : ligne Grossesse ?), l'**enfant du conjoint d'une première union** (signalé, ou placé comme enfant du conjoint seul ?).
+
