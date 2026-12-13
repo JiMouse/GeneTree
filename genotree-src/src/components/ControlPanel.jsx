@@ -1,13 +1,13 @@
 /**
  * ControlPanel.jsx
  * Contains all top control buttons including renderer switch, validation errors,
- * create family, undo/redo, import/export functionality, and reset.
+ * create family, free text, import, new tree, undo/redo, recentre and rearrange.
  */
 
 import React, { useRef, useState, useEffect } from 'react';
 import {
-  RefreshCw, FileUp, FileDown, FileText, Image as ImageIcon,
-  Trash2, FilePlus, Undo2, Redo2, RotateCcw, AlertTriangle, Flame, Settings, Save, HelpCircle, Home, ScrollText
+  FileUp, FileDown, FileText, Image as ImageIcon,
+  Trash2, FilePlus, FileX, Focus, LayoutGrid, Undo2, Redo2, AlertTriangle, Flame, Settings, Save, HelpCircle, Home, ScrollText
 } from 'lucide-react';
 import { ClinicalButton } from './ClinicalUI.jsx';
 import { useLanguage } from '../i18n/LanguageContext.jsx';
@@ -25,6 +25,8 @@ export const ControlPanel = ({
   onUndo,
   onRedo,
   onAutoLayout,
+  onRecenter,
+  hasManualPositions = false,
   onImport,
   onReset,
   historyIndex,
@@ -103,52 +105,8 @@ export const ControlPanel = ({
           <span className="text-[9px] font-bold px-1 rounded bg-amber-100 text-amber-800 border border-amber-300">β</span>
         </button>
       )}
-      <div className="w-px bg-slate-200 mx-1"></div>
 
-      {/* Undo/Redo */}
-      <button
-        onClick={onUndo}
-        disabled={historyIndex <= 0}
-        className="p-2 rounded hover:bg-slate-100 disabled:opacity-30"
-      >
-        <Undo2 size={18}/>
-      </button>
-      <button
-        onClick={onRedo}
-        disabled={historyIndex >= historyLength - 1}
-        className="p-2 rounded hover:bg-slate-100 disabled:opacity-30"
-      >
-        <Redo2 size={18}/>
-      </button>
-      <div className="w-px bg-slate-200 mx-1"></div>
-
-      {/* Layout Controls */}
-      <button
-        onClick={onAutoLayout}
-        className="p-2 hover:bg-slate-100 rounded"
-        title={t('toolbar.autoLayout')}
-      >
-        <RefreshCw size={18}/>
-      </button>
-      <div className="w-px bg-slate-200 mx-1"></div>
-
-      {/* Save / Library (needs the backend: absent from the static build) */}
-      {onOpenLibrary && (
-        <>
-          <button
-            onClick={onOpenLibrary}
-            disabled={disabled}
-            className="p-2 hover:bg-slate-100 rounded flex items-center gap-1 text-blue-600 disabled:opacity-40"
-            title="Save / Load Pedigrees"
-          >
-            <Save size={18} />
-            <span className="text-xs font-bold">Save</span>
-          </button>
-          <div className="w-px bg-slate-200 mx-1"></div>
-        </>
-      )}
-
-      {/* Import/Export Controls */}
+      {/* Where the family comes from: a file, or a new empty tree */}
       <button
         onClick={() => fileInputRef.current?.click()}
         className="p-2 hover:bg-slate-100 rounded flex items-center gap-1"
@@ -157,14 +115,6 @@ export const ControlPanel = ({
         <FileUp size={18}/>
         <span className="text-xs font-bold">{t('toolbar.import')}</span>
       </button>
-      <button
-        onClick={onReset}
-        className="p-2 hover:bg-slate-100 rounded flex items-center gap-1"
-        title={t('toolbar.resetTitle')}
-      >
-        <RotateCcw size={18}/>
-        <span className="text-xs font-bold">{t('toolbar.reset')}</span>
-      </button>
       <input
         type="file"
         ref={fileInputRef}
@@ -172,7 +122,72 @@ export const ControlPanel = ({
         className="hidden"
         accept=".json,.txt,.ped,.ged"
       />
+      <button
+        onClick={onReset}
+        disabled={disabled}
+        className="p-2 hover:bg-red-50 hover:text-red-700 rounded flex items-center gap-1 disabled:opacity-30"
+        title={t('toolbar.resetTitle')}
+        data-action="new-tree"
+      >
+        <FileX size={18}/>
+        <span className="text-xs font-bold">{t('toolbar.reset')}</span>
+      </button>
 
+      {/* Save / Library (needs the backend: absent from the static build) */}
+      {onOpenLibrary && (
+        <button
+          onClick={onOpenLibrary}
+          disabled={disabled}
+          className="p-2 hover:bg-slate-100 rounded flex items-center gap-1 text-blue-600 disabled:opacity-40"
+          title="Save / Load Pedigrees"
+        >
+          <Save size={18} />
+          <span className="text-xs font-bold">Save</span>
+        </button>
+      )}
+      <div className="w-px bg-slate-200 mx-1"></div>
+
+      {/* Undo/Redo */}
+      <button
+        onClick={onUndo}
+        disabled={historyIndex <= 0}
+        className="p-2 rounded hover:bg-slate-100 disabled:opacity-30"
+        title={t('toolbar.undoTitle')}
+        data-action="undo"
+      >
+        <Undo2 size={18}/>
+      </button>
+      <button
+        onClick={onRedo}
+        disabled={historyIndex >= historyLength - 1}
+        className="p-2 rounded hover:bg-slate-100 disabled:opacity-30"
+        title={t('toolbar.redoTitle')}
+        data-action="redo"
+      >
+        <Redo2 size={18}/>
+      </button>
+      <div className="w-px bg-slate-200 mx-1"></div>
+
+      {/* View and layout: recentre only moves the view; rearrange puts everyone back in place (undoable) */}
+      <button
+        onClick={onRecenter}
+        className="p-2 hover:bg-slate-100 rounded flex items-center gap-1"
+        title={t('toolbar.recenterTitle')}
+        data-action="recenter"
+      >
+        <Focus size={18}/>
+        <span className="text-xs font-bold">{t('toolbar.recenter')}</span>
+      </button>
+      <button
+        onClick={onAutoLayout}
+        disabled={disabled || !hasManualPositions}
+        className="p-2 hover:bg-slate-100 rounded flex items-center gap-1 disabled:opacity-30"
+        title={hasManualPositions ? t('toolbar.autoLayoutTitle') : t('toolbar.autoLayoutNothing')}
+        data-action="rearrange"
+      >
+        <LayoutGrid size={18}/>
+        <span className="text-xs font-bold">{t('toolbar.autoLayout')}</span>
+      </button>
       <div className="w-px bg-slate-200 mx-1"></div>
 
       {/* Clinical Notes */}
