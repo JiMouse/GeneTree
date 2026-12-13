@@ -222,7 +222,10 @@ export const ControlPanel = ({
         </button>
 
         {showSettings && (
-          <div className="absolute top-full left-0 mt-2 w-64 bg-white rounded-lg shadow-xl border border-slate-200 p-4 z-50">
+          <div
+            data-settings-panel
+            className="absolute top-full right-0 mt-2 w-72 max-w-[calc(100vw-2rem)] max-h-[calc(100vh-6rem)] overflow-y-auto overscroll-contain text-left bg-white rounded-lg shadow-xl border border-slate-200 p-4 z-50"
+          >
             <h3 className="text-xs font-bold uppercase text-slate-400 mb-3">{t('toolbar.settings')}</h3>
 
             <label className="flex items-center justify-between gap-3 cursor-pointer py-2 px-1 hover:bg-slate-50 rounded">
@@ -231,7 +234,7 @@ export const ControlPanel = ({
                 role="switch"
                 aria-checked={settings?.showGenerationNumbers}
                 onClick={() => onUpdateSettings('showGenerationNumbers', !settings?.showGenerationNumbers)}
-                className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${
+                className={`relative inline-flex shrink-0 h-5 w-9 items-center rounded-full transition-colors ${
                   settings?.showGenerationNumbers ? 'bg-blue-600' : 'bg-slate-300'
                 }`}
               >
@@ -247,7 +250,7 @@ export const ControlPanel = ({
                 role="switch"
                 aria-checked={settings?.sortByBirthOrder}
                 onClick={() => onUpdateSettings('sortByBirthOrder', !settings?.sortByBirthOrder)}
-                className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${
+                className={`relative inline-flex shrink-0 h-5 w-9 items-center rounded-full transition-colors ${
                   settings?.sortByBirthOrder ? 'bg-blue-600' : 'bg-slate-300'
                 }`}
               >
@@ -263,7 +266,7 @@ export const ControlPanel = ({
                 role="switch"
                 aria-checked={settings?.duplicatePeople !== false}
                 onClick={() => onUpdateSettings('duplicatePeople', settings?.duplicatePeople === false)}
-                className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${
+                className={`relative inline-flex shrink-0 h-5 w-9 items-center rounded-full transition-colors ${
                   settings?.duplicatePeople !== false ? 'bg-blue-600' : 'bg-slate-300'
                 }`}
               >
@@ -279,7 +282,7 @@ export const ControlPanel = ({
                 role="switch"
                 aria-checked={settings?.showLegend ?? true}
                 onClick={() => onUpdateSettings('showLegend', !(settings?.showLegend ?? true))}
-                className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${
+                className={`relative inline-flex shrink-0 h-5 w-9 items-center rounded-full transition-colors ${
                   (settings?.showLegend ?? true) ? 'bg-blue-600' : 'bg-slate-300'
                 }`}
               >
@@ -295,7 +298,7 @@ export const ControlPanel = ({
                 role="switch"
                 aria-checked={settings?.hideNames ?? false}
                 onClick={() => onUpdateSettings('hideNames', !(settings?.hideNames ?? false))}
-                className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${
+                className={`relative inline-flex shrink-0 h-5 w-9 items-center rounded-full transition-colors ${
                   (settings?.hideNames ?? false) ? 'bg-blue-600' : 'bg-slate-300'
                 }`}
               >
@@ -337,7 +340,7 @@ export const ControlPanel = ({
                     role="switch"
                     aria-checked={settings?.[key] ?? true}
                     onClick={() => onUpdateSettings(key, !(settings?.[key] ?? true))}
-                    className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${
+                    className={`relative inline-flex shrink-0 h-5 w-9 items-center rounded-full transition-colors ${
                       (settings?.[key] ?? true) ? 'bg-blue-600' : 'bg-slate-300'
                     }`}
                   >
