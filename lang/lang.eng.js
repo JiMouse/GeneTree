@@ -90,7 +90,6 @@ var lang = {
     aunt2:"tantes",
     submitCustomFam:"Create a new pedigree",
     submitAddBranch:"Add to individual",
-    loadFromPedigreeText:"Load pedigree data",
     resetText:"Reset",
     add_parents:" parents",
     add_brother:" brother",
@@ -101,7 +100,7 @@ var lang = {
     add_miscarriage:" miscarriage",
     add_spouse_nochild:" spouse, no children",
     title_pedigree:"Pedigree",
-    loadFromHotText:"Load the table ",
+    syncProblemTitle:"The table cannot be drawn:",
     legend:" Update legend",
     print:"Print",
     a4_toggle:"A4 format",
@@ -216,7 +215,7 @@ var lang = {
     guide_mod2:"An additional menu exists to fill in other information and in particular the data needed to calculate the CanRisk. " +
     "It is opened by clicking on 'Add information to an individual' (5). By default, the index case is selected",
     guide_intTitle: "Getting to grips with the graphic interface of the family tree",
-    guide_int0:"The pedigree is loaded from the spreadsheet using the dedicated button (13). " +
+    guide_int0:"The pedigree follows the table: each change of the table redraws the pedigree, and each change made on the pedigree updates the table. " +
     "It is possible to undo or redo the last action, to reset the tree, to put the tree in full screen, and also to centre the tree (14)",
     guide_int1:"Once you have started building your family tree, place the mouse pointer over an individual, to bring up the 'widgets' used for editing. "+
     "You can use these 'widgets' to add partners, parents, brothers and sisters, children to your tree"+
@@ -232,9 +231,8 @@ var lang = {
     guide_int8:"fullscreen",
     guide_expTitle:"Export of different files",
     guide_exp0:"Many files are exportable, either at the table level or at the graphical interface level. "+
-    "The two interfaces are not synchronised by default to optimise the performance of the tool. "+
-    "Simply click on 'Load Tree Data' (5) to load the data from the GUI to the table "+
-    "and symmetrically to click on 'Load Table' (13) to load the data from the spreadsheet to the graphical interface.",
+    "The table and the pedigree are kept in step automatically: both exports are of the same family. "+
+    "If the table cannot be drawn (a row being filled in, for instance), the previous pedigree is kept and the reason is shown above it.",
     guide_exp1:"It is possible to export the table in :",
     guide_exp2:"And also via the drop-down menu",
     guide_exp3:"simple spreadsheet (.tsv)",
