@@ -92,7 +92,6 @@ var lang = {
     aunt2:"tantes",
     submitCustomFam:"Créer un nouvel arbre",
     submitAddBranch:"Ajouter à l'individu",
-    loadFromPedigreeText:"Charger les données de l'arbre ",
     resetText:"Réinitialiser",
     add_parents:" parents",
     add_brother:" frère",
@@ -103,7 +102,7 @@ var lang = {
     add_miscarriage:" fausse-couche",
     add_spouse_nochild:" conjoint sans enfant",
     title_pedigree:"Arbre généalogique",
-    loadFromHotText:"Charger le tableau ",
+    syncProblemTitle:"Le tableau ne peut pas être dessiné :",
     legend:" Modifier la légende",
     print:"Imprimer",
     a4_toggle:"Format A4",
@@ -219,7 +218,7 @@ var lang = {
     guide_mod2:"Un menu supplémentaire existe pour remplir d'autres informations et en particulier les données nécessaires au calcul du CanRisk. " +
     "Il est ouvert en cliquant sur 'Ajouter des informations à un individu' (5). Par défaut, le cas index est sélectionné.",
     guide_intTitle:"Prise en main de l'interface graphique de l'arbre généalogique",
-    guide_int0:"L'arbre est chargé depuis le tableur grâce au bouton dédié (13). " +
+    guide_int0:"L'arbre suit le tableau : chaque modification du tableau redessine l'arbre, et chaque modification faite sur l'arbre met à jour le tableau. " +
     "Il est possible de de défaire ou refaire la dernière action, de réinitialiser l'arbre, mettre l'arbre en plein écran, et également de centrer l'arbre (14). ",
     guide_int1:"Une fois que vous avez commencé à construire votre arbre généalogique, placez le pointeur de la souris sur un individu, pour faire apparaître les 'widgets' utilisés pour l'édition. " +
     "Vous pouvez utiliser ces 'widgets' pour ajouter des partenaires, des parents, des frères et sœurs, des enfants à votre arbre. " +
@@ -235,9 +234,8 @@ var lang = {
     guide_int8:"plein écran",
     guide_expTitle:"Export des différents fichiers",
     guide_exp0:"De nombreux fichiers sont exportables, soit au niveau du tableau, soit au niveau de l'interface graphique. "+
-    "Les deux interfaces ne sont pas synchronisées par défaut pour optimiser la performance de l'outil. "+
-    "Il suffit de cliquer sur 'Charger les données de l'arbre' (5) pour charger les données de l'interface graphique au niveau du tableau "+
-    "et symétriquement de cliquer sur 'Charger le tableau' (13) pour charger les données du tableur au niveau de l'interface graphique.",
+    "Le tableau et l'arbre sont synchronisés automatiquement : les deux exports portent sur la même famille. "+
+    "Si le tableau ne peut pas être dessiné (par exemple une ligne en cours de saisie), l'arbre précédent est conservé et la raison est affichée au-dessus de l'arbre.",
     guide_exp1:"Il est possible d'exporter le tableau aux formats :",
     guide_exp2:"Et également via le menu déroulant",
     guide_exp3:"tableur simple (.tsv)",

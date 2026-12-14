@@ -160,11 +160,6 @@
 			ExportBOADICEv4(content);
 		});
 
-		$('#loadFromPedigree').click(function(e) {
-			var content = pedcache.current(opts);
-			content = FormatToTable(content);
-			hot.loadData(content);
-		});
 		// End buttons
 
 		$('#print').click(function(e) {
