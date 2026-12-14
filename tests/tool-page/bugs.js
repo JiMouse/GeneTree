@@ -1047,12 +1047,35 @@ test('34d. floating menu: delete a person (index case and ancestors refused); th
   await page.keyboard.press('Escape');
   await clickPerson(page, bro.name);
   expect(await page.evaluate(() => $('#node_menu .nm-edit').text()) === 'Edit details…', 'menu in English: ' + (await page.evaluate(() => $('#node_menu').text())));
+  await page.keyboard.press('Escape');                       // the card of the brother may cover his mother
   await clickPerson(page, idx.mother);
-  expect(await page.evaluate(() => $('#node_menu .nm-delete').prop('disabled')), 'delete enabled for the mother of the index case');
+  expect(await menuTitle(page) !== null && await page.evaluate(() => $('#node_menu .nm-delete').prop('disabled')), 'delete enabled for the mother of the index case');
   await clickPerson(page, bro.name);
   await menuButton(page, 'Delete this person');
   ds = await family(page);
   expect(!ds.some(p => p.name === bro.name) && await menuTitle(page) === null, 'brother not deleted');
+});
+
+test('35. the person editor (look of the floating menu): sex, status, chips and ages saved at once; a name with spaces kept whole', 'fr', async (page) => {
+  await drawExtended(page);
+  const ds = await family(page);
+  const gm = ds.find(p => / /.test(p.display_name || ''));          // "Grand-Mère pat"
+  const s = await symbol(page, gm.name); await page.mouse.dblclick(s.x, s.y); await page.waitForTimeout(400);
+  expect(await editorTitle(page) === gm.display_name, 'editor: ' + (await editorTitle(page)));
+  const shown = await page.evaluate(() => [$('#id_display_name').val(), $('.nm-editor:visible').length, $('#id_status input:checked').val()]);
+  expect(shown[0] === gm.display_name && shown[1] === 1 && shown[2] === '0', 'fields: ' + JSON.stringify(shown));
+  // status: a click on "décédé"; a chip; an age at diagnosis
+  await page.locator('#id_status .nm-seg-item', { hasText: 'décédé' }).click(); await page.waitForTimeout(300);
+  await page.locator('#node_properties .nm-chip', { hasText: 'Adopté (dans)' }).click(); await page.waitForTimeout(300);
+  await page.fill('#id_cancer_sein_diagnosis_age_0', '61'); await page.press('#id_cancer_sein_diagnosis_age_0', 'Tab'); await page.waitForTimeout(400);
+  const p = (await family(page)).find(x => x.name === gm.name);
+  expect(String(p.status) === '1' && p.adopted_in === true && String(p.cancer_sein_diagnosis_age) === '61' && p.display_name === gm.display_name,
+    'saved: ' + JSON.stringify([p.status, p.adopted_in, p.cancer_sein_diagnosis_age, p.display_name]));
+  // opened again: the disease of the person first, filled
+  await page.evaluate(() => $('#node_properties').dialog('close'));
+  await page.mouse.dblclick(s.x, s.y); await page.waitForTimeout(400);
+  const first = await page.evaluate(() => [$('#node_properties .nm-disease').first().find('input').attr('id'), $('#node_properties .nm-disease').first().hasClass('nm-filled'), $('#id_status input:checked').val()]);
+  expect(first[0] === 'id_cancer_sein_diagnosis_age_0' && first[1] && first[2] === '1', 'reopened: ' + JSON.stringify(first));
 });
 
 (async () => {
