@@ -342,12 +342,17 @@ p.big {
 /* ---------- tool page: use the width of the screen ----------
    Bootstrap's .container stops at 1170 px: on a wide screen a third of the window was left empty
    on each side of the table and of the drawing. */
-.container.gt-wide { width: auto; max-width: 1920px; padding-left: 20px; padding-right: 20px; }
-@media (min-width: 1200px) { .container.gt-wide { padding-left: 32px; padding-right: 32px; } }
+.container.gt-wide { width: auto; max-width: 1920px; padding-left: 40px; padding-right: 40px; }
+@media (min-width: 1200px) { .container.gt-wide { padding-left: 64px; padding-right: 64px; } }
 
 /* the drawing and, on its right, the editor of the person clicked (docked as in GenoTree) */
 .gt-tree-area { display: flex; align-items: stretch; gap: 12px; padding: 0 15px; }
-.gt-tree-area #pedigrees { flex: 1 1 0; min-width: 0; overflow: hidden; }
+.gt-tree-area #pedigrees { flex: 1 1 0; min-width: 0; overflow: hidden; position: relative; }
+/* shown when the wheel turns over the drawing without Ctrl: the wheel scrolls the page (js/zoom.js) */
+.gt-wheel-hint { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 5;
+  background: rgba(30, 41, 59, .82); color: #fff; padding: 8px 14px; border-radius: 6px; font-size: 14px;
+  pointer-events: none; opacity: 0; transition: opacity .25s; }
+.gt-wheel-hint.gt-show { opacity: 1; }
 .gt-side { display: none; position: relative; flex: 0 0 340px; width: 340px; min-width: 0; text-align: left; }
 .gt-tree-area.gt-side-open .gt-side { display: block; }
 /* the editor in the panel: no longer a floating window, as tall as the drawing (it scrolls inside) */

@@ -15,6 +15,8 @@ var lang = {
     introduction_txt:'Note: the year of the disease can be entered in the "Age" columns of the diseases if the date of birth is entered',
 
     title_table:"Table",
+
+    wheelZoomHint:"Ctrl + wheel to zoom",
     LangSetterText:"Eng",
     LangSetterTextFr:"Fr",
     LangSetterTextEng:"Eng",
