@@ -130,7 +130,7 @@ var opts = {
     'targetDiv': 'pedigree',
     'btn_target': 'pedigree_history',
     //'nodeclick': pedigree_form.nodeclick,
-    'width': ($(window).width() > 450 ? 1100 : $(window).width()- 30), //900
+    'width': ($(window).width() > 450 ? 1100 : $(window).width()- 30), //900 (tool page: the width of its column, below)
     'height': 500,
     'symbol_size': 30,
     'edit': true,
@@ -142,6 +142,74 @@ var opts = {
     'labels': ['stillbirth', 'age', 'yob', 'comment', 'dbirth', 'civil_name'],
     'diseases': $.extend(true, [], DEFAULT_DISEASES),
     'DEBUG': (pedigree_util.urlParam('debug') === null ? false : true)};
+
+// Tool page: the drawing takes the width of its column (wider screen, wider drawing) and the
+// height of the window, and the editor of a person opens docked on its right (#pedigree_side).
+// The size follows the window and the opening or closing of the editor; the drawing is not
+// built again for that: only the size of the SVG changes (its background is 100 % of it).
+var PedigreeArea = (function () {
+    var area = document.getElementById('pedigree_area');
+    if (!area) return null;
+    function width() {
+        var w = $('#pedigrees').width();
+        return Math.max(280, Math.floor(w || ($(window).width() - 30)));
+    }
+    function height() {
+        // as tall as the window allows, the toolbar and the buttons below the drawing in view
+        return Math.max(500, Math.min(1100, Math.floor(window.innerHeight - 150)));
+    }
+    function resize(o) {
+        o = o || window.opts;
+        if (!o) return;
+        o.width = width();
+        o.height = height();
+        if (pbuttons.is_fullscreen && pbuttons.is_fullscreen()) return;
+        var svg = $('#' + o.targetDiv + ' > svg');
+        if (!svg.length) return;
+        var before = +svg.attr('width');
+        svg.attr('width', o.width).attr('height', o.height);
+        // the panel took room on the right: the person being edited stays in view
+        if (before > o.width) keepInView(o);
+        if (window.NodeMenu) NodeMenu.reposition();
+    }
+    // the person shown in the editor, moved left if the narrower drawing hides him/her
+    function keepInView(o) {
+        var name = $('#id_name').val();
+        if (!name || typeof zoom === 'undefined') return;
+        var svg = d3.select('#' + o.targetDiv).select('svg');
+        var g = $('#' + o.targetDiv + ' .diagram > g').filter(function () {
+            return this.__data__ && this.__data__.data && this.__data__.data.name === name;
+        }).get(0);
+        if (!g || svg.empty()) return;
+        var t = d3.zoomTransform(svg.node()), d = g.__data__;
+        var x = t.applyX(d.x), margin = 3 * o.symbol_size * t.k;
+        var dx = Math.min(0, o.width - margin - x);
+        if (dx < 0) svg.call(zoom.transform, d3.zoomIdentity.translate(t.x + dx, t.y).scale(t.k));
+    }
+    var timer = null;
+    $(window).on('resize', function () {
+        clearTimeout(timer);
+        timer = setTimeout(function () {
+            resize();
+            // a smaller window: the family fitted again unless the user placed it
+            var o = window.opts;
+            if (o && !pzoom.user_moved && !pzoom.fits_in_view(o)) pzoom.scale_to_fit(o, 0, 1);
+        }, 120);
+    });
+    return {
+        width: width, height: height, resize: resize,
+        // the editor opened or closed in the panel
+        dock: function (open) {
+            $(area).toggleClass('gt-side-open', !!open);
+            resize();
+        }
+    };
+})();
+if (PedigreeArea) {
+    opts.width = PedigreeArea.width();
+    opts.height = PedigreeArea.height();
+    opts.editor_dock = '#pedigree_side';      // js/widgets.js: a click on a person opens the editor there
+}
 
 // Format A4 and labels of the drawing (tool page): the user's last choice, kept in the browser
 var A4_PREFS_KEY = 'genetree_a4';
