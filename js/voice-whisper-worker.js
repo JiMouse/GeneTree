@@ -19,10 +19,11 @@ env.backends.onnx.wasm.proxy = false;
 const MODEL = 'whisper-base';
 let ready = null, device = 'wasm';
 
+// Always the CPU (WebAssembly). GeneTree ships Whisper in int8 (q8) only, and ONNX Runtime has no
+// WebGPU kernels for the int8 operations: on WebGPU each layer goes back and forth to the CPU,
+// which made a 20-second dictation take minutes on a hospital computer (and q8 decoders can give
+// wrong text on WebGPU, transformers.js issue #1317). The CPU runs q8 natively and is faster.
 async function pickDevice() {
-  try {
-    if (self.navigator && navigator.gpu && await navigator.gpu.requestAdapter()) return 'webgpu';
-  } catch (e) { /* WebGPU switched off (often on hospital computers): CPU */ }
   return 'wasm';
 }
 
@@ -105,7 +106,16 @@ async function transcribe(asr, audio, lng) {
     const text = tok.decode(list, { skip_special_tokens: true }).trim();
     if (text && !PROMPT[lng].includes(text)) texts.push(text);       // not the prompt read back
   }
-  return texts.join(' ');
+  return fixMishearings(texts.join(' '), lng);
+}
+
+// Words Whisper "base" still mishears despite the prompt. Only phrases that cannot occur in a
+// family history in their misheard form are replaced.
+function fixMishearings(t, lng) {
+  if (lng !== 'fr') return t;
+  return t
+    .replace(/\bconcerts? (du|de la|de l'|de l’|des|d'|d’)/gi, 'cancer $1')
+    .replace(/\bcancers? (de l['’]|des? )(oeuvres?|œuvres?|ovère|ovaires?|ouvert)\b/gi, 'cancer de l’ovaire');
 }
 
 self.onmessage = async (e) => {
