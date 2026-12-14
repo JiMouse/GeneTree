@@ -6,6 +6,6 @@
 +Fils: 8 ans
 +Fille: 5 ans
 +Grand-Père mat: décédé(e) (80 ans)
-+Grand-Mère mat: cancer colon, décédé(e) (74 ans)
-+Oncle mat: cancer poumon, décédé(e) (60 ans)
++Grand-Mère mat: cancer colon (74 ans), décédé(e) (74 ans)
++Oncle mat: cancer poumon (60 ans), décédé(e) (60 ans)
 +Tante mat: cancer sein (62 ans), 68 ans

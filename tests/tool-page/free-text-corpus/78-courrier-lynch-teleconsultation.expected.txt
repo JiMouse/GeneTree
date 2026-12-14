@@ -1,0 +1,39 @@
+# Courrier réel réécrit (noms, dates et âges changés, structure gardée). Décisions D17 et D18 du 14/12/2026.
+# Le conjoint qui accompagne n'est pas compté ; tératome mature (bénin), tabac (D5) et coloscopies sans polype : rien d'attendu.
+# « adénocarcinome … sur un adénome tubulovilleux » sans organe écrit : cancer du côlon, IHC MMR en commentaire (D18).
+~Index: RENAUD Céline, né(e) le 27/09/1969 (57 ans), cancer colon (55 ans), perte MLH1/PMS2|perte MLH1/PMS2 (IHC)|perte MLH1 et PMS2
+~Père: né(e) en 1946, polypes (78 ans)|polypes, cancer prostate (61 ans), hypertension|HTA
+# « suspicion de cancer de la prostate en fin de vie » : certain (D6), au décès
++Oncle pat: infarctus (73 ans), cancer prostate (73 ans)|cancer prostate, décédé(e) (73 ans)
++Cousin
++Tante pat: né(e) en 1952
++Cousine
++Grand-Père pat: décédé(e) (88 ans)
++Grand-Mère pat: décédé(e) (83 ans)
+~Mère: né(e) en 1948
++Oncle mat: infarctus (64 ans), décédé(e) (64 ans)
++Cousin
++Cousin
++Tante mat: né(e) en 1936
++Cousin(e)
++Cousin(e)
++Cousin(e)
++Tante mat: né(e) en 1944
++Cousin(e)
++Cousin: décédé(e), autolyse|suicide
++Tante mat: né(e) en 1953
+# col de l'utérus : gardé tel qu'écrit, ce n'est pas le cancer de l'utérus de CanRisk (règle existante)
++Cousine: cancer du col de l’utérus (52 ans)|cancer du col de l'utérus (52 ans)
++Cousine
++Cousine
++Grand-Père mat: décédé(e) (78 ans)
++Grand-Mère mat: décédé(e) (89 ans)
+# « polype du sigmoïde … non adénomateux » : un polype quand même
++Frère: né(e) en 1971, polypes
++Neveu
++Neveu
++Frère: né(e) en 1976
++Nièce
++Nièce
++Fils: né(e) en 1995
++Fille: né(e) en 2000
