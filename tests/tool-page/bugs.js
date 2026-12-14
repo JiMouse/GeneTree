@@ -456,18 +456,35 @@ test('16. table: Name of the index case\'s father in blue, mother in pink; they 
 
 // zoom out with the mouse wheel on a large family: down to the whole family, not stopped at 0.8
 const bigFamily = require('./fixtures/grande-famille.json');
-test('17. zoom: the mouse wheel zooms out a large family until it is seen whole', 'fr', async (page) => {
+test('17. zoom: Ctrl + the mouse wheel zooms out a large family until it is seen whole', 'fr', async (page) => {
   await page.evaluate(r => { hot.loadData(r); tableTreeSync.toTree(); }, bigFamily); await page.waitForTimeout(500);
   const svg = page.locator('#pedigree svg'); await svg.scrollIntoViewIfNeeded();
   const box = await svg.boundingBox();
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.keyboard.down('Control');
   for (let i = 0; i < 40; i++) { await page.mouse.wheel(0, 400); await page.waitForTimeout(10); }
+  await page.keyboard.up('Control');
   await page.waitForTimeout(300);
   const r = await page.evaluate(() => {
     const s = document.querySelector('#pedigree svg').getBoundingClientRect(), d = document.querySelector('#pedigree .diagram').getBoundingClientRect();
     return { k: +(($('#pedigree .diagram').attr('transform') || '').match(/scale\(([\d.]+)\)/) || [0, 1])[1], dw: d.width, sw: s.width };
   });
   expect(r.k < 0.8 && r.dw < r.sw, JSON.stringify(r));
+});
+
+// the wheel alone over the drawing scrolls the page (no zoom) and tells how to zoom
+test('17b. wheel: over the drawing, the wheel alone scrolls the page without zooming, with the hint Ctrl + molette', 'fr', async (page) => {
+  await page.evaluate(r => { hot.loadData(r); tableTreeSync.toTree(); }, bigFamily); await page.waitForTimeout(500);
+  const svg = page.locator('#pedigree svg'); await svg.scrollIntoViewIfNeeded();
+  const box = await svg.boundingBox();
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  const before = await page.evaluate(() => ({ t: $('#pedigree .diagram').attr('transform'), y: window.scrollY }));
+  await page.mouse.wheel(0, 200); await page.waitForTimeout(300);
+  const after = await page.evaluate(() => ({ t: $('#pedigree .diagram').attr('transform'), y: window.scrollY,
+    hint: $('#pedigrees .gt-wheel-hint.gt-show').text() }));
+  expect(after.t === before.t, 'the wheel zoomed: ' + before.t + ' -> ' + after.t);
+  expect(after.y > before.y, 'the page did not scroll: ' + JSON.stringify([before, after]));
+  expect(after.hint === 'Ctrl + molette pour zoomer', 'hint: ' + after.hint);
 });
 
 // print: one A4 page in landscape, the family filling it, without the editing buttons
