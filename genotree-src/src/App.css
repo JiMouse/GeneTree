@@ -42,20 +42,20 @@
   color: #888;
 }
 
-/* Full-width container for pedigree */
+/* Pedigree canvas: fills the whole area left by the toolbars (the parent is a full-height
+   flex item). A fixed 600px height here left a blank band under the drawing on tall screens. */
 .pedigree-container {
   width: 100%;
   max-width: 100%;
+  height: 100%;
   margin: 0;
   padding: 0;
   box-sizing: border-box;
-  min-height: 600px; /* Ensure minimum height */
 }
 
 .pedigree-container svg {
-  width: 100% !important;
-  height: 600px !important; /* Set explicit height */
-  min-height: 600px;
+  width: 100%;
+  height: 100%;
   max-width: 100%;
   display: block;
 }
