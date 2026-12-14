@@ -16,6 +16,8 @@ var lang = {
     " L'âge correspondant sera automatiquement calculé",
 
     title_table:"Tableau",
+
+    wheelZoomHint:"Ctrl + molette pour zoomer",
     LangSetterText:"Fr",
     LangSetterTextFr:"Fr",
     LangSetterTextEng:"Eng",
