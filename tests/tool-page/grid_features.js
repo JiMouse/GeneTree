@@ -105,6 +105,39 @@ test('year of diagnosis without year of birth: cell turns red', async (page) => 
   expect(/\bred\b/.test(cls), 'class: ' + cls);
 });
 
+test('age at diagnosis above the age: cell and person editor warn, the value is kept', async (page) => {
+  // father (row 1): 50 years old, a cancer at 62 (and "40, 75" for the same disease twice)
+  await page.evaluate(() => { hot.setDataAtRowProp(1, 'Age', 50); hot.setDataAtRowProp(1, 'Disease1', 'cancer_prostate'); });
+  await g.type(page, 1, 10, '62');
+  const cell = () => page.evaluate(() => [hot.getCell(1, 10).className, hot.getCell(1, 10).title]);
+  let c = await cell();
+  expect(/gt-dx-over-age/.test(c[0]) && /dépasse l'âge/.test(c[1]), 'cell: ' + c);
+  expect((await data(page))[1].Age1 == 62, 'value not kept');
+  // the age raised: the warning goes
+  await page.evaluate(() => hot.setDataAtRowProp(1, 'Age', 70)); c = await cell();
+  expect(!/gt-dx-over-age/.test(c[0]) && !c[1], 'warning kept with age 70: ' + c);
+  await page.evaluate(() => hot.setDataAtRowProp(1, 'Age1', '40, 75')); c = await cell();
+  expect(/gt-dx-over-age/.test(c[0]), '"40, 75" at 70 not flagged: ' + c);
+  // no warning for an age at diagnosis equal to the age, an unknown age or a year
+  await page.evaluate(() => hot.setDataAtRowProp(1, 'Age1', '70')); c = await cell();
+  expect(!/gt-dx-over-age/.test(c[0]), 'age at diagnosis = age flagged');
+  expect(await page.evaluate(() => [diagnosisAboveAge('', 50), diagnosisAboveAge('AU', 50), diagnosisAboveAge(60, ''), diagnosisAboveAge('2000', 50)].every(a => !a.length)), 'unknown values flagged');
+  // person editor
+  await page.evaluate(() => { hot.setDataAtRowProp(1, 'Age1', '62'); hot.setDataAtRowProp(1, 'Age', 50); tableTreeSync.toTree(); }); await page.waitForTimeout(500);
+  const sym = await page.evaluate(() => {
+    const g = $('#pedigree .diagram > g').filter(function () { const x = this.__data__; return x && x.data && String(x.data.name) === '2'; }).get(0);
+    g.scrollIntoView({ block: 'center' }); const p = g.querySelector('path').getBoundingClientRect();
+    return { x: p.left + p.width / 2, y: p.top + p.height / 2 };
+  });
+  await page.mouse.dblclick(sym.x, sym.y);
+  await page.locator('#node_properties').waitFor({ state: 'visible' });
+  const warn = () => page.evaluate(() => [$('#id_dx_warn').is(':visible'), $('#id_dx_warn').text(), $('#node_properties .nm-dx-over-age').length]);
+  let w = await warn();
+  expect(w[0] && /dépasse l'âge/.test(w[1]) && /62/.test(w[1]) && w[2] === 1, 'editor: ' + JSON.stringify(w));
+  await page.evaluate(() => { $('#id_age').val('65').trigger('input'); }); w = await warn();
+  expect(!w[0] && w[2] === 0, 'editor warning kept at 65: ' + JSON.stringify(w));
+});
+
 (async () => {
   const b = await chromium.launch(); let failed = 0;
   for (const t of tests) {
