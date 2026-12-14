@@ -134,6 +134,8 @@ Les attendus du corpus suivent ces règles.
 - **D11. Mort fœtale in utero (MFIU)** : une ligne avec la nouvelle option MFIU de l'outil (GeneTree et GenoTree), dessinée selon Bennett : le symbole du sexe (losange si inconnu), barré, « SB » et le terme dessous ; le terme en commentaire. L'option a été ajoutée à l'outil avant de corriger la lecture du texte.
 - **D12. Grossesse en cours** (« enceinte 14 SA », « 1 grossesse en cours à 18 SA ») : une ligne Grossesse, le terme en commentaire.
 - **D13. Enfant du conjoint d'une union antérieure** (« Conjoint : … A eu une fille d'une première union ») : créé, enfant du conjoint et d'un autre conjoint ajouté au conjoint.
+- **D14. Histoire racontée depuis une autre personne que le consultant** (« Histoire familiale de Mme X : Père…, Mère…, Enfants de Mme X : …, Mme Y… », puis « Père de Mme Y », « GPP de Mme Y ») : le cas index est la personne nommée en tête (Mme X). Le père de sa fille Y est son conjoint : lui, sa fratrie et ses parents sont signalés, jamais donnés au père ni aux grands-parents du cas index. Décidé le 14/12/2026.
+- **D15. Analyse génétique sans résultat** (« analyse des gènes BRCA1 et BRCA2 en 2016 ») : en commentaire (« analyse BRCA1/BRCA2 (2016) »), aucun résultat saisi. Décidé le 14/12/2026.
 - **D5. Facteurs de risque** (« fumeur », « (tabac) ») : pas encore décidé ; aucun attendu ne les compte.
 
 ## 8. Passages
@@ -352,4 +354,32 @@ Puis les pertes :
 13. **Dictée** (67) : « madame Chloé Viguier » (prénom puis nom : « Viguier Chloé »), « donc », « déjà », « décédé subitement à 41 ans d'une dissection aortique », « opérée de l'aorte » ; **franglais** (73) : « avec severe intellectual disability et hypotonia », « non-consanguins » n'est plus signalé ; **PDF** (72) : ligatures « ﬁ », « Mlle », surdité, GJB2 ; « docu-⏎mentée » recollé dans le libellé (66).
 
 Limite connue : « un cancer du sein à 50 ans avec une récidive à 60 ans » donne encore 60 ans d'âge actuel (comme sur master) ; la récidive n'est plus une maladie.
+
+### 14/12/2026, texte 76 : histoire d'une mère et branche du conjoint
+
+Texte proposé par l'utilisateur à partir d'un courrier réel, réécrit (noms, dates et âges changés, structure gardée) : l'histoire est celle d'une femme (« Histoire familiale de Mme Odette F. »), avec ses parents, ses sœurs nommées par leur prénom, ses enfants (« Enfants de Mme Odette F. : Brigitte née en 1964 …, 1 fille née en 1968 … et Mme Claire V. née le … »), puis la branche du père de sa fille Claire (« Père de Mme Claire V. », « GPP de Mme Claire V. »). Décisions D14 et D15.
+
+Mesure avant correction (master `8333e48`) : FAIL. Personnes 14/22, détails 9/27, **12 personnes en trop**, 0 passage signalé sur 4.
+
+| Écart | Gravité CanRisk | Signalé |
+|---|---|---|
+| « Père de Mme Claire V. né en 1938 … Fratrie de 3 : 1 frère … et 1 frère … », « GPP/GMP de Mme Claire V. décédé à plus de 80/90 ans » : **le père du cas index reçoit 1938, ses frères deviennent deux oncles paternels avec 5 cousins, les grands-parents paternels reçoivent les âges au décès de ceux de Claire** | erreur silencieuse | non |
+| « Mme Claire V. née le 03/06/1976 » : **le cas index reçoit la date de naissance de sa fille** ; le fils de Claire devient un fils du cas index | erreur silencieuse | non |
+| « Fratrie de 3 : Josette décédée à 61 ans d'un cancer du sein … et Yvonne G. née 12/05/1937, cancer du sein bilatéral » : **deux « Frère/sœur » qui portent chacun les cancers des deux sœurs** | erreur silencieuse | non |
+| « Enfants de Mme Odette F. : Brigitte née en 1964, cancer du sein à 51 ans … (3 enfants) » : deux « Enfant » vides, le cancer de Brigitte perdu | perte | oui (orphelin) |
+| « GPP et GMP décédés » : le grand-père paternel sans décès ; « décédé de fait de guerre » pris pour une maladie ; « dont Laure R. » sans prénom ; analyse BRCA sans résultat perdue | perte | non |
+
+### 14/12/2026, après la PR « texte 76 »
+
+Le texte 76 a rejoint le corpus : 76/76 justes. Non-régression : sur 297 textes (corpus, 5 courriers réels anonymisés, textes des tests), en français et en anglais, seul le texte 76 donne une autre sortie que master. Appliqué deux fois (D4), le texte ne change rien au cas index, à ses parents ni à ses grands-parents.
+
+Erreurs silencieuses corrigées d'abord :
+1. **Une autre personne nommée par un titre** (« Mme Claire V. », alors que le cas index est « Mme Odette F. ») n'est plus le cas index. « Père de Mme Claire V. », « GPP de Mme Claire V. » (et « Enfants de Mme Claire V. : ») sont signalés avec le reste de leur ligne (« Cancer du côlon à 62 ans. Fratrie de 3 : … ») ; « sous tutelle de Mme Claire V. » ne crée personne ; « …, et Mme Claire V. née le … » dans une liste est l'une des personnes listées, avec son nom et sa date.
+2. **« Enfants de Mme X : »** (ou « Enfants : ») annonce les enfants du cas index : « Brigitte née en 1964 » est une fille, et « (3 enfants) » ses enfants.
+3. **Prénoms dans une fratrie** : « Josette décédée à 61 ans … et Yvonne GARNIER née 12/05/1937 » donne deux sœurs, chacune ses cancers (nom en capitales : « GARNIER Yvonne »). Un prénom doit avoir sa majuscule : « , est décédé » et « Elle est décédée » ne sont pas des prénoms ; « une fille, Lucienne décédée » reste le nom de cette fille.
+
+Puis :
+4. **« GPP et GMP décédés »** : les deux ; **« Son père et sa mère décédés à 80 et 85 ans »** : un âge chacun (sans ce partage, les deux recevaient 80 ans).
+5. **D15** : « analyse des gènes BRCA1 et BRCA2 en 2016 » en commentaire.
+6. **« 2 filles dont Laure qui … »** : le prénom de l'une d'elles ; « décédé de fait de guerre » n'est pas une maladie.
 

@@ -1,0 +1,28 @@
+# Cas index : Mme Odette FAVIER (décision du 14/12/2026). Le père de Claire est le conjoint du cas index :
+# sa fratrie et ses parents (« GPP de Mme Claire ») sont signalés, jamais donnés aux apparentés du cas index.
+~Index: FAVIER Odette
+~Père: décédé(e) (58 ans)
++Tante pat: décédé(e) (65 ans)|décédé(e)
++Tante pat: décédé(e) (65 ans)|décédé(e)
++Grand-Père pat: décédé(e)
++Grand-Mère pat: décédé(e)
+~Mère: cancer sein (78 ans), décédé(e) (87 ans)
++Oncle mat: décédé(e)
++Tante mat
++Grand-Père mat: décédé(e)
++Grand-Mère mat: décédé(e)
++Sœur: Josette, cancer sein (61 ans), décédé(e) (61 ans)
++Sœur: GARNIER Yvonne|Yvonne, né(e) le 12/05/1937 (89 ans), cancer sein (62 ans), cancer sein2 (79 ans)
++Fille: Brigitte, cancer sein (51 ans), né(e) en 1964, analyse BRCA1/BRCA2 (2016)
++Petit-enfant
++Petit-enfant
++Petit-enfant
++Fille: né(e) en 1968
++Petite-fille: Laure|RICARD Laure
++Petite-fille
++Fille: VERNOUX Claire|Claire, né(e) le 03/06/1976 (50 ans)
++Petit-fils: né(e) en 2006
+! 1 frère décédé à 88 ans [*]
+! 1 frère né en 1942 [*]
+! GPP de Mme Claire [*]
+! GMP de Mme Claire [*]

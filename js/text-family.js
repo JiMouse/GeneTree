@@ -15,7 +15,7 @@
     'use strict';
 
     // Shown beside the "beta" label in GeneTree and GenoTree: change it with the rules.
-    var UPDATED = '2026-12-13';
+    var UPDATED = '2026-12-14';
 
     // ------------------------------------------------------------------ text
 
@@ -161,7 +161,7 @@
     // A sentence is cut into tokens (the relatives it names); the text between two
     // tokens describes the first one (diseases, death, age).
 
-    function tokens(sentence) {
+    function tokens(sentence, ctx) {
         var out = [];
         function scan(source, make) {
             var re = new RegExp(source, 'g'), m;
@@ -193,6 +193,11 @@
         scan('\\b(?:dont|including|of whom|of which)\\s+' + NUM + '(?:\\s+' + ADJ + '(?:' + KIN_RE + '))?\\b', function (m) {
             var kin = kinOf(m, 3);
             return { type: 'subset', n: toNumber(m[1]), sex: kin ? kin.sex : 'U' };
+        });
+        // "2 filles dont Laure Ricard qui…": one of them, by her name (checked in capitals in the parser)
+        scan('\\b(?:dont|including)\\s+(?!(?:' + NUM.slice(1, -1) + ')\\b|(?:l|la|le|les|certaine?s?|plusieurs|aucune?|tous|toutes|some|none|all|both)\\b)([a-z][a-z-]{2,})(\\s+[a-z][a-z\'-]+)?(?=\\s+(?:qui|who)\\b|\\s*[,)]|\\s*$)', function (m) {
+            var at = m.index + m[0].lastIndexOf(m[1] + (m[2] || ''));
+            return { type: 'subset', n: 1, sex: 'U', nameAt: at, nameEnd: at + m[1].length + (m[2] || '').length, firstLen: m[1].length };
         });
         scan('\\b(?:l )?(?:une|un) d (?:entre )?(?:elles|eux)\\b|\\bone of them\\b', function () { return { type: 'subset', n: 1, sex: 'U' }; });
         scan('\\b(?:pour|chez|dont)\\s*,?\\s*l (un|une|autre)\\b|\\bl (autre)\\b|\\bthe other\\b|\\bfor (?:the )?one\\b', function () {
@@ -316,6 +321,12 @@
         scan('\\b(?:du )?cote (paternel|maternel|du pere|de (?:son|leur) pere|de (?:la|sa|leur) mere)\\b|\\bbranche (paternelle|maternelle|pat|mat)\\b|\\b(?:on the )?(paternal|maternal|father\'?s|mother\'?s) side\\b', function (m) {
             return { type: 'branch', side: /pat|pere|father/.test(m[0]) ? 'P' : 'M' };
         });
+        // "Enfants de Mme Odette F. : Brigitte née en 1964 (…), 1 fille née en 1968 et Mme Claire V. née le …":
+        // the children listed next, some by their first name
+        scan('(?:^|[;:]\\s*)[\\s*•-]*(enfants|children)(?=(?:\\s+(?:de|d|of)\\s+(?:(?:la |le |the )?(?:patiente?|consultante?|probande?|proband)\\b|(?:madame|monsieur|mademoiselle|mme|mlle|mr|mrs|ms|miss)\\b[^:]{0,60}))?\\s*:)', function (m) {
+            var at = m.index + m[0].lastIndexOf(m[1]);
+            return { type: 'childList', start: at, end: at + m[1].length };
+        });
         // relatives the table cannot take from a sentence: listed for the user
         scan(NOT_IN_WORD + DET + '(beaux?[- ]?(?:peres?|freres?|fils)|belles?[- ]?(?:meres?|soeurs?|filles?)|step[- ]?\\w+|\\w+[- ]in[- ]law|cousins?|cousines?|neveux|neveu|nieces?|nephews?'
              + '|petite?s?[- ](?:fils|filles?|enfants?)|grand(?:sons?|daughters?|child(?:ren)?)|mari|epoux|epouse|conjointe?|compagnon|compagne|husband|wife|partner'
@@ -348,10 +359,19 @@
         // "Fratrie de 3 : Claire née en 1966 (…), Agnès née en 1968 et Thomas né en 1970": a first name
         // (scanned last: "Mère née en 1950" is the mother)
         // (checked in capitals in the parser), a brother or sister of the sibship being listed
-        scan('(?:^|[:,;(]|\\bet)\\s*([a-z][a-z-]{2,})(?=\\s+(?:(nee)|ne|born)\\s+(?:en|le|in|on)\\b)', function (m) {
-            var at = m.index + m[0].lastIndexOf(m[1]);
-            var sexWord = sentence.slice(at + m[1].length).match(/^\s+(nee|ne|born)\b/);
-            return { type: 'named', sex: sexWord && sexWord[1] === 'nee' ? 'F' : sexWord && sexWord[1] === 'ne' ? 'M' : 'U', start: at, end: at + m[1].length };
+        //   "Josette décédée à 61 ans …", "et Yvonne GARNIER née 12/05/1937": also with a surname, a date, a death
+        scan('(?:^|[:,;(]|\\bet)\\s*([a-z][a-z-]{2,})(\\s+[a-z][a-z\'-]+)?(?=\\s+(?:(?:nee|ne|born)\\s+(?:(?:en|le|in|on)\\b|\\d{1,2}\\s*[\\/-]\\s*\\d)|(?:decedee?|dcd|died|deceased)\\b))', function (m) {
+            var at = m.index + m[0].lastIndexOf(m[1] + (m[2] || ''));
+            var sexWord = sentence.slice(at + m[1].length + (m[2] || '').length).match(/^\s+(nee|ne|born|decedee|decede)\b/);
+            return { type: 'named', sex: sexWord && /^(?:nee|decedee)$/.test(sexWord[1]) ? 'F' : sexWord && /^(?:ne|decede)$/.test(sexWord[1]) ? 'M' : 'U',
+                     start: at, end: at + m[1].length + (m[2] || '').length, firstLen: m[1].length };
+        });
+        // a first name has a capital in the letter: ", est décédé" is not one
+        //   nor "Elle est décédée", "Mère décédée": words of the letter
+        out = out.filter(function (t) {
+            if (!((t.type === 'named' && !t.civilOther) || t.nameAt != null)) return true;
+            var at = t.type === 'named' ? t.start : t.nameAt, w = sentence.slice(at).match(/^[a-z-]+/)[0];
+            return !(NOT_FIRST_NAME.test(w) || NOT_A_NAME.test(w) || (ctx && ctx.capital && !ctx.capital(at)));
         });
         // "un demi-frère (d'une précédente union de la mère) qui a…": the mother only says whose union
         out = out.filter(function (t) {
@@ -360,6 +380,23 @@
         });
         out = out.filter(function (t) {
             return !(t.type === 'person' && t.roles && t.roles[0] === 'index' && !t.civil && /\benfants?\s+(?:du\s+|de la\s+|de l\s+)?$/.test(sentence.slice(0, t.start)));
+        });
+        // "Père de Mme Claire V.", "sous tutelle de Mme Claire V.", "… et Mme Claire V. née le …": someone else
+        // than the index case, named by a title (the index case was named before, by another name)
+        var others = [];
+        out = out.filter(function (t) {
+            if (!(t.type === 'person' && t.civil && ctx && ctx.otherCivil(t.start))) return true;
+            others.push(t);
+            return false;
+        });
+        others.forEach(function (t) {
+            var ofWhom = /\b(?:de|d|of)\s+$/.test(sentence.slice(0, t.start));
+            var whose = ofWhom && out.filter(function (k) {
+                return k.end <= t.start && (k.type === 'absorb' || k.type === 'person' || k.type === 'group' || k.type === 'childList') && /^\s*(?:de|d|of)\s*$/.test(sentence.slice(k.end, t.start));
+            })[0];
+            if (whose) { whose.ofOther = true; whose.ofCivil = t.start; whose.end = t.end; }   // a relative of that person
+            else if (!ofWhom) out.push({ type: 'named', civilOther: true, sex: t.sexHint || 'U', start: t.start, end: t.end });   // one of a list
+            // else only named ("sous tutelle de Mme …"): nobody to add
         });
         // "la tante de la patiente", "the patient's aunt": the index case only says whose relative it is
         var droppedCivil = [];
@@ -430,7 +467,7 @@
     var TRIGGER = /\b(?:atteinte?s?(?:\s+(?:d|de|du|des|par))?|porteu(?:r|se)s?\s+(?:d|de|du|des)|souffr\w*\s+(?:d|de|du|des)|(?:suivie?s?|traitee?s?|operee?s?|hospitalisee?s?)\s+pour|operee?s?\s+(?=(?:de|d|du|des)\s)|(?:a|ai|avait|avais|ont|avaient|aurait)\s+(?:eu|fait|presente|developpe|contracte)|(?:a|ai|avait|avais|ont|avaient)(?=\s+(?:(?:aussi|egalement|deja|also)\s+)?(?:un|une|des)\s)|presentait|presentant|presente|diagnostic\s+(?:d|de)|pathologies?\s*:|(?:decedee?s?|dcd|morte?s?|deces)(?:\s+(?:subitement|brutalement|brusquement|soudainement|accidentellement|suddenly))?(?:\s+(?:a|at)\s+\d{1,3}\s*ans?)?\s+(?:d|de|des|du|des suites d|suite a|par)|diagnosed with|suffer\w* from|died (?:of|from)|affected by|(?:has|had|have)(?: had)?|with|avec(?=\s+(?!(?:son|sa|ses|le|la|les|l|leur|leurs|lui|elle|eux|deux|trois|quatre|cinq|nouve\w*|autre\w*)\b)[a-z]))\b/g;
     var ARTICLE = /^\s*(?:(?:un|une|des|d|de|du|la|le|l|les|a|an|the|aussi|egalement|deja|also|already)\s+)+/;
     var BOUNDARY = /\s+(?:a|at|aged?|vers|entre|between|en|et|debutee?s?|commencee?s?|apparue?s?|and|dont|puis|depuis|diagnostiquee?s?|decedee?s?|dcd|morte?s?|died|chez|qui|mais|but|in|il|elle|ils|elles|donc|alors|euh|so)\b|[,;:()]|\s+\d+\s*(?:ans|an|a|years?|y|yo)\b|\s+\d{1,3}(?=\s*(?:ans\s*)?(?:,|et|and)\s*\d{1,3}\s*(?:ans|years?)\b)|\s+\d{2,3}\s*$/;
-    var NOT_A_DISEASE = /^(?:(?:un )?age (?:tres )?avance|developpement (?:psychomoteur )?normal|(?:la |cette |une )?mutation(?: familiale)?|(?:premier|premiere|second|seconde|deuxieme|autre)\s+(?:mariage|union)\b.*|paternal|maternal|paternel\w*|maternel\w*|good health|healthy|bonne sante|sante|rien|ras|neant|(?:une? |des )?(?:recidive|rechute|metastase|relapse|recurrence|suivi|surveillance|traitement|chimiotherapie)\w*\b.*|aucun\w*|pas|probleme\w*|antecedents?|enfants?|ans?|age|frere|soeur|fils|fille|oncle|tante|pere|mere|vie|ete|\d.*)$/;
+    var NOT_A_DISEASE = /^(?:(?:un )?age (?:tres )?avance|(?:un |de |des )?faits? de guerre|(?:la )?guerre|developpement (?:psychomoteur )?normal|(?:la |cette |une )?mutation(?: familiale)?|(?:premier|premiere|second|seconde|deuxieme|autre)\s+(?:mariage|union)\b.*|paternal|maternal|paternel\w*|maternel\w*|good health|healthy|bonne sante|sante|rien|ras|neant|(?:une? |des )?(?:recidive|rechute|metastase|relapse|recurrence|suivi|surveillance|traitement|chimiotherapie)\w*\b.*|aucun\w*|pas|probleme\w*|antecedents?|enfants?|ans?|age|frere|soeur|fils|fille|oncle|tante|pere|mere|vie|ete|\d.*)$/;
     var NEGATION = /\b(?:pas|aucun\w*|sans|ni|jamais|no|not|without|never)\b[^,;]{0,12}$/;
     var DEATH = /\b(?:decedee?s?|dcd|morte?s?|deces|died|deceased|dead|d(?=\s+\d{1,3}\b))\b(?!-)(?!\s+f?oetal)/g;   // not "mort fœtale in utero"
     // "quarante-cinq", "soixante et onze", "quatre-vingt-deux": an age in words
@@ -613,6 +650,15 @@
             if (/\b(?:recherche|analyse|test|testing|screening|panel)\w*\s+(?:de |d |for |of )?$/.test(s.slice(Math.max(0, m.index - 20), m.index))) continue;
             gene(m[1], !NEGATION.test(s.slice(Math.max(0, m.index - 15), m.index)), m.index, m.index + m[0].length);
         }
+        // "analyse des gènes BRCA1 et BRCA2 en 2016", no result said: in the comment ("analyse BRCA1/BRCA2 (2016)")
+        var ANALYSIS = new RegExp('\\b(?:analyse|sequencage|etude)s?\\s+(?:(?:des|du|de|d)\\s+)?(?:genes?\\s+)?(' + GENES + '(?:\\s*(?:,|et|and|\\/)\\s*' + GENES + ')*)(?:\\s+(?:en|in)\\s+((?:19|20)\\d\\d))?\\b', 'g');
+        ANALYSIS.lastIndex = 0;
+        var am_;
+        while ((am_ = ANALYSIS.exec(s)) !== null) {
+            if (!free(am_.index, am_.index + am_[0].length) || NEGATION.test(s.slice(Math.max(0, am_.index - 15), am_.index))) continue;
+            used.push([am_.index, am_.index + am_[0].length]);
+            a.analyses = (a.analyses || []).concat(['analyse ' + am_[1].split(/\s*(?:,|et|and|\/)\s*/).map(geneLabel).join('/') + (am_[2] ? ' (' + am_[2] + ')' : '')]);
+        }
         if (/\badopte(?:e|s|es)?\b|\badopted\b/.test(s) && !/\b(?:a|ont|avait|have|has|had)\s+adopte/.test(s)) a.adopted = true;
         // D8: "deux fausses couches", "une FCS", "two miscarriages": one FCS row each, not a comment
         var mc, MISC = /\b(?:(\d{1,2}|une?|deux|trois|quatre|cinq|a|one|two|three|four|five)\s+)?(?:(fausses?[- ]couches?(?: spontanees?)?(?: precoces?| tardives?)?|fcs|miscarriages?)|(?:interruptions? medicales? de (?:la )?grossesses?(?:\s*\(\s*img\s*\))?|img|termination of pregnancy|top))(?![a-z])/g;
@@ -703,7 +749,8 @@
         OTHER_DISEASE.lastIndex = 0;
         while ((m = OTHER_DISEASE.exec(s)) !== null) addDisease(m.index, m.index + m[0].length, null);
         // the comment: "(AVP, pas d'enfant)", "à 52 ans (1991) : sigmoïdectomie pour inflammation"
-        a.notes = [];
+        a.notes = (a.analyses || []).slice();
+        delete a.analyses;
         NOTE_WORD.lastIndex = 0;
         while ((m = NOTE_WORD.exec(s)) !== null) {
             var ns = m.index, ne = m.index + m[0].length;
@@ -835,7 +882,7 @@
 
     // capitalised words before "né(e) en" that are not a first name
     var NOT_A_NAME = /^(?:decedee?s?|dcd|nee?s?|agee?s?|vivante?s?|atteinte?s?|suivie?s?|sans|pas|aucun\w*|en|a|au|aux|de|du|des|le|la|les|un|une|et|ou|mais|puis|fratrie|cote|branche|maladie|alzheimer|parkinson|avc|avp|cirrhose|diabete|deces|mort|morte|age|vers|cousin\w*|neveux?|nieces?|petite?s?-\w+|arriere-\w+|conjointe?|epoux|epouse|mari|femme|homme|garcon|bebe|enfant|deceased|died|born|aged|healthy|alive|with|and|the)$/;
-    var NOT_FIRST_NAME = /^(?:pere|mere|frere|soeur|fils|fille|enfants?|oncle|tante|cousine?|neveu|niece|patiente?|madame|monsieur|mme|mlle|elle|il|lui|celle|celui|jumeaux|jumelles?|jumeau|gpp|gmp|gpm|gmm|grand-\w+|demi-\w+|tous|toutes|ils|elles|father|mother|brother|sister|son|daughter|she|he)$/;
+    var NOT_FIRST_NAME = /^(?:pere|mere|freres?|soeurs?|fils|filles?|enfants?|oncles?|tantes?|cousine?s?|neveux?|nieces?|patiente?|madame|monsieur|mme|mlle|elle|il|lui|celle|celui|jumeaux|jumelles?|jumeau|gpp|gmp|gpm|gmm|grand-\w+|demi-\w+|tous|toutes|ils|elles|father|mother|brother|sister|son|daughter|she|he)$/;
     var ROLE_SEX = { index: '', father: 'M', mother: 'F', gpp: 'M', gmp: 'F', gpm: 'M', gmm: 'F' };
     var POSSESS = /(?:^|\s)(?:a eu|a|avait|aurait|ont|avaient|has|had|have)\s+(?:aussi\s+|egalement\s+|also\s+|encore\s+)?$|^\s*:?\s*$/;
     var AND = /^\s*(?:,|et|and|ainsi que)?\s*$/;
@@ -896,6 +943,21 @@
         // "le conjoint de Claire, Julien… ; il a été élevé par sa mère biologique": the partner's family, not placed
         var partnerTalk = false, partnerSkip = null, lastDisease = null, tableSex = '';
         var roles = {};
+        // "Père de Mme Claire V. né en 1938 … Cancer du côlon à 62 ans. Fratrie de 3 : …": the rest of the line is about him
+        var otherLine = false;
+        // the words of the name after a title ("Mme Claire VERNOUX"), to tell the index case from someone else
+        function civilWords(at) {
+            var m = CIVIL.exec(norm.src.slice(Math.max(0, at - 1)));
+            if (!m || m.index > 1) return null;
+            return normalise(m[2]).text.replace(/\./g, ' ').trim().split(/\s+/).filter(Boolean);
+        }
+        function otherCivil(sentenceBase) {
+            return function (i) {
+                if (!civilOfIndex) return false;
+                var mine = civilWords(civilOfIndex.at), here = civilWords(norm.map[sentenceBase + i]);
+                return !!(mine && here && mine.length && here.length && !here.some(function (w) { return mine.indexOf(w) >= 0; }));
+            };
+        }
 
         function person(p) {
             p.id = persons.length;
@@ -952,7 +1014,7 @@
         var splitter = /[^.;!?\n]+/g, sm;
         while ((sm = splitter.exec(norm.text)) !== null) {
             var sentence = sm[0], base = sm.index;
-            var toks = tokens(sentence);
+            var toks = tokens(sentence, { otherCivil: otherCivil(base), capital: function (i) { return new RegExp('^[' + UP + ']').test(norm.src[norm.map[base + i]] || ''); } });
             if (toks.droppedCivil.length && !civilOfIndex) civilOfIndex = { at: norm.map[base + toks.droppedCivil[0].start] };
             toks.forEach(function (t) { t.sentence = sentence; });
             // "le fils de sa sœur", "fille de son frère", "fils d'un oncle": a child of the relative named next
@@ -995,6 +1057,16 @@
             while (bk >= 0 && norm.text[bk] === ' ') bk--;
             var lineFirst = bk < 0 || norm.text[bk] === '\n';
             if (lineFirst) lineSubject = null;
+            if (lineFirst) otherLine = false;
+            // "Père de Mme Claire V. (the index case's daughter) né en 1938", "GPP de Mme Claire V.", "Enfants de Mme Claire V. :":
+            // relatives of someone else, listed for the user with the rest of the line, never given to the index case's relatives
+            var firstKin = toks.filter(function (x) { return x.type !== 'branch'; })[0];
+            if (otherLine || (firstKin && firstKin.ofOther)) {
+                otherLine = true;
+                skip(originalOf(norm, base, base + sentence.length).trim(), 'relative');
+                continue;
+            }
+            var childList = null;
 
             var PARTNER = /\b(?:conjointe?|epoux|epouse|mari|compagnon|compagne|partner|husband|wife)\b/;
             var partnerBefore = partnerTalk;
@@ -1037,6 +1109,8 @@
                     var oAt = norm.map[base + t.ofCivil], om = CIVIL.exec(norm.src.slice(Math.max(0, oAt - 1)));
                     if (om && om.index <= 1) { var oEnd = oAt - 1 + om.index + om[0].length; while (base + t.end < norm.text.length && t.end < sentence.length && norm.map[base + t.end] < oEnd) t.end++; }
                 }
+                if (t.ofOther) { skip(raw(t), 'relative'); t.skipped = unhandled[unhandled.length - 1]; prev = t; return; }
+                if (t.type === 'childList') { childList = { at: t.start }; prev = t; return; }
                 t.chez = /^(?:chez|in)\b/.test(sentence.slice(t.start, t.end)) || /\b(?:chez|in)\s+(?:(?:son|sa|ses|le|la|les|l|leur|leurs|his|her|their|the)\s+)?$|\b(?:chez|in)$/.test(gapBefore);
                 if (t.type === 'branch') { branch = t.side; }
                 else if (t.type === 'sibship') {
@@ -1179,7 +1253,17 @@
                         if (groups[g].kind === t.kind && (t.sex === 'U' || groups[g].sex === t.sex || groups[g].sex === 'U')) { t.targets = groups[g].members; break; }
                     }
                 } else if (t.type === 'subset') {
+                    if (t.nameAt != null) {
+                        var sw = originalOf(norm, base + t.nameAt, base + t.nameEnd).split(/\s+/);
+                        var capital = function (w) { return new RegExp('^[' + UP + ']').test(w); };
+                        if (!capital(sw[0]) || NOT_FIRST_NAME.test(normalise(sw[0]).text.trim()) || NOT_A_NAME.test(normalise(sw[0]).text.trim())) { prev = t; return; }
+                        t.givenName = sw.length === 2 && sw[1].length > 1 && sw[1] === sw[1].toUpperCase() ? sw[1] + ' ' + sw[0] : sw[0];
+                    }
                     var fromG = t.enumerated && enumGroup && enumGroup.members.some(unlisted) ? enumGroup : lastGroup;
+                    // "Sa mère a 2 filles dont Laure qui…", the two not placed: Laure with them, in the same passage
+                    if (t.givenName && prev && prev.skipped && prev.type === 'group') {
+                        t.skipped = prev.skipped; t.end = t.start; prev = t; return;     // its text follows, with what is said of her
+                    }
                     if (fromG) {
                         var pick = fromG.members.filter(function (p) { return !p.inSubset; }).slice(0, t.n);
                         pick.forEach(function (p) {
@@ -1188,18 +1272,51 @@
                         });
                         t.targets = pick;
                         t.group = fromG;
+                        if (t.givenName && pick.length === 1) pick[0].firstName = t.givenName;
                         if (pick.length === 1) lastSingle = pick[0];
                         if (t.enumerated) lastSingleSince = true;
+                    }
+                } else if (t.type === 'named' && t.civilOther) {
+                    // "Mme Claire VERNOUX née le 03/06/1976": someone else than the index case, by her title and name
+                    var oAt_ = norm.map[base + t.start], oid = identity(norm.src.slice(Math.max(0, oAt_ - 1)));
+                    var om_ = CIVIL.exec(norm.src.slice(Math.max(0, oAt_ - 1)));
+                    if (om_ && om_.index <= 1) { var oEnd_ = oAt_ - 1 + om_.index + om_[0].length; while (t.end < sentence.length && norm.map[base + t.end] < oEnd_) t.end++; }
+                    var oName = (oid && oid.civilName) || (om_ ? om_[2].trim() : '');
+                    var oKid = childList && t.start > childList.at;
+                    if (prev && (prev.type === 'person' || prev.type === 'group') && prev.targets.length === 1 && prev.targets[0].role !== 'index' && /^\s*,?\s*$/.test(gapBefore)) {
+                        t.targets = prev.targets.slice();                 // "Sa fille, Mme Claire VERNOUX, …"
+                    } else if (oKid) {
+                        t.targets = [person({ role: 'child', sex: t.sex, match: false })];
+                    } else { skip(raw(t), 'relative'); t.skipped = unhandled[unhandled.length - 1]; }
+                    if (t.targets.length) {
+                        if (t.sex !== 'U' && (t.targets[0].sex || 'U') === 'U') t.targets[0].sex = t.sex;
+                        t.targets[0].firstName = t.targets[0].firstName || oName;
+                        lastSingle = t.targets[0]; remember(lastSingle); lastSingleSince = true;
                     }
                 } else if (t.type === 'named') {
                     // "Claire née en 1966": in capitals in the letter, one of the brothers and sisters listed
                     var nm = raw(t);
-                    var namedFrom = sibship && sibship.members.some(function (p) { return !p.pooled && !p.inSubset; }) ? 'pool'
+                    // "Yvonne GARNIER": the surname in capitals ("GARNIER Yvonne", as in the table); any other word is not part of the name
+                    if (t.firstLen && t.firstLen < t.end - t.start) {
+                        var nw = nm.split(/\s+/);
+                        if (nw.length === 2 && nw[1].length > 1 && nw[1] === nw[1].toUpperCase() && !NOT_NAMES.test(nw[1])) nm = nw[1] + ' ' + nw[0];
+                        else { t.end = t.start + t.firstLen; nm = raw(t); }
+                    }
+                    var namedFrom = childList && t.start > childList.at ? 'children' : sibship && sibship.members.some(function (p) { return !p.pooled && !p.inSubset; }) ? 'pool'
                                   : enumGroup && enumGroup.kind === 'sibling' && enumGroup.members.some(unlisted) ? 'enum' : sibship ? 'extra' : '';
-                    if (namedFrom && new RegExp('^[' + UP + ']').test(nm) && !NOT_FIRST_NAME.test(normalise(nm).text.trim())) {
+                    // "dont un qui a eu une fille, Lucienne décédée à 46 ans": the name of the one just named, not one more
+                    if (prev && prev.type !== 'named' && prev.targets && prev.targets.length === 1 && prev.targets[0].role !== 'index' && /^\s*,\s*$/.test(gapBefore)) namedFrom = 'same';
+                    if (namedFrom === 'same') {
+                        t.targets = prev.targets.slice();
+                        if (t.sex !== 'U' && (t.targets[0].sex || 'U') === 'U') t.targets[0].sex = t.sex;
+                        t.targets[0].firstName = t.targets[0].firstName || nm;
+                        lastSingle = t.targets[0]; lastSingleSince = true;
+                    }
+                    else if (namedFrom && new RegExp('^[' + UP + ']').test(nm) && !NOT_FIRST_NAME.test(normalise(nm).text.trim())) {
                         var np;
                         if (namedFrom === 'pool') { np = sibship.members.filter(function (p) { return !p.pooled && !p.inSubset; })[0]; np.pooled = true; }
                         else if (namedFrom === 'enum') { np = enumGroup.members.filter(unlisted)[0]; np.inSubset = true; }
+                        else if (namedFrom === 'children') np = person({ role: 'child', sex: 'U', match: false });
                         else { np = person({ role: sibship.spec.role, sex: 'U', side: sibship.spec.side, ownerId: sibship.spec.ownerId, match: false }); overCount(); }
                         if (t.sex !== 'U') np.sex = t.sex;
                         np.firstName = nm;
@@ -1440,7 +1557,7 @@
                     OUTCOMES.forEach(function (k) { if (a[k]) { moved[k] = a[k]; delete a[k]; } });
                     merge(role('index').attrs, moved);
                 }
-                if (t.type === 'named') a.civil = t.targets[0].firstName;
+                if (t.type === 'named' || (t.givenName && t.targets.length === 1)) a.civil = t.targets[0].firstName || '';
                 else if (t.targets.length === 1 && t.type !== 'pronoun' && (t.targets[0].role !== 'index' || (!t.civil && !civilOfIndex))) {
                     // "sa sœur jumelle, Chloé", "chez le propositus, Léo, 5 ans", "un petit frère de 2 ans, Mathis,"
                     var after_ = norm.src.slice(norm.map[base + t.end] || 0);
@@ -1473,7 +1590,8 @@
                 // "Sa mère, sa tante maternelle et sa grand-mère maternelle ont eu un cancer du sein": a plural
                 // verb after relatives only listed: what follows is said of each of them
                 var shared = t.targets.slice();
-                if (!t.chez && /^\s*(?:ont|sont|avaient|etaient|seraient|auraient|have|had|were|are)\b/.test(sentence.slice(t.end, next0(k)))) {
+                // "GPP et GMP décédés sans plus d'information": a plural participle too
+                if (!t.chez && /^\s*(?:ont|sont|avaient|etaient|seraient|auraient|have|had|were|are|(?:tous (?:les )?deux |toutes (?:les )?deux )?(?:decedes|decedees|morts|mortes))\b/.test(sentence.slice(t.end, next0(k)))) {
                     for (var j = k; j > 0; j--) {
                         var pj = toks[j - 1];
                         if (!(pj.type === 'person' && pj.targets.length && AND.test(sentence.slice(pj.end, toks[j].start)))) break;
@@ -1481,12 +1599,21 @@
                     }
                 }
                 shared = shared.slice(t.targets.length).reverse().concat(t.targets);          // in the order of the text
+                // "Son père et sa mère décédés à 80 et 85 ans": one age at death each, in that order
+                if (shared.length > 1 && a.deathAge != null) {
+                    var dlist = view.text.match(/\b(?:decedee?s|mort(?:e)?s|dcd)\s+(?:a|at)\s+((?:\d{1,3}\s*(?:ans)?\s*(?:,|et|and)\s*)+\d{1,3})\s*(?:ans|years?)?\b/);
+                    var dEach = dlist ? dlist[1].match(/\d{1,3}/g).map(Number) : null;
+                    if (dEach && dEach.length === shared.length) {
+                        shared.forEach(function (p, i) { var ai = JSON.parse(JSON.stringify(a)); ai.deathAge = dEach[i]; merge(p.attrs, ai); });
+                        shared = [];
+                    } else if (dEach) a.deathAge = null;                                // not as many ages as people: none
+                }
                 // "Sa mère et sa sœur ont eu un cancer du sein à 45 et 50 ans": one each, in that order
                 if (!each && shared.length > 1 && a.diseases.length === shared.length && a.diseases.every(function (d) { return d.label === a.diseases[0].label && d.age != null; })) {
                     shared.forEach(function (p, i) { var ai = JSON.parse(JSON.stringify(a)); ai.diseases = [a.diseases[i]]; merge(p.attrs, ai); });
                 }
                 else if (each) t.targets.forEach(function (p, i) { if (hasAttributes(each[i])) merge(p.attrs, each[i]); });
-                else if (hasAttributes(a)) shared.forEach(function (p) { merge(p.attrs, a); });
+                else if (hasAttributes(a) && shared.length) shared.forEach(function (p) { merge(p.attrs, a); });
                 // "pour l'un…, pour l'autre…, également décédés": the death is said of the whole group
                 if (a.deathPlural && t.type === 'subset' && t.group) t.group.members.forEach(function (p) { p.attrs.deceased = true; });
             });

@@ -494,6 +494,28 @@ unit('D13: the partner\'s daughter has the partner as a parent, not the index ca
   const p = plan('Son mari a une fille d\'un premier mariage.'), d = row(p, 'Fille de Conjoint(e)'), c = row(p, 'Conjoint(e)'), idx = p.rows.find(r => r.proband === true || r.proband === 'true');
   expect(d.FathID === c.IndivID && d.MothID !== idx.IndivID && row(p, 'Autre conjoint(e) de Conjoint(e)').IndivID === d.MothID, JSON.stringify(p.rows.slice(-3)));
 });
+// texte 76: someone else than the index case, named by a title ("Père de Mme Claire V.", "GPP de Mme Claire V."):
+// listed with the rest of the line, never given to the index case's father or grandparents
+same('Madame Odette FAVIER. Père de Mme Claire VERNOUX né en 1938, cancer du côlon à 62 ans. Fratrie de 3 : 2 frères.\nGPP de Mme Claire VERNOUX décédé à 85 ans.\nSa mère est décédée à 80 ans.',
+  '~Index: FAVIER Odette / ~Mère: décédé(e) (80 ans) ! Père de Mme Claire VERNOUX né en 1938, cancer du côlon à 62 ans [relative] | Fratrie de 3 : 2 frères [relative] | GPP de Mme Claire VERNOUX décédé à 85 ans [relative]');
+// "Enfants de Mme X : Brigitte née en 1964 (…) et Mme Claire V. née le …": the children listed, by first name or by title
+same('Madame Odette FAVIER. Enfants de Mme Odette FAVIER : Brigitte née en 1964, cancer du sein à 51 ans (3 enfants) et Mme Claire VERNOUX née le 03/06/1976 (1 fils né en 2006).',
+  '~Index: FAVIER Odette / +Conjoint(e) / +Fille: cancer sein (51 ans), Brigitte, né(e) en 1964 / +Conjoint(e) de Fille / +Petit-enfant / +Petit-enfant2 / +Petit-enfant3 / +Fille2: VERNOUX Claire, né(e) le 03/06/1976 (50 ans) / +Conjoint(e) de Fille2 / +Petit-fils: né(e) en 2006');
+// "sous tutelle de Mme Claire V.": only named, nobody added
+same('Madame Odette FAVIER. Sa sœur Yvonne, sous tutelle de Mme Claire VERNOUX (pas d\'enfant), a eu un cancer du sein à 62 ans.', '~Index: FAVIER Odette / +Sœur: cancer sein (62 ans), Yvonne');
+// a sibship listed by first names, with a death or a date ("née 12/05/1937") and a surname in capitals
+same('Fratrie de 3 : Josette décédée à 61 ans d\'un cancer du sein et Yvonne GARNIER née 12/05/1937, cancer du sein à 62 ans.',
+  '+Sœur: cancer sein (61 ans), Josette, décédé(e) (61 ans) / +Sœur2: cancer sein (62 ans), GARNIER Yvonne, né(e) le 12/05/1937 (89 ans)');
+// "GPP et GMP décédés": both; "décédés à 80 et 85 ans": one age each
+same('GPP et GMP décédés sans plus d\'information. Son père et sa mère décédés à 80 et 85 ans.',
+  '+Grand-Père pat: décédé(e) / +Grand-Mère pat: décédé(e) / ~Père: décédé(e) (80 ans) / ~Mère: décédé(e) (85 ans)');
+same('Son père et sa mère décédés à 80, 85 et 90 ans.', '~Père: décédé(e) / ~Mère: décédé(e)');
+// an analysis with no result: in the comment
+same('Sa sœur a eu un cancer du sein à 51 ans, analyse des gènes BRCA1 et BRCA2 en 2016.', '+Sœur: cancer sein (51 ans), analyse BRCA1/BRCA2 (2016)');
+// "dont Laure": one of them, by her name; "décédé de fait de guerre": not a disease
+same('Sa sœur a 2 filles dont Laure qui a eu un cancer du sein à 40 ans. Son oncle maternel est décédé de fait de guerre.',
+  '+Sœur / +Conjoint(e) de Sœur / +Nièce: cancer sein (40 ans), Laure / +Nièce2 / +Grand-Père mat / +Grand-Mère mat / +Oncle mat: décédé(e)');
+same('Sa mère a 2 filles dont Laure qui a eu un cancer du sein à 40 ans.', ' ! 2 filles dont Laure qui a eu un cancer du sein à 40 ans [relative]');
 // the corpus of invented histories (free-text-corpus/, plan in PLAN.md): every text read as a clinician expects
 unit('free-text corpus: every text read as expected (free-text-corpus/run.js)', () => {
   const bad = require('./free-text-corpus/run.js').all().filter(c => !c.result.pass).map(c => c.name);
