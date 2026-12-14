@@ -53,7 +53,9 @@ function Root() {
     else setMode(id);
   }, []);
   const handleBack = useCallback(() => {
-    if (STATIC) window.location.href = 'index.html';
+    // Static build: every tool page (genotree/*.html) returns to GeneTree's
+    // home page (/GeneTree/).
+    if (STATIC) window.location.href = '../';
     else setMode('home');
   }, []);
 
