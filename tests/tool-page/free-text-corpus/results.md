@@ -1,6 +1,6 @@
 # Résultats du corpus texte libre
 
-`js/text-family.js` du 2026-12-12. 75/75 textes justes · personnes 553/553 (100 %) · détails 547/547 (100 %) · en trop 0 · signalés 13/13.
+`js/text-family.js` du 2026-12-14. 76/76 textes justes · personnes 575/575 (100 %) · détails 574/574 (100 %) · en trop 0 · signalés 17/17.
 
 | Texte | | Personnes | Détails | En trop | Signalés |
 |---|---|---|---|---|---|
@@ -79,3 +79,4 @@
 | 73-franglais-genetique | OK | 15/15 | 15/15 | 0 |  |
 | 74-fiche-obstetricale | OK | 14/14 | 14/14 | 0 |  |
 | 75-extraction-dpi-balises | OK | 11/11 | 19/19 | 0 |  |
+| 76-histoire-mere-et-branche-conjoint | OK | 22/22 | 27/27 | 0 | 4/4 |
