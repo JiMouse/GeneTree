@@ -916,7 +916,7 @@ const menuButton = async (page, label) => { await page.locator('#node_menu .nm-b
 const family = (page) => page.evaluate(() => JSON.parse(JSON.stringify(pedcache.current(opts))));
 const childrenOf = (ds, name) => ds.filter(p => p.mother === name || p.father === name);
 
-test('33. a click on a person opens his/her floating menu; Ctrl+click only selects; a double-click or "Modifier la fiche…" opens the editor; no icons on hover', 'fr', async (page) => {
+test('33. a click on a person opens his/her floating menu and his/her editor docked on the right of the drawing; Ctrl+click only selects; a double-click opens the editor; no icons on hover', 'fr', async (page) => {
   await drawExtended(page);
   const icons = await page.evaluate(() => $('#pedigree .settings, #pedigree .addchild, #pedigree .addsibling, #pedigree .delete').length);
   expect(icons === 0, 'hover icons drawn: ' + icons);
@@ -925,26 +925,27 @@ test('33. a click on a person opens his/her floating menu; Ctrl+click only selec
 
   await clickPerson(page, 'proband');
   expect(await menuTitle(page) === proband, 'menu after a click on the index case: ' + (await menuTitle(page)));
-  expect(await editorTitle(page) === null, 'editor opened by a single click');
+  expect(await editorTitle(page) === proband, 'editor not opened by a single click: ' + (await editorTitle(page)));
+  // the editor is docked in the panel beside the drawing, the menu has no "Modifier la fiche…"
+  expect(await page.evaluate(() => $('#pedigree_side .nm-editor:visible').length === 1 && $('#pedigree_area').hasClass('gt-side-open')), 'editor not docked');
+  expect(await page.evaluate(() => $('#node_menu .nm-edit').length) === 0, '"Modifier la fiche…" in the menu while the editor is docked');
   // the index case cannot be deleted
   expect(await page.evaluate(() => $('#node_menu .nm-delete').prop('disabled')), 'delete enabled for the index case');
 
-  // another person: the menu moves to him; a click elsewhere and Esc close it
+  // another person: the menu and the editor move to him; a click elsewhere and Esc close the menu
   await clickPerson(page, father.name);
   expect(await menuTitle(page) === father.display_name, 'menu after a click on the father: ' + (await menuTitle(page)));
+  expect(await editorTitle(page) === father.display_name, 'editor after a click on the father: ' + (await editorTitle(page)));
   await page.mouse.click(5, 5); await page.waitForTimeout(200);
   expect(await menuTitle(page) === null, 'menu kept after a click elsewhere');
   await clickPerson(page, father.name); await page.keyboard.press('Escape'); await page.waitForTimeout(200);
   expect(await menuTitle(page) === null, 'menu kept after Esc');
+  await page.evaluate(() => $('#node_properties').dialog('close'));
+  expect(await page.evaluate(() => !$('#pedigree_area').hasClass('gt-side-open') && !$('#pedigree_side').is(':visible')), 'panel kept after the editor closed');
 
   // Ctrl+click: selection only
   await clickPerson(page, father.name, 'Control');
   expect(await menuTitle(page) === null && await editorTitle(page) === null, 'Ctrl+click opened something');
-
-  // "Modifier la fiche…"
-  await clickPerson(page, 'proband'); await menuButton(page, 'Modifier la fiche');
-  expect(await editorTitle(page) === proband && await menuTitle(page) === null, 'editor from the menu: ' + (await editorTitle(page)));
-  await page.evaluate(() => $('#node_properties').dialog('close'));
 
   // double-click: the editor at once, the zoom unchanged
   const zoom = await page.evaluate(() => $('#pedigree .diagram').attr('transform'));
@@ -952,6 +953,41 @@ test('33. a click on a person opens his/her floating menu; Ctrl+click only selec
   await page.mouse.dblclick(s.x, s.y); await page.waitForTimeout(400);
   expect(await editorTitle(page) === father.display_name, 'editor after a double-click: ' + (await editorTitle(page)));
   expect(await page.evaluate(() => $('#pedigree .diagram').attr('transform')) === zoom, 'the double-click zoomed the drawing');
+});
+
+test('33b. wide screen: the page and the drawing use the width of the window; the docked editor narrows the drawing, which keeps its person in view; a deleted person closes it', 'fr', async (page) => {
+  await page.setViewportSize({ width: 1920, height: 1000 }); await page.waitForTimeout(400);
+  await drawExtended(page);
+  const full = await page.evaluate(() => ({ svg: +$('#pedigree svg').attr('width'), col: $('#pedigrees').width(), main: $('.container.gt-wide').last().outerWidth(), h: +$('#pedigree svg').attr('height') }));
+  expect(full.main > 1700 && full.svg === Math.floor(full.col) && full.svg > 1600 && full.h > 500, 'not wide: ' + JSON.stringify(full));
+  // the panel opens beside the drawing, as tall as it, and the drawing gets narrower
+  const ds = await family(page);
+  const idx = ds.find(p => p.proband);
+  await clickPerson(page, 'proband');
+  const docked = await page.evaluate(() => {
+    const side = $('#pedigree_side')[0].getBoundingClientRect(), svg = $('#pedigree svg')[0].getBoundingClientRect();
+    return { svg: +$('#pedigree svg').attr('width'), sideLeft: side.left, svgRight: svg.right, sideH: side.height, pedH: $('#pedigrees')[0].getBoundingClientRect().height };
+  });
+  expect(docked.svg <= full.svg - 300 && docked.sideLeft >= docked.svgRight && Math.abs(docked.sideH - docked.pedH) < 2, 'panel: ' + JSON.stringify(docked));
+  // the menu stays left of the panel
+  const menuRight = await page.evaluate(() => $('#node_menu')[0].getBoundingClientRect().right);
+  expect(menuRight <= docked.sideLeft, 'menu over the panel: ' + menuRight + ' > ' + docked.sideLeft);
+  // the index case is still inside the drawing
+  expect(await page.evaluate(() => pzoom.fits_in_view(opts)) || await page.evaluate((n) => {
+    const g = $('#pedigree .diagram > g').filter(function () { return this.__data__ && this.__data__.data.name === n; })[0];
+    const r = g.getBoundingClientRect(), svg = $('#pedigree svg')[0].getBoundingClientRect();
+    return r.left >= svg.left && r.right <= svg.right;
+  }, idx.name), 'index case out of view');
+  // a brother added and deleted from his own panel: the panel closes
+  await menuButton(page, 'Frère');
+  const bro = (await family(page)).find(p => p.mother === idx.mother && p.name !== idx.name);
+  await page.keyboard.press('Escape');
+  await clickPerson(page, bro.name);
+  expect(await editorTitle(page) === (bro.display_name || bro.name), 'editor of the brother: ' + (await editorTitle(page)));
+  await menuButton(page, 'Supprimer');
+  expect(await editorTitle(page) === null && !(await page.evaluate(() => $('#pedigree_area').hasClass('gt-side-open'))), 'panel kept for a deleted person');
+  const after = await page.evaluate(() => +$('#pedigree svg').attr('width'));
+  expect(after === full.svg, 'drawing not wide again: ' + after);
 });
 
 test('34. floating menu: son, daughter, brother, sister, partner, twin added; the menu stays on the person; one Ctrl+Z step each', 'fr', async (page) => {
@@ -1046,7 +1082,7 @@ test('34d. floating menu: delete a person (index case and ancestors refused); th
   const bro = ds.find(p => p.mother === idx.mother && p.name !== idx.name);
   await page.keyboard.press('Escape');
   await clickPerson(page, bro.name);
-  expect(await page.evaluate(() => $('#node_menu .nm-edit').text()) === 'Edit details…', 'menu in English: ' + (await page.evaluate(() => $('#node_menu').text())));
+  expect(await page.evaluate(() => $('#node_menu .nm-section').first().text()) === 'Add a relative' && await editorTitle(page) === (bro.display_name || bro.name), 'menu in English: ' + (await page.evaluate(() => $('#node_menu').text())));
   await page.keyboard.press('Escape');                       // the card of the brother may cover his mother
   await clickPerson(page, idx.mother);
   expect(await menuTitle(page) !== null && await page.evaluate(() => $('#node_menu .nm-delete').prop('disabled')), 'delete enabled for the mother of the index case');
