@@ -415,6 +415,10 @@
       var extra = this.settings.cellClass.call(this, r, p.prop, this.data);
       if (extra) td.className += ' ' + extra;
     }
+    if (typeof this.settings.cellTitle === 'function') {   // tooltip from the row's data (a warning)
+      var title = this.settings.cellTitle.call(this, r, p.prop, this.data);
+      if (title) td.title = title; else td.removeAttribute('title');
+    }
     td.innerHTML = '';
     if (typeof p.renderer === 'function') p.renderer.call(this, this, td, r, c, p.prop, value, p);
     else if (p.type === 'checkbox') {

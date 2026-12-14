@@ -31,6 +31,9 @@
 .dg-table td.gt-index-mother { background: #fbdbe7; }
 .dg-table td.dg-sel.gt-index-father { background-color: #bcd7f3; }
 .dg-table td.dg-sel.gt-index-mother { background-color: #f3c3d5; }
+/* age at diagnosis above the age of the person */
+.dg-table td.gt-dx-over-age { background: #ffe0b2; color: #9a3412; font-weight: bold; }
+.dg-table td.dg-sel.gt-dx-over-age { background-color: #fdba74; }
 .dg-table td.dg-list::after { content: '\25BE'; color: #8aa3bb; margin-left: 4px; font-size: 10px; }
 .dg-table td input[type=checkbox] { margin: 0; vertical-align: middle; cursor: pointer; }
 

@@ -572,6 +572,7 @@ h += "<div class='nm-section'>" + esc(lang.diagnosticAge) + "</div><div class='n
 			     "</label>";
 		});
 		h += rows.filled + rows.empty + "</div>";
+		h += "<div class='nm-warn' id='id_dx_warn' role='alert' style='display:none'></div>";
 
 		// other details (comment, name, date of birth…)
 		var other = "";
@@ -601,6 +602,19 @@ h += "<div class='nm-section'>" + esc(lang.diagnosticAge) + "</div><div class='n
 		$('#node_properties .nm-disease input').on('input change', function() {
 			$(this).closest('.nm-disease').toggleClass('nm-filled', this.value !== '' || $(this).data('noage') === 1);
 		});
+		// warning: an age at diagnosis above the age (age at death if deceased); the values are kept
+		function checkDiagnosisAges() {
+			if (typeof diagnosisAboveAge !== 'function') return;
+			var age = $('#id_age').val(), names = [];
+			$('#node_properties .nm-disease').each(function () {
+				var input = $(this).find('input'), bad = diagnosisAboveAge(input.val(), age).length > 0;
+				$(this).toggleClass('nm-dx-over-age', bad);
+				if (bad) names.push($(this).find('span').text() + ' (' + input.val() + ')');
+			});
+			$('#id_dx_warn').text(names.length ? lang.ui_v_dx_age + ' ' + names.join(', ') : '').toggle(names.length > 0);
+		}
+		$('#id_age, #node_properties .nm-disease input').on('input change', checkDiagnosisAges);
+		checkDiagnosisAges();
 		pedigree_form.update(opts);
 		return;
     }
