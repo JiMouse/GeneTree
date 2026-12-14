@@ -281,6 +281,8 @@
 				if(name.indexOf("_diagnosis_age") > -1 && $("#id_approx").is(':checked'))
 					val = round5(val);
 				person[name] = val;
+			} else if($(this).data('noage') === 1) {
+				person[name] = '';      // a disease without age (person editor): kept
 			} else {
 				delete person[name];
 			}
