@@ -755,6 +755,20 @@ function diagnosisAboveAge(diagnosis, age) {
         .filter(function(d) { return /^\d+$/.test(d) && parseInt(d, 10) <= 150 && parseInt(d, 10) > a; });
 }
 
+// Person editor of the drawing: the age and the year of birth of a living person follow each
+// other, as in the table (year of birth = this year - age). For a deceased person the age is the
+// age at death: nothing is filled in. field is 'age' or 'yob', value the number typed.
+// Returns the value of the other field, or null to leave it as it is (empty, not a whole number,
+// out of range: a year being typed, "198", gives nothing).
+function linkedAgeYob(field, value, dead, year) {
+    let v = String(value === undefined || value === null ? '' : value).trim();
+    if (dead || !/^\d+$/.test(v)) return null;
+    v = parseInt(v, 10);
+    if (field === 'age') return (v <= 120) ? String(year - v) : null;
+    if (field === 'yob') return (v >= 1900 && v <= year) ? String(year - v) : null;
+    return null;
+}
+
 // Text of the message that blocks the download
 function canriskAgeMessage(errors) {
     return boadicea.disease + '\n   - ' + errors.join('\n   - ');

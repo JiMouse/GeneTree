@@ -1132,6 +1132,31 @@ test('35. the person editor (look of the floating menu): sex, status, chips and 
   expect(first[0] === 'id_cancer_sein_diagnosis_age_0' && first[1] && first[2] === '1', 'reopened: ' + JSON.stringify(first));
 });
 
+test('35b. the person editor: the age of a living person fills in the year of birth and the reverse (as the table); a deceased person\'s age at death fills in nothing', 'fr', async (page) => {
+  await drawExtended(page);
+  const gm = (await family(page)).find(p => / /.test(p.display_name || ''));
+  const s = await symbol(page, gm.name); await page.mouse.dblclick(s.x, s.y); await page.waitForTimeout(400);
+  const fields = () => page.evaluate(() => [$('#id_age').val(), $('#id_yob').val()]);
+  const saved = async () => { const p = (await family(page)).find(x => x.name === gm.name); return [String(p.age || ''), String(p.yob || '')]; };
+  // age typed: year of birth filled in at once, both saved
+  await page.fill('#id_age', ''); await page.fill('#id_yob', '');
+  await page.type('#id_age', '40');
+  expect(JSON.stringify(await fields()) === '["40","1986"]', 'age 40 typed: ' + JSON.stringify(await fields()));
+  await page.press('#id_age', 'Tab'); await page.waitForTimeout(400);
+  expect(JSON.stringify(await saved()) === '["40","1986"]', 'saved: ' + JSON.stringify(await saved()));
+  // year typed digit by digit: the age follows once the year is whole
+  await page.fill('#id_yob', ''); await page.type('#id_yob', '1950');
+  expect(JSON.stringify(await fields()) === '["76","1950"]', 'year 1950 typed: ' + JSON.stringify(await fields()));
+  await page.press('#id_yob', 'Tab'); await page.waitForTimeout(400);
+  expect(JSON.stringify(await saved()) === '["76","1950"]', 'saved: ' + JSON.stringify(await saved()));
+  const row = (await data(page)).find(r => r.Name === gm.display_name);
+  expect(String(row.Age) === '76' && String(row.Yob) === '1950', 'table: ' + JSON.stringify([row.Age, row.Yob]));
+  // deceased: the age is the age at death, the year of birth kept
+  await page.locator('#id_status .nm-seg-item', { hasText: 'décédé' }).click(); await page.waitForTimeout(300);
+  await page.fill('#id_age', ''); await page.type('#id_age', '70'); await page.press('#id_age', 'Tab'); await page.waitForTimeout(400);
+  expect(JSON.stringify(await saved()) === '["70","1950"]', 'deceased, saved: ' + JSON.stringify(await saved()));
+});
+
 // The table and the drawing follow each other (js/main_front.js, tableTreeSync): no button
 const undoCount = (page) => page.evaluate(() => Number(pedcache.get_count(opts)));
 const syncMessage = (page) => page.evaluate(() => $('#syncProblem').is(':visible') ? $('#syncProblem').text().replace(/\s+/g, ' ').trim() : '');
