@@ -111,6 +111,9 @@
 .nm-disease .nm-input { width: 52px; flex: none; height: 26px; padding: 2px 6px; text-align: right; }
 .nm-disease.nm-filled { background: #f8fafc; }
 .nm-disease.nm-filled span { color: #1e293b; font-weight: 600; }
+.nm-disease.nm-dx-over-age { background: #fff7ed; }
+.nm-disease.nm-dx-over-age .nm-input { border-color: #ea580c; color: #9a3412; }
+.nm-warn { margin: 6px 0 2px; padding: 6px 8px; border-radius: 8px; background: #fff7ed; border: 1px solid #fdba74; color: #9a3412; font-size: 12px; }
 .nm-dot { width: 9px; height: 9px; border-radius: 50%; flex: none; box-shadow: 0 0 0 1px rgba(0, 0, 0, .08); }
 .nm-chip.nm-ro span { cursor: default; opacity: .8; }
 .nm-chip.nm-ro span:hover { background: inherit; }
