@@ -6,15 +6,11 @@ $(document).ready(function(){
 	var sex;
 	var width;
 	width = ($(window).width() > 400 ? 480 : $(window).width()- 30)
+	// same look as the person editor of the pedigree (.nm-editor, css/pedigreejs.css)
 	dialog = $( "#supp_info" ).dialog({
 		autoOpen: false,
 		classes: {
-			"ui-dialog": "custom-background",
-			"ui-dialog-titlebar": "custom-theme",
-			"ui-dialog-title": "custom-theme text-center",
-			// "ui-dialog-titlebar-close":"custom-btn",
-			"ui-dialog-content": "custom-background",
-			"ui-dialog-buttonpane": "custom-background"
+			"ui-dialog": "nm-editor gt-info-dialog"
 		},
 		width: width,
 		maxHeight: 700,
@@ -27,6 +23,8 @@ $(document).ready(function(){
 		}
 	})
 	$(".ui-dialog-buttonset .ui-button").addClass('custom-btn');
+	$(".gt-info-dialog .ui-dialog-buttonset .ui-button").removeClass('custom-btn')
+		.first().addClass('gt-tb-btn gt-tb-primary').end().last().addClass('gt-tb-btn');
 
 	//switch proband
 	var probandSwith_dialog;

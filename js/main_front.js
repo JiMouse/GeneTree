@@ -357,6 +357,15 @@ $(document).ready(function() {
         loadFromHot();
     });
 
+    // "Nouvelle famille": Bootstrap closes a dropdown on any click; keep it open while its
+    // fields are used (a press inside the menu), close it after "Créer…" / "Ajouter…"
+    var famMenuPress = false;
+    $(document).on('mousedown touchstart', function (e) {
+        famMenuPress = $(e.target).closest('#dropdownFam .dropdown-menu').length > 0;
+    }).on('keydown', function () { famMenuPress = false; });
+    $('#dropdownFam').on('hide.bs.dropdown', function (e) {
+        if (famMenuPress) e.preventDefault();
+    });
     var fam = ['brother','sister','sibling','son','daughter','child','uncleP','auntP','uncleM','auntM'];
     $( "#clearFam" ).click(function(e) {
         $.each(fam, function(index, value) {
@@ -435,6 +444,7 @@ $(document).ready(function() {
 
         createFamily(famObj);
         loadFromHot();
+        $('#dropdownFam').removeClass('open'); // the menu stays open on its own clicks
     });
     $( "#submitAddBranch" ).click(function() {
         let famObj = {};
@@ -446,6 +456,7 @@ $(document).ready(function() {
 
         createFamily(famObj,hot);
         loadFromHot();
+        $('#dropdownFam').removeClass('open');
     });
 
     $( "#reset" ).click(function() {
