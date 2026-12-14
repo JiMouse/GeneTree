@@ -134,6 +134,7 @@ var opts = {
     'height': 500,
     'symbol_size': 30,
     'edit': true,
+    'node_menu': true,          // a click on a person opens the floating menu (js/node-menu.js)
     'zoomIn': .8,
     'zoomOut': 3.,
     'font_size': '0.75em',

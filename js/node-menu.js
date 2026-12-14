@@ -1,0 +1,331 @@
+// Floating menu of a person of the drawing (tool page).
+//
+// A click on a person opens a small card beside him/her, as in GenoTree
+// (genotree-src/src/components/FloatingNodeMenu.jsx): edit the details, add parents,
+// a partner, a brother or sister, a son or daughter, a twin, a pregnancy (ongoing,
+// FCS, MFIU, IMG), link to an existing partner, delete. It replaces the small icons
+// shown on hover (js/widgets.js keeps them for the pages that do not load this file).
+//
+// Each button uses the functions of js/pedigree.js the icons used, then rebuilds the
+// drawing and triggers fhChange: undo/redo and the table work as before.
+// The card follows its person when the drawing is zoomed or moved, can be dragged by
+// its title bar, stays open on the same person after an addition (to add several
+// children in a row), and closes with Esc, its ✕, or a click elsewhere.
+(function (NodeMenu, $) {
+	'use strict';
+
+	var menu = null;        // the card (HTML element)
+	var state = null;       // {opts, name, anchor, dx, dy}
+	var linking = null;     // {opts, name, sex}: waiting for the click on the partner
+	var banner = null;
+
+	function t(key) { return (window.lang && lang[key]) || key; }
+
+	function el(tag, cls, text) {
+		var e = document.createElement(tag);
+		if (cls) e.className = cls;
+		if (text !== undefined) e.textContent = text;
+		return e;
+	}
+
+	function button(cls, icon, label, action, title) {
+		var b = el('button', 'nm-btn ' + cls);
+		b.type = 'button';
+		if (icon) { var i = el('i', 'fa ' + icon); i.setAttribute('aria-hidden', 'true'); b.appendChild(i); }
+		b.appendChild(el('span', null, label));
+		if (title) b.title = title;
+		if (action) b.addEventListener('click', function (e) { e.stopPropagation(); action(); });
+		return b;
+	}
+
+	// ---------- data ----------
+
+	function current(opts) { return pedcache.current(opts); }
+
+	function person(opts, name) { return pedigree_util.getNodeByName(current(opts), name); }
+
+	// a person and all his/her ancestors (names)
+	function lineage(dataset, name) {
+		var seen = {}, todo = [name];
+		while (todo.length) {
+			var n = todo.pop();
+			if (seen[n]) continue;
+			seen[n] = true;
+			var p = pedigree_util.getNodeByName(dataset, n);
+			if (p && p.mother) todo.push(p.mother);
+			if (p && p.father) todo.push(p.father);
+		}
+		return seen;
+	}
+
+	// the index case and his/her ancestors cannot be deleted (as in the table)
+	function isLocked(dataset, name) {
+		var proband = dataset.filter(function (p) { return p.proband; })[0];
+		return !!(proband && lineage(dataset, proband.name)[name]);
+	}
+
+	// change a copy of the family, draw it again; keepOpen: the card stays on the same person
+	function apply(change, keepOpen) {
+		var opts = state.opts, name = state.name;
+		var dataset = ptree.copy_dataset(current(opts));
+		var node = pedigree_util.getNodeByName(dataset, name);
+		var moved = {dx: state.dx, dy: state.dy};
+		NodeMenu.close();
+		change(dataset, node, opts);
+		opts.dataset = dataset;
+		ptree.rebuild(opts);
+		$(document).trigger('fhChange', [opts]);
+		if (keepOpen) {
+			var g = findNode(opts, name);
+			if (g) { NodeMenu.open(opts, g.__data__, g); state.dx = moved.dx; state.dy = moved.dy; NodeMenu.reposition(); }
+		}
+	}
+
+	function findNode(opts, name) {
+		return $('#' + opts.targetDiv + ' .diagram > g').filter(function () {
+			return this.__data__ && this.__data__.data && this.__data__.data.name === name;
+		}).get(0);
+	}
+
+	// ---------- actions ----------
+
+	function addParents() {
+		apply(function (dataset, node, opts) { opts.dataset = dataset; ptree.addparents(opts, dataset, node.name); }, true);
+	}
+	function addPartner() {
+		apply(function (dataset, node, opts) { ptree.addpartner(opts, dataset, node.name); }, true);
+	}
+	function addSibling(sex, twin) {
+		apply(function (dataset, node) { ptree.addsibling(dataset, node, sex, false, twin); }, true);
+	}
+	function addChild(sex) {
+		apply(function (dataset, node) { ptree.addchild(dataset, node, sex, 1); }, true);
+	}
+	function addFetus(type, weeks) {
+		apply(function (dataset, node) {
+			var c = ptree.addchild(dataset, node, 'U', 1)[0];
+			if (type === 'miscarriage') c.miscarriage = true;
+			if (type === 'termination') { c.termination = true; c.status = 1; }
+			if (type === 'stillbirth') { c.stillbirth = true; c.status = 1; }
+			if (weeks) c.comment = weeks + ' ' + t('stillbirth_term');
+		}, true);
+	}
+	function remove() {
+		var opts = state.opts, name = state.name;
+		var dataset = ptree.copy_dataset(current(opts));
+		NodeMenu.close();
+		ptree.delete_node_dataset(dataset, pedigree_util.getNodeByName(dataset, name), opts, function (opts, dataset) {
+			opts.dataset = dataset;
+			ptree.rebuild(opts);
+			$(document).trigger('fhChange', [opts]);
+		});
+	}
+	function edit() {
+		var opts = state.opts, g = findNode(opts, state.name);
+		NodeMenu.close();
+		if (g) widgets.editPerson(opts, g.__data__);
+	}
+
+	// "Lier à un conjoint existant": the next click on the drawing chooses the partner
+	function startLink() {
+		var p = person(state.opts, state.name);
+		linking = {opts: state.opts, name: state.name, sex: p.sex};
+		NodeMenu.close();
+		banner = el('div', 'nm-banner');
+		banner.id = 'node_menu_banner';
+		banner.appendChild(el('span', 'nm-banner-text', t('nm_link_hint')));
+		banner.appendChild(button('nm-banner-cancel', 'fa-times', t('cancel'), endLink));
+		document.body.appendChild(banner);
+		$('#' + linking.opts.targetDiv).addClass('nm-linking');
+	}
+	function endLink() {
+		if (linking) $('#' + linking.opts.targetDiv).removeClass('nm-linking');
+		linking = null;
+		if (banner) banner.remove();
+		banner = null;
+	}
+	NodeMenu.isLinking = function () { return !!linking; };
+	NodeMenu.link = function (d) {
+		var from = linking, other = d.data;
+		var opts = from.opts;
+		var dataset = ptree.copy_dataset(current(opts));
+		// another person, of the other sex, who is neither an ancestor nor a descendant
+		if (other.name === from.name || other.sex === from.sex || other.sex === 'U' || from.sex === 'U' ||
+		    lineage(dataset, from.name)[other.name] || lineage(dataset, other.name)[from.name]) {
+			$(banner).find('.nm-banner-text').text(t('nm_link_bad'));
+			return;
+		}
+		endLink();
+		// as the partner line of the drawing: a child of unknown sex ties the couple
+		var child = {name: ptree.makeid(4), sex: 'U',
+			mother: from.sex === 'F' ? from.name : other.name,
+			father: from.sex === 'F' ? other.name : from.name};
+		dataset.splice(pedigree_util.getIdxByName(dataset, from.name) + 1, 0, child);
+		opts.dataset = dataset;
+		ptree.rebuild(opts);
+		$(document).trigger('fhChange', [opts]);
+	};
+
+	// ---------- the card ----------
+
+	function build(opts, d) {
+		var p = d.data, dataset = current(opts);
+		var m = el('div', 'nm-menu');
+		m.id = 'node_menu';
+		m.setAttribute('role', 'dialog');
+
+		var head = el('div', 'nm-head');
+		head.appendChild(el('i', 'fa fa-ellipsis-v nm-grip'));
+		head.appendChild(el('span', 'nm-title', p.display_name || p.name));
+		var x = button('nm-close', 'fa-times', '', function () { NodeMenu.close(); }, t('nm_close'));
+		head.appendChild(x);
+		m.appendChild(head);
+		dragBy(head, m);
+
+		m.appendChild(button('nm-full nm-edit', 'fa-pencil', t('nm_edit'), edit));
+
+		m.appendChild(el('div', 'nm-section', t('nm_add')));
+		if (p.noparents || p.top_level)
+			m.appendChild(button('nm-full', 'fa-level-up', t('nm_parents'), addParents));
+		var partners = (d.data.parent_node || []).length;
+		if (partners <= 1)
+			m.appendChild(button('nm-full', 'fa-user-plus', t('nm_partner'), addPartner));
+
+		var hasParents = p.mother && !p.noparents;
+		if (hasParents) {
+			var sib = el('div', 'nm-row');
+			sib.appendChild(button('nm-m', 'fa-user-plus', t('nm_brother'), function () { addSibling('M'); }));
+			sib.appendChild(button('nm-f', 'fa-user-plus', t('nm_sister'), function () { addSibling('F'); }));
+			m.appendChild(sib);
+		}
+		var kids = el('div', 'nm-row');
+		kids.appendChild(button('nm-m', 'fa-user-plus', t('nm_son'), function () { addChild('M'); }));
+		kids.appendChild(button('nm-f', 'fa-user-plus', t('nm_daughter'), function () { addChild('F'); }));
+		m.appendChild(kids);
+
+		if (hasParents) {
+			var twins = el('div', 'nm-sub');
+			twins.appendChild(button('nm-m', null, t('nm_twin_dz_m'), function () { addSibling('M', 'dztwin'); }));
+			twins.appendChild(button('nm-f', null, t('nm_twin_dz_f'), function () { addSibling('F', 'dztwin'); }));
+			if (p.sex === 'M' || p.sex === 'F')
+				twins.appendChild(button(p.sex === 'M' ? 'nm-m' : 'nm-f', null, t(p.sex === 'M' ? 'nm_twin_mz_m' : 'nm_twin_mz_f'),
+					function () { addSibling(p.sex, 'mztwin'); }));
+			m.appendChild(toggle('fa-clone', t('nm_twin'), twins));
+		}
+
+		var fetus = el('div', 'nm-sub');
+		var types = el('div', 'nm-choices');
+		var chosen = 'pregnancy';
+		[['pregnancy', 'nm_fetus_ongoing'], ['miscarriage', 'nm_fetus_fcs'], ['stillbirth', 'nm_fetus_mfiu'], ['termination', 'nm_fetus_img']]
+			.forEach(function (o) {
+				var b = button('nm-choice' + (o[0] === chosen ? ' nm-on' : ''), null, t(o[1]), function () {
+					chosen = o[0];
+					$(types).children().removeClass('nm-on');
+					$(b).addClass('nm-on');
+				});
+				b.setAttribute('data-type', o[0]);
+				types.appendChild(b);
+			});
+		fetus.appendChild(types);
+		var weeks = el('input', 'form-control nm-weeks');
+		weeks.type = 'number'; weeks.min = 1; weeks.max = 45; weeks.placeholder = t('nm_weeks');
+		weeks.addEventListener('click', function (e) { e.stopPropagation(); });
+		fetus.appendChild(weeks);
+		fetus.appendChild(button('nm-full nm-confirm', null, t('nm_fetus_add'), function () {
+			addFetus(chosen, parseInt(weeks.value, 10) || null);
+		}));
+		m.appendChild(toggle('fa-circle-o', t('nm_fetus'), fetus, 'nm-fetus'));
+
+		m.appendChild(button('nm-full', 'fa-link', t('nm_link'), startLink));
+
+		var locked = isLocked(dataset, p.name);
+		var del = button('nm-full nm-delete', 'fa-trash', t('nm_delete'), locked ? null : remove,
+			locked ? t('nm_delete_locked') : null);
+		if (locked) del.disabled = true;
+		m.appendChild(del);
+		return m;
+	}
+
+	// a button that shows or hides a small panel below it
+	function toggle(icon, label, panel, cls) {
+		var box = el('div', 'nm-toggle' + (cls ? ' ' + cls : ''));
+		var b = button('nm-full', icon, label, function () {
+			$(box).toggleClass('nm-open');
+			NodeMenu.reposition();
+		});
+		box.appendChild(b);
+		box.appendChild(panel);
+		return box;
+	}
+
+	// move the card by its title bar
+	function dragBy(handle, m) {
+		handle.addEventListener('mousedown', function (e) {
+			if (e.target.closest('.nm-close')) return;
+			e.preventDefault();
+			var sx = e.clientX, sy = e.clientY, dx = state.dx, dy = state.dy;
+			function move(ev) { state.dx = dx + ev.clientX - sx; state.dy = dy + ev.clientY - sy; NodeMenu.reposition(); }
+			function up() { document.removeEventListener('mousemove', move); document.removeEventListener('mouseup', up); }
+			document.addEventListener('mousemove', move);
+			document.addEventListener('mouseup', up);
+		});
+	}
+
+	NodeMenu.open = function (opts, d, anchor) {
+		endLink();
+		var same = state && state.name === d.data.name;
+		var dx = same ? state.dx : 0, dy = same ? state.dy : 0;
+		NodeMenu.close();
+		state = {opts: opts, name: d.data.name, anchor: anchor, dx: dx, dy: dy};
+		menu = build(opts, d);
+		document.body.appendChild(menu);
+		$(anchor).addClass('nm-selected');
+		NodeMenu.reposition();
+	};
+
+	NodeMenu.close = function () {
+		if (menu) menu.remove();
+		if (state && state.anchor) $(state.anchor).removeClass('nm-selected');
+		menu = null;
+		state = null;
+	};
+
+	NodeMenu.isOpen = function () { return !!menu; };
+	NodeMenu.current = function () { return state ? state.name : null; };
+
+	// place the card beside its person, inside the window
+	NodeMenu.reposition = function () {
+		if (!menu) return;
+		var a = state.anchor;
+		if (!a || !document.body.contains(a)) {
+			a = findNode(state.opts, state.name);       // the drawing was built again
+			if (!a) { NodeMenu.close(); return; }
+			state.anchor = a;
+			$(a).addClass('nm-selected');
+		}
+		var r = a.getBoundingClientRect();
+		var w = menu.offsetWidth, h = menu.offsetHeight;
+		var vw = window.innerWidth, vh = window.innerHeight;
+		var left = r.right + 12, top = r.top - 8;
+		if (left + w > vw - 8) left = r.left - w - 12;    // no room on the right: on the left
+		left += state.dx; top += state.dy;
+		left = Math.max(8, Math.min(left, vw - w - 8));
+		top = Math.max(8, Math.min(top, vh - h - 8));
+		menu.style.left = left + 'px';
+		menu.style.top = top + 'px';
+	};
+
+	$(document).on('keydown', function (e) {
+		if (e.key !== 'Escape') return;
+		if (linking) endLink();
+		else NodeMenu.close();
+	});
+	// a click elsewhere closes the card (a click on a person is handled by the drawing)
+	document.addEventListener('mousedown', function (e) {
+		if (e.target.closest && (e.target.closest('#node_menu') || e.target.closest('.diagram > g'))) return;
+		NodeMenu.close();     // while choosing a partner, the drawing can still be moved: Esc or Annuler stop it
+	}, true);
+	$(window).on('resize', function () { NodeMenu.reposition(); });
+	window.addEventListener('scroll', function () { NodeMenu.reposition(); }, true);
+
+}(window.NodeMenu = window.NodeMenu || {}, jQuery));

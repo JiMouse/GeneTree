@@ -26,6 +26,9 @@
 	// Add widgets to nodes and bind events
     widgets.addWidgets = function(opts, node) {
 
+		// the floating menu (js/node-menu.js) replaces the small icons shown on hover
+		var useMenu = widgets.usesMenu(opts);
+
     	// popup gender selection box
     	var font_size = parseInt($("body").css('font-size'));
     	var popup_selection = d3.select('.diagram');
@@ -144,8 +147,10 @@
 		});
 
 
-		// drag line between nodes to create partners
-		drag_handle(opts);
+		// drag line between nodes to create partners (with the floating menu: "Lier à un conjoint existant";
+		// the line, left where the mouse last passed, could also cover a symbol and take its click)
+		if(!useMenu)
+			drag_handle(opts);
 
 		// rectangle used to highlight on mouse over
 		node.append("rect")
@@ -168,7 +173,7 @@
 		var fx = function(d) {return off - 0.75*opts.symbol_size;};
 		var fy = opts.symbol_size -2;
 		var off = 0;
-		var widgets = {
+		var icons = {
 			'addchild':   {'text': '\uf063', 'title': lang.addChild,   'fx': fx, 'fy': fy},
 			'addsibling': {'text': '\uf234', 'title': lang.addSiblings, 'fx': fx, 'fy': fy},
 			'addpartner': {'text': '\uf0c1', 'title': lang.addSpouse, 'fx': fx, 'fy': fy},
@@ -186,10 +191,11 @@
 		};
 
 		if(opts.edit) {
-			widgets.settings = {'text': '\uf013', 'title': lang.parameters, 'fx': -font_size/2+2, 'fy': -opts.symbol_size + 11};
+			icons.settings = {'text': '\uf013', 'title': lang.parameters, 'fx': -font_size/2+2, 'fy': -opts.symbol_size + 11};
 		}
 
-		for(var key in widgets) {
+		for(var key in icons) {
+			if(useMenu) break;
 			var widget = node.append("text")
 				.filter(function (d) {
 			    	return  (d.data.hidden && !opts.DEBUG ? false : true) &&
@@ -203,17 +209,17 @@
 				.attr('font-family', 'FontAwesome')
 				.attr("xx", function(d){return d.x;})
 				.attr("yy", function(d){return d.y;})
-				.attr("x", widgets[key].fx)
-				.attr("y", widgets[key].fy)
+				.attr("x", icons[key].fx)
+				.attr("y", icons[key].fy)
 				.attr('font-size', '0.9em' )
-				.text(widgets[key].text);
+				.text(icons[key].text);
 
-			if('styles' in widgets[key])
-				for(var style in widgets[key].styles){
-					widget.attr(style, widgets[key].styles[style]);
+			if('styles' in icons[key])
+				for(var style in icons[key].styles){
+					widget.attr(style, icons[key].styles[style]);
 				}
 
-			widget.append("svg:title").text(widgets[key].title);
+			widget.append("svg:title").text(icons[key].title);
 			off += 17;
 		}
 
@@ -247,11 +253,7 @@
 
 			var newdataset;
 			if(opt === 'settings') {
-				if(typeof opts.edit === 'function') {
-					opts.edit(opts, d);
-				} else {
-					openEditDialog(opts, d);
-				}
+				widgets.editPerson(opts, d);
 			} else if(opt === 'delete') {
 				newdataset = ptree.copy_dataset(pedcache.current(opts));
 				function onDone(opts, dataset) {
@@ -284,6 +286,12 @@
 			// a click that ends a pan of the drawing or a drag of the partner line is not a click on the person
 			if (d3.event.defaultPrevented || dragging)
 				return;
+			// "Lier à un conjoint existant": this click chooses the partner
+			if (useMenu && NodeMenu.isLinking()) {
+				d3.event.stopPropagation();
+				NodeMenu.link(d);
+				return;
+			}
 			if (d3.event.ctrlKey) {
 				if(highlight.indexOf(d) == -1)
 					highlight.push(d);
@@ -298,15 +306,25 @@
 				d3.selectAll('.indi_rect').filter(function(d) {return highlight.indexOf(d) != -1;}).style("opacity", 0.5);
 			}
 
-			// a click on the person opens his/her editor, as the gear widget does
+			// a click on the person opens the floating menu (or, without it, his/her editor)
 			// (Ctrl+click keeps selecting several people)
 			if (opts.edit && !d3.event.ctrlKey && !d3.event.metaKey) {
-				if (typeof opts.edit === 'function')
-					opts.edit(opts, d);
+				if (useMenu)
+					NodeMenu.open(opts, d, this);
 				else
-					openEditDialog(opts, d);
+					widgets.editPerson(opts, d);
 			}
      	})
+		.on("dblclick", function (d) {
+			if (!opts.edit)
+				return;
+			// a double-click opens the editor at once (and does not zoom the drawing)
+			d3.event.stopPropagation();
+			d3.event.preventDefault();
+			if (useMenu)
+				NodeMenu.close();
+			widgets.editPerson(opts, d);
+		})
 		.on("mouseover", function(d){
 			d3.event.stopPropagation();
 			last_mouseover = d;
@@ -408,105 +426,149 @@
 	        .attr("y2", y2);
 	}
 
+	// open the editor of a person (d: node of the drawing)
+	widgets.editPerson = function(opts, d) {
+		if(typeof opts.edit === 'function')
+			opts.edit(opts, d);
+		else
+			openEditDialog(opts, d);
+	};
+
+	// the floating menu is used when the drawing can be edited, the page loads js/node-menu.js
+	// and opts.node_menu is set (the tool page); otherwise the icons shown on hover
+	widgets.usesMenu = function(opts) {
+		return !!(opts.edit && opts.node_menu && window.NodeMenu);
+	};
+
 	function capitaliseFirstLetter(string) {
 	    return string.charAt(0).toUpperCase() + string.slice(1);
 	}
 
-    // if opt.edit is set true (rather than given a function) this is called to edit node attributes
+    // escape a value for an HTML attribute or text
+	function esc(v) {
+		return String(v === undefined || v === null ? '' : v)
+			.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/'/g, '&#39;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+	}
+
+	// label of an attribute of the "other details" section
+	function otherLabel(k) {
+		var known = {comment: lang.ui_f_comment, civil_name: lang.ui_name, dbirth: lang.ui_dbirth, proband: 'Index'};
+		return known[k] || capitaliseFirstLetter(k.replace(/_/g, ' '));
+	}
+
+    // if opt.edit is set true (rather than given a function) this is called to edit node attributes.
+    // The editor has the look of the floating menu (js/node-menu.js, css/pedigreejs.css .nm-*):
+    // the ids and names of its fields are those pedigree_form.save reads, every change is saved at once.
     function openEditDialog(opts, d) {
+		var p = d.data;
+		var anchor = $('#' + opts.targetDiv + ' .diagram > g').filter(function () {
+			return this.__data__ && this.__data__.data && this.__data__.data.name === p.name;
+		}).get(0);
 		$('#node_properties').dialog({
 		    autoOpen: false,
-		    title: d.data.display_name,
-		    width: ($(window).width() > 400 ? 450 : $(window).width()- 30),
-			maxHeight: 600
+		    title: p.display_name,
+		    dialogClass: 'nm-editor',
+		    width: ($(window).width() > 360 ? 320 : $(window).width() - 20),
+		    maxHeight: Math.min(680, $(window).height() - 24),
+		    position: anchor ? {my: 'left top', at: 'right+12 top-8', of: anchor, collision: 'flipfit'}
+		                     : {my: 'center', at: 'center', of: window}
 		});
 
-		var table = "<table id='person_details' class='table table-condensed'>";
+		var h = "<div id='person_details' class='nm-form'>";
 
-		table += "<tr class='no-border'><td style='text-align:right'>"+lang.id+"</td><td><input class='form-control' type='text' id='id_name' name='name' value="+
-		(d.data.name ? d.data.name : "")+"></td></tr>";
-		table += "<tr class='no-border'><td style='text-align:right'>"+lang.name+"</td><td><input class='form-control' type='text' id='id_display_name' name='display_name' value="+
-				(d.data.display_name ? d.data.display_name : "")+"></td></tr>";
+		// identity
+		h += "<div class='nm-section nm-first'>" + esc(lang.ed_identity) + "</div>";
+		h += "<label class='nm-field'><span>" + esc(lang.name) + "</span>" +
+		     "<input class='nm-input' type='text' id='id_display_name' name='display_name' value='" + esc(p.display_name) + "'></label>";
+		h += "<div class='nm-grid2'>" +
+		     "<label class='nm-field'><span>" + esc(lang.age) + "</span>" +
+		     "<input class='nm-input' type='number' id='id_age' min='0' max='120' name='age' value='" + esc(p.age) + "'></label>" +
+		     "<label class='nm-field'><span>" + esc(lang.yob) + "</span>" +
+		     "<input class='nm-input' type='number' id='id_yob' min='1900' max='2050' name='yob' value='" + esc(p.yob) + "'></label>" +
+		     "</div>";
+		h += "<label class='nm-field nm-muted'><span>" + esc(lang.id) + "</span>" +
+		     "<input class='nm-input' type='text' id='id_name' name='name' value='" + esc(p.name) + "'></label>";
 
-		table += "<tr class='no-border'><td style='text-align:right'>"+lang.age+"</td><td><input class='form-control' type='number' id='id_age' min='0' max='120' name='age' style='width:7em' value="+
-				(d.data.age ? d.data.age : "")+"></td></tr>";
-
-		table += "<tr class='no-border'><td style='text-align:right'>"+lang.yob+"</td><td><input class='form-control' type='number' id='id_yob' min='1900' max='2050' name='yob' style='width:7em' value="+
-			(d.data.yob ? d.data.yob : "")+"></td></tr>";
-
-		table += '<tr class="no-border"><td colspan="2" id="id_sex">' +
-				 '<label class="radio-inline"><input type="radio" name="sex" value="M" '+(d.data.sex === 'M' ? "checked" : "")+'>'+lang.man+'</label>' +
-				 '<label class="radio-inline"><input type="radio" name="sex" value="F" '+(d.data.sex === 'F' ? "checked" : "")+'>'+lang.woman+'</label>' +
-				 '<label class="radio-inline"><input type="radio" name="sex" value="U">'+lang.unknown+'</label>' +
-				 '</td></tr>';
-
+		// sex and status: segmented buttons (the radios are kept, hidden, for pedigree_form.save)
+		function seg(group, id, items) {
+			var out = "<div class='nm-seg' id='" + id + "' role='radiogroup'>";
+			items.forEach(function (it) {
+				out += "<label class='nm-seg-item " + (it[2] || '') + "'><input type='radio' name='" + group + "' value='" + it[0] + "'" +
+				       (it[3] ? " checked" : "") + "><span>" + esc(it[1]) + "</span></label>";
+			});
+			return out + "</div>";
+		}
+		h += "<div class='nm-field'><span>" + esc(lang.ed_sex) + "</span>" +
+		     seg('sex', 'id_sex', [['M', lang.man, 'nm-seg-m', p.sex === 'M'], ['F', lang.woman, 'nm-seg-f', p.sex === 'F'], ['U', lang.unknown, '', p.sex === 'U']]) +
+		     "</div>";
 		// alive status = 0; dead status = 1
-		table += '<tr class="no-border"><td colspan="2" id="id_status">' +
-				 '<label class="checkbox-inline"><input type="radio" name="status" value="0" '+(d.data.status === 0 ? "checked" : "")+'>&thinsp;'+lang.alive+'</label>' +
-				 '<label class="checkbox-inline"><input type="radio" name="status" value="1" '+(d.data.status === 1 ? "checked" : "")+'>&thinsp;'+lang.dead+'</label>' +
-				 '</td></tr>';
-		$("#id_status input[value='"+d.data.status+"']").prop('checked', true);
+		h += "<div class='nm-field'><span>" + esc(lang.ed_status) + "</span>" +
+		     seg('status', 'id_status', [['0', lang.alive, '', String(p.status) !== '1'], ['1', lang.dead, 'nm-dead', String(p.status) === '1']]) +
+		     "</div>";
 
-		// switches
+		// pregnancy and adoption: chips
 		var switches = ["adopted_in", "adopted_out", "miscarriage", "stillbirth", "termination"];
-
-		table += '<tr><td colspan="2"><strong>'+lang.pregnancy+' :</strong></td></tr>';
-		table += '<tr class="no-border"><td colspan="2">';
+		h += "<div class='nm-section'>" + esc(lang.ed_pregnancy) + "</div><div class='nm-chips'>";
 		for(var iswitch=0; iswitch<switches.length; iswitch++){
 			var attr = switches[iswitch];
-			if(iswitch === 2)
-				table += '</td></tr><tr class="no-border"><td colspan="2">';
-			table +=
-			 '<label class="checkbox-inline"><input type="checkbox" id="id_'+attr +
-			    '" name="'+attr+'" value="0" '+(d.data[attr] ? "checked" : "")+'>&thinsp;' +
-			    switches_fr[iswitch] +'</label>'
+			h += "<label class='nm-chip'><input type='checkbox' id='id_" + attr + "' name='" + attr + "' value='0'" +
+			     (p[attr] ? " checked" : "") + "><span>" + esc(switches_fr[iswitch]) + "</span></label>";
 		}
-		table += '</td></tr>';
+		h += "</div>";
 
-		//
+		// age at diagnosis
 		var exclude = ["children", "name", "parent_node", "top_level", "id", "noparents",
 			           "level", "age", "sex", "status", "display_name", "mother", "father",
 			           "yob", "mztwin", "dztwin", "famid"];
 		$.merge(exclude, switches);
-		table += '<tr><td colspan="2"><strong>'+lang.diagnosticAge+' :</strong></td></tr>';
+h += "<div class='nm-section'>" + esc(lang.diagnosticAge) + "</div><div class='nm-diseases'>";
+		// the diseases of the person first
+		var rows = {filled: '', empty: ''};
 		$.each(opts.diseases, function(k, v) {
 			exclude.push(v.type+"_diagnosis_age");
-
-			var disease_colour = '&thinsp;<span style="padding-left:5px;background:'+opts.diseases[k].colour+'"></span>';
-			var diagnosis_age = d.data[v.type + "_diagnosis_age"];
-
-			table += "<tr class='no-border'><td style='text-align:right'>"+capitaliseFirstLetter(v.type.replace("_", " "))+
-						disease_colour+"&nbsp;</td><td>" +
-						"<input class='form-control input-sm' id='id_" +
-						v.type + "_diagnosis_age_0' max='110' min='0' name='" +
-						v.type + "_diagnosis_age_0' style='width:5em' type='" +
-						// the same disease twice ("56, 62") does not fit a number field
-						(diagnosis_age !== undefined && String(diagnosis_age).indexOf(',') >= 0 ? "text" : "number") + "' value='" +
-						(diagnosis_age !== undefined ? diagnosis_age : "") +"'></td></tr>";
+			var diagnosis_age = p[v.type + "_diagnosis_age"];
+			var filled = diagnosis_age !== undefined && diagnosis_age !== '';
+			// a disease without age ("" in the data): shown as the person's, kept when the editor saves
+			var noage = diagnosis_age === '';
+			rows[filled || noage ? 'filled' : 'empty'] += "<label class='nm-disease" + (filled || noage ? " nm-filled" : "") + "'>" +
+			     "<i class='nm-dot' style='background:" + esc(v.colour) + "'></i>" +
+			     "<span>" + esc(capitaliseFirstLetter(v.type.replace("_", " "))) + "</span>" +
+			     "<input class='nm-input' id='id_" + esc(v.type) + "_diagnosis_age_0' max='110' min='0' name='" + esc(v.type) + "_diagnosis_age_0' type='" +
+			     // the same disease twice ("56, 62") does not fit a number field
+			     (filled && String(diagnosis_age).indexOf(',') >= 0 ? "text" : "number") + "' value='" + esc(filled ? diagnosis_age : "") + "'" +
+			     (noage ? " data-noage='1' placeholder='?'" : "") + ">" +
+			     "</label>";
 		});
+		h += rows.filled + rows.empty + "</div>";
 
-		table += '<tr><td colspan="2" style="line-height:1px;"></td></tr>';
-		$.each(d.data, function(k, v) {
-			if($.inArray(k, exclude) == -1) {
-				var kk = capitaliseFirstLetter(k);
+		// other details (comment, name, date of birth…)
+		var other = "";
+		$.each(p, function(k, v) {
+			if($.inArray(k, exclude) == -1 && k.length > 0) {
 				if(v === true || v === false) {
-					table += "<tr class='no-border'><td style='text-align:right'>"+kk+"&nbsp;</td><td><input type='checkbox' id='id_" + k + "' name='" +
-							k+"' value="+v+" "+(v ? "checked" : "")+"></td></tr>";
-				} else if(k.length > 0){
-					table += "<tr class='no-border'><td style='text-align:right'>"+kk+"&nbsp;</td><td><input type='text' id='id_" +
-							k+"' name='"+k+"' value="+v+"></td></tr>";
+					// only the "…cancer" yes/no are saved (pedigree_form.save): the others are shown, read-only
+					var ro = !/cancer2?$/.test(k);
+					other += "<label class='nm-chip" + (ro ? " nm-ro" : "") + "'><input type='checkbox' id='id_" + esc(k) + "' name='" + esc(k) + "' value='" + v + "'" +
+					         (v ? " checked" : "") + (ro ? " disabled" : "") + "><span>" + esc(otherLabel(k)) + "</span></label>";
+				} else {
+					other += "<label class='nm-field'><span>" + esc(otherLabel(k)) + "</span>" +
+					         "<input class='nm-input' type='text' id='id_" + esc(k) + "' name='" + esc(k) + "' value='" + esc(v) + "'></label>";
 				}
 			}
 	    });
-		table += "</table>";
+		if(other)
+			h += "<div class='nm-section'>" + esc(lang.ed_other) + "</div>" + other;
+		h += "</div>";
 
-		$('#node_properties').html(table);
+		$('#node_properties').html(h);
 		$('#node_properties').dialog('open');
 
-		//$('#id_name').closest('tr').toggle();
 		$('#node_properties input[type=radio], #node_properties input[type=checkbox], #node_properties input[type=text], #node_properties input[type=number]').change(function() {
 	    	pedigree_form.save(opts);
 	    });
+		$('#node_properties .nm-disease input').on('input change', function() {
+			$(this).closest('.nm-disease').toggleClass('nm-filled', this.value !== '' || $(this).data('noage') === 1);
+		});
 		pedigree_form.update(opts);
 		return;
     }
