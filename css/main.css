@@ -459,3 +459,12 @@ p.big {
 .gt-info-dialog .ui-dialog-buttonpane .ui-button.gt-tb-btn { background: #fff; border-color: #e2e8f0; color: #334155; }
 .gt-info-dialog .ui-dialog-buttonpane .ui-button.gt-tb-primary { background: #337ab7; border-color: #2e6da4; color: #fff; }
 .gt-info-dialog .ui-dialog-buttonpane .ui-button.gt-tb-primary:hover { background: #286090; }
+/* wide screens: the CanRisk and pathology fields in two columns, so the box needs no scrolling */
+.gt-info-wide #canrisk, .gt-info-wide #bc_pathology { display: grid; grid-template-columns: 1fr 1fr; column-gap: 24px; }
+.gt-info-wide #canrisk > .row, .gt-info-wide #bc_pathology > .row { margin-left: 0; margin-right: 0; }
+.gt-info-wide #canrisk > .row:last-child { grid-column: 1 / -1; }
+.gt-info-wide fieldset { display: grid; grid-template-columns: 1fr 1fr; column-gap: 24px; }
+.gt-info-wide fieldset > .row { margin-left: 0; margin-right: 0; }
+.gt-info-wide fieldset > .row:nth-child(n+5) { grid-column: 1 / -1; }
+.gt-info-wide fieldset > br { display: none; }
+.gt-info-wide fieldset > .row:nth-child(5) { padding-bottom: 8px !important; }

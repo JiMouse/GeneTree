@@ -5,7 +5,17 @@ $(document).ready(function(){
 	var dialog, obj, index;
 	var sex;
 	var width;
-	width = ($(window).width() > 400 ? 480 : $(window).width()- 30)
+	// wide box (2 columns of fields) when the screen allows it, so the dialog fits without scrolling
+	function dialogSize() {
+		var w = $(window).width(), h = $(window).height();
+		var wide = w >= 760;
+		return {
+			wide: wide,
+			width: wide ? Math.min(860, w - 40) : (w > 400 ? 480 : w - 30),
+			maxHeight: Math.max(400, h - 40)
+		};
+	}
+	width = dialogSize().width;
 	// same look as the person editor of the pedigree (.nm-editor, css/pedigreejs.css)
 	dialog = $( "#supp_info" ).dialog({
 		autoOpen: false,
@@ -13,7 +23,7 @@ $(document).ready(function(){
 			"ui-dialog": "nm-editor gt-info-dialog"
 		},
 		width: width,
-		maxHeight: 700,
+		maxHeight: dialogSize().maxHeight,
 		// modal: true,
 		buttons: {
 			"Sauvegarder": updateHot,
@@ -257,8 +267,11 @@ $(document).ready(function(){
 
 		//title
 		dialog.dialog({title: name})
-		dialog.dialog( "option", "width", width);
+		var size = dialogSize();
+		dialog.dialog("widget").toggleClass("gt-info-wide", size.wide);
+		dialog.dialog( "option", { width: size.width, maxHeight: size.maxHeight });
 		dialog.dialog( "open" );
+		dialog.dialog( "option", "position", { my: "center", at: "center", of: window });
 	});
 
 	function updateHot() {
