@@ -232,6 +232,9 @@
 			  	.attr("transform", "translate("+(x+3*font_size)+","+(y+(font_size*1.2))+") rotate(45)");
 		  });
 
+		// the sibling widget works with its popup: a click on it is not a click on the person
+		d3.selectAll(".addsibling").on("click", function () { d3.event.stopPropagation(); });
+
 		// handle widget clicks
 		d3.selectAll(".addchild, .addpartner, .addparents, .delete, .settings")
 		  .on("click", function () {
@@ -276,7 +279,11 @@
 		var highlight = [];
 
 		node.filter(function (d) { return !d.data.hidden; })
+		.style("cursor", opts.edit ? "pointer" : null)
 		.on("click", function (d) {
+			// a click that ends a pan of the drawing or a drag of the partner line is not a click on the person
+			if (d3.event.defaultPrevented || dragging)
+				return;
 			if (d3.event.ctrlKey) {
 				if(highlight.indexOf(d) == -1)
 					highlight.push(d);
@@ -289,6 +296,15 @@
 				opts.nodeclick(d.data);
 				d3.selectAll(".indi_rect").style("opacity", 0);
 				d3.selectAll('.indi_rect').filter(function(d) {return highlight.indexOf(d) != -1;}).style("opacity", 0.5);
+			}
+
+			// a click on the person opens his/her editor, as the gear widget does
+			// (Ctrl+click keeps selecting several people)
+			if (opts.edit && !d3.event.ctrlKey && !d3.event.metaKey) {
+				if (typeof opts.edit === 'function')
+					opts.edit(opts, d);
+				else
+					openEditDialog(opts, d);
 			}
      	})
 		.on("mouseover", function(d){
