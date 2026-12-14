@@ -78,6 +78,7 @@
 .nm-editor .ui-dialog-content { padding: 4px 12px 12px; background: #fff; }
 .nm-form .nm-section { margin-top: 12px; }
 .nm-form .nm-section.nm-first { margin-top: 6px; border-top: 0; padding-top: 2px; }
+.nm-menu .nm-section.nm-first { margin-top: 2px; border-top: 0; padding-top: 2px; }
 .nm-field { display: block; margin: 0 0 8px; font-weight: normal; }
 .nm-field > span { display: block; font-size: 11px; color: #64748b; margin: 0 0 3px 2px; }
 .nm-muted .nm-input { color: #94a3b8; background: #f8fafc; }

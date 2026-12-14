@@ -308,10 +308,12 @@
 
 			// a click on the person opens the floating menu (or, without it, his/her editor)
 			// (Ctrl+click keeps selecting several people)
+			// With the editor docked beside the drawing (tool page, opts.editor_dock), the click also shows
+			// the person in it, as GenoTree does with its side panel.
 			if (opts.edit && !d3.event.ctrlKey && !d3.event.metaKey) {
 				if (useMenu)
 					NodeMenu.open(opts, d, this);
-				else
+				if (!useMenu || widgets.isDocked(opts))
 					widgets.editPerson(opts, d);
 			}
      	})
@@ -321,7 +323,7 @@
 			// a double-click opens the editor at once (and does not zoom the drawing)
 			d3.event.stopPropagation();
 			d3.event.preventDefault();
-			if (useMenu)
+			if (useMenu && !widgets.isDocked(opts))
 				NodeMenu.close();
 			widgets.editPerson(opts, d);
 		})
@@ -440,6 +442,23 @@
 		return !!(opts.edit && opts.node_menu && window.NodeMenu);
 	};
 
+	// the editor opens in a panel beside the drawing (opts.editor_dock: its selector), not in a
+	// floating window; not in full screen, where only the drawing is shown
+	widgets.isDocked = function(opts) {
+		var fs = document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement;
+		return !!(opts.editor_dock && $(opts.editor_dock).length && !fs);
+	};
+
+	// the person shown in the docked editor was deleted (or undone away): the panel closes
+	$(document).on('fhChange', function(e, opts) {
+		if (!opts || !widgets.isDocked(opts)) return;
+		var $ed = $('#node_properties');
+		if (!$ed.hasClass('ui-dialog-content') || !$ed.dialog('isOpen')) return;
+		var name = $('#id_name').val();
+		if (name && !pedigree_util.getNodeByName(pedcache.current(opts), name))
+			$ed.dialog('close');
+	});
+
 	function capitaliseFirstLetter(string) {
 	    return string.charAt(0).toUpperCase() + string.slice(1);
 	}
@@ -464,14 +483,27 @@
 		var anchor = $('#' + opts.targetDiv + ' .diagram > g').filter(function () {
 			return this.__data__ && this.__data__.data && this.__data__.data.name === p.name;
 		}).get(0);
-		$('#node_properties').dialog({
+		var docked = widgets.isDocked(opts);
+		var $ed = $('#node_properties');
+		// docked and floating windows are not the same dialog: made again when the mode changes
+		// (full screen entered or left)
+		if ($ed.hasClass('ui-dialog-content') && $ed.data('docked') !== docked)
+			$ed.dialog('destroy');
+		$ed.data('docked', docked);
+		$ed.dialog({
 		    autoOpen: false,
-		    title: p.display_name,
-		    dialogClass: 'nm-editor',
+		    title: p.display_name || p.name,      // as the floating menu: the Id. of a person without a name
+		    dialogClass: 'nm-editor' + (docked ? ' nm-docked' : ''),
+		    appendTo: docked ? opts.editor_dock : 'body',
+		    draggable: !docked,
+		    resizable: !docked,
 		    width: ($(window).width() > 360 ? 320 : $(window).width() - 20),
 		    maxHeight: Math.min(680, $(window).height() - 24),
-		    position: anchor ? {my: 'left top', at: 'right+12 top-8', of: anchor, collision: 'flipfit'}
-		                     : {my: 'center', at: 'center', of: window}
+		    position: docked ? {my: 'left top', at: 'left top', of: opts.editor_dock} :
+		              anchor ? {my: 'left top', at: 'right+12 top-8', of: anchor, collision: 'flipfit'}
+		                     : {my: 'center', at: 'center', of: window},
+		    open: function () { if (docked && window.PedigreeArea) PedigreeArea.dock(true); },
+		    close: function () { if (docked && window.PedigreeArea) PedigreeArea.dock(false); }
 		});
 
 		var h = "<div id='person_details' class='nm-form'>";

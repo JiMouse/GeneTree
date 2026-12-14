@@ -1,5 +1,5 @@
 /* DataGrid: the family table of the tool (index.html). */
-#dataTable { height: 400px; width: 100%; }
+#dataTable { width: 100%; }   /* as tall as its rows, at most 400 px (.dg-scroll) */
 .helvetica { font-family: Helvetica; font-size: 13px; }
 .dg { position: relative; width: 100%; text-align: left; }
 .dg-scroll { position: relative; overflow: auto; max-height: 400px; border: 1px solid #ccd6e0; background: #fff; }

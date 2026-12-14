@@ -207,7 +207,7 @@
 		</div>
 	</nav>
 	<div class="jumbotron">
-		<div class="container">
+		<div class="container gt-wide">
 			<div class='row'>
 				<div class="col-lg-9">
 					<i>
@@ -228,7 +228,8 @@
 		</div>
 	</div>
 
-	<div class="container">
+	<!-- gt-wide: the page uses the width of the screen (css/main.css) -->
+	<div class="container gt-wide">
 		<!-- Table -->
 		<div class="panel">
 			<nav class="panel-heading" style="background-color: #f5e7db;">
@@ -1181,8 +1182,11 @@
 			</div>
 		</div>
 		<div class="row text-center">
-			<!-- create pedigree -->
-			<div id="pedigrees"></div>
+			<!-- the drawing and, on its right, the editor of the person clicked (js/widgets.js, opts.editor_dock) -->
+			<div id="pedigree_area" class="gt-tree-area">
+				<div id="pedigrees"></div>
+				<aside id="pedigree_side" class="gt-side"></aside>
+			</div>
 			<div id="node_properties"></div>
 
 			<!-- create disease settings -->

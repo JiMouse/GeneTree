@@ -338,3 +338,29 @@ p.big {
 .a4-loading-box { background: #fff; border: 1px solid #ccc; border-radius: 6px; padding: 14px 22px;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15); font-size: 1.1em; color: #333; }
 .a4-loading-box .fa { margin-right: 8px; color: #337ab7; }
+
+/* ---------- tool page: use the width of the screen ----------
+   Bootstrap's .container stops at 1170 px: on a wide screen a third of the window was left empty
+   on each side of the table and of the drawing. */
+.container.gt-wide { width: auto; max-width: 1920px; padding-left: 20px; padding-right: 20px; }
+@media (min-width: 1200px) { .container.gt-wide { padding-left: 32px; padding-right: 32px; } }
+
+/* the drawing and, on its right, the editor of the person clicked (docked as in GenoTree) */
+.gt-tree-area { display: flex; align-items: stretch; gap: 12px; padding: 0 15px; }
+.gt-tree-area #pedigrees { flex: 1 1 0; min-width: 0; overflow: hidden; }
+.gt-side { display: none; position: relative; flex: 0 0 340px; width: 340px; min-width: 0; text-align: left; }
+.gt-tree-area.gt-side-open .gt-side { display: block; }
+/* the editor in the panel: no longer a floating window, as tall as the drawing (it scrolls inside) */
+.gt-side .ui-dialog.nm-editor { position: absolute !important; top: 0 !important; left: 0 !important; right: 0; bottom: 0;
+  width: auto !important; height: auto !important; display: flex; flex-direction: column;
+  box-shadow: 0 2px 10px rgba(30, 41, 59, .08); }
+.gt-side .nm-editor .ui-dialog-titlebar { cursor: default; flex: 0 0 auto; }
+.gt-side .nm-editor .ui-dialog-content { flex: 1 1 auto; min-height: 0; height: auto !important; max-height: none !important;
+  overflow-y: auto; }
+/* narrow screens: the panel below the drawing */
+@media (max-width: 991px) {
+  .gt-tree-area { flex-wrap: wrap; }
+  .gt-side { flex: 1 1 100%; width: 100%; }
+  .gt-side .ui-dialog.nm-editor { position: relative !important; }
+  .gt-side .nm-editor .ui-dialog-content { max-height: 70vh !important; }
+}
