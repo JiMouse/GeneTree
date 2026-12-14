@@ -8,3 +8,61 @@
 .addsibling, .addchild {
 	cursor: default;
 }
+
+/* ---------- floating menu of a person (js/node-menu.js) ---------- */
+.nm-menu {
+	position: fixed; z-index: 1000; width: 220px;
+	background: #fff; border: 1px solid #dfe3ea; border-radius: 12px;
+	box-shadow: 0 8px 24px rgba(30, 41, 59, .14);
+	padding: 6px 8px 8px; font-size: 13px; color: #334155;
+	animation: nm-in .12s ease-out;
+}
+@keyframes nm-in { from { opacity: 0; transform: translateX(-4px); } to { opacity: 1; transform: none; } }
+.nm-head { display: flex; align-items: center; gap: 6px; cursor: move; padding: 2px 0 6px; user-select: none; }
+.nm-grip { color: #94a3b8; }
+.nm-title { flex: 1; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: #64748b;
+	overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nm-section { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: #94a3b8;
+	margin: 8px 2px 4px; border-top: 1px solid #eef1f5; padding-top: 8px; }
+.nm-btn { display: inline-flex; align-items: center; gap: 7px; border: 1px solid transparent; border-radius: 8px;
+	background: #f1f5f9; color: #334155; padding: 6px 9px; margin: 2px 0; cursor: pointer; font: inherit; line-height: 1.2; }
+.nm-btn:hover { background: #e2e8f0; }
+.nm-btn:focus-visible { outline: 2px solid #3b82f6; outline-offset: 1px; }
+.nm-btn .fa { width: 14px; text-align: center; color: #64748b; }
+.nm-full { display: flex; width: 100%; }
+.nm-row, .nm-sub { display: flex; gap: 4px; }
+.nm-row .nm-btn { flex: 1; }
+.nm-m { background: #eff6ff; border-left: 3px solid #93c5fd; color: #1d4ed8; }
+.nm-m:hover { background: #dbeafe; }
+.nm-f { background: #fdf2f8; border-left: 3px solid #f9a8d4; color: #be185d; }
+.nm-f:hover { background: #fce7f3; }
+.nm-m .fa { color: #1d4ed8; } .nm-f .fa { color: #be185d; }
+.nm-edit { background: #eef2ff; color: #3730a3; font-weight: 600; }
+.nm-edit .fa { color: #3730a3; }
+.nm-close { background: none; padding: 2px 4px; margin: 0; }
+.nm-close:hover { background: #f1f5f9; }
+.nm-toggle .nm-sub { display: none; flex-wrap: wrap; padding: 4px 0 4px 10px; }
+.nm-toggle.nm-open .nm-sub { display: flex; }
+.nm-toggle.nm-open > .nm-btn { background: #fef3c7; }
+.nm-sub .nm-btn { flex: 1 1 45%; font-size: 12px; }
+.nm-choices { display: flex; flex-wrap: wrap; gap: 4px; width: 100%; }
+.nm-choice { flex: 1 1 40%; justify-content: center; background: #fff; border-color: #e2e8f0; }
+.nm-choice.nm-on { background: #fef3c7; border-color: #f59e0b; color: #92400e; }
+.nm-weeks { width: 100%; height: 28px; margin: 4px 0; font-size: 12px; }
+.nm-confirm { justify-content: center; background: #f59e0b; color: #fff; }
+.nm-confirm:hover { background: #d97706; }
+.nm-delete { margin-top: 8px; background: #fff; color: #dc2626; border-top: 1px solid #eef1f5; border-radius: 0 0 8px 8px; }
+.nm-delete .fa { color: #dc2626; }
+.nm-delete:hover { background: #fef2f2; }
+.nm-delete:disabled { color: #cbd5e1; cursor: not-allowed; background: #fff; }
+.nm-delete:disabled .fa { color: #cbd5e1; }
+/* the person whose menu is open */
+.nm-selected .indi_rect { opacity: .35 !important; fill: #bfdbfe; }
+/* "Lier à un conjoint existant": waiting for the click on the partner */
+.nm-banner { position: fixed; z-index: 1001; top: 12px; left: 50%; transform: translateX(-50%);
+	background: #1e293b; color: #fff; border-radius: 10px; padding: 8px 10px 8px 14px; font-size: 13px;
+	display: flex; align-items: center; gap: 10px; box-shadow: 0 6px 18px rgba(0,0,0,.2); }
+.nm-banner .nm-btn { background: #334155; color: #fff; margin: 0; }
+.nm-banner .nm-btn .fa { color: #fff; }
+.nm-linking .diagram > g { cursor: crosshair !important; }
+@media print { .nm-menu, .nm-banner { display: none !important; } }

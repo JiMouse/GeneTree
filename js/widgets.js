@@ -26,6 +26,9 @@
 	// Add widgets to nodes and bind events
     widgets.addWidgets = function(opts, node) {
 
+		// the floating menu (js/node-menu.js) replaces the small icons shown on hover
+		var useMenu = widgets.usesMenu(opts);
+
     	// popup gender selection box
     	var font_size = parseInt($("body").css('font-size'));
     	var popup_selection = d3.select('.diagram');
@@ -144,8 +147,10 @@
 		});
 
 
-		// drag line between nodes to create partners
-		drag_handle(opts);
+		// drag line between nodes to create partners (with the floating menu: "Lier à un conjoint existant";
+		// the line, left where the mouse last passed, could also cover a symbol and take its click)
+		if(!useMenu)
+			drag_handle(opts);
 
 		// rectangle used to highlight on mouse over
 		node.append("rect")
@@ -168,7 +173,7 @@
 		var fx = function(d) {return off - 0.75*opts.symbol_size;};
 		var fy = opts.symbol_size -2;
 		var off = 0;
-		var widgets = {
+		var icons = {
 			'addchild':   {'text': '\uf063', 'title': lang.addChild,   'fx': fx, 'fy': fy},
 			'addsibling': {'text': '\uf234', 'title': lang.addSiblings, 'fx': fx, 'fy': fy},
 			'addpartner': {'text': '\uf0c1', 'title': lang.addSpouse, 'fx': fx, 'fy': fy},
@@ -186,10 +191,11 @@
 		};
 
 		if(opts.edit) {
-			widgets.settings = {'text': '\uf013', 'title': lang.parameters, 'fx': -font_size/2+2, 'fy': -opts.symbol_size + 11};
+			icons.settings = {'text': '\uf013', 'title': lang.parameters, 'fx': -font_size/2+2, 'fy': -opts.symbol_size + 11};
 		}
 
-		for(var key in widgets) {
+		for(var key in icons) {
+			if(useMenu) break;
 			var widget = node.append("text")
 				.filter(function (d) {
 			    	return  (d.data.hidden && !opts.DEBUG ? false : true) &&
@@ -203,17 +209,17 @@
 				.attr('font-family', 'FontAwesome')
 				.attr("xx", function(d){return d.x;})
 				.attr("yy", function(d){return d.y;})
-				.attr("x", widgets[key].fx)
-				.attr("y", widgets[key].fy)
+				.attr("x", icons[key].fx)
+				.attr("y", icons[key].fy)
 				.attr('font-size', '0.9em' )
-				.text(widgets[key].text);
+				.text(icons[key].text);
 
-			if('styles' in widgets[key])
-				for(var style in widgets[key].styles){
-					widget.attr(style, widgets[key].styles[style]);
+			if('styles' in icons[key])
+				for(var style in icons[key].styles){
+					widget.attr(style, icons[key].styles[style]);
 				}
 
-			widget.append("svg:title").text(widgets[key].title);
+			widget.append("svg:title").text(icons[key].title);
 			off += 17;
 		}
 
@@ -247,11 +253,7 @@
 
 			var newdataset;
 			if(opt === 'settings') {
-				if(typeof opts.edit === 'function') {
-					opts.edit(opts, d);
-				} else {
-					openEditDialog(opts, d);
-				}
+				widgets.editPerson(opts, d);
 			} else if(opt === 'delete') {
 				newdataset = ptree.copy_dataset(pedcache.current(opts));
 				function onDone(opts, dataset) {
@@ -284,6 +286,12 @@
 			// a click that ends a pan of the drawing or a drag of the partner line is not a click on the person
 			if (d3.event.defaultPrevented || dragging)
 				return;
+			// "Lier à un conjoint existant": this click chooses the partner
+			if (useMenu && NodeMenu.isLinking()) {
+				d3.event.stopPropagation();
+				NodeMenu.link(d);
+				return;
+			}
 			if (d3.event.ctrlKey) {
 				if(highlight.indexOf(d) == -1)
 					highlight.push(d);
@@ -298,15 +306,25 @@
 				d3.selectAll('.indi_rect').filter(function(d) {return highlight.indexOf(d) != -1;}).style("opacity", 0.5);
 			}
 
-			// a click on the person opens his/her editor, as the gear widget does
+			// a click on the person opens the floating menu (or, without it, his/her editor)
 			// (Ctrl+click keeps selecting several people)
 			if (opts.edit && !d3.event.ctrlKey && !d3.event.metaKey) {
-				if (typeof opts.edit === 'function')
-					opts.edit(opts, d);
+				if (useMenu)
+					NodeMenu.open(opts, d, this);
 				else
-					openEditDialog(opts, d);
+					widgets.editPerson(opts, d);
 			}
      	})
+		.on("dblclick", function (d) {
+			if (!opts.edit)
+				return;
+			// a double-click opens the editor at once (and does not zoom the drawing)
+			d3.event.stopPropagation();
+			d3.event.preventDefault();
+			if (useMenu)
+				NodeMenu.close();
+			widgets.editPerson(opts, d);
+		})
 		.on("mouseover", function(d){
 			d3.event.stopPropagation();
 			last_mouseover = d;
@@ -407,6 +425,20 @@
 	    	.attr("x2", x2)
 	        .attr("y2", y2);
 	}
+
+	// open the editor of a person (d: node of the drawing)
+	widgets.editPerson = function(opts, d) {
+		if(typeof opts.edit === 'function')
+			opts.edit(opts, d);
+		else
+			openEditDialog(opts, d);
+	};
+
+	// the floating menu is used when the drawing can be edited, the page loads js/node-menu.js
+	// and opts.node_menu is set (the tool page); otherwise the icons shown on hover
+	widgets.usesMenu = function(opts) {
+		return !!(opts.edit && opts.node_menu && window.NodeMenu);
+	};
 
 	function capitaliseFirstLetter(string) {
 	    return string.charAt(0).toUpperCase() + string.slice(1);

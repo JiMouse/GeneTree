@@ -351,7 +351,7 @@ test('13. same disease twice: "mélanome: 56, 62" on the drawing, "deux mélanom
 test('13b. same disease twice: edited on the drawing then loaded back, two lines in the table; removed from the table, gone from the drawing', 'fr', async (page) => {
   await draw(page, courrier);
   // person editor of the index case: the ages are a text field, saved as they are
-  await page.evaluate(() => d3.selectAll('#pedigree .settings').filter(d => d.data.proband).dispatch('click'));
+  const sym = await symbol(page, 'proband'); await page.mouse.dblclick(sym.x, sym.y);
   await page.locator('#node_properties').waitFor({ state: 'visible' });
   const field = await page.evaluate(() => { const f = document.getElementById('id_mélanome_diagnosis_age_0'); return [f.type, f.value]; });
   expect(field[0] === 'text' && field[1] === '56, 62', 'editor field: ' + field);
@@ -892,48 +892,167 @@ test('32. MFIU: drawn as Bennett (symbol of the sex, struck through, SB), told a
 });
 test('32b. same in English ("stillbirth", "SB 26 wk")', 'eng', async (page) => { await mfiuCheck(page, 'stillbirth', /2 stillbirths/, ['SB 26 wk', 'SB']); });
 
-test('33. a click on a person of the drawing opens his/her editor; Ctrl+click only selects; a click on the sibling widget does not', 'fr', async (page) => {
+// the floating menu of a person (js/node-menu.js)
+const drawExtended = async (page) => {
   await template(page, 'extended1');
   await page.evaluate(() => $('#loadFromHot').click()); await page.waitForTimeout(600);
-  const symbol = (who) => page.evaluate(w => {
-    const g = $('#pedigree .diagram > g').filter(function () { const x = this.__data__; return x && x.data && x.data[w.k] === w.v; }).get(0);
-    g.scrollIntoView({ block: 'center' });
-    const p = g.querySelector('path').getBoundingClientRect();
-    return { x: p.left + p.width / 2, y: p.top + p.height / 2 };
-  }, who);
-  const open = () => page.evaluate(() => $('#node_properties').hasClass('ui-dialog-content') && $('#node_properties').dialog('isOpen') ? $('#node_properties').dialog('option', 'title') : null);
-  const close = () => page.evaluate(() => { if ($('#node_properties').hasClass('ui-dialog-content')) $('#node_properties').dialog('close'); });
+};
+const symbol = (page, name) => page.evaluate(n => {
+  const g = $('#pedigree .diagram > g').filter(function () { const x = this.__data__; return x && x.data && (n === 'proband' ? x.data.proband : x.data.name === n); }).get(0);
+  g.scrollIntoView({ block: 'center' });
+  const p = g.querySelector('path').getBoundingClientRect();
+  return { x: p.left + p.width / 2, y: p.top + p.height / 2 };
+}, name);
+const clickPerson = async (page, name, mod) => {
+  const s = await symbol(page, name);
+  if (mod) await page.keyboard.down(mod);
+  await page.mouse.click(s.x, s.y);
+  if (mod) await page.keyboard.up(mod);
+  await page.waitForTimeout(250);
+};
+const menuTitle = (page) => page.evaluate(() => $('#node_menu:visible .nm-title').text() || null);
+const editorTitle = (page) => page.evaluate(() => $('#node_properties').hasClass('ui-dialog-content') && $('#node_properties').dialog('isOpen') ? $('#node_properties').dialog('option', 'title') : null);
+const menuButton = async (page, label) => { await page.locator('#node_menu .nm-btn', { hasText: label }).first().click(); await page.waitForTimeout(400); };
+const family = (page) => page.evaluate(() => JSON.parse(JSON.stringify(pedcache.current(opts))));
+const childrenOf = (ds, name) => ds.filter(p => p.mother === name || p.father === name);
 
-  let s = await symbol({ k: 'proband', v: true });
-  await page.mouse.click(s.x, s.y); await page.waitForTimeout(300);
-  const t1 = await open();
-  const proband = await page.evaluate(() => pedcache.current(opts).find(p => p.proband).display_name);
-  expect(t1 === proband, 'editor after a click on the index case: ' + t1 + ' (expected ' + proband + ')');
-  const field = await page.evaluate(() => $('#id_display_name').val());
-  expect(field === proband, 'name field: ' + field);
+test('33. a click on a person opens his/her floating menu; Ctrl+click only selects; a double-click or "Modifier la fiche…" opens the editor; no icons on hover', 'fr', async (page) => {
+  await drawExtended(page);
+  const icons = await page.evaluate(() => $('#pedigree .settings, #pedigree .addchild, #pedigree .addsibling, #pedigree .delete').length);
+  expect(icons === 0, 'hover icons drawn: ' + icons);
+  const ds = await family(page);
+  const proband = ds.find(p => p.proband).display_name, father = ds.find(p => p.name === ds.find(q => q.proband).father);
 
-  // another person: the editor shows that person
-  await close();
-  s = await symbol({ k: 'name', v: '2' });
-  await page.mouse.click(s.x, s.y); await page.waitForTimeout(300);
-  const other = await page.evaluate(() => pedcache.current(opts).find(p => p.name === '2').display_name);
-  expect(await open() === other, 'editor after a click on person 2: ' + (await open()) + ' (expected ' + other + ')');
+  await clickPerson(page, 'proband');
+  expect(await menuTitle(page) === proband, 'menu after a click on the index case: ' + (await menuTitle(page)));
+  expect(await editorTitle(page) === null, 'editor opened by a single click');
+  // the index case cannot be deleted
+  expect(await page.evaluate(() => $('#node_menu .nm-delete').prop('disabled')), 'delete enabled for the index case');
+
+  // another person: the menu moves to him; a click elsewhere and Esc close it
+  await clickPerson(page, father.name);
+  expect(await menuTitle(page) === father.display_name, 'menu after a click on the father: ' + (await menuTitle(page)));
+  await page.mouse.click(5, 5); await page.waitForTimeout(200);
+  expect(await menuTitle(page) === null, 'menu kept after a click elsewhere');
+  await clickPerson(page, father.name); await page.keyboard.press('Escape'); await page.waitForTimeout(200);
+  expect(await menuTitle(page) === null, 'menu kept after Esc');
 
   // Ctrl+click: selection only
-  await close();
-  await page.keyboard.down('Control'); await page.mouse.click(s.x, s.y); await page.keyboard.up('Control'); await page.waitForTimeout(300);
-  expect(await open() === null, 'editor opened by Ctrl+click');
+  await clickPerson(page, father.name, 'Control');
+  expect(await menuTitle(page) === null && await editorTitle(page) === null, 'Ctrl+click opened something');
 
-  // the sibling widget (opens its popup on hover, nothing on click)
-  const sib = await page.evaluate(() => {
-    const w = $('#pedigree .addsibling').filter(function () { return this.__data__.data.proband; }).get(0);
-    return w ? true : false;
-  });
-  if (sib) {
-    await page.evaluate(() => d3.selectAll('#pedigree .addsibling').filter(d => d.data.proband).dispatch('click', { bubbles: true }));
-    await page.waitForTimeout(300);
-    expect(await open() === null, 'editor opened by a click on the sibling widget');
-  }
+  // "Modifier la fiche…"
+  await clickPerson(page, 'proband'); await menuButton(page, 'Modifier la fiche');
+  expect(await editorTitle(page) === proband && await menuTitle(page) === null, 'editor from the menu: ' + (await editorTitle(page)));
+  await page.evaluate(() => $('#node_properties').dialog('close'));
+
+  // double-click: the editor at once, the zoom unchanged
+  const zoom = await page.evaluate(() => $('#pedigree .diagram').attr('transform'));
+  const s = await symbol(page, father.name);
+  await page.mouse.dblclick(s.x, s.y); await page.waitForTimeout(400);
+  expect(await editorTitle(page) === father.display_name, 'editor after a double-click: ' + (await editorTitle(page)));
+  expect(await page.evaluate(() => $('#pedigree .diagram').attr('transform')) === zoom, 'the double-click zoomed the drawing');
+});
+
+test('34. floating menu: son, daughter, brother, sister, partner, twin added; the menu stays on the person; one Ctrl+Z step each', 'fr', async (page) => {
+  await drawExtended(page);
+  const ds0 = await family(page);
+  const idx = ds0.find(p => p.proband);
+  await clickPerson(page, 'proband');
+
+  await menuButton(page, 'Fils');
+  let ds = await family(page);
+  let kids = childrenOf(ds, idx.name);
+  expect(kids.length === 1 && kids[0].sex === 'M', 'children after Fils: ' + JSON.stringify(kids.map(k => k.sex)));
+  expect(await menuTitle(page) === idx.display_name, 'menu closed after Fils');
+
+  await menuButton(page, 'Fille');
+  kids = childrenOf(await family(page), idx.name);
+  expect(kids.length === 2 && kids.filter(k => k.sex === 'F').length === 1, 'children after Fille: ' + JSON.stringify(kids.map(k => k.sex)));
+
+  const sibs = (d) => d.filter(p => p.mother === idx.mother && p.father === idx.father && p.name !== idx.name && !p.noparents && !ds0.some(q => q.name === p.name));
+  await menuButton(page, 'Frère'); await menuButton(page, 'Sœur');
+  ds = await family(page);
+  expect(sibs(ds).map(p => p.sex).sort().join('') === 'FM', 'siblings: ' + JSON.stringify(sibs(ds).map(p => p.sex)));
+
+  await menuButton(page, 'Ajouter un jumeau'); await menuButton(page, 'Fausse jumelle');
+  ds = await family(page);
+  const me = ds.find(p => p.proband), twin = sibs(ds).find(p => p.dztwin);
+  expect(twin && me.dztwin && twin.dztwin === me.dztwin && twin.sex === 'F', 'twin: ' + JSON.stringify([me.dztwin, twin]));
+
+  const n = ds.length;
+  await menuButton(page, 'Ajouter un conjoint');
+  ds = await family(page);
+  expect(ds.length === n + 2 && ds.some(p => p.noparents && p.sex === 'M' && !ds0.some(q => q.name === p.name)), 'partner: ' + (ds.length - n) + ' added');
+
+  // one undo step: back to the family before the partner
+  await page.evaluate(() => $('#pedigree_history .fa-undo').click()); await page.waitForTimeout(400);
+  expect((await family(page)).length === n, 'undo after the partner: ' + (await family(page)).length + ' (expected ' + n + ')');
+});
+
+test('34b. floating menu: pregnancies (ongoing, FCS with its term, MFIU, IMG) as the table writes them', 'fr', async (page) => {
+  await drawExtended(page);
+  const idx = (await family(page)).find(p => p.proband);
+  const add = async (label, weeks) => {
+    await clickPerson(page, 'proband');
+    await menuButton(page, 'Ajouter une grossesse');
+    await page.locator('#node_menu .nm-choice', { hasText: label }).click();
+    if (weeks) await page.fill('#node_menu .nm-weeks', String(weeks));
+    await page.click('#node_menu .nm-confirm'); await page.waitForTimeout(400);
+    await page.keyboard.press('Escape');
+  };
+  await add('En cours'); await add('FCS', 12); await add('MFIU', 26); await add('IMG');
+  const kids = childrenOf(await family(page), idx.name);
+  const got = kids.map(k => [k.sex, !!k.miscarriage, !!k.stillbirth, !!k.termination, String(k.status || 0), k.comment || ''].join('/')).sort();
+  const want = ['U/false/false/false/0/', 'U/true/false/false/0/12 SA', 'U/false/true/false/1/26 SA', 'U/false/false/true/1/'].sort();
+  expect(JSON.stringify(got) === JSON.stringify(want), 'pregnancies: ' + JSON.stringify(got));
+  // in the table: Grossesse, FCS, MFIU, IMG
+  const options = await page.evaluate(n => FormatToTable(JSON.parse(JSON.stringify(pedcache.current(opts)))).filter(r => r.MothID === n || r.FathID === n).map(r => r.Option).sort(), idx.name);
+  expect(JSON.stringify(options) === JSON.stringify(['FCS', 'Grossesse', 'IMG', 'MFIU']), 'table options: ' + JSON.stringify(options));
+});
+
+test('34c. floating menu: link to an existing partner (a couple and a child of unknown sex), Esc cancels, a person of the same sex or a descendant refused', 'fr', async (page) => {
+  await drawExtended(page);
+  let ds = await family(page);
+  const idx = ds.find(p => p.proband);
+  // the paternal grandfather and the maternal grandmother (two families of the drawing)
+  const father = ds.find(p => p.name === ds.find(q => q.name === idx.father).father);
+  const other = ds.find(p => p.name === ds.find(q => q.name === idx.mother).mother);
+  const same = ds.find(p => p.name === ds.find(q => q.name === idx.mother).father);
+  const n = ds.length;
+
+  await clickPerson(page, father.name); await menuButton(page, 'Lier à un conjoint existant');
+  expect(await page.evaluate(() => $('#node_menu_banner').is(':visible')), 'no banner while linking');
+  await page.keyboard.press('Escape'); await page.waitForTimeout(200);
+  expect(!(await page.evaluate(() => $('#node_menu_banner').length)), 'banner kept after Esc');
+
+  await clickPerson(page, father.name); await menuButton(page, 'Lier à un conjoint existant');
+  await clickPerson(page, same.name);
+  expect((await family(page)).length === n && /autre sexe/.test(await page.evaluate(() => $('#node_menu_banner').text())), 'same sex accepted');
+  await clickPerson(page, idx.name);
+  expect((await family(page)).length === n, 'a granddaughter accepted as partner');
+  await clickPerson(page, other.name);
+  ds = await family(page);
+  const c = ds.find(p => p.sex === 'U' && ((p.father === father.name && p.mother === other.name) || (p.mother === father.name && p.father === other.name)));
+  expect(ds.length === n + 1 && c, 'link: ' + (ds.length - n) + ' added');
+});
+
+test('34d. floating menu: delete a person (index case and ancestors refused); the eng page', 'eng', async (page) => {
+  await drawExtended(page);
+  await clickPerson(page, 'proband');
+  await menuButton(page, 'Brother');
+  let ds = await family(page);
+  const idx = ds.find(p => p.proband);
+  const bro = ds.find(p => p.mother === idx.mother && p.name !== idx.name);
+  await page.keyboard.press('Escape');
+  await clickPerson(page, bro.name);
+  expect(await page.evaluate(() => $('#node_menu .nm-edit').text()) === 'Edit details…', 'menu in English: ' + (await page.evaluate(() => $('#node_menu').text())));
+  await clickPerson(page, idx.mother);
+  expect(await page.evaluate(() => $('#node_menu .nm-delete').prop('disabled')), 'delete enabled for the mother of the index case');
+  await clickPerson(page, bro.name);
+  await menuButton(page, 'Delete this person');
+  ds = await family(page);
+  expect(!ds.some(p => p.name === bro.name) && await menuTitle(page) === null, 'brother not deleted');
 });
 
 (async () => {

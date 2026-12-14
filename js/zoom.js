@@ -58,6 +58,7 @@
         pedcache.setposition(opts, t.x, t.y, k);
         let ped = d3.select("#"+opts.targetDiv).select(".diagram");
         ped.attr('transform', 'translate(' + t.x + ',' + t.y + ')' + (k ? ' scale(' + k + ')' : ''));
+        if (window.NodeMenu) NodeMenu.reposition();   // the floating menu follows its person
     };
 
     // Is every person of the drawing inside the drawing area (with the current zoom and position)?
