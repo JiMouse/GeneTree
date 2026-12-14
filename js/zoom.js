@@ -10,14 +10,17 @@
 
         zoom = d3.zoom()
             .scaleExtent([min_scale(opts, svg), opts.zoomOut])
-            // .filter(function() {
-            // 		if(!opts.zoomSrc || opts.zoomSrc.indexOf('wheel') === -1) {
-            // 			if(d3.event.type && d3.event.type === 'wheel') return false
-            // 		}
-            // 		// ignore dblclick & secondary mouse buttons
-            // 		return (d3.event.type !== 'dblclick') && !d3.event.button})
+            // the wheel alone scrolls the page; Ctrl (or Cmd) + wheel, and a trackpad pinch, zoom the drawing
+            .filter(function() {
+                let e = d3.event;
+                if (e.type === 'wheel') return e.ctrlKey || e.metaKey;
+                return !e.ctrlKey && !e.button;
+            })
             .on('zoom', function() { zooming(opts); });
         svg.call(zoom);
+        svg.on('wheel.hint', function() {
+            if (!d3.event.ctrlKey && !d3.event.metaKey) wheel_hint(svg);
+        });
         
         // set initial position & scale
         let xyk = pedcache.getposition(opts);		// cached position
@@ -29,6 +32,23 @@
         .scale(k)
         .translate(x, y);
     svg.call(zoom.transform, transform);
+    }
+
+    // Tell, for a moment, how to zoom with the wheel (once the page has been scrolled over the drawing)
+    let hint_timer;
+    function wheel_hint(svg) {
+        let box = $(svg.node()).closest('#pedigrees');
+        if (!box.length) return;
+        let hint = box.children('.gt-wheel-hint');
+        if (!hint.length) {
+            let mac = /Mac|iPhone|iPad/.test(navigator.platform);
+            let txt = (typeof lang !== 'undefined' && lang.wheelZoomHint) || 'Ctrl + wheel to zoom';
+            hint = $('<div class="gt-wheel-hint" role="status"></div>')
+                .text(mac ? txt.replace('Ctrl', '⌘') : txt).appendTo(box);
+        }
+        hint.addClass('gt-show');
+        clearTimeout(hint_timer);
+        hint_timer = setTimeout(function() { hint.removeClass('gt-show'); }, 1200);
     }
 
     // Smallest scale reachable with the mouse wheel: opts.zoomIn, or less for a large family,
