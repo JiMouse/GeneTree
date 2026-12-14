@@ -31,12 +31,20 @@ var hot = new DataGrid(container, {
 	licenseKey: 'non-commercial-and-evaluation',
 	// the Name cells of the index case's father (blue) and mother (pink), easy to find in the table
 	cellClass: function (row, prop, rows) {
+		// an age at diagnosis above the age of the person (age at death if deceased)
+		if (/^Age\d+$/.test(prop))
+			return rows[row] && diagnosisAboveAge(rows[row][prop], rows[row].Age).length ? 'gt-dx-over-age' : '';
 		if (prop !== 'Name') return '';
 		let index = rows.find(function (r) { return r && (r.proband === true || r.proband === 'true'); }) || rows[0];
 		let me = rows[row];
 		if (!index || !me || me === index || me.IndivID === undefined || me.IndivID === null || String(me.IndivID) === '0') return '';
 		if (String(me.IndivID) === String(index.FathID)) return 'gt-index-father';
 		if (String(me.IndivID) === String(index.MothID)) return 'gt-index-mother';
+		return '';
+	},
+	cellTitle: function (row, prop, rows) {
+		if (/^Age\d+$/.test(prop) && rows[row] && diagnosisAboveAge(rows[row][prop], rows[row].Age).length)
+			return lang.ui_v_dx_age;
 		return '';
 	},
 	afterChange: function (change, source) {

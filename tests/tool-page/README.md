@@ -10,7 +10,7 @@ Two sets of tests drive the tool (`tool.html`) in a real browser with the mouse 
 
 ## 2. Table features (`grid_features.js`)
 
-10 tests of the table itself: keyboard navigation, Escape and F2, one Ctrl+Z undoing an age together with the year of birth it filled in, copy to and paste from Excel, deleting a row then undoing it, dragging rows, tick boxes, the single-click lists, red age cells, the message when a family cannot be drawn, and no external requests.
+11 tests of the table itself: keyboard navigation, Escape and F2, one Ctrl+Z undoing an age together with the year of birth it filled in, copy to and paste from Excel, deleting a row then undoing it, dragging rows, tick boxes, the single-click lists, red age cells, the message when a family cannot be drawn, an age at diagnosis above the person's age (the cell in orange with its tooltip, "40, 75" at 70, gone once the age is raised; the warning under the diseases of the person editor), and no external requests.
 
 ## 3. Free-text family history (`free_text.js`)
 

@@ -742,6 +742,19 @@ function canriskAgeErrors(dataset) {
     return errors;
 }
 
+// Warning of the table and of the person editor: an age at diagnosis above the age of the
+// person (age at death if deceased). "56, 62" (the same disease twice) is checked age by age;
+// an unknown age ("", "?", "AU"), a year (above 150, turned into an age by the table) or an
+// unknown age of the person give no warning. Returns the ages at fault (empty if none).
+function diagnosisAboveAge(diagnosis, age) {
+    let a = String(age === undefined || age === null ? '' : age).trim();
+    if (!/^\d+$/.test(a)) return [];
+    a = parseInt(a, 10);
+    return String(diagnosis === undefined || diagnosis === null ? '' : diagnosis).split(',')
+        .map(function(d) { return d.trim(); })
+        .filter(function(d) { return /^\d+$/.test(d) && parseInt(d, 10) <= 150 && parseInt(d, 10) > a; });
+}
+
 // Text of the message that blocks the download
 function canriskAgeMessage(errors) {
     return boadicea.disease + '\n   - ' + errors.join('\n   - ');
