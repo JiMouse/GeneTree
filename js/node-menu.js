@@ -182,9 +182,13 @@
 		m.appendChild(head);
 		dragBy(head, m);
 
-		m.appendChild(button('nm-full nm-edit', 'fa-pencil', t('nm_edit'), edit));
+		// the editor already opened docked beside the drawing by the same click: no button for it
+		var docked = window.widgets && widgets.isDocked && widgets.isDocked(opts);
+		if (!docked)
+			m.appendChild(button('nm-full nm-edit', 'fa-pencil', t('nm_edit'), edit));
 
-		m.appendChild(el('div', 'nm-section', t('nm_add')));
+		var add = el('div', 'nm-section' + (docked ? ' nm-first' : ''), t('nm_add'));
+		m.appendChild(add);
 		if (p.noparents || p.top_level)
 			m.appendChild(button('nm-full', 'fa-level-up', t('nm_parents'), addParents));
 		var partners = (d.data.parent_node || []).length;
@@ -306,6 +310,12 @@
 		var r = a.getBoundingClientRect();
 		var w = menu.offsetWidth, h = menu.offsetHeight;
 		var vw = window.innerWidth, vh = window.innerHeight;
+		// the editor docked on the right of the drawing (js/widgets.js): the card stays on its left
+		var side = document.querySelector('#pedigree_area.gt-side-open .gt-side');
+		if (side) {
+			var sr = side.getBoundingClientRect();
+			if (sr.width && sr.top < vh && sr.bottom > 0 && sr.left > r.right) vw = Math.min(vw, sr.left);
+		}
 		var left = r.right + 12, top = r.top - 8;
 		if (left + w > vw - 8) left = r.left - w - 12;    // no room on the right: on the left
 		left += state.dx; top += state.dy;
