@@ -451,11 +451,6 @@
 					</ul>
 				</div>
 
-				<!-- buttons -->
-				<button id="loadFromPedigree" class="btn btn-primary">
-					<span id="loadFromPedigreeText" class="lang"></span>
-					<span><i class="fa fa-refresh"></i></span>
-				</button>
 			</div>
 
 			<div class="col-sm-4 text-center">
@@ -1167,13 +1162,15 @@
 		</div>
 
 		<div class="row text-center">
-			<div class="col-md-3">
-				<button id="loadFromHot" class='btn btn-primary'>
-					<span id="loadFromHotText" class="lang"></span>
-					<span><i class="fa fa-refresh"></i></span>
-				</button>
+			<div class="col-md-9">
+				<!-- the table and the drawing follow each other (js/main_front.js, tableTreeSync):
+				     shown while the table cannot be drawn, the previous drawing being kept -->
+				<div id="syncProblem" class="alert alert-warning text-left" role="status" style="display:none; margin-bottom:0;">
+					<i class="fa fa-exclamation-triangle" aria-hidden="true"></i>
+					<span id="syncProblemTitle" class="lang"></span>
+					<span id="syncProblemText"></span>
+				</div>
 			</div>
-			<div class="col-md-6"></div>
 			<div class="col-md-3">
 				<button id="fh_edit_settings" class='btn btn-primary'>
 					<i class="fa fa-cog" aria-hidden="true"></i>

@@ -968,13 +968,15 @@ $(document).ready(function() {
         if (other || (!pzoom.user_moved && !pzoom.fits_in_view(opts))) pzoom.scale_to_fit(opts, 0, 1);
     }
 
-    // Update dataset from the table
+    // Update dataset from the table (tool page: through tableTreeSync, below, which keeps both in step)
     function loadFromHot(hotTable=hot) {
-        loadFromObj(hotTable.getSourceData());
+        if (tableTreeSync) return tableTreeSync.toTree();
+        return loadFromObj(hotTable.getSourceData());
     }
-    // quiet: no alert when the family cannot be drawn (live drawing of the patient page)
+    // quiet: no alert when the family cannot be drawn (live drawing of the patient page);
+    // a function: it is given the message instead
     function loadFromObj(hotData = hot.getSourceData(), quiet = false) {
-        const warn = quiet ? console.warn : alert;
+        const warn = typeof quiet === 'function' ? quiet : (quiet ? console.warn : alert);
         // load table and convert it
         let myDeepClone = JSON.stringify(hotData);
         var obj = JSON.parse(myDeepClone);
@@ -1008,6 +1010,15 @@ $(document).ready(function() {
                 }
                 new_diseases.push({'type': val, 'colour': setBg()});
             }
+        }
+
+        // a family that pedigreejs refuses (a mother not marked as a woman, a parent missing…) is
+        // not drawn at all: neither an empty drawing nor an Undo step that could not be drawn again
+        try {
+            ptree.validate_pedigree({validate: true, dataset: JSON.parse(JSON.stringify(obj))});
+        } catch (error) {
+            warn(pedigreeErrorMessage(JSON.parse(myDeepClone), error));
+            return false;
         }
 
         //Update pedigree and diseases
@@ -1154,9 +1165,103 @@ $(document).ready(function() {
         });
     }
 
-    $('#loadFromHot').click(function() {
-        loadFromHot();
-    });
+    // ---- Table and drawing kept in step (tool page) ----
+    // A change of the table redraws the family; a change made on the drawing (floating menu,
+    // person editor, Undo / Redo of the drawing) rewrites the table. Each side remembers what
+    // it last gave the other, so that nothing comes back: no loop, no extra Undo step.
+    // While the table cannot be drawn (a row being filled in, "Grossesse" on a parent…), the
+    // previous drawing is kept and the reason is shown above it, without a dialog.
+    var tableTreeSync = null;
+    if (document.getElementById('dataTable') && typeof hot !== 'undefined') {
+        tableTreeSync = (function () {
+            var TABLE_DELAY = 300, TREE_DELAY = 100;
+            var tableTimer = null, treeTimer = null,
+                lastRows = null,    // the table as last drawn or as last written from the drawing
+                lastTree = null,    // the drawing as last written in the table or drawn from it
+                lastOk = true,      // the last drawing of the table succeeded
+                busy = false;       // one side is being written from the other
+            function rowsKey() { return JSON.stringify(hot.getSourceData()); }
+            function treeKey() { try { return JSON.stringify(pedcache.current(opts)); } catch (e) { return null; } }
+            // a question is open (e.g. sex change: partner and children): wait for the answer
+            function waiting() { return $('.ui-widget-overlay:visible').length > 0; }
+            function showProblem(message) {
+                $('#syncProblemText').text(message);
+                $('#syncProblem').show();
+            }
+            function hideProblem() { $('#syncProblem').hide(); }
+
+            // the table drawn now (also when nothing changed but its last drawing failed)
+            function toTree() {
+                clearTimeout(tableTimer); tableTimer = null;
+                var key = rowsKey();
+                if (key === lastRows && lastOk) return true;
+                var problem = null;
+                busy = true;
+                try {
+                    lastOk = loadFromObj(hot.getSourceData(), function (m) { problem = m; }) !== false;
+                } finally {
+                    busy = false;
+                }
+                lastRows = key;
+                lastTree = treeKey();
+                if (lastOk) hideProblem(); else showProblem(problem || '');
+                clearTimeout(treeTimer); treeTimer = null;   // the drawing comes from the table: nothing to write back
+                return lastOk;
+            }
+            // the drawing written in the table now
+            function toTable() {
+                clearTimeout(treeTimer); treeTimer = null;
+                var key = treeKey();
+                if (!key || key === lastTree) return;
+                lastTree = key;
+                busy = true;
+                try {
+                    hot.loadData(FormatToTable(JSON.parse(key)));
+                } finally {
+                    busy = false;
+                }
+                lastRows = rowsKey();
+                lastOk = true;
+                hideProblem();
+                clearTimeout(tableTimer); tableTimer = null;
+            }
+            function later(fn, delay, set) {
+                set(setTimeout(function run() {
+                    if (waiting()) { set(setTimeout(run, delay)); return; }
+                    fn();
+                }, delay));
+            }
+            function tableChanged() {
+                if (busy) return;
+                clearTimeout(tableTimer);
+                later(function () { if (rowsKey() !== lastRows) toTree(); }, TABLE_DELAY, function (t) { tableTimer = t; });
+            }
+            function treeChanged() {
+                if (busy) return;
+                clearTimeout(treeTimer);
+                later(toTable, TREE_DELAY, function (t) { treeTimer = t; });
+            }
+
+            // the drawing of the page as it is when it opens (a session's table and drawing may differ
+            // then: the first change of either side brings the other in line)
+            lastTree = treeKey();
+
+            ['afterChange', 'afterRemoveRow', 'afterCreateRow', 'afterRowMove'].forEach(function (h) {
+                hot.addHook(h, tableChanged);
+            });
+            // every edit of the drawing ends in ptree.rebuild; Undo / Redo of the drawing in fhChange
+            var rebuild = ptree.rebuild;
+            ptree.rebuild = function (o) {
+                var out = rebuild.apply(this, arguments);
+                if (o && o.targetDiv === opts.targetDiv) treeChanged();
+                return out;
+            };
+            $(document).on('fhChange', treeChanged);
+
+            return {toTree: toTree, toTable: toTable};
+        })();
+        window.tableTreeSync = tableTreeSync;   // for the tests
+    }
 
     $('#save_canrisk_fromHot').on('click', function (e) {
         loadFromHot();

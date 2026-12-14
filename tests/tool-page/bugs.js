@@ -107,7 +107,7 @@ test('5. rows pasted from Excel get the family number, affected, alive', 'fr', a
   await g.paste(page, 6, 0, 'Grand-Mère mat\t7\t0\t0\tF\t0\nOncle\t8\t6\t7\tM');
   const d = await data(page);
   expect(d[7].FamID === '1' && d[7].Affected === '1' && d[7].Deceased === '0', JSON.stringify(d[7]));
-  await page.evaluate(() => $('#loadFromHot').click()); await page.waitForTimeout(400);
+  await page.evaluate(() => tableTreeSync.toTree()); await page.waitForTimeout(400);
 });
 
 test('6. TSV export header: "Décès"', 'fr', async (page) => {
@@ -266,7 +266,7 @@ test('11. Informations: "Nom Prénom" filled, default name "Index": the name bec
   await template(page, 'nuclear');
   await infoSave(page, 0, 'DUPONT Marie');
   const d = (await data(page))[0];
-  await page.evaluate(() => $('#loadFromHot').click()); await page.waitForTimeout(500);
+  await page.evaluate(() => tableTreeSync.toTree()); await page.waitForTimeout(500);
   const drawn = await page.evaluate(() => $('#pedigree').text());
   expect(d.Name === 'DUPONT Marie' && d.civil_name === 'DUPONT Marie' && d.proband, JSON.stringify([d.Name, d.civil_name, d.proband]));
   expect((drawn.match(/DUPONT Marie/g) || []).length === 1, 'on the drawing: ' + (drawn.match(/DUPONT Marie/g) || []).length + ' times');
@@ -337,7 +337,7 @@ test('12c. same in English: "Her paternal grandmother died at the age of 49 of a
 const labels = (page) => page.evaluate(() => $('#pedigree .indi_details').map((i, e) => e.textContent).get().filter(x => x));
 const draw = async (page, rows) => {
   if (rows) await page.evaluate(r => hot.loadData(JSON.parse(JSON.stringify(r))), rows);
-  await page.evaluate(() => $('#loadFromHot').click()); await page.waitForTimeout(600);
+  await page.evaluate(() => tableTreeSync.toTree()); await page.waitForTimeout(600);
 };
 
 test('13. same disease twice: "mélanome: 56, 62" on the drawing, "deux mélanomes diagnostiqués en 2016 et 2022 à l\'âge de 56 et 62 ans"', 'fr', async (page) => {
@@ -356,7 +356,7 @@ test('13b. same disease twice: edited on the drawing then loaded back, two lines
   const field = await page.evaluate(() => { const f = document.getElementById('id_mélanome_diagnosis_age_0'); return [f.type, f.value]; });
   expect(field[0] === 'text' && field[1] === '56, 62', 'editor field: ' + field);
   await page.evaluate(() => { $('#id_age').val('65').change(); $('#node_properties').dialog('close'); }); await page.waitForTimeout(400);
-  await page.evaluate(() => $('#loadFromPedigree').click()); await page.waitForTimeout(400);
+  await page.evaluate(() => tableTreeSync.toTable()); await page.waitForTimeout(400);
   let d = (await data(page))[0];
   expect(d.Disease1 === 'mélanome' && String(d.Age1) === '56' && d.Disease2 === 'mélanome' && String(d.Age2) === '62' && /basocellulaire/.test(d.Disease3),
     JSON.stringify([d.Disease1, d.Age1, d.Disease2, d.Age2, d.Disease3]));
@@ -374,7 +374,7 @@ test('13e. a file saved by an earlier version (hidden copies of the diseases): e
   await draw(page);
   const l = await labels(page);
   expect(l.filter(x => /colon/.test(x)).sort().join('|') === 'ca. colon: |ca. colon: 50' && !l.some(x => /sein/.test(x)) && l.includes('ca. prostate: 65'), 'labels: ' + l.join(' | '));
-  await page.evaluate(() => $('#loadFromPedigree').click()); await page.waitForTimeout(400);
+  await page.evaluate(() => tableTreeSync.toTable()); await page.waitForTimeout(400);
   const p = (await data(page))[1];
   expect(p.cancer_prostate_diagnosis_age === '65' && p.Disease3 === 'cancer_rein', 'father: ' + JSON.stringify(p));
 });
@@ -457,7 +457,7 @@ test('16. table: Name of the index case\'s father in blue, mother in pink; they 
 // zoom out with the mouse wheel on a large family: down to the whole family, not stopped at 0.8
 const bigFamily = require('./fixtures/grande-famille.json');
 test('17. zoom: the mouse wheel zooms out a large family until it is seen whole', 'fr', async (page) => {
-  await page.evaluate(r => { hot.loadData(r); $('#loadFromHot').click(); }, bigFamily); await page.waitForTimeout(500);
+  await page.evaluate(r => { hot.loadData(r); tableTreeSync.toTree(); }, bigFamily); await page.waitForTimeout(500);
   const svg = page.locator('#pedigree svg'); await svg.scrollIntoViewIfNeeded();
   const box = await svg.boundingBox();
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
@@ -472,7 +472,7 @@ test('17. zoom: the mouse wheel zooms out a large family until it is seen whole'
 
 // print: one A4 page in landscape, the family filling it, without the editing buttons
 test('18. print: A4 landscape, the family cropped and enlarged to the page, name and date above, no editing buttons', 'fr', async (page) => {
-  await page.evaluate(r => { hot.loadData(r); $('#loadFromHot').click(); }, courrier); await page.waitForTimeout(500);
+  await page.evaluate(r => { hot.loadData(r); tableTreeSync.toTree(); }, courrier); await page.waitForTimeout(500);
   await page.evaluate(() => { const real = window.open; window.open = function () { const w = real.apply(this, arguments); w.print = function () {}; w.close = function () {}; return w; }; });
   const [pop] = await Promise.all([page.waitForEvent('popup'), page.evaluate(() => $('#print').click())]);
   await pop.waitForTimeout(500);
@@ -505,7 +505,7 @@ const printed = async (page) => {
     return { names: [...svg.querySelectorAll('text.ped_name')].map(e => e.textContent).filter(Boolean), overlaps };
   });
 };
-const loadDefaultNames = async (page) => { await page.evaluate(r => { hot.loadData(r); $('#loadFromHot').click(); }, defaultNames); await page.waitForTimeout(500); };
+const loadDefaultNames = async (page) => { await page.evaluate(r => { hot.loadData(r); tableTreeSync.toTree(); }, defaultNames); await page.waitForTimeout(500); };
 
 test('19. Format A4: the text on paper goes from under 4 pt to 7 pt or more, no label overlapping, off again, kept after reloading', 'fr', async (page) => {
   await loadDefaultNames(page);
@@ -545,7 +545,7 @@ test('20. labels: numbers II-3 on the drawing and the print (generations in roma
 
 test('21. hide default names: "Fils2-Tante pat9", "Fille-Frère3", "Oncle pat2" hidden, a typed name kept', 'fr', async (page) => {
   const fam = JSON.parse(JSON.stringify(defaultNames)); fam.find(r => r.IndivID === '45').Name = 'Jeanne Martin';
-  await page.evaluate(r => { hot.loadData(r); $('#loadFromHot').click(); }, fam); await page.waitForTimeout(500);
+  await page.evaluate(r => { hot.loadData(r); tableTreeSync.toTree(); }, fam); await page.waitForTimeout(500);
   const unit = await page.evaluate(() => ['Fils2-Tante pat9', 'Fille-Frère3', 'Fils-Oncle mat10', 'Fils3-Marie', 'Oncle pat2', 'Jean-Pierre', 'Fillette-Paul', 'Jeanne Martin']
     .map(n => n + ':' + isDefaultName(n)).join('|'));
   expect(unit === 'Fils2-Tante pat9:true|Fille-Frère3:true|Fils-Oncle mat10:true|Fils3-Marie:true|Oncle pat2:true|Jean-Pierre:false|Fillette-Paul:false|Jeanne Martin:false', unit);
@@ -555,11 +555,11 @@ test('21. hide default names: "Fils2-Tante pat9", "Fille-Frère3", "Oncle pat2" 
 });
 
 test('22. Format A4: a family too wide for the page is flagged under 7 pt; a small family stays readable', 'fr', async (page) => {
-  await page.evaluate(r => { hot.loadData(r); $('#loadFromHot').click(); }, bigFamily); await page.waitForTimeout(500);
+  await page.evaluate(r => { hot.loadData(r); tableTreeSync.toTree(); }, bigFamily); await page.waitForTimeout(500);
   await page.evaluate(() => $('#a4_toggle').click()); await page.waitForTimeout(500);
   const big = await a4Info(page);
   expect(big.small && /moins de 7 pt/.test(big.text), 'large family: ' + JSON.stringify(big));
-  await page.evaluate(r => { hot.loadData(r); $('#loadFromHot').click(); }, courrier); await page.waitForTimeout(800);
+  await page.evaluate(r => { hot.loadData(r); tableTreeSync.toTree(); }, courrier); await page.waitForTimeout(800);
   const small = await a4Info(page), print = await printed(page);
   expect(!small.small && small.pt >= 8.5 && print.overlaps === 0, 'letter: ' + JSON.stringify(small) + ' ' + print.overlaps);
 });
@@ -568,7 +568,7 @@ test('23. print legend: with numbers, the name of each number at the foot of the
   const fam = JSON.parse(JSON.stringify(defaultNames));
   fam.find(r => r.IndivID === '1').comment = 'BRCA2 c.68_69del';
   Object.assign(fam.find(r => r.IndivID === '45'), { Name: 'Jeanne Martin', comment: 'cancer du sein bilatéral' });
-  await page.evaluate(r => { hot.loadData(r); $('#loadFromHot').click(); }, fam); await page.waitForTimeout(500);
+  await page.evaluate(r => { hot.loadData(r); tableTreeSync.toTree(); }, fam); await page.waitForTimeout(500);
   const comments = () => page.evaluate(() => [...document.querySelectorAll('#pedigree text.indi_details')].map(e => e.textContent).filter(t => /BRCA2|bilatéral/.test(t)).length);
   expect(await comments() === 2, 'comments on the drawing without legend');
   await page.evaluate(() => $('#a4_toggle').click()); await page.waitForTimeout(300);
@@ -599,7 +599,7 @@ test('23. print legend: with numbers, the name of each number at the foot of the
 test('23b. Commentaires button: comments shown by default, hidden then shown again on the screen drawing, the choice kept after reloading; numbers chosen once no longer hide them', 'fr', async (page) => {
   const fam = JSON.parse(JSON.stringify(defaultNames));
   fam.find(r => r.IndivID === '1').comment = 'BRCA2 c.68_69del';
-  const load = async () => { await page.evaluate(r => { hot.loadData(r); $('#loadFromHot').click(); }, fam); await page.waitForTimeout(500); };
+  const load = async () => { await page.evaluate(r => { hot.loadData(r); tableTreeSync.toTree(); }, fam); await page.waitForTimeout(500); };
   const shown = () => page.evaluate(() => [...document.querySelectorAll('#pedigree text.indi_details')].filter(e => /BRCA2/.test(e.textContent)).length);
   const state = () => page.evaluate(() => ({ text: $('#comments_toggle').text().trim(), pressed: $('#comments_toggle').attr('aria-pressed'), active: $('#comments_toggle').hasClass('active') }));
   await load();
@@ -705,7 +705,7 @@ const bars = (page) => page.evaluate(() => ({
   people: $('#pedigree .diagram > g').filter(function () { const d = this.__data__; return d && d.data && !d.data.hidden && !d.data.no_children; }).length
 }));
 test('27. SansEnfant: a bar under each couple and no symbol; left out of the story and of CanRisk; kept in the table', 'fr', async (page, alerts) => {
-  await page.evaluate(r => { hot.loadData(r); $('#loadFromHot').click(); }, noChildren); await page.waitForTimeout(800);
+  await page.evaluate(r => { hot.loadData(r); tableTreeSync.toTree(); }, noChildren); await page.waitForTimeout(800);
   const d = await bars(page);
   expect(d.bars.length === 5 && d.bars.every(x => (x.match(/M/g) || []).length === 2) && d.empty.length === 5 && d.empty.every(n => n === 0) && d.people === 24,
     'drawing: ' + JSON.stringify(d));
@@ -735,22 +735,23 @@ test('27b. SansEnfant: the button adds a partner and the bar; a couple given a c
   const partner = ph && rows.find(r => r.IndivID === (idx.Sex === 'F' ? ph.FathID : ph.MothID));
   expect(ph && ph.Name === 'Sans enfant' && ph.Sex === 'U' && partner && partner.Sex !== idx.Sex && String(partner.FathID) === '0'
     && (idx.Sex === 'F' ? ph.MothID : ph.FathID) === idx.IndivID, 'rows: ' + JSON.stringify(rows.slice(0, 4)));
-  await page.evaluate(() => $('#loadFromHot').click()); await page.waitForTimeout(500);
+  await page.evaluate(() => tableTreeSync.toTree()); await page.waitForTimeout(500);
   expect((await bars(page)).bars.length === 1, 'one bar drawn');
   // the couple has a child after all: the bar is no longer drawn
-  await page.evaluate(([f, m]) => { hot.loadData(hot.getSourceData().concat([{ FamID: '1', Name: 'Fils', IndivID: '99', FathID: f, MothID: m, Sex: 'M', Affected: '1', Deceased: '0', Option: '' }])); $('#loadFromHot').click(); },
+  await page.evaluate(([f, m]) => { hot.loadData(hot.getSourceData().concat([{ FamID: '1', Name: 'Fils', IndivID: '99', FathID: f, MothID: m, Sex: 'M', Affected: '1', Deceased: '0', Option: '' }])); tableTreeSync.toTree(); },
     [ph.FathID, ph.MothID]); await page.waitForTimeout(500);
   const after = await bars(page);
   expect(after.bars.length === 0 && after.empty.length === 0, 'no bar beside a child: ' + JSON.stringify(after));
   // "SansEnfant" on someone who has children: refused, the drawing kept
-  await page.evaluate(() => { const r = hot.getSourceData(); const f = r.find(x => x.IndivID === r[0].FathID); f.Option = 'SansEnfant'; hot.loadData(r); $('#loadFromHot').click(); });
+  await page.evaluate(() => { const r = hot.getSourceData(); const f = r.find(x => x.IndivID === r[0].FathID); f.Option = 'SansEnfant'; hot.loadData(r); tableTreeSync.toTree(); });
   await page.waitForTimeout(500);
-  expect(alerts.some(a => /« SansEnfant »/.test(a) && /a des enfants/.test(a)), 'alert: ' + alerts.join(' | '));
+  const msg = await page.evaluate(() => $('#syncProblem').is(':visible') ? $('#syncProblem').text() : '');
+  expect(/« SansEnfant »/.test(msg) && /a des enfants/.test(msg) && !alerts.length, 'message: ' + JSON.stringify([msg, alerts]));
 });
 
 test('27c. SansEnfant in English: "no children" in the list, a French file still drawn with its bars', 'eng', async (page, alerts) => {
   expect(await page.evaluate(() => optionList().indexOf('no children') >= 0), 'option list');
-  await page.evaluate(r => { hot.loadData(r); $('#loadFromHot').click(); }, noChildren); await page.waitForTimeout(800);
+  await page.evaluate(r => { hot.loadData(r); tableTreeSync.toTree(); }, noChildren); await page.waitForTimeout(800);
   expect((await bars(page)).bars.length === 5 && !alerts.length, 'bars in English');
 });
 
@@ -769,7 +770,7 @@ const visibleAfterCenter = (page) => page.evaluate(() => {
 });
 test('28. Centrer l\'arbre: the whole family visible, on the screen and in Format A4 (crossed families, the leftmost person at x = 0)', 'fr', async (page) => {
   const fam = require('./fixtures/layout/10-familles-croisees.json');
-  await page.evaluate(r => { hot.loadData(r); $('#loadFromHot').click(); }, fam); await page.waitForTimeout(800);
+  await page.evaluate(r => { hot.loadData(r); tableTreeSync.toTree(); }, fam); await page.waitForTimeout(800);
   await page.evaluate(() => $('#center').click()); await page.waitForTimeout(1600);
   const screen = await visibleAfterCenter(page);
   await page.evaluate(() => $('#a4_toggle').click()); await page.waitForFunction(() => !window.a4Busy && opts.a4, null, { timeout: 30000 });
@@ -784,7 +785,7 @@ test('28. Centrer l\'arbre: the whole family visible, on the screen and in Forma
 // for the vertical spacing), one line from the couple down to the bar of its children
 test('29. Format A4: a family with a remarried grandfather stays compact (10 pt or more), no doubled line under a couple', 'fr', async (page) => {
   const fam = require('./fixtures/a4-demi-oncle.json');
-  await page.evaluate(r => { hot.loadData(r); $('#loadFromHot').click(); }, fam); await page.waitForTimeout(600);
+  await page.evaluate(r => { hot.loadData(r); tableTreeSync.toTree(); }, fam); await page.waitForTimeout(600);
   const verticals = () => page.evaluate(() => {   // the verticals leaving each couple: one x per couple
     const by = {};
     d3.selectAll('#pedigree .diagram > path').each(function (d) {
@@ -808,7 +809,7 @@ test('29. Format A4: a family with a remarried grandfather stays compact (10 pt 
 // (not under the symbols) with the key of their colours; a person drawn twice on one generation
 test('30. print: numbers and legend by default whatever the screen shows, the diseases in the legend with their colours, the frame on the family', 'fr', async (page) => {
   const fam = require('./fixtures/layout/20-monstre.json');
-  await page.evaluate(r => { hot.loadData(r); $('#loadFromHot').click(); }, fam); await page.waitForTimeout(800);
+  await page.evaluate(r => { hot.loadData(r); tableTreeSync.toTree(); }, fam); await page.waitForTimeout(800);
   const screen = await page.evaluate(() => ({ mode: opts.name_mode, legend: opts.print_legend, a4: !!opts.a4,
     names: [...document.querySelectorAll('#pedigree text.ped_name')].map(t => t.textContent).filter(t => /^Index$|^AGP$/.test(t)).length,
     diseases: [...document.querySelectorAll('#pedigree text.indi_details')].filter(t => /^ca\. /.test(t.textContent)).length }));
@@ -851,7 +852,7 @@ test('31. a family loaded from a file is fitted and centred; an edit keeps the z
   expect(loaded.out === 0 && Math.abs(loaded.dx) <= 2 && Math.abs(loaded.dy) <= 2 && loaded.k < 1, 'loaded: ' + JSON.stringify(loaded));
   await page.evaluate(() => pzoom.btn_zoom(opts, 1.6)); await page.waitForTimeout(300);
   const zoomed = await view();
-  await page.evaluate(() => { const d = hot.getSourceData(); d[0].Age = '33'; hot.loadData(d); $('#loadFromHot').click(); }); await page.waitForTimeout(400);
+  await page.evaluate(() => { const d = hot.getSourceData(); d[0].Age = '33'; hot.loadData(d); tableTreeSync.toTree(); }); await page.waitForTimeout(400);
   const edited = await view();
   expect(Math.abs(edited.k - zoomed.k) < 0.01 && Math.abs(edited.dx - zoomed.dx) <= 2, 'zoom kept: ' + JSON.stringify([zoomed, edited]));
   await page.setInputFiles('#submitLoad', path.join(__dirname, 'fixtures', 'layout', '01-base-nucleaire.json')); await page.waitForTimeout(800);
@@ -870,7 +871,7 @@ const mfiuFamily = (opt) => [
   mfiuRow({ Name: 'MFIU2', IndivID: '5', FathID: '2', MothID: '1', Sex: 'U', Option: opt }),
 ];
 const mfiuCheck = async (page, opt, words, labels) => {
-  await page.evaluate(r => { hot.loadData(r); $('#loadFromHot').click(); }, mfiuFamily(opt)); await page.waitForTimeout(800);
+  await page.evaluate(r => { hot.loadData(r); tableTreeSync.toTree(); }, mfiuFamily(opt)); await page.waitForTimeout(800);
   const d = await page.evaluate(() => {
     const g = $('#pedigree .diagram > g').filter(function () { const x = this.__data__; return x && x.data && x.data.stillbirth; });
     return { n: g.length, deceased: g.map(function () { return String(this.__data__.data.status); }).get(),
@@ -895,7 +896,7 @@ test('32b. same in English ("stillbirth", "SB 26 wk")', 'eng', async (page) => {
 // the floating menu of a person (js/node-menu.js)
 const drawExtended = async (page) => {
   await template(page, 'extended1');
-  await page.evaluate(() => $('#loadFromHot').click()); await page.waitForTimeout(600);
+  await page.evaluate(() => tableTreeSync.toTree()); await page.waitForTimeout(600);
 };
 const symbol = (page, name) => page.evaluate(n => {
   const g = $('#pedigree .diagram > g').filter(function () { const x = this.__data__; return x && x.data && (n === 'proband' ? x.data.proband : x.data.name === n); }).get(0);
@@ -1112,6 +1113,64 @@ test('35. the person editor (look of the floating menu): sex, status, chips and 
   await page.mouse.dblclick(s.x, s.y); await page.waitForTimeout(400);
   const first = await page.evaluate(() => [$('#node_properties .nm-disease').first().find('input').attr('id'), $('#node_properties .nm-disease').first().hasClass('nm-filled'), $('#id_status input:checked').val()]);
   expect(first[0] === 'id_cancer_sein_diagnosis_age_0' && first[1] && first[2] === '1', 'reopened: ' + JSON.stringify(first));
+});
+
+// The table and the drawing follow each other (js/main_front.js, tableTreeSync): no button
+const undoCount = (page) => page.evaluate(() => Number(pedcache.get_count(opts)));
+const syncMessage = (page) => page.evaluate(() => $('#syncProblem').is(':visible') ? $('#syncProblem').text().replace(/\s+/g, ' ').trim() : '');
+
+test('36. the table and the drawing follow each other: a cell typed redraws the family, the floating menu and Undo of the drawing rewrite the table; no button, no loop', 'fr', async (page, alerts) => {
+  expect(await page.evaluate(() => $('#loadFromHot, #loadFromPedigree').length) === 0, 'the buttons are still there');
+  await drawExtended(page);
+  const c0 = await undoCount(page);
+  await g.type(page, 0, 0, 'Paul Test'); await page.waitForTimeout(900);
+  expect((await family(page)).find(p => p.proband).display_name === 'Paul Test', 'drawing after typing: ' + (await family(page)).find(p => p.proband).display_name);
+  expect(await undoCount(page) === c0 + 1, 'Undo steps of the drawing: ' + (await undoCount(page) - c0) + ' (expected 1)');
+
+  const n = (await data(page)).length, me = (await data(page))[0];
+  await clickPerson(page, 'proband');
+  await menuButton(page, 'Fils'); await page.waitForTimeout(300);
+  let d = await data(page);
+  const son = d.find(r => r.Sex === 'M' && (String(r.FathID) === String(me.IndivID) || String(r.MothID) === String(me.IndivID)));
+  expect(d.length === (await family(page)).length && d.length > n && son, 'table after Fils: ' + d.length + ' rows (' + n + ' before), son ' + JSON.stringify(son));
+  expect(d.find(r => r.proband).Name === 'Paul Test', 'name of the index case kept: ' + d.find(r => r.proband).Name);
+
+  await page.evaluate(() => $('#pedigree_history .fa-undo').click()); await page.waitForTimeout(500);
+  d = await data(page);
+  expect(d.length === n, 'table after Undo of the drawing: ' + d.length + ' rows (expected ' + n + ')');
+
+  // nothing comes back: the drawing and its Undo history stay as they are
+  const c1 = await undoCount(page), t1 = JSON.stringify(await data(page));
+  await page.waitForTimeout(1200);
+  expect(await undoCount(page) === c1 && JSON.stringify(await data(page)) === t1, 'something changed by itself: ' + (await undoCount(page) - c1) + ' Undo steps');
+  expect(alerts.length === 0 && await syncMessage(page) === '', 'messages: ' + JSON.stringify([alerts, await syncMessage(page)]));
+});
+
+test('36b. a table that cannot be drawn: the reason above the drawing (no dialog), the drawing and the table kept as they are, the message gone once fixed', 'fr', async (page, alerts) => {
+  await drawExtended(page);
+  const before = await page.evaluate(() => document.querySelectorAll('#pedigree svg .node').length), c0 = await undoCount(page);
+  await page.evaluate(() => hot.setDataAtRowProp(1, 'Option', 'Grossesse')); await page.waitForTimeout(900);
+  const msg = await syncMessage(page);
+  expect(/ne peut pas être dessiné/.test(msg) && /Père est marqué\(e\) « Grossesse »/.test(msg) && alerts.length === 0, 'message: ' + JSON.stringify([msg, alerts]));
+  expect(await page.evaluate(() => document.querySelectorAll('#pedigree svg .node').length) === before, 'drawing changed');
+  expect((await data(page))[1].Option === 'Grossesse', 'the table was rewritten from the drawing: ' + (await data(page))[1].Option);
+  await page.evaluate(() => hot.setDataAtRowProp(1, 'Option', '')); await page.waitForTimeout(900);
+  expect(await syncMessage(page) === '', 'message still shown: ' + await syncMessage(page));
+  // the family that could not be drawn is not an Undo step: one step, for the change that worked
+  expect(await undoCount(page) - c0 === 1, 'Undo steps: ' + (await undoCount(page) - c0) + ' (expected 1)');
+});
+
+test('36c. sex change in the table: the drawing waits for the answer to the question, then follows; Cancel leaves it unchanged', 'fr', async (page, alerts) => {
+  await drawExtended(page);
+  const father = (await data(page))[1].IndivID, c0 = await undoCount(page);
+  await g.type(page, 1, 4, 'F'); await page.waitForTimeout(900);          // father -> F: question open
+  expect(await undoCount(page) === c0 && await syncMessage(page) === '', 'drawn while the question was open: ' + JSON.stringify([await undoCount(page) - c0, await syncMessage(page)]));
+  await g.dialogButton(page, 0); await page.waitForTimeout(900);
+  expect((await family(page)).find(p => p.name === String(father)).sex === 'F' && alerts.length === 0 && await syncMessage(page) === '',
+    'drawing after Continue: ' + JSON.stringify([(await family(page)).find(p => p.name === String(father)).sex, alerts, await syncMessage(page)]));
+  const c1 = await undoCount(page);
+  await g.type(page, 1, 4, 'M'); await g.dialogButton(page, 1); await page.waitForTimeout(900);
+  expect(await undoCount(page) === c1 && (await family(page)).find(p => p.name === String(father)).sex === 'F', 'drawing after Cancel changed');
 });
 
 (async () => {
