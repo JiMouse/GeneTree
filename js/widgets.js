@@ -613,6 +613,16 @@ h += "<div class='nm-section'>" + esc(lang.diagnosticAge) + "</div><div class='n
 			});
 			$('#id_dx_warn').text(names.length ? lang.ui_v_dx_age + ' ' + names.join(', ') : '').toggle(names.length > 0);
 		}
+		// a living person's age fills in the year of birth and the reverse (as the table); saved
+		// together on the change of the field typed in
+		$('#id_age, #id_yob').on('input', function () {
+			if (typeof linkedAgeYob !== 'function') return;
+			var dead = $('#id_status input:checked').val() === '1',
+			    isAge = this.id === 'id_age',
+			    other = linkedAgeYob(isAge ? 'age' : 'yob', this.value, dead, new Date().getFullYear());
+			if (other !== null) $(isAge ? '#id_yob' : '#id_age').val(other);
+			checkDiagnosisAges();
+		});
 		$('#id_age, #node_properties .nm-disease input').on('input change', checkDiagnosisAges);
 		checkDiagnosisAges();
 		pedigree_form.update(opts);
