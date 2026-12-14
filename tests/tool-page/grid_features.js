@@ -89,12 +89,13 @@ test('a single click opens the Sexe / Option list; click, arrows + Enter, or typ
   expect((await data(page))[1].Sex === 'M' && !(await listShown()), 'Escape');
 });
 
-test('"Grossesse" on someone who has children: clear message, previous drawing kept', async (page, alerts) => {
-  await page.evaluate(() => $('#loadFromHot').click()); await page.waitForTimeout(500);
+test('"Grossesse" on someone who has children: clear message above the drawing (no dialog), previous drawing kept', async (page, alerts) => {
+  await page.evaluate(() => tableTreeSync.toTree()); await page.waitForTimeout(500);
   const before = await page.evaluate(() => document.querySelectorAll('#pedigree svg .node').length);
-  await page.evaluate(() => { hot.setDataAtRowProp(1, 'Option', 'Grossesse'); $('#loadFromHot').click(); }); await page.waitForTimeout(500);
+  await page.evaluate(() => { hot.setDataAtRowProp(1, 'Option', 'Grossesse'); tableTreeSync.toTree(); }); await page.waitForTimeout(500);
   const after = await page.evaluate(() => document.querySelectorAll('#pedigree svg .node').length);
-  expect(alerts.length === 1 && /Père est marqué\(e\) « Grossesse »/.test(alerts[0]), 'alert: ' + JSON.stringify(alerts));
+  const shown = await page.evaluate(() => $('#syncProblem').is(':visible') ? $('#syncProblem').text().replace(/\s+/g, ' ').trim() : '');
+  expect(alerts.length === 0 && /Père est marqué\(e\) « Grossesse »/.test(shown), 'message: ' + JSON.stringify([shown, alerts]));
   expect(before > 0 && after === before, `drawing: ${before} people before, ${after} after`);
 });
 

@@ -268,7 +268,7 @@ async function draw(browser, fx, mode) {
   const logs = [];
   page.on('console', msg => logs.push(msg.text()));
   try {
-    await page.evaluate(r => { hot.loadData(r); $('#loadFromHot').click(); }, rows);
+    await page.evaluate(r => { hot.loadData(r); tableTreeSync.toTree(); }, rows);
     await page.waitForTimeout(800);
     if (mode === 'a4') {
       await page.evaluate(() => { if (!opts.a4) $('#a4_toggle').click(); });
