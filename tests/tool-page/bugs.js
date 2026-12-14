@@ -892,6 +892,50 @@ test('32. MFIU: drawn as Bennett (symbol of the sex, struck through, SB), told a
 });
 test('32b. same in English ("stillbirth", "SB 26 wk")', 'eng', async (page) => { await mfiuCheck(page, 'stillbirth', /2 stillbirths/, ['SB 26 wk', 'SB']); });
 
+test('33. a click on a person of the drawing opens his/her editor; Ctrl+click only selects; a click on the sibling widget does not', 'fr', async (page) => {
+  await template(page, 'extended1');
+  await page.evaluate(() => $('#loadFromHot').click()); await page.waitForTimeout(600);
+  const symbol = (who) => page.evaluate(w => {
+    const g = $('#pedigree .diagram > g').filter(function () { const x = this.__data__; return x && x.data && x.data[w.k] === w.v; }).get(0);
+    g.scrollIntoView({ block: 'center' });
+    const p = g.querySelector('path').getBoundingClientRect();
+    return { x: p.left + p.width / 2, y: p.top + p.height / 2 };
+  }, who);
+  const open = () => page.evaluate(() => $('#node_properties').hasClass('ui-dialog-content') && $('#node_properties').dialog('isOpen') ? $('#node_properties').dialog('option', 'title') : null);
+  const close = () => page.evaluate(() => { if ($('#node_properties').hasClass('ui-dialog-content')) $('#node_properties').dialog('close'); });
+
+  let s = await symbol({ k: 'proband', v: true });
+  await page.mouse.click(s.x, s.y); await page.waitForTimeout(300);
+  const t1 = await open();
+  const proband = await page.evaluate(() => pedcache.current(opts).find(p => p.proband).display_name);
+  expect(t1 === proband, 'editor after a click on the index case: ' + t1 + ' (expected ' + proband + ')');
+  const field = await page.evaluate(() => $('#id_display_name').val());
+  expect(field === proband, 'name field: ' + field);
+
+  // another person: the editor shows that person
+  await close();
+  s = await symbol({ k: 'name', v: '2' });
+  await page.mouse.click(s.x, s.y); await page.waitForTimeout(300);
+  const other = await page.evaluate(() => pedcache.current(opts).find(p => p.name === '2').display_name);
+  expect(await open() === other, 'editor after a click on person 2: ' + (await open()) + ' (expected ' + other + ')');
+
+  // Ctrl+click: selection only
+  await close();
+  await page.keyboard.down('Control'); await page.mouse.click(s.x, s.y); await page.keyboard.up('Control'); await page.waitForTimeout(300);
+  expect(await open() === null, 'editor opened by Ctrl+click');
+
+  // the sibling widget (opens its popup on hover, nothing on click)
+  const sib = await page.evaluate(() => {
+    const w = $('#pedigree .addsibling').filter(function () { return this.__data__.data.proband; }).get(0);
+    return w ? true : false;
+  });
+  if (sib) {
+    await page.evaluate(() => d3.selectAll('#pedigree .addsibling').filter(d => d.data.proband).dispatch('click', { bubbles: true }));
+    await page.waitForTimeout(300);
+    expect(await open() === null, 'editor opened by a click on the sibling widget');
+  }
+});
+
 (async () => {
   const b = await chromium.launch(); let failed = 0;
   for (const t of tests) {
