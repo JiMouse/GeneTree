@@ -1,0 +1,36 @@
+# Courrier réel réécrit (noms, dates et âges changés, structure gardée). Décisions D16 à D19 du 14/12/2026.
+# Cas index : 3 cancers du sein ; les deux premiers en sein/sein2, le 3e en commentaire (D16).
+~Index: BRUNET Hélène, né(e) le 22/07/1965 (61 ans), cancer sein (38 ans), cancer sein2 (53 ans), cancer sein (60 ans)|3e cancer sein (60 ans)|cancer du sein (60 ans)
++Fils: Damien, né(e) en 1987
++Fille: Sabrina, né(e) en 1992
++Frère: décédé(e), mort subite du nourrisson
++Frère: né(e) en 1958
++Frère: né(e) en 1960
++Frère: né(e) en 1961
++Demi-frère mat: né(e) en 1972
+# « a priori du même côté » : comme « à 60 et 85 ans », sein puis sein2 (D16)
+~Mère: cancer sein (64 ans), cancer sein2 (71 ans), décédé(e) (82 ans)
++Tante mat: Monique, né(e) en 1939
++Tante mat: Josiane, cancer sein (74 ans), né(e) en 1944
+# « décédé à 68 ans, cancer de l'intestin » : 68 ans au diagnostic (D17), intestin = côlon
++Oncle mat: Gérard, cancer colon (68 ans), décédé(e) (68 ans)
++Oncle mat: Rémy, cancer prostate (77 ans), né(e) en 1946
++Oncle mat: Alain, cancer prostate (60 ans), décédé(e) (60 ans)
++Oncle mat: décédé(e), mort subite du nourrisson
++Oncle mat: décédé(e), mort subite du nourrisson
++Tante mat: décédé(e), mort subite du nourrisson
++Tante mat: décédé(e), mort subite du nourrisson
++Grand-Père mat: décédé(e)
++Grand-Mère mat: décédé(e)
+~Père: décédé(e) (91 ans)
++Oncle pat: décédé(e) (33 ans)
++Tante pat: décédé(e) (77 ans)
++Oncle pat: décédé(e)
++Oncle pat: né(e) en 1952
++Oncle pat: né(e) en 1946
++Oncle pat: né(e) en 1932
+# « deux filles nées en … » dans une fratrie : deux sœurs du père
++Tante pat: né(e) en 1941
++Tante pat: né(e) en 1929
++Grand-Père pat: décédé(e)
++Grand-Mère pat: décédé(e)

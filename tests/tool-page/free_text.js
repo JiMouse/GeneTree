@@ -480,7 +480,7 @@ same('La jeune Éléonore, âgée de sept ans, est porteuse d\'une neurofibromat
   '+Frère: 10 ans / +Grand-Père mat / +Grand-Mère mat: décédé(e) (52 ans) / ~Index: neurofibromatose de type 1, Éléonore, 7 ans / ~Mère: neurofibromes cutanés, 38 ans');
 // a record from the patient file: "Age: 64 | Sexe: F", "Fratrie_1", "1G (8a)", "Neoplasie: Oui"
 same('Mere: Decedee | Age_deces: 51 | Cause_deces: Carcinome mammaire | Neoplasie: Oui\nFratrie_1: Sexe: F | Age: 38 | Pathologie: RAS\nEnfants_Propositus: Nombre: 2 | Detail: 1G (8a, sain), 1F (5a, saine)\nBranche_Mat: Oncle_1 (DCD 60a, K poumon)',
-  '+Sœur: 38 ans / +Conjoint(e) / +Fils: 8 ans / +Fille: 5 ans / +Grand-Père mat / +Grand-Mère mat / +Oncle mat: cancer poumon, décédé(e) (60 ans) / ~Mère: cancer sein (51 ans), décédé(e) (51 ans)');
+  '+Sœur: 38 ans / +Conjoint(e) / +Fils: 8 ans / +Fille: 5 ans / +Grand-Père mat / +Grand-Mère mat / +Oncle mat: cancer poumon (60 ans), décédé(e) (60 ans) / ~Mère: cancer sein (51 ans), décédé(e) (51 ans)');
 unit('MFIU and Grossesse rows (D11, D12): children of the couple, option, sex, term in the comment; not added again', () => {
   const T = 'Elle a eu une mort fœtale in utero à 26 SA (fœtus féminin). Elle est enceinte de 14 SA.', p = plan(T);
   const sb = row(p, 'MFIU'), pr = row(p, 'Grossesse'), idx = p.rows.find(r => r.proband === true || r.proband === 'true');
@@ -516,6 +516,40 @@ same('Sa sœur a eu un cancer du sein à 51 ans, analyse des gènes BRCA1 et BRC
 same('Sa sœur a 2 filles dont Laure qui a eu un cancer du sein à 40 ans. Son oncle maternel est décédé de fait de guerre.',
   '+Sœur / +Conjoint(e) de Sœur / +Nièce: cancer sein (40 ans), Laure / +Nièce2 / +Grand-Père mat / +Grand-Mère mat / +Oncle mat: décédé(e)');
 same('Sa mère a 2 filles dont Laure qui a eu un cancer du sein à 40 ans.', ' ! 2 filles dont Laure qui a eu un cancer du sein à 40 ans [relative]');
+// texts 77 and 78 (two real letters, rewritten)
+// "trois frères des deux mêmes parents nés en …": the same brothers, a year each
+same('Fratrie de 4 : trois frères des deux mêmes parents nés en 1958, 1960 et 1961.',
+  '+Frère: né(e) en 1958 / +Frère2: né(e) en 1960 / +Frère3: né(e) en 1961');
+// a half-brother in a sibship: one of those counted
+same('Fratrie de 3 : un frère né en 1960 et un demi-frère maternel né en 1972.',
+  '+Frère: né(e) en 1960 / +Autre conjoint de la mère / +Demi-frère mat: né(e) en 1972');
+// "Fratrie de 4 :" on the line after the mother, then one line each: her sibship; "née ne 1939"; "décédés de mort subite du nourrisson": both, in the comment
+same('Mère décédée à 82 ans.\nFratrie de 4 :\n-   Monique née ne 1939, en bonne santé.\n-   Deux frères décédés de mort subite du nourrisson.',
+  '+Grand-Père mat / +Grand-Mère mat / +Tante mat: Monique, né(e) en 1939 / +Oncle mat: mort subite du nourrisson, décédé(e) / +Oncle mat2: mort subite du nourrisson, décédé(e) / ~Mère: décédé(e) (82 ans)');
+// "Trois frères … et deux filles nées en …" in a sibship: sisters
+same('Père décédé à 91 ans. Fratrie de 4 :\n- Un frère né en 1950 et deux filles nées en 1941 et 1929.',
+  '+Grand-Père pat / +Grand-Mère pat / +Oncle pat: né(e) en 1950 / +Tante pat: né(e) en 1941 / +Tante pat2: né(e) en 1929 / ~Père: décédé(e) (91 ans)');
+// "de cause non connue", "à un âge inconnu": not diseases
+same('Son père a 2 frères : 1 décédé à 33 ans de cause non connue et 1 décédé à un âge inconnu.',
+  '+Grand-Père pat / +Grand-Mère pat / +Oncle pat: décédé(e) (33 ans) / +Oncle pat2: décédé(e)');
+// D17: "décédé à 68 ans, cancer de l’intestin" (the colon), "…, infarctus": diagnosed at that age; not Alzheimer
+same('Son oncle maternel est décédé à 68 ans, cancer de l\'intestin. Son grand-père maternel est décédé à 79 ans, maladie d\'Alzheimer. Son oncle paternel est décédé à 64 ans, infarctus.',
+  '+Grand-Père mat: maladie d\'Alzheimer, décédé(e) (79 ans) / +Grand-Mère mat / +Oncle mat: cancer colon (68 ans), décédé(e) (68 ans) / +Grand-Père pat / +Grand-Mère pat / +Oncle pat: infarctus (64 ans), décédé(e) (64 ans)');
+// "recherche de prédisposition génétique au cancer du sein": the reason of the visit, not a disease
+same('Je vois Madame Anne DURAND pour la recherche de prédisposition génétique au cancer du sein.',
+  '~Index: DURAND Anne');
+// "Histoire personnelle :" then "38 ans : cancer…": the index case at that age; D16: a third breast cancer in the comment
+same('Histoire personnelle :\n38 ans : cancer du sein gauche.\n53 ans : carcinome du sein droit.\n60 ans : carcinome du sein gauche.\nHistoire familiale :\nMère 80 ans.',
+  '~Index: cancer sein (38 ans), cancer sein2 (53 ans), cancer sein (60 ans) / ~Mère: 80 ans');
+// D18: an adenocarcinoma on a tubulovillous adenoma, no organ written: the colon; "(15 %)" is not an age; the MMR loss in the comment
+same('Histoire personnelle :\n2025 (55 ans) adénocarcinome avec contingent mucineux (15 %), développé sur un adénome tubulovilleux.\nIl existe une perte d\'expression de MLH1 et PMS2 en immunohistochimie.',
+  '~Index: cancer colon (55 ans), perte MLH1/PMS2');
+// a bracket with a bracket and a "?" inside; a polyp is never a colon cancer
+same('Fratrie de 3 : 2 frères nés en 1969 (polype du côlon (origine ?) réséqué, 2 fils) et 1972 (2 filles).',
+  '+Frère: polypes, né(e) en 1969 / +Frère2: né(e) en 1972 / +Conjoint(e) de Frère / +Neveu / +Neveu2 / +Conjoint(e) de Frère2 / +Nièce / +Nièce2');
+// "2 enfants dont son fils décédé par autolyse": one of the two, her son
+same('Mère née en 1948. Fratrie de 3 : 2 sœurs nées en 1936 (3 enfants) et 1944 (2 enfants dont son fils décédé par autolyse).',
+  '+Grand-Père mat / +Grand-Mère mat / +Tante mat: né(e) en 1936 / +Tante mat2: né(e) en 1944 / +Conjoint(e) de Tante mat / +Cousin(e) / +Cousin(e)2 / +Cousin(e)3 / +Conjoint(e) de Tante mat2 / +Cousin: autolyse, décédé(e) / +Cousin(e)4 / ~Mère: né(e) en 1948');
 // the corpus of invented histories (free-text-corpus/, plan in PLAN.md): every text read as a clinician expects
 unit('free-text corpus: every text read as expected (free-text-corpus/run.js)', () => {
   const bad = require('./free-text-corpus/run.js').all().filter(c => !c.result.pass).map(c => c.name);

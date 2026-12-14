@@ -136,6 +136,10 @@ Les attendus du corpus suivent ces règles.
 - **D13. Enfant du conjoint d'une union antérieure** (« Conjoint : … A eu une fille d'une première union ») : créé, enfant du conjoint et d'un autre conjoint ajouté au conjoint.
 - **D14. Histoire racontée depuis une autre personne que le consultant** (« Histoire familiale de Mme X : Père…, Mère…, Enfants de Mme X : …, Mme Y… », puis « Père de Mme Y », « GPP de Mme Y ») : le cas index est la personne nommée en tête (Mme X). Le père de sa fille Y est son conjoint : lui, sa fratrie et ses parents sont signalés, jamais donnés au père ni aux grands-parents du cas index. Décidé le 14/12/2026.
 - **D15. Analyse génétique sans résultat** (« analyse des gènes BRCA1 et BRCA2 en 2016 ») : en commentaire (« analyse BRCA1/BRCA2 (2016) »), aucun résultat saisi. Décidé le 14/12/2026.
+- **D16. Plus de deux cancers du sein** (cas index : 38 ans à gauche, 53 ans à droite, 60 ans à gauche ; « cancer du sein à 64 et 71 ans, a priori du même côté ») : les deux premiers en cancer sein et cancer sein2, comme aujourd'hui quel que soit le côté ; le troisième en commentaire (« cancer sein (60 ans) »). Décidé le 14/12/2026.
+- **D17. « Décédé à 68 ans, cancer de l'intestin »** (la maladie juste après l'âge au décès, sans âge à elle) : 68 ans au diagnostic, comme D1, pour un cancer ou un événement brutal (infarctus, AVC) ; pas pour « décédé à 79 ans, maladie d'Alzheimer ». « Cancer de l'intestin » est un cancer du côlon. Vaut aussi pour la forme abrégée « DCD 60a, K poumon » (texte 75, dont l'attendu a changé). Décidé le 14/12/2026.
+- **D18. Cancer sans organe écrit, développé sur un adénome** (« adénocarcinome moyennement différencié … développé sur un adénome tubulovilleux ») : cancer du côlon ; « perte d'expression de MLH1 et PMS2 » (IHC des protéines MMR) en commentaire (« perte MLH1/PMS2 »). Décidé le 14/12/2026.
+- **D19. Mort subite du nourrisson** : décédé(e), « mort subite du nourrisson » en commentaire, le sexe donné par le texte. Décidé le 14/12/2026.
 - **D5. Facteurs de risque** (« fumeur », « (tabac) ») : pas encore décidé ; aucun attendu ne les compte.
 
 ## 8. Passages
@@ -383,3 +387,32 @@ Puis :
 5. **D15** : « analyse des gènes BRCA1 et BRCA2 en 2016 » en commentaire.
 6. **« 2 filles dont Laure qui … »** : le prénom de l'une d'elles ; « décédé de fait de guerre » n'est pas une maladie.
 
+### 14/12/2026, textes 77 et 78 : deux courriers réels réécrits
+
+Deux courriers de consultation fournis par l'utilisateur, réécrits avant d'entrer dans le dépôt (noms, prénoms, dates et âges changés, structure gardée : listes à tirets, fautes de frappe, parenthèses) : 77, un courrier d'oncogénétique sein (trois cancers du sein du cas index, fratrie de 6 avec un demi-frère, fratries de la mère et du père en listes à tirets) ; 78, une téléconsultation pour un cancer colorectal avec perte MLH1/PMS2 (fratries en une ligne, années et parenthèses par personne). Décisions D16 à D19.
+
+Mesure avant correction (master `105b2c8`) : 0/2 justes. Personnes 42/64 (66 %), détails 38/82 (46 %), **35 personnes en trop**, aucun passage attendu à signaler.
+
+| Écart | Gravité CanRisk | Signalé |
+|---|---|---|
+| 77 « Fratrie de 10 : » seule sur la ligne après « Mère décédée… », puis une ligne à tiret par frère ou sœur : **dix frères et sœurs du cas index en trop**, les tantes et oncles maternels perdus (leurs cancers du sein et de la prostate signalés comme orphelins) | erreur silencieuse | en partie (orphelins) |
+| 77 « Fratrie de 8 : » du père, puis les tirets : **huit frères et sœurs du cas index en trop** (« deux filles nées en 1941 et 1929 » : deux filles du cas index) et sept oncles/tantes vides | erreur silencieuse | non |
+| 77 « trois frères des deux mêmes parents nés en 1958… » : **le père et la mère reçoivent 1958**, les frères sans année | erreur silencieuse | non |
+| 78 « 3 sœurs nées en … 1944 (2 enfants dont son fils décédé par autolyse) et 1953 (3 filles dont une … cancer du col) » : **un fils du cas index en trop**, la tante reçoit le décès et le cancer de ses enfants | erreur silencieuse | non |
+| 78 « 2 frères nés en 1971 (… (origine inflammatoire ?) …, 2 fils) et 1976 (…, 2 filles) » : **deux frères nés en 1971 avec un cancer du côlon** (le polype lu comme cancer), leurs enfants devenus ceux du cas index | erreur silencieuse | non |
+| 77 « recherche de prédisposition génétique au cancer du sein » : un cancer du sein sans âge au cas index | erreur silencieuse | non |
+| 77 « 38 ans : cancer du sein gauche », « 53 ans : … », « 60 ans : … » sous « Histoire personnelle » ; 78 « 2025 (55 ans) adénocarcinome … » : cancers du cas index perdus | perte | oui (orphelins) |
+| 77 « Gérard décédé à 68 ans, cancer de l'intestin », 78 « décédé à 64 ans, infarctus » : âge au diagnostic perdu ; « cause non connue », « âge inconnu » pris pour des maladies ; « mort subite du nourrisson » perdue ; « née ne 1939 » | perte | non |
+
+### 14/12/2026, après la PR « textes 77 et 78 »
+
+Les textes 77 et 78 ont rejoint le corpus : **78/78 justes**, 639/639 personnes, 657/657 détails, aucune personne en trop. Sur les deux textes : 2/2, 64/64 personnes, 83/83 détails (avant : 0/2, 66 % et 46 %, 35 personnes en trop). Non-régression : sur 297 textes (corpus, fixtures, textes des tests), en français et en anglais, seuls les textes 77 et 78 et les 11 nouveaux tests changent, et trois autres par les décisions de ce jour : le texte 75 et le test « Age_deces » (D17 : « DCD 60a, K poumon » donne 60 ans au diagnostic, attendus mis à jour), `fixtures/histoire-parents-fratries.txt` (D16 : le troisième cancer du sein de la mère passe en commentaire au lieu d'une seconde colonne cancer sein2). Appliqués deux fois (D4), les textes ne changent rien aux personnes déjà présentes. Corrections, des erreurs silencieuses aux pertes :
+
+1. **Une fratrie annoncée seule sur sa ligne** (« Fratrie de 10 : ») juste après la ligne d'un parent ou d'un grand-parent, sans ligne vide entre les deux, est la sienne ; les **lignes à tiret** qui suivent (« -  Monique née en 1939 », « -  Deux frères et deux sœurs décédés de … ») en sont les membres. Pas quand la ligne d'avant avait déjà sa propre fratrie (texte 46).
+2. **« trois frères des deux mêmes parents nés en … »** : les mêmes frères, une année chacun, sans toucher aux parents ; **un demi-frère** nommé dans une fratrie prend une des places comptées ; **« … et deux filles nées en … »** après des frères de la fratrie : des sœurs.
+3. **« 2 enfants dont son fils décédé … »** : l'un des deux ; la parenthèse d'une sœur ne lui donne que ce qui précède ses enfants ; **une parenthèse dans une parenthèse** (« (origine inflammatoire ?) ») et un « ? » devant « ) » ne coupent plus la phrase ; **un polype n'est jamais un cancer du côlon**.
+4. **« recherche de prédisposition génétique au cancer du sein »** (prédisposition, risque, dépistage, prévention) : pas une maladie.
+5. **« Histoire personnelle : »** puis des lignes sans apparenté (« 38 ans : cancer du sein gauche », « 2025 (55 ans) adénocarcinome … ») : au cas index, à l'âge qui ouvre la ligne, jusqu'à « Histoire familiale » ; **D16** (troisième cancer du sein en commentaire) ; **D18** et « (15 %) » qui n'est pas un âge.
+6. **D17**, « cause non connue » et « âge inconnu » qui ne sont pas des maladies, **D19**, « autolyse » en commentaire, « née ne 1939 » (faute de frappe).
+
+Limite : « Elle était accompagnée de son conjoint, M. … » est signalé (« de son conjoint »), sans conséquence sur l'arbre.
