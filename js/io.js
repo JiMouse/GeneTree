@@ -167,16 +167,15 @@
 		});
 
 		$('#svg_download').click(function(e) {
-			io.svg_download(io.get_printable_svg(opts));
+			io.svg_download(io.export_svg(opts));
 		});
 
 		$('#png_download').click(function(e) {
-			//scale to fit
-			// pzoom.scale_to_fit(opts, 0);
-
+			var svg = io.export_svg(opts);
+			if(!svg) return;
 			setTimeout(function() {
 				//download jpg
-				var deferred = io.svg2png($('svg'), "pedigree", utils.isEdge()||utils.isIE());
+				var deferred = io.svg2png(svg, "pedigree", utils.isEdge()||utils.isIE());
 				$.when.apply($,[deferred]).done(function() {
 					var obj = getByName(arguments, "pedigree");
 					if(utils.isEdge() || utils.isIE()) {
@@ -221,15 +220,15 @@
 		// SVG is resolution independent. Canvas is not. We need to make our canvas 
 		// High Resolution.
 
-		// lets get the resolution of our device.
-		var pixelRatio = 5;
+		// size of the SVG: its attributes (the copy of io.export_svg is not in the page)
+		var width = parseFloat(svg.attr('width')) || svg.width(), height = parseFloat(svg.attr('height')) || svg.height();
+
+		// 5 pixels for one, less for a very wide family (the browsers limit the size of a canvas)
+		var pixelRatio = Math.min(5, 10000/Math.max(width, height));
 
 		// set canvas size
-	    canvas.width = svg.width();
-		canvas.height = svg.height();
-		
-		canvas.width *= pixelRatio; 
-		canvas.height *= pixelRatio;
+		canvas.width = Math.round(width*pixelRatio);
+		canvas.height = Math.round(height*pixelRatio);
 
 		// Now that its high res we need to compensate so our images can be drawn as 
 		//normal, by scaling everything up by the pixelRatio.
@@ -242,17 +241,18 @@
 	        	svgStr = svgStr.replace(/ font-size="\d?.\d*em"/g, '');
 	        	svgStr = svgStr.replace(/<text /g, '<text font-size="13px" ');
 	        	canvg(canvas, svgStr, {
-	    			  scaleWidth: svg.width(),
-	    			  scaleHeight: svg.height(),
+	    			  scaleWidth: width,
+	    			  scaleHeight: height,
 	    			  ignoreDimensions: true
 	        	});
 	        	console.log(deferred_name, "use canvg to create PNG");
 	        } else {
-    			context.clearRect (0, 0, svg.width(), svg.height());
-        		context.drawImage(img, 0, 0, svg.width(), svg.height());
+    			context.fillStyle = '#fff';		// a JPEG has no transparency: black otherwise
+    			context.fillRect(0, 0, width, height);
+        		context.drawImage(img, 0, 0, width, height);
     		}
 			//deferred.resolve({'name': deferred_name, 'img':canvas.toDataURL("image/png"), 'w':svg.width(), 'h':svg.height()});
-			deferred.resolve({'name': deferred_name, 'img':canvas.toDataURL("image/jpeg"), 'w':svg.width(), 'h':svg.height()});
+			deferred.resolve({'name': deferred_name, 'img':canvas.toDataURL("image/jpeg"), 'w':width, 'h':height});
 
     	};
     	img.src = imgsrc;
@@ -332,10 +332,31 @@
 		return svg_div;
 	};
 
+	// The drawing for the picture and the SVG file: the whole family, centred, on a white background,
+	// whatever the zoom, the open editor, the person selected or under the mouse on the screen.
+	io.export_svg = function(opts) {
+		var live = $('#'+opts.targetDiv).find('svg').first();
+		var copy = io.fitted_svg(opts);
+		if(!copy) return null;
+		var box = copy.get(0).viewBox.baseVal;
+		if(!box || !box.width || !box.height) {		// nothing measured: the size of the screen
+			copy.attr({width: live.width(), height: live.height()});
+			return copy;
+		}
+		copy.attr({width: Math.ceil(box.width), height: Math.ceil(box.height)});
+		// out of the page, the text keeps its font and its size
+		copy.css({'font-family': live.css('font-family'), 'font-size': live.css('font-size')});
+		var white = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+		$(white).attr({x: box.x, y: box.y, width: box.width, height: box.height, fill: '#fff'});
+		copy.prepend(white);
+		return copy;
+	};
+
 	// download the SVG to a file
 	io.svg_download = function(svg){
+		if(!svg) return;
 		var a      = document.createElement('a');
-		a.href     = 'data:image/svg+xml;base64,'+ btoa( unescape( encodeURIComponent( svg.html() ) ) );
+		a.href     = 'data:image/svg+xml;base64,'+ btoa( unescape( encodeURIComponent( (new XMLSerializer()).serializeToString(svg.get(0)) ) ) );
 		a.download = 'GeneTree_'+ lang.pedigree +'_'+ getFormattedTime() +'.svg';
 		a.target   = '_blank';
 		document.body.appendChild(a); a.click(); document.body.removeChild(a);
@@ -376,6 +397,8 @@
 	io.fitted_svg = function(opts) {
 		var live = $('#'+opts.targetDiv).find('svg').get(0);
 		if(!live) return null;
+		// the mouse over a person hides his/her age, diseases... on the screen: shown again
+		$(live).find('.indi_details').css('opacity', 1);
 		var diagram = $(live).find('.diagram').get(0), bb = null;
 		try { bb = drawn_bounds(diagram); } catch(e) { console.warn(e); }
 		var copy = $(live.cloneNode(true));
@@ -450,7 +473,7 @@
 			footer.append(legend);
 		}
 		$('#print_render').empty();
-		var columns = ptree.LEGEND.columns - (keys.length ? 1 : 0);
+		var layout = ptree.legend_layout(entries, keys);
 		var style = '<style>' +
 			// no page margin: the browser then prints no header or footer (date, about:blank, page number);
 			// the 10 mm white border is padding instead, repeated on each page if the print ever runs over
@@ -461,12 +484,12 @@
 			'.print-header { font-size: 10pt; color: #333; height: 7mm; line-height: 7mm; }' +
 			'.print-pedigree { display: block; width: 277mm; height: ' + drawing_mm + 'mm; }' +
 			'.print-footer { display: flex; gap: 5mm; padding-top: 2mm; border-top: 0.2mm solid #999; color: #000;' +
-			' font-size: 8pt; line-height: ' + ptree.LEGEND.line_mm + 'mm; }' +
+			' font-size: ' + layout.pt + 'pt; line-height: ' + layout.line_mm + 'mm; }' +
 			'.print-keys { flex: 0 0 auto; max-width: 60mm; }' +
 			'.print-key { white-space: nowrap; }' +
-			'.print-swatch { display: inline-block; width: 3mm; height: 3mm; border: 0.2mm solid #555; vertical-align: -0.4mm;' +
+			'.print-swatch { display: inline-block; width: 1em; height: 1em; border: 0.2mm solid #555; vertical-align: -0.4mm;' +
 			' -webkit-print-color-adjust: exact; print-color-adjust: exact; }' +
-			'.print-legend { flex: 1 1 auto; column-count: ' + columns + '; column-gap: 5mm; }' +
+			'.print-legend { flex: 1 1 auto; column-count: ' + layout.columns + '; column-gap: 5mm; }' +
 			'.print-legend-item { break-inside: avoid; }' +
 			'</style>';
 		io.print($('<div></div>').append(header).append(svg).append(footer), undefined, style,
