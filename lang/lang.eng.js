@@ -627,7 +627,8 @@ var title = {
     BoadiceaLink:"Link to BOADICEA v4.0",
     loadStory:'Updating text',
     pattern:"Patterns",
-    switchToPatterns:"Reset colours and use patterns",
+    colours:"Colours",
+    switchToPatterns:"Replace the colours with patterns?",
     help: "Pathologies are represented on the graph by colours or patterns. The colours can be filled in with a HEX code or in English. The possible patterns are: ",
     // first_birth_title: "âge lors de la naissance du premier-né",
 

@@ -764,9 +764,10 @@ $(document).ready(function() {
                         });
                     }
                 },{
-                    text: title.pattern, //switch colour to pattern
-                    'class': 'gt-tb-btn',
+                    text: title.pattern, //switch colour to pattern, then back ("Couleurs", see update_pattern_button)
+                    'class': 'gt-tb-btn gt-legend-patterns',
                       click: function() {
+                          if (patternMode()) { restoreColours(); return; }
                           $("#reset_dialog").text(title.switchToPatterns).dialog({
                             title: title.pattern,
                             width: legendWidth(400),
@@ -778,6 +779,9 @@ $(document).ready(function() {
                                 click: function () {
                                     newdataset = ptree.copy_dataset(pedcache.current(opts));
                                     opts.dataset = newdataset;
+
+                                    // the colours in use, for the button "Couleurs"
+                                    sessionStorage.setItem('disease_colours', JSON.stringify(opts.diseases));
 
                                     //update colour
                                     let k;
@@ -896,6 +900,47 @@ $(document).ready(function() {
             "<svg class='nm-dot' aria-hidden='true'><rect width='100%' height='100%' fill='" + patternsId()[pattern] + "'></rect></svg>";
     }
 
+    function isPattern(colour) { return patterns().includes(colour); }
+
+    // The colours to put back in place of the patterns, by disease: those in use before "Motifs", else the default ones.
+    // Only for the diseases still drawn with a pattern: a colour chosen since then is kept.
+    function coloursBack() {
+        var saved = JSON.parse(sessionStorage.getItem('disease_colours') || '[]'), back = {};
+        opts.diseases.forEach(function(d) {
+            if (!isPattern(d.colour)) return;
+            var same = function(el) { return el.type === d.type; };
+            var former = saved.find(same) || DEFAULT_DISEASES.find(same);
+            if (former && former.colour !== d.colour) back[d.type] = former.colour;
+        });
+        return back;
+    }
+
+    // patterns in use: chosen with "Motifs", or on every disease
+    function patternMode() {
+        var back = coloursBack();
+        return Object.keys(back).some(function(type) { return !isPattern(back[type]); }) &&
+            (sessionStorage.getItem('disease_colours') !== null || opts.diseases.every(function(d) { return isPattern(d.colour); }));
+    }
+
+    function restoreColours() {
+        var back = coloursBack();
+        opts.dataset = ptree.copy_dataset(pedcache.current(opts));
+        opts.diseases = opts.diseases.map(function(d) {
+            return $.extend({}, d, d.type in back ? {colour: back[d.type]} : {});
+        });
+        sessionStorage.removeItem('disease_colours');
+        sessionStorage.setItem('diseases', JSON.stringify(opts.diseases));
+        ptree.rebuild(opts);
+        update_diseases();
+    }
+
+    // "Motifs", or "Couleurs" while the patterns are in use
+    function update_pattern_button() {
+        var on = patternMode();
+        if (!on) sessionStorage.removeItem('disease_colours');
+        $('.gt-legend-patterns').text(on ? title.colours : title.pattern);
+    }
+
     function update_diseases() {
         var tab = "<div class='nm-section gt-legend-head'><span>" + lang.diseases + "</span><span>" + lang.color + "</span></div>" +
                   "<div class='nm-diseases'>";
@@ -911,6 +956,7 @@ $(document).ready(function() {
         });
         tab += "</div>";
         $('#disease_table').html(tab);
+        update_pattern_button();
 
         $("button[id^='delete_disease-']").on( "click", function() {
             var this_disease = $(this).attr('id').replace('delete_disease-', '');
@@ -950,6 +996,7 @@ $(document).ready(function() {
             sessionStorage.setItem('diseases', JSON.stringify(opts.diseases));
             // only the dot: the list made again would lose the click that left the field
             $(this).val(this_colour).closest('.nm-disease').find('.nm-dot').replaceWith(colourDot(this_colour));
+            update_pattern_button();
         });
     }
 
