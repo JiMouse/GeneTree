@@ -471,3 +471,21 @@ p.big {
 .gt-info-wide fieldset > .row:nth-child(n+5) { grid-column: 1 / -1; }
 .gt-info-wide fieldset > br { display: none; }
 .gt-info-wide fieldset > .row:nth-child(5) { padding-bottom: 8px !important; }
+
+/* ---------- "Modifier la légende" (#fh_settings) and its messages, as the person editor (.nm-editor) ---------- */
+.gt-legend-dialog { text-align: left; }
+.gt-legend-dialog .nm-section label { margin: 0; color: inherit; font: inherit; }
+.gt-legend-dialog .ui-dialog-content { line-height: 1.5; min-height: 0 !important; padding-bottom: 12px; color: #334155; }
+.gt-legend-dialog .ui-dialog-buttonpane .ui-button { font-weight: 500; }
+.gt-legend-dialog ~ .ui-widget-overlay { background: #1e293b; opacity: .25; }
+.gt-legend-add { display: flex; gap: 6px; margin-bottom: 12px; }
+.gt-legend-add .nm-btn { flex: none; margin: 0; }
+.gt-legend-head { display: flex; justify-content: space-between; }
+.gt-legend-head span:last-child { width: 140px; }
+.gt-legend-dialog .nm-disease:hover { background: #f8fafc; }
+.gt-legend-dialog .nm-disease span { font-size: 13px; color: #334155; }
+.gt-legend-dialog .nm-disease .nm-input { width: 110px; text-align: left; }
+.gt-legend-dialog .nm-dot { width: 14px; height: 14px; }
+.gt-legend-dialog .gt-icon-btn { color: #dc2626; }
+.gt-legend-dialog .gt-icon-btn:hover { background: #fef2f2; color: #dc2626; }
+.gt-legend-dialog .gt-legend-help { margin-right: auto !important; }

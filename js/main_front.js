@@ -736,30 +736,45 @@ $(document).ready(function() {
     
     opts= ptree.build(opts);
 
+    // Windows of the legend (diseases and their colours): the look of the person editor (.nm-editor, css/pedigreejs.css)
+    var LEGEND_CLASSES = {"ui-dialog": "nm-editor gt-info-dialog gt-legend-dialog"};
+    function legendWidth(width) { return Math.min(width, $(window).width() - 30); }
+    function escapeText(text) {
+        return String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
     //edit disease configuration
     $('#fh_edit_settings').on( "click", function() {
         $('#fh_settings').dialog({
             autoOpen: false,
             title: lang.pathoTitle,
+            classes: LEGEND_CLASSES,
+            // under its button, on the right: the drawing stays in view
+            position: {my: 'right top', at: 'right bottom+8', of: '#fh_edit_settings', collision: 'fit'},
             buttons: [
                 {
-                    text: "?", //switch colour to pattern
+                    text: "?", //help on colours and patterns
+                    'class': 'gt-tb-btn gt-legend-help',
                       click: function() {
                           $('<div id="msgDialog">'+title.help+patterns().join(', ')+'</div>').dialog({
-                            title: title.switchToPatterns,
-                            width: ($(window).width() > 400 ? 500 : $(window).width()- 30),
+                            title: lang.pathoTitle,
+                            width: legendWidth(400),
+                            classes: LEGEND_CLASSES,
                             modal: true
                         });
                     }
                 },{
                     text: title.pattern, //switch colour to pattern
+                    'class': 'gt-tb-btn',
                       click: function() {
-                          $("#reset_dialog").dialog({
-                            title: title.switchToPatterns,
-                            width: ($(window).width() > 400 ? 500 : $(window).width()- 30),
+                          $("#reset_dialog").text(title.switchToPatterns).dialog({
+                            title: title.pattern,
+                            width: legendWidth(400),
+                            classes: LEGEND_CLASSES,
                             modal: true,
                             buttons: [{
                                 text: lang.yes,
+                                'class': 'gt-tb-btn gt-tb-primary',
                                 click: function () {
                                     newdataset = ptree.copy_dataset(pedcache.current(opts));
                                     opts.dataset = newdataset;
@@ -778,6 +793,7 @@ $(document).ready(function() {
                                 },
                             }, {
                                 text: lang.no,
+                                'class': 'gt-tb-btn',
                                 click: function () {
                                     $(this).dialog("close");
                                 },
@@ -787,12 +803,16 @@ $(document).ready(function() {
                 },
                 {
                     text: title.reset,
+                    'class': 'gt-tb-btn',
                       click: function() {
-                          $("#reset_dialog").dialog({
-                            title: lang.reset_dialogs,
+                          $("#reset_dialog").text(lang.reset_dialogs).dialog({
+                            title: title.reset,
+                            width: legendWidth(400),
+                            classes: LEGEND_CLASSES,
                             modal: true,
                             buttons: [{
                                 text: lang.yes,
+                                'class': 'gt-tb-btn gt-tb-primary',
                                 click: function () {
                                     newdataset = ptree.copy_dataset(pedcache.current(opts));
                                     opts.dataset = newdataset;
@@ -804,6 +824,7 @@ $(document).ready(function() {
                                 },
                             }, {
                                 text: lang.no,
+                                'class': 'gt-tb-btn',
                                 click: function () {
                                     $(this).dialog("close");
                                 },
@@ -813,6 +834,7 @@ $(document).ready(function() {
                 },
                 {
                   text: "OK",
+                  'class': 'gt-tb-btn gt-tb-primary',
                   click: function() {
                     $( this ).dialog( "close" );
                     newdataset = ptree.copy_dataset(pedcache.current(opts));
@@ -821,23 +843,19 @@ $(document).ready(function() {
                   }
                 }
               ],
-            width: ($(window).width() > 400 ? 500 : $(window).width()- 30),
-			maxHeight: 600
+            width: legendWidth(380),
+            maxHeight: Math.min(600, $(window).height() - 24)
         });
         var html_dis =
-            '<br><div class="row">'+
-                '<div class="col-md-4 text-right">'+
-                      '<label for="dis_name">'+lang.addDisease+':</label>' +
+            '<div class="nm-form">' +
+                '<div class="nm-section nm-first"><label for="dis_name">' + lang.addDisease + '</label></div>' +
+                '<div class="gt-legend-add">' +
+                    '<input type="text" class="nm-input" id="dis_name">' +
+                    '<button id="add_disease" type="button" class="nm-btn" title="' + lang.addDisease + '" aria-label="' + lang.addDisease + '">' +
+                        '<i class="fa fa-plus" aria-hidden="true"></i></button>' +
                 '</div>' +
-                '<div class="col-md-6">'+
-                      '<input type="text" class="form-control" id="dis_name">' +
-                '</div>' +
-                '<div class="col-md-2">'+
-                    '<label class="btn btn-default btn-file">' +
-                        '<input id="add_disease" type="button" style="display: none;"/><i class="fa fa-plus" aria-hidden="true"></i>' +
-                    '</label>' +
-                '</div>' +
-            '</div><br><div id="disease_table"></div>';
+                '<div id="disease_table"></div>' +
+            '</div>';
 
         $('#fh_settings').html(html_dis);
         update_diseases();
@@ -872,28 +890,26 @@ $(document).ready(function() {
     }
 
     function update_diseases() {
-        var tab = "<table class='table table-condensed table-striped table-bordered'>" +
-                    "<thead><tr><th>" + lang.diseases + "</th><th>" + lang.color + "</th><th></th></tr></thead>";
+        var tab = "<div class='nm-section gt-legend-head'><span>" + lang.diseases + "</span><span>" + lang.color + "</span></div>" +
+                  "<div class='nm-diseases'>";
         $.each(opts.diseases, function(k, v) {
-            var disease_colour = '&thinsp;<span style="padding-left:5px;background:'+opts.diseases[k].colour+'"></span>';
-            tab += "<tr>" +
-                        "<td style='text-align:right'>"+capitaliseFirstLetter(v.type.replace(/_/g , " "))+
-                            disease_colour+"&nbsp;</td>" +
-                        "<td>" +
-                          "<input type='text' class='form-control' id='disease_colour-"+v.type+"' value='" + opts.diseases[k].colour + "'>" +
-                        "</td>" +
-                        "<td>" +
-                            "<label class='btn btn-default btn-sm'>" +
-                                "<input id='delete_disease-"+v.type+"' type='button' style='display: none;'/>" +
-                                    "<i class='fa fa-times' aria-hidden='true' style='color:#8B0000'></i>" +
-                            "</label>" +
-                        "</td>" +
-                    "</tr>";
+            var name = capitaliseFirstLetter(v.type.replace(/_/g , " ")), type = escapeText(v.type), colour = escapeText(v.colour);
+            var pattern = patterns().indexOf(v.colour);
+            // the colour, or the pattern as the drawing fills it
+            var dot = pattern < 0 ? "<i class='nm-dot' style='background:" + colour + "'></i>" :
+                "<svg class='nm-dot' aria-hidden='true'><rect width='100%' height='100%' fill='" + patternsId()[pattern] + "'></rect></svg>";
+            tab += "<div class='nm-disease'>" + dot +
+                        "<span title='" + escapeText(name) + "'>" + escapeText(name) + "</span>" +
+                        "<input type='text' class='nm-input' id='disease_colour-" + type + "' value='" + colour + "'" +
+                            " aria-label='" + escapeText(lang.color + ' : ' + name) + "'>" +
+                        "<button type='button' class='gt-icon-btn' id='delete_disease-" + type + "' title='" + escapeText(lang.removeDisease) + "'" +
+                            " aria-label='" + escapeText(lang.removeDisease + ' : ' + name) + "'><i class='fa fa-times' aria-hidden='true'></i></button>" +
+                    "</div>";
         });
-        tab += "</table>";
+        tab += "</div>";
         $('#disease_table').html(tab);
 
-        $("input[id^='delete_disease-']").on( "click", function() {
+        $("button[id^='delete_disease-']").on( "click", function() {
             var this_disease = $(this).attr('id').replace('delete_disease-', '');
             var new_diseases = $.extend(true, [], opts.diseases);
             new_diseases = new_diseases.filter(function(el) {
