@@ -328,6 +328,7 @@ function UpdateDiseases(o,i){
     }
     Object.keys(o[i]).forEach(function (k) {
         if (!isDiagnosisKey(k)) return;
+        if (o[i][k] == null) { delete o[i][k]; return; }   // emptied by an undo of the table
         if (full && !inColumns[k]) overflow[k] = o[i][k];
         delete o[i][k];
     });

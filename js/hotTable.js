@@ -432,6 +432,11 @@ $(document).ready(function(){
                     +     "</button>"
                     + "</div>"
                     : '';
+                if (checkBoxHPO.checked == true && window.GeneTreePhenotypeUI) { // HPO mode: the phenotype window
+                    preventScrolling.value = true;
+                    GeneTreePhenotypeUI.openForRow(row);
+                    return;
+                }
                 if (checkBoxHPO.checked == true) { //if HPO mode
                     // alert(HPOArr);
 
