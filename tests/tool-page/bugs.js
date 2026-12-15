@@ -1215,7 +1215,7 @@ test('36c. sex change in the table: the drawing waits for the answer to the ques
   expect(await undoCount(page) === c1 && (await family(page)).find(p => p.name === String(father)).sex === 'F', 'drawing after Cancel changed');
 });
 
-test('37. legend window: the look of the person editor, under its button; a disease added (its name as text), a colour changed, a disease removed, patterns, reset', 'fr', async (page) => {
+test('37. legend window: the look of the person editor, under its button; a disease added (its name as text), a colour changed (Enter or leaving the field), a disease removed, patterns, reset', 'fr', async (page, alerts) => {
   const list = () => page.evaluate(() => opts.diseases.map(d => d.type + ':' + d.colour));
   const button = (text) => page.locator('.gt-legend-dialog:visible .ui-dialog-buttonset .ui-button', { hasText: text });
   await page.locator('#fh_edit_settings').click(); await page.waitForTimeout(300);
@@ -1228,8 +1228,17 @@ test('37. legend window: the look of the person editor, under its button; a dise
   expect(JSON.stringify(await list()) === JSON.stringify(first), 'removed: ' + await list());
   await page.locator('#disease_table .nm-input').first().fill('#00FF00'); await page.keyboard.press('Enter');
   expect((await list())[0].endsWith(':#00FF00'), 'colour: ' + (await list())[0]);
+  // typed, the mouse away: nothing is read before the field is left; a wrong colour puts the former one back
+  const field = page.locator('#disease_table .nm-input').first();
+  await field.fill('#12'); await field.hover(); await page.mouse.move(5, 5); await page.waitForTimeout(100);
+  expect(!alerts.length && await field.inputValue() === '#12', 'read while typed: ' + JSON.stringify(alerts));
+  await page.keyboard.press('Enter'); await page.waitForTimeout(100);
+  expect(alerts.length === 1 && await field.inputValue() === '#00FF00', 'wrong colour: ' + JSON.stringify([alerts, await field.inputValue()]));
+  // left by a click on the cross of another disease: the colour is kept and the click counts
+  await field.fill('blue'); await page.locator('#disease_table .gt-icon-btn').last().click();
+  expect((await list())[0].endsWith(':blue') && (await list()).length === first.length - 1, 'left by a click: ' + await list());
   await button('Motifs').click(); await button('Oui').click(); await page.waitForTimeout(300);
-  expect((await list())[0].endsWith(':cercles') && await page.locator('#disease_table svg.nm-dot').count() === first.length, 'patterns: ' + (await list())[0]);
+  expect((await list())[0].endsWith(':cercles') && await page.locator('#disease_table svg.nm-dot').count() === first.length - 1, 'patterns: ' + (await list())[0]);
   await button('Réinitialiser').click(); await button('Oui').click(); await page.waitForTimeout(300);
   expect(JSON.stringify(await list()) === JSON.stringify(first), 'reset: ' + await list());
   await button('OK').click();
