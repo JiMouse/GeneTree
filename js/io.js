@@ -392,6 +392,20 @@
 	}
 	io.drawn_bounds = drawn_bounds;
 
+	// The fill patterns of the diseases ("Motifs") are defined in the page, outside the drawing: those
+	// it uses are copied into it, otherwise an affected person is drawn blank out of the page.
+	function add_patterns(svg) {
+		var ids = {}, match, find = /url\((?:&quot;|["'])?#([\w-]+)/g, html = svg.innerHTML;
+		while((match = find.exec(html))) ids[match[1]] = true;
+		Object.keys(ids).forEach(function(id) {
+			var pattern = document.getElementById(id);
+			if(!pattern || pattern.tagName !== 'pattern' || svg.contains(pattern) || svg.querySelector('pattern[id="' + id + '"]')) return;
+			var defs = document.createElementNS('http://www.w3.org/2000/svg', 'defs');
+			defs.appendChild(pattern.cloneNode(true));
+			svg.insertBefore(defs, svg.firstChild);
+		});
+	}
+
 	// A copy of the drawn pedigree cropped to the family (labels included), without the
 	// zoom of the screen, the frame and the editing buttons: it fills the box it is put in.
 	io.fitted_svg = function(opts) {
@@ -411,6 +425,7 @@
 		}
 		copy.get(0).setAttribute('preserveAspectRatio', 'xMidYMid meet');
 		copy.removeAttr('width').removeAttr('height');
+		add_patterns(copy.get(0));
 		return copy;
 	};
 
@@ -454,8 +469,11 @@
 			if(keys.length) {
 				var key = $('<div class="print-keys"></div>');
 				keys.forEach(function(k) {
+					// a colour, or a pattern as the drawing fills it (defined in the drawing, see add_patterns)
+					var pattern = patterns().indexOf(k.colour);
 					key.append($('<div class="print-key"></div>')
-						.append($('<span class="print-swatch"></span>').css('background', k.colour))
+						.append(pattern < 0 ? $('<span class="print-swatch"></span>').css('background', k.colour) :
+							$('<svg class="print-swatch"><rect width="100%" height="100%" fill="' + patternsId()[pattern] + '"></rect></svg>'))
 						.append(document.createTextNode(' ' + k.label)));
 				});
 				footer.append(key);

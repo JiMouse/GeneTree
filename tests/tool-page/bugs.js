@@ -1291,6 +1291,23 @@ test('39. print: the legend in 12 pt for a small family, 9 pt or more for about 
   }
 });
 
+// "Motifs": the patterns are defined in the page, outside the drawing
+test('40. patterns: in the SVG file, the picture and the print, an affected person keeps his/her pattern', 'fr', async (page) => {
+  await page.setInputFiles('#submitLoad', path.join(__dirname, 'fixtures', 'layout', '02-oncles-tantes-maries.json')); await page.waitForTimeout(1200);
+  await page.evaluate(() => { opts.diseases.forEach((d, i) => { d.colour = patterns()[i % patterns().length]; }); opts.dataset = ptree.copy_dataset(pedcache.current(opts)); ptree.rebuild(opts); });
+  const dl = page.waitForEvent('download'); await page.evaluate(() => $('#svg_download').click());
+  const svg = fs.readFileSync(await (await dl).path(), 'utf8');
+  const file = await page.evaluate(t => { const d = new DOMParser().parseFromString(t, 'image/svg+xml').documentElement; 
+    const used = [...new Set([...d.innerHTML.matchAll(/url\((?:&quot;|["'])?#([\w-]+)/g)].map(m => m[1]))];
+    return { patterns: d.querySelectorAll('pattern').length, missing: used.filter(id => !d.querySelector('[id="' + id + '"]')) }; }, svg);
+  expect(file.patterns > 0 && !file.missing.length, 'SVG: ' + JSON.stringify(file));
+  await page.evaluate(() => { const real = window.open; window.open = function () { const w = real.apply(this, arguments); w.print = function () {}; w.close = function () {}; return w; }; });
+  const [pop] = await Promise.all([page.waitForEvent('popup'), page.evaluate(() => $('#print').click())]); await pop.waitForTimeout(400);
+  const print = await pop.evaluate(() => ({ patterns: document.querySelectorAll('svg.print-pedigree pattern').length, keys: document.querySelectorAll('.print-key').length, swatches: document.querySelectorAll('svg.print-swatch rect[fill^="url(#"]').length }));
+  await pop.close();
+  expect(print.patterns > 0 && print.keys > 0 && print.swatches === print.keys, 'print: ' + JSON.stringify(print));
+});
+
 (async () => {
   const b = await chromium.launch(); let failed = 0;
   for (const t of tests) {
