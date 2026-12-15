@@ -177,6 +177,12 @@
 		var head = el('div', 'nm-head');
 		head.appendChild(el('i', 'fa fa-ellipsis-v nm-grip'));
 		head.appendChild(el('span', 'nm-title', p.display_name || p.name));
+		// in the title bar: the card stays as tall as it was and covers no one more on the drawing
+		if (window.GeneTreePhenotypeUI)
+			head.appendChild(button('nm-close nm-pheno', 'fa-stethoscope', 'HPO', function () {
+				NodeMenu.close();
+				GeneTreePhenotypeUI.openForIndivId(p.name);
+			}, window.GT_LANG === 'eng' ? 'HPO phenotype' : 'Phénotype HPO'));
 		var x = button('nm-close', 'fa-times', '', function () { NodeMenu.close(); }, t('nm_close'));
 		head.appendChild(x);
 		m.appendChild(head);

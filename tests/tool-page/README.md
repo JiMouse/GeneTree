@@ -30,6 +30,14 @@ The free text also has a scored corpus of invented family histories, written in 
 
 9 tests of the dictation of the free text, the microphone being Chrome's fake device playing `fixtures/dictee-fr.wav` ("Sa mère a eu un cancer du sein à quarante-cinq ans. Son père a deux frères, dont un décédé d'un cancer du côlon à soixante ans.", spoken by the SIWIS voice of Piper, CC BY 4.0). Chrome's on-device recognition cannot run in a test browser: a stand-in records how it is used. The spoken punctuation and the insertion at the cursor (no browser); the *Dicter* button, the list of engines and the policy (`script-src 'self' 'wasm-unsafe-eval'`, `connect-src 'self'`); Chrome's on-device recognition with `processLocally` set before `start()`, in `fr-FR`, the text added after what was typed, Whisper not loaded; a Chrome without `processLocally` never starting its (cloud) dictation, Whisper transcribing the microphone ("cancer du sein", 45, côlon, 60), no request to another site, *Analyser* finding the mother's breast cancer; the on-device model not installed, or failing at once: Whisper; Whisper chosen in the list (Chrome's recognition not asked; the choice, not the text, kept after reloading); the microphone refused; the English page (`en-US`, "comma"). Whisper takes about 5 s for this sentence on two CPU cores.
 
+## 4c. Phenotype (`phenotype_engine.mjs`, `phenotype.js`)
+
+`phenotype_engine.mjs` (no browser) checks `js/phenotype-core.js` on a small invented catalogue, then on clinical sentences read with the real one (`data/phenotype-catalog.json`): negations ("pas d'épilepsie", a comma after a negation left to the clinician), relatives, hyphens, "PC à -2,5 DS", abbreviations.
+
+`phenotype.js` drives the window (*Phénotype HPO*) in 8 tests: a sign saved in the table and on the drawing and undone by one Ctrl+Z, the signs of a disease consulted without adding it, a suspected disease drawn with "(?)" and removed for good, the other diseases and their ages kept, a free text applied twice, the phenotype kept after an edit on the drawing and in a saved file, the HPO mode and the menu of the drawing, the exports, the English window.
+
+The catalogue is built by `node scripts/build-phenotype-data.mjs` (from the folder of GeneTree).
+
 ## 5. Layout (`layout.js`)
 
 21 invented families (`fixtures/layout/`, 522 people, built by `fixtures/layout/build.js` and checked against the GeneTree file rules) drawn on the screen and in *Format A4* (compact), each made to trouble the layout in one way: married-in spouses of uncles and aunts, a father remarried, both parents remarried, three partners, a chain of five unions, parents first cousins, two brothers married to two sisters, two loops of consanguinity, two sibships married to each other, in-laws with their own ancestry, founders entering at every generation, MZ and DZ twins, special symbols (adopted, FCS, IMG, pregnancy, unknown sex), a sibship of 12, seven generations, long disease labels, an index case with two partners, a one-sided Lynch family, all of these at once, and couples with no children (*SansEnfant*). `fixtures/layout/index.json` gives each family's title, what it tests and its target (the crossings a good layout should not exceed: 0, or 1 to 3 for loops, where Bennett allows drawing a person twice).
@@ -55,6 +63,8 @@ node grid_features.js http://localhost:8000/GeneTree/tool.html
 node free_text.js http://localhost:8000/GeneTree/tool.html
 node folder_csp.js http://localhost:8000/GeneTree/tool.html
 node voice.js http://localhost:8000/GeneTree/tool.html
+node phenotype_engine.mjs                                          # no browser
+node phenotype.js http://localhost:8000/GeneTree/tool.html
 node pregnancy_outcomes.js                                        # no browser
 node layout.js http://localhost:8000/GeneTree/tool.html            # --update to write a new reference, --only 07,13, --mode a4
 node layout_engine.js                                              # the layout engine alone, no browser

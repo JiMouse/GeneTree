@@ -18,6 +18,7 @@
 	<link rel="preload" href="css/main.css" as="style">
 	<link rel="preload" href="css/pedigreejs.css" as="style">
 	<link rel="preload" href="css/data-grid.css" as="style">
+	<link rel="preload" href="css/phenotype.css" as="style">
 	<link rel="preload" href="package/vendor/popper/popper.min.js" as="script">
 	<link rel="preload" href="package/vendor/jquery/jquery.min.js" as="script">
 	<link rel="preload" href="package/bootstrap.min.js" as="script">
@@ -44,6 +45,8 @@
 	<link rel="preload" href="js/text-family.js" as="script">
 <link rel="preload" href="js/voice-dictation.js" as="script">
 	<link rel="preload" href="js/folder-storage.js" as="script">
+	<link rel="preload" href="js/phenotype-core.js" as="script">
+	<link rel="preload" href="js/phenotype-ui.js" as="script">
 	<link rel="preload" href="js/data-grid.js" as="script">
 	<link rel="preload" href="js/preloader.js" as="script">
 	<link rel="preload" href="js/leave-warning.js" as="script">
@@ -113,6 +116,11 @@
 	<script type="text/javascript" src="js/text-family.js" defer></script>
 <script type="text/javascript" src="js/voice-dictation.js" defer></script>
 	<script type="text/javascript" src="js/folder-storage.js" defer></script>
+
+	<!-- HPO signs and Orphanet diseases of each person -->
+	<script type="text/javascript" src="js/phenotype-core.js" defer></script>
+	<script type="text/javascript" src="js/phenotype-ui.js" defer></script>
+	<link rel="stylesheet" type="text/css" href="css/phenotype.css">
 
 	<!-- main css -->
 	<link rel="stylesheet" type="text/css" href="css/main.css">
@@ -401,6 +409,10 @@
 					</div>
 					<button id="supp_edit_info" type="button" class="gt-tb-btn">
 						<i class="fa fa-pencil-square-o" aria-hidden="true"></i><span id="addInfo" class="lang"></span>
+					</button>
+					<button id="pheno_edit_btn" type="button" class="gt-tb-btn">
+						<i class="fa fa-stethoscope" aria-hidden="true"></i><span id="phenoBtnLabel">Phénotype HPO</span>
+						<span id="phenoBtnBadge" class="gtp-tb-badge" style="display:none;"></span>
 					</button>
 				</div>
 
@@ -1071,6 +1083,10 @@
 								style="color:#fff;background-color: #337ab7;">Pedigreejs</button>
 							<button id="exportGEDCOM" class="btn btn-block lang"
 								style="color:#fff;background-color: #337ab7;">GEDCOM</button>
+							<button id="exportPhenopacket" class="btn btn-block" type="button"
+								style="color:#fff;background-color: #337ab7;">Phenopacket (JSON)</button>
+							<button id="exportPhenotypeTsv" class="btn btn-block" type="button"
+								style="color:#fff;background-color: #337ab7;">HPO / Orphanet (TSV)</button>
 						</div>
 					</div>
 

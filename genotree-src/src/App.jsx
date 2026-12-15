@@ -19,6 +19,7 @@ import { ClinicalNotesModal } from './components/ClinicalNotesModal.jsx';
 import { FreeTextModal } from './components/FreeTextModal.jsx';
 import { HelpModal } from './components/HelpModal.jsx';
 import { HpoPickerModal } from './components/HpoPickerModal.jsx';
+import { loadPhenotypeCatalog, syncConditionsWithPhenotype } from './utils/phenotypeEngine.js';
 import { CanRiskModal } from './components/CanRiskModal.jsx';
 import FloatingNodeMenu from './components/FloatingNodeMenu.jsx';
 import MergeModal from './components/MergeModal.jsx';
@@ -517,8 +518,8 @@ export default function GenoTreeApp({ onBack }) {
   const [showBiometricTool, setShowBiometricTool] = useState(false);
   const [biometricInitialNode, setBiometricInitialNode] = useState(null);
   const [showHelp, setShowHelp] = useState(false);
-  const [hpoData, setHpoData] = useState([]);
-  const [hpoLoading, setHpoLoading] = useState(false);
+  const [phenoReady, setPhenoReady] = useState(false);
+  const [phenoFailed, setPhenoFailed] = useState(false);
   const [showHpoPicker, setShowHpoPicker] = useState(false);
   const [hpoPickerTargetId, setHpoPickerTargetId] = useState(null);
   const [showCanRiskModal, setShowCanRiskModal] = useState(false);
@@ -575,28 +576,11 @@ export default function GenoTreeApp({ onBack }) {
   // No need for duplicate sync in App.jsx
 
   // --- HPO DATA LOADER ---
-  const loadHpoData = useCallback(async (language) => {
-    setHpoLoading(true);
-    try {
-      const path = publicUrl(language === 'fr' ? 'data/hpo-fr.txt' : 'data/hpo-en.txt');
-      const res = await fetch(path);
-      const text = await res.text();
-      const lines = text.trim().split('\n').slice(1); // skip header
-      const labels = language === 'fr'
-        ? lines.map(l => l.split('\t')).filter(c => c[2]?.trim() === 'pt').map(c => c[1]?.trim()).filter(Boolean)
-        : lines.map(l => l.split('\t')[1]?.trim()).filter(Boolean);
-      setHpoData(labels);
-    } catch (e) {
-      console.error('Failed to load HPO data', e);
-      setHpoData([]);
-    } finally {
-      setHpoLoading(false);
-    }
-  }, []);
-
   useEffect(() => {
-    if (settings.conditionMode === 'hpo') loadHpoData(lang);
-  }, [settings.conditionMode, lang, loadHpoData]);
+    if (settings.conditionMode !== 'hpo' && !showHpoPicker) return;
+    loadPhenotypeCatalog().then(() => { setPhenoReady(true); setPhenoFailed(false); },
+      (e) => { console.error('Failed to load the phenotype catalogue', e); setPhenoFailed(true); });
+  }, [settings.conditionMode, showHpoPicker]);
 
   const handleOpenHpoPicker = useCallback((individualId) => {
     setHpoPickerTargetId(individualId);
@@ -616,11 +600,12 @@ export default function GenoTreeApp({ onBack }) {
     setCanRiskNode(null);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const handleHpoSelect = useCallback((label) => {
-    if (hpoPickerTargetId) addDisease(hpoPickerTargetId, { name: label });
-    setShowHpoPicker(false);
-    setHpoPickerTargetId(null);
-  }, [hpoPickerTargetId]); // eslint-disable-line react-hooks/exhaustive-deps
+  const handleSavePhenotype = (id, phenotype) => {
+    const empty = !phenotype.diseases.length && !phenotype.hpo.length;
+    pushToHistory({ ...data, individuals: data.individuals.map(ind => ind.name !== id ? ind : {
+      ...ind, phenotype: empty ? undefined : phenotype, conditions: syncConditionsWithPhenotype(phenotype, ind, lang),
+    }) });
+  };
 
   // --- HELPER FUNCTIONS ---
   const getGraphCoords = (clientX, clientY) => {
@@ -2739,13 +2724,14 @@ const parseGEDCOM = (content) => {
         <HelpModal onClose={() => setShowHelp(false)} />
       )}
 
-      {/* HPO Picker Modal */}
-      {showHpoPicker && (
+      {/* Phenotype: HPO signs and Orphanet diseases */}
+      {showHpoPicker && hpoPickerTargetId && (
         <HpoPickerModal
-          hpoData={hpoData}
-          hpoLoading={hpoLoading}
-          recentConditions={[...new Set(data.individuals.flatMap(ind => (ind.conditions || []).map(c => c.name)).filter(Boolean))]}
-          onSelect={handleHpoSelect}
+          individual={data.individuals.find(ind => ind.name === hpoPickerTargetId)}
+          allIndividuals={data.individuals}
+          catalogReady={phenoReady}
+          failed={phenoFailed}
+          onSavePhenotype={handleSavePhenotype}
           onClose={() => { setShowHpoPicker(false); setHpoPickerTargetId(null); }}
         />
       )}

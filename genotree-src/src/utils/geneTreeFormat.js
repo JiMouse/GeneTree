@@ -165,6 +165,7 @@ export function parseGeneTreeRows(rows) {
       individual[option] = twinGroups[key];
     }
     if (item.comment) individual.comment = str(item.comment);
+    if (item.phenotype?.hpo?.length || item.phenotype?.diseases?.length) individual.phenotype = item.phenotype;   // HPO / Orphanet
     return individual;
   });
   // an ongoing pregnancy: GenoTree marks the mother (as its own "add a foetus" does)
@@ -217,6 +218,7 @@ export function toGeneTreeRows(data) {
     // a stillbirth's term, in the comment for GeneTree ("26 SA"), unless it is there already
     if (ind.terminated_type === 'SB' && ind.pregnancy_weeks && !new RegExp('\\b' + ind.pregnancy_weeks + '\\s*(?:SA|sem|wk|w)', 'i').test(row.comment || ''))
       row.comment = (row.comment ? row.comment + ', ' : '') + ind.pregnancy_weeks + ' SA';
+    if (ind.phenotype?.hpo?.length || ind.phenotype?.diseases?.length) row.phenotype = ind.phenotype;
     if (ind.proband) row.proband = true;
     return row;
   });
