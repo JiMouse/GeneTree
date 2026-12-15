@@ -1659,19 +1659,30 @@
 		}));
 	}
 
-	// Height (mm) of the legend at the foot of the printed page: 4 columns of 8 pt text,
-	// about 40 characters a line; 0 without legend. The drawing gets what is left.
-	ptree.LEGEND = {columns: 4, chars: 40, line_mm: 3.4, margin_mm: 4};
+	// Legend at the foot of the printed page: 4 columns (3 beside the colours of the diseases). Its text is
+	// as large as the page allows, 12 pt for most families, smaller for a large one (over about 30 people).
+	// sizes: [text (pt), height (mm) the legend may take at that size], the last one whatever its height
+	ptree.LEGEND = {columns: 4, gap_mm: 5, margin_mm: 4, sizes: [[12, 62], [11, 62], [10, 70], [9, 80], [8, Infinity]]};
 	// keys: colours of the diseases, in a column on the left of the legend (one line each)
+	ptree.legend_layout = function(entries, keys) {
+		var L = ptree.LEGEND, nkeys = (keys ? keys.length : 0), columns = L.columns - (nkeys ? 1 : 0), layout;
+		for(var i=0; i<L.sizes.length; i++) {
+			var pt = L.sizes[i][0], line_mm = Math.round(pt*42.5)/100, char_mm = 0.2*pt;	// a wide average character
+			var keys_mm = (nkeys ? Math.min(60, Math.max.apply(null, keys.map(function(k) { return String(k.label).length; }))*char_mm + 6) + L.gap_mm : 0);
+			var chars = Math.floor(((ptree.A4.width - keys_mm - (columns-1)*L.gap_mm)/columns)/char_mm), lines = 0;
+			(entries || []).forEach(function(e) {
+				var len = e.key.length + 1 + e.name.length + (e.diseases ? e.diseases.length + 3 : 0) + (e.comment ? e.comment.length + 3 : 0);
+				lines += Math.max(1, Math.ceil(len/chars));
+			});
+			var rows = Math.max(Math.ceil(lines/columns), nkeys ? nkeys + 1 : 0);
+			layout = {pt: pt, line_mm: line_mm, columns: columns, mm: rows*line_mm + L.margin_mm};
+			if(layout.mm <= L.sizes[i][1]) break;
+		}
+		return layout;
+	};
+	// height (mm) of the legend, 0 without legend: the drawing gets what is left
 	ptree.legend_mm = function(entries, keys) {
-		if(!entries || !entries.length) return 0;
-		var lines = 0, columns = ptree.LEGEND.columns - (keys && keys.length ? 1 : 0);
-		entries.forEach(function(e) {
-			var len = e.key.length + 1 + e.name.length + (e.diseases ? e.diseases.length + 3 : 0) + (e.comment ? e.comment.length + 3 : 0);
-			lines += Math.max(1, Math.ceil(len/ptree.LEGEND.chars));
-		});
-		var rows = Math.max(Math.ceil(lines/columns), keys && keys.length ? keys.length + 1 : 0);
-		return rows*ptree.LEGEND.line_mm + ptree.LEGEND.margin_mm;
+		return (entries && entries.length ? ptree.legend_layout(entries, keys).mm : 0);
 	};
 	// height left to the drawing on the printed page (never less than half the page)
 	ptree.drawing_mm = function(entries, keys) {
