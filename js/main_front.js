@@ -889,16 +889,19 @@ $(document).ready(function() {
         return isValid;
     }
 
+    // the colour of a disease, or its pattern as the drawing fills it
+    function colourDot(colour) {
+        var pattern = patterns().indexOf(colour);
+        return pattern < 0 ? "<i class='nm-dot' style='background:" + escapeText(colour) + "'></i>" :
+            "<svg class='nm-dot' aria-hidden='true'><rect width='100%' height='100%' fill='" + patternsId()[pattern] + "'></rect></svg>";
+    }
+
     function update_diseases() {
         var tab = "<div class='nm-section gt-legend-head'><span>" + lang.diseases + "</span><span>" + lang.color + "</span></div>" +
                   "<div class='nm-diseases'>";
         $.each(opts.diseases, function(k, v) {
             var name = capitaliseFirstLetter(v.type.replace(/_/g , " ")), type = escapeText(v.type), colour = escapeText(v.colour);
-            var pattern = patterns().indexOf(v.colour);
-            // the colour, or the pattern as the drawing fills it
-            var dot = pattern < 0 ? "<i class='nm-dot' style='background:" + colour + "'></i>" :
-                "<svg class='nm-dot' aria-hidden='true'><rect width='100%' height='100%' fill='" + patternsId()[pattern] + "'></rect></svg>";
-            tab += "<div class='nm-disease'>" + dot +
+            tab += "<div class='nm-disease'>" + colourDot(v.colour) +
                         "<span title='" + escapeText(name) + "'>" + escapeText(name) + "</span>" +
                         "<input type='text' class='nm-input' id='disease_colour-" + type + "' value='" + colour + "'" +
                             " aria-label='" + escapeText(lang.color + ' : ' + name) + "'>" +
@@ -920,30 +923,33 @@ $(document).ready(function() {
             update_diseases();
         });
 
-        $('input[id^="disease_colour-"]').on('keypress mouseleave', function(e) {
-            var code = (e.keyCode ? e.keyCode : e.which);
-            if (code == 13 || code == 0) {
-                var this_disease = $(this).attr('id').replace('disease_colour-', '');
-                var this_colour = $(this).val();
-                // test if valid colour string or hex or pattern
-                if(!validTextColour(this_colour) && !/(^#[0-9A-F]{6}$)|(^#[0-9A-F]{3}$)/i.test(this_colour) 
-                    && !patterns().includes(this_colour) && !patternsId().includes(this_colour) //test valid HEX color representation
-                    ){ 
-                    alert('Couleur invalide !', this_colour);
-                    return;
-                }
-
-                //update disease
-                var new_diseases = $.extend(true, [], opts.diseases);
-                $.each(new_diseases, function(index, value) {
-                     if(value.type == this_disease) {
-                         value.colour = this_colour;
-                     }
-                });
-                opts.diseases = new_diseases;
-                sessionStorage.setItem('diseases', JSON.stringify(opts.diseases));
-                update_diseases();
+        // a colour is read with Enter or when its field is left, not while it is typed
+        $('input[id^="disease_colour-"]').on('change keydown', function(e) {
+            if (e.type === 'keydown' && e.key !== 'Enter') return;
+            var this_disease = $(this).attr('id').replace('disease_colour-', '');
+            var this_colour = $(this).val().trim();
+            var current = opts.diseases.find(function(el) { return el.type === this_disease; });
+            if (!current || this_colour === current.colour) return;
+            // test if valid colour string or hex or pattern
+            if(!validTextColour(this_colour) && !/(^#[0-9A-F]{6}$)|(^#[0-9A-F]{3}$)/i.test(this_colour)
+                && !patterns().includes(this_colour) && !patternsId().includes(this_colour) //test valid HEX color representation
+                ){
+                $(this).val(current.colour);    // the colour in use is put back
+                alert('Couleur invalide !');
+                return;
             }
+
+            //update disease
+            var new_diseases = $.extend(true, [], opts.diseases);
+            $.each(new_diseases, function(index, value) {
+                 if(value.type == this_disease) {
+                     value.colour = this_colour;
+                 }
+            });
+            opts.diseases = new_diseases;
+            sessionStorage.setItem('diseases', JSON.stringify(opts.diseases));
+            // only the dot: the list made again would lose the click that left the field
+            $(this).val(this_colour).closest('.nm-disease').find('.nm-dot').replaceWith(colourDot(this_colour));
         });
     }
 
