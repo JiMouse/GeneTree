@@ -1215,7 +1215,7 @@ test('36c. sex change in the table: the drawing waits for the answer to the ques
   expect(await undoCount(page) === c1 && (await family(page)).find(p => p.name === String(father)).sex === 'F', 'drawing after Cancel changed');
 });
 
-test('37. legend window: the look of the person editor, under its button; a disease added (its name as text), a colour changed (Enter or leaving the field), a disease removed, patterns, reset', 'fr', async (page, alerts) => {
+test('37. legend window: the look of the person editor, under its button; a disease added (its name as text), a colour changed (Enter or leaving the field), a disease removed, patterns and colours back, reset', 'fr', async (page, alerts) => {
   const list = () => page.evaluate(() => opts.diseases.map(d => d.type + ':' + d.colour));
   const button = (text) => page.locator('.gt-legend-dialog:visible .ui-dialog-buttonset .ui-button', { hasText: text });
   await page.locator('#fh_edit_settings').click(); await page.waitForTimeout(300);
@@ -1239,8 +1239,18 @@ test('37. legend window: the look of the person editor, under its button; a dise
   expect((await list())[0].endsWith(':blue') && (await list()).length === first.length - 1, 'left by a click: ' + await list());
   await button('Motifs').click(); await button('Oui').click(); await page.waitForTimeout(300);
   expect((await list())[0].endsWith(':cercles') && await page.locator('#disease_table svg.nm-dot').count() === first.length - 1, 'patterns: ' + (await list())[0]);
+  // "Motifs" is now "Couleurs", also after reopening: the colours in use before come back, one chosen since then is kept
+  expect(await button('Motifs').count() === 0 && await button('Couleurs').count() === 1, 'button: Couleurs');
+  await button('OK').click(); await page.locator('#fh_edit_settings').click(); await page.waitForTimeout(300);
+  await page.locator('#disease_table .nm-input').nth(1).fill('#123456'); await page.keyboard.press('Enter');
+  await button('Couleurs').click(); await page.waitForTimeout(300);
+  const back = await list(), wanted = first.slice(0, -1); wanted[0] = wanted[0].replace(/:.*/, ':blue'); wanted[1] = wanted[1].replace(/:.*/, ':#123456');
+  expect(JSON.stringify(back) === JSON.stringify(wanted), 'colours back: ' + back);
+  expect(await button('Motifs').count() === 1 && await button('Couleurs').count() === 0, 'button: Motifs again');
+  await button('Motifs').click(); await button('Oui').click(); await page.waitForTimeout(300);
   await button('Réinitialiser').click(); await button('Oui').click(); await page.waitForTimeout(300);
   expect(JSON.stringify(await list()) === JSON.stringify(first), 'reset: ' + await list());
+  expect(await button('Motifs').count() === 1, 'button: Motifs after a reset');
   await button('OK').click();
   expect(await page.locator('.gt-legend-dialog:visible').count() === 0, 'closed by OK');
 });

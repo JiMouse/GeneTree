@@ -631,7 +631,8 @@ var title = {
     BoadiceaLink:"Lien vers BOADICEA v4.0",
     loadStory:"Màj texte",
     pattern:"Motifs",
-    switchToPatterns:"Réinitialiser les couleurs et utiliser des motifs ?",
+    colours:"Couleurs",
+    switchToPatterns:"Remplacer les couleurs par des motifs ?",
     help: "Les pathologies sont représentées sur le graphique par des couleurs ou des motifs. Les couleurs peuvent être renseignées par un code HEX ou en toute lettre anglais. Les motifs possibles sont : ",
     // first_birth_title: "âge lors de la naissance du premier-né",
 
