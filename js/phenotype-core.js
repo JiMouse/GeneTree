@@ -1,0 +1,1243 @@
+/**
+ * js/phenotype-core.js
+ *
+ * Zero-server, browser & Node-compatible clinical phenotyping engine shared by:
+ *   - GeneTree Vanilla (tool.html)
+ *   - GenoTree React (genotree-src/, imported via '../../../js/phenotype-core.js')
+ *
+ * Exposes `globalThis.GeneTreePhenotype`.
+ */
+(function (root) {
+  'use strict';
+
+  var FREQ_META = {
+    5: { code: 5, weight: 1.0, fr: 'Obligatoire (100 %)', en: 'Obligate (100%)' },
+    4: { code: 4, weight: 0.9, fr: 'Très fréquent (80-99 %)', en: 'Very frequent (80-99%)' },
+    3: { code: 3, weight: 0.55, fr: 'Fréquent (30-79 %)', en: 'Frequent (30-79%)' },
+    2: { code: 2, weight: 0.17, fr: 'Occasionnel (5-29 %)', en: 'Occasional (5-29%)' },
+    1: { code: 1, weight: 0.04, fr: 'Très rare (1-4 %)', en: 'Very rare (1-4%)' },
+    0: { code: 0, weight: -1.0, fr: 'Exclu (0 %)', en: 'Excluded (0%)' },
+  };
+
+  // Curated French/English clinical abbreviations & common consultation phrases -> canonical 7-digit HPO code
+  var CLINICAL_ALIASES = [
+    ['0001249', ['di', 'deficience intellectuelle', 'retard mental', 'id']],
+    ['0001263', ['rgd', 'rpm', 'retard psychomoteur', 'retard de developpement psychomoteur', 'retard de developpement', 'gdd']],
+    ['0000729', ['tsa', 'trouble du spectre de l autisme', 'troubles autistiques', 'traits autistiques', 'asd']],
+    ['0007018', ['tdah', 'hyperactivite avec deficit de l attention', 'adhd']],
+    ['0001250', ['epilepsie', 'epileptique', 'crises epileptiques', 'crises d epilepsie', 'crise d epilepsie', 'crises comitiales', 'comitialite', 'convulsions']],
+    ['0001252', ['hypotonie', 'hypotonie generalisee']],
+    ['0008936', ['hypotonie axiale']],
+    ['0000252', ['microcephalie', 'petit pc', 'petit perimetre cranien']],
+    ['0000256', ['macrocephalie', 'macrocranie', 'grand pc', 'grand perimetre cranien']],
+    ['0001511', ['rciu', 'retard de croissance intra uterin', 'iugr']],
+    ['0004322', ['petite taille', 'retard statural']],
+    ['0000098', ['grande taille', 'avance staturale']],
+    ['0000750', ['retard de langage', 'trouble du langage', 'retard de parole']],
+    ['0001270', ['retard moteur', 'retard a la marche', 'marche tardive']],
+    ['0001631', ['cia', 'communication interauriculaire', 'communication inter auriculaire']],
+    ['0001629', ['civ', 'communication interventriculaire', 'communication inter ventriculaire']],
+    ['0001643', ['pca', 'persistance du canal arteriel']],
+    ['0001627', ['cardiopathie', 'malformation cardiaque congenitale', 'cardiopathie congenitale', 'malformation cardiaque', 'anomalie cardiaque']],
+    ['0000175', ['fente palatine', 'fente velopalatine']],
+    ['0000202', ['fente labio palatine', 'flp', 'fente labiale']],
+    ['0002650', ['scoliose']],
+    ['0001166', ['arachnodactylie']],
+    ['0001382', ['hyperlaxite', 'hyperlaxite articulaire', 'hypermobilite articulaire']],
+    ['0000957', ['taches cafe au lait', 'tache cafe au lait', 'tcl']],
+    ['0000365', ['surdite', 'sourd', 'sourde', 'malentendant', 'hypoacousie', 'baisse d audition']],
+    ['0000486', ['strabisme']],
+    ['0000639', ['nystagmus']],
+    ['0000316', ['hypertelorisme']],
+    ['0000286', ['epicanthus']],
+    ['0000369', ['oreilles bas implantees', 'implantation basse des oreilles']],
+    ['0001999', ['dysmorphie', 'dysmorphique', 'dysmorphie faciale', 'traits dysmorphiques']],
+    ['0000028', ['cryptorchidie', 'ectopie testiculaire']],
+    ['0000047', ['hypospadias']],
+    ['0001344', ['absence de langage', 'absence de parole', 'non verbal']],
+    ['0001510', ['retard staturo ponderal', 'rsp']],
+  ];
+
+  var STOP_WORDS = new Set([
+    'de', 'du', 'des', 'la', 'le', 'les', 'l', 'd', 'un', 'une', 'au', 'aux', 'et', 'ou', 'en', 'a', 'dans',
+    'par', 'sur', 'pour', 'avec', 'chez', 'type', 'forme', 'of', 'the', 'and', 'or', 'in', 'to', 'with', 'a', 'an',
+  ]);
+
+  // Short ambiguous tokens that must match case/whole-abbreviation carefully
+  var SHORT_MEDICAL_TOKENS = new Set(['di', 'pc', 'tsa', 'cia', 'civ', 'pca', 'flp', 'rpm', 'rgd', 'tcl', 'id', 'asd', 'gdd', 'rsp', 'flp']);
+
+  // single words that are a term's label or synonym but mean something else in a letter
+  var NOT_A_SIGN = new Set(['all', 'tous', 'pain', 'sueur', 'debut', 'choc', 'neur', 'massue', 'shunt', 'voix', 'voice',
+    'birth', 'naissance', 'seins', 'membres', 'limbs', 'ear', 'eye', 'croissance', 'evolution', 'auras', 'tumeur', 'cancer', 'o']);
+
+  var _state = {
+    catalog: null,
+    loadingPromise: null,
+    index: null,
+  };
+
+  // ---------------- Text Normalization & Stemming ----------------
+
+  function normalizeText(str) {
+    if (!str) return '';
+    return String(str)
+      .replace(/œ/g, 'oe').replace(/Œ/g, 'OE')
+      .replace(/æ/g, 'ae').replace(/Æ/g, 'AE')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .replace(/['’`\-_/]+/g, ' ')
+      .replace(/[^a-z0-9<>+\s]+/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  function stemToken(token) {
+    if (!token || token.length <= 3 || /^\d+$/.test(token)) return token;
+    if (token.endsWith('aux') && token.length > 4) return token.slice(0, -3) + 'al';
+    if (token.endsWith('ies') && token.length > 4) return token.slice(0, -3) + 'ie';
+    if ((token.endsWith('s') || token.endsWith('x')) && !token.endsWith('us')) return token.slice(0, -1);
+    return token;
+  }
+
+  function tokenizeMeaningful(normStr) {
+    if (!normStr) return [];
+    var parts = normStr.split(' ');
+    var out = [];
+    for (var i = 0; i < parts.length; i++) {
+      var w = parts[i];
+      if (!w || STOP_WORDS.has(w)) continue;
+      if (w.length < 2 && !/^\d$/.test(w)) continue;
+      out.push(stemToken(w));
+    }
+    return out;
+  }
+
+  function formatHpoId(codeOrId) {
+    var m = /(?:HP[_:]|^)(\d{7})$/i.exec(String(codeOrId || '').trim());
+    if (m) return 'HP:' + m[1];
+    if (/^\d{1,7}$/.test(String(codeOrId || '').trim())) {
+      return 'HP:' + String(codeOrId).trim().padStart(7, '0');
+    }
+    return String(codeOrId || '').trim();
+  }
+
+  function toHpoCode(codeOrId) {
+    var formatted = formatHpoId(codeOrId);
+    var m = /^HP:(\d{7})$/.exec(formatted);
+    if (!m) return null;
+    var code = m[1];
+    if (_state.catalog && _state.catalog.replaced && _state.catalog.replaced[code]) {
+      return _state.catalog.replaced[code];
+    }
+    return code;
+  }
+
+  function formatOrphaId(codeOrId) {
+    var m = /(?:ORPHA[_:]|^)(\d+)$/i.exec(String(codeOrId || '').trim());
+    return m ? 'ORPHA:' + m[1] : String(codeOrId || '').trim();
+  }
+
+  function toOrphaCode(codeOrId) {
+    var m = /(?:ORPHA[_:]|^)(\d+)$/i.exec(String(codeOrId || '').trim());
+    return m ? m[1] : null;
+  }
+
+  // ---------------- Indexing & DAG Cache ----------------
+
+  function buildIndex(catalog) {
+    var hpoEntries = [];
+    var orphaEntries = [];
+    var childrenMap = new Map();
+    var ancestorsMemo = new Map();
+    var systemMap = new Map();
+    var trieRoot = null;
+    var aliasMap = new Map();
+    var labelToItem = new Map();
+
+    (catalog.systems || []).forEach(function (s) {
+      systemMap.set(s[0], { code: s[0], id: 'HP:' + s[0], fr: s[1], en: s[2] });
+    });
+
+    function insertPhraseIntoTrie(phrase, code, weight) {
+      var norm = normalizeText(phrase);
+      if (!norm) return;
+      var rawTokens = norm.split(' ').filter(function (w) { return w && !STOP_WORDS.has(w); });
+      if (!rawTokens.length || (rawTokens.length === 1 && NOT_A_SIGN.has(rawTokens[0]))) return;
+      // Avoid indexing single ultra-generic 2-3 char words unless explicitly medical
+      if (rawTokens.length === 1 && rawTokens[0].length <= 3 && !SHORT_MEDICAL_TOKENS.has(rawTokens[0])) return;
+      var node = trieRoot;
+      for (var i = 0; i < rawTokens.length; i++) {
+        var tok = stemToken(rawTokens[i]);
+        if (!node[tok]) node[tok] = Object.create(null);
+        node = node[tok];
+      }
+      if (!node.$hits) node.$hits = [];
+      var known = node.$hits.find(function (h) { return h.code === code; });
+      if (known) known.weight = Math.max(known.weight, weight);
+      else node.$hits.push({ code: code, weight: weight });
+    }
+
+    var hpoKeys = Object.keys(catalog.hpo || {});
+    for (var i = 0; i < hpoKeys.length; i++) {
+      var code = hpoKeys[i];
+      var e = catalog.hpo[code];
+      var normFr = normalizeText(e.fr || '');
+      var normEn = normalizeText(e.en || '');
+      var synsFr = (e.sFr || []).map(normalizeText);
+      var synsEn = (e.sEn || []).map(normalizeText);
+
+      if (e.p) {
+        for (var pIdx = 0; pIdx < e.p.length; pIdx++) {
+          var parentCode = e.p[pIdx];
+          if (!childrenMap.has(parentCode)) childrenMap.set(parentCode, []);
+          childrenMap.get(parentCode).push(code);
+        }
+      }
+
+      var item = {
+        kind: 'hpo',
+        code: code,
+        id: 'HP:' + code,
+        fr: e.fr || '',
+        en: e.en || '',
+        sFr: e.sFr || [],
+        sEn: e.sEn || [],
+        p: e.p || [],
+        sys: e.sys || [],
+        ic: e.ic || 0,
+        onset: !!e.onset,
+        normFr: normFr,
+        normEn: normEn,
+        normSyns: synsFr.concat(synsEn),
+        rawSyns: (e.sFr || []).concat(e.sEn || []),
+        searchBlob: ' ' + [normFr, normEn].concat(synsFr, synsEn).join(' | '),
+      };
+      hpoEntries.push(item);
+
+      if (normFr) labelToItem.set(normFr, item);
+      if (normEn && !labelToItem.has(normEn)) labelToItem.set(normEn, item);
+
+    }
+
+    for (var a = 0; a < CLINICAL_ALIASES.length; a++) aliasMap.set(CLINICAL_ALIASES[a][0], CLINICAL_ALIASES[a][1]);
+
+    // the words recognised in a free text: built at the first extraction only
+    function getTrie() {
+      if (trieRoot) return trieRoot;
+      trieRoot = Object.create(null);
+      hpoEntries.forEach(function (item) {
+        if (item.onset || item.code === '0000118') return;
+        if (item.fr) insertPhraseIntoTrie(item.fr, item.code, 3);
+        if (item.en) insertPhraseIntoTrie(item.en, item.code, 2);
+        item.sFr.forEach(function (t) { insertPhraseIntoTrie(t, item.code, 2); });
+        item.sEn.forEach(function (t) { insertPhraseIntoTrie(t, item.code, 1); });
+      });
+      aliasMap.forEach(function (phrases, code) {
+        if (catalog.hpo[code]) phrases.forEach(function (t) { insertPhraseIntoTrie(t, code, 4); });
+      });
+      return trieRoot;
+    }
+
+    var orphaKeys = Object.keys(catalog.orpha || {});
+    for (var j = 0; j < orphaKeys.length; j++) {
+      var oCode = orphaKeys[j];
+      var d = catalog.orpha[oCode];
+      var dNormFr = normalizeText(d.fr || '');
+      var dNormEn = normalizeText(d.en || '');
+      var dSyns = (d.syn || []).map(normalizeText);
+      var oItem = {
+        kind: 'orpha',
+        code: oCode,
+        id: 'ORPHA:' + oCode,
+        fr: d.fr || '',
+        en: d.en || '',
+        syn: d.syn || [],
+        omim: d.omim || [],
+        hpo: d.hpo || [],
+        normFr: dNormFr,
+        normEn: dNormEn,
+        normSyns: dSyns,
+        rawSyns: d.syn || [],
+        searchBlob: ' ' + [dNormFr, dNormEn].concat(dSyns, d.omim || []).join(' | '),
+      };
+      orphaEntries.push(oItem);
+      if (dNormFr) labelToItem.set(dNormFr, oItem);
+      if (dNormEn && !labelToItem.has(dNormEn)) labelToItem.set(dNormEn, oItem);
+    }
+
+    function getAncestors(code, visiting) {
+      if (ancestorsMemo.has(code)) return ancestorsMemo.get(code);
+      visiting = visiting || new Set();
+      if (visiting.has(code)) return new Set([code]);
+      visiting.add(code);
+      var acc = new Set([code]);
+      var node = catalog.hpo[code];
+      if (node && node.p) {
+        for (var k = 0; k < node.p.length; k++) {
+          var pCode = node.p[k];
+          if (pCode === '0000118') continue;
+          getAncestors(pCode, visiting).forEach(function (anc) { acc.add(anc); });
+        }
+      }
+      ancestorsMemo.set(code, acc);
+      return acc;
+    }
+
+    return {
+      hpoEntries: hpoEntries,
+      orphaEntries: orphaEntries,
+      childrenMap: childrenMap,
+      systemMap: systemMap,
+      getTrie: getTrie,
+      aliasMap: aliasMap,
+      labelToItem: labelToItem,
+      getAncestors: getAncestors,
+    };
+  }
+
+  // ---------------- Loading API ----------------
+
+  function setCatalog(catalogData) {
+    _state.catalog = catalogData;
+    _state.index = buildIndex(catalogData);
+    return catalogData;
+  }
+
+  function loadCatalog(url) {
+    if (_state.catalog) return Promise.resolve(_state.catalog);
+    if (_state.loadingPromise) return _state.loadingPromise;
+    var targetUrl = url || 'data/phenotype-catalog.json';
+    _state.loadingPromise = fetch(targetUrl)
+      .then(function (res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status + ' loading ' + targetUrl);
+        return res.json();
+      })
+      .then(function (json) {
+        return setCatalog(json);
+      })
+      .finally(function () {
+        _state.loadingPromise = null;
+      });
+    return _state.loadingPromise;
+  }
+
+  function isLoaded() {
+    return !!_state.catalog;
+  }
+
+  function getCatalog() {
+    return _state.catalog;
+  }
+
+  function getSystems(lang) {
+    if (!_state.index) return [];
+    var isFr = lang !== 'en' && lang !== 'eng';
+    var out = [];
+    _state.index.systemMap.forEach(function (s) {
+      out.push({ code: s.code, id: s.id, label: isFr ? (s.fr || s.en) : (s.en || s.fr) });
+    });
+    return out;
+  }
+
+  function getTerm(idOrCode, lang) {
+    if (!_state.catalog) return null;
+    var isFr = lang !== 'en' && lang !== 'eng';
+    var raw = String(idOrCode || '').trim();
+    if (/^ORPHA/i.test(raw)) {
+      var oCode = toOrphaCode(raw);
+      var d = oCode && _state.catalog.orpha[oCode];
+      if (!d) return null;
+      return {
+        kind: 'orpha',
+        code: oCode,
+        id: 'ORPHA:' + oCode,
+        label: isFr ? (d.fr || d.en) : (d.en || d.fr),
+        labelFr: d.fr || '',
+        labelEn: d.en || '',
+        untranslated: isFr && !d.fr,
+        omim: d.omim || [],
+        syn: d.syn || [],
+        hpoCount: (d.hpo || []).length,
+      };
+    }
+    var hCode = toHpoCode(raw);
+    var e = hCode && _state.catalog.hpo[hCode];
+    if (!e) return null;
+    return {
+      kind: 'hpo',
+      code: hCode,
+      id: 'HP:' + hCode,
+      label: isFr ? (e.fr || e.en) : (e.en || e.fr),
+      labelFr: e.fr || '',
+      labelEn: e.en || '',
+      untranslated: isFr && !e.fr,
+      parents: (e.p || []).map(function (c) { return 'HP:' + c; }),
+      children: (_state.index.childrenMap.get(hCode) || []).map(function (c) { return 'HP:' + c; }),
+      systems: e.sys || [],
+      ic: e.ic || 0,
+    };
+  }
+
+  function resolveByLabel(label) {
+    if (!_state.index || !label) return null;
+    var raw = String(label).trim().replace(/\s*\(\?\)$/, '');
+    var codeMatch = /\[(HP:\d{7}|ORPHA:\d+)\]/i.exec(raw) || /^(HP:\d{7}|ORPHA:\d+)$/i.exec(raw);
+    if (codeMatch) return getTerm(codeMatch[1], 'fr');
+    var hit = _state.index.labelToItem.get(normalizeText(raw));
+    return hit ? getTerm(hit.id, 'fr') : null;
+  }
+
+  // ---------------- Bilingual Search (HPO + Orphanet) ----------------
+
+  function formatSearchResult(item, lang, matchedSynonym, score) {
+    var isFr = lang !== 'en' && lang !== 'eng';
+    var primary = isFr ? (item.fr || item.en) : (item.en || item.fr);
+    var untranslated = isFr && !item.fr;
+    var sysLabels = [];
+    if (item.kind === 'hpo' && item.sys && _state.index) {
+      for (var i = 0; i < item.sys.length; i++) {
+        var sm = _state.index.systemMap.get(item.sys[i]);
+        if (sm) sysLabels.push(isFr ? sm.fr : sm.en);
+      }
+    }
+    return {
+      kind: item.kind,
+      code: item.code,
+      id: item.id,
+      label: primary,
+      labelFr: item.fr,
+      labelEn: item.en,
+      untranslated: untranslated,
+      matchedSynonym: matchedSynonym || '',
+      systems: sysLabels,
+      omim: item.omim || [],
+      hpoCount: item.kind === 'orpha' ? item.hpo.length : 0,
+      ic: item.ic || 0,
+      score: score,
+    };
+  }
+
+  function scoreEntry(item, qNorm, qTokens, isFr) {
+    var primaryNorm = isFr ? (item.normFr || item.normEn) : (item.normEn || item.normFr);
+    var secondaryNorm = isFr ? item.normEn : item.normFr;
+
+    if (primaryNorm === qNorm) return { score: 1000, syn: '' };
+    if (secondaryNorm && secondaryNorm === qNorm) return { score: 940, syn: isFr ? item.en : item.fr };
+
+    if (primaryNorm.indexOf(qNorm) === 0) return { score: 860 - Math.min(60, primaryNorm.length), syn: '' };
+
+    var aliases = item.kind === 'hpo' && _state.index.aliasMap.get(item.code);
+    if (aliases && aliases.indexOf(qNorm) !== -1) return { score: 950, syn: qNorm };
+
+    // Exact or prefix match on synonyms
+    for (var s = 0; s < item.normSyns.length; s++) {
+      if (item.normSyns[s] === qNorm) return { score: 900, syn: item.rawSyns[s] };
+    }
+    // the words typed are whole words of the name: "marfan" is "Syndrome de Marfan" before "Marfanoid…"
+    if (qTokens.every(function (tk) { return (' ' + primaryNorm + ' ').indexOf(' ' + tk + ' ') !== -1; }))
+      return { score: 860 - Math.min(60, primaryNorm.length), syn: '' };
+    for (var sp = 0; sp < item.normSyns.length; sp++) {
+      if (item.normSyns[sp].indexOf(qNorm) === 0) return { score: 780, syn: item.rawSyns[sp] };
+    }
+
+    if (secondaryNorm && secondaryNorm.indexOf(qNorm) === 0) {
+      return { score: 760, syn: isFr ? item.en : item.fr };
+    }
+
+    // every word typed must start a word of the entry ("cia" is not in "faciale")
+    for (var t = 0; t < qTokens.length; t++) {
+      if (item.searchBlob.indexOf(' ' + qTokens[t]) === -1) return null;
+    }
+
+    var inPrimary = qTokens.every(function (tk) { return (' ' + primaryNorm).indexOf(' ' + tk) !== -1; });
+    if (inPrimary) {
+      return { score: 650 - Math.min(80, primaryNorm.length), syn: '' };
+    }
+
+    for (var s2 = 0; s2 < item.normSyns.length; s2++) {
+      var sn2 = ' ' + item.normSyns[s2];
+      if (qTokens.every(function (tk) { return sn2.indexOf(' ' + tk) !== -1; })) return { score: 560, syn: item.rawSyns[s2] };
+    }
+
+    return { score: 500, syn: secondaryNorm ? (isFr ? item.en : item.fr) : '' };
+  }
+
+  function searchCatalog(query, options) {
+    if (!_state.index) return [];
+    var opts = options || {};
+    var lang = opts.lang || 'fr';
+    var isFr = lang !== 'en' && lang !== 'eng';
+    var kindFilter = opts.kind || 'all'; // 'all' | 'hpo' | 'orpha'
+    var systemFilter = opts.system || '';
+    var limit = opts.limit || 80;
+    var qRaw = String(query || '').trim();
+
+    // Nothing typed: the terms of the chosen system, otherwise nothing (the interface says what to type)
+    if (qRaw.length < 2) {
+      if (!systemFilter || kindFilter === 'orpha') return [];
+      var pool = _state.index.hpoEntries;
+      var defaults = [];
+      for (var d = 0; d < pool.length && defaults.length < limit; d++) {
+        var it = pool[d];
+        if (it.kind === 'hpo' && it.onset) continue;
+        if (systemFilter && it.kind === 'hpo' && it.sys.indexOf(systemFilter) === -1) continue;
+        if (isFr && !it.fr) continue;
+        defaults.push(formatSearchResult(it, lang, '', 100));
+      }
+      return defaults;
+    }
+
+    // Direct ID search: HP:0001250, ORPHA:558, OMIM:154700
+    var hpoIdMatch = /^(?:HP[_:])?(\d{4,7})$/i.exec(qRaw);
+    var orphaIdMatch = /^ORPHA[_:]?(\d+)$/i.exec(qRaw);
+    var omimMatch = /^(?:OMIM[_:])?(\d{6})$/i.exec(qRaw);
+
+    var hits = [];
+    if (orphaIdMatch && kindFilter !== 'hpo') {
+      var oHit = _state.index.orphaEntries.find(function (x) { return x.code === orphaIdMatch[1]; });
+      if (oHit) hits.push(formatSearchResult(oHit, lang, '', 2000));
+      return hits;
+    }
+    if (hpoIdMatch && /^HP/i.test(qRaw) && kindFilter !== 'orpha') {
+      var hCode = toHpoCode(hpoIdMatch[1]);
+      var hHit = _state.index.hpoEntries.find(function (x) { return x.code === hCode; });
+      if (hHit) hits.push(formatSearchResult(hHit, lang, '', 2000));
+      return hits;
+    }
+
+    var qNorm = normalizeText(qRaw);
+    var qTokens = qNorm.split(' ').filter(Boolean);
+
+    if (kindFilter !== 'orpha') {
+      var hList = _state.index.hpoEntries;
+      for (var i = 0; i < hList.length; i++) {
+        var hItem = hList[i];
+        if (hItem.onset && !opts.includeOnset) continue;
+        if (systemFilter && hItem.sys.indexOf(systemFilter) === -1) continue;
+        if (hpoIdMatch && hItem.code.indexOf(hpoIdMatch[1]) !== -1) {
+          hits.push(formatSearchResult(hItem, lang, '', 1500));
+          continue;
+        }
+        var sc = scoreEntry(hItem, qNorm, qTokens, isFr);
+        if (sc) hits.push(formatSearchResult(hItem, lang, sc.syn, sc.score));
+      }
+    }
+
+    if (kindFilter !== 'hpo' && !systemFilter) {
+      var oList = _state.index.orphaEntries;
+      for (var j = 0; j < oList.length; j++) {
+        var oItem = oList[j];
+        if (omimMatch && oItem.omim.indexOf(omimMatch[1]) !== -1) {
+          hits.push(formatSearchResult(oItem, lang, 'OMIM:' + omimMatch[1], 1600));
+          continue;
+        }
+        var osc = scoreEntry(oItem, qNorm, qTokens, isFr);
+        if (osc) {
+          // Slight boost when disorder has HPO checklist annotations
+          var bonus = oItem.hpo.length > 0 ? 15 : 0;
+          hits.push(formatSearchResult(oItem, lang, osc.syn, osc.score + bonus));
+        }
+      }
+    }
+
+    hits.sort(function (a, b) {
+      return b.score - a.score || a.label.localeCompare(b.label, isFr ? 'fr' : 'en');
+    });
+    return hits.slice(0, limit);
+  }
+
+  // ---------------- Bidirectional Orphanet <-> HPO ----------------
+
+  function getDiseaseChecklist(orphaIdOrCode, lang) {
+    if (!_state.catalog) return null;
+    var isFr = lang !== 'en' && lang !== 'eng';
+    var oCode = toOrphaCode(orphaIdOrCode);
+    var d = oCode && _state.catalog.orpha[oCode];
+    if (!d) return null;
+
+    var groupsMap = new Map();
+    [5, 4, 3, 2, 1, 0].forEach(function (fCode) {
+      var fm = FREQ_META[fCode];
+      groupsMap.set(fCode, {
+        freqCode: fCode,
+        freqLabel: isFr ? fm.fr : fm.en,
+        terms: [],
+      });
+    });
+
+    for (var i = 0; i < (d.hpo || []).length; i++) {
+      var pair = d.hpo[i];
+      var hCode = pair[0];
+      var fCode = pair[1];
+      var term = getTerm('HP:' + hCode, lang);
+      if (!term) continue;
+      groupsMap.get(fCode).terms.push(term);
+    }
+
+    var groups = [];
+    groupsMap.forEach(function (g) {
+      if (g.terms.length) groups.push(g);
+    });
+
+    return {
+      id: 'ORPHA:' + oCode,
+      code: oCode,
+      label: isFr ? (d.fr || d.en) : (d.en || d.fr),
+      labelEn: d.en || '',
+      omim: d.omim || [],
+      totalTerms: (d.hpo || []).length,
+      groups: groups,
+    };
+  }
+
+  function suggestDiseases(presentHpoIds, excludedHpoIds, options) {
+    if (!_state.index || !_state.catalog) return [];
+    var opts = options || {};
+    var lang = opts.lang || 'fr';
+    var isFr = lang !== 'en' && lang !== 'eng';
+    var limit = opts.limit || 12;
+
+    var presentCodes = (presentHpoIds || []).map(toHpoCode).filter(function (c) {
+      return c && _state.catalog.hpo[c];
+    });
+    if (!presentCodes.length) return [];
+
+    var excludedSet = new Set((excludedHpoIds || []).map(toHpoCode).filter(Boolean));
+    var queryAncestors = presentCodes.map(function (c) {
+      return { code: c, ic: _state.catalog.hpo[c].ic || 2.5, anc: _state.index.getAncestors(c) };
+    });
+
+    var maxPossible = queryAncestors.reduce(function (sum, q) { return sum + q.ic; }, 0) || 1;
+    var results = [];
+    var oList = _state.index.orphaEntries;
+
+    for (var i = 0; i < oList.length; i++) {
+      var d = oList[i];
+      if (!d.hpo || !d.hpo.length) continue;
+
+      var dMap = new Map();
+      for (var k = 0; k < d.hpo.length; k++) {
+        dMap.set(d.hpo[k][0], d.hpo[k][1]);
+      }
+
+      var rawScore = 0;
+      var matchedIds = [];
+      var contradictedIds = [];
+
+      for (var qIdx = 0; qIdx < queryAncestors.length; qIdx++) {
+        var q = queryAncestors[qIdx];
+        if (dMap.has(q.code)) {
+          var f = dMap.get(q.code);
+          if (f === 0) {
+            rawScore -= 4.0;
+            contradictedIds.push('HP:' + q.code);
+          } else {
+            rawScore += q.ic * FREQ_META[f].weight;
+            matchedIds.push('HP:' + q.code);
+          }
+          continue;
+        }
+
+        // Check if one of patient's ancestors is directly listed on the Orphanet disease
+        var bestSubScore = 0;
+        q.anc.forEach(function (ancCode) {
+          if (dMap.has(ancCode)) {
+            var af = dMap.get(ancCode);
+            if (af > 0) {
+              var ancIc = (_state.catalog.hpo[ancCode] && _state.catalog.hpo[ancCode].ic) || 1.0;
+              var sc = ancIc * FREQ_META[af].weight * 0.88;
+              if (sc > bestSubScore) bestSubScore = sc;
+            }
+          }
+        });
+
+        // Or if patient entered a broader term that is an ancestor of a specific Orphanet sign
+        if (bestSubScore === 0) {
+          for (var dk = 0; dk < d.hpo.length; dk++) {
+            var dhCode = d.hpo[dk][0];
+            var dhFreq = d.hpo[dk][1];
+            if (dhFreq > 0 && _state.index.getAncestors(dhCode).has(q.code)) {
+              var sc2 = q.ic * FREQ_META[dhFreq].weight * 0.72;
+              if (sc2 > bestSubScore) bestSubScore = sc2;
+            }
+          }
+        }
+
+        if (bestSubScore > 0) {
+          rawScore += bestSubScore;
+          matchedIds.push('HP:' + q.code);
+        }
+      }
+
+      if (!matchedIds.length || rawScore <= 0) continue;
+
+      // a sign excluded in the patient excludes its more specific forms too
+      for (var ek = 0; ek < d.hpo.length && excludedSet.size; ek++) {
+        var ef = d.hpo[ek][1], exHit = false;
+        if (ef < 3) continue;
+        _state.index.getAncestors(d.hpo[ek][0]).forEach(function (anc) { if (excludedSet.has(anc)) exHit = true; });
+        if (!exHit) continue;
+        rawScore -= ef === 5 ? 4.0 : ef === 4 ? 1.4 : 0.5;
+        if (ef > 3) contradictedIds.push('HP:' + d.hpo[ek][0]);
+      }
+
+      if (rawScore <= 0.2) continue;
+
+      var coverage = Math.min(100, Math.round((rawScore / maxPossible) * 100));
+      results.push({
+        id: d.id,
+        code: d.code,
+        label: isFr ? (d.fr || d.en) : (d.en || d.fr),
+        labelEn: d.en,
+        omim: d.omim,
+        score: Number(rawScore.toFixed(2)),
+        coveragePct: coverage,
+        matchedHpoIds: matchedIds,
+        contradicted: contradictedIds.map(function (id) { return getTerm(id, lang).label; }),
+        totalDiseaseHpo: d.hpo.length,
+      });
+    }
+
+    results.sort(function (a, b) {
+      return b.score - a.score || b.matchedHpoIds.length - a.matchedHpoIds.length;
+    });
+    return results.slice(0, limit);
+  }
+
+  // ---------------- Serverless Free-Text HPO Extractor ----------------
+
+  // The rules read the text around a sign, normalised (no accent, lower case) but with its commas
+  // and colons. When the text is ambiguous the sign is marked `uncertain`: the interfaces then
+  // leave it for the clinician to decide.
+  var NEG_RE = /\b(pas(?! seulement| que )|sans|absence|aucune?|ni|jamais|non|no|not|without|denies|negative for|ruled out|free of|elimine|exclu[ts]?)\b/;
+  var NEG_BREAK_RE = /\b(mais|cependant|toutefois|en revanche|par contre|presente(?:nt)?|retrouve|objective|montre|associee?s? a|avec|but|however|presents?|shows|with)\b/;
+  var NEG_POST_RE = /^\s*[:,(]?\s*(?:(?:est|sont|a ete|ont ete|was|were|is)\s+)?(?:absent|exclu|elimine|ecarte|infirme|ruled out|excluded|non retrouve|non\b(?! \w*(?:opere|traite|explore|syndromique|progressi|severe))|negati|-\s*\))/;
+  var UNCERTAIN_RE = /\b(suspicion|suspecte?e?s?|possibles?|probables?|eventuel(?:le)?s?|doute|douteu(?:x|se)|recherche(?:r)?|risque|depistage|discute[re]?|a verifier|suspected|possible|rule out|screening|risk of)\b/;
+  var REL = '(?:arriere )?(?:grand(?:s|e)? )?(?:meres?|peres?|freres?|soeurs?|tantes?|oncles?|cousine?s?|neveux?|nieces?|demi (?:frere|soeur)s?|jumeau|jumelle|mother|father|brothers?|sisters?|aunts?|uncles?|cousins?)';
+  var REL_RE = new RegExp('\\b(?:' + REL + '|(?:son|sa|ses|leur|his|her) (?:fils|filles?|son|daughter)|(?:atcd|antecedents?) (?:familiaux|familial|maternels?|paternels?)|family history|famille)\\b', 'g');
+  var PATIENT_RE = /\b(?:(?:le|la|l|ce|cette|the) (?:patiente?|enfant|nourrisson|bebe|garcon|fillette|child|proband)|proband|propositus|cas index|elle|il|he|she|il\/elle|chez (?:lui|elle)|examen)\b/g;
+  var REL_AFTER_RE = new RegExp('^[^,:]{0,40}?\\b(?:(?:chez|de|du|in) (?:la |le |l |les |sa |son |ses |une? |the |his |her )?' + REL + '|maternel(?:le)?s?|paternel(?:le)?s?|familial(?:e|es)?)\\b');
+  var PATIENT_AFTER_RE = /^[^,:]{0,20}?\bchez (?:le|la|l|ce|cette) ?(?:patiente?|enfant|nourrisson|garcon|fillette|cas index)\b/;
+
+  // same length as the source: positions are kept
+  function flat(str) {
+    return String(str).replace(/[\s\S]/g, function (ch) {
+      var c = ch.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+      if (ch === 'œ' || ch === 'Œ') return 'e';   // "soeur" is restored below
+      return c.length === 1 ? (/[a-z0-9,:()<>+=/-]/.test(c) ? c : ' ') : ' ';
+    });
+  }
+  function words(str) {   // one space between words, "sœur" / "soeur" alike, hyphens as spaces
+    return flat(str.replace(/œ/g, 'oe').replace(/Œ/g, 'OE')).replace(/([a-z])-(?=[a-z])/g, '$1 ').replace(/\s+/g, ' ');
+  }
+
+  // "." ends a clause, not the one of "-2.5 DS" nor "M. X"
+  function splitIntoClauses(text) {
+    var clauses = [], re = /(?:[^.;!?\n\r]|\.(?=\d))+/g, m;
+    while ((m = re.exec(text)) !== null) clauses.push({ text: m[0], start: m.index, end: m.index + m[0].length });
+    return clauses;
+  }
+
+  function tokenizeClauseWithOffsets(clauseText, baseOffset) {
+    var tokens = [], re = /[A-Za-zÀ-ÖØ-öø-ÿŒœÆæ0-9<>+]+/g, m;   // "labio-palatine", "café-au-lait": separate words
+    while ((m = re.exec(clauseText)) !== null) {
+      var norm = normalizeText(m[0]);
+      if (!norm) continue;
+      tokens.push({ raw: m[0], norm: norm, stem: stemToken(norm), isStop: STOP_WORDS.has(norm),
+        start: baseOffset + m.index, end: baseOffset + m.index + m[0].length });
+    }
+    return tokens;
+  }
+
+  // 'present' | 'excluded', and whether the sentence leaves a doubt
+  function readNegation(before, after) {
+    if (NEG_POST_RE.test(after)) return { status: 'excluded', uncertain: false };
+    var parts = before.split(NEG_BREAK_RE), seg = parts[parts.length - 1];
+    var m = NEG_RE.exec(seg);
+    if (!m) return { status: 'present', uncertain: false };
+    // "pas de scoliose, de souffle ni d'épilepsie": the negation goes on. "pas de scoliose,
+    // hypotonie": a list or a new sign, the text does not say
+    var pieces = seg.slice(m.index).split(/[,:]/).slice(1), open = true;
+    pieces.forEach(function (p) {
+      if (/^\s*(de|d|des|du|ni|ou|aucune?|pas|sans|non|or|nor|no)\b/.test(p)) open = true; else open = false;
+    });
+    return open ? { status: 'excluded', uncertain: false } : { status: 'present', uncertain: true };
+  }
+
+  // is the sign that of a relative? `head`: relative named at the head of the line ("Mère : …")
+  function readRelative(before, after, head) {
+    if (PATIENT_AFTER_RE.test(after)) return false;
+    if (REL_AFTER_RE.test(after)) return true;
+    var last = function (re) { var m, i = -1; re.lastIndex = 0; while ((m = re.exec(before)) !== null) i = m.index; return i; };
+    var rel = last(REL_RE), pat = last(PATIENT_RE);
+    if (rel < 0 && pat < 0) return head;
+    // "Sa mère rapporte qu'il présente…": the last one named
+    return rel > pat;
+  }
+
+  // "PC < -2 DS", "taille à -2,5 DS", "poids : +3 DS"
+  var MEASURES = [[/^(pc|perimetre|perim)/, '0000252', '0000256'], [/^taille/, '0004322', '0000098'], [/^poids/, '0004325', '0004324']];
+  function measuresOf(clause) {
+    var out = [], re = /\b(pc|perimetre cranien|perim cranien|taille|poids)\b([^,()<>+0-9-]{0,20}?)\s*\(?\s*([<>]?)\s*=?\s*([+-]?)\s*(\d+(?:[., ]\d+)?)\s*(?:ds|sd|derivations? standards?)\b/g, m;
+    var txt = flat(clause.text.replace(/[−–]/g, '-')).replace(/(\d),(\d)/g, '$1.$2');
+    while ((m = re.exec(txt)) !== null) {
+      var v = parseFloat(m[5].replace(/[, ]/, '.')), neg = m[4] === '-';
+      if (!m[4] || v < 2 || (m[3] === '>' && neg) || (m[3] === '<' && !neg)) continue;
+      var row = MEASURES.find(function (x) { return x[0].test(m[1]); });
+      out.push({ code: neg ? row[1] : row[2], start: clause.start + m.index, end: clause.start + m.index + m[0].length });
+    }
+    return out;
+  }
+
+  function extractHpoFromText(text, options) {
+    if (!_state.index || !_state.catalog || !text) return { terms: [], diseases: [], spans: [] };
+    var lang = (options || {}).lang || 'fr';
+    var source = String(text);
+    // a word cut at the end of a line is read whole; the positions stay those of the text given
+    var map = [], clean = '';
+    var cutRe = /([a-zà-ÿœ])-[ \t]*\r?\n[ \t]*(?=[a-zà-ÿœ])/g, cm, from = 0;
+    var take = function (a, b) { for (var x = a; x < b; x++) { clean += source[x]; map.push(x); } };
+    while ((cm = cutRe.exec(source)) !== null) { take(from, cm.index + 1); from = cm.index + cm[0].length; }
+    take(from, source.length);
+    var at = function (i) { return map[i]; };
+
+    var mentions = [], foundDiseases = new Map(), m;
+    var explicitHpoRe = /\b(NOT\s+)?HP[_:](\d{7})\b/gi;
+    while ((m = explicitHpoRe.exec(clean)) !== null) {
+      var eCode = toHpoCode(m[2]);
+      if (eCode && _state.catalog.hpo[eCode])
+        mentions.push({ code: eCode, status: m[1] ? 'excluded' : 'present', isRelative: false, uncertain: false, explicit: true, start: m.index, end: m.index + m[0].length });
+    }
+    var explicitOrphaRe = /\bORPHA(?:NET)?[_:]\s?(\d+)\b/gi;
+    while ((m = explicitOrphaRe.exec(clean)) !== null) {
+      var oTerm = getTerm('ORPHA:' + m[1], lang);
+      if (oTerm) foundDiseases.set(oTerm.code, oTerm);
+    }
+
+    var trie = _state.index.getTrie();
+    var icOf = function (code) { return (_state.catalog.hpo[code] && _state.catalog.hpo[code].ic) || 0; };
+    var headRe = new RegExp('^[\\s>*+(-]*(?:(?:sa|son|la|le|une?) )?(?:' + REL + '|(?:atcd|antecedents?) (?:familiaux|maternels|paternels)|famille)\\b[^:,]{0,25}:');
+
+    splitIntoClauses(clean).forEach(function (clause) {
+      var lineStart = clean.lastIndexOf('\n', clause.start) + 1;
+      var head = headRe.test(words(clean.slice(lineStart, clause.end)));
+      var found = measuresOf(clause);
+      var tokens = tokenizeClauseWithOffsets(clause.text, clause.start).filter(function (t) { return !t.isStop; });
+      for (var i = 0; i < tokens.length; i++) {
+        var node = trie, best = null, j = i;
+        while (j < tokens.length && node[tokens[j].stem]) {
+          node = node[tokens[j].stem];
+          // the words of one sign are not separated by a comma
+          if (j > i && /[,:()]/.test(clean.slice(tokens[j - 1].end, tokens[j].start))) break;
+          // an abbreviation is in capitals ("DI", "CIA"), not a word ("di", "id")
+          var short = j === i && tokens[i].norm.length <= 3 && SHORT_MEDICAL_TOKENS.has(tokens[i].norm);
+          if (node.$hits && (!short || tokens[i].raw === tokens[i].raw.toUpperCase())) best = { end: j, hits: node.$hits };
+          j++;
+        }
+        if (!best) continue;
+        var chosen = best.hits.slice().sort(function (a, b) { return b.weight - a.weight || icOf(b.code) - icOf(a.code); })[0];
+        found.push({ code: chosen.code, start: tokens[i].start, end: tokens[best.end].end });
+        i = best.end;
+      }
+
+      found.forEach(function (f) {
+        var before = words(clean.slice(clause.start, f.start)), after = words(clean.slice(f.end, clause.end));
+        var neg = readNegation(before, after);
+        f.status = neg.status;
+        f.isRelative = readRelative(before, after, head);
+        f.uncertain = neg.uncertain || UNCERTAIN_RE.test(before.split(',').pop()) || /^\s*\(?\?/.test(clean.slice(f.end, f.end + 3));
+      });
+      // the general sign goes when a more specific one is in the same clause, for the same person
+      found.forEach(function (f) {
+        var redundant = f.status === 'present' && found.some(function (o) {
+          return o.code !== f.code && o.status === f.status && o.isRelative === f.isRelative &&
+            _state.index.getAncestors(o.code).has(f.code);
+        });
+        if (!redundant) mentions.push(f);
+      });
+    });
+
+    // one line per sign: what is said of the patient comes before what is said of a relative
+    var byCode = new Map();
+    mentions.forEach(function (x) { if (!byCode.has(x.code)) byCode.set(x.code, []); byCode.get(x.code).push(x); });
+    var terms = [];
+    byCode.forEach(function (list, code) {
+      var own = list.filter(function (x) { return !x.isRelative; });
+      var use = own.length ? own : list;
+      var term = getTerm('HP:' + code, lang);
+      if (!term) return;
+      var ref = use.find(function (x) { return x.explicit; }) || use.find(function (x) { return !x.uncertain; }) || use[0];
+      var conflict = use.some(function (x) { return x.status !== ref.status && !x.uncertain; });
+      terms.push({
+        id: term.id, code: code, label: term.label, labelEn: term.labelEn, untranslated: term.untranslated,
+        status: ref.status, isRelative: ref.isRelative, conflict: conflict, uncertain: ref.uncertain || conflict,
+        evidence: clean.slice(ref.start, ref.end), source: 'freetext',
+      });
+    });
+    return {
+      terms: terms,
+      diseases: Array.from(foundDiseases.values()),
+      spans: mentions.map(function (x) {
+        return { start: at(x.start), end: at(x.end - 1) + 1, id: 'HP:' + x.code, status: x.status, isRelative: x.isRelative, uncertain: x.uncertain };
+      }).sort(function (a, b) { return a.start - b.start; }),
+    };
+  }
+
+  // ---------------- Individual Phenotype Model & Sync ----------------
+
+  // a condition's name as written in the table or under the symbol, without the "(?)" of a suspected disease
+  function shownName(name) { return String(name || '').replace(/\s*\(\?\)\s*$/, ''); }
+
+  // The first two signs of someone without a disease are shown on the pedigree; the others stay in the record
+  function defaultPin(phenotype) {
+    return !phenotype.diseases.some(function (d) { return d.status !== 'excluded'; }) &&
+      phenotype.hpo.filter(function (h) { return h.pin; }).length < 2;
+  }
+
+  function ensurePhenotype(rawPhenotype, fallbackConditions) {
+    var p = rawPhenotype && typeof rawPhenotype === 'object'
+      ? {
+          diseases: Array.isArray(rawPhenotype.diseases) ? rawPhenotype.diseases.map(function (d) { return Object.assign({}, d); }) : [],
+          hpo: Array.isArray(rawPhenotype.hpo) ? rawPhenotype.hpo.map(function (h) { return Object.assign({}, h); }) : [],
+        }
+      : { diseases: [], hpo: [] };
+
+    // Pinned here but removed since from the table or the drawing: kept in the record, no longer shown
+    if (Array.isArray(fallbackConditions) && rawPhenotype) {
+      var shown = new Set(fallbackConditions.map(function (c) { return normalizeText(shownName(typeof c === 'string' ? c : c && c.name)); }));
+      var isShown = function (x) { return shown.has(normalizeText(shownName(x.label))) || shown.has(normalizeText(shownName(x.labelEn))); };
+      p.diseases.forEach(function (d) { if (d.status !== 'excluded' && d.pin !== false && !isShown(d)) d.pin = false; });
+      p.hpo.forEach(function (h) { if (h.pin && !isShown(h)) h.pin = false; });
+      // the age typed in the table is the one that counts
+      fallbackConditions.forEach(function (c) {
+        if (!c || !c.name) return;
+        var n = normalizeText(shownName(c.name));
+        p.diseases.concat(p.hpo).forEach(function (x) {
+          if (normalizeText(x.label) !== n && normalizeText(x.labelEn) !== n) return;
+          if (c.age != null && c.age !== '') x.age = c.age; else delete x.age;
+        });
+      });
+    }
+
+    // Upgrade legacy plain-text HPO / Orphanet conditions if catalog is loaded
+    if (_state.index && Array.isArray(fallbackConditions)) {
+      var knownHpo = new Set(p.hpo.map(function (h) { return h.id; }));
+      var knownDis = new Set(p.diseases.map(function (d) { return d.id; }));
+      fallbackConditions.forEach(function (cond) {
+        var name = typeof cond === 'string' ? cond : (cond && cond.name);
+        if (!name) return;
+        var resolved = resolveByLabel(name);
+        if (!resolved) return;
+        if (resolved.kind === 'orpha' && !knownDis.has(resolved.id)) {
+          knownDis.add(resolved.id);
+          p.diseases.push({
+            id: resolved.id,
+            label: resolved.labelFr || resolved.label,
+            labelEn: resolved.labelEn,
+            status: /\(\?\)\s*$/.test(name) ? 'suspected' : 'confirmed',
+            age: cond && cond.age != null && cond.age !== '' ? cond.age : undefined,
+            pin: true,
+          });
+        } else if (resolved.kind === 'hpo' && !knownHpo.has(resolved.id)) {
+          knownHpo.add(resolved.id);
+          p.hpo.push({
+            id: resolved.id,
+            label: resolved.labelFr || resolved.label,
+            labelEn: resolved.labelEn,
+            status: 'present',
+            age: cond && cond.age != null && cond.age !== '' ? cond.age : undefined,
+            pin: true,
+          });
+        }
+      });
+    }
+    return p;
+  }
+
+  // Compute the concise list of conditions to display on the pedigree drawing / Disease1..3 columns
+  // `previous`: the phenotype before the edit. What it showed and the new one no longer has is removed.
+  function buildPinnedConditions(phenotype, existingConditions, lang, previous) {
+    var p = ensurePhenotype(phenotype);
+    var isFr = lang !== 'en' && lang !== 'eng';
+    var managedIds = new Set(), managedNames = new Set();
+    [p, ensurePhenotype(previous)].forEach(function (ph) {
+      ph.diseases.concat(ph.hpo).forEach(function (x) {
+        managedIds.add(x.id);
+        [x.label, x.labelEn].forEach(function (l) { if (l) managedNames.add(normalizeText(l)); });
+      });
+    });
+
+    // Preserve non-HPO/non-Orphanet manual conditions (e.g. breast cancer, diabetes)
+    var kept = (existingConditions || []).filter(function (c) {
+      if (!c || !c.name) return false;
+      if (c.code && managedIds.has(c.code)) return false;
+      if (managedNames.has(normalizeText(shownName(c.name)))) return false;
+      var res = resolveByLabel(c.name);
+      if (res && managedIds.has(res.id)) return false;
+      return true;
+    });
+
+    var activeDiseases = p.diseases.filter(function (d) {
+      return d.status !== 'excluded' && d.pin !== false;
+    });
+    activeDiseases.forEach(function (d) {
+      var lbl = isFr ? (d.label || d.labelEn) : (d.labelEn || d.label);
+      if (d.status === 'suspected') lbl += ' (?)';
+      var entry = { name: lbl, code: d.id };
+      if (d.age !== undefined && d.age !== '') entry.age = d.age;
+      kept.push(entry);
+    });
+
+    var pinnedHpo = p.hpo.filter(function (h) {
+      return h.status === 'present' && h.pin === true;
+    });
+    pinnedHpo.forEach(function (h) {
+      var lbl = isFr ? (h.label || h.labelEn) : (h.labelEn || h.label);
+      var entry = { name: lbl, code: h.id };
+      if (h.age !== undefined && h.age !== '') entry.age = h.age;
+      kept.push(entry);
+    });
+
+    return kept;
+  }
+
+  // ---------------- Clinical Exports (Clipboard, Phenopackets v2, TSV) ----------------
+
+  function formatPrescriptionHpo(phenotype, options) {
+    var p = ensurePhenotype(phenotype);
+    var opts = options || {};
+    var sep = opts.separator || '; ';
+    var present = p.hpo.filter(function (h) { return h.status === 'present'; }).map(function (h) { return h.id; });
+    if (!opts.includeExcluded) return present.join(sep);
+    var excluded = p.hpo.filter(function (h) { return h.status === 'excluded'; }).map(function (h) { return 'NOT ' + h.id; });
+    return present.concat(excluded).join(sep);
+  }
+
+  function formatClinicalSummary(person, lang) {
+    var isFr = lang !== 'en' && lang !== 'eng';
+    var p = ensurePhenotype(person && person.phenotype, person && person.conditions);
+    var name = (person && (person.civil_name || person.display_name || person.Name || person.name)) || 'Index';
+    var lines = [];
+
+    var activeDis = p.diseases.filter(function (d) { return d.status !== 'excluded'; });
+    var exclDis = p.diseases.filter(function (d) { return d.status === 'excluded'; });
+    var presHpo = p.hpo.filter(function (h) { return h.status === 'present'; });
+    var exclHpo = p.hpo.filter(function (h) { return h.status === 'excluded'; });
+
+    lines.push((isFr ? 'Phénotype structuré — ' : 'Structured phenotype — ') + name);
+
+    if (activeDis.length) {
+      var dStr = activeDis.map(function (d) {
+        var lbl = isFr ? (d.label || d.labelEn) : (d.labelEn || d.label);
+        var st = d.status === 'suspected' ? (isFr ? 'suspecté' : 'suspected') : (isFr ? 'confirmé' : 'confirmed');
+        return lbl + ' [' + d.id + ', ' + st + ']';
+      }).join(' ; ');
+      lines.push((isFr ? 'Diagnostic / Hypothèse : ' : 'Diagnosis / Hypothesis: ') + dStr);
+    }
+
+    if (presHpo.length) {
+      var hStr = presHpo.map(function (h) {
+        var lbl = isFr ? (h.label || h.labelEn) : (h.labelEn || h.label);
+        return lbl + ' [' + h.id + ']';
+      }).join(', ');
+      lines.push((isFr ? 'Signes présents (' + presHpo.length + ') : ' : 'Present features (' + presHpo.length + '): ') + hStr);
+    }
+
+    if (exclHpo.length || exclDis.length) {
+      var eStr = exclDis.map(function (d) {
+        return (isFr ? (d.label || d.labelEn) : (d.labelEn || d.label)) + ' [' + d.id + ']';
+      }).concat(exclHpo.map(function (h) {
+        return (isFr ? (h.label || h.labelEn) : (h.labelEn || h.label)) + ' [' + h.id + ']';
+      })).join(', ');
+      lines.push((isFr ? 'Signes / Diagnostics exclus : ' : 'Excluded features / diagnoses: ') + eStr);
+    }
+
+    return lines.join('\n');
+  }
+
+  // GA4GH Phenopacket v2 JSON builder (individual or full family)
+  function buildPhenopacket(subject, familyIndividuals) {
+    var mapSex = function (s) {
+      if (s === 'M') return 'MALE';
+      if (s === 'F') return 'FEMALE';
+      return 'UNKNOWN_SEX';
+    };
+
+    var buildOne = function (ind) {
+      var id = String(ind.IndivID || ind.name || 'proband');
+      var p = ensurePhenotype(ind.phenotype, ind.conditions);
+      var ageVal = parseInt(ind.Age != null && ind.Age !== '' ? ind.Age : ind.age, 10);
+      var deceased = String(ind.Deceased || ind.status) === '1';
+
+      var subj = {
+        id: id,
+        sex: mapSex(ind.Sex || ind.sex),
+        vitalStatus: { status: deceased ? 'DECEASED' : 'ALIVE' },
+      };
+      if (!isNaN(ageVal) && ageVal >= 0) {
+        subj.timeAtLastEncounter = { age: { iso8601duration: 'P' + ageVal + 'Y' } };
+      }
+
+      var features = p.hpo.map(function (h) {
+        var feat = {
+          type: { id: h.id, label: h.labelEn || h.label },
+        };
+        if (h.status === 'excluded') feat.excluded = true;
+        if (h.onset && /^HP:\d{7}$/.test(h.onset)) {
+          var onsetTerm = getTerm(h.onset, 'en');
+          feat.onset = { ontologyClass: { id: h.onset, label: (onsetTerm && onsetTerm.labelEn) || h.onset } };
+        }
+        if (!feat.onset && !isNaN(parseInt(h.age, 10))) feat.onset = { age: { iso8601duration: 'P' + parseInt(h.age, 10) + 'Y' } };
+        return feat;
+      });
+
+      // a suspected disease is not a diagnosis: it goes in the interpretations, in progress
+      var suspected = p.diseases.filter(function (d) { return d.status === 'suspected'; });
+      var diseases = p.diseases.filter(function (d) { return d.status !== 'suspected'; }).map(function (d) {
+        var dis = {
+          term: { id: d.id, label: d.labelEn || d.label },
+        };
+        if (d.status === 'excluded') dis.excluded = true;
+        if (!isNaN(parseInt(d.age, 10))) {
+          dis.onset = { age: { iso8601duration: 'P' + parseInt(d.age, 10) + 'Y' } };
+        }
+        return dis;
+      });
+
+      var packet = {
+        id: 'phenopacket-' + id,
+        subject: subj,
+        phenotypicFeatures: features,
+        diseases: diseases,
+        metaData: {
+          created: new Date().toISOString(),
+          createdBy: 'GeneTree (client-side)',
+          phenopacketSchemaVersion: '2.0',
+          resources: [
+            {
+              id: 'hp',
+              name: 'human phenotype ontology',
+              url: 'http://purl.obolibrary.org/obo/hp.owl',
+              version: (_state.catalog && _state.catalog.version) || 'unknown',
+              namespacePrefix: 'HP',
+              iriPrefix: 'http://purl.obolibrary.org/obo/HP_',
+            },
+            {
+              id: 'ordo',
+              name: 'Orphanet Rare Disease Ontology',
+              url: 'http://www.orpha.net/ORDO/',
+              version: (_state.catalog && _state.catalog.version) || 'unknown',
+              namespacePrefix: 'ORPHA',
+              iriPrefix: 'http://www.orpha.net/ORDO/Orphanet_',
+            },
+          ],
+        },
+      };
+      if (suspected.length) packet.interpretations = suspected.map(function (d, n) {
+        return { id: 'hypothesis-' + (n + 1), progressStatus: 'IN_PROGRESS',
+          diagnosis: { disease: { id: d.id, label: d.labelEn || d.label } } };
+      });
+      return packet;
+    };
+
+    if (!Array.isArray(familyIndividuals) || familyIndividuals.length <= 1) {
+      return buildOne(subject);
+    }
+
+    var proband = subject || familyIndividuals.find(function (x) { return x.proband; }) || familyIndividuals[0];
+    var probandId = String(proband.IndivID || proband.name);
+    var pedPersons = familyIndividuals.map(function (ind) {
+      var id = String(ind.IndivID || ind.name);
+      var fId = String(ind.FathID || ind.father || '0');
+      var mId = String(ind.MothID || ind.mother || '0');
+      var p = ensurePhenotype(ind.phenotype, ind.conditions);
+      var hasActive = p.hpo.some(function (h) { return h.status === 'present'; }) ||
+        p.diseases.some(function (d) { return d.status !== 'excluded'; });
+      return {
+        familyId: String(ind.FamID || ind.famid || 'FAM1'),
+        individualId: id,
+        paternalId: fId === 'undefined' || !fId ? '0' : fId,
+        maternalId: mId === 'undefined' || !mId ? '0' : mId,
+        sex: mapSex(ind.Sex || ind.sex),
+        affectedStatus: hasActive ? 'AFFECTED' : 'MISSING'   // nothing recorded does not mean healthy
+       ,
+      };
+    });
+
+    var relativesPackets = familyIndividuals
+      .filter(function (ind) { return String(ind.IndivID || ind.name) !== probandId; })
+      .map(buildOne);
+
+    return {
+      id: 'family-' + (proband.FamID || proband.famid || '1'),
+      proband: buildOne(proband),
+      relatives: relativesPackets,
+      pedigree: { persons: pedPersons },
+      metaData: buildOne(proband).metaData,
+    };
+  }
+
+  function exportFamilyTsv(individuals, lang) {
+    var isFr = lang !== 'en' && lang !== 'eng';
+    var headers = [
+      'IndivID', 'Name', 'Sex', 'Proband',
+      'Orphanet_Confirmed_Suspected', 'Orphanet_Excluded',
+      'HPO_Present_IDs', 'HPO_Present_Labels',
+      'HPO_Excluded_IDs', 'HPO_Excluded_Labels',
+    ];
+    var rows = [headers.join('\t')];
+    (individuals || []).forEach(function (ind) {
+      var p = ensurePhenotype(ind.phenotype, ind.conditions);
+      var pres = p.hpo.filter(function (h) { return h.status === 'present'; });
+      var excl = p.hpo.filter(function (h) { return h.status === 'excluded'; });
+      var actD = p.diseases.filter(function (d) { return d.status !== 'excluded'; });
+      var excD = p.diseases.filter(function (d) { return d.status === 'excluded'; });
+      var getLbl = function (x) { return isFr ? (x.label || x.labelEn) : (x.labelEn || x.label); };
+
+      rows.push([
+        ind.IndivID || ind.name || '',
+        ind.civil_name || ind.display_name || ind.Name || '',
+        ind.Sex || ind.sex || 'U',
+        ind.proband ? '1' : '0',
+        actD.map(function (d) { return d.id + ' ' + getLbl(d) + (d.status === 'suspected' ? ' (?)' : ''); }).join('; '),
+        excD.map(function (d) { return d.id + ' ' + getLbl(d); }).join('; '),
+        pres.map(function (h) { return h.id; }).join('; '),
+        pres.map(getLbl).join('; '),
+        excl.map(function (h) { return h.id; }).join('; '),
+        excl.map(getLbl).join('; '),
+      ].map(function (v) { return String(v).replace(/[\t\r\n]+/g, ' '); }).join('\t'));
+    });
+    return rows.join('\n');
+  }
+
+  var API = {
+    FREQ_META: FREQ_META,
+    normalizeText: normalizeText,
+    formatHpoId: formatHpoId,
+    formatOrphaId: formatOrphaId,
+    setCatalog: setCatalog,
+    loadCatalog: loadCatalog,
+    isLoaded: isLoaded,
+    getCatalog: getCatalog,
+    getSystems: getSystems,
+    getTerm: getTerm,
+    resolveByLabel: resolveByLabel,
+    searchCatalog: searchCatalog,
+    getDiseaseChecklist: getDiseaseChecklist,
+    suggestDiseases: suggestDiseases,
+    extractHpoFromText: extractHpoFromText,
+    ensurePhenotype: ensurePhenotype,
+    defaultPin: defaultPin,
+    buildPinnedConditions: buildPinnedConditions,
+    formatPrescriptionHpo: formatPrescriptionHpo,
+    formatClinicalSummary: formatClinicalSummary,
+    buildPhenopacket: buildPhenopacket,
+    exportFamilyTsv: exportFamilyTsv,
+  };
+
+  root.GeneTreePhenotype = API;
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = API;
+  }
+})(typeof globalThis !== 'undefined' ? globalThis : typeof window !== 'undefined' ? window : this);

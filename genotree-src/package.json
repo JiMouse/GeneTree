@@ -4,9 +4,9 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "predev": "node scripts/sync-text-family.mjs",
+    "predev": "node scripts/sync-text-family.mjs && node scripts/sync-phenotype.mjs",
     "dev": "vite",
-    "prebuild": "node scripts/sync-text-family.mjs",
+    "prebuild": "node scripts/sync-text-family.mjs && node scripts/sync-phenotype.mjs",
     "build": "vite build",
     "preview": "vite preview",
     "lint": "eslint .",

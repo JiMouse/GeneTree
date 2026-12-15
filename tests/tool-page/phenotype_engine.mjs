@@ -1,0 +1,196 @@
+#!/usr/bin/env node
+/**
+ * The phenotype engine (js/phenotype-core.js) without a browser: a small invented catalogue, then
+ * clinical sentences read with the real one (data/phenotype-catalog.json).
+ * Run with: node phenotype_engine.mjs
+ */
+
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import '../../js/phenotype-core.js';
+
+const Engine = globalThis.GeneTreePhenotype;
+
+// Synthetic mini-ontology covering FR/EN, untranslated terms, DAG hierarchy, replaced IDs, and Orphanet HOOM links
+const FIXTURE_CATALOG = {
+  version: '2026-test',
+  systems: [
+    ['0000707', 'Système nerveux', 'Nervous system'],
+    ['0001626', 'Système cardiovasculaire', 'Cardiovascular system'],
+    ['0000924', 'Système squelettique', 'Skeletal system'],
+  ],
+  replaced: {
+    '0099999': '0001250',
+  },
+  hpo: {
+    '0000707': { fr: 'Anomalie du système nerveux', en: 'Abnormality of the nervous system', p: [], sys: ['0000707'], ic: 0.5 },
+    '0001263': { fr: 'Retard global de développement', en: 'Global developmental delay', sFr: ['Retard psychomoteur'], p: ['0000707'], sys: ['0000707'], ic: 3.1 },
+    '0001250': { fr: "Crises d'épilepsie", en: 'Seizure', sFr: ['Épilepsie', 'Convulsions'], p: ['0000707'], sys: ['0000707'], ic: 2.8 },
+    '0000252': { fr: 'Microcéphalie', en: 'Microcephaly', p: ['0000707'], sys: ['0000707'], ic: 3.4 },
+    '0001627': { fr: 'Anomalie morphologique cardiaque', en: 'Abnormal heart morphology', p: [], sys: ['0001626'], ic: 1.4 },
+    '0001631': { fr: 'Communication interauriculaire', en: 'Atrial septal defect', p: ['0001627'], sys: ['0001626'], ic: 3.9 },
+    '0001166': { fr: 'Arachnodactylie', en: 'Arachnodactyly', p: [], sys: ['0000924'], ic: 4.5 },
+    '0002650': { fr: 'Scoliose', en: 'Scoliosis', p: [], sys: ['0000924'], ic: 2.2 },
+    '0001083': { fr: '', en: 'Ectopia lentis', sEn: ['Lens dislocation'], p: [], sys: ['0000924'], ic: 5.1 }, // Untranslated FR term
+  },
+  orpha: {
+    '558': {
+      fr: 'Syndrome de Marfan',
+      en: 'Marfan syndrome',
+      syn: ['MFS'],
+      omim: ['154700'],
+      hpo: [
+        ['0001166', 4], // Arachnodactyly: Very frequent
+        ['0001083', 4], // Ectopia lentis: Very frequent
+        ['0002650', 3], // Scoliosis: Frequent
+      ],
+    },
+    '778': {
+      fr: 'Syndrome de Rett',
+      en: 'Rett syndrome',
+      syn: ['RTT'],
+      omim: ['312750'],
+      hpo: [
+        ['0001263', 5], // GDD: Obligate
+        ['0000252', 4], // Microcephaly: Very frequent
+        ['0001250', 3], // Seizure: Frequent
+      ],
+    },
+  },
+};
+
+Engine.setCatalog(FIXTURE_CATALOG);
+
+// 1. Untranslated HPO fallback in French
+{
+  const res = Engine.searchCatalog('Ectopia lentis', { lang: 'fr' });
+  assert.ok(res.length > 0, 'Should find untranslated English HPO term when searching in French');
+  assert.equal(res[0].id, 'HP:0001083');
+  assert.equal(res[0].untranslated, true);
+}
+
+// 2. Obsolete HPO ID resolution
+{
+  const term = Engine.getTerm('HP:0099999', 'fr');
+  assert.equal(term.id, 'HP:0001250', 'Deprecated HPO ID should transparently migrate to replacement ID');
+}
+
+// 3. Orphanet search by acronym / OMIM & checklist generation
+{
+  const byOmim = Engine.searchCatalog('154700', { lang: 'fr', kind: 'orpha' });
+  assert.equal(byOmim[0].id, 'ORPHA:558');
+
+  const checklist = Engine.getDiseaseChecklist('ORPHA:558', 'fr');
+  assert.equal(checklist.totalTerms, 3);
+  assert.equal(checklist.groups[0].freqCode, 4);
+}
+
+// 4. Bidirectional suggestion + NOT HPO penalty
+{
+  const matches = Engine.suggestDiseases(['HP:0001166', 'HP:0002650'], ['HP:0001263'], { lang: 'fr' });
+  assert.equal(matches[0].id, 'ORPHA:558', 'Marfan should rank #1 for arachnodactyly + scoliosis');
+
+  // Excluding an obligate sign of Rett (HP:0001263) must heavily penalize Rett even if microcephaly is present
+  const rettPenalized = Engine.suggestDiseases(['HP:0000252'], ['HP:0001263'], { lang: 'fr' });
+  assert.equal(rettPenalized.some((m) => m.id === 'ORPHA:778'), false, 'Rett should be filtered out when its obligate sign is excluded');
+}
+
+// 5. Serverless Free-Text Extraction (Abbreviations, Negation, Adversative Break, Ontological Pruning, Relative Context)
+{
+  const note =
+    "Enfant adressé pour retard psychomoteur et microcéphalie. " +
+    "Présente une anomalie cardiaque de type CIA. " +
+    "Pas d'épilepsie mais présente une arachnodactylie. " +
+    "Sa mère présente une scoliose.";
+
+  const ext = Engine.extractHpoFromText(note, { lang: 'fr' });
+  const byId = new Map(ext.terms.map((t) => [t.id, t]));
+
+  assert.equal(byId.get('HP:0001263')?.status, 'present', 'Retard psychomoteur -> HP:0001263 present');
+  assert.equal(byId.get('HP:0000252')?.status, 'present', 'Microcéphalie -> HP:0000252 present');
+  assert.equal(byId.get('HP:0001631')?.status, 'present', 'CIA -> HP:0001631 present');
+  assert.equal(byId.has('HP:0001627'), false, 'Generic parent "anomalie cardiaque" pruned in favor of specific child CIA');
+  assert.equal(byId.get('HP:0001250')?.status, 'excluded', 'Negated "Pas d’épilepsie" -> HP:0001250 excluded');
+  assert.equal(byId.get('HP:0001166')?.status, 'present', 'Adversative "mais présente une arachnodactylie" -> HP:0001166 present');
+  assert.equal(byId.get('HP:0002650')?.isRelative, true, 'Maternal sentence flagged as relative context');
+}
+
+// 6. GA4GH Phenopacket v2 & Prescription Export
+{
+  const proband = {
+    IndivID: '1',
+    Name: 'Index',
+    Sex: 'F',
+    Age: '8',
+    Deceased: '0',
+    proband: true,
+    phenotype: {
+      diseases: [{ id: 'ORPHA:558', label: 'Syndrome de Marfan', labelEn: 'Marfan syndrome', status: 'suspected', age: 7 }],
+      hpo: [
+        { id: 'HP:0001166', label: 'Arachnodactylie', labelEn: 'Arachnodactyly', status: 'present', pin: true },
+        { id: 'HP:0001250', label: "Crises d'épilepsie", labelEn: 'Seizure', status: 'excluded', pin: false },
+      ],
+    },
+  };
+
+  assert.equal(Engine.formatPrescriptionHpo(proband.phenotype), 'HP:0001166');
+  assert.equal(Engine.formatPrescriptionHpo(proband.phenotype, { includeExcluded: true }), 'HP:0001166; NOT HP:0001250');
+
+  const pkt = Engine.buildPhenopacket(proband);
+  assert.equal(pkt.metaData.phenopacketSchemaVersion, '2.0');
+  assert.equal(pkt.subject.sex, 'FEMALE');
+  assert.equal(pkt.phenotypicFeatures.length, 2);
+  assert.equal(pkt.phenotypicFeatures[1].excluded, true);
+}
+
+// 7. Conditions shown on the pedigree: a removed one goes, the age of the table is kept, a doubt stays a doubt
+{
+  const rec = Engine.ensurePhenotype(null, [{ name: 'Syndrome de Marfan (?)' }, { name: 'Scoliose', age: '12' }, { name: 'cancer_sein', age: '45' }]);
+  assert.equal(rec.diseases[0].status, 'suspected');
+  const after = { diseases: [], hpo: rec.hpo };
+  const shown = Engine.buildPinnedConditions(after, [{ name: 'Syndrome de Marfan (?)' }, { name: 'Scoliose', age: '12' }, { name: 'cancer_sein', age: '45' }], 'fr', rec);
+  assert.deepEqual(shown.map((c) => [c.name, c.age]), [['cancer_sein', '45'], ['Scoliose', '12']]);
+  assert.equal(Engine.ensurePhenotype(rec, []).hpo[0].pin, false, 'removed from the table: kept in the record, not shown');
+  const pk = Engine.buildPhenopacket({ name: 'p1', age: 0, phenotype: rec });
+  assert.equal(pk.subject.timeAtLastEncounter.age.iso8601duration, 'P0Y');
+  assert.equal(pk.diseases.length, 0);
+  assert.equal(pk.interpretations[0].diagnosis.disease.id, 'ORPHA:558');
+}
+
+// 8. Sentences read with the real catalogue. "+" present, "-" excluded, "?" doubt, "r" relative
+Engine.setCatalog(JSON.parse(readFileSync(new URL('../../data/phenotype-catalog.json', import.meta.url))));
+const SENTENCES = [
+  ["Pas d'épilepsie.", '-0001250'],
+  ["Absence d’épilepsie, d’hypotonie ou de scoliose.", '-0001250 -0001252 -0002650'],
+  ['Pas de scoliose, microcéphalie.', '-0002650 ?0000252'],
+  ['Retard psychomoteur sans épilepsie ni cardiopathie, mais présentant une microcéphalie.', '+0001263 -0001250 -0001627 +0000252'],
+  ['Fente labio-palatine et taches café-au-lait.', '+0000202 +0000957'],
+  ['Scoliose chez la mère. Le patient présente une scoliose.', '+0002650'],
+  ['Mère : scoliose, surdité.', 'r0002650 r0000365'],
+  ["Sa mère rapporte qu'il présente une hypotonie axiale.", '+0008936'],
+  ['PC à -2,5 DS, taille -3 DS, poids à +1 DS.', '+0000252 +0004322'],
+  ['PC > -2 DS.', ''],
+  ['DI modérée, CIA opérée. La di vision.', '+0001249 +0001631'],
+  ['Épilepsie : non. Scoliose absente.', '-0001250 -0002650'],
+  ['Suspicion de scoliose.', '?0002650'],
+  ["Elle a une hypo-\nacousie.", '+0000365'],
+  ["Pas d'épilepsie. Épilepsie depuis 2020.", '?0001250'],
+  ['NOT HP:0001250, HP:0001166', '-0001250 +0001166'],
+  ['No seizures. Her brother has scoliosis.', '-0001250 r0002650'],
+];
+for (const [text, want] of SENTENCES) {
+  const res = Engine.extractHpoFromText(text, { lang: 'fr' });
+  const got = res.terms.map((t) => (t.isRelative ? 'r' : t.uncertain ? '?' : t.status === 'excluded' ? '-' : '+') + t.code);
+  assert.deepEqual(got.sort(), want.split(' ').filter(Boolean).sort(), text);
+  for (const sp of res.spans) assert.ok(sp.start >= 0 && sp.end <= text.length && sp.start < sp.end, 'span: ' + text);
+}
+{ // every abbreviation finds its sign first
+  for (const [q, id] of [['DI', '0001249'], ['cia', '0001631'], ['rciu', '0001511'], ['tdah', '0007018'], ['épileps', '0001250']])
+    assert.equal(Engine.searchCatalog(q, { lang: 'fr', kind: 'hpo' })[0].code, id, q);
+  // the Orphanet diseases, by their French name, a synonym or an OMIM number
+  for (const [q, id] of [['marfan', '558'], ['mucoviscidose', '586'], ['neurofibromatose type 1', '636'], ['MFS', '558'], ['154700', '558']])
+    assert.equal(Engine.searchCatalog(q, { lang: 'fr', kind: 'orpha' })[0].code, id, q);
+  assert.equal(Engine.getTerm('ORPHA:558', 'fr').label, 'Syndrome de Marfan');
+}
+
+console.log('✓ All phenotype-engine tests passed!');
