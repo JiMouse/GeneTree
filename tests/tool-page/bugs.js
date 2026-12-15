@@ -1255,6 +1255,59 @@ test('37. legend window: the look of the person editor, under its button; a dise
   expect(await page.locator('.gt-legend-dialog:visible').count() === 0, 'closed by OK');
 });
 
+// Picture and SVG file: the family framed as for the print, whatever the screen shows
+test('38. picture and SVG: the whole family, the same with the editor open, a person selected and under the mouse, another zoom', 'fr', async (page) => {
+  await page.setInputFiles('#submitLoad', path.join(__dirname, 'fixtures', 'layout', '02-oncles-tantes-maries.json')); await page.waitForTimeout(1200);
+  const file = async (id) => { const dl = page.waitForEvent('download'); await page.evaluate(i => $(i).click(), id); return fs.readFileSync(await (await dl).path()); };
+  const before = (await file('#svg_download')).toString('utf8');
+  await page.evaluate(() => document.getElementById('pedigree').scrollIntoView()); await page.waitForTimeout(300);
+  const person = await page.evaluate(() => { const r = [...document.querySelectorAll('#pedigree .diagram > g')].find(g => g.__data__.data.display_name === 'GP pat').querySelector('.indi_rect').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
+  await page.mouse.click(...person); await page.waitForTimeout(400);
+  const screen = await page.evaluate(() => ({ editor: $('#pedigree_area').hasClass('gt-side-open'), rect: $('.nm-selected .indi_rect').css('opacity') }));
+  expect(screen.editor && +screen.rect > 0, 'a person selected, the editor open: ' + JSON.stringify(screen));
+  await page.evaluate(() => pzoom.btn_zoom(opts, 1.6)); await page.waitForTimeout(300);
+  const svg = (await file('#svg_download')).toString('utf8');
+  const r = await page.evaluate(([a, b]) => [a, b].map(t => { const d = new DOMParser().parseFromString(t, 'image/svg+xml').documentElement;
+    return { box: d.getAttribute('viewBox').split(' ').map(x => Math.round(x)).join(' '), ns: d.namespaceURI, grey: d.querySelectorAll('.indi_rect').length,
+      hidden: [...d.querySelectorAll('.indi_details')].filter(e => e.style.opacity === '0').length, text: d.textContent }; }), [before, svg]);
+  expect(r[0].ns === 'http://www.w3.org/2000/svg' && !r[1].grey && !r[1].hidden && /GP pat/.test(r[1].text) && r[0].box === r[1].box && r[0].text === r[1].text, 'SVG: ' + JSON.stringify(r.map(x => ({ ...x, text: x.text.length }))));
+  // the JPEG has the proportions of the family, not of the screen
+  const jpg = (await file('#png_download')).toString('base64');
+  const size = await page.evaluate(async b => { const i = new Image(); i.src = 'data:image/jpeg;base64,' + b; await i.decode(); return i.naturalWidth / i.naturalHeight; }, jpg);
+  const [, , w, h] = r[0].box.split(' ').map(Number);
+  expect(Math.abs(size - w / h) < 0.02, 'JPEG: ' + size + ', family: ' + w / h);
+});
+
+// Legend of the print: as large as the page allows
+test('39. print: the legend in 12 pt for a small family, 9 pt or more for about 50 people, smaller only for a very large one, always on one page', 'fr', async (page) => {
+  await page.evaluate(() => { const real = window.open; window.open = function () { const w = real.apply(this, arguments); w.print = function () {}; w.close = function () {}; return w; }; });
+  for (const [file, min, max] of [['layout/01-base-nucleaire.json', 12, 12], ['layout/19-lynch-asymetrique.json', 10, 12], ['layout/20-monstre.json', 9, 11], ['grande-famille.json', 8, 9]]) {
+    await page.setInputFiles('#submitLoad', path.join(__dirname, 'fixtures', file)); await page.waitForTimeout(1200);
+    const [pop] = await Promise.all([page.waitForEvent('popup'), page.evaluate(() => $('#print').click())]);
+    await pop.setViewportSize({ width: 1123, height: 794 }); await pop.waitForTimeout(400);
+    const r = await pop.evaluate(() => { const f = document.querySelector('.print-footer'); return { pt: parseFloat(getComputedStyle(f).fontSize) * 0.75, bottom: f.getBoundingClientRect().bottom }; });
+    await pop.close();
+    expect(r.pt > min - 0.1 && r.pt < max + 0.1 && r.bottom < 794, file + ': ' + JSON.stringify(r));
+  }
+});
+
+// "Motifs": the patterns are defined in the page, outside the drawing
+test('40. patterns: in the SVG file, the picture and the print, an affected person keeps his/her pattern', 'fr', async (page) => {
+  await page.setInputFiles('#submitLoad', path.join(__dirname, 'fixtures', 'layout', '02-oncles-tantes-maries.json')); await page.waitForTimeout(1200);
+  await page.evaluate(() => { opts.diseases.forEach((d, i) => { d.colour = patterns()[i % patterns().length]; }); opts.dataset = ptree.copy_dataset(pedcache.current(opts)); ptree.rebuild(opts); });
+  const dl = page.waitForEvent('download'); await page.evaluate(() => $('#svg_download').click());
+  const svg = fs.readFileSync(await (await dl).path(), 'utf8');
+  const file = await page.evaluate(t => { const d = new DOMParser().parseFromString(t, 'image/svg+xml').documentElement; 
+    const used = [...new Set([...d.innerHTML.matchAll(/url\((?:&quot;|["'])?#([\w-]+)/g)].map(m => m[1]))];
+    return { patterns: d.querySelectorAll('pattern').length, missing: used.filter(id => !d.querySelector('[id="' + id + '"]')) }; }, svg);
+  expect(file.patterns > 0 && !file.missing.length, 'SVG: ' + JSON.stringify(file));
+  await page.evaluate(() => { const real = window.open; window.open = function () { const w = real.apply(this, arguments); w.print = function () {}; w.close = function () {}; return w; }; });
+  const [pop] = await Promise.all([page.waitForEvent('popup'), page.evaluate(() => $('#print').click())]); await pop.waitForTimeout(400);
+  const print = await pop.evaluate(() => ({ patterns: document.querySelectorAll('svg.print-pedigree pattern').length, keys: document.querySelectorAll('.print-key').length, swatches: document.querySelectorAll('svg.print-swatch rect[fill^="url(#"]').length }));
+  await pop.close();
+  expect(print.patterns > 0 && print.keys > 0 && print.swatches === print.keys, 'print: ' + JSON.stringify(print));
+});
+
 (async () => {
   const b = await chromium.launch(); let failed = 0;
   for (const t of tests) {
