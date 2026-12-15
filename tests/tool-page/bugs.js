@@ -237,7 +237,7 @@ test('10. disease list: "Supprimer la maladie" empties the disease and its age, 
   expect(d.Disease2 === 'cancer_colon' && String(d.Age2) === '50', 'after undo: ' + JSON.stringify([d.Disease2, d.Age2]));
 });
 
-test('10b. disease list: no "Supprimer la maladie" on an empty disease cell; button in English and in HPO mode', 'eng', async (page) => {
+test('10b. disease list: no "Supprimer la maladie" on an empty disease cell; a sign removed in HPO mode', 'eng', async (page) => {
   await template(page, 'nuclear');
   await g.click(page, 0, await colOf(page, 'Disease3'));
   await page.locator('#cancerList').waitFor({ state: 'visible' });
@@ -247,9 +247,11 @@ test('10b. disease list: no "Supprimer la maladie" on an empty disease cell; but
   await page.evaluate(() => { const c = document.getElementById('myCheckHPO'); if (!c.checked) c.click(); });
   await page.waitForTimeout(300);
   await g.click(page, 1, await colOf(page, 'Disease1'));
-  await page.locator('#cancerList #removeDisease').waitFor({ state: 'visible' });
-  expect(/Remove the disease/.test(await page.locator('#removeDisease').innerText()), 'button text');
-  await page.locator('#removeDisease').click(); await page.waitForTimeout(300);
+  // HPO mode: the phenotype window (js/phenotype-ui.js), where the sign is listed with its code
+  await page.waitForSelector('#gtpSearchInput');
+  await page.click('[data-gtp-action="tab"][data-val="exports"]');
+  await page.click('[data-gtp-action="remove-hpo"][data-id="HP:0000478"]');
+  await page.click('[data-gtp-action="save"]'); await page.waitForTimeout(300);
   expect(!(await data(page))[1].Disease1, 'HPO disease not removed');
 });
 

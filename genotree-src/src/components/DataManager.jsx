@@ -693,13 +693,53 @@ export const DataManager = ({
                   </select>
                 )}
 
-                {conditionMode === 'hpo' && (
-                  <button
-                    onClick={() => onOpenHpoPicker?.(selectedNode.name)}
-                    className="w-full p-2 border rounded text-sm text-left text-slate-500 hover:bg-slate-50 flex items-center gap-2"
-                  >
-                    <Plus size={14}/> {t('hpo.addCondition')}
-                  </button>
+                {(conditionMode === 'hpo' || selectedNode.phenotype?.diseases?.length > 0 || selectedNode.phenotype?.hpo?.length > 0) && (
+                  <div className="p-2.5 bg-slate-50 border border-slate-200 rounded-lg space-y-2">
+                    <button
+                      onClick={() => onOpenHpoPicker?.(selectedNode.name)}
+                      className="w-full py-1.5 px-2.5 bg-blue-600 text-white rounded text-xs font-medium hover:bg-blue-700 flex items-center justify-center gap-1.5"
+                    >
+                      <Plus size={14}/>
+                      {lang === 'fr' ? 'Ouvrir le phénotype HPO / Orphanet' : 'Open HPO / Orphanet Phenotype'}
+                    </button>
+
+                    {selectedNode.phenotype?.diseases?.length > 0 && (
+                      <div className="flex flex-wrap gap-1">
+                        {selectedNode.phenotype.diseases.map((d) => (
+                          <span
+                            key={d.id}
+                            className={`text-[11px] px-2 py-0.5 rounded-full font-medium ${
+                              d.status === 'excluded'
+                                ? 'bg-rose-50 text-rose-700 line-through'
+                                : 'bg-purple-100 text-purple-800'
+                            }`}
+                          >
+                            {lang === 'fr' ? (d.label || d.labelEn) : (d.labelEn || d.label)}
+                            {d.status === 'suspected' ? ' (?)' : ''}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+
+                    {selectedNode.phenotype?.hpo?.length > 0 && (
+                      <div className="flex flex-wrap gap-1">
+                        {selectedNode.phenotype.hpo.map((h) => (
+                          <span
+                            key={h.id}
+                            title={h.id}
+                            className={`text-[11px] px-1.5 py-0.5 rounded border ${
+                              h.status === 'excluded'
+                                ? 'bg-rose-50 text-rose-700 border-rose-200 line-through'
+                                : 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                            }`}
+                          >
+                            {h.status === 'excluded' ? 'NOT ' : ''}
+                            {lang === 'fr' ? (h.label || h.labelEn) : (h.labelEn || h.label)}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                  </div>
                 )}
 
                 {conditionMode === 'free' && (
