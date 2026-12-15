@@ -332,6 +332,8 @@ p.big {
 .a4-info.a4-small { color: #b35900; font-weight: bold; }
 #a4_toggle.active, #comments_toggle.active { background-color: #337ab7; color: #fff; border-color: #2e6da4; }
 #a4_toggle.active::before, #comments_toggle.active::before { font-family: FontAwesome; content: "\f00c"; margin-right: 5px; }
+/* Bootstrap's inner shadow on a pressed button: the darker background is enough */
+.btn:active, .btn.active, .btn-group.open .dropdown-toggle { box-shadow: none; }
 /* Format A4: box shown while the spacing is measured */
 .a4-loading { position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 2000; background: rgba(255, 255, 255, 0.45);
   display: flex; align-items: center; justify-content: center; cursor: progress; }
@@ -379,16 +381,16 @@ p.big {
 .gt-tb-mode { margin-left: auto; }
 .gt-tb-set { display: inline-flex; gap: 4px; }
 .gt-tb-set + .gt-tb-set { padding-left: 6px; margin-left: 2px; border-left: 1px solid #eef1f5; }
-.gt-tb-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: #94a3b8;
+.gt-tb-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: #475569;
   margin-right: 4px; white-space: nowrap; }
 
 /* buttons */
 .gt-tb-btn, .gt-chip { display: inline-flex; align-items: center; gap: 7px; height: 32px; padding: 0 12px;
-  border: 1px solid #e2e8f0; border-radius: 8px; background: #fff; color: #334155;
+  border: 1px solid #8391a7; border-radius: 8px; background: #fff; color: #334155;
   font: inherit; font-weight: 500; line-height: 1; white-space: nowrap; cursor: pointer;
   transition: background .12s, border-color .12s, color .12s; }
-.gt-tb-btn .fa, .gt-chip .fa { color: #64748b; }
-.gt-tb-btn:hover { background: #f1f5f9; border-color: #cbd5e1; }
+.gt-tb-btn .fa, .gt-chip .fa { color: #475569; }
+.gt-tb-btn:hover { background: #f1f5f9; border-color: #64748b; }
 .gt-tb-btn:focus-visible, .gt-chip:focus-visible, .gt-icon-btn:focus-visible { outline: 2px solid #3b82f6; outline-offset: 1px; }
 .gt-tb-btn:focus, .gt-chip:focus { outline: none; }
 .gt-tb-primary { background: #337ab7; border-color: #2e6da4; color: #fff; }
@@ -396,20 +398,20 @@ p.big {
 .gt-tb-primary:hover, .open > .gt-tb-primary { background: #286090; border-color: #204d74; color: #fff; }
 .gt-tb-caret { margin-left: -2px; opacity: .85; }
 
-/* add-a-relative chips: blue for men, pink for women, as in the person menu */
-.gt-chip { height: 30px; padding: 0 10px 0 8px; gap: 5px; background: #f1f5f9; border-color: transparent; }
+/* add-a-relative chips: blue for men, pink for women, as in the person menu; light background, so a thin border (no shadow) */
+.gt-chip { height: 30px; padding: 0 10px 0 8px; gap: 5px; background: #f1f5f9; border-color: #94a3b8; }
 .gt-chip .fa { font-size: 10px; }
 .gt-chip:hover { background: #e2e8f0; }
 .gt-chip:active { transform: translateY(1px); }
-.gt-chip.gt-m { background: #eff6ff; color: #1d4ed8; box-shadow: inset 3px 0 0 #93c5fd; }
+.gt-chip.gt-m { background: #eff6ff; border-color: #93c5fd; color: #1d4ed8; }
 .gt-chip.gt-m:hover { background: #dbeafe; }
-.gt-chip.gt-f { background: #fdf2f8; color: #be185d; box-shadow: inset 3px 0 0 #f9a8d4; }
+.gt-chip.gt-f { background: #fdf2f8; border-color: #f9a8d4; color: #be185d; }
 .gt-chip.gt-f:hover { background: #fce7f3; }
 .gt-chip.gt-m .fa { color: #1d4ed8; } .gt-chip.gt-f .fa { color: #be185d; }
 
 /* Onco / HPO: segmented control (two checkboxes; main_front.js keeps at most one on) */
 .gt-mode-seg { display: inline-flex; min-width: 130px; }
-.gt-mode-seg .nm-seg-item span { padding: 5px 12px; }
+.gt-mode-seg .nm-seg-item span { padding: 4px 12px; }
 .gt-mode-seg .nm-seg-item input:checked + span { color: #1d4ed8; }
 
 /* "Nouvelle famille" menu */
@@ -417,16 +419,16 @@ p.big {
   border: 1px solid #dfe3ea; border-radius: 12px; box-shadow: 0 8px 24px rgba(30, 41, 59, .14);
   font-size: 13px; color: #334155; }
 .gt-fam-form .nm-seg label { margin: 0; }
-.gt-fam-form .nm-seg-item span span { display: inline; padding: 0; border-radius: 0; }
+.gt-fam-form .nm-seg-item span span { display: inline; padding: 0; border: 0; border-radius: 0; }
 .gt-fam-form .nm-seg-item span span:hover { background: none; }
 .gt-fam-form .nm-section.nm-first { margin-top: 2px; border-top: 0; padding-top: 2px; }
 .gt-fam-form sup { font-size: 9px; }
 .gt-fam-head { display: flex; align-items: center; justify-content: space-between; margin-top: 12px; }
-.gt-icon-btn { border: 0; background: none; color: #94a3b8; border-radius: 6px; padding: 2px 6px; cursor: pointer; }
-.gt-icon-btn:hover { background: #f1f5f9; color: #475569; }
+.gt-icon-btn { border: 0; background: none; color: #475569; border-radius: 6px; padding: 2px 6px; cursor: pointer; }
+.gt-icon-btn:hover { background: #f1f5f9; color: #1e293b; }
 .gt-fam-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 8px; }
 .gt-fam-branches { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
-.gt-fam-sub { font-size: 11px; font-weight: 600; color: #64748b; margin: 4px 2px 4px; }
+.gt-fam-sub { font-size: 11px; font-weight: 600; color: #334155; margin: 4px 2px 4px; }
 .gt-fam-form .nm-field { margin-bottom: 6px; }
 .gt-fam-form .nm-field > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .gt-fam-form .gt-m > span { color: #1d4ed8; }
@@ -438,25 +440,26 @@ p.big {
 /* ---------- "Ajouter des informations à un individu" (#supp_info), as the person editor (.nm-editor) ---------- */
 .gt-info-dialog .ui-dialog-title { text-align: left; }
 .gt-info-dialog .ui-dialog-content { padding: 8px 14px 4px; }
-.gt-info-dialog label { font-weight: normal; color: #64748b; font-size: 12px; }
+.gt-info-dialog label { font-weight: normal; color: #334155; font-size: 12px; }
 .gt-info-dialog .field_label { margin-top: 7px; }
-.gt-info-dialog .form-control { height: 30px; padding: 4px 8px; border: 1px solid #e2e8f0; border-radius: 8px;
+.gt-info-dialog .form-control { height: 30px; padding: 4px 8px; border: 1px solid #8391a7; border-radius: 8px;
   box-shadow: none; font-size: 13px; color: #1e293b; }
 .gt-info-dialog textarea.form-control { height: auto; }
-.gt-info-dialog .form-control:focus { border-color: #93c5fd; box-shadow: 0 0 0 3px rgba(59, 130, 246, .15); }
-.gt-info-dialog .form-control[readonly], .gt-info-dialog .form-control[disabled] { background: #f8fafc; color: #94a3b8; }
+.gt-info-dialog .form-control::placeholder { color: #64748b; opacity: 1; }
+.gt-info-dialog .form-control:focus { border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59, 130, 246, .15); }
+.gt-info-dialog .form-control[readonly], .gt-info-dialog .form-control[disabled] { background: #f8fafc; color: #475569; }
 /* tabs: segmented control */
 .gt-info-dialog #tabs { border: 0; padding: 0; margin-top: 6px; }
 .gt-info-dialog #tablist { display: flex; gap: 4px; padding: 3px; background: #f1f5f9; border: 0; border-radius: 9px; }
 .gt-info-dialog #tablist li { flex: 1; margin: 0; border: 0; background: none; float: none; }
-.gt-info-dialog #tablist li a { display: block; width: 100%; padding: 5px 4px; border: 0; border-radius: 7px; background: none;
-  color: #475569; font-size: 12px; box-shadow: none; }
+.gt-info-dialog #tablist li a { display: block; width: 100%; padding: 4px 3px; border: 1px solid transparent; border-radius: 7px; background: none;
+  color: #475569; font-size: 12px; }
 .gt-info-dialog #tablist li a:hover { background: #e2e8f0; }
-.gt-info-dialog #tablist li a.current { background: #fff; color: #1e293b; font-weight: 600; box-shadow: 0 1px 3px rgba(30, 41, 59, .15); }
+.gt-info-dialog #tablist li a.current { background: #fff; border-color: #94a3b8; color: #1e293b; font-weight: 600; }
 .gt-info-dialog .ui-dialog-buttonpane { margin: 0; padding: 8px 12px; border-top: 1px solid #eef1f5; background: #fff; }
 .gt-info-dialog .ui-dialog-buttonpane .ui-dialog-buttonset { float: none; display: flex; justify-content: flex-end; gap: 6px; }
 .gt-info-dialog .ui-dialog-buttonpane .ui-button { margin: 0; }
-.gt-info-dialog .ui-dialog-buttonpane .ui-button.gt-tb-btn { background: #fff; border-color: #e2e8f0; color: #334155; }
+.gt-info-dialog .ui-dialog-buttonpane .ui-button.gt-tb-btn { background: #fff; border-color: #8391a7; color: #334155; }
 .gt-info-dialog .ui-dialog-buttonpane .ui-button.gt-tb-primary { background: #337ab7; border-color: #2e6da4; color: #fff; }
 .gt-info-dialog .ui-dialog-buttonpane .ui-button.gt-tb-primary:hover { background: #286090; }
 /* wide screens: the CanRisk and pathology fields in two columns, so the box needs no scrolling */
