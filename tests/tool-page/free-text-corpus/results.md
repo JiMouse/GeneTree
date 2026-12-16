@@ -1,6 +1,6 @@
 # Résultats du corpus texte libre
 
-`js/text-family.js` du 2026-12-16. 79/79 textes justes · personnes 644/644 (100 %) · détails 665/665 (100 %) · en trop 0 · signalés 17/17.
+`js/text-family.js` du 2026-12-16. 81/81 textes justes · personnes 656/656 (100 %) · détails 680/680 (100 %) · en trop 0 · signalés 19/19.
 
 | Texte | | Personnes | Détails | En trop | Signalés |
 |---|---|---|---|---|---|
@@ -83,3 +83,5 @@
 | 77-courrier-sein-trois-cancers | OK | 31/31 | 53/53 | 0 |  |
 | 78-courrier-lynch-teleconsultation | OK | 33/33 | 30/30 | 0 |  |
 | 79-entete-de-formulaire | OK | 5/5 | 8/8 | 0 |  |
+| 80-atcd-cousine-sans-branche | OK | 4/4 | 5/5 | 0 | 2/2 |
+| 81-atcd-cousine-maternelle | OK | 8/8 | 10/10 | 0 |  |
