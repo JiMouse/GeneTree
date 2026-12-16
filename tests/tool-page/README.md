@@ -32,7 +32,9 @@ The free text also has a scored corpus of invented family histories, written in 
 
 ## 4c. Phenotype (`phenotype_engine.mjs`, `phenotype.js`)
 
-`phenotype_engine.mjs` (no browser) checks `js/phenotype-core.js` on a small invented catalogue, then on clinical sentences read with the real one (`data/phenotype-catalog.json`): negations ("pas d'épilepsie", a comma after a negation left to the clinician), relatives, hyphens, "PC à -2,5 DS", abbreviations.
+`phenotype_engine.mjs` (no browser) checks `js/phenotype-core.js` on a small invented catalogue, then on clinical sentences read with the real one (`data/phenotype-catalog.json`): negations ("pas d'épilepsie", a comma after a negation left to the clinician), relatives, hyphens, "PC à -2,5 DS", abbreviations, signs sharing their first words ("syndrome pyramidal et cérébelleux"), figures (nuchal translucency, ages of acquisition, IQ). It also reads each expression of `data/hpo-expressions.txt` alone and checks that it gives its sign, and that the label written beside the code is that of HPO.
+
+`hpo-corpus/` holds 29 invented clinical texts (neurology, neurodevelopment, epilepsy, malformations, prenatal) with the signs expected: `node hpo-corpus/run.mjs -v`. Method, results and choices to validate in `hpo-corpus/PLAN.md`.
 
 `phenotype.js` drives the window (*Phénotype HPO*) in 10 tests: a sign saved in the table and on the drawing and undone by one Ctrl+Z, the signs of a disease consulted without adding it, the close diseases suggested only while none is recorded, a suspected disease drawn with "(?)" and removed for good, the other diseases and their ages kept, a free text applied twice, the phenotype kept after an edit on the drawing and in a saved file, the HPO mode and the menu of the drawing, the exports, the English window. Test 10 opens `phenotype.html`, the same window without a pedigree, from the home page.
 

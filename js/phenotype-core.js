@@ -19,56 +19,33 @@
     0: { code: 0, weight: -1.0, fr: 'Exclu (0 %)', en: 'Excluded (0%)' },
   };
 
-  // Curated French/English clinical abbreviations & common consultation phrases -> canonical 7-digit HPO code
-  var CLINICAL_ALIASES = [
-    ['0001249', ['di', 'deficience intellectuelle', 'retard mental', 'id']],
-    ['0001263', ['rgd', 'rpm', 'retard psychomoteur', 'retard de developpement psychomoteur', 'retard de developpement', 'gdd']],
-    ['0000729', ['tsa', 'trouble du spectre de l autisme', 'troubles autistiques', 'traits autistiques', 'asd']],
-    ['0007018', ['tdah', 'hyperactivite avec deficit de l attention', 'adhd']],
-    ['0001250', ['epilepsie', 'epileptique', 'crises epileptiques', 'crises d epilepsie', 'crise d epilepsie', 'crises comitiales', 'comitialite', 'convulsions']],
-    ['0001252', ['hypotonie', 'hypotonie generalisee']],
-    ['0008936', ['hypotonie axiale']],
-    ['0000252', ['microcephalie', 'petit pc', 'petit perimetre cranien']],
-    ['0000256', ['macrocephalie', 'macrocranie', 'grand pc', 'grand perimetre cranien']],
-    ['0001511', ['rciu', 'retard de croissance intra uterin', 'iugr']],
-    ['0004322', ['petite taille', 'retard statural']],
-    ['0000098', ['grande taille', 'avance staturale']],
-    ['0000750', ['retard de langage', 'trouble du langage', 'retard de parole']],
-    ['0001270', ['retard moteur', 'retard a la marche', 'marche tardive']],
-    ['0001631', ['cia', 'communication interauriculaire', 'communication inter auriculaire']],
-    ['0001629', ['civ', 'communication interventriculaire', 'communication inter ventriculaire']],
-    ['0001643', ['pca', 'persistance du canal arteriel']],
-    ['0001627', ['cardiopathie', 'malformation cardiaque congenitale', 'cardiopathie congenitale', 'malformation cardiaque', 'anomalie cardiaque']],
-    ['0000175', ['fente palatine', 'fente velopalatine']],
-    ['0000202', ['fente labio palatine', 'flp', 'fente labiale']],
-    ['0002650', ['scoliose']],
-    ['0001166', ['arachnodactylie']],
-    ['0001382', ['hyperlaxite', 'hyperlaxite articulaire', 'hypermobilite articulaire']],
-    ['0000957', ['taches cafe au lait', 'tache cafe au lait', 'tcl']],
-    ['0000365', ['surdite', 'sourd', 'sourde', 'malentendant', 'hypoacousie', 'baisse d audition']],
-    ['0000486', ['strabisme']],
-    ['0000639', ['nystagmus']],
-    ['0000316', ['hypertelorisme']],
-    ['0000286', ['epicanthus']],
-    ['0000369', ['oreilles bas implantees', 'implantation basse des oreilles']],
-    ['0001999', ['dysmorphie', 'dysmorphique', 'dysmorphie faciale', 'traits dysmorphiques']],
-    ['0000028', ['cryptorchidie', 'ectopie testiculaire']],
-    ['0000047', ['hypospadias']],
-    ['0001344', ['absence de langage', 'absence de parole', 'non verbal']],
-    ['0001510', ['retard staturo ponderal', 'rsp']],
-  ];
+  // The expressions of the clinic ("syndrome cérébelleux", "DI", "RCIU") are in data/hpo-expressions.txt,
+  // a text file made to be completed by hand: see its first lines for the format
+  function parseExpressions(text) {
+    var out = [];
+    String(text || '').split(/\r?\n/).forEach(function (line) {
+      var m = /^\s*(?:HP:(\d{7})\b[^=]*|PAS UN SIGNE\s*)=\s*(.+)$/i.exec(line);
+      if (!m && line.trim() && !/^\s*#/.test(line)) console.warn('hpo-expressions.txt, line not read: ' + line);
+      if (m) out.push({ code: m[1] || '', phrases: m[2].split(';').map(function (p) { return p.trim(); }).filter(Boolean) });
+    });
+    return out;
+  }
 
   var STOP_WORDS = new Set([
     'de', 'du', 'des', 'la', 'le', 'les', 'l', 'd', 'un', 'une', 'au', 'aux', 'et', 'ou', 'en', 'a', 'dans',
     'par', 'sur', 'pour', 'avec', 'chez', 'type', 'forme', 'of', 'the', 'and', 'or', 'in', 'to', 'with', 'a', 'an',
   ]);
 
-  // Short ambiguous tokens that must match case/whole-abbreviation carefully
-  var SHORT_MEDICAL_TOKENS = new Set(['di', 'pc', 'tsa', 'cia', 'civ', 'pca', 'flp', 'rpm', 'rgd', 'tcl', 'id', 'asd', 'gdd', 'rsp', 'flp']);
-
   // single words that are a term's label or synonym but mean something else in a letter
   var NOT_A_SIGN = new Set(['all', 'tous', 'pain', 'sueur', 'debut', 'choc', 'neur', 'massue', 'shunt', 'voix', 'voice',
     'birth', 'naissance', 'seins', 'membres', 'limbs', 'ear', 'eye', 'croissance', 'evolution', 'auras', 'tumeur', 'cancer', 'o']);
+
+  // Words that may stand inside an expression: "retard sévère de langage", "les pieds sont creux"
+  var QUALIFIERS = new Set(('severe modere leger discret important majeur minime marque net franc global globale progressif progressive isole isolee ' +
+    'bilateral bilaterale unilateral unilaterale droit droite gauche predominant diffus diffuse permanent intermittent frequent rare recurrent recidivant ancien ancienne ' +
+    'recent recente precoce tardif congenital congenitale acquis acquise probable possible tres assez peu plutot un une est sont etait etaient semble semblent parait apparait paraissent ' +
+    'legere moderee discrete importante majeure marquee nette franche multiple simple petit petite gros grosse grand grande').split(' '));
+  function isQualifier(norm) { return QUALIFIERS.has(norm) || QUALIFIERS.has(stemToken(norm)) || /[a-z]{4}ement$|amment$|emment$/.test(norm); }
 
   var _state = {
     catalog: null,
@@ -145,7 +122,7 @@
 
   // ---------------- Indexing & DAG Cache ----------------
 
-  function buildIndex(catalog) {
+  function buildIndex(catalog, expressionsText) {
     var hpoEntries = [];
     var orphaEntries = [];
     var childrenMap = new Map();
@@ -159,13 +136,13 @@
       systemMap.set(s[0], { code: s[0], id: 'HP:' + s[0], fr: s[1], en: s[2] });
     });
 
-    function insertPhraseIntoTrie(phrase, code, weight) {
+    function insertPhraseIntoTrie(phrase, code, weight, own) {
       var norm = normalizeText(phrase);
       if (!norm) return;
       var rawTokens = norm.split(' ').filter(function (w) { return w && !STOP_WORDS.has(w); });
-      if (!rawTokens.length || (rawTokens.length === 1 && NOT_A_SIGN.has(rawTokens[0]))) return;
+      if (!rawTokens.length || (!own && rawTokens.length === 1 && NOT_A_SIGN.has(rawTokens[0]))) return;
       // Avoid indexing single ultra-generic 2-3 char words unless explicitly medical
-      if (rawTokens.length === 1 && rawTokens[0].length <= 3 && !SHORT_MEDICAL_TOKENS.has(rawTokens[0])) return;
+      if (rawTokens.length === 1 && rawTokens[0].length <= 3 && !own) return;
       var node = trieRoot;
       for (var i = 0; i < rawTokens.length; i++) {
         var tok = stemToken(rawTokens[i]);
@@ -174,8 +151,15 @@
       }
       if (!node.$hits) node.$hits = [];
       var known = node.$hits.find(function (h) { return h.code === code; });
-      if (known) known.weight = Math.max(known.weight, weight);
-      else node.$hits.push({ code: code, weight: weight });
+      var hit = { code: code, weight: weight, and: /\s(?:et|ou|and|or)\s/i.test(phrase) };
+      if (own) {
+        // "DI" is an abbreviation, "di" a word; "absences" between quotes is not "absence"
+        if (rawTokens.length === 1 && /^[A-Z0-9/]*[A-Z][A-Z0-9/]*$/.test(phrase)) hit.caps = true;
+        if (/^["«].*["»]$/.test(phrase)) hit.exact = rawTokens.join(' ');
+      }
+      if (known && known.weight >= weight) { known.and = known.and || hit.and; return; }
+      if (known) node.$hits.splice(node.$hits.indexOf(known), 1);
+      node.$hits.push(hit);
     }
 
     var hpoKeys = Object.keys(catalog.hpo || {});
@@ -220,7 +204,10 @@
 
     }
 
-    for (var a = 0; a < CLINICAL_ALIASES.length; a++) aliasMap.set(CLINICAL_ALIASES[a][0], CLINICAL_ALIASES[a][1]);
+    var expressions = parseExpressions(expressionsText);
+    expressions.forEach(function (x) {   // for the search box
+      if (x.code) aliasMap.set(x.code, (aliasMap.get(x.code) || []).concat(x.phrases.map(normalizeText)));
+    });
 
     // the words recognised in a free text: built at the first extraction only
     function getTrie() {
@@ -233,8 +220,8 @@
         item.sFr.forEach(function (t) { insertPhraseIntoTrie(t, item.code, 2); });
         item.sEn.forEach(function (t) { insertPhraseIntoTrie(t, item.code, 1); });
       });
-      aliasMap.forEach(function (phrases, code) {
-        if (catalog.hpo[code]) phrases.forEach(function (t) { insertPhraseIntoTrie(t, code, 4); });
+      expressions.forEach(function (x) {
+        if (!x.code || catalog.hpo[x.code]) x.phrases.forEach(function (t) { insertPhraseIntoTrie(t, x.code, 4, true); });
       });
       return trieRoot;
     }
@@ -298,9 +285,9 @@
 
   // ---------------- Loading API ----------------
 
-  function setCatalog(catalogData) {
+  function setCatalog(catalogData, expressionsText) {
     _state.catalog = catalogData;
-    _state.index = buildIndex(catalogData);
+    _state.index = buildIndex(catalogData, expressionsText);
     return catalogData;
   }
 
@@ -314,7 +301,11 @@
         return res.json();
       })
       .then(function (json) {
-        return setCatalog(json);
+        // beside the catalogue; without it the terms of HPO are still read
+        return fetch(targetUrl.replace(/[^/]*$/, 'hpo-expressions.txt'), { cache: 'no-cache' })
+          .then(function (res) { if (!res.ok) throw new Error('HTTP ' + res.status); return res.text(); })
+          .catch(function (e) { console.warn('hpo-expressions.txt not loaded', e); return ''; })
+          .then(function (text) { return setCatalog(json, text); });
       })
       .finally(function () {
         _state.loadingPromise = null;
@@ -714,6 +705,7 @@
   var NEG_BREAK_RE = /\b(mais|cependant|toutefois|en revanche|par contre|presente(?:nt)?|retrouve|objective|montre|associee?s? a|avec|but|however|presents?|shows|with)\b/;
   var NEG_POST_RE = /^\s*[:,(]?\s*(?:(?:est|sont|a ete|ont ete|was|were|is)\s+)?(?:absent|exclu|elimine|ecarte|infirme|ruled out|excluded|non retrouve|non\b(?! \w*(?:opere|traite|explore|syndromique|progressi|severe))|negati|-\s*\))/;
   var UNCERTAIN_RE = /\b(suspicion|suspecte?e?s?|possibles?|probables?|eventuel(?:le)?s?|doute|douteu(?:x|se)|recherche(?:r)?|risque|depistage|discute[re]?|a verifier|suspected|possible|rule out|screening|risk of)\b/;
+  var UNCERTAIN_POST_RE = /^[^,:]{0,30}?\b(?:est|reste|semble|parait|a|sont)? ?(?:possibles?|probables?|suspecte?e?s?|douteux|douteuse|(?:a )?(?:confirmer|eliminer|verifier|rechercher|discuter))\b/;
   var REL = '(?:arriere )?(?:grand(?:s|e)? )?(?:meres?|peres?|freres?|soeurs?|tantes?|oncles?|cousine?s?|neveux?|nieces?|demi (?:frere|soeur)s?|jumeau|jumelle|mother|father|brothers?|sisters?|aunts?|uncles?|cousins?)';
   var REL_RE = new RegExp('\\b(?:' + REL + '|(?:son|sa|ses|leur|his|her) (?:fils|filles?|son|daughter)|(?:atcd|antecedents?) (?:familiaux|familial|maternels?|paternels?)|family history|famille)\\b', 'g');
   var PATIENT_RE = /\b(?:(?:le|la|l|ce|cette|the) (?:patiente?|enfant|nourrisson|bebe|garcon|fillette|child|proband)|proband|propositus|cas index|elle|il|he|she|il\/elle|chez (?:lui|elle)|examen)\b/g;
@@ -734,7 +726,7 @@
 
   // "." ends a clause, not the one of "-2.5 DS" nor "M. X"
   function splitIntoClauses(text) {
-    var clauses = [], re = /(?:[^.;!?\n\r]|\.(?=\d))+/g, m;
+    var clauses = [], re = /(?:[^.;!?\n\r]|\.(?=\d)|\.(?= [a-zà-ÿ]))+/g, m;   // "lèvre sup. fine": a capital starts a sentence
     while ((m = re.exec(text)) !== null) clauses.push({ text: m[0], start: m.index, end: m.index + m[0].length });
     return clauses;
   }
@@ -777,17 +769,53 @@
   }
 
   // "PC < -2 DS", "taille à -2,5 DS", "poids : +3 DS"
-  var MEASURES = [[/^(pc|perimetre|perim)/, '0000252', '0000256'], [/^taille/, '0004322', '0000098'], [/^poids/, '0004325', '0004324']];
+  var MEASURES = [[/^(pc|perim)/, '0000252', '0000256'], [/^t/, '0004322', '0000098'], [/^p/, '0004325', '0004324']];
   function measuresOf(clause) {
-    var out = [], re = /\b(pc|perimetre cranien|perim cranien|taille|poids)\b([^,()<>+0-9-]{0,20}?)\s*\(?\s*([<>]?)\s*=?\s*([+-]?)\s*(\d+(?:[., ]\d+)?)\s*(?:ds|sd|derivations? standards?)\b/g, m;
+    var out = [], m, re;
     var txt = flat(clause.text.replace(/[−–]/g, '-')).replace(/(\d),(\d)/g, '$1.$2');
+    var num = function (x) { return parseFloat(String(x).replace(/[, ]/, '.')); };
+    var add = function (code, check) { out.push({ code: code, check: !!check, start: clause.start + m.index, end: clause.start + m.index + m[0].length }); };
+    var rowOf = function (w) { return MEASURES.find(function (x) { return x[0].test(w); }); };
+
+    re = /\b(pc|perimetre cranien|perim cranien|taille|poids|pn|[tp](?= ?:? ?[+-]))\b((?:[^,()<>+0-9-]{0,30}, (?:actuellement|maintenant|puis|desormais))?[^,()<>+0-9-]{0,20}?(?:\d+(?:\.\d+)? ?(?:cm|mm|kg|g|m)\b)?)\s*\(?\s*([<>]?)\s*=?\s*([+-]?)\s*(\d+(?:[., ]\d+)?)\s*(?:ds|sd|derivations? standards?)\b/g;
     while ((m = re.exec(txt)) !== null) {
-      var v = parseFloat(m[5].replace(/[, ]/, '.')), neg = m[4] === '-';
+      var v = num(m[5]), neg = m[4] === '-';
       if (!m[4] || v < 2 || (m[3] === '>' && neg) || (m[3] === '<' && !neg)) continue;
-      var row = MEASURES.find(function (x) { return x[0].test(m[1]); });
-      out.push({ code: neg ? row[1] : row[2], start: clause.start + m.index, end: clause.start + m.index + m[0].length });
+      if (neg && (m[1] === 'pn' || (m[1] === 'poids' && /naissance/.test(m[2])))) add('0001518');   // small for gestational age
+      else add(rowOf(m[1])[neg ? 1 : 2]);
     }
-    return out;
+    // "PC < 3e percentile", "biométrie au 2e percentile"
+    re = /\b(pc|perimetre cranien|taille|poids|biometries?|epf|estimation (?:de|du) poids f(?:oe|e)tal)\b[^,()<>+0-9-]{0,25}?\(?\s*([<>]?)\s*(?:au )?(\d{1,2})\s*(?:er|e|eme)?\s*(?:p\b|perc)/g;
+    while ((m = re.exec(txt)) !== null) {
+      var pct = num(m[3]), low = m[2] === '<' ? pct <= 3 : !m[2] && pct < 3, high = m[2] === '>' ? pct >= 97 : !m[2] && pct > 97;
+      if (/^(bio|epf|est)/.test(m[1])) { if (low) add('0001511'); }
+      else if (low || high) add(rowOf(m[1])[low ? 1 : 2]);
+    }
+
+    // ages of acquisition: "marche acquise à 22 mois", "tenue assise à 11 mois", "premiers mots à 3 ans"
+    re = /\b(marche|tenue assise|station assise|assis|premiers mots|(?:premieres )?phrases)\b([^,:0-9]{0,30}?)\s*:?\s*(\d+(?:\.\d+)?)\s*(mois|m|ans?)\b/g;
+    while ((m = re.exec(txt)) !== null) {
+      if (/(trouble|difficulte|perte|anomalie|regression|arret|perimetre)[^,:]{0,12}$/.test(txt.slice(0, m.index)) || /\b(depuis|pendant|il y a|avant|apres|fauteuil|perdue)\b/.test(m[2])) continue;
+      var months = num(m[3]) * (/^an/.test(m[4]) ? 12 : 1);
+      if (m[1] === 'marche' && months > 18) add('0031936');
+      else if (/assis/.test(m[1]) && months > 9) add('0025336');
+      else if (m[1] === 'premiers mots' ? months >= 24 : /phrases/.test(m[1]) && months > 36) add('0000750');
+    }
+    // prenatal: nuchal translucency from 3.5 mm, lateral ventricles from 10 mm
+    re = /\b(clarte nucale|cn|nuque|carrefours?|atriums?|ventricules? later(?:al|aux)|vl)\b[^,0-9]{0,40}?(\d+(?:\.\d+)?)\s*mm\b/g;
+    while ((m = re.exec(txt)) !== null) {
+      var nuchal = /^(clarte|cn|nuque)/.test(m[1]);
+      if (num(m[2]) >= (nuchal ? 3.5 : 10)) add(nuchal ? '0010880' : '0002119');
+    }
+    re = /\b(cpk|ck|creatine kinase)\b[^;]{0,30}?\b(?:elevee?s?|augmentee?s?)\b/g;   // "CPK à 900 UI/L, élevées"
+    while ((m = re.exec(txt)) !== null) if (!/\b(non|pas|ni)\b/.test(m[0])) add('0003236');
+    // an IQ is not a diagnosis: to check
+    re = /\bqi[a-z]{0,3}\b[^,0-9]{0,25}?(\d{2,3})\b(?! ?(?:mois|ans))/g;
+    while ((m = re.exec(txt)) !== null) {
+      var q = num(m[1]);
+      if (q < 85) add(q < 20 ? '0002187' : q < 35 ? '0010864' : q < 50 ? '0002342' : q < 70 ? '0001256' : '0006889', true);
+    }
+    return out.filter(function (x) { return _state.catalog.hpo[x.code]; });
   }
 
   function extractHpoFromText(text, options) {
@@ -824,35 +852,87 @@
       var head = headRe.test(words(clean.slice(lineStart, clause.end)));
       var found = measuresOf(clause);
       var tokens = tokenizeClauseWithOffsets(clause.text, clause.start).filter(function (t) { return !t.isStop; });
-      for (var i = 0; i < tokens.length; i++) {
-        var node = trie, best = null, j = i;
-        while (j < tokens.length && node[tokens[j].stem]) {
-          node = node[tokens[j].stem];
+      // the longest expression read along `seq` (places in `tokens`)
+      var read = function (seq) {
+        var node = trie, best = null, skipped = 0, and = false;
+        for (var n = 0; n < seq.length; n++) {
+          var t = tokens[seq[n]];
           // the words of one sign are not separated by a comma
-          if (j > i && /[,:()]/.test(clean.slice(tokens[j - 1].end, tokens[j].start))) break;
-          // an abbreviation is in capitals ("DI", "CIA"), not a word ("di", "id")
-          var short = j === i && tokens[i].norm.length <= 3 && SHORT_MEDICAL_TOKENS.has(tokens[i].norm);
-          if (node.$hits && (!short || tokens[i].raw === tokens[i].raw.toUpperCase())) best = { end: j, hits: node.$hits };
-          j++;
+          if (n > 0 && seq[n] === seq[n - 1] + 1) {
+            var gap = clean.slice(tokens[seq[n] - 1].end, t.start);
+            if (/[,:()]/.test(gap)) break;
+            and = and || /\s(?:et|ou|and|or)\s/i.test(gap);   // "atrophie corticale et cérébelleuse": two signs
+          }
+          if (!node[t.stem]) {
+            if (n > 0 && skipped < 3 && isQualifier(t.norm)) { skipped++; continue; }
+            break;
+          }
+          node = node[t.stem];
+          if (!node.$hits) continue;
+          var hits = node.$hits.filter(function (h) {
+            return (!h.caps || t.raw === t.raw.toUpperCase()) && (!h.exact || h.exact === t.norm) && (!and || h.and);
+          });
+          if (hits.length) best = { last: n, hits: hits, words: n + 1 - skipped };
         }
-        if (!best) continue;
+        return best;
+      };
+      var range = function (a) { var r = []; for (var x = a; x < tokens.length && x < a + 14; x++) r.push(x); return r; };
+      var keep = function (best, start, end) {
         var chosen = best.hits.slice().sort(function (a, b) { return b.weight - a.weight || icOf(b.code) - icOf(a.code); })[0];
-        found.push({ code: chosen.code, start: tokens[i].start, end: tokens[best.end].end });
-        i = best.end;
+        // "des reins de grande taille" is not a tall stature
+        if (/^(0004322|0000098)$/.test(chosen.code) && /\bde\s+$/i.test(clean.slice(0, start)) &&
+          !/\b(enfant|patiente?|garcon|fille|fillette|homme|femme|monsieur|madame|sujet|est|etait|parents?|pere|mere|frere|s(?:oe|e)ur|famille)\s+de\s+$/.test(flat(clean.slice(Math.max(0, start - 40), start)))) return;
+        if (chosen.code) found.push({ code: chosen.code, start: start, end: end });   // no code: "PAS UN SIGNE"
+      };
+      for (var i = 0; i < tokens.length; i++) {
+        var seq = range(i), best = read(seq);
+        if (!best) continue;
+        var end = seq[best.last];
+        keep(best, tokens[i].start, tokens[end].end);
+        // the first words serve several times: "syndrome pyramidal et cérébelleux", "oreilles bas
+        // implantées, décollées", "grandes oreilles décollées"
+        for (var again = true; again;) {
+          again = false;
+          var nx = end + 1;
+          while (nx < tokens.length && nx < end + 4 && (isQualifier(tokens[nx].norm) || tokens[nx].norm === 'ni')) nx++;
+          if (nx >= tokens.length || /[:()]/.test(clean.slice(tokens[end].end, tokens[nx].start))) break;
+          var link = /,|\s(?:et|ou|ni)\s/i.test(clean.slice(tokens[end].end, tokens[nx].start));
+          var alone = read(range(nx)), shared = null;
+          for (var a = link ? i : i + 1; a <= end && !shared; a++) for (var p = end - a + 1; p >= 1 && !shared; p--) {
+            var head2 = []; for (var h = a; h < a + p; h++) head2.push(h);
+            var b2 = read(head2.concat(range(nx)));
+            if (b2 && b2.last >= p) shared = { b: b2, end: nx + b2.last - p };
+          }
+          if (!shared || (alone && nx + alone.last >= shared.end)) break;
+          // "retard de langage, marche à 13 mois": after a comma a word may start something else
+          if (!/\s(?:et|ou|ni)\s/i.test(clean.slice(tokens[end].end, tokens[nx].start)) && /^(?:retard|trouble|perte|absence|difficulte)/.test(tokens[i].norm)) break;
+          if (/^\s*(?:est |sont )?(?:norma|correct|preserve|satisfaisant|bon|sans |(?:acquise? )?a \d)/.test(flat(clean.slice(tokens[shared.end].end, clause.end)))) break;   // "retard moteur, langage correct"
+          keep(shared.b, tokens[nx].start, tokens[shared.end].end);
+          end = shared.end; again = true;
+        }
+        i = end;
       }
 
       found.forEach(function (f) {
         var before = words(clean.slice(clause.start, f.start)), after = words(clean.slice(f.end, clause.end));
-        var neg = readNegation(before, after);
+        // "corps calleux non vu, hypotonie": the "non" belongs to the first sign
+        var masked = clean.slice(clause.start, f.start);
+        found.forEach(function (o) {
+          if (o !== f && o.start >= clause.start && o.end <= f.start) masked = masked.slice(0, o.start - clause.start) + 'x'.repeat(o.end - o.start) + masked.slice(o.end - clause.start);
+        });
+        var neg = readNegation(words(masked), after);
         f.status = neg.status;
         f.isRelative = readRelative(before, after, head);
-        f.uncertain = neg.uncertain || UNCERTAIN_RE.test(before.split(',').pop()) || /^\s*\(?\?/.test(clean.slice(f.end, f.end + 3));
+        f.uncertain = neg.uncertain || UNCERTAIN_RE.test(before.split(',').pop()) || UNCERTAIN_POST_RE.test(after) || f.check || /^\s*\(?\?/.test(clean.slice(f.end, f.end + 3));
       });
       // the general sign goes when a more specific one is in the same clause, for the same person
       found.forEach(function (f) {
         var redundant = f.status === 'present' && found.some(function (o) {
           return o.code !== f.code && o.status === f.status && o.isRelative === f.isRelative &&
-            _state.index.getAncestors(o.code).has(f.code);
+            _state.index.getAncestors(o.code).has(f.code) &&
+            // "cardiopathie à type de CIA" is one sign; "syndrome pyramidal avec signe de Babinski" or
+            // "synophrys, hypertrichose" are two
+            (f.start < o.end ? !/\s(avec|et)\s/i.test(clean.slice(f.end, o.start)) : !/,|\s(avec|et)\s/i.test(clean.slice(o.end, f.start)));
         });
         if (!redundant) mentions.push(f);
       });
@@ -1221,6 +1301,7 @@
     isLoaded: isLoaded,
     getCatalog: getCatalog,
     getSystems: getSystems,
+    parseExpressions: parseExpressions,
     getTerm: getTerm,
     resolveByLabel: resolveByLabel,
     searchCatalog: searchCatalog,

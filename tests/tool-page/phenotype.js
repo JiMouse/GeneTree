@@ -182,6 +182,8 @@ test('10. phenotype.html, without a pedigree: from the home page, text read, cho
   expect(pk.phenotypicFeatures.length === 2 && pk.subject.vitalStatus.status === 'UNKNOWN_STATUS', JSON.stringify(pk.subject));
   await page.evaluate(() => document.getElementById('LangSetterEng').click()); await page.waitForTimeout(200);
   expect(/Global developmental delay/.test(await page.textContent('#phenotypePage')) && /HPO terms/.test(await page.textContent('#pheno_title')), 'not in English');
+  await actp('tab', null, 'freetext'); await page.fill('#gtpFreeTextarea', 'Syndrome pyramidal et cérébelleux.'); await page.waitForTimeout(300);   // data/hpo-expressions.txt is loaded
+  expect((await page.$$('[data-gtp-action="ext-sel"][data-id="HP:0007256"], [data-gtp-action="ext-sel"][data-id="HP:0001251"]')).length >= 2, 'hpo-expressions.txt not read');
   await actp('reset'); await page.waitForTimeout(100);
   expect(t.alerts.some(a => /Clear the text/.test(a)) && await page.inputValue('#gtpFreeTextarea') === '' && /0 HPO \+/.test(await page.textContent('#gtpHeader')), 'not cleared');
 });
