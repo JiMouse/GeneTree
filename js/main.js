@@ -756,6 +756,48 @@ function diagnosisAboveAge(diagnosis, age) {
         .filter(function(d) { return /^\d+$/.test(d) && parseInt(d, 10) <= 150 && parseInt(d, 10) > a; });
 }
 
+// A full date of birth typed or pasted: 07/07/1978, 7-7-1978, 07.07.1978, 07071978 or 1978-07-07 (Excel).
+// Returns {date: "07/07/1978", year: 1978, age: age today}, or null: a year alone, or not a date that exists.
+function readBirthDate(value) {
+    let v = String(value === undefined || value === null ? '' : value).trim(), d, m, y,
+        p = /^(\d{1,2})\s*[\/.\- ]\s*(\d{1,2})\s*[\/.\- ]\s*(\d{4})$/.exec(v) || /^(\d{2})(\d{2})(\d{4})$/.exec(v);
+    if (p) { d = +p[1]; m = +p[2]; y = +p[3]; }
+    else if ((p = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(v))) { d = +p[3]; m = +p[2]; y = +p[1]; }
+    else return null;
+    let today = new Date(), born = new Date(y, m - 1, d);
+    if (y < 1800 || born.getFullYear() !== y || born.getMonth() !== m - 1 || born.getDate() !== d || born > today) return null;
+    let age = today.getFullYear() - y;
+    if (today.getMonth() < m - 1 || (today.getMonth() === m - 1 && today.getDate() < d)) age--;
+    return {date: (d < 10 ? '0' : '') + d + '/' + (m < 10 ? '0' : '') + m + '/' + y, year: y, age: age};
+}
+
+// Column "Ddn" of the table. The year stays in Yob (CanRisk, BOADICEA, drawing); the full date, when
+// known, in dbirth, as "Ajouter des informations à un individu" does. The cell shows the date.
+function birthCellText(row) {
+    let b = readBirthDate(row.dbirth);
+    return b && (row.Yob === '' || row.Yob === null || row.Yob === undefined || String(row.Yob) === String(b.year)) ? b.date : row.Yob;
+}
+// what a value typed in the cell changes in the row: {Yob, dbirth, Age} (Age of a living person only)
+function birthCellChanges(value, row) {
+    let b = readBirthDate(value), alive = String(row.Deceased) !== '1', year = new Date().getFullYear(), out;
+    if (b) {
+        out = {Yob: b.year, dbirth: b.date};
+        if (alive) out.Age = b.age;
+        return out;
+    }
+    out = {Yob: value};
+    if (row.dbirth) {           // a year alone, or nothing, in place of the date
+        out.dbirth = null;
+        if (alive && /^\s*\d{4}\s*$/.test(String(value)) && +value <= year) out.Age = year - value;
+    }
+    return out;
+}
+// neither a year nor a date that exists ("31/02/1978"): the cell is marked
+function isBadBirthCell(value) {
+    let v = String(value === undefined || value === null ? '' : value).trim();
+    return v !== '' && !/^\d{1,4}$/.test(v);
+}
+
 // Person editor of the drawing: the age and the year of birth of a living person follow each
 // other, as in the table (year of birth = this year - age). For a deceased person the age is the
 // age at death: nothing is filled in. field is 'age' or 'yob', value the number typed.

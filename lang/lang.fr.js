@@ -13,7 +13,7 @@ var lang = {
     subtitle:"Un outil intégré pour construire un arbre généalogique, téléchargeable en fichier BOADICEA, et l'histoire clinique d'une famille.",
     
     introduction_txt:"Note : l'année de la pathologie ou du décès peut être renseignée dans les colonnes « Âge » des pathologies ou du décès si l'année de naissance est également renseignée."+
-    " L'âge correspondant sera automatiquement calculé",
+    " L'âge correspondant sera automatiquement calculé. La colonne « Ddn » accepte une année (1978) ou une date complète (07/07/1978).",
 
     title_table:"Tableau",
 
@@ -569,6 +569,7 @@ var lang = {
     ui_v_age:"L'âge doit être compris entre 0 et 120 ans.",
     ui_v_number:"Indiquez un nombre (âge ou année).",
     ui_v_dbirth:"Date invalide : jj/mm/aaaa, année entre 1900 et %Y.",
+    ui_v_ddn:"Année (1978) ou date complète existante (07/07/1978).",
     ui_v_dx_birth:"Le diagnostic ne peut pas précéder la naissance.",
     ui_v_dx_future:"Le diagnostic ne peut pas être dans le futur.",
     ui_v_dx_age:"L'âge au diagnostic dépasse l'âge de la personne.",

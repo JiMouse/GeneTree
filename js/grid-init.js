@@ -34,6 +34,7 @@ var hot = new DataGrid(container, {
 		// an age at diagnosis above the age of the person (age at death if deceased)
 		if (/^Age\d+$/.test(prop))
 			return rows[row] && diagnosisAboveAge(rows[row][prop], rows[row].Age).length ? 'gt-dx-over-age' : '';
+		if (prop === 'Yob') return rows[row] && isBadBirthCell(rows[row].Yob) ? 'gt-dx-over-age' : '';
 		if (prop !== 'Name') return '';
 		let index = rows.find(function (r) { return r && (r.proband === true || r.proband === 'true'); }) || rows[0];
 		let me = rows[row];
@@ -45,6 +46,7 @@ var hot = new DataGrid(container, {
 	cellTitle: function (row, prop, rows) {
 		if (/^Age\d+$/.test(prop) && rows[row] && diagnosisAboveAge(rows[row][prop], rows[row].Age).length)
 			return lang.ui_v_dx_age;
+		if (prop === 'Yob' && rows[row] && isBadBirthCell(rows[row].Yob)) return lang.ui_v_ddn;
 		return '';
 	},
 	afterChange: function (change, source) {
