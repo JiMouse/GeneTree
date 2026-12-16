@@ -1,0 +1,36 @@
+// Corpus of clinical texts (invented) for the reading of HPO signs, js/phenotype-core.js.
+// NN-name.txt + NN-name.attendu.txt: one sign per line, by its English HPO label:
+//   "+" present, "-" excluded, "?" to check, "r" of a relative; "a | b" either; "~" in front: optional.
+// usage: node run.mjs [-v] [NN]
+import { readFileSync, readdirSync, existsSync } from 'node:fs';
+const ROOT = new URL('../../../', import.meta.url), HERE = new URL('./', import.meta.url);
+await import(new URL('js/phenotype-core.js', ROOT));
+const E = globalThis.GeneTreePhenotype, cat = JSON.parse(readFileSync(new URL('data/phenotype-catalog.json', ROOT)));
+const words = new URL('data/hpo-expressions.txt', ROOT);
+E.setCatalog(cat, existsSync(words) ? readFileSync(words, 'utf8') : '');
+const byName = new Map(Object.entries(cat.hpo).map(([k, e]) => [e.en.toLowerCase(), k]));
+const args = process.argv.slice(2), v = args.includes('-v'), only = args.find((a) => /^\d+$/.test(a));
+let T = { want: 0, ok: 0, status: 0, miss: 0, extra: 0 };
+for (const f of readdirSync(HERE).filter((f) => /^\d+.*\.txt$/.test(f) && !/attendu/.test(f) && (!only || f.startsWith(only))).sort()) {
+  const text = readFileSync(new URL(f, HERE), 'utf8');
+  const want = readFileSync(new URL(f.replace('.txt', '.attendu.txt'), HERE), 'utf8').split('\n').filter((l) => l.trim()).map((l) => {
+    const m = /^(~)?\s*([-+?r])?\s*(.+)$/.exec(l);
+    return { opt: !!m[1], st: m[2], line: l, codes: m[3].split(' | ').map((n) => { const c = byName.get(n.trim().toLowerCase()); if (!c) { if (!m[1]) throw new Error(f + ': unknown label ' + n); } return c; }) };
+  });
+  const got = E.extractHpoFromText(text, { lang: 'fr' }).terms.map((t) => ({ code: t.code, st: t.isRelative ? 'r' : t.uncertain ? '?' : t.status === 'excluded' ? '-' : '+', name: t.labelEn, ev: t.evidence }));
+  const out = [], used = new Set(), n = { ok: 0, status: 0, miss: 0, extra: 0 };
+  for (const w of want) {
+    const g = got.find((x) => w.codes.includes(x.code) && !used.has(x));
+    if (g) used.add(g);
+    if (w.opt) continue;
+    if (!g) { n.miss++; out.push('  manque   ' + w.line); }
+    else if (g.st !== w.st) { n.status++; out.push(`  statut   ${w.line}   lu « ${g.st} » (${g.ev})`); }
+    else n.ok++;
+  }
+  for (const g of got) if (!used.has(g)) { n.extra++; out.push(`  en trop  ${g.st} ${g.name}   (${g.ev})`); }
+  const req = want.filter((w) => !w.opt).length; T.want += req; for (const k in n) T[k] += n[k];
+  console.log(`${n.status + n.miss + n.extra ? '✗' : '✓'} ${f.padEnd(38)} ${n.ok}/${req}  statut faux ${n.status}  manque ${n.miss}  en trop ${n.extra}`);
+  if (v && out.length) console.log(out.join('\n'));
+}
+console.log(`\nTotal : ${T.ok}/${T.want} justes, ${T.status} statut faux, ${T.miss} manquants, ${T.extra} en trop`);
+process.exitCode = T.status + T.miss + T.extra ? 1 : 0;

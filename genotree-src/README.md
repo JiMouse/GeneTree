@@ -132,6 +132,7 @@ genotree-src/
 │       └── biometricReferences.js   # Growth reference data (WHO/CDC)
 ├── public/
 │   └── data/
+│       ├── hpo-expressions.txt      # Clinical expressions read in a free text (copied from ../data too)
 │       └── phenotype-catalog.json   # HPO signs and Orphanet diseases (copied from ../data by scripts/sync-phenotype.mjs)
 └── examples/                        # 30+ example pedigree files (JSON, CanRisk)
 ```

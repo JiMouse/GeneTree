@@ -11,3 +11,4 @@ tests/tool-page/layout-output/
 # phenotype catalogue: downloaded sources, and the copy made for GenoTree
 .cache/
 genotree-src/public/data/phenotype-catalog.json
+genotree-src/public/data/hpo-expressions.txt
