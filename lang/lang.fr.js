@@ -492,6 +492,8 @@ var lang = {
     ed_death_needs_yob:"Année de décès : renseignez aussi l'année ou la date de naissance, l'âge au décès en sera calculé.",
     ed_sex_parent:"Cette personne a des enfants : son sexe doit être homme ou femme.",
     ed_death_year_bad:"L'année de décès ne concorde pas avec l'année de naissance.",
+    // a file that cannot be loaded (js/main_front.js)
+    file_unreadable:"Fichier illisible : {file}. La famille affichée n'a pas été modifiée.",
     // CanRisk: year of birth of deceased members (js/canrisk_file.js)
     canrisk_yob_title:"CanRisk : années de naissance manquantes",
     canrisk_yob_text:"CanRisk refuse un fichier où une personne atteinte d'un cancer n'a pas d'année de naissance, même décédée, et demande alors une estimation. Années estimées d'après la famille (28 ans par génération), à vérifier. Elles ne sont écrites que dans le fichier CanRisk, pas dans l'arbre.",
