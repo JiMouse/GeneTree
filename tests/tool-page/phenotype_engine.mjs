@@ -59,7 +59,8 @@ const FIXTURE_CATALOG = {
   },
 };
 
-Engine.setCatalog(FIXTURE_CATALOG);
+const EXPRESSIONS = readFileSync(new URL('../../data/hpo-expressions.txt', import.meta.url), 'utf8');
+Engine.setCatalog(FIXTURE_CATALOG, EXPRESSIONS);
 
 // 1. Untranslated HPO fallback in French
 {
@@ -158,7 +159,7 @@ Engine.setCatalog(FIXTURE_CATALOG);
 }
 
 // 8. Sentences read with the real catalogue. "+" present, "-" excluded, "?" doubt, "r" relative
-Engine.setCatalog(JSON.parse(readFileSync(new URL('../../data/phenotype-catalog.json', import.meta.url))));
+Engine.setCatalog(JSON.parse(readFileSync(new URL('../../data/phenotype-catalog.json', import.meta.url))), EXPRESSIONS);
 const SENTENCES = [
   ["Pas d'épilepsie.", '-0001250'],
   ["Absence d’épilepsie, d’hypotonie ou de scoliose.", '-0001250 -0001252 -0002650'],
@@ -170,12 +171,30 @@ const SENTENCES = [
   ["Sa mère rapporte qu'il présente une hypotonie axiale.", '+0008936'],
   ['PC à -2,5 DS, taille -3 DS, poids à +1 DS.', '+0000252 +0004322'],
   ['PC > -2 DS.', ''],
-  ['DI modérée, CIA opérée. La di vision.', '+0001249 +0001631'],
+  ['DI modérée, CIA opérée. La di vision.', '+0002342 +0001631'],
   ['Épilepsie : non. Scoliose absente.', '-0001250 -0002650'],
   ['Suspicion de scoliose.', '?0002650'],
   ["Elle a une hypo-\nacousie.", '+0000365'],
   ["Pas d'épilepsie. Épilepsie depuis 2020.", '?0001250'],
   ['NOT HP:0001250, HP:0001166', '-0001250 +0001166'],
+  // what is shared between two signs, qualifiers, words that belong to the sign
+  ['Syndrome pyramidal et cérébelleux.', '+0007256 +0001251'],
+  ['Pas de syndrome pyramidal ni cérébelleux.', '-0007256 -0001251'],
+  ['Retard moteur, langage correct.', '+0001270'],
+  ['Retard de langage, marche à 13 mois.', '+0000750'],
+  ['Retard important de langage.', '+0000750'],
+  ['Oreilles bas implantées, décollées.', '+0000369 +0000411'],
+  ['Corps calleux non vu, hypotonie.', '+0001274 +0001252'],
+  ['Syndrome pyramidal avec signe de Babinski.', '+0007256 +0003487'],
+  // figures
+  ['Clarté nucale à 4,2 mm, carrefours à 12 mm.', '+0010880 +0002119'],
+  ['Clarté nucale à 1,2 mm, carrefours à 7 mm.', ''],
+  ['Marche acquise à 22 mois, tenue assise à 11 mois, premiers mots à 3 ans.', '+0031936 +0025336 +0000750'],
+  ['Marche à 13 mois, assis à 7 mois, premiers mots à 12 mois.', ''],
+  ['PC à 31 cm (-2,5 DS), taille < 3e percentile.', '+0000252 +0004322'],
+  ['QIT 62.', '?0001256'],
+  ['Reins de petite taille. Communication non verbale de qualité.', ''],
+  ["Absence d'épilepsie. EEG : absences.", '-0001250 +0002121'],
   ['No seizures. Her brother has scoliosis.', '-0001250 r0002650'],
 ];
 for (const [text, want] of SENTENCES) {
@@ -191,6 +210,26 @@ for (const [text, want] of SENTENCES) {
   for (const [q, id] of [['marfan', '558'], ['mucoviscidose', '586'], ['neurofibromatose type 1', '636'], ['MFS', '558'], ['154700', '558']])
     assert.equal(Engine.searchCatalog(q, { lang: 'fr', kind: 'orpha' })[0].code, id, q);
   assert.equal(Engine.getTerm('ORPHA:558', 'fr').label, 'Syndrome de Marfan');
+}
+{ // data/hpo-expressions.txt: each code exists, its label is that of HPO, and each expression alone gives its sign
+  const cat = JSON.parse(readFileSync(new URL('../../data/phenotype-catalog.json', import.meta.url)));
+  const lines = EXPRESSIONS.split('\n').filter((l) => l.trim() && !/^\s*#/.test(l));
+  const read = Engine.parseExpressions(EXPRESSIONS), owner = new Map();
+  assert.equal(read.length, lines.length, 'every line is read');
+  for (const l of lines) {
+    const m = /^HP:(\d{7}) (.*?) = /.exec(l);
+    if (m) assert.equal(cat.hpo[m[1]]?.en, m[2], l);
+  }
+  for (const { code, phrases } of read) for (const p of phrases) {
+    assert.ok(!owner.has(p) , 'given twice: ' + p);
+    owner.set(p, code);
+    const got = Engine.extractHpoFromText(p.replace(/"/g, ''), { lang: 'fr' }).terms.map((t) => `${t.status} ${t.code}${t.uncertain || t.isRelative ? ' ?' : ''}`);
+    assert.deepEqual(got, code ? ['present ' + code] : [], p);
+  }
+  // without the file, the terms of HPO are still read
+  Engine.setCatalog(cat);
+  assert.equal(Engine.extractHpoFromText('Scoliose.', { lang: 'fr' }).terms[0].code, '0002650');
+  Engine.setCatalog(cat, EXPRESSIONS);
 }
 
 console.log('✓ All phenotype-engine tests passed!');
