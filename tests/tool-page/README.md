@@ -71,5 +71,6 @@ node phenotype.js http://localhost:8000/GeneTree/tool.html
 node pregnancy_outcomes.js                                        # no browser
 node layout.js http://localhost:8000/GeneTree/tool.html            # --update to write a new reference, --only 07,13, --mode a4
 node layout_engine.js                                              # the layout engine alone, no browser
+node icd10.js http://localhost:8000/GeneTree/tool.html             # ICD-10 codes (js/icd10.js); without the url: no browser
 node fixtures/layout/build.js                                      # after a change of the families
 ```
