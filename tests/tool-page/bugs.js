@@ -1524,6 +1524,41 @@ test('52. CanRisk, hormone therapy: former (F), current oestrogen only (E), curr
   expect(/à vérifier/.test(await page.textContent('#mht_use_detail')), 'E without its type');
 });
 
+// a CanRisk 4 file (28 columns, HOXB13 last), invented family
+const canrisk4 = (hoxb13 = '0:0', version = 4) => {
+  const row = (name, target, id, f, m, sex, age, yob, bc, brca1, hox) => ['1696', name, target, id, f, m, sex, 0, 0, age, yob, bc, 0, 0, 0, 0, 0, brca1, ...Array(8).fill('0:0'), hox, '0:0:0:0:0'].join('\t');
+  return ['##CanRisk ' + version, '##menarche=11', '##parity=1', '##first_live_birth=28', '##oc_use=F:15', '##mht_use=N', '##BMI=19.48', '##alcohol=6.54869916408378', '##menopause=N', '##birads=b', '##height=168', '##TL=Y',
+    '##FamID\tName\tTarget\tIndivID\tFathID\tMothID\tSex\tMZtwin\tDead\tAge\tYob\tBC1\tBC2\tOC\tPRO\tPAN\tAshkn\tBRCA1\tBRCA2\tPALB2\tATM\tCHEK2\tBARD1\tRAD51D\tRAD51C\tBRIP1\tHOXB13\tER:PR:HER2:CK14:CK56',
+    row('Père', 0, 2, 0, 0, 'M', 72, 1954, 0, '0:0', hoxb13), row('Mère', 0, 3, 0, 0, 'F', 71, 1955, 37, 'S:N', '0:0'), row('Cas', 1, 1, 2, 3, 'F', 44, 1982, 0, 'S:N', '0:0'),
+    row('NA', 0, 'eOBH', 0, 0, 'M', 0, 0, 0, '0:0', '0:0'), row('Fils', 0, 'zxyj', 'eOBH', 1, 'M', 16, 2010, 0, '0:0', '0:0')].join('\n');
+};
+const loadText = async (page, text, name) => { await page.setInputFiles('#submitLoad', { name, mimeType: 'text/plain', buffer: Buffer.from(text) }); await page.waitForTimeout(900); };
+
+test('53. CanRisk 4 file: loaded, with the risk factors, and written back; HOXB13 kept', 'fr', async (page, alerts) => {
+  await loadText(page, canrisk4(), 'canrisk4.txt');
+  const d = await data(page), me = d.find(r => r.proband);
+  expect(d.length === 5 && !alerts.length && me.Name === 'Cas' && me.FathID === '2' && me.brca1_gene_test.result === 'N', JSON.stringify([alerts, d]));
+  expect([me.first_birth, me.bmi, me.mdensity, me.hgt, me.tl].join() === '28,19.48,b,168,Y', JSON.stringify(me));
+  const story = await page.textContent('#story');
+  expect(['est de 6,5 g/j.', "n'est pas ménopausée.", 'a eu une ligature des trompes.'].every(t => story.includes(t)) && !/##/.test(story), story);
+  const text = await canriskFile(page);
+  expect(/^##CanRisk 2\.0\n/.test(text) && ['first_live_birth=28', 'BMI=19.48', 'birads=b', 'height=168', 'TL=Y'].every(l => text.includes('\n##' + l + '\n')), text);
+  await loadText(page, canrisk4('T:HET'), 'canrisk4.txt');
+  const v4 = await canriskFile(page);
+  expect(/^##CanRisk 4\n/.test(v4) && canriskRow(v4, '2').length === 28 && canriskRow(v4, '2')[26] === 'T:P', v4);
+  await loadText(page, v4, 'again.txt');
+  expect((await data(page)).length === 5 && !alerts.length, 'read again: ' + JSON.stringify(alerts));
+});
+
+test('54. a file that cannot be read: a message, the family shown unchanged', 'fr', async (page, alerts) => {
+  await template(page, 'extended1'); const before = JSON.stringify(await data(page));
+  await loadText(page, canrisk4('0:0', 9), 'v9.txt');
+  await loadText(page, canrisk4().replace(/\t0:0:0:0:0/, ''), 'colonne.txt');
+  await loadText(page, 'bonjour', 'lettre.txt');
+  expect(alerts.length === 3 && alerts.every(a => /^Fichier illisible/.test(a)) && /version 9/.test(alerts[0]) && /27.*expected 28/.test(alerts[1]) && /lettre\.txt/.test(alerts[2]), JSON.stringify(alerts));
+  expect(JSON.stringify(await data(page)) === before, 'family changed');
+});
+
 (async () => {
   const b = await chromium.launch(); let failed = 0;
   const only = process.argv[3];                                    // a part of the name, to run a few tests
