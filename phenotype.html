@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+	<title>GeneTree — Signes HPO</title>
+	<link rel="icon" type="image/x-icon" href="/GeneTree/data/images/logo.png">
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width,maximum-scale=2">
+	<meta name="author" content="Jean-Marie Ravel">
+	<meta name="description" content="Extraction de signes HPO à partir d'un texte clinique, catalogue HPO et Orphanet, export des codes. Tout fonctionne dans le navigateur.">
+	<!-- Chrome does not fetch ahead the files that come after the Content-Security-Policy <meta>
+	     below: without this list they were downloaded one after the other (about 40 round trips
+	     before the page shows). Listed here, before the policy, they are all fetched at once.
+	     Every <script> and stylesheet of the page must be listed (checked by tests/tool-page/folder_csp.js). -->
+	<link rel="preload" href="package/bootstrap.min.css" as="style">
+	<link rel="preload" href="package/font-awesome-4.7.0/css/font-awesome.min.css" as="style">
+	<link rel="preload" href="css/main.css" as="style">
+	<link rel="preload" href="css/home.css" as="style">
+	<link rel="preload" href="css/phenotype.css" as="style">
+	<link rel="preload" href="js/home.js" as="script">
+	<link rel="preload" href="js/phenotype-core.js" as="script">
+	<link rel="preload" href="js/phenotype-ui.js" as="script">
+	<link rel="preload" href="package/vendor/jquery/jquery.min.js" as="script">
+	<link rel="preload" href="package/bootstrap.min.js" as="script">
+	<link rel="preload" href="package/font-awesome-4.7.0/fonts/fontawesome-webfont.woff2?v=4.7.0" as="font" type="font/woff2" crossorigin>
+	<!-- HPO terms without a pedigree: the window of the tool (js/phenotype-ui.js) as a page.
+	     Same Content-Security-Policy as the tool: files from GeneTree only, nothing sent anywhere. Keep scripts in .js files (no inline <script>). -->
+	<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; connect-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self'; object-src 'none'; form-action 'none'; base-uri 'self'">
+
+	<link href="package/bootstrap.min.css" rel="stylesheet" type="text/css" media="all" />
+	<link href="package/font-awesome-4.7.0/css/font-awesome.min.css" rel="stylesheet" type="text/css" media="all" />
+	<link rel="stylesheet" type="text/css" href="css/main.css">
+	<link rel="stylesheet" type="text/css" href="css/home.css">
+	<link rel="stylesheet" type="text/css" href="css/phenotype.css">
+
+	<!-- home.js: menu bar, language and texts -->
+	<script src="js/home.js"></script>
+	<script src="package/vendor/jquery/jquery.min.js"></script>
+	<script src="package/bootstrap.min.js"></script>
+	<script src="js/phenotype-core.js"></script>
+	<script src="js/phenotype-ui.js"></script>
+</head>
+
+<body>
+	<nav class="navbar navbar-default header">
+		<div class="container-fluid">
+			<div class="navbar-header">
+				<button type="button" class="navbar-toggle collapsed" style="background-color:#002e5d;"
+					data-toggle="collapse" data-target="#home-navbar-collapse" aria-expanded="false">
+					<span class="sr-only">Navigation</span>
+					<span class="icon-bar" style="background-color: #dbe9f5"></span>
+					<span class="icon-bar" style="background-color: #dbe9f5"></span>
+					<span class="icon-bar" style="background-color: #dbe9f5"></span>
+				</button>
+			</div>
+
+			<div class="navbar-collapse collapse" id="home-navbar-collapse" aria-expanded="false">
+				<ul class="nav navbar-nav navbar-left">
+					<li class="dropdown" style="display:inline;">
+						<button class="dropdown btn" type='button' id="LangSetter" data-toggle="dropdown"
+							aria-haspopup="true" aria-expanded="false"
+							style="margin-bottom:0px;margin-top:8px;background-color: #002e5d;color: #dbe9f5">
+							<img id="LangSetterImg" alt="Français" src="/GeneTree/data/images/fr.svg">
+							<span id="LangSetterText"></span>
+							<span class="caret"></span>
+						</button>
+						<div class="dropdown-menu" aria-labelledby="LangSetter"
+							style="width: 100% !important; min-width: 100%; max-width: 100%;padding:5px;background-color: #002e5d">
+							<button class="btn btn-block" type='button' id="LangSetterFr"
+								style="background-color: #002e5d;color: #dbe9f5">
+								<img alt="Français" src="/GeneTree/data/images/fr.svg">
+								<span>Fr</span>
+							</button>
+							<button class="btn btn-block" type='button' id="LangSetterEng"
+								style="background-color: #002e5d;color: #dbe9f5">
+								<img alt="Anglais" src="/GeneTree/data/images/eng.svg">
+								<span>Eng</span>
+							</button>
+						</div>
+					</li>
+				</ul>
+				<ul class="nav navbar-nav navbar-right">
+					<li>
+						<a class="headerlink" href="/GeneTree/" style="color:#dbe9f5">
+							<i class="fa fa-home"></i>&nbsp;&nbsp;<span id="home" class="lang"></span>
+						</a>
+					</li>
+					<li>
+						<a class="headerlink" id="toolLink" href="/GeneTree/tool.html" style="color:#dbe9f5">
+							<i class="fa fa-sitemap"></i>&nbsp;&nbsp;<span id="nav_tool" class="lang"></span>
+						</a>
+					</li>
+					<li>
+						<a class="headerlink" id="userLink" href="/GeneTree/docs/patient.html" style="color:#dbe9f5">
+							<span id="user_friendly" class="lang"></span>
+						</a>
+					</li>
+					<li>
+						<a class="headerlink" id="genotreeLink" href="/GeneTree/genotree/tool.html" style="color:#dbe9f5">
+							<span id="genotree" class="lang"></span>
+						</a>
+					</li>
+					<li>
+						<a class="headerlink" id="guideLink" href="/GeneTree/docs/guide.html" style="color:#dbe9f5">
+							<i class="fa fa-info" aria-hidden="true"></i>&nbsp;&nbsp;
+							<span id="guide" class="lang"></span>
+						</a>
+					</li>
+					<li>
+						<a class="headerlink" id="aboutLink" href="/GeneTree/docs/about.html" style="color:#dbe9f5">
+							<span id="about" class="lang"></span>
+						</a>
+					</li>
+				</ul>
+			</div>
+		</div>
+	</nav>
+
+	<main class="container home-main">
+		<h1 id="pheno_title" class="lang home-section"></h1>
+		<p id="pheno_lead" class="lang"></p>
+		<div id="phenotypePage"></div>
+		<p class="home-privacy"><i class="fa fa-lock" aria-hidden="true"></i>&nbsp; <span id="pheno_privacy" class="lang"></span></p>
+	</main>
+
+	<footer class="home-footer">
+		<span id="home_footer" class="lang"></span>
+	</footer>
+</body>
+
+</html>
