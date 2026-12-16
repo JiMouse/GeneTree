@@ -171,10 +171,15 @@ $(document).ready(function(){
 		return meta;
 	};
 
+	// Genes of the CanRisk file, in the order of its columns: BARD1 since version 2, HOXB13 since version 4
+	const canriskGenes = function(version) {
+		if(version === 1) return ['brca1', 'brca2', 'palb2', 'atm', 'chek2', 'rad51d', 'rad51c', 'brip1'];
+		let genes = ['brca1', 'brca2', 'palb2', 'atm', 'chek2', 'bard1', 'rad51d', 'rad51c', 'brip1'];
+		return version >= 4 ? genes.concat('hoxb13') : genes;
+	};
+
 	readCanRisk=function(boadicea_lines) {//import CanRisk File
 		let cancers = cancers_canrisk //language dependant
-		let genetic_test1 = ['brca1', 'brca2', 'palb2', 'atm', 'chek2', 'rad51d', 'rad51c', 'brip1'];
-		let genetic_test2 = ['brca1', 'brca2', 'palb2', 'atm', 'chek2', 'bard1', 'rad51d', 'rad51c', 'brip1'];
 		let pathology_tests = ['er', 'pr', 'her2', 'ck14', 'ck56'];
 
 		let lines = boadicea_lines.trim().split('\n');
@@ -182,8 +187,8 @@ $(document).ready(function(){
 		let hdr = [];  // collect risk factor header lines
 		const regexp = /([0-9])/;
 		let version = 2;
-		let gt = (version === 1 ? genetic_test1 : genetic_test2);
-		let ncol = [26, 27];	// number of columns - v1, v2
+		let gt = canriskGenes(version);
+		let ncol = [26, 27, 27, 28];	// number of columns - v1, v2, v3, v4
 		// assumes two line header
 		for(let i = 0;i < lines.length;i++){
 			let ln = lines[i].trim();
@@ -191,7 +196,8 @@ $(document).ready(function(){
 				if(ln.indexOf("##CanRisk") === 0) {
 					const match = ln.match(regexp);
 					version = parseInt(match[1]);
-					gt = (version === 1 ? genetic_test1 : genetic_test2);
+					if(!ncol[version-1]) throw new Error('CanRisk version '+version+' not supported');
+					gt = canriskGenes(version);
 					console.log("CanRisk File Format version "+version);
 	
 					if(ln.indexOf(";") > -1) {   // contains surgical op data
@@ -220,7 +226,7 @@ $(document).ready(function(){
 			if(attr.length > 1) {
 				if(attr.length !== ncol[version-1]) {
 					console.error(ln, attr);
-					throw 'Found number of columns '+attr.length+'; expected '+ncol[version-1]+' for CanRisk version '+version;
+					throw new Error('Line '+(i+1)+': found number of columns '+attr.length+'; expected '+ncol[version-1]+' for CanRisk version '+version);
 				}
 				let indi = {
 					'famid': attr[0],
@@ -251,6 +257,8 @@ $(document).ready(function(){
 				// genetic test result, 0 = untested, P = positive, N = negative
 				for(let j=0; j<gt.length; j++) {
 					let gene_test = attr[idx].split(":");
+					// version 4 tells a heterozygous from a homozygous carrier: GeneTree records a carrier
+					if(gene_test[1] === 'HET' || gene_test[1] === 'HOM') gene_test[1] = 'P';
 					if(gene_test[0] !== '0') {
 						if((gene_test[0] === 'S' || gene_test[0] === 'T') && (gene_test[1] === 'P' || gene_test[1] === 'N'))
 							indi[gt[j] + '_gene_test'] = {'type': gene_test[0], 'result': gene_test[1]};
@@ -275,16 +283,15 @@ $(document).ready(function(){
 		return [hdr, ped];
 	}
 
-	get_pedigree=function(dataset, famid, meta, isanon, version=2) { //Write CanRisk File
+	get_pedigree=function(dataset, famid, meta, isanon, version) { //Write CanRisk File
+		// version 2, or 4 when HOXB13 was tested: it has no column before
+		if(!version) version = (dataset || []).some(function(p) { return p.hoxb13_gene_test; }) ? 4 : 2;
 		if(typeof withoutNoChildren === 'function') dataset = withoutNoChildren(dataset);  // "SansEnfant": not a person
 		let cancers = cancers_canrisk //language dependant
 
-		let genetic_test1 = ['brca1', 'brca2', 'palb2', 'atm', 'chek2', 'rad51d', 'rad51c', 'brip1'];
-		let genetic_test2 = ['brca1', 'brca2', 'palb2', 'atm', 'chek2', 'bard1', 'rad51d', 'rad51c', 'brip1'];
-
 		let RISK_FACTOR_STORE = new Object();
 
-		let msg = "##CanRisk " + (version === 1 ? "1.0" : "2.0");
+		let msg = "##CanRisk " + (version === 4 ? "4" : version + ".0");
 		if(!famid) {
 			famid = "XXXX";
 		}
@@ -349,7 +356,7 @@ $(document).ready(function(){
 		}
 		msg += "\n##FamID\tName\tTarget\tIndivID\tFathID\tMothID\tSex\tMZtwin\tDead\tAge\tYob\tBC1\tBC2\tOC\tPRO\tPAN\tAshkn"
 
-		let gt = (version === 1 ? genetic_test1 : genetic_test2);
+		let gt = canriskGenes(version);
 		for(let i=0; i<gt.length; i++) {
 			msg += "\t"+gt[i].toUpperCase();
 		}
@@ -428,6 +435,8 @@ $(document).ready(function(){
 	}
 
 	get_risk_factors=function(obj, risk_factors=risk_factors){
+		// names of the CanRisk file -> fields of GeneTree
+		const FIELDS = {first_live_birth: 'first_birth', BMI: 'bmi', birads: 'mdensity', height: 'hgt', TL: 'tl', OVARY2: 'ovary2', MAST2: 'mast2'};
 		let indexRow = getIndexRow(obj),
 			risk_factors_keys = String(risk_factors).split(',');
 
@@ -436,6 +445,9 @@ $(document).ready(function(){
 			let key=risk_factors_keys[j].split('=')[0],
 				val=risk_factors_keys[j].split('=')[1];
 			if (key!= "") {
+				key = FIELDS[key] || key;
+				if(key === 'mdensity') val = ({1: 'a', 2: 'b', 3: 'c', 4: 'd'})[val] || String(val).toLowerCase();
+				if(/^(tl|endo|ovary2|mast2)$/.test(key)) val = String(val).toUpperCase();
 				obj[indexRow][key]=val
 			};
 		};

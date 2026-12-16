@@ -239,25 +239,32 @@ $(document).ready(function() {
     loadFile = function (file) {
         var reader = new FileReader();
         reader.onload = function(event) {
-            if(event.target.result.startsWith("BOADICEA import pedigree file format 4.0")) {
-                data = Formatboadicea(event.target.result);
-            } else if(event.target.result.indexOf("##") === 0 && event.target.result.indexOf("CanRisk") !== -1) {
-                //load pedigreeJS
-                let canrisk_data = io.readCanRiskFile(event.target.result);
-                risk_factors = canrisk_data[0]; //to add as new key
-                content = canrisk_data[1];
-                content = FormatToTable(content);
-                get_risk_factors(content, risk_factors) //add risk_factors as new keys
-                // loaded below like the other formats; it used to fall through to
-                // hot.loadData(data) with the family of the previously loaded file
-                data = content;
-            } else if(event.target.result.startsWith("0 HEAD")) { //GEDCOM
-                data = gedCom_to_GeneTree(event.target.result);
-            } else {
-                data = JSON.parse(event.target.result);
-                if (!data[0].hasOwnProperty('FathID')) {
-                    data = FormatToTable(data);
+            let data;
+            try {
+                if(event.target.result.startsWith("BOADICEA import pedigree file format 4.0")) {
+                    data = Formatboadicea(event.target.result);
+                } else if(event.target.result.indexOf("##") === 0 && event.target.result.indexOf("CanRisk") !== -1) {
+                    //load pedigreeJS
+                    let canrisk_data = io.readCanRiskFile(event.target.result);
+                    risk_factors = canrisk_data[0]; //to add as new key
+                    content = canrisk_data[1];
+                    content = FormatToTable(content);
+                    get_risk_factors(content, risk_factors) //add risk_factors as new keys
+                    data = content;
+                } else if(event.target.result.startsWith("0 HEAD")) { //GEDCOM
+                    data = gedCom_to_GeneTree(event.target.result);
+                } else {
+                    data = JSON.parse(event.target.result);
+                    if (!data[0].hasOwnProperty('FathID')) {
+                        data = FormatToTable(data);
+                    }
                 }
+                if (!data || !data.length) throw new Error('no family member found');
+            } catch (e) {
+                // the family shown stays as it is
+                console.error(e);
+                alert(lang.file_unreadable.replace('{file}', () => file.name) + '\n' + (e.message || e));
+                return;
             }
             $(document).trigger('gtFamilyReplaced');
             hot.loadData(data);
