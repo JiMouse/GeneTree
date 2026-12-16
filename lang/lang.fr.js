@@ -334,6 +334,8 @@ var lang = {
     years: "Années",
     mht_use_5_txt: "Avez-vous eu recours à un THS au cours des 5 dernières années ?",
     mht_use_type_txt: "A quel type de THS avez-vous eu recours ?",
+    mht_use_5_missing:"Répondez à cette question : elle détermine le code transmis à CanRisk.",
+    mht_use_F:"ancien (plus de 5 ans)", mht_use_E:"actuel, œstrogènes seuls", mht_use_C:"actuel, combiné ou autre", mht_use_check:"(à vérifier)",
     mht_use_radio1_txt:" Monothérapie à base d’œstrogènes connue",
     mht_use_radio2_txt:" THS combinée connue",
     mht_use_radio3_txt:" Autre type de THS",

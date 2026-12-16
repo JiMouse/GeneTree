@@ -89,7 +89,8 @@ $(document).ready(function(){
 		$('#select_all_gene_tests').val('reset');
 		$('#proband').prop('disabled', false);
 		$('#dbirth_msg').hide();
-		oc_use = undefined; alcohol = 0; mht_use = undefined;
+		oc_use = undefined; alcohol = 0;
+		$('#mht_use_detail').hide();
 		probandChanged = false;
 	}
 
@@ -226,9 +227,7 @@ $(document).ready(function(){
 		if(has(alcohol)) $("#alcohol").val(alcohol > 0 ? 'Y' : 'N');
 
 		//mht_use
-		mht_use = me['mht_use'];
-		if(has(mht_use)) $("#mht_use").val(mht_use === 'N' ? 'N' : 'Y');
-		if(me['mht_use_yrs'] > 0) $("#mht_use_yrs").val(me['mht_use_yrs']);
+		showMht();
 
 		//title
 		dialog.dialog({title: name})
@@ -464,65 +463,61 @@ $(document).ready(function(){
 		title: "Traitement hormonal substitutif (THS)",
 		buttons: {
 			"Sauvegarder": function() {
-				mht_use_section();		
-				obj[index]['mht_use']=mht_use;
+				let recent = $('input[name=mht_use_5]:checked').val(), years = parseFloat($("#mht_use_yrs").val());
+				if(!recent) { $('#mht_use_msg').text(lang.mht_use_5_missing).show(); return; }
+				let type = $('input[name=mht_use_radio]:checked').val() || 'Unknown', me = obj[index];
+				me['mht_use'] = mhtCode(recent, type);
+				if(recent === 'Yes') me['mht_use_type'] = type; else delete me['mht_use_type'];
+				if(years >= 0) me['mht_use_yrs'] = years; else delete me['mht_use_yrs'];
 				$( this ).dialog( "close" );
 			},
 			"Annuler": function() {
-				obj[index]['mht_use']='N';
-				$("#mht_use").val("N");
 				$( this ).dialog( "close" );
 			}
-		}
+		},
+		// closed without saving: what was recorded before is shown again
+		close: function() { showMht(); }
 	})
 
-	let mht_use;
-	$("#mht_use").on("change", function () { 
-		let mht_use_cat =$("#mht_use").val();
-		if(mht_use_cat == "Y") {
-			mht_use_section();
-			dialogMht_use.dialog( "open" );
-		} else if(mht_use_cat == "N") {
-			mht_use="N";
-			obj[index]['mht_use']=mht_use;
-		} else delete obj[index]['mht_use'];
-	});
-	function mht_use_section(){
-		$('#mhc_use_type').hide()
-		// use in the last five years ?
-		$('input[type=radio][name=mht_use_5]').on('change', function() {
-			switch($(this).val()) {
-				case 'No':
-					mht_use="E";
-					$('#mhc_use_type').hide()
-				break;
-				default:  // KnownCtype, KnownOthertype, Unknown
-					$('#mhc_use_type').show()
-					mht_use= "C";
-				break;
-			}
-		});
-
-		$('input[type=radio][name=A3_4_3_radio]').on('change', function() {
-			//type ?
-			switch($(this).val()) {
-				case 'KnownEtype':
-					mht_use="E";
-				break;
-				default:  // KnownCtype, KnownOthertype, Unknown
-					mht_use= "C";
-				break;
-			}
-		});
-
-		$("#mht_use_yrs").on("blur", function () {
-            var n = parseFloat($("#mht_use_yrs").prop("value"));
-            if(!isNaN(n)) {
-				obj[index]['mht_use_yrs']=n;
-            }
-        });
-
+	// Code of the CanRisk file (bws/risk_factors/bc.py): N never, F former, E current, oestrogen only,
+	// C current, other or unknown type. Current: in the last five years, as CanRisk asks it.
+	function mhtCode(recent, type) {
+		return recent !== 'Yes' ? 'F' : (type === 'KnownEtype' ? 'E' : 'C');
 	}
+	// The list and, under it, what is recorded: a button that opens the questions again.
+	function showMht() {
+		let me = obj && obj[index], code = me && me['mht_use'];
+		$("#mht_use").val(!code || code === '-' ? '-' : (code === 'N' ? 'N' : 'Y'));
+		let text = {F: lang.mht_use_F, E: lang.mht_use_E, C: lang.mht_use_C}[code] || '';
+		// "E" without its type: a CanRisk file, or a family saved when GeneTree wrote "E" for a former use
+		if(code === 'E' && !me['mht_use_type']) text += ' ' + lang.mht_use_check;
+		$('#mht_use_detail').text(text).toggle(text !== '');
+	}
+	function openMht() {
+		let me = obj[index], code = me['mht_use'], type = me['mht_use_type'];
+		$('#mht_use_div input[type=radio]').prop('checked', false);
+		$('#mht_use_msg').hide();
+		$("#mht_use_yrs").val(me['mht_use_yrs'] >= 0 ? me['mht_use_yrs'] : '');
+		// "E" without its type is asked again
+		let recent = code === 'F' ? 'No' : (code === 'C' || (code === 'E' && type) ? 'Yes' : '');
+		$('input[name=mht_use_5]').filter(function() { return this.value === recent; }).prop('checked', true);
+		$('input[name=mht_use_radio]').filter(function() { return this.value === type; }).prop('checked', true);
+		$('#mhc_use_type').toggle(recent === 'Yes');
+		dialogMht_use.dialog( "open" );
+	}
+	$('input[name=mht_use_5]').on('change', function() {
+		$('#mht_use_msg').hide();
+		$('#mhc_use_type').toggle(this.value === 'Yes');
+	});
+	$('#mht_use_detail').on('click', openMht);
+	$("#mht_use").on("change", function () {
+		let choice = $(this).val(), me = obj[index];
+		if(choice == "Y") { openMht(); return; }
+		if(choice == "N") me['mht_use'] = 'N'; else delete me['mht_use'];
+		delete me['mht_use_yrs'];
+		delete me['mht_use_type'];
+		showMht();
+	});
 
 	$("#select_all_gene_tests").on('change', function (e) {
 		if(this.value === "S") {

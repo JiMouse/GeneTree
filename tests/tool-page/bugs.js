@@ -1490,6 +1490,40 @@ test('51. CanRisk: the year of birth and the age come from the date of birth; a 
   expect(!/parity/.test(text), 'parity: ' + JSON.stringify(text));
 });
 
+test('52. CanRisk, hormone therapy: former (F), current oestrogen only (E), current other or unknown (C); Cancel keeps what was recorded', 'fr', async (page) => {
+  await template(page, 'nuclear'); await drawRows(page, { 0: { Age: 60, Yob: 1966 } });
+  const press = async (n) => { await page.evaluate(i => $('#mht_use_div').closest('.ui-dialog').find('.ui-dialog-buttonset button').eq(i).click(), n); await page.waitForTimeout(200); };
+  const exported = async () => ((await canriskFile(page)).match(/##mht_use=(.*)/) || [])[1];
+  const answer = async (recent, type, years) => {
+    await info(page, 0);
+    if (await page.isVisible('#mht_use_detail')) await page.click('#mht_use_detail'); else await page.selectOption('#mht_use', 'Y');
+    await page.check(`input[name=mht_use_5][value=${recent}]`);
+    if (type) await page.check(`input[name=mht_use_radio][value=${type}]`);
+    await page.fill('#mht_use_yrs', years); await press(0); await saveInfo(page);
+    return exported();
+  };
+  const got = [await answer('No', null, '3'), await answer('Yes', 'KnownEtype', '4'), await answer('Yes', 'KnownCtype', '4'), await answer('Yes', 'KnownOthertype', '4'), await answer('Yes', 'Unknown', '4'), await answer('Yes', 'KnownEtype', '6'), await answer('No', null, '6')];
+  expect(got.join('') === 'FECCCEF', got.join(''));
+  let d = (await data(page))[0];
+  expect(d.mht_use_yrs === 6 && !d.mht_use_type, JSON.stringify(d));
+  expect(/substitutif \(arrêté depuis plus de cinq ans\) pendant une durée cumulée de 6 ans\./.test(await page.textContent('#story')), await page.textContent('#story'));
+  // Cancel, and "Oui" without the answer
+  await info(page, 0); await page.click('#mht_use_detail');
+  expect(await page.isChecked('input[name=mht_use_5][value=No]'), 'the answer recorded is shown');
+  await page.check('input[name=mht_use_5][value=Yes]'); await press(1);
+  expect(await page.inputValue('#mht_use') === 'Y' && /ancien/.test(await page.textContent('#mht_use_detail')), 'cancelled');
+  await saveInfo(page); expect(await exported() === 'F', 'F kept');
+  await info(page, 2); await page.selectOption('#mht_use', 'Y'); await press(0);
+  expect(await page.isVisible('#mht_use_msg'), 'an answer is needed'); await press(1);
+  expect(await page.inputValue('#mht_use') === '-', 'nothing recorded'); await saveInfo(page);
+  expect(!('mht_use' in (await data(page))[2]), 'mother: ' + JSON.stringify((await data(page))[2]));
+  // never; then a family saved by an earlier version ("E" without its type): to be checked
+  await info(page, 0); await page.selectOption('#mht_use', 'N'); await saveInfo(page); d = (await data(page))[0];
+  expect(await exported() === 'N' && !('mht_use_yrs' in d), JSON.stringify(d));
+  await drawRows(page, { 0: { mht_use: 'E' } }); await info(page, 0);
+  expect(/à vérifier/.test(await page.textContent('#mht_use_detail')), 'E without its type');
+});
+
 (async () => {
   const b = await chromium.launch(); let failed = 0;
   const only = process.argv[3];                                    // a part of the name, to run a few tests
