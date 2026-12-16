@@ -488,6 +488,8 @@ var lang = {
     ed_death_needs_yob:"Year of death: give the year or date of birth too, the age at death is worked out from it.",
     ed_sex_parent:"This person has children: the sex must be male or female.",
     ed_death_year_bad:"The year of death does not agree with the year of birth.",
+    // a file that cannot be loaded (js/main_front.js)
+    file_unreadable:"The file {file} could not be read. The family shown has not been changed.",
     // CanRisk: year of birth of deceased members (js/canrisk_file.js)
     canrisk_yob_title:"CanRisk: missing years of birth",
     canrisk_yob_text:"CanRisk refuses a file where a person with a cancer has no year of birth, even deceased, and asks for an estimate. These years are estimated from the family (28 years per generation): please check them. They are written in the CanRisk file only, not in the pedigree.",

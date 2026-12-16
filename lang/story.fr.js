@@ -243,21 +243,23 @@ function textIndex(obj, i){
   if(wgt !== undefined)
     msg += " Son poids est de "+wgt+" kg.";
   if(alcohol !== undefined)
-    msg += " Sa consommation alcoolique quotidienne moyenne est de "+alcohol+" g/j.";
-  if(menopause !== undefined)
+    msg += " Sa consommation alcoolique quotidienne moyenne est de "+(isNaN(alcohol) ? alcohol : String(Math.round(alcohol*10)/10).replace('.',','))+" g/j.";
+  if(menopause === 'N')   // a CanRisk file: not yet
+    msg += ' ' + dico.pronom[sex] + " n'est pas ménopausée.";
+  else if(menopause !== undefined)
     msg += ' ' + dico.pronom[sex] + " avait "+menopause+" ans à l'âge de la ménopause.";
   if(mdensity !== undefined)
     msg += ' Son score BiRads (densité mamaire) est «'+mdensity+'» (' + lang.mdensity[mdensity] + ').';
   if(tl !== undefined)
-    msg += ' ' + dico.pronom[sex] + "\n##tl="+tl+".";
+    msg += ' ' + dico.pronom[sex] + (tl === 'N' ? " n'a pas eu de ligature des trompes." : " a eu une ligature des trompes.");
   if(endo !== undefined)
-    msg += ' ' + dico.pronom[sex] + "\n##endo="+endo+".";
+    msg += ' ' + dico.pronom[sex] + (endo === 'N' ? " n'a pas d'endométriose." : " a une endométriose.");
 
   msg = msg.replace(/\.{2,}/g, '.');
   if(msg === '.') msg = '';   // nothing to add
 
   // // add genetic test if positive
-  let tests = ['brca1', 'brca2', 'palb2', 'atm', 'chek2', 'rad51d', 'rad51c', 'brip1'];
+  let tests = ['brca1', 'brca2', 'palb2', 'atm', 'chek2', 'bard1', 'rad51d', 'rad51c', 'brip1', 'hoxb13'];
   let msg_test=''
   for (let j = 0; j < tests.length; j++) {
     if(obj[i].hasOwnProperty(tests[j]+'_gene_test') && obj[i][tests[j]+'_gene_test']['result'] == 'P') {
