@@ -311,6 +311,15 @@
         scan(',\\s*(lui|elle|him|her|he|she)\\b(?=\\s+(?:du|de la|de l|des|d|a|at|of|from|en|in)\\b)', function (m) {
             return { type: 'pronoun', sex: /^(lui|him|he)$/.test(m[1]) ? 'M' : 'F', distrib: true, start: m.index };
         });
+        // "Cousine germaine maternelle …, la mère de sa cousine …": the aunt or uncle, the cousin's parent
+        scan(NOT_IN_WORD + DET + '(pere|mere|papa|maman) (?:de|d) (?:(?:sa|son|la|le|cette|ce|l)\\s+)?(cousine?)(?:\\s+germaine?)?\\b(?!s)', function (m) {
+            return withSide({ type: 'person', role: 'parentSibling', sex: /^(?:pere|papa)$/.test(m[1]) ? 'M' : 'F', ofCousin: m[2] === 'cousine' ? 'F' : 'M' }, m);
+        });
+        // "ses enfants de 29 et 33 ans", "des filles de 3 et 5 ans": as many as there are ages
+        scan(NOT_IN_WORD + '(?:ses|des|leurs|his|her|their)\\s+(enfants|fils|garcons|filles|children|sons|daughters)\\b(?=\\s*,?\\s*(?:(?:agee?s?\\s+)?(?:de|d)\\s+|aged\\s+|\\(\\s*)(?:\\d{1,3}\\s*(?:ans)?\\s*(?:,|et|and)\\s*)+\\d{1,3}\\s*(?:ans|years?)\\b)', function (m) {
+            var n = sentence.slice(m.index + m[0].length).match(/^[^\d]*((?:\d{1,3}\s*(?:ans)?\s*(?:,|et|and)\s*)+\d{1,3})/)[1].match(/\d{1,3}/g).length;
+            return { type: 'groupRef', kind: 'child', sex: /^(?:fils|garcons|sons)$/.test(m[1]) ? 'M' : /^(?:filles|daughters)$/.test(m[1]) ? 'F' : 'U', counted: n };
+        });
         // "ses frères et sœurs", "ses enfants": the group already named
         scan(NOT_IN_WORD + '(?:ses|les|leurs|his|her|their|the)\\s+(?:' + KIN_RE + ')\\b', function (m) {
             var kin = kinOf(m, 1);
@@ -497,14 +506,14 @@
 
     // genetic test results: "BRCA2+", "BRCA1 -", "MLH1 muté", "porteuse d'une mutation BRCA2",
     // "pas de mutation BRCA1/2", "BRCA2 mutation carrier"
-    var GENES = '(?:brca1\\s*\\/\\s*2|brca[12]|palb2|atm|chek2|rad51[cd]|brip1|bard1|tp53|mlh1|msh[26]|pms2|epcam|apc|mutyh|cdh1|pten|stk11|cdkn2a|cdk4|bap1|mitf|men1|ret|vhl|sdh[abcdx]|nf1|nf2|rb1|wt1|pole|pold1|smad4|bmpr1a|flcn|fh|met|ptch1|sufu|dicer1|rad50|nbn|mre11|gjb2|gjb6|cftr|fbn1|pkd1|pkd2|dmd|smn1|fmr1|mecp2|scn1a|brca)';
+    var GENES = '(?:brca1\\s*\\/\\s*2|brca[12]|brc[12]|palb2|atm|chek2|rad51[cd]|brip1|bard1|tp53|mlh1|msh[26]|pms2|epcam|apc|mutyh|cdh1|pten|stk11|cdkn2a|cdk4|bap1|mitf|men1|ret|vhl|sdh[abcdx]|nf1|nf2|rb1|wt1|pole|pold1|smad4|bmpr1a|flcn|fh|met|ptch1|sufu|dicer1|rad50|nbn|mre11|gjb2|gjb6|cftr|fbn1|pkd1|pkd2|dmd|smn1|fmr1|mecp2|scn1a|brca)';
     var GENE_AFTER = new RegExp('\\b(' + GENES + ')\\s*(?:(\\+)|(-)(?![\\w])|\\s(?:\\s*(?:(positi\\w*|mute\\w*|carrier|(?:mutation |variant )carrier)|(negati\\w*|non mute\\w*|wild[- ]type))\\b))', 'g');
     var GENE_BEFORE = new RegExp('\\b(?:(pas d|pas de|aucune?|absence d|absence de|sans|no|without|negative for)\\s+)?'
         + '(?:(?:une|la|l|d une|de la|de l|a|the)\\s+)?(?:mutation|variant|variation|alteration|anomalie|pathogenic variant|mutated)s?'
         + '(?:\\s+(?:pathogenes?|probablement pathogenes?|delete\\w*|constitutionnel\\w*|germinal\\w*|heterozygote|familial\\w*|connue?))*'
         + '\\s+(?:(?:du|de|d|des|dans le|dans les|sur le|of the|in)\\s+)?(?:(?:genes?|gene)\\s+)?(' + GENES + ')\\b', 'g');
     var GENE_FIRST = new RegExp('\\b(' + GENES + ')\\s+(?:pathogenic\\s+)?(?:mutation|variant)s?\\b', 'g');
-    function geneLabel(g) { return g.replace(/\s+/g, '').toUpperCase(); }
+    function geneLabel(g) { return g.replace(/\s+/g, '').toUpperCase().replace(/^BRC(?=[12])/, 'BRCA'); }   // "BRC1": a typo
 
     // "né le 14/03/1960", "née le 3 mars 1955", "née VIGNAL le 12/09/1944"
     var BORN_ON = /\b(?:nee?s?|born)\s+(?:(?:[a-z'-]+\s+){0,2}?le\s+|on\s+(?:the\s+)?)?(\d{1,2})(?:er|st|nd|rd|th)?\s*(?:[\/-]\s*(\d{1,2})\s*[\/-]|\s+([a-z]+)\s+)\s*((?:19|20)\d\d)\b/;
@@ -546,7 +555,8 @@
             if (!d.label) return null;
             used.push([start, end]);
             // "deux mélanomes, le premier en 2016 à 56 ans et le second en 2022": one disease each
-            var count = s.slice(Math.max(0, start - 12), start).match(/(?:^|\s)(\d|deux|trois|quatre|two|three|four)\s+$/);
+            //   "3 fois néo du sein", "a eu 2 fois un cancer du sein": as many
+            var count = s.slice(Math.max(0, start - 18), start).match(/(?:^|\s)(\d|deux|trois|quatre|two|three|four)\s+(?:(?:fois|times)\s+(?:(?:une?|le|la|a)\s+)?)?$/);
             var n = count ? toNumber(count[1]) : 1;
             // "un cancer du sein à 60 et 85 ans": as many as there are ages
             var ages = s.slice(end).match(/^\s*,?\s*\(?\s*(?:(?:a|at|aux)\s+)?(?:l age de\s+|ages? de\s+)?(\d{1,3})\s*(?:ans\s*)?(?:,|et|and)\s*(\d{1,3})\s*(?:ans|years?)\b/);
@@ -564,8 +574,11 @@
             // a number alone at the end of the line, right after the disease
             var lastNum = !age && s.slice(end).match(/^\s*(\d{1,3})\s*$/);
             if (lastNum && +lastNum[1] > 0 && +lastNum[1] < 110) age = { age: +lastNum[1], end: s.length };
+            // "Cousine à 50 ans néo sein", "Mère, à 50 ans, cancer du sein": the age said just before
+            var ahead = !age && !YEAR_AFTER.test(s.slice(end)) && s.slice(0, start).match(/(?:^|[\s,:(])(?:a|vers|at)\s+(?:l age de\s+)?(\d{1,3})\s*(?:ans|years?)\s*[,:]?\s*(?:(?:un|une|d un|a)\s+)?$/);
+            if (ahead && +ahead[1] > 0 && +ahead[1] < 110 && free(ahead.index, start)) { d.age = +ahead[1]; used.push([ahead.index, start]); }
             if (age) { d.age = age.age; used.push([end, age.end]); end = age.end; }
-            else {
+            else if (d.age == null) {
                 // "cancer du sein en 2010": the year, turned into an age with the year of birth
                 var y = s.slice(end).match(YEAR_AFTER);
                 if (y) {
@@ -748,6 +761,12 @@
             if (SAID_BEFORE.test(s.slice(Math.max(0, start - 25), start))) continue;
             var organ = /^polyp/.test(m[1]) ? { id: 'polyps' } : organOf(phrase) || { id: null };
             var stop = addDisease(start, end, organ);
+            // "néo sein BRCA1", "cancer du sein à 50 ans, BRCA1": the gene named with the cancer, no result written: as written in the comment
+            if (stop) {
+                var withGene = s.slice(start, stop).match(new RegExp('\\b(' + GENES + ')\\s*$')) || s.slice(stop).match(new RegExp('^\\s*[,(]?\\s*(' + GENES + ')\\b(?=\\s*(?:[,)]|$))'));
+                var gl = withGene ? geneLabel(withGene[1]) : '';
+                if (gl && !a.genes.some(function (g) { return g.indexOf(gl) === 0; })) a.genes.push(gl);
+            }
             // "cancer du sein et de l'ovaire"
             while (stop) {
                 var more = s.slice(stop).match(/^\s*(?:et|and|,)\s+(?:du|de la|de l|des|d|of the|of)\s+/);
@@ -1150,6 +1169,19 @@
             var toks = tokens(sentence, { otherCivil: otherCivil(base), capital: function (i) { return new RegExp('^[' + UP + ']').test(norm.src[norm.map[base + i]] || ''); } });
             if (toks.droppedCivil.length && !civilOfIndex) civilOfIndex = { at: norm.map[base + toks.droppedCivil[0].start] };
             toks.forEach(function (t) { t.sentence = sentence; });
+            // "Cousine germaine maternelle à 50 ans néo sein, la mère de sa cousine …": both placed, the side being said of one or the other
+            toks.forEach(function (t, k) {
+                if (!t.ofCousin) return;
+                var c = toks.slice(0, k).reverse().filter(function (x) { return x.type === 'absorb' && /\bcousine?$/.test(sentence.slice(x.start, x.end).replace(/\s*,?\s*(?:(?:du )?cote )?(?:pat|mat)\w*\.?$/, '')); })[0];
+                if (!c || /\bcousine\b/.test(sentence.slice(c.start, c.end)) !== (t.ofCousin === 'F')) return;
+                var germain = sentence.slice(c.end).match(/^\s+germaine?\b/);
+                if (germain) { c.end += germain[0].length; var gs = sideAt(sentence, c.start, c.end); if (gs.side) { c.side = gs.side; c.end = gs.end; } }
+                else c.side = c.side || sideAt(sentence, c.start, c.end).side || (/\bpat(?:ernel(?:le)?)?\.?$/.test(sentence.slice(c.start, c.end)) ? 'P' : /\bmat(?:ernel(?:le)?)?\.?$/.test(sentence.slice(c.start, c.end)) ? 'M' : '');
+                // "le père de sa cousine (côté paternel) …"
+                var sb = toks[k + 1];
+                if (!t.side && sb && sb.type === 'branch' && /^\s*\(?\s*$/.test(sentence.slice(t.end, sb.start))) { t.side = sb.side; t.end = sb.end + sentence.slice(sb.end).match(/^\s*\)?/)[0].length; toks.splice(k + 1, 1); }
+                c.type = 'person'; c.role = 'cousin'; c.sex = t.ofCousin; c.parentTok = t; t.cousinTok = c;
+            });
             // "le fils de sa sœur", "fille de son frère", "fils d'un oncle": a child of the relative named next
             toks.forEach(function (t, k) {
                 var n = toks[k + 1];
@@ -1230,6 +1262,12 @@
             toks.forEach(function (t, k) {
                 var gapBefore = sentence.slice(prev ? prev.end : 0, t.start);
                 t.targets = [];
+                if (t.counted) {
+                    // "s'inquiète pour ses enfants de 29 et 33 ans": children not named before
+                    var kidsKnown = groups.some(function (g) { return g.kind === 'child'; }) || persons.some(function (p) { return p.role === 'child' && !p.dropped; });
+                    var whoseKids = prev && prev.targets && prev.targets.length === 1 ? prev.targets[0] : null;
+                    if (!kidsKnown || (whoseKids && whoseKids.role !== 'index')) { t.type = 'group'; t.n = t.counted; }
+                }
                 // "Conjoint : M. D., 40 ans": the partner, not the index case
                 if (t.type === 'person' && t.civil && prev && prev.type === 'absorb' && PARTNER.test(sentence.slice(prev.start, prev.end)) && /^[\s:*,]*$/.test(gapBefore)) { prev = t; return; }
                 // "A eu une fille d'une première union" right after the partner's line
@@ -1329,6 +1367,14 @@
                         t.targets = [namedBefore(t.role, t.sex, '')];          // "ce frère": the brother already named
                     }
                     else if (t.childOfNext) { t.targets = []; }
+                    else if (t.role === 'cousin' || t.cousinTok) {
+                        var cTok = t.cousinTok || t, pTok = cTok.parentTok, cs_ = cTok.side || pTok.side || branch;
+                        if (!cs_) { skip(raw(t), 'side'); t.skipped = unhandled[unhandled.length - 1]; }     // no side said: listed (D2)
+                        else {
+                            if (!pTok.kin) { pTok.kin = claim('parentSibling', pTok.sex, cs_); cTok.kin = person({ role: 'childOf', ownerId: pTok.kin.id, sex: cTok.sex, match: true }); }
+                            t.targets = [t.kin];
+                        }
+                    }
                     else if (t.role === 'child' && /^(?:son|sa|leur|his|her|their)\s/.test(sentence.slice(t.start, t.end)) && prev && (prev.type === 'person' || prev.type === 'pronoun') && prev.targets.length === 1
                              && /^(sibling|half|parentSibling|child|childOf|siblingOf)$/.test(prev.targets[0].role) && /(?:,|\bet|\band)\s*$/.test(gapBefore)) {
                         // "elle a aussi des kystes, et son petit garçon Léo (6 ans)": the sister's son
@@ -1834,6 +1880,12 @@
             if (form.age && !id.dbirth && role('index').attrs.age == null) role('index').attrs.age = form.age;
         }
         if (id && !indexSex) indexSex = id.sex;
+        // a cancer of the prostate (of the ovary): the index case is a man (a woman), even when the table says otherwise
+        var own = roles.index ? roles.index.attrs.diseases : [], hasOwn = function (c) { return own.some(function (d) { return d.cancer === c; }); };
+        if (!tableSex && !civilSex && !(id && id.sex)) {
+            if (hasOwn('prostate') && !hasOwn('ovary') && indexSex !== 'F') tableSex = 'M';
+            else if (hasOwn('ovary') && !hasOwn('prostate') && indexSex !== 'M') tableSex = 'F';
+        }
         return { persons: persons, unhandled: unhandled, indexSex: indexSex, indexSexCivil: tableSex || civilSex || (id ? id.sex : ''), identity: id };
     }
 

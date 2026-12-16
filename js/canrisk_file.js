@@ -16,7 +16,7 @@ $(document).ready(function(){
 	// Save the CanRisk file at once, named after the index case and dated:
 	// canrisk_Dupont_Anne_2026-12-09.txt (canrisk_2026-12-09.txt when there is no name)
 	saveCanRisk = function(dataset) {
-		dataset = dataset || pedcache.current(opts);
+		dataset = withBirthDates(dataset || pedcache.current(opts));
 		let text = get_non_anon_pedigree(dataset, get_meta(dataset));
 		let id = familyIdentifier(dataset), famid = canriskFamId(id);
 		if(famid) text = text.replace(/^XXXX/mg, famid);
@@ -24,9 +24,111 @@ $(document).ready(function(){
 	};
 
 	$('#save_canrisk').on('click', function (e) {
-		if(!canrisk_check(pedcache.current(opts))) return;
-		saveCanRisk();
+		downloadCanRisk(pedcache.current(opts));
 	});
+
+	// The CanRisk file has no column for a date of birth, only the year of birth and the age (format
+	// specification, canrisk.atlassian.net): both are taken from the date of birth, when it is known.
+	// The age of a deceased person is the age at death: left as it is.
+	withBirthDates = function(dataset) {
+		return (dataset || []).map(function(p) {
+			let born = readBirthDate(p.dbirth);
+			if(!born || (p.yob && String(p.yob) !== String(born.year))) return p;
+			return $.extend({}, p, {yob: String(born.year)}, String(p.status) === '1' ? {} : {age: String(born.age)});
+		});
+	};
+
+	// Deceased members with a cancer used by CanRisk and an age at death, but no year of birth. CanRisk refuses
+	// the whole file then ("All family members with cancer must have a valid year of birth", bws/cancer.py) and
+	// asks for an estimate.
+	deceasedWithoutYob = function(dataset) {
+		return (dataset || []).filter(function(p) {
+			let age = parseInt(p.age, 10);
+			return String(p.status) === '1' && !p.hidden && !p.exclude && !p.no_children && (p.yob === undefined || p.yob === null || $.trim(p.yob) === '' || p.yob == 0) &&
+				age >= 1 && age <= 110 && canriskCancers(p).length > 0;
+		});
+	};
+
+	// Year of birth estimated from the closest relatives whose year is known: the same for a brother, a sister
+	// or a partner, 28 years from a parent to a child. null when nobody's is known.
+	estimateYob = function(dataset, name) {
+		const GENERATION = 28, thisYear = new Date().getFullYear();
+		let people = {}, seen = {}, level = [[name, 0]];
+		dataset.forEach(function(p) { people[p.name] = p; });
+		let parentsOf = function(p) { return p.noparents ? [] : [p.father, p.mother].filter(function(n) { return n && people[n]; }); };
+		seen[name] = true;
+		while(level.length) {
+			let found = [], next = [];
+			level.forEach(function(x) {
+				let p = people[x[0]], yob = parseInt(p.yob, 10), age = parseInt(p.age, 10);
+				if(isNaN(yob) && String(p.status) !== '1' && !isNaN(age)) yob = thisYear - age;
+				if(x[0] !== name && yob >= 1850 && yob <= thisYear) found.push(yob - x[1]);
+				let add = function(n, shift) { if(!seen[n]) { seen[n] = true; next.push([n, x[1] + shift]); } };
+				let mine = parentsOf(p);
+				dataset.forEach(function(q) {
+					let theirs = parentsOf(q);
+					if(mine.length && q.name !== p.name && theirs[0] === mine[0] && theirs[1] === mine[1]) add(q.name, 0);
+					if(theirs.indexOf(p.name) >= 0) {
+						add(q.name, GENERATION);
+						theirs.forEach(function(n) { add(n, 0); });
+					}
+				});
+				mine.forEach(function(n) { add(n, -GENERATION); });
+			});
+			if(found.length) {
+				let mean = Math.round(found.reduce(function(a, b) { return a + b; }, 0)/found.length);
+				// not after the year that gives the age at death today
+				return Math.max(1850, Math.min(mean, thisYear - (parseInt(people[name].age, 10) || 0)));
+			}
+			level = next;
+		}
+		return null;
+	};
+
+	// The CanRisk file, after the checks. The years of birth missing for deceased members are asked for, with an
+	// estimate: they go in the file only, not in the table.
+	downloadCanRisk = function(dataset) {
+		dataset = withBirthDates(dataset);
+		let missing = deceasedWithoutYob(dataset);
+		// everything else first: no estimate is asked for a file that is blocked anyway
+		let names = missing.map(function(p) { return p.name; });
+		if(!canrisk_check(dataset.filter(function(p) { return names.indexOf(p.name) < 0; }))) return;
+		if(!missing.length) { saveCanRisk(dataset); return; }
+
+		let thisYear = new Date().getFullYear(), $box = $('<div class="nm-form" id="canrisk_yob"></div>');
+		$box.append($('<p>').text(lang.canrisk_yob_text));
+		missing.forEach(function(p) {
+			let guess = estimateYob(dataset, p.name);
+			$box.append($('<label class="nm-field"></label>')
+				.append($('<span>').text((p.display_name || p.name) + ' (' + lang.canrisk_yob_death.replace('{age}', p.age) + ')'))
+				.append($('<input class="nm-input" type="number" min="1850">').attr({'data-name': p.name, max: thisYear - p.age}).val(guess === null ? '' : guess)));
+		});
+		$box.append($('<div class="nm-warn" role="alert"></div>').hide());
+		$box.dialog({
+			title: lang.canrisk_yob_title,
+			width: Math.min(440, $(window).width() - 30),
+			maxHeight: $(window).height() - 40,
+			modal: true,
+			classes: {"ui-dialog": "nm-editor gt-info-dialog"},
+			buttons: [{
+				text: lang.canrisk_yob_ok, 'class': 'gt-tb-btn gt-tb-primary',
+				click: function() {
+					let years = {}, bad = [];
+					$box.find('input').each(function() {
+						let y = parseInt(this.value, 10), p = missing.find(function(q) { return q.name === $(this).attr('data-name'); }.bind(this));
+						if(!(y >= 1850 && y + parseInt(p.age, 10) <= thisYear)) bad.push(p.display_name || p.name);
+						years[p.name] = String(y);
+					});
+					if(bad.length) { $box.find('.nm-warn').text(lang.canrisk_yob_bad + ' ' + bad.join(', ')).show(); return; }
+					dataset = dataset.map(function(p) { return p.name in years ? $.extend({}, p, {yob: years[p.name]}) : p; });
+					if(!canrisk_check(dataset)) return;
+					$(this).dialog('close');
+					saveCanRisk(dataset);
+				}
+			}, {text: lang.cancel, 'class': 'gt-tb-btn', click: function() { $(this).dialog('close'); }}],
+			close: function() { $(this).dialog('destroy').remove(); }
+		});
+	};
 
 	// Tool: the CanRisk download is blocked while a member with a cancer used by CanRisk
 	// (breast, ovary, prostate, pancreas) has no valid age (see canriskAgeErrors, main.js)
@@ -198,7 +300,7 @@ $(document).ready(function(){
 		// female risk factors
 		let probandIdx  = pedigree_util.getProbandIndex(dataset);
 		let sex = 'F';
-		if(probandIdx) {
+		if(probandIdx !== undefined) {	// 0 too: the index case is often the first
 			sex = dataset[probandIdx].sex;
 		}
 

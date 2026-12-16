@@ -1,0 +1,6 @@
+~Index: homme, cancer prostate (64 ans)
+~Père: cancer rein (31 ans)
++Enfant: 29 ans
++Enfant: 33 ans
+! Cousine germaine à 47 ans néo sein BRC1 [side]
+! la mère de sa cousine 3 fois néo du sein [side]

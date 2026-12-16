@@ -217,7 +217,7 @@ function textIndex(obj, i){
   if(oc_use !== undefined) {
     let oc_use_msg = ' ' + dico.pronom[sex];
     if(oc_use == 'N') {
-      oc_use_msg += " n'a pas pris de pillule contraceptive oestroprogestative"
+      oc_use_msg += " n'a pas pris de pillule contraceptive oestroprogestative."
     } else {
       oc_use_msg += " a pris une pillule contraceptive oestroprogestative"
       let oc_use_yrs = oc_use.replace("<","").split(':');
@@ -228,11 +228,16 @@ function textIndex(obj, i){
     }
     msg += oc_use_msg;
   }
-  if(mht_use !== undefined)
+  if(mht_use === 'N')
+    msg += ' ' + dico.pronom[sex] + " n'a pas pris de traitement hormonal substitutif.";
+  else if(mht_use !== undefined) {
     msg += ' ' + dico.pronom[sex] + " a bénéficié d'un traitement hormonal substitutif";
+    if(mht_use === 'F') msg += " (arrêté depuis plus de cinq ans)";
+    else if(obj[i]['mht_use_type']) msg += (mht_use === 'E' ? " par œstrogènes seuls" : '') + " (au cours des cinq dernières années)";
     msg += (obj[i]['mht_use_yrs'] !== undefined ? ' pendant une durée cumulée de '+obj[i]['mht_use_yrs']+' ans.':'.')
+  }
   if(bmi !== undefined)
-    msg += " Son IMC est calculé à "+bmi.replace('.',',') +" kg/m².";
+    msg += " Son IMC est calculé à "+String(bmi).replace('.',',') +" kg/m².";
   if(hgt !== undefined)
     msg += " Sa taille est de "+hgt+" cm.";
   if(wgt !== undefined)
@@ -248,7 +253,8 @@ function textIndex(obj, i){
   if(endo !== undefined)
     msg += ' ' + dico.pronom[sex] + "\n##endo="+endo+".";
 
-  msg=msg.slice(0,-1)   //remove last dot
+  msg = msg.replace(/\.{2,}/g, '.');
+  if(msg === '.') msg = '';   // nothing to add
 
   // // add genetic test if positive
   let tests = ['brca1', 'brca2', 'palb2', 'atm', 'chek2', 'rad51d', 'rad51c', 'brip1'];
