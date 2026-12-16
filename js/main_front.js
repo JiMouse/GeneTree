@@ -23,8 +23,10 @@ var cols = [
     data: 'Age',
     type: 'numeric'
     }, {
-    data: 'Yob',
-    type: 'numeric'
+    data: 'Yob',   // a year or a full date (js/main.js)
+    type: 'numeric',
+    display: birthCellText,
+    expand: birthCellChanges
     }, {
     data: 'Option',
     type: 'dropdown',

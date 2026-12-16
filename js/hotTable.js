@@ -64,6 +64,14 @@ document.addEventListener("DOMContentLoaded", function() {
                     if ((col == 'Age' || col == 'Yob') && (dead != 1)) {
                         newValue = changes[0][3];
                         if(newValue=="" || newValue==null) {return;}
+                        // full date of birth known: its age today changes nothing; another age replaces the
+                        // date by a year (dbirth emptied with it: js/main.js, birthCellChanges)
+                        let dbirth = this.getDataAtRowProp(row, 'dbirth');
+                        if (col == 'Age' && dbirth) {
+                            let b = readBirthDate(dbirth);
+                            if (!b || String(b.age) !== String(newValue)) this.setDataAtRowProp(row, 'Yob', new Date().getFullYear() - newValue);
+                            return;
+                        }
                         var today = new Date();
                         var y = today.getFullYear();
                         if (!setter) {

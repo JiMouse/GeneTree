@@ -883,7 +883,7 @@
 			var label = opts.labels[ilab];
 			addLabel(opts, node, ".25em", (opts.name_below ? 0 : -(0.7 * opts.symbol_size)),
 				function(d) {
-					if(!d.data[label] || (label === 'yob' && d.data.hasOwnProperty('dbirth'))) // not return year if full year is specified
+					if(!d.data[label] || (label === 'yob' && d.data.dbirth)) // not return year if full year is specified
 						return;
 					if(label === 'civil_name' && d.data.civil_name === d.data.display_name) return; // already shown as the name
 					if(label === 'comment' && !show_comments) return; // hidden by the user
@@ -909,7 +909,7 @@
 							// Bennett: "SB 26 wk"; in French "MFIU 26 SA" (the term is written in the comment)
 							var L = (typeof lang !== 'undefined' && lang) || {}, term = stillbirthTerm(d.data);
 							return (L.stillbirth_label || 'SB') + (term ? ' ' + term + ' ' + (L.stillbirth_term || 'wk') : '');
-						} else if(label === 'yob' && d.data.hasOwnProperty('dbirth')) { // not return year if full year is specified
+						} else if(label === 'yob' && d.data.dbirth) { // not return year if full year is specified
 							return
 						} else if(label === 'civil_name' && d.data.civil_name === d.data.display_name) { // already shown as the name
 							return
