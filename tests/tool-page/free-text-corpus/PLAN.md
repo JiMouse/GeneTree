@@ -416,3 +416,13 @@ Les textes 77 et 78 ont rejoint le corpus : **78/78 justes**, 639/639 personnes,
 6. **D17**, « cause non connue » et « âge inconnu » qui ne sont pas des maladies, **D19**, « autolyse » en commentaire, « née ne 1939 » (faute de frappe).
 
 Limite : « Elle était accompagnée de son conjoint, M. … » est signalé (« de son conjoint »), sans conséquence sur l'arbre.
+
+### 16/12/2026, texte 79 : en-tête de formulaire
+
+Demande de l'utilisateur, réécrite (nom, prénom inventés) : « Nom : … Prénom : … DDN : … Sexe masculin carcinome rénal à cellules claires de grade III … » sur une ligne. Avant : aucune identité lue, la maladie signalée (orpheline).
+
+1. **En-tête de formulaire** (une ligne ou un champ par ligne : nom, nom de naissance, nom usuel, prénom, DDN / date de naissance / né(e) le, sexe, âge, IPP) : Nom Prénom, date de naissance, âge et sexe du cas index. Le nom usuel passe avant le nom de naissance. Pas si un apparenté est nommé avant, ni si « Lien : … » suit ; une date qui n'existe pas (31/02) est signalée.
+2. **La maladie écrite juste après, sans sujet**, est celle du cas index, jusqu'au premier apparenté ou à « Antécédents familiaux ». Avec un grade, un stade ou une taille, ses mots sont gardés en commentaire (le tableau n'a que « cancer rein »).
+3. « à cellules claires », « à petites cellules » font partie du nom de la maladie : l'âge qui suit est lu.
+
+Non-régression : 319 textes (corpus, fixtures, textes des tests), en français et en anglais : aucune sortie ne change.

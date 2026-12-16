@@ -15,7 +15,7 @@
     'use strict';
 
     // Shown beside the "beta" label in GeneTree and GenoTree: change it with the rules.
-    var UPDATED = '2026-12-14';
+    var UPDATED = '2026-12-16';
 
     // ------------------------------------------------------------------ text
 
@@ -473,7 +473,8 @@
     var CANCER_ORGAN_FIRST = /\b(breast|ovarian|prostate|pancreatic|colon|colorectal|bowel|stomach|gastric|lung|uterine|endometrial|kidney|renal|liver|skin|thyroid|bladder|brain|cervical)\s+(?:cancer|carcinoma|tumou?r|ca)s?\b/g;
     var TRIGGER = /\b(?:atteinte?s?(?:\s+(?:d|de|du|des|par))?|porteu(?:r|se)s?\s+(?:d|de|du|des)|souffr\w*\s+(?:d|de|du|des)|(?:suivie?s?|traitee?s?|operee?s?|hospitalisee?s?)\s+pour|operee?s?\s+(?=(?:de|d|du|des)\s)|(?:a|ai|avait|avais|ont|avaient|aurait)\s+(?:eu|fait|presente|developpe|contracte)|(?:a|ai|avait|avais|ont|avaient)(?=\s+(?:(?:aussi|egalement|deja|also)\s+)?(?:un|une|des)\s)|presentait|presentant|presente|diagnostic\s+(?:d|de)|pathologies?\s*:|(?:decedee?s?|dcd|morte?s?|deces)(?:\s+(?:subitement|brutalement|brusquement|soudainement|accidentellement|suddenly))?(?:\s+(?:a|at)\s+\d{1,3}\s*ans?)?\s+(?:d|de|des|du|des suites d|suite a|par)|diagnosed with|suffer\w* from|died (?:of|from)|affected by|(?:has|had|have)(?: had)?|with|avec(?=\s+(?!(?:son|sa|ses|le|la|les|l|leur|leurs|lui|elle|eux|deux|trois|quatre|cinq|nouve\w*|autre\w*)\b)[a-z]))\b/g;
     var ARTICLE = /^\s*(?:(?:un|une|des|d|de|du|la|le|l|les|a|an|the|aussi|egalement|deja|also|already)\s+)+/;
-    var BOUNDARY = /\s+(?:a|at|aged?|vers|entre|between|en|et|debutee?s?|commencee?s?|apparue?s?|and|dont|puis|depuis|diagnostiquee?s?|decedee?s?|dcd|morte?s?|died|chez|qui|mais|but|in|il|elle|ils|elles|donc|alors|euh|so)\b|[,;:()]|\s+\d+\s*(?:ans|an|a|years?|y|yo)\b|\s+\d{1,3}(?=\s*(?:ans\s*)?(?:,|et|and)\s*\d{1,3}\s*(?:ans|years?)\b)|\s+\d{2,3}\s*$/;
+    // not "à cellules claires", "à petites cellules": part of the name of the disease
+    var BOUNDARY = /\s+(?:a(?!\s+(?:petites? |grandes? )?cellules\b)|at|aged?|vers|entre|between|en|et|debutee?s?|commencee?s?|apparue?s?|and|dont|puis|depuis|diagnostiquee?s?|decedee?s?|dcd|morte?s?|died|chez|qui|mais|but|in|il|elle|ils|elles|donc|alors|euh|so)\b|[,;:()]|\s+\d+\s*(?:ans|an|a|years?|y|yo)\b|\s+\d{1,3}(?=\s*(?:ans\s*)?(?:,|et|and)\s*\d{1,3}\s*(?:ans|years?)\b)|\s+\d{2,3}\s*$/;
     var NOT_A_DISEASE = /^(?:(?:un )?age (?:tres )?avance|(?:un |de |des )?faits? de guerre|(?:la )?guerre|developpement (?:psychomoteur )?normal|(?:la |cette |une )?mutation(?: familiale)?|(?:premier|premiere|second|seconde|deuxieme|autre)\s+(?:mariage|union)\b.*|paternal|maternal|paternel\w*|maternel\w*|good health|healthy|bonne sante|sante|rien|ras|neant|(?:une? |des )?(?:recidive|rechute|metastase|relapse|recurrence|suivi|surveillance|traitement|chimiotherapie)\w*\b.*|aucun\w*|pas|probleme\w*|antecedents?|(?:une? )?cause (?:non |in)\w+.*|(?:un )?age (?:inconnu|non connu|non precise|indetermine)\w*|enfants?|ans?|age|frere|soeur|fils|fille|oncle|tante|pere|mere|vie|ete|\d.*)$/;
     var NEGATION = /\b(?:pas|aucun\w*|sans|ni|jamais|no|not|without|never)\b[^,;]{0,12}$/;
     var DEATH = /\b(?:decedee?s?|dcd|morte?s?|deces|died|deceased|dead|d(?=\s+\d{1,3}\b))\b(?!-)(?!\s+f?oetal)/g;   // not "mort fœtale in utero"
@@ -957,7 +958,96 @@
         return out;
     }
 
+    // "Nom : MARVELIN   Prénom : Lucas   DDN : 07/07/1978   Sexe masculin …": the header of a form, copied on one
+    // line or one field per line. Returns the index case's identity and where the header starts and ends,
+    // or null (no such header, or the one of a relative).
+    var LETTER = 'A-Za-zÀ-ÖØ-öø-ÿŒœ';
+    var FORM_FIELDS = [
+        // "Nom :" needs its colon (or a tab, or a wide space): "nom" is also a word of the language
+        { key: 'both', re: "(?:nom\\s*(?:et|,|\\/|-)?\\s*pr[ée]noms?|full name)", sep: 1 },
+        { key: 'usual', re: "(?:nom (?:usuel|marital|d['’ ]usage|d['’ ][ée]pouse))", sep: 1 },
+        { key: 'birthName', re: '(?:nom (?:de naissance|de jeune fille|patronymique)|maiden name)', sep: 1 },
+        { key: 'name', re: '(?:nom(?: de famille)?|surname|last name|family name)', sep: 1 },
+        { key: 'first', re: '(?:pr[ée]noms?|first names?|given names?)', sep: 1 },
+        { key: 'dbirth', re: '(?:ddn|d\\.d\\.n\\.?|date de naissance|n[ée]\\(e\\)(?: le)?|n[ée]e? le|dob|date of birth)' },
+        { key: 'sex', re: '(?:sexe|sex|genre|gender)' },
+        { key: 'age', re: '(?:[âa]ge)', sep: 1 },
+        { key: 'number', re: '(?:ipp|nip|nda|n° ?(?:de )?dossier)', sep: 1 }
+    ].map(function (f) { f.re = new RegExp('^' + f.re + '(?![' + LETTER + '])' + (f.sep ? '(?:[ \\t]*:|[ \\t]*\\t|[ \\t]{2,})' : '[ \\t]*:?') + '[ \\t]*', 'i'); return f; });
+    var FORM_NAME = new RegExp('^[' + LETTER + "][" + LETTER + "'’-]*(?: (?:(?:de|du|des|la|le|van|von|el|ben) |d['’])*[" + UP + '][' + LETTER + "'’-]*){0,4}");
+    var FORM_DATE = new RegExp('^(\\d{1,2})(?:er)?(?:[ \\t]*[\\/.-][ \\t]*(\\d{1,2})[ \\t]*[\\/.-][ \\t]*|[ \\t]+([' + LETTER + ']+)[ \\t]+)(\\d{4})(?!\\d)');
+    function formFieldAt(rest) {
+        for (var i = 0; i < FORM_FIELDS.length; i++) {
+            var m = rest.match(FORM_FIELDS[i].re);
+            if (m) return { key: FORM_FIELDS[i].key, length: m[0].length };
+        }
+        return null;
+    }
+    function formHeader(src) {
+        src = String(src || '');
+        var start = -1, line = /(?:^|\n)[ \t>*•-]*/g, m;
+        while (start < 0 && (m = line.exec(src)) !== null) {
+            var at = m.index + m[0].length, first = formFieldAt(src.slice(at));
+            if (first && /^(?:both|usual|birthName|name|first)$/.test(first.key)) start = at;
+            if (!m[0].length) line.lastIndex++;
+        }
+        // after a relative ("Mère\nNom : …"): not the index case's
+        if (start < 0 || new RegExp('\\b(?:peres?|meres?|parents?|father|mother|conjointe?|' + KIN.map(function (k) { return k.re; }).join('|') + ')\\b').test(normalise(src.slice(0, start)).text)) return null;
+        var got = {}, pos = start, end = start, bad = '';
+        for (;;) {
+            pos += src.slice(pos).match(/^[\s,;|•*-]*/)[0].length;
+            var field = formFieldAt(src.slice(pos));
+            if (!field || got[field.key] !== undefined) break;       // a second "Nom :": someone else's form
+            pos += field.length;
+            var rest = src.slice(pos), v = null;
+            if (field.key === 'dbirth') {
+                v = rest.match(FORM_DATE);
+                var month = v && (v[2] ? parseInt(v[2], 10) : MONTHS[normalise(v[3]).text]), day = v && parseInt(v[1], 10), yr = v && parseInt(v[4], 10);
+                // a date that does not exist ("31/02/1978"): listed for the user
+                if (/^\d/.test(rest) && !(v && month >= 1 && month <= 12 && day >= 1 && day <= new Date(yr, month, 0).getDate() && yr >= 1900 && yr <= 2100)) {
+                    v = rest.match(/^[\d\/.-]+/);
+                    bad = src.slice(pos - field.length, pos + v[0].length).trim();
+                    got.dbirth = null;
+                } else got.dbirth = v ? { day: day, month: month, yob: yr } : null;
+            } else if (field.key === 'sex') {
+                v = rest.match(new RegExp('^(masculin|homme|male|man|f[ée]minin|femme|female|woman|[mhf])(?![' + LETTER + '])(?![ \\t]*[\\/☐☑☒□■][ \\t]*[mhf]?)', 'i'));   // not "M / F", a box to tick
+                got.sex = v ? (/^(?:m$|h|ma)/i.test(v[1]) ? 'M' : 'F') : '';
+            } else if (field.key === 'age') { v = rest.match(/^\d{1,3}(?:[ \t]*ans?\b)?/i); got.age = v ? parseInt(v[0], 10) : null; }
+            else if (field.key === 'number') { v = rest.match(/^[\w.\/-]+/); got.number = ''; }
+            else {
+                // an empty field ("Nom usuel :  Prénom : Lucie") is followed by the next one
+                if (!formFieldAt(rest)) v = rest.match(FORM_NAME);
+                // the next label is not part of the name ("Nom : MARVELIN Prénom : Lucas")
+                if (v) for (var i = 1; i < v[0].length; i++) if (v[0][i - 1] === ' ' && formFieldAt(rest.slice(i))) { v = [v[0].slice(0, i)]; break; }
+                got[field.key] = v ? v[0].trim() : '';
+            }
+            pos += v ? v[0].length : 0;
+            end = pos;
+        }
+        var surname = got.usual || got.name || got.birthName || '', given = got.first || '';
+        if (got.both) {                                              // surname in capitals, as after "Madame"
+            var words = got.both.split(/\s+/), caps = words.filter(function (w) { return w === w.toUpperCase(); });
+            surname = caps.length && caps.length < words.length ? caps.join(' ') : got.both;
+            given = caps.length && caps.length < words.length ? words.filter(function (w) { return caps.indexOf(w) < 0; }).join(' ') : '';
+        }
+        // at least two fields of an identity; "Lien : mère" next: the form of a relative
+        if (!surname && !given) return null;
+        if (!(surname && given) && !got.both && !got.dbirth) return null;
+        if (/^[\s,;|•*-]*(?:lien|parent[ée]|relation)/i.test(src.slice(end))) return null;
+        var id = { sex: got.sex || '', civilName: (surname + ' ' + given).trim() }, two = function (n) { return (n < 10 ? '0' : '') + n; };
+        if (got.dbirth) {
+            id.day = got.dbirth.day; id.month = got.dbirth.month; id.yob = got.dbirth.yob;
+            id.dbirth = two(id.day) + '/' + two(id.month) + '/' + id.yob;
+        }
+        return { start: start, end: end, identity: id, age: got.age || null, bad: bad };
+    }
+    // grade, stage, size, margins: kept in the comment, the table has only the name of the disease
+    var PATHOLOGY = /\b(?:grades?|stades?|stage|gleason|sbr|isup|fuhrman|[cpy]{0,3}t[0-4](?:[a-d]|is)?(?:n[0-3x])?(?:m[01x])?|r[0-2]|her2|rh[+-]?|\d+(?:[.,\/]\d+)?\s*[mc]m)(?![a-z])/;
+
     function parseFamilyText(text) {
+        // the header of a form is read apart, then left blank (same length: the positions stay those of the text)
+        var form = formHeader(text);
+        if (form) text = text.slice(0, form.start) + text.slice(form.start, form.end).replace(/./g, ' ') + text.slice(form.end);
         var norm = normalise(text);
         var persons = [], unhandled = [], groups = [], indexSex = '', branch = '';
         // the last man / woman named and the person the previous sentence was about, for
@@ -977,6 +1067,9 @@
         // "Histoire personnelle :" then "38 ans : cancer du sein gauche (…)", "2025 (55 ans) adénocarcinome…": the index case's,
         // until "Histoire familiale :"
         var personal = false;
+        // after the header of a form, "carcinome rénal … pT1a R0" alone is the index case's, until a relative is named
+        var formLead = !!form;
+        if (form && form.bad) unhandled.push({ text: form.bad, reason: 'date' });
         // the words of the name after a title ("Mme Claire VERNOUX"), to tell the index case from someone else
         function civilWords(at) {
             var m = CIVIL.exec(norm.src.slice(Math.max(0, at - 1)));
@@ -1101,6 +1194,7 @@
             if (lineFirst) otherLine = false;
             if (lineFirst && /^\s*(?:histoire|antecedents?|atcd)\s+(?:medica\w+\s+)?personnel\w*\b/.test(sentence)) personal = true;
             else if (lineFirst && /^\s*(?:histoire|antecedents?|atcd|contexte)\s+(?:familia\w*|familia)|^\s*(?:arbre|enquete) genealogique/.test(sentence)) personal = false;
+            if (formLead && (/\bfamil/.test(sentence) || toks.some(function (x) { return x.type !== 'pronoun' && !(x.roles && x.roles[0] === 'index'); }))) formLead = false;
             if (lineFirst && !(pendingSibship && /^\s*[-*•]/.test(sentence))) pendingSibship = null;
             // "Père de Mme Claire V. (the index case's daughter) né en 1938", "GPP de Mme Claire V.", "Enfants de Mme Claire V. :":
             // relatives of someone else, listed for the user with the rest of the line, never given to the index case's relatives
@@ -1685,7 +1779,15 @@
             } else if (!toks.length || !toks[0].chez) orphan.push(lead0);
             orphan.forEach(function (ranges) {
                 var v = new View(norm, ranges), a = attributes(v);
-                if (personal && !toks.length && (a.diseases.length || a.notes.length || a.genes.length)) {
+                if ((personal || formLead) && !toks.length && (a.diseases.length || a.notes.length || a.genes.length)) {
+                    if (formLead && a.diseases.length) {
+                        var said = v.text.slice(a.diseases[0].at);
+                        if (PATHOLOGY.test(said)) {
+                            var detail = v.original(a.diseases[0].at, v.text.length).replace(/^[^:,;()]{0,40}:\s*/, '').replace(/[\s,:]+$/, '');
+                            a.notes.push(detail);
+                            a.genes = a.genes.filter(function (g) { return detail.toUpperCase().indexOf(g) < 0; });   // "BRCA2+": said once
+                        }
+                    }
                     // the age or the year that opens the line: "38 ans : cancer…", "2025 (55 ans) adénocarcinome…", "2016 : …"
                     var lead = v.text.match(/^\s*(?:((?:19|20)\d\d)\s*(?:\(\s*(\d{1,3})\s*ans?\s*\))?|(\d{1,3})\s*ans?)\s*(?::|-|,)?/);
                     a.diseases.forEach(function (d) {
@@ -1726,6 +1828,11 @@
             for (var gk = kids; gk < parseInt(gpx[2], 10) && gk < 15; gk++) person({ role: 'child', sex: 'U', match: true });
         }
         var id = civilOfIndex ? identity(norm.src.slice(civilOfIndex.at)) : null;
+        if (form) {
+            id = form.identity;
+            if (id.sex) tableSex = id.sex;
+            if (form.age && !id.dbirth && role('index').attrs.age == null) role('index').attrs.age = form.age;
+        }
         if (id && !indexSex) indexSex = id.sex;
         return { persons: persons, unhandled: unhandled, indexSex: indexSex, indexSexCivil: tableSex || civilSex || (id ? id.sex : ''), identity: id };
     }
@@ -1961,7 +2068,7 @@
             // "BRCA2+": in the comment (the table has no column for it; the CanRisk test type is not said);
             // "AVP", "sigmoïdectomie pour inflammation (53)": there too
             (a.genes || []).concat(a.notes || []).forEach(function (g) {
-                var has = String(r.comment || '').split(/\s*,\s*/).indexOf(g) >= 0;
+                var has = String(r.comment || '').split(/\s*,\s*/).indexOf(g) >= 0 || (g.indexOf(',') >= 0 && String(r.comment || '').indexOf(g) >= 0);
                 if (!has) r.comment = (r.comment ? r.comment + ', ' : '') + g;
                 if (!has) note(r, g);
             });

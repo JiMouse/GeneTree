@@ -37,6 +37,25 @@ same('Son père a 2 frères et une sœur, sa mère a trois sœurs.',
   '+Grand-Père pat / +Grand-Mère pat / +Oncle pat / +Oncle pat2 / +Tante pat / +Grand-Père mat / +Grand-Mère mat / +Tante mat / +Tante mat2 / +Tante mat3');
 same('côté paternel : 2 oncles. Côté maternel, une tante.', '+Grand-Père pat / +Grand-Mère pat / +Oncle pat / +Oncle pat2 / +Grand-Père mat / +Grand-Mère mat / +Tante mat');
 same('fils unique, pas d\'enfant', '');
+// the header of a form (invented names): the index case's identity, then a disease written right after
+same('Nom : MARVELIN  \t\tPrénom :   Lucas   \t\tDDN :   07/07/1978\tSexe    masculin carcinome rénal à cellules claires de grade III de 33 mm de stade pT1a R0',
+  '~Index: homme, MARVELIN Lucas, né(e) le 07/07/1978 (48 ans), cancer rein, carcinome rénal à cellules claires de grade III de 33 mm de stade pT1a R0');
+same('Nom : MARVELIN\nPrénom : Lucie\nDDN : 07/07/1978\nSexe : F\nCommentaire : cancer du sein à 41 ans\nMère : cancer ovaire 60 ans',
+  '~Index: MARVELIN Lucie, né(e) le 07/07/1978 (48 ans), cancer sein (41 ans) / ~Mère: cancer ovaire (60 ans)');
+same('Nom de naissance : MARVELIN\tNom usuel : DURANT\tPrénom : Lucie\tNé(e) le : 7/7/1978\tSexe : Féminin\nCancer du sein en 2019',
+  '~Index: DURANT Lucie, né(e) le 07/07/1978 (48 ans), cancer sein (41 ans)');
+same('Nom et prénom : MARVELIN Lucas\nDate de naissance : 3 mars 1960', '~Index: MARVELIN Lucas, né(e) le 03/03/1960 (66 ans)');
+same('Nom : MARVELIN Prénom : Lucas DDN : 31/02/1978 Sexe : M', '~Index: homme, MARVELIN Lucas ! DDN : 31/02/1978 [date]');
+same('Nom : MARVELIN Prénom : Lucie DDN : 07/07/1978\nAntécédents familiaux : cancer du sein',
+  '~Index: MARVELIN Lucie, né(e) le 07/07/1978 (48 ans) ! Antécédents familiaux : cancer du sein [orphan]');
+same('Mère\nNom : MARVELIN Prénom : Lucie DDN : 07/07/1948\nCancer du sein', ' ! Cancer du sein [orphan]');   // the form of a relative: not the index case's
+same('Elle a eu un carcinome rénal à cellules claires à 45 ans.', '~Index: cancer rein (45 ans)');
+unit('a form header applied twice (D4): nothing more', () => {
+  const t = 'Nom : MARVELIN Prénom : Lucas DDN : 07/07/1978 Sexe : M carcinome rénal à cellules claires à 45 ans, grade III, pT1a';
+  const a = plan(t), b = plan(t, fr, a.rows);
+  expect(a.rows[0].comment === 'carcinome rénal à cellules claires à 45 ans, grade III, pT1a' && a.rows[0].Age1 === '45', JSON.stringify(a.rows[0]));
+  expect(JSON.stringify(a.rows) === JSON.stringify(b.rows) && !b.lines.length, summary(b));
+});
 // half-siblings
 same('Il a un demi-frère paternel et 2 demi-sœurs du côté de sa mère.',
   '+Autre conjointe du père / +Demi-frère pat / +Autre conjoint de la mère / +Demi-sœur mat / +Demi-sœur mat2');

@@ -1,6 +1,6 @@
 # Résultats du corpus texte libre
 
-`js/text-family.js` du 2026-12-14. 78/78 textes justes · personnes 639/639 (100 %) · détails 657/657 (100 %) · en trop 0 · signalés 17/17.
+`js/text-family.js` du 2026-12-16. 79/79 textes justes · personnes 644/644 (100 %) · détails 665/665 (100 %) · en trop 0 · signalés 17/17.
 
 | Texte | | Personnes | Détails | En trop | Signalés |
 |---|---|---|---|---|---|
@@ -82,3 +82,4 @@
 | 76-histoire-mere-et-branche-conjoint | OK | 22/22 | 27/27 | 0 | 4/4 |
 | 77-courrier-sein-trois-cancers | OK | 31/31 | 53/53 | 0 |  |
 | 78-courrier-lynch-teleconsultation | OK | 33/33 | 30/30 | 0 |  |
+| 79-entete-de-formulaire | OK | 5/5 | 8/8 | 0 |  |
