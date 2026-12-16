@@ -11,7 +11,7 @@ $(document).ready(function(){
 		var wide = w >= 760;
 		return {
 			wide: wide,
-			width: wide ? Math.min(860, w - 40) : (w > 400 ? 480 : w - 30),
+			width: wide ? Math.min(860, w - 40) : Math.min(480, w - 30),
 			maxHeight: Math.max(400, h - 40)
 		};
 	}
@@ -36,47 +36,19 @@ $(document).ready(function(){
 	$(".gt-info-dialog .ui-dialog-buttonset .ui-button").removeClass('custom-btn')
 		.first().addClass('gt-tb-btn gt-tb-primary').end().last().addClass('gt-tb-btn');
 
+	// The person shown: obj is a working copy of the table, index his/her row in it, before the row as it was when
+	// the box opened. "Sauvegarder" writes in the table, as it is then, only what the box changed.
+	var before = null, probandChanged = false, fromEditor = false;
+	var GENE_TESTS = ['brca1', 'brca2', 'palb2', 'atm', 'chek2', 'rad51d', 'rad51c', 'brip1'];
+	var NO_BY_DEFAULT = ['ovary2', 'mast2'];	// lists without "-": "Non" unless said otherwise
+	var $info = $( "#supp_info" );
+	function clone(o) { return JSON.parse(JSON.stringify(o)); }
+	function sexRadios() { return $info.find('input[name=sex]'); }	// the person editor of the drawing has its own "sex"
+
 	//switch proband
-	var probandSwith_dialog;
-	function setProband(dataset, display_name, is_proband) {
-		$.each(dataset, function(_i, p) {
-			if (display_name === p.Name)
-				p.proband = is_proband;
-			else
-				delete p.proband;
-		});
-	}
-
 	$("#proband").on('click', function() {
-		if($(this).is(':checked')) {
-			probandSwith_dialog.dialog( "open" );
-		}
-	});
-
-	// Set onclick action
-	$( "#supp_edit_info" ).on( "click", function() {
-		//load hot and selected row
-		var hotObj=hot
-
-		if(typeof(hotObj) !== 'undefined') {
-			obj = JSON.parse(JSON.stringify(hotObj.getSourceData()));
-			var sel = hotObj.getSelectedLast();
-			index = sel ? sel[0] : 0; //selected row
-			// the selection can point past the end of the table (e.g. after a reset)
-			if(!(index >= 0 && index < obj.length)) index = 0;
-		}
-
-		//name
-		var name = obj[index]['Name'];
-		$( "#form_id_name" ).val(name);
-
-		//proband
-		let proband = obj[index].hasOwnProperty("proband");
-		$("#proband").prop("checked", proband);
-		$("#proband").prop("disabled", proband);
-
-		probandSwith_dialog = $('<div id="msgDialog">' + lang.probandSwith_dialog + '</div>').dialog({
-			autoOpen: false,
+		if(!$(this).is(':checked')) return;
+		$('<div id="msgDialog"></div>').text(lang.probandSwith_dialog).dialog({
 			title: lang.probandSwith_title,
 			width: 350,
 			// modal: true,
@@ -87,183 +59,176 @@ $(document).ready(function(){
 				// "ui-dialog-titlebar-close":"custom-btn",
 				"ui-dialog-content": "custom-background",
 				"ui-dialog-buttonpane": "custom-background"
-			},	
+			},
 			buttons: [{
 					text: "OK",
 					click: function() {
-						setProband(obj, name, true);
+						probandChanged = true;
 						$('#proband').prop("disabled", true);
-						$(probandSwith_dialog).dialog( "close" ); //$( this ) <= bug
-						// $( this ).dialog( "close" );
+						$( this ).dialog( "close" );
 					}
 				},{
 					text: lang.probandSwith_cancel,
-					click: function() {
-						$("#proband").prop('checked', false);
-						$("#proband").prop("disabled", false);
-						$(probandSwith_dialog).dialog( "close" );
-						// $( this ).dialog( "close" );
-					}
-				}]
-		});
-		$(".ui-dialog-buttonset .ui-button").addClass('custom-btn');
-
-		//civil_name
-		$( "#civil_name" ).val(obj[index]['civil_name']);
-
-		//Date of birth
-		$( "#dbirth" ).val(obj[index]['dbirth']);
-
-		$("#dbirth").inputmask({
-			alias: "datetime", inputFormat: "dd/mm/yyyy", placeholder: "jj/mm/aaaa"
-		})
-			
-		//Update linked fields ; age, yob, age at first birth
-		$('#dbirth').on('change', function() { 
-			//year of birth
-			let yob = $(this).val().split('/')[2];
-			if(yob!=undefined) {
-				obj[index]['Yob'] = yob;
-
-				//Age
-				var month = Number($(this).val().split('/')[1]) - 1;
-				var day = Number($(this).val().split('/')[0]);
-				var today = new Date();
-				var age = today.getFullYear() - yob;	
-
-				if (today.getMonth() < month || (today.getMonth() == month && today.getDate() < day)) {
-					age--;
-				}
-				obj[index]['Age'] = age
-
-				//update age at first birth
-				let first_birth = getOlderChild(obj,index)
-				if(first_birth!= undefined) {
-					first_birth=first_birth-Number(obj[index].Yob);
-					$( "#first_birth" ).val(first_birth);
-				}
+					click: function() { $( this ).dialog( "close" ); }
+				}],
+			close: function() {
+				if(!probandChanged) $("#proband").prop({checked: false, disabled: false});
+				$( this ).dialog( "destroy" ).remove();
 			}
 		});
-		
-		//sex
-		sex = obj[index]['Sex'];
-		$("input[name=sex][value="+sex+"]").prop("checked",true);
-		if(sex == undefined || sex == 'F') {
-			$( '#bc_pathology #gene_test' ).hide();
-			let clicked = $(this).find('a:first').attr('href');
-			if(clicked == '#canrisk' || clicked == undefined) $( '#canrisk' ).show()
-		} else {
-			$( '#canrisk' ).hide();
-		}
+		$(".ui-dialog-buttonset .ui-button").not('.gt-info-dialog .ui-button').addClass('custom-btn');
+	});
 
-		//comment
-		$( "#form_id_comment" ).val(obj[index]['comment']);
+	// every field empty, the first tab shown: nothing is left of the person shown before
+	function resetForm() {
+		$info.add('#oc_use_div, #alcohol_div, #mht_use_div').find('input, textarea, select').each(function() {
+			if(this.type === 'radio' || this.type === 'checkbox') this.checked = false;
+			else if(this.tagName === 'SELECT') this.value = $(this).find('option[value="-"]').length ? '-' : (NO_BY_DEFAULT.indexOf(this.id) >= 0 ? 'N' : this.value);
+			else this.value = '';
+		});
+		$('#select_all_gene_tests').val('reset');
+		$('#proband').prop('disabled', false);
+		$('#dbirth_msg').hide();
+		oc_use = undefined; alcohol = 0; mht_use = undefined;
+		probandChanged = false;
+	}
+
+	// another family (file, template, reset...): the person shown is no longer there
+	$(document).on('gtFamilyReplaced', function() {
+		if(dialog.dialog('isOpen')) dialog.dialog('close');
+		resetForm();
+		obj = undefined; index = undefined; before = null;
+	});
+
+	// one tab at a time; the CanRisk and pathology tabs are for women only
+	function showTab(href) {
+		$('#info .hideTab').hide();
+		$('#tablist .current').removeClass("current custom-btn-light");
+		$('#tablist a[href="' + href + '"]').addClass('current custom-btn-light');
+		$('#info ' + href).show();
+	}
+	function showTabsFor(s) {
+		sex = s;
+		$('#tablist a[href="#canrisk"], #tablist a[href="#bc_pathology"]').closest('li').toggle(s === 'F');
+		showTab(s === 'F' ? '#canrisk' : '#gene_test');
+	}
+	sexRadios().on('change', function() { showTabsFor(this.value); });
+
+	// children of the person (pregnancies not carried to term left out)
+	function childrenRows(rows, i) {
+		return rows.filter(function(r) {
+			return r.Sex != "U" && r.Option != 'FCS' && r.Option != 'IMG' &&
+				(r.FathID == rows[i].IndivID || r.MothID == rows[i].IndivID);
+		});
+	}
+	function year(v) { let n = Number(v); return /^\s*\d{4}\s*$/.test(String(v)) ? n : null; }
+	function showChildren(yob) {
+		let kids = childrenRows(obj, index),
+			years = kids.map(function(r) { return year(r.Yob); }).filter(function(y) { return y !== null; }),
+			first = years.length && year(yob) !== null ? Math.min.apply(null, years) - year(yob) : null;
+		$( "#parity" ).val(kids.length);
+		$( "#first_birth" ).val(first !== null && first > 0 ? first : '');
+	}
+
+	// height (cm) and weight (kg) -> BMI, as they are typed
+	function bmiFrom(hgt, wgt) {
+		let h = parseFloat(String(hgt).replace(',', '.')), w = parseFloat(String(wgt).replace(',', '.'));
+		return h > 0 && w > 0 ? (w / ((h/100)*(h/100))).toFixed(2) : '';
+	}
+	$('#hgt, #wgt').on('input change', function() {
+		let bmi = bmiFrom($('#hgt').val(), $('#wgt').val());
+		// a BMI read from a CanRisk file, without a weight, is kept
+		if(bmi !== '' || (before && before.wgt)) $('#bmi').val(bmi);
+	});
+
+	if($info.length) $("#dbirth").inputmask({
+		alias: "datetime", inputFormat: "dd/mm/yyyy", placeholder: "jj/mm/aaaa"
+	}).on('input change', function() {
+		let born = readBirthDate($(this).val());
+		$('#dbirth_msg').hide();
+		if(born && obj) showChildren(born.year);	// age at first birth
+	});
+
+	// Set onclick action
+	$( "#supp_edit_info" ).on( "click", function() {
+		let sel = hot.getSelectedLast();
+		openPersonInfo(sel ? sel[0] : 0); //selected row
+	});
+	// from the drawing: the person of the editor (js/widgets.js)
+	window.openPersonInfoById = function(name) {
+		let i = pedigree_util.getIdxByName(pedcache.current(opts), name);
+		if(window.tableTreeSync) tableTreeSync.toTable();	// someone just added on the drawing
+		let rows = hot.getSourceData(), row = rows.findIndex(function(r) { return String(r.IndivID) === String(name); });
+		// added on the drawing: the Id. made there became a number in the table, the rows keep their order
+		openPersonInfo(row >= 0 ? row : i, true);
+	};
+
+	function openPersonInfo(row, editor) {
+		resetForm();
+		obj = clone(hot.getSourceData());
+		// the selection can point past the end of the table (e.g. after a reset)
+		index = row >= 0 && row < obj.length ? row : 0;
+		before = clone(obj[index]);
+		fromEditor = !!editor;
+		let me = obj[index], has = function(v) { return v !== undefined && v !== null && v !== ''; };
+
+		//name
+		var name = me['Name'];
+		$( "#form_id_name" ).val(name);
+
+		//proband
+		let proband = me.proband === true || me.proband === 'true';
+		$("#proband").prop({checked: proband, disabled: proband});
+
+		//civil_name, date of birth, comment
+		$( "#civil_name" ).val(has(me['civil_name']) ? me['civil_name'] : '');
+		$( "#dbirth" ).val(has(me['dbirth']) ? me['dbirth'] : '');
+		$( "#form_id_comment" ).val(has(me['comment']) ? me['comment'] : '');
+
+		//sex
+		sexRadios().filter('[value="' + me['Sex'] + '"]').prop("checked",true);
+		showTabsFor(me['Sex']);
 
 		//genetic tests 
-		let tests = ['brca1', 'brca2', 'palb2', 'atm', 'chek2', 'rad51d', 'rad51c', 'brip1'];
-		for (let j = 0; j < tests.length; j++) {
-			if(obj[index].hasOwnProperty(tests[j]+'_gene_test')) {
-				$( '#'+tests[j]+'_gene_test' ).val(obj[index][tests[j]+'_gene_test']['type']);
-				$( '#'+tests[j]+'_gene_test'+'_result' ).val(obj[index][tests[j]+'_gene_test']['result']);	
-			}
-		};
+		GENE_TESTS.forEach(function(g) {
+			let t = me[g+'_gene_test'];
+			if(!t || !t.type) return;
+			$( '#'+g+'_gene_test' ).val(t.type);
+			$( '#'+g+'_gene_test_result' ).val(t.result);
+		});
 
-		//CanRisk
-		if(sex == 'F') {
-			$( "#menarche" ).val(obj[index]['menarche']);
-
-			$( "#parity" ).val(getChildNumber(obj, index).parity);
-			function getChildNumber(obj, i) {
-				// old_key  = ['FamID','Name','IndivID','FathID','MothID','Sex', 'Affected', 'Deceased','Yob', 'Age'];
-				let child = [];
-				for (var k = 0; k < obj.length; k++) {
-					if (obj[k].Sex == "U") continue
-					if (obj[k]['FathID'] == obj[i]['IndivID'] || obj[k]['MothID'] == obj[i]['IndivID']) {
-						if (obj[k]['Option']=='FCS' || obj[k]['Option']=='IMG' ) continue
-						child.push(k)
-					};
-				};
-				let result = {
-					parity:child.length,
-					index:child
-				}
-				return result
-			}
-
-			function getOlderChild(obj, index) {
-				if(getChildNumber(obj, index).parity>0) {
-					//find older child ?
-					let child = getChildNumber(obj, index).index;
-					for (var i = 0; i < child.length; i++) {
-						k = child[i];
-						if(obj[k].Yob == '' || obj[k].Yob == undefined) continue;
-						if(typeof older_child == 'undefined'){
-							var older_child = obj[k].Yob;
-						} else {
-							older_child = (Number(obj[k].Yob) < Number(older_child) ? obj[k].Yob : older_child);
-						}
-					};
-					return Number(older_child);
-				}
-			}	
-
-			//update first birth
-			let first_birth = getOlderChild(obj,index)
-			if(first_birth!= undefined) {
-				first_birth=first_birth-Number(obj[index].Yob);
-				$( "#first_birth" ).val(first_birth);
-			}
-
-			// CanRisk env. factors
-			// $( "#oc_use" ).val(obj[index]['oc_use']);
-			// $( "#mht_use" ).val(obj[index]['mht_use']);
-			$( "#bmi" ).val(obj[index]['bmi']);
-			// $( "#alcohol" ).val(obj[index]['alcohol']);
-			$( "#menopause" ).val(obj[index]['menopause']);
-			$( "#mdensity" ).val(obj[index]['mdensity']);
-			$( "#hgt" ).val(obj[index]['hgt']);
-			loadKeyObjectToJSform(obj,index, 'wgt');
-			$( "#tl" ).val(obj[index]['tl']);
-			$( "#endo" ).val(obj[index]['endo']);
-			$( "#ovary2" ).val(obj[index]['ovary2']);
-			$( "#mast2" ).val(obj[index]['mast2']);
-
-			//Anapath fields
-			$( "#er_bc_pathology" ).val(obj[index]['er_bc_pathology']);
-			$( "#pr_bc_pathology" ).val(obj[index]['pr_bc_pathology']);
-			$( "#her2_bc_pathology" ).val(obj[index]['her2_bc_pathology']);
-			$( "#ck14_bc_pathology" ).val(obj[index]['ck14_bc_pathology']);
-			$( "#ck56_bc_pathology" ).val(obj[index]['ck56_bc_pathology']);
-		}
+		//CanRisk and anapath fields
+		showChildren(me.Yob);
+		['menarche','bmi','menopause','mdensity','hgt','wgt','tl','endo','ovary2','mast2',
+			'er_bc_pathology','pr_bc_pathology','her2_bc_pathology','ck14_bc_pathology','ck56_bc_pathology'].forEach(function(key) {
+			if(has(me[key])) $( '#'+key ).val(me[key]);
+		});
+		// files saved before the BMI was computed, or with a height changed since
+		let bmi = bmiFrom(me.hgt, me.wgt);
+		if(bmi !== '') $( '#bmi' ).val(bmi);
 
 		//oc use
-		oc_use = obj[index]['oc_use'];
-		if(oc_use == undefined) {
-			$("#oc_use").val('-');
-		} else {
+		oc_use = me['oc_use'];
+		if(has(oc_use)) {
 			if(oc_use == 'N') {
 				$("#oc_use").val('N');
 			} else {
 				$("#oc_use").val('Y');
+				let parts = String(oc_use).replace("<","").split(':');
 				$("input[name=oc_usage][value=Yes]").prop("checked",true)
-				if(oc_use.replace("<","").split(':')[0] == 'C') {
-					$('input[name=oc_use_2_radio][value=Yes]').prop("checked",true)
-				} else {$('input[name=oc_use_2_radio][value=No]').prop("checked",true)}
-				$("input[name=OC_yrs_radio][value="+oc_use.replace("<","").split(':')[1]+"]").prop("checked",true)
+				$('input[name=oc_use_2_radio][value=' + (parts[0] == 'C' ? 'Yes' : 'No') + ']').prop("checked",true);
+				$("input[name=OC_yrs_radio]").filter(function() { return this.value === parts[1]; }).prop("checked",true);
 			}
 		}
 
 		//alcohol
-		alcohol = obj[index]['alcohol'];
-		if(alcohol>0) $("#alcohol").val('Y');
+		alcohol = me['alcohol'];
+		if(has(alcohol)) $("#alcohol").val(alcohol > 0 ? 'Y' : 'N');
 
 		//mht_use
-		mht_use = obj[index]['mht_use'];
-		if(mht_use>0) $("#mht_use").val('Y');
-
-		let n =0;
-		n = obj[index]['mht_use_yrs'];
-		if(n>0) $("#mht_use_yrs").val(n);
+		mht_use = me['mht_use'];
+		if(has(mht_use)) $("#mht_use").val(mht_use === 'N' ? 'N' : 'Y');
+		if(me['mht_use_yrs'] > 0) $("#mht_use_yrs").val(me['mht_use_yrs']);
 
 		//title
 		dialog.dialog({title: name})
@@ -272,14 +237,22 @@ $(document).ready(function(){
 		dialog.dialog( "option", { width: size.width, maxHeight: size.maxHeight });
 		dialog.dialog( "open" );
 		dialog.dialog( "option", "position", { my: "center", at: "center", of: window });
-	});
+	}
 
 	function updateHot() {
-		//update obj
-		//name
-		obj[index]['Name'] = $( "#form_id_name" ).val();
+		if(!before) return;
+		let me = obj[index];
 
-		//proband
+		//date of birth: a date that does not exist is not saved
+		let date = /\d/.test($( "#dbirth" ).val()) ? $( "#dbirth" ).val() : '', born = readBirthDate(date);
+		if(date !== '' && !born) {
+			$('#dbirth_msg').text(lang.ui_v_ddn).show();
+			$( "#dbirth" ).focus();
+			return;
+		}
+
+		//name
+		me['Name'] = $( "#form_id_name" ).val();
 
 		//civil_name
 		addKeyToObject(obj, index, 'civil_name')
@@ -287,70 +260,79 @@ $(document).ready(function(){
 		//"Nom Prénom" also becomes the name in the table and on the drawing,
 		//unless the name is one the user typed
 		let civil = $.trim($( "#civil_name" ).val() || '');
-		if (civil !== '' && isDefaultName(obj[index]['Name'], obj[index])) obj[index]['Name'] = civil;
+		if (civil !== '' && (isDefaultName(me['Name'], me) || (before.civil_name && me['Name'] === before.civil_name))) me['Name'] = civil;
 
-		//date of birth
-		addKeyToObject(obj, index, 'dbirth')
+		//date of birth, with the year of birth and the age (not the age at death)
+		if(!born) delete me['dbirth'];
+		else if(born.date !== before.dbirth) $.extend(me, birthCellChanges(born.date, me));
 
-		//sex
-		obj[index]['Sex'] = $('input[name="sex"]:checked').val();
+		//sex ("U": none of the two buttons)
+		let checked = sexRadios().filter(':checked').val();
+		if(checked) me['Sex'] = checked;
 
 		//comment
 		addKeyToObject(obj, index, 'comment', 'form_id_comment');
 
-		//height, weight and BMI
-		// addKeyToObject(obj, index, 'hgt');
-		// addKeyToObject(obj, index, 'wgt');
-		
-		//calculate BMI
-		let bmi;
-		if(obj[index].hasOwnProperty('wgt') && obj[index].hasOwnProperty('hgt')) {
-			bmi = Number(obj[index].wgt) / ((obj[index].hgt/100)*(obj[index].hgt/100));
-			obj[index]['bmi'] = bmi.toFixed(2);
-		}
-		
 		//genetic tests
-		let tests = ['brca1', 'brca2', 'palb2', 'atm', 'chek2', 'rad51d', 'rad51c', 'brip1'];
-		for (let j = 0; j < tests.length; j++) {
-			let key = tests[j]+'_gene_test',
-				test_type = $( "#"+key ).val(),
-				key_result = key+'_result',
-				test_result = $( "#"+key_result ).val();
-			
-			// delete empty field
-			if(test_type=="" || test_type=="-")
-				delete obj[index][key];
-			if(test_result=="" || test_result=="-")
-				delete obj[index][key_result];
-			
-			//update field
-			if((test_type === 'S' || test_type === 'T') && (test_result === 'P' || test_result === 'N'))
-				obj[index][key]= {'type': test_type, 'result': test_result};
-		};
+		GENE_TESTS.forEach(function(g) {
+			let type = $( '#'+g+'_gene_test' ).val(), result = $( '#'+g+'_gene_test_result' ).val();
+			if((type === 'S' || type === 'T') && (result === 'P' || result === 'N'))
+				me[g+'_gene_test'] = {'type': type, 'result': result};
+			else
+				delete me[g+'_gene_test'];
+		});
 
 		//CanRisk fields
-		sex = $('input[name="sex"]:checked').val();
-		if(sex == 'F') {
-			let Canriskfield=['menarche','parity','first_birth','menopause','mdensity','hgt','tl','endo', 'ovary2','mast2']; //except bmi ,'oc_use','alcohol','mht_use'
+		if(me['Sex'] == 'F') {
+			let Canriskfield=['menarche','parity','first_birth','menopause','mdensity','hgt','wgt','bmi','tl','endo', 'ovary2','mast2', //except 'oc_use','alcohol','mht_use'
+				'er_bc_pathology','pr_bc_pathology','her2_bc_pathology','ck14_bc_pathology','ck56_bc_pathology'];
 			for (let j = 0; j < Canriskfield.length; j++) {  
+				// "Non" shown by default, never chosen: not written
+				if(NO_BY_DEFAULT.indexOf(Canriskfield[j]) >= 0 && !(Canriskfield[j] in before) && $('#'+Canriskfield[j]).val() === 'N') continue;
 				addKeyToObject(obj, index, Canriskfield[j])
-			};
-
-			let anapath=['er_bc_pathology','pr_bc_pathology','her2_bc_pathology','ck14_bc_pathology','ck56_bc_pathology'];
-			for (let j = 0; j < anapath.length; j++) {  
-				addKeyToObject(obj, index, anapath[j])
 			};
 		}
 
+		//the table as it is now, with what changed here
+		let rows = clone(hot.getSourceData()),
+			i = rows.findIndex(function(r) { return String(r.IndivID) === String(before.IndivID); });
+		if(i < 0) { dialog.dialog( "close" ); return; }	// deleted meanwhile
+		Object.keys($.extend({}, before, me)).forEach(function(key) {
+			if(JSON.stringify(before[key]) === JSON.stringify(me[key])) return;
+			if(me[key] === undefined || me[key] === null) delete rows[i][key]; else rows[i][key] = me[key];
+		});
+		if(probandChanged) rows.forEach(function(r, j) { if(j === i) r.proband = true; else delete r.proband; });
+
+		//sex changed: the partners and the children follow, after the same question as in the table
+		let touched = me['Sex'] !== before.Sex ? changeSexInRows(rows, i) : [];
+		if(touched.length) {
+			confirmSexChange(rows, i, touched, function() { save(rows, i); }, function() {
+				sexRadios().prop('checked', false).filter('[value="' + before.Sex + '"]').prop('checked', true);
+				showTabsFor(before.Sex);
+			});
+			return;
+		}
+		save(rows, i);
+	}
+
+	function save(rows, i) {
+		let shown = fromEditor ? String(rows[i].IndivID) : $('#id_name').val();	// person of the editor of the drawing
 		//reinject in hot (whole table)
-		hot.loadData(obj);
+		hot.loadData(rows);
 
 		//close dialog
 		dialog.dialog( "close" );
+		before = null;
+
+		//the drawing at once, and its editor with the new values
+		if(window.tableTreeSync) {
+			tableTreeSync.toTree();
+			widgets.refreshEditor(opts, shown);
+		}
 	}
 
 	addKeyToObject=function(obj,i, key, jsname=key){
-		if($( "#"+jsname ).val()=="") {
+		if($( "#"+jsname ).val()=="" || $( "#"+jsname ).val()=="-") {	// "-": nothing chosen in a list
 			delete obj[i][key];
 		} else if($( "#"+jsname ).val()!=null && $( "#"+jsname ).val()!=undefined) {
 			obj[i][key]=$( "#"+jsname ).val();
@@ -362,18 +344,9 @@ $(document).ready(function(){
 	}
 
 	$('#tablist li').click(function(e) {
-		// let sex=$('input[name="sex"]:checked').val();
-		var clicked = $(this).find('a:first').attr('href');
-
-		//avoid canrisk appearance if not woman
-		if(clicked == '#canrisk' && sex != 'F') return
-
-	  	$('#info .hideTab').hide();
-	  	$('#tablist .current').removeClass("current custom-btn-light");
-	  	$(this).addClass('current custom-btn-light');
-	  	$('#info ' + clicked).fadeIn('fast');
-	  	e.preventDefault();
-	}).eq(0).addClass('current');
+		e.preventDefault();
+		showTab($(this).find('a:first').attr('href'));
+	});
 
 	// oc_use
 	dialogOc_use = $("#oc_use_div").dialog({
@@ -415,10 +388,10 @@ $(document).ready(function(){
 		if(oc_use_cat == "Y") {
 			$("input[name=oc_usage][value=Yes]").prop("checked",true)
 			dialogOc_use.dialog( "open" );
-		} else {
+		} else if(oc_use_cat == "N") {
 			oc_use="N";
 			obj[index]['oc_use']=oc_use;
-		}
+		} else delete obj[index]['oc_use'];
 	});
 
 	// alcohol
@@ -452,12 +425,12 @@ $(document).ready(function(){
 				if(!isNaN(shots)) alcohol += shots*(15.40)
 
 				obj[index]['alcohol']=alcohol;
-				if(alcohol==0) $("#alcohol").val("0")
+				if(alcohol==0) $("#alcohol").val("N")
 				$( this ).dialog( "close" );
 			},
 			"Annuler": function() {
 				obj[index]['alcohol']=0;
-				$("#alcohol").val("0")
+				$("#alcohol").val("N")
 				$( this ).dialog( "close" );
 			}
 		}
@@ -468,10 +441,10 @@ $(document).ready(function(){
 		let alcohol_cat =$("#alcohol").val();
 		if(alcohol_cat == "Y") {
 			dialogAlcohol.dialog( "open" );
-		} else {
+		} else if(alcohol_cat == "N") {
 			alcohol=0;
 			obj[index]['alcohol']=alcohol;
-		}
+		} else delete obj[index]['alcohol'];
 	});
 
 	// mht_use
@@ -509,10 +482,10 @@ $(document).ready(function(){
 		if(mht_use_cat == "Y") {
 			mht_use_section();
 			dialogMht_use.dialog( "open" );
-		} else {
+		} else if(mht_use_cat == "N") {
 			mht_use="N";
 			obj[index]['mht_use']=mht_use;
-		}
+		} else delete obj[index]['mht_use'];
 	});
 	function mht_use_section(){
 		$('#mhc_use_type').hide()

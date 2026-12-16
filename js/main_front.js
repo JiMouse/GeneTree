@@ -259,6 +259,7 @@ $(document).ready(function() {
                     data = FormatToTable(data);
                 }
             }
+            $(document).trigger('gtFamilyReplaced');
             hot.loadData(data);
             loadFromHot(); //Load pedigreeJS
             loadStory(); //load text
@@ -346,6 +347,10 @@ $(document).ready(function() {
         window.addEventListener('dragend', hideOverlay);
     }
 
+    // another family: "Ajouter des informations à un individu" (js/indexWidgets.js) closes and is emptied
+    $( "#nuclear, #extended1, #extended2, #submitCustomFam" ).click(function() {
+        $(document).trigger('gtFamilyReplaced');
+    });
     $( "#nuclear" ).click(function() {
         hot.loadData(JSON.parse(myDataSafe));
         loadFromHot();
@@ -424,10 +429,20 @@ $(document).ready(function() {
         $('#freeTextResult').empty().append($('<div>').css('color', 'green').text(lang.freeTextDone));
         freeTextUnhandled($('#freeTextResult'), plan.unhandled);
     });
-    $( "#freeTextClear" ).click(function() {
-        $('#freeText').val('').focus();
+    function clearFreeText() {
+        if ($('#freeTextDictate').attr('aria-pressed') === 'true') $('#freeTextDictate').click();   // the dictation would go on writing
+        $('#freeText').val('');
         $('#freeTextResult').empty();
         $('#freeTextApply').hide();
+    }
+    $( "#freeTextClear" ).click(function() {
+        clearFreeText();
+        $('#freeText').focus();
+    });
+    // "Réinitialiser", in the bar at the top or above the drawing
+    $(document).on('gtReset', function() {
+        clearFreeText();
+        $(document).trigger('gtFamilyReplaced');
     });
     $( "#freeText" ).on('keydown', function(e) {
         if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) $('#freeTextAnalyse').click();
@@ -482,6 +497,7 @@ $(document).ready(function() {
             buttons: [{
                 text: lang.continue,
                 click: function () {
+                    $(document).trigger('gtReset');
                     //reset data
                     hot.loadData(JSON.parse(myDataSafe));
                     
@@ -1347,8 +1363,7 @@ $(document).ready(function() {
 
     $('#save_canrisk_fromHot').on('click', function (e) {
         loadFromHot();
-        if(!canrisk_check(pedcache.current(opts))) return;
-        saveCanRisk();
+        downloadCanRisk(pedcache.current(opts));
 	});
 
     // patient page: draw the family from the questionnaire, sized to the pedigree column

@@ -173,6 +173,7 @@
 		$('#png_download').click(function(e) {
 			var svg = io.export_svg(opts);
 			if(!svg) return;
+			io.add_heading(svg, io.patient_name(opts));
 			setTimeout(function() {
 				//download jpg
 				var deferred = io.svg2png(svg, "pedigree", utils.isEdge()||utils.isIE());
@@ -350,6 +351,34 @@
 		$(white).attr({x: box.x, y: box.y, width: box.width, height: box.height, fill: '#fff'});
 		copy.prepend(white);
 		return copy;
+	};
+
+	// name of the index case: "Nom Prénom", or the name typed for him/her ('' for "Index")
+	io.patient_name = function(opts) {
+		var p = $.grep(pedcache.current(opts) || opts.dataset || [], function(q) { return q.proband; })[0];
+		if(!p) return '';
+		if($.trim(p.civil_name || '')) return $.trim(p.civil_name);
+		return isDefaultName(p.display_name, p) ? '' : $.trim(p.display_name);
+	};
+
+	// a line of text above the exported drawing (the picture is made larger, the family is not moved)
+	io.add_heading = function(svg, text) {
+		if(!text) return;
+		var box = svg.get(0).viewBox.baseVal;
+		if(!box || !box.width || !box.height) return;
+		var x = box.x, y = box.y, w = box.width, h = box.height;
+		var size = Math.max(18, Math.min(60, w/45)), band = size*2;
+		var context = document.createElement('canvas').getContext('2d');
+		context.font = 'bold ' + size + 'px Helvetica, Arial, sans-serif';
+		var width = Math.max(w, Math.ceil(context.measureText(text).width*1.05 + 2*size));	// a long name above a small family
+		x -= (width - w)/2; y -= band; w = width; h += band;
+		svg.get(0).setAttribute('viewBox', [x, y, w, h].join(' '));
+		svg.attr({width: Math.ceil(w), height: Math.ceil(h)});
+		svg.children('rect').first().attr({x: x, y: y, width: w, height: h});		// the white background
+		var line = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+		$(line).attr({x: x + w/2, y: y + size*1.4, 'text-anchor': 'middle', 'class': 'patient-name', fill: '#000'})
+			.css({'font-family': 'Helvetica, Arial, sans-serif', 'font-size': size + 'px', 'font-weight': 'bold'}).text(text);
+		svg.append(line);
 	};
 
 	// download the SVG to a file
