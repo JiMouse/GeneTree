@@ -161,6 +161,31 @@ test('9. the clinical history: the signs in words, the box "Codes", kept after r
   expect(await page.isChecked('#storyCodes') && /\[ORPHA:558\]/.test(await seen()), 'choice not kept: ' + await seen());
 });
 
+test('10. phenotype.html, without a pedigree: from the home page, text read, choices kept, codes copied, English, cleared', async (page, t) => {
+  const site = url.replace(/tool\.html.*/, '');
+  await page.goto(site + 'index.html', { waitUntil: 'networkidle' });
+  if (shots) await page.screenshot({ path: path.join(shots, '10-accueil.png'), fullPage: true });
+  await page.click('a.tool-card[href="phenotype.html"]'); await page.waitForSelector('#gtpFreeTextarea', { timeout: 15000 });
+  const actp = (a, id, val) => page.click(`#phenotypePage [data-gtp-action="${a}"]` + (id ? `[data-id="${id}"]` : '') + (val ? `[data-val="${val}"]` : ''));
+  await page.fill('#gtpFreeTextarea', "Retard psychomoteur, microcéphalie. Pas d'épilepsie. Sa mère a une scoliose.");
+  await page.waitForTimeout(300);
+  await actp('ext-sel', 'HP:0000252', 'off');
+  await actp('tab', null, 'catalog'); await actp('tab', null, 'freetext');
+  expect(await page.$eval('[data-gtp-action="ext-sel"][data-id="HP:0000252"][data-val="off"]', e => e.classList.contains('gtp-on')), 'choice lost on coming back');
+  await shot(page, '10-page');
+  await actp('ext-apply'); await page.check('#gtpInclExclCheck'); await actp('copy-codes');
+  expect(await page.evaluate(() => navigator.clipboard.readText()) === 'HP:0001263; NOT HP:0001250', await page.evaluate(() => navigator.clipboard.readText()));
+  expect(!(await page.$('.gtp-btn-pin, [data-gtp-action="save"], [data-gtp-action="close"], [data-gtp-action="dl-phenopacket-fam"]')), 'a control of the pedigree is left');
+  await shot(page, '10-dossier');
+  const [d] = await Promise.all([page.waitForEvent('download'), actp('dl-phenopacket-ind')]);
+  const pk = JSON.parse(fs.readFileSync(await d.path(), 'utf8'));
+  expect(pk.phenotypicFeatures.length === 2 && pk.subject.vitalStatus.status === 'UNKNOWN_STATUS', JSON.stringify(pk.subject));
+  await page.evaluate(() => document.getElementById('LangSetterEng').click()); await page.waitForTimeout(200);
+  expect(/Global developmental delay/.test(await page.textContent('#phenotypePage')) && /HPO terms/.test(await page.textContent('#pheno_title')), 'not in English');
+  await actp('reset'); await page.waitForTimeout(100);
+  expect(t.alerts.some(a => /Clear the text/.test(a)) && await page.inputValue('#gtpFreeTextarea') === '' && /0 HPO \+/.test(await page.textContent('#gtpHeader')), 'not cleared');
+});
+
 test('8. English; Escape asks before losing changes', async (page, t) => {
   await open(page); await search(page, 'seizure'); await act(page, 'hpo-status', 'HP:0001250', 'excluded');
   expect(/Seizure/.test(await page.textContent('#gtpCatalogList')), 'not in English');
