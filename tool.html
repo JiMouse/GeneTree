@@ -242,9 +242,60 @@
 	<div class="container gt-wide">
 		<!-- Table -->
 		<div class="panel">
-			<nav class="panel-heading" style="background-color: #f5e7db;">
+			<nav class="panel-heading gt-topbar">
 				<div class="container-fluid">
 					<ul class="nav navbar-nav form-inline">
+						<li>
+							<!-- new family: a standard structure, or a family in numbers -->
+							<div class="dropdown" id="dropdownFam">
+								<button class="btn btn-primary dropdown-toggle" type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+									<i class="fa fa-sitemap" aria-hidden="true"></i> <span class="lang" id="NewFam"></span> <span class="caret"></span>
+								</button>
+								<div class="dropdown-menu gt-fam-menu">
+									<div class="gt-fam-form">
+										<div class="nm-section nm-first"><span id="AddFamStructure" class="lang"></span></div>
+										<div class="nm-seg">
+											<label class="nm-seg-item"><input type="radio" name="optradio" id="nuclear"><span><span id="nuclear_1" class="lang"></span></span></label>
+											<label class="nm-seg-item"><input type="radio" name="optradio" id="extended1"><span>1<sup><span id="extended1_1" class="lang"></span></sup><span id="extended1_2" class="lang"></span></span></label>
+											<label class="nm-seg-item"><input type="radio" name="optradio" id="extended2"><span>2<sup><span id="extended2_1" class="lang"></span></sup><span id="extended2_2" class="lang"></span></span></label>
+										</div>
+
+										<div class="nm-section gt-fam-head">
+											<span id="AddFam" class="lang"></span>
+											<button type="button" id="clearFam" class="gt-icon-btn lang"><i class="fa fa-eraser" aria-hidden="true"></i></button>
+										</div>
+										<div class="gt-fam-grid">
+											<label class="nm-field gt-m"><span id="bro" class="lang"></span><input class="nm-input" type="number" id="brother" min="0" max="20" placeholder="0"></label>
+											<label class="nm-field gt-f"><span id="sis" class="lang"></span><input class="nm-input" type="number" id="sister" min="0" max="20" placeholder="0"></label>
+											<label class="nm-field"><span id="sibU" class="lang"></span><input class="nm-input" type="number" id="sibling" min="0" max="20" placeholder="0"></label>
+											<label class="nm-field gt-m"><span id="sons" class="lang"></span><input class="nm-input" type="number" id="son" min="0" max="20" placeholder="0"></label>
+											<label class="nm-field gt-f"><span id="daugh" class="lang"></span><input class="nm-input" type="number" id="daughter" min="0" max="20" placeholder="0"></label>
+											<label class="nm-field"><span id="childU" class="lang"></span><input class="nm-input" type="number" id="child" min="0" max="20" placeholder="0"></label>
+										</div>
+										<div class="gt-fam-branches">
+											<div>
+												<div class="gt-fam-sub"><span id="patBranch" class="lang"></span></div>
+												<div class="nm-grid2">
+													<label class="nm-field gt-m"><span id="unc" class="lang"></span><input class="nm-input" type="number" id="uncleP" min="0" max="20" placeholder="0"></label>
+													<label class="nm-field gt-f"><span id="aunt" class="lang"></span><input class="nm-input" type="number" id="auntP" min="0" max="20" placeholder="0"></label>
+												</div>
+											</div>
+											<div>
+												<div class="gt-fam-sub"><span id="matBranch" class="lang"></span></div>
+												<div class="nm-grid2">
+													<label class="nm-field gt-m"><span id="unc2" class="lang"></span><input class="nm-input" type="number" id="uncleM" min="0" max="20" placeholder="0"></label>
+													<label class="nm-field gt-f"><span id="aunt2" class="lang"></span><input class="nm-input" type="number" id="auntM" min="0" max="20" placeholder="0"></label>
+												</div>
+											</div>
+										</div>
+										<div class="gt-fam-actions">
+											<button type="button" id="submitAddBranch" class="gt-tb-btn lang"></button>
+											<button type="button" id="submitCustomFam" class="gt-tb-btn gt-tb-primary lang"></button>
+										</div>
+									</div>
+								</div>
+							</div>
+						</li>
 						<li>
 							<div id="file-selector" class="text-center" style="margin-right:5px;">
 								<input id="submitLoad" type="file" class="lang title"
@@ -257,7 +308,11 @@
 								#file-selector {
 									border: 1px solid transparent;
 									border-radius: 4px;
-									width: 354px;
+									max-width: 100%;
+									padding: 0 12px;
+									white-space: nowrap;
+									overflow: hidden;
+									text-overflow: ellipsis;
 									height: 34px;
 									color: #333;
 									background-color: #fff;
@@ -357,58 +412,10 @@
 		</div>
 
 
-		<!-- Toolbar of the table: new family, edit a person, add a relative, disease mode -->
+		<!-- Toolbar of the table: edit a person, add a relative, disease mode -->
 		<div class="row" style="padding:0px 20px 15px;">
 			<div id="gtToolbar" class="gt-toolbar">
 				<div class="gt-tb-group">
-					<div class="dropdown" id="dropdownFam">
-						<button class="gt-tb-btn gt-tb-primary dropdown-toggle" type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-							<i class="fa fa-sitemap" aria-hidden="true"></i><span class="lang" id="NewFam"></span><i class="fa fa-caret-down gt-tb-caret" aria-hidden="true"></i>
-						</button>
-						<div class="dropdown-menu gt-fam-menu">
-							<div class="gt-fam-form">
-								<div class="nm-section nm-first"><span id="AddFamStructure" class="lang"></span></div>
-								<div class="nm-seg">
-									<label class="nm-seg-item"><input type="radio" name="optradio" id="nuclear"><span><span id="nuclear_1" class="lang"></span></span></label>
-									<label class="nm-seg-item"><input type="radio" name="optradio" id="extended1"><span>1<sup><span id="extended1_1" class="lang"></span></sup><span id="extended1_2" class="lang"></span></span></label>
-									<label class="nm-seg-item"><input type="radio" name="optradio" id="extended2"><span>2<sup><span id="extended2_1" class="lang"></span></sup><span id="extended2_2" class="lang"></span></span></label>
-								</div>
-
-								<div class="nm-section gt-fam-head">
-									<span id="AddFam" class="lang"></span>
-									<button type="button" id="clearFam" class="gt-icon-btn lang"><i class="fa fa-eraser" aria-hidden="true"></i></button>
-								</div>
-								<div class="gt-fam-grid">
-									<label class="nm-field gt-m"><span id="bro" class="lang"></span><input class="nm-input" type="number" id="brother" min="0" max="20" placeholder="0"></label>
-									<label class="nm-field gt-f"><span id="sis" class="lang"></span><input class="nm-input" type="number" id="sister" min="0" max="20" placeholder="0"></label>
-									<label class="nm-field"><span id="sibU" class="lang"></span><input class="nm-input" type="number" id="sibling" min="0" max="20" placeholder="0"></label>
-									<label class="nm-field gt-m"><span id="sons" class="lang"></span><input class="nm-input" type="number" id="son" min="0" max="20" placeholder="0"></label>
-									<label class="nm-field gt-f"><span id="daugh" class="lang"></span><input class="nm-input" type="number" id="daughter" min="0" max="20" placeholder="0"></label>
-									<label class="nm-field"><span id="childU" class="lang"></span><input class="nm-input" type="number" id="child" min="0" max="20" placeholder="0"></label>
-								</div>
-								<div class="gt-fam-branches">
-									<div>
-										<div class="gt-fam-sub"><span id="patBranch" class="lang"></span></div>
-										<div class="nm-grid2">
-											<label class="nm-field gt-m"><span id="unc" class="lang"></span><input class="nm-input" type="number" id="uncleP" min="0" max="20" placeholder="0"></label>
-											<label class="nm-field gt-f"><span id="aunt" class="lang"></span><input class="nm-input" type="number" id="auntP" min="0" max="20" placeholder="0"></label>
-										</div>
-									</div>
-									<div>
-										<div class="gt-fam-sub"><span id="matBranch" class="lang"></span></div>
-										<div class="nm-grid2">
-											<label class="nm-field gt-m"><span id="unc2" class="lang"></span><input class="nm-input" type="number" id="uncleM" min="0" max="20" placeholder="0"></label>
-											<label class="nm-field gt-f"><span id="aunt2" class="lang"></span><input class="nm-input" type="number" id="auntM" min="0" max="20" placeholder="0"></label>
-										</div>
-									</div>
-								</div>
-								<div class="gt-fam-actions">
-									<button type="button" id="submitAddBranch" class="gt-tb-btn lang"></button>
-									<button type="button" id="submitCustomFam" class="gt-tb-btn gt-tb-primary lang"></button>
-								</div>
-							</div>
-						</div>
-					</div>
 					<button id="supp_edit_info" type="button" class="gt-tb-btn">
 						<i class="fa fa-pencil-square-o" aria-hidden="true"></i><span id="addInfo" class="lang"></span>
 					</button>

@@ -620,7 +620,18 @@ h += "<div class='nm-section'>" + esc(lang.diagnosticAge) + "</div><div class='n
 			var dead = $('#id_status input:checked').val() === '1',
 			    isAge = this.id === 'id_age',
 			    other = linkedAgeYob(isAge ? 'age' : 'yob', this.value, dead, new Date().getFullYear());
+			// a full date of birth: kept with its own year and age, emptied when they change
+			var born = readBirthDate($('#id_dbirth').val());
+			if (born && isAge && !dead && String(born.age) === this.value) other = String(born.year);
 			if (other !== null) $(isAge ? '#id_yob' : '#id_age').val(other);
+			if (born && $('#id_yob').val() !== String(born.year) && !(isAge && (dead || other === null))) $('#id_dbirth').val('');
+			checkDiagnosisAges();
+		});
+		$('#id_dbirth').on('input', function () {
+			var born = typeof readBirthDate === 'function' ? readBirthDate(this.value) : null;
+			if (!born) return;
+			$('#id_yob').val(born.year);
+			if ($('#id_status input:checked').val() !== '1') $('#id_age').val(born.age);
 			checkDiagnosisAges();
 		});
 		$('#id_age, #node_properties .nm-disease input').on('input change', checkDiagnosisAges);

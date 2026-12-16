@@ -314,7 +314,7 @@ p.big {
 #folderFilter { margin-bottom: 6px; }
 #folderList { max-height: 320px; overflow-y: auto; margin-bottom: 6px; }
 #folderList .folder-file { display: flex; justify-content: space-between; gap: 10px; padding: 3px 4px; color: #333; }
-#folderList .folder-file:hover { background: #f5e7db; text-decoration: none; }
+#folderList .folder-file:hover { background: #dbe9f5; text-decoration: none; }
 #folderList .folder-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #folderList .folder-date { color: #888; white-space: nowrap; }
 #folderList .folder-empty { color: #888; font-style: italic; }
@@ -414,6 +414,10 @@ p.big {
 .gt-mode-seg .nm-seg-item span { padding: 4px 12px; }
 .gt-mode-seg .nm-seg-item input:checked + span { color: #1d4ed8; }
 
+/* bar at the top of the tool: new family, load, save, folder, reset */
+.gt-topbar { background-color: #eef4fa; border: 1px solid #dbe9f5; }
+#dropdownFam { margin-right: 5px; }
+
 /* "Nouvelle famille" menu */
 .gt-fam-menu { width: 400px; max-width: calc(100vw - 40px); padding: 10px 14px 14px; margin-top: 6px;
   border: 1px solid #dfe3ea; border-radius: 12px; box-shadow: 0 8px 24px rgba(30, 41, 59, .14);
@@ -433,7 +437,7 @@ p.big {
 .gt-fam-form .nm-field > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .gt-fam-form .gt-m > span { color: #1d4ed8; }
 .gt-fam-form .gt-f > span { color: #be185d; }
-.gt-fam-actions { display: flex; justify-content: flex-end; gap: 6px; margin-top: 8px; padding-top: 10px; border-top: 1px solid #eef1f5; }
+.gt-fam-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; margin-top: 8px; padding-top: 10px; border-top: 1px solid #eef1f5; }
 
 @media print { .gt-toolbar { display: none !important; } }
 

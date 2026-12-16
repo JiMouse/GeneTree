@@ -16,6 +16,9 @@
  *   getCellMeta, selectCell, getSelectedLast, getSelected, getCell, countRows,
  *   countCols, scrollViewportTo, getPlugin('exportFile').downloadFile, addHook.
  * Extra setting: cellClass(row, prop, rows) -> class names added to a cell.
+ * Extra column settings, for a cell that stands for several properties of its row:
+ *   display(row) -> the value shown, edited, copied and exported;
+ *   expand(value, row) -> {prop: value, ...}, the properties that a new value changes (one action, one undo).
  * Hooks: afterChange, afterSelectionEndByProp, beforeRemoveRow, afterRemoveRow,
  *   beforeRowMove, afterRowMove (and afterChange given in the settings).
  *
@@ -159,6 +162,13 @@
     return value;
   };
 
+  // the value of a cell as the user sees it
+  DataGrid.prototype._shown = function (row, col) {
+    var c = this._columns()[col], data = this.data[row];
+    if (!data) return null;
+    return c && typeof c.display === 'function' ? c.display(data) : data[this._prop(col)];
+  };
+
   // changes: [[row, prop, value], ...]. Applied as ONE action: one afterChange, one undo step.
   DataGrid.prototype._change = function (changes, source) {
     if (this._busy) { this._queue.push([changes, source]); return; }
@@ -179,14 +189,20 @@
 
   DataGrid.prototype._apply = function (changes, source) {
     var self = this, done = [], rowsTouched = {};
-    changes.forEach(function (ch) {
-      var row = ch[0], col = self._colIndex(ch[1]), prop = typeof ch[1] === 'number' ? self._prop(ch[1]) : ch[1];
-      while (self.data.length <= row) { self.data.push(self._newRow()); if (self._group) self._group.addedRows++; }
-      var value = col >= 0 ? self._coerce(col, ch[2]) : ch[2];
-      var old = self.data[row][prop];
+    function set(row, prop, newValue) {
+      var col = self._colIndex(prop), value = col >= 0 ? self._coerce(col, newValue) : newValue, old = self.data[row][prop];
       self.data[row][prop] = value;
       done.push([row, prop, old, value]);
       rowsTouched[row] = true;
+    }
+    changes.forEach(function (ch) {
+      var row = ch[0], col = self._colIndex(ch[1]), prop = typeof ch[1] === 'number' ? self._prop(ch[1]) : ch[1];
+      while (self.data.length <= row) { self.data.push(self._newRow()); if (self._group) self._group.addedRows++; }
+      var column = self._columns()[col];
+      if (column && typeof column.expand === 'function' && !/^UndoRedo/.test(source)) {
+        var all = column.expand(ch[2], self.data[row]);
+        Object.keys(all).forEach(function (k) { set(row, k, all[k]); });
+      } else set(row, prop, ch[2]);
     });
     if (this._group) Array.prototype.push.apply(this._group.changes, done);
     // a change of the links between rows can change the cellClass of other rows: render them all
@@ -409,7 +425,7 @@
 
   DataGrid.prototype._renderCell = function (r, c, td) {
     if (this.editor && this.editor.row === r && this.editor.col === c) return;
-    var p = this._cellProps(r, c), value = this.data[r] ? this.data[r][p.prop] : null;
+    var p = this._cellProps(r, c), value = this._shown(r, c);
     td.className = (p.className || this.settings.className || '') + (p.type === 'numeric' ? ' htNumeric' : '');
     if (typeof this.settings.cellClass === 'function') {   // extra class from the row's data
       var extra = this.settings.cellClass.call(this, r, p.prop, this.data);
@@ -449,7 +465,7 @@
     if (p.type === 'checkbox') { this._toggle(r, c); return; }
     var input = document.createElement('input');
     input.type = 'text'; input.className = 'dg-editor'; input.autocomplete = 'off';
-    input.value = initial !== undefined ? initial : text(this.data[r][p.prop]);
+    input.value = initial !== undefined ? initial : text(this._shown(r, c));
     var isList = p.type === 'dropdown' || p.type === 'autocomplete';
     this.editor = { row: r, col: c, input: input, fast: !!fast, source: isList ? (p.source || []) : null, items: [], active: -1, list: null };
     td.innerHTML = ''; td.classList.remove('dg-list'); td.appendChild(input);
@@ -630,7 +646,7 @@
       if (k === 'a') { e.preventDefault(); this._select(0, 0, this.data.length - 1, this.countCols() - 1, true); return; }
       if (k === 'c' || k === 'x') { // give the native copy something to copy; _copy() sets the real content
         var g0 = this._range(), rows0 = [];
-        for (var r0 = g0.r1; r0 <= g0.r2; r0++) { var row0 = []; for (var c0 = g0.c1; c0 <= g0.c2; c0++) row0.push(this.data[r0][this._prop(c0)]); rows0.push(row0); }
+        for (var r0 = g0.r1; r0 <= g0.r2; r0++) { var row0 = []; for (var c0 = g0.c1; c0 <= g0.c2; c0++) row0.push(this._shown(r0, c0)); rows0.push(row0); }
         this.focusCatcher.value = toTSV(rows0) || ' ';
         this.focusCatcher.select();
       }
@@ -665,7 +681,7 @@
     var g = this._range(), rows = [];
     for (var r = g.r1; r <= g.r2; r++) {
       var row = [];
-      for (var c = g.c1; c <= g.c2; c++) row.push(this.data[r][this._prop(c)]);
+      for (var c = g.c1; c <= g.c2; c++) row.push(this._shown(r, c));
       rows.push(row);
     }
     e.clipboardData.setData('text/plain', toTSV(rows));
@@ -734,7 +750,7 @@
         var heads = self.settings.colHeaders || [];
         lines.push(cols.map(function (c, i) { return esc(stripTags(heads[i]), true); }).join(d));
       }
-      self.data.forEach(function (row) { lines.push(cols.map(function (c) { return esc(row[c.data]); }).join(d)); });
+      self.data.forEach(function (row, r) { lines.push(cols.map(function (c, i) { return esc(self._shown(r, i)); }).join(d)); });
       return lines.join(nl);
     }
     return {
