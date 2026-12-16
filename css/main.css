@@ -493,3 +493,17 @@ p.big {
 .gt-legend-dialog .gt-icon-btn { color: #dc2626; }
 .gt-legend-dialog .gt-icon-btn:hover { background: #fef2f2; color: #dc2626; }
 .gt-legend-dialog .gt-legend-help { margin-right: auto !important; }
+
+/* ---------- "Codes CIM-10" (js/icd10.js) ---------- */
+.gt-icd { width: 100%; margin-bottom: 8px; font-size: 13px; }
+.gt-icd td { padding: 4px 8px 4px 0; vertical-align: top; border-bottom: 1px solid #eef1f5; }
+.gt-icd td:first-child { width: 84px; }
+.gt-icd td:last-child { width: 38%; color: #475569; }
+.gt-icd-code { min-width: 70px; padding: 1px 8px; border: 1px solid #93c5fd; border-radius: 6px; background: #eff6ff; color: #1d4ed8;
+  font-weight: 600; cursor: copy; }
+.gt-icd-code:hover { background: #dbeafe; }
+.gt-icd-code.gt-icd-copied { background: #dcfce7; border-color: #86efac; color: #166534; }
+.gt-icd-hint { display: block; font-size: 11px; color: #64748b; }
+.gt-icd-note { margin: 8px 0 0; font-size: 11px; color: #64748b; }
+.gt-icd-uncoded { color: #9a3412; }
+#icdStatus { min-height: 18px; font-size: 12px; color: #166534; }
