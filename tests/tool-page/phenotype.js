@@ -68,6 +68,17 @@ test('2. the signs of a disease are consulted without adding it; suspected "(?)"
   expect(!/Marfan/.test(JSON.stringify(await row(page))), 'left in the table');
 });
 
+test('2b. diseases close to the signs: suggested only while no disease is recorded', async (page) => {
+  const shown = async () => { await act(page, 'tab', null, 'orpha'); return /Pistes Orphanet suggérées/.test(await page.textContent('#gtpBody')); };
+  await open(page); await search(page, 'arachnodactylie'); await act(page, 'hpo-status', 'HP:0001166', 'present');
+  expect(await shown(), 'no suggestion for a sign alone');
+  for (const [status, want] of [['excluded', true], ['suspected', false], ['confirmed', false]]) {
+    await search(page, 'ORPHA:586'); await act(page, 'orpha-status', 'ORPHA:586', status);
+    expect(await shown() === want, 'with a disease ' + status);
+  }
+  await shot(page, '2b-sans-pistes');
+});
+
 test('3. diseases of the table kept: cancer with its age, free text, age of a sign', async (page) => {
   await page.evaluate(() => hot.setDataAtRowProp([[0, 'Disease1', 'cancer_sein'], [0, 'Age1', '45'], [0, 'Disease2', 'Scoliose'], [0, 'Age2', '12'], [0, 'Disease3', 'diabète']]));
   await page.waitForTimeout(500);
