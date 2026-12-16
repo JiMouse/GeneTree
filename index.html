@@ -7,7 +7,7 @@
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width,maximum-scale=2">
 	<meta name="author" content="Jean-Marie Ravel">
-	<meta name="description" content="GeneTree : outils de génétique clinique (arbre généalogique, histoire familiale, questionnaire patient, bilan auxologique). Tout fonctionne dans le navigateur.">
+	<meta name="description" content="GeneTree : outils de génétique clinique (arbre généalogique, histoire familiale, questionnaire patient, bilan auxologique, signes HPO). Tout fonctionne dans le navigateur.">
 	<!-- Chrome does not fetch ahead the files that come after the Content-Security-Policy <meta>
 	     below: without this list they were downloaded one after the other (about 40 round trips
 	     before the page shows). Listed here, before the policy, they are all fetched at once.
@@ -219,6 +219,23 @@
 				<span id="card_bio_label" class="lang tool-label"></span>
 				<span id="card_bio_desc" class="lang tool-desc"></span>
 				<span class="tool-open"><span id="card_open_5" class="lang lang-open"></span> &rarr;</span>
+			</a>
+
+			<a class="tool-card" href="phenotype.html">
+				<span class="tool-card-top">
+					<span class="tool-icon" aria-hidden="true">
+						<svg width="28" height="28" viewBox="0 0 32 32" fill="none">
+							<path d="M5 4H19L24 9V15M5 4V28H13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+							<path d="M9 11H18M9 16H15M9 21H12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+							<circle cx="21" cy="21" r="5" stroke="currentColor" stroke-width="1.8"/>
+							<path d="M25 25L29 29M19 21L20.5 22.5L23.2 19.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+						</svg>
+					</span>
+					<span id="card_hpo_badge" class="lang tool-badge"></span>
+				</span>
+				<span id="card_hpo_label" class="lang tool-label"></span>
+				<span id="card_hpo_desc" class="lang tool-desc"></span>
+				<span class="tool-open"><span id="card_open_6" class="lang lang-open"></span> &rarr;</span>
 			</a>
 		</div>
 

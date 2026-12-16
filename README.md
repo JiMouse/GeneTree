@@ -44,6 +44,7 @@ The institution that uses GeneTree remains responsible for the processing of the
 |---|---|
 | `index.html` | Home page: one box per tool (GeneTree and GenoTree), documentation links |
 | `tool.html` | The tool: table, pedigree, text, exports (menu bar: *Interface médecin* / *Clinician interface*) |
+| `phenotype.html` | HPO terms and Orphanet diseases without a pedigree: read from a free text or chosen in the catalogue, codes to copy (the *Phénotype HPO* window of the tool, `js/phenotype-ui.js`, as a page) |
 | `docs/patient.html` | Patient interface |
 | `docs/guide.html`, `docs/about.html` | Guide and description |
 | `genotree/index.html` | GenoTree, built from `genotree-src/`: choice of tool |
