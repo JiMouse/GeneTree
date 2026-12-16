@@ -499,6 +499,7 @@
 								</div>
 								<div class="field col-sm-6">
 									<input id="dbirth" class="form-control" type="text" im-insert="false">
+									<div id="dbirth_msg" class="gt-field-msg" role="alert" style="display:none"></div>
 								</div>
 							</div>
 							<div class="row">
@@ -569,6 +570,14 @@
 										<div id="canrisk" class="hideTab" aria-labelledby="ui-id-1" role="tabpanel"
 											class="ui-tabs-panel ui-corner-bottom ui-widget-content"
 											aria-hidden="false">
+											<div class="row row-std gt-bmi-row">
+												<label for="hgt"><span id="hgt_txt" class="lang"></span></label>
+												<input type="number" name="hgt" class="form-control valid" id="hgt" aria-invalid="false" min="100" max="230">
+												<label for="wgt"><span id="wgt_txt" class="lang"></span></label>
+												<input type="number" name="wgt" class="form-control valid" id="wgt" aria-invalid="false" min="40" max="200" step="0.1">
+												<label for="bmi"><span id="bmi_txt" class="lang"></span></label>
+												<input type="number" name="bmi" class="form-control valid" id="bmi" aria-invalid="false" disabled>
+											</div>
 											<div class="row row-std">
 												<div class="col-sm-8 text-right field_label">
 													<label for="menarche" title="âge des premières règles">
@@ -638,18 +647,6 @@
 											</div>
 											<div class="row row-std">
 												<div class="col-sm-8 text-right field_label">
-													<label for="bmi">
-														<span id="bmi_txt" class="lang"></span>
-													</label>
-												</div>
-												<div class="field col-sm-4">
-													<input type="number" name="bmi" size="17" class="form-control valid"  style="text-align: center;"
-														maxlength="60" id="bmi" aria-invalid="false" min="10" max="60"
-														disabled>
-												</div>
-											</div>
-											<div class="row row-std">
-												<div class="col-sm-8 text-right field_label">
 													<label for="alcohol" title="consomation alcolique (en g/j)">
 														<span id="alcohol_txt" class="lang"></span>
 													</label>
@@ -688,29 +685,6 @@
 														<option value="c">BI-RADS C</option>
 														<option value="d">BI-RADS D</option>
 													</select>
-												</div>
-											</div>
-											<div class="row row-std">
-												<div class="col-sm-8 text-right field_label">
-													<label for="hgt">
-														<span id="hgt_txt" class="lang"></span>
-													</label>
-												</div>
-												<div class="field col-sm-4">
-													<input type="number" name="hgt" size="17" class="form-control valid"  style="text-align: center;"
-														maxlength="60" id="hgt" aria-invalid="false" min="100"
-														max="230">
-												</div>
-											</div>
-											<div class="row row-std">
-												<div class="col-sm-8 text-right field_label">
-													<label for="wgt">
-														<span id="wgt_txt" class="lang"></span>
-													</label>
-												</div>
-												<div class="field col-sm-4">
-													<input type="number" name="wgt" size="17" class="form-control valid"  style="text-align: center;"
-														maxlength="60" id="wgt" aria-invalid="false" min="40" max="200">
 												</div>
 											</div>
 											<div class="row row-std">

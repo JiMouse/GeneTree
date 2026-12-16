@@ -274,6 +274,7 @@
 			delete person.approx_diagnosis_age;
 
 		$("#person_details select[name*='_diagnosis_age']:visible, #person_details input[type=text]:visible, #person_details input[type=number]:visible").each(function() {
+			if($(this).data('invalid')) return;	// not usable (person editor, js/widgets.js): the person's value is kept
 			var name = (this.name.indexOf("_diagnosis_age")>-1 ? this.name.substring(0, this.name.length-2): this.name);
 
 			if($(this).val()) {

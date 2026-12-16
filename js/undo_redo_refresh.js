@@ -79,6 +79,7 @@
 					buttons: [{
 						text: lang.continue,
 						click: function () {
+					    	$(document).trigger('gtReset');
 					    	pbuttons.reset(opts, opts.keep_proband_on_reset);
 					    	$(this).dialog( "close" );
 						},
