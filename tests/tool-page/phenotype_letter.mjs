@@ -1,0 +1,137 @@
+// The phenotype (HPO, Orphanet) in the clinical history, without a browser: js/phenotype-letter.js, then the
+// whole text of GeneTree (lang/story.*.js) and of GenoTree (storyGenerator.js, bundled by esbuild when GenoTree
+// is installed). Invented families.
+// usage: node phenotype_letter.mjs [--show]
+import assert from 'node:assert/strict';
+import { readFileSync, existsSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+import vm from 'node:vm';
+const ROOT = new URL('../../', import.meta.url);
+const read = (f) => readFileSync(new URL(f, ROOT), 'utf8');
+await import(new URL('js/phenotype-core.js', ROOT)); await import(new URL('js/phenotype-letter.js', ROOT));
+const E = globalThis.GeneTreePhenotype;
+const SHOW = process.argv.includes('--show');
+let failed = 0;
+const test = (name, fn) => { try { fn(); console.log('PASS ' + name); } catch (e) { failed++; console.log('FAIL ' + name + '\n     ' + e.message); } };
+
+const h = (id, label, labelEn, status = 'present', more = {}) => ({ id: 'HP:' + id, label, labelEn, status, pin: false, ...more });
+const d = (id, label, labelEn, status = 'confirmed', more = {}) => ({ id: 'ORPHA:' + id, label, labelEn, status, pin: true, ...more });
+const MARFAN = (st, more) => d('558', 'Syndrome de Marfan', 'Marfan syndrome', st, more);
+const ARA = h('0001166', 'Arachnodactylie', 'Arachnodactyly'), SCO = h('0002650', 'Scoliose', 'Scoliosis');
+const NYS = h('0000639', 'Nystagmus', 'Nystagmus');
+const EPI = h('0001250', 'Épilepsie', 'Seizure', 'excluded'), MIC = h('0000252', 'Microcéphalie', 'Microcephaly', 'excluded');
+const say = (rec, o = {}) => E.letterText({ diseases: [], hpo: [], ...rec }, { lang: 'fr', subject: 'Elle', ...o });
+
+test('the sentence: suspected disease, signs, excluded sign; with and without the codes', () => {
+  const rec = { diseases: [MARFAN('suspected')], hpo: [ARA, SCO, EPI] };
+  assert.equal(say(rec), 'Elle présente un syndrome de Marfan suspecté, associé à une arachnodactylie et une scoliose, sans épilepsie');
+  assert.equal(say(rec, { code: (id) => ` [${id}]` }), 'Elle présente un syndrome de Marfan [ORPHA:558] suspecté, associé à une arachnodactylie [HP:0001166] et une scoliose [HP:0002650], sans épilepsie [HP:0001250]');
+  assert.equal(say(rec, { lang: 'en', subject: 'She' }), 'She has suspected Marfan syndrome, associated with arachnodactyly and scoliosis, without seizure');
+  assert.equal(say(rec, { subject: 'Il', past: true }).slice(0, 14), 'Il présentait ');
+});
+test('excluded only, ruled out, ages, agreement', () => {
+  assert.equal(say({ hpo: [EPI] }), "Elle ne présente pas d'épilepsie");
+  assert.equal(say({ hpo: [EPI, MIC] }), 'Elle ne présente ni épilepsie, ni microcéphalie');
+  assert.equal(say({ hpo: [SCO], diseases: [MARFAN('excluded')] }), 'Elle présente une scoliose. Le diagnostic de syndrome de Marfan a été écarté');
+  assert.equal(say({ hpo: [{ ...SCO, age: 12 }] }), 'Elle présente une scoliose diagnostiquée à 12 ans');
+  assert.equal(say({ diseases: [d('1', 'Maladie de Fabry', 'Fabry disease', 'suspected')], hpo: [SCO] }), 'Elle présente une maladie de Fabry suspectée, associée à une scoliose');
+});
+test('no article rather than a wrong one: a term without a French label is quoted', () => {
+  const EN = 'Anterior wedging of T11';
+  assert.equal(say({ hpo: [SCO, h('0008421', EN, EN), h('0100000', EN, EN, 'excluded')] }), `Elle présente une scoliose et « ${EN} », sans « ${EN} »`);
+});
+test('French articles of common signs', () => {
+  for (const [label, art] of [['Retard global de développement', 'un'], ['Petite taille', 'une'], ['Tâches café-au-lait', 'des'], ['Hypotonie musculaire', 'une'], ['Cheveux fins', 'des'], ['Corps calleux court', 'un'],
+    ['Fente palatine', 'une'], ['Ptosis', 'un'], ['Communication interauriculaire', 'une'], ['Oreilles décollées', 'des'], ['Pseudo-obstruction intestinale', 'une'], ['Déficience intellectuelle', 'une'], ['Anévrysme de l’aorte', 'un'],
+    ['Surdité', 'une'], ['Peau mince', 'une'], ['Abcès', 'un'], ['Voix nasale', 'une'], ['Coeur univentriculaire', 'un'], ['Tétralogie de Fallot', 'une'], ['Hydramnios', 'un'], ['Cryptorchidie', 'une']])
+    assert.equal(E.frenchNoun(label)?.art, art, label);
+});
+test('most French labels of the catalogue get an article', () => {
+  const c = JSON.parse(read('data/phenotype-catalog.json'));
+  const all = [...Object.values(c.hpo), ...Object.values(c.orpha)].filter((e) => e.fr && !e.onset);
+  const none = all.filter((e) => !E.frenchNoun(e.fr.replace(/^NON RARE EN EUROPE : /, ''))).length;
+  assert.ok(none / all.length < 0.02, none + ' of ' + all.length);
+});
+
+// ---------- the whole text ----------
+const FAMILY = () => [
+  { name: '1', display_name: 'Index', sex: 'F', proband: true, father: '2', mother: '3', yob: '1990', age: '36', 'Syndrome de Marfan (?)_diagnosis_age': '', 'Scoliose_diagnosis_age': '12',
+    phenotype: { diseases: [MARFAN('suspected')], hpo: [ARA, { ...SCO, pin: true }, EPI] } },
+  { name: '2', display_name: 'Père', sex: 'M', yob: '1960', age: '60', status: '1', father: '10', mother: '11', 'Scoliose_diagnosis_age': '', phenotype: { diseases: [], hpo: [{ ...SCO, pin: true }] } },
+  { name: '3', display_name: 'Mère', sex: 'F', yob: '', age: '', father: '12', mother: '13', cancer_sein_diagnosis_age: '45', phenotype: { diseases: [], hpo: [NYS, EPI] } },
+  { name: '4', display_name: 'Frère', sex: 'M', father: '2', mother: '3', yob: '', age: '10', phenotype: { diseases: [], hpo: [ARA, SCO, NYS, MIC] } },
+  { name: '5', display_name: 'Sœur', sex: 'F', father: '2', mother: '3', yob: '', age: '8' },
+  { name: '6', display_name: 'IMG', sex: 'U', father: '2', mother: '3', termination: true, status: '1', phenotype: { diseases: [], hpo: [h('0000476', 'Hygroma kystique', 'Cystic hygroma')] } },
+  { name: '10', sex: 'M', top_level: true, yob: '', age: '', phenotype: { diseases: [], hpo: [SCO] } }, { name: '11', sex: 'F', top_level: true, yob: '', age: '' },
+  { name: '12', sex: 'M', top_level: true, yob: '', age: '' }, { name: '13', sex: 'F', top_level: true, yob: '', age: '' },
+].map((p) => (p.top_level ? { ...p, noparents: undefined } : p)).map((p) => { if (p.noparents === undefined) delete p.noparents; return p; });
+
+function tool(code, engine = true) {
+  const any = new Proxy(function () {}, { get: (t, k) => (k === Symbol.toPrimitive ? () => '' : any), apply: () => any, construct: () => any });
+  const ctx = { console, window: any, document: any, $: any, jQuery: any, navigator: {}, localStorage: any, setTimeout() {}, alert() {}, d3: any,
+    hot: any, pedigree_util: any, pedcache: any, colsDiseases: ['Disease1', 'Disease2', 'Disease3'], colsAges: ['Age1', 'Age2', 'Age3'], GT_LANG: code };
+  if (engine) ctx.GeneTreePhenotype = E;
+  vm.createContext(ctx);
+  for (const f of [`lang/lang.${code}.js`, `lang/story.${code}.js`, 'js/main.js']) vm.runInContext(read(f), ctx, { filename: f });
+  return ctx;
+}
+const plain = (html, codes) => html.replace(codes ? /<\/?span[^>]*>/g : /<span class="story-code">.*?<\/span>/g, '').replace(/<br>/g, '\n');
+const has = (text, part) => assert.ok(text.includes(part), `"${part}" not in:\n${text}`);
+const hasNot = (text, part) => assert.ok(!text.includes(part), `"${part}" in:\n${text}`);
+
+test('GeneTree, French: each person, told once and not as a cancer', () => {
+  const obj = FAMILY(), html = tool('fr').buildStoryText(obj), t = plain(html);
+  if (SHOW) console.log(t);
+  has(t, 'Elle présente un syndrome de Marfan suspecté, associé à une arachnodactylie et une scoliose diagnostiquée à 12 ans, sans épilepsie.');
+  hasNot(t, 'un scoliose'); hasNot(t, 'un Scoliose'); hasNot(t, 'se présente en consultation de génétique pour évaluation d\'une éventuelle prédisposition familiale. Elle ne présente pas');
+  has(t, 'est décédé à 60 ans. Il présentait une scoliose.');
+  has(t, 'Elle présente également un nystagmus, sans épilepsie.');
+  has(t, 'un frère (10 ans) présentant une arachnodactylie, une scoliose et un nystagmus, sans microcéphalie');
+  has(t, 'Un fœtus (IMG) présentait un hygroma kystique.');
+  has(t, 'Son grand-père paternel présente une scoliose.');
+  hasNot(t, '[HP:'); has(plain(html, true), 'une arachnodactylie [HP:0001166]');
+  hasNot(t, 'undefined'); hasNot(t, '\u0001'); assert.ok(obj[0].Scoliose_diagnosis_age === '12', 'the data given is changed');
+});
+test('GeneTree, English', () => {
+  const t = plain(tool('eng').buildStoryText(FAMILY()));
+  if (SHOW) console.log(t);
+  has(t, 'She has suspected Marfan syndrome, associated with arachnodactyly and scoliosis (diagnosed at 12), without seizure.');
+  has(t, 'He had scoliosis.'); has(t, 'with arachnodactyly, scoliosis and nystagmus, without microcephaly'); has(t, 'A fetus (termination) had cystic hygroma.');
+  hasNot(t, 'undefined'); hasNot(t, '\u0001');
+});
+test('without a phenotype, or without the engine (pages of docs/): the text is the same as before', () => {
+  const bare = () => FAMILY().map(({ phenotype, ...p }) => p);
+  for (const code of ['fr', 'eng']) assert.equal(tool(code).buildStoryText(bare()), tool(code, false).buildStoryText(bare()));
+  has(tool('fr', false).buildStoryText(FAMILY()), 'Madame');
+});
+test('a sign erased from the table is no longer told; a name with a tag is written as text', () => {
+  const f = FAMILY(); delete f[0]['Syndrome de Marfan (?)_diagnosis_age'];
+  f[0].phenotype.hpo.push(h('1', 'Scoliose <img src=x>', 'x'));
+  const t = tool('fr').buildStoryText(f);
+  hasNot(t, 'Marfan'); hasNot(t, '<img');
+});
+
+// ---------- GenoTree ----------
+const esbuild = new URL('genotree-src/node_modules/esbuild/lib/main.js', ROOT);
+if (!existsSync(esbuild)) console.log('SKIP GenoTree (npm ci in genotree-src/ first)');
+else {
+  const out = createRequire(import.meta.url)(fileURLToPath(esbuild)).buildSync({ entryPoints: [fileURLToPath(new URL('genotree-src/src/utils/storyGenerator.js', ROOT))], bundle: true, write: false, format: 'esm', define: { 'import.meta.env': '{}' } });
+  globalThis.window ??= globalThis;
+  const { buildClinicalNotes } = await import('data:text/javascript;base64,' + Buffer.from(out.outputFiles[0].text).toString('base64'));
+  const people = () => FAMILY().map((p) => {
+    const conditions = Object.keys(p).filter((k) => k.endsWith('_diagnosis_age')).map((k) => ({ name: k.slice(0, -14).replace('cancer_sein', 'Cancer du sein'), age: p[k] === '' ? undefined : Number(p[k]) }));
+    return { ...p, conditions, status: p.status === '1' ? 1 : 0, terminated: !!p.termination, terminated_type: p.termination ? 'TOP' : undefined };
+  });
+  test('GenoTree: the same sentences, the codes when asked', () => {
+    const t = buildClinicalNotes(people(), 'fr'), c = buildClinicalNotes(people(), 'fr', true), e = buildClinicalNotes(people(), 'en');
+    if (SHOW) console.log(t + '\n\n' + e);
+    has(t, 'Elle présente un syndrome de Marfan suspecté, associé à une arachnodactylie et une scoliose diagnostiquée à 12 ans, sans épilepsie.');
+    has(t, 'présentant une arachnodactylie, une scoliose et un nystagmus, sans microcéphalie'); has(t, 'Un fœtus (IMG) présentait un hygroma kystique.');
+    has(t, 'Son grand-père paternel présente une scoliose.'); has(t, 'Il présentait une scoliose.');
+    hasNot(t, '[HP:'); has(c, '[HP:0001166]'); has(c, '[ORPHA:558]'); has(e, 'She has suspected Marfan syndrome');
+    for (const x of [t, c, e]) { hasNot(x, 'undefined'); hasNot(x, '\u0001'); }
+  });
+}
+console.log(failed ? failed + ' failed' : 'all passed');
+process.exit(failed ? 1 : 0);

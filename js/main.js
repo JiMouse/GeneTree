@@ -1030,7 +1030,9 @@ function displayName(JSONData) {
 }
 
   function copyToClipboard(element) {
-    var text = $('#'+element).clone().find('br').prepend('\r\n').end().text();
+    var copy = $('#'+element).clone();
+    if (element === 'story' && $('#story').hasClass('story-no-codes')) copy.find('.story-code').remove();   // the codes not shown are not copied
+    var text = copy.find('br').prepend('\r\n').end().text();
     element = $('<textarea>').appendTo('body').val(text).select();
     document.execCommand('copy');
     element.remove();
@@ -1389,7 +1391,27 @@ function loadStory(){
         obj = withoutNoChildren(FormatToPedigreeJS(JSON.parse(myDeepClone)));
     document.getElementById('story').innerHTML = buildStoryText(obj);
     storyEdited = false;
+    storyCodes();
 }
+
+// The box "Codes [HP:…]" beside the clinical history: shown when the text holds codes, the choice kept on this
+// computer. The codes are hidden, not removed: a text corrected by the user is left as it is.
+function storyCodes() {
+    var box = document.getElementById('storyCodes');
+    if (!box) return;
+    $('#storyCodesBox').toggle($('#story .story-code').length > 0);
+    $('#story').toggleClass('story-no-codes', !box.checked);
+}
+$(document).ready(function () {
+    var box = document.getElementById('storyCodes');
+    if (!box) return;
+    try { box.checked = localStorage.getItem('storyCodes') === '1'; } catch (e) {}
+    $(box).on('change', function () {
+        try { localStorage.setItem('storyCodes', box.checked ? '1' : '0'); } catch (e) {}
+        storyCodes();
+    });
+    storyCodes();
+});
 
 var autoStoryTimer = null;
 function autoStory() {
