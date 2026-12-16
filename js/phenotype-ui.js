@@ -3,6 +3,9 @@
  *
  * CSP-compliant Vanilla JS UI for structured HPO & Orphanet phenotyping in tool.html.
  * Connects js/phenotype-core.js with DataGrid (`hot`), `tableTreeSync`, `NodeMenu` and exports.
+ *
+ * phenotype.html shows the same window as a page of its own, without a pedigree (openPage): the free text
+ * first, nothing to apply to a person, and neither pins nor family exports.
  */
 (function (window, $) {
   'use strict';
@@ -12,6 +15,7 @@
 
   var state = {
     open: false,
+    page: false,          // phenotype.html: no table, no pedigree
     rowIndex: 0,
     activeTab: 'catalog', // 'catalog' | 'orpha' | 'freetext' | 'exports'
     query: '',
@@ -223,20 +227,20 @@
 
   // ---------------- Rendering ----------------
 
-  function ensureModalDom() {
+  function ensureModalDom(pageBox) {
     if ($backdrop) return;
-    $backdrop = $('<div class="gtp-backdrop" id="gtPhenotypeModal" role="dialog" aria-modal="true" style="display:none;">' +
-      '<div class="gtp-modal">' +
+    var inside = '<div class="gtp-modal">' +
         '<div class="gtp-header" id="gtpHeader"></div>' +
         '<div class="gtp-tabs" id="gtpTabs"></div>' +
         '<div class="gtp-body" id="gtpBody"></div>' +
         '<div class="gtp-footer" id="gtpFooter"></div>' +
-      '</div>' +
-    '</div>').appendTo('body');
+      '</div>';
+    $backdrop = pageBox ? $(pageBox).addClass('gtp-page').html(inside)
+      : $('<div class="gtp-backdrop" id="gtPhenotypeModal" role="dialog" aria-modal="true" style="display:none;">' + inside + '</div>').appendTo('body');
 
     // Escape closes; a click beside the window does not (nothing typed is lost by accident)
     $(document).on('keydown.gtPheno', function (e) {
-      if (state.open && e.key === 'Escape') cancelModal();
+      if (state.open && !state.page && e.key === 'Escape') cancelModal();
     });
     $backdrop.on('keydown', '#gtpManualInput', function (e) {
       if (e.key === 'Enter') { e.preventDefault(); addManual(); }
@@ -251,6 +255,7 @@
       var val = $el.attr('data-val');
 
       if (act === 'close') cancelModal();
+      else if (act === 'reset') resetPage();
       else if (act === 'save') { saveDraftToHot(); closeModal(); }
       else if (act === 'tab') { state.activeTab = val; renderModal(); }
       else if (act === 'kind') { state.kindFilter = val; renderBody(); }
@@ -288,16 +293,19 @@
       else if (act === 'copy-codes') {
         var txt = Engine.formatPrescriptionHpo(state.draft, { includeExcluded: state.includeExcludedInCopy });
         copyToClip(txt, $el, isFr() ? 'Copié !' : 'Copied!');
+        markTaken();
       }
       else if (act === 'copy-summary') {
         var row = getCurrentRow();
         var sum = Engine.formatClinicalSummary(Object.assign({}, row, { phenotype: state.draft }), langCode());
         copyToClip(sum, $el, isFr() ? 'Copié !' : 'Copied!');
+        markTaken();
       }
       else if (act === 'dl-phenopacket-ind') {
         var r1 = Object.assign({}, getCurrentRow(), { phenotype: state.draft });
         var pkt1 = Engine.buildPhenopacket(r1);
         downloadFile(JSON.stringify(pkt1, null, 2), 'phenopacket_' + safePersonStem(r1) + '.json');
+        markTaken();
       }
       else if (act === 'dl-phenopacket-fam') {
         var fam = familyRows(true);
@@ -305,7 +313,9 @@
         downloadFile(JSON.stringify(pktFam, null, 2), 'phenopacket_family_' + safePersonStem(getCurrentRow()) + '.json');
       }
       else if (act === 'dl-tsv') {
-        downloadFile(Engine.exportFamilyTsv(familyRows(true), langCode()), 'phenotypes_family.tsv', 'text/tab-separated-values;charset=utf-8');
+        downloadFile(Engine.exportFamilyTsv(state.page ? [Object.assign({}, getCurrentRow(), { phenotype: state.draft })] : familyRows(true), langCode()),
+          state.page ? 'phenotype.tsv' : 'phenotypes_family.tsv', 'text/tab-separated-values;charset=utf-8');
+        markTaken();
       }
     });
 
@@ -348,6 +358,7 @@
   }
 
   function getCurrentRow() {
+    if (state.page) return { Name: 'Patient' };
     if (typeof hot === 'undefined') return {};
     var rows = hot.getSourceData() || [];
     return rows[state.rowIndex] || {};
@@ -377,34 +388,36 @@
     $('#gtpHeader').html(
       '<div>' +
         '<h3 class="gtp-title">' +
-          (fr ? 'Phénotypage clinique structuré — ' : 'Structured Clinical Phenotyping — ') +
-          '<span class="gtp-title-person">' + esc(personName) + '</span>' +
+          (fr ? 'Phénotypage clinique structuré' : 'Structured Clinical Phenotyping') +
+          (state.page ? '' : ' — <span class="gtp-title-person">' + esc(personName) + '</span>') +
           '<span class="gtp-pill gtp-pill-orpha">' + orphaCount + ' Orphanet</span>' +
           '<span class="gtp-pill gtp-pill-pres">' + presCount + ' HPO +</span>' +
           (exclCount ? '<span class="gtp-pill gtp-pill-excl">' + exclCount + ' NOT</span>' : '') +
         '</h3>' +
       '</div>' +
-      '<button type="button" class="gtp-btn" data-gtp-action="close" aria-label="Fermer">✕</button>'
+      (state.page ? '<button type="button" class="gtp-btn" data-gtp-action="reset"><i class="fa fa-eraser"></i> ' + (fr ? 'Nouveau patient' : 'New patient') + '</button>'
+        : '<button type="button" class="gtp-btn" data-gtp-action="close" aria-label="' + (fr ? 'Fermer' : 'Close') + '">✕</button>')
     );
 
     var tabs = [
-      { id: 'catalog', label: fr ? '1. Catalogue HPO & Orphanet' : '1. HPO & Orphanet Catalog' },
-      { id: 'orpha', label: fr ? '2. Checklist & Pistes Orphanet' : '2. Orphanet Checklist & Matches' },
-      { id: 'freetext', label: fr ? '3. Extraction Texte Libre' : '3. Free-Text Extractor' },
-      { id: 'exports', label: (fr ? '4. Dossier & Exports (' : '4. Summary & Exports (') + (orphaCount + presCount + exclCount) + ')' },
+      { id: 'catalog', label: fr ? 'Catalogue HPO & Orphanet' : 'HPO & Orphanet Catalog' },
+      { id: 'orpha', label: fr ? 'Checklist & Pistes Orphanet' : 'Orphanet Checklist & Matches' },
+      { id: 'freetext', label: fr ? 'Extraction Texte Libre' : 'Free-Text Extractor' },
+      { id: 'exports', label: (fr ? 'Dossier & Exports (' : 'Summary & Exports (') + (orphaCount + presCount + exclCount) + ')' },
     ];
-    $('#gtpTabs').html(tabs.map(function (t) {
-      return '<button type="button" class="gtp-tab' + (state.activeTab === t.id ? ' gtp-active' : '') + '" data-gtp-action="tab" data-val="' + t.id + '">' + esc(t.label) + '</button>';
+    if (state.page) tabs.unshift(tabs.splice(2, 1)[0]);   // the free text first
+    $('#gtpTabs').html(tabs.map(function (t, n) {
+      return '<button type="button" class="gtp-tab' + (state.activeTab === t.id ? ' gtp-active' : '') + '" data-gtp-action="tab" data-val="' + t.id + '">' + (n + 1) + '. ' + esc(t.label) + '</button>';
     }).join(''));
 
     $('#gtpFooter').html(
       '<span class="text-muted small">' +
         sourcesText() +
       '</span>' +
-      '<div>' +
+      (state.page ? '' : '<div>' +
         '<button type="button" class="gtp-btn" data-gtp-action="close" style="margin-right:8px;padding:6px 12px;">' + (fr ? 'Annuler' : 'Cancel') + '</button>' +
         '<button type="button" class="gtp-btn gtp-btn-primary" data-gtp-action="save">' + (fr ? 'Appliquer à l’individu' : 'Apply to individual') + '</button>' +
-      '</div>'
+      '</div>')
     );
   }
 
@@ -484,7 +497,7 @@
       $body.html(
         '<div class="gtp-card">' +
           '<h4 class="gtp-card-title">' + (fr ? 'Observation clinique ou courrier (extraction 100 % navigateur)' : 'Clinical observation (100% browser extraction)') + '</h4>' +
-          '<textarea id="gtpFreeTextarea" class="form-control" rows="4" placeholder="' +
+          '<textarea id="gtpFreeTextarea" class="form-control" rows="' + (state.page ? 10 : 4) + '" placeholder="' +
             esc(fr ? 'Ex : Enfant avec retard psychomoteur, microcéphalie et arachnodactylie, sans épilepsie ni anomalie cardiaque...' : 'E.g., Child with global developmental delay, microcephaly, without seizures or cardiac defect...') + '">' +
             esc(state.freeText) + '</textarea>' +
           '<div id="gtpFreeTextHighlight"></div>' +
@@ -568,7 +581,7 @@
             (it.matchedSynonym ? '<div class="gtp-sub">≈ ' + esc(it.matchedSynonym) + '</div>' : (fr && it.labelFr && it.labelEn ? '<div class="gtp-sub">' + esc(it.labelEn) + '</div>' : '')) +
           '</div>' +
           '<div class="gtp-actions">' +
-            (it.hpoCount > 0 ? '<button type="button" class="gtp-btn" data-gtp-action="orpha-checklist" data-id="' + esc(it.id) + '" ">' + (fr ? 'Signes' : 'Signs') + ' (' + it.hpoCount + ') →</button>' : '') +
+            (it.hpoCount > 0 ? '<button type="button" class="gtp-btn" data-gtp-action="orpha-checklist" data-id="' + esc(it.id) + '">' + (fr ? 'Signes' : 'Signs') + ' (' + it.hpoCount + ') →</button>' : '') +
             '<button type="button" class="gtp-btn gtp-btn-susp' + (curD && curD.status === 'suspected' ? ' gtp-on' : '') + '" data-gtp-action="orpha-status" data-id="' + esc(it.id) + '" data-val="suspected">' + (fr ? '? Suspecté' : '? Suspected') + '</button>' +
             '<button type="button" class="gtp-btn gtp-btn-conf' + (curD && curD.status === 'confirmed' ? ' gtp-on' : '') + '" data-gtp-action="orpha-status" data-id="' + esc(it.id) + '" data-val="confirmed">' + (fr ? '✓ Confirmé' : '✓ Confirmed') + '</button>' +
             '<button type="button" class="gtp-btn gtp-btn-excl' + (curD && curD.status === 'excluded' ? ' gtp-on' : '') + '" data-gtp-action="orpha-status" data-id="' + esc(it.id) + '" data-val="excluded">' + (fr ? '✕ Exclu' : '✕ Excluded') + '</button>' +
@@ -668,13 +681,19 @@
     $body.html((known ? '' : sugHtml) + chkHtml);
   }
 
+  var lastKey = '';
   var lastExtraction = { terms: [], diseases: [], spans: [] };
   function recomputeFreeTextExtraction() {
     if (!state.freeText.trim()) {
       lastExtraction = { terms: [], diseases: [], spans: [] };
       state.extractedSelection = {};
+      lastKey = '';
       return;
     }
+    // back on this tab with the same text: the choices made are kept
+    var key = [state.rowIndex, langCode(), state.freeText].join('|');
+    if (key === lastKey) return;
+    lastKey = key;
     lastExtraction = Engine.extractHpoFromText(state.freeText, { lang: langCode() });
     var sel = {};
     lastExtraction.terms.forEach(function (t) {
@@ -775,17 +794,17 @@
       '<div style="display:flex;flex-wrap:wrap;gap:6px;">' +
         '<button type="button" class="gtp-btn" data-gtp-action="copy-codes"><i class="fa fa-clipboard"></i> ' + (fr ? 'Copier codes HPO (SeqOIA / Auragen)' : 'Copy HPO IDs') + '</button>' +
         '<button type="button" class="gtp-btn" data-gtp-action="copy-summary"><i class="fa fa-file-text-o"></i> ' + (fr ? 'Copier résumé (Courrier / DPI)' : 'Copy clinical summary') + '</button>' +
-        '<button type="button" class="gtp-btn" data-gtp-action="dl-phenopacket-ind"><i class="fa fa-download"></i> Phenopacket v2 (Individu .json)</button>' +
-        '<button type="button" class="gtp-btn" data-gtp-action="dl-phenopacket-fam"><i class="fa fa-download"></i> Phenopacket v2 (Famille .json)</button>' +
-        '<button type="button" class="gtp-btn" data-gtp-action="dl-tsv"><i class="fa fa-table"></i> Export TSV (Famille)</button>' +
+        '<button type="button" class="gtp-btn" data-gtp-action="dl-phenopacket-ind"><i class="fa fa-download"></i> Phenopacket v2 (' + (state.page ? '' : fr ? 'Individu ' : 'Individual ') + '.json)</button>' +
+        (state.page ? '' : '<button type="button" class="gtp-btn" data-gtp-action="dl-phenopacket-fam"><i class="fa fa-download"></i> Phenopacket v2 (' + (fr ? 'Famille' : 'Family') + ' .json)</button>') +
+        '<button type="button" class="gtp-btn" data-gtp-action="dl-tsv"><i class="fa fa-table"></i> Export TSV' + (state.page ? '' : fr ? ' (Famille)' : ' (Family)') + '</button>' +
       '</div>' +
     '</div>';
 
     html += '<div class="gtp-card">' +
-      '<p class="text-muted small"><i class="fa fa-thumb-tack"></i> ' +
+      (state.page ? '' : '<p class="text-muted small"><i class="fa fa-thumb-tack"></i> ' +
         (fr ? 'Les éléments épinglés (📌) remplissent les colonnes Pathologie 1..3 de la table et s’affichent sur l’arbre ; tous les autres signes restent sauvegardés dans le JSON.' : 'Pinned items (📌) populate Disease1..3 and show on the pedigree drawing; all other HPO signs remain saved in the JSON.') +
-      '</p>' +
-      '<h4 class="gtp-card-title">Maladies Orphanet (' + state.draft.diseases.length + ')</h4>';
+      '</p>') +
+      '<h4 class="gtp-card-title">' + (fr ? 'Maladies Orphanet (' : 'Orphanet diseases (') + state.draft.diseases.length + ')</h4>';
 
     if (!state.draft.diseases.length) {
       html += '<p class="text-muted small">' + (fr ? 'Aucune maladie Orphanet.' : 'No Orphanet disease.') + '</p>';
@@ -800,7 +819,7 @@
               '<option value="excluded"' + (d.status === 'excluded' ? ' selected' : '') + '>' + (fr ? 'Exclu' : 'Excluded') + '</option>' +
             '</select>' +
             '<input type="number" min="0" placeholder="' + (fr ? 'Âge' : 'Age') + '" value="' + esc(d.age != null ? d.age : '') + '" data-gtp-orpha-age="' + esc(d.id) + '" class="form-control input-sm" style="width:62px;height:26px;padding:2px 6px;font-size:11px;">' +
-            (d.status !== 'excluded' ? '<button type="button" class="gtp-btn gtp-btn-pin' + (d.pin !== false ? ' gtp-on' : '') + '" data-gtp-action="toggle-orpha-pin" data-id="' + esc(d.id) + '" title="Afficher sur l’arbre">📌</button>' : '') +
+            (d.status !== 'excluded' && !state.page ? '<button type="button" class="gtp-btn gtp-btn-pin' + (d.pin !== false ? ' gtp-on' : '') + '" data-gtp-action="toggle-orpha-pin" data-id="' + esc(d.id) + '" title="Afficher sur l’arbre">📌</button>' : '') +
             '<button type="button" class="gtp-btn" data-gtp-action="remove-orpha" data-id="' + esc(d.id) + '"><i class="fa fa-trash"></i></button>' +
           '</div>' +
         '</div>';
@@ -815,7 +834,7 @@
         html += '<div class="gtp-row" style="padding:5px 0;">' +
           '<div class="gtp-row-main"><span class="gtp-code">' + esc(h.id) + '</span>' + esc(fr ? (h.label || h.labelEn) : (h.labelEn || h.label)) + '</div>' +
           '<div class="gtp-actions">' +
-            '<button type="button" class="gtp-btn gtp-btn-pin' + (h.pin ? ' gtp-on' : '') + '" data-gtp-action="toggle-hpo-pin" data-id="' + esc(h.id) + '" title="Épingler sur l’arbre">📌</button>' +
+            (state.page ? '' : '<button type="button" class="gtp-btn gtp-btn-pin' + (h.pin ? ' gtp-on' : '') + '" data-gtp-action="toggle-hpo-pin" data-id="' + esc(h.id) + '" title="Épingler sur l’arbre">📌</button>') +
             '<button type="button" class="gtp-btn" data-gtp-action="hpo-status" data-id="' + esc(h.id) + '" data-val="excluded">→ NOT</button>' +
             '<button type="button" class="gtp-btn" data-gtp-action="remove-hpo" data-id="' + esc(h.id) + '"><i class="fa fa-trash"></i></button>' +
           '</div>' +
@@ -835,6 +854,8 @@
         '</div>';
       });
     }
+
+    if (state.page) { $body.html(html + '</div>'); return; }   // without a table, only what has a code is exported
 
     html += '<h4 class="gtp-card-title" style="margin-top:14px;">' + (fr ? 'Autres pathologies, sans code' : 'Other diseases, without a code') + '</h4>';
     state.manual.forEach(function (c, i) {
@@ -892,6 +913,35 @@
     renderModal();
   }
 
+  // ---- phenotype.html ----
+  function openPage(box) {
+    state.page = state.open = true;
+    ensureModalDom(box);
+    clearPage();
+    var loading = ensureCatalog();
+    renderModal();
+    loading.then(renderModal, renderModal);
+    // nothing is kept: leaving with signs neither copied nor downloaded asks first
+    window.addEventListener('beforeunload', function (e) {
+      if (state.before !== JSON.stringify(state.draft)) { e.preventDefault(); e.returnValue = ''; }
+    });
+  }
+  function clearPage() {
+    state.activeTab = 'freetext';
+    state.query = state.systemFilter = state.freeText = state.checklistOrphaId = '';
+    state.kindFilter = 'all';
+    state.draft = { diseases: [], hpo: [] };
+    markTaken();
+  }
+  function markTaken() { if (state.page) state.before = JSON.stringify(state.draft); }
+  function resetPage() {
+    var filled = state.freeText.trim() || state.draft.hpo.length || state.draft.diseases.length;
+    if (filled && !window.confirm(isFr() ? 'Effacer le texte et les signes de ce patient ?' : 'Clear the text and the signs of this patient?')) return;
+    clearPage();
+    renderModal();
+    $('#gtpFreeTextarea').trigger('focus');
+  }
+
   function openForIndivId(indivId) {
     if (typeof hot === 'undefined') return;
     if (window.tableTreeSync) window.tableTreeSync.toTable();   // someone just added on the drawing
@@ -913,6 +963,9 @@
   // ---------------- Initialization & Hooks ----------------
 
   $(document).ready(function () {
+    var box = document.getElementById('phenotypePage');
+    if (box) openPage(box);
+
     $('#pheno_edit_btn').on('click', function () {
       var sel = typeof hot !== 'undefined' && hot.getSelectedLast ? hot.getSelectedLast() : null;
       openForRow(sel ? sel[0] : 0);
@@ -956,6 +1009,7 @@
   window.GeneTreePhenotypeUI = {
     openForRow: openForRow,
     openForIndivId: openForIndivId,
+    openPage: openPage,
     close: closeModal,
     ensureCatalog: ensureCatalog,
   };

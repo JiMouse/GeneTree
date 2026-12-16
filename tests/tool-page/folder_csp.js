@@ -131,7 +131,7 @@ test('6. without the folder API (Firefox, Safari): read-only folder', { lang: 'f
 // The libraries must not point to source maps either (fetched by the developer tools, blocked by connect-src).
 test('7. every script and stylesheet is preloaded before the CSP; no source map', { lang: 'fr' }, async () => {
   const root = path.join(__dirname, '..', '..');
-  for (const page of ['tool.html', 'index.html']) {
+  for (const page of ['index.html', 'phenotype.html', 'tool.html']) {
     const html = fs.readFileSync(path.join(root, page), 'utf8').replace(/<!--[\s\S]*?-->/g, '');
     const cut = html.indexOf('http-equiv="Content-Security-Policy"');
     expect(cut > 0, page + ': no CSP');

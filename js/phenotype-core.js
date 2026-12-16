@@ -1073,7 +1073,7 @@
       var subj = {
         id: id,
         sex: mapSex(ind.Sex || ind.sex),
-        vitalStatus: { status: deceased ? 'DECEASED' : 'ALIVE' },
+        vitalStatus: { status: deceased ? 'DECEASED' : ind.Deceased === undefined && ind.status === undefined && !ind.name ? 'UNKNOWN_STATUS' : 'ALIVE' },   // phenotype.html: not known
       };
       if (!isNaN(ageVal) && ageVal >= 0) {
         subj.timeAtLastEncounter = { age: { iso8601duration: 'P' + ageVal + 'Y' } };

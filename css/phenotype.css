@@ -298,3 +298,14 @@
 /* the codes of the clinical history (js/main.js, storyCodes) */
 .story-no-codes .story-code { display: none; }
 .story-code { color: #64748b; font-size: 0.9em; }
+
+/* phenotype.html: the window as a page */
+.gtp-page .gtp-modal { max-width: none; height: auto; max-height: none; border: 1px solid #ccd6e0; border-radius: 4px; box-shadow: none; }
+.gtp-page .gtp-body { min-height: 360px; overflow: visible; }
+.gtp-page .gtp-list { max-height: 65vh; }
+.gtp-page #gtpFreeTextarea { resize: vertical; }
+@media (max-width: 600px) {
+	.gtp-row { flex-wrap: wrap; }
+	.gtp-row-main { flex: 1 1 100%; }
+	.gtp-actions { flex-wrap: wrap; flex-shrink: 1; }
+}
