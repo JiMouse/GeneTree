@@ -140,10 +140,12 @@ export const HpoPickerModal = ({
     [draft.hpo]
   );
 
+  // a disease is recorded (confirmed or suspected): no other one is suggested. A ruled out one does not count
+  const hasDisease = draft.diseases.some((d) => d.status !== 'excluded');
   const suggestedDiseases = useMemo(() => {
-    if (!catalogReady || presentIds.length === 0) return [];
+    if (!catalogReady || hasDisease || presentIds.length === 0) return [];
     return PhenotypeEngine.suggestDiseases(presentIds, excludedIds, { lang, limit: 8 });
-  }, [catalogReady, presentIds, excludedIds, lang]);
+  }, [catalogReady, hasDisease, presentIds, excludedIds, lang]);
 
   const activeChecklist = useMemo(() => {
     if (!catalogReady || !checklistOrphaId) return null;
@@ -624,6 +626,7 @@ export const HpoPickerModal = ({
               {activeTab === 'orpha' && (
                 <div className="p-4 space-y-5">
                   {/* Pistes diagnostiques suggérées par similarité HPO */}
+                  {!hasDisease && (
                   <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
                     <div className="flex justify-between items-center mb-2">
                       <h4 className="text-xs font-bold uppercase text-slate-500">
@@ -700,6 +703,7 @@ export const HpoPickerModal = ({
                       </div>
                     )}
                   </div>
+                  )}
 
                   {/* Checklist des signes HPO d'une maladie Orphanet */}
                   <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-sm space-y-3">

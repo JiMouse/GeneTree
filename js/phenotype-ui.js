@@ -599,7 +599,9 @@
     var fr = isFr();
     var presentIds = state.draft.hpo.filter(function (h) { return h.status === 'present'; }).map(function (h) { return h.id; });
     var excludedIds = state.draft.hpo.filter(function (h) { return h.status === 'excluded'; }).map(function (h) { return h.id; });
-    var suggestions = presentIds.length ? Engine.suggestDiseases(presentIds, excludedIds, { lang: langCode(), limit: 8 }) : [];
+    // a disease is recorded (confirmed or suspected): no other one is suggested. A ruled out one does not count
+    var known = state.draft.diseases.some(function (d) { return d.status !== 'excluded'; });
+    var suggestions = presentIds.length && !known ? Engine.suggestDiseases(presentIds, excludedIds, { lang: langCode(), limit: 8 }) : [];
     var disMap = new Map(state.draft.diseases.map(function (d) { return [d.id, d]; }));
     var hpoMap = new Map(state.draft.hpo.map(function (h) { return [h.id, h]; }));
 
@@ -663,7 +665,7 @@
     }
     chkHtml += '</div>';
 
-    $body.html(sugHtml + chkHtml);
+    $body.html((known ? '' : sugHtml) + chkHtml);
   }
 
   var lastExtraction = { terms: [], diseases: [], spans: [] };
