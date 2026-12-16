@@ -12,6 +12,7 @@
  */
 
 import { ONCOLOGICAL_DISEASES, NEURODEV_DISEASES } from '../config/diseases.js';
+import { PhenotypeEngine } from './phenotypeEngine.js';
 
 // ── Gender agreement dictionaries ─────────────────────────────────────────
 
@@ -140,6 +141,34 @@ function getConditionText(ind, lang, textNeg, textPos) {
   return result;
 }
 
+// ── Phenotype (HPO, Orphanet): GeneTree's js/phenotype-letter.js ───────────
+
+/** Each person with a record gets `letter`; what it holds leaves the conditions, so that a sign is told once. */
+function withPhenotypes(individuals, codes) {
+  return individuals.map(ind => {
+    if (!ind.phenotype) return ind;
+    const { record, covers } = PhenotypeEngine.letterRecord(ind.phenotype, ind.conditions);
+    return { ...ind, conditions: (ind.conditions || []).filter(c => !covers(c.name)), letter: record, letterCodes: codes };
+  });
+}
+const hasSigns = (ind) => PhenotypeEngine.letterHasPresent(ind.letter);
+const phenoText = (ind, lang, options) => ind.letter
+  ? PhenotypeEngine.letterText(ind.letter, { lang, past: isDeceased(ind), code: ind.letterCodes ? (id) => ` [${id}]` : undefined, ...options })
+  : '';
+/** In a list of brothers, sisters or children: " présentant…" */
+const phenoInline = (ind, lang) =>
+  phenoText(ind, lang, { inline: true, after: ind.conditions?.length > 0, comma: PhenotypeEngine.letterComma });
+
+/** The pregnancies are only counted: those with signs are told after the count. */
+function fetusText(individuals, isParent, self, lang) {
+  return individuals.filter(k => k.letter && k.name !== self && !k.noparents && (isSpecialNode(k) || k.foetus) && isParent(k)).map(k => {
+    const fr = lang === 'fr';
+    const kind = isStillbirth(k) ? (fr ? 'MFIU' : 'stillbirth') : isMiscarriage(k) ? (fr ? 'fausse couche' : 'miscarriage')
+      : isTerminated(k) ? (fr ? 'IMG' : 'termination') : (fr ? 'grossesse en cours' : 'ongoing pregnancy');
+    return ` ${phenoText(k, lang, { subject: `${fr ? 'Un fœtus' : 'A fetus'} (${kind})`, past: isSpecialNode(k) })}.`;
+  }).join('');
+}
+
 // ── Gene test text ────────────────────────────────────────────────────────
 
 function getGeneTestText(ind, lang) {
@@ -223,7 +252,7 @@ function getChildList(individuals, ind, lang, textChildNeg, suffix = '.') {
       result += textCivil(k, lang);
       const condTextNeg = '';
       const condTextPos = lang === 'fr' ? ' suivie pour un ' : ' followed for a ';
-      result += getConditionText(k, lang, condTextNeg, condTextPos);
+      result += getConditionText(k, lang, condTextNeg, condTextPos) + phenoInline(k, lang);
     }
     return result;
   }
@@ -306,7 +335,7 @@ function getFratList(individuals, ind, lang, textFratNeg) {
       result += textCivil(k, lang);
       const condTextNeg = '';
       const condTextPos = lang === 'fr' ? ' suivie pour un ' : ' followed for a ';
-      result += getConditionText(k, lang, condTextNeg, condTextPos);
+      result += getConditionText(k, lang, condTextNeg, condTextPos) + phenoInline(k, lang);
       // Children of sibling
       const sibChildren = getChildList(individuals, k, lang, '', '');
       if (sibChildren !== '') result += ` (${sibChildren})`;
@@ -332,7 +361,7 @@ function getFratList(individuals, ind, lang, textFratNeg) {
 
   if (fcs > 0 || img > 0 || mfiu > 0) {
     const parentStr = lang === 'fr'
-      ? `${d.pronom2[sex]} parents ont eu `
+      ? 'Ses parents ont eu '
       : `${d.pronom2[sex]} parents had `;
     frat += ' ' + textOption(fcs, lang === 'fr' ? 'fausses couches' : 'miscarriages', lang === 'fr' ? 'fausse couche' : 'miscarriage', lang, parentStr, '.');
     frat += ' ' + textOption(img, lang === 'fr' ? 'IMG' : 'terminations', lang === 'fr' ? 'IMG' : 'termination', lang, parentStr, '.');
@@ -385,8 +414,11 @@ function textIndex(individuals, ind, lang) {
   const condPos = lang === 'fr'
     ? ' dans le cadre d\'un '
     : ' in the context of a ';
-  const condText = getConditionText(ind, lang, condNeg, condPos);
+  const signs = hasSigns(ind), other = ind.conditions?.length > 0;
+  const condText = getConditionText(ind, lang, signs ? (lang === 'fr' ? '.' : '') : condNeg, condPos);
   result += condText.startsWith(' dans') || condText.startsWith(' in the') ? condText + '.' : condText;
+
+  if (ind.letter) result += ` ${phenoText(ind, lang, { subject: d.pronom[sex], also: other })}.`;
 
   // Gene tests
   result += getGeneTestText(ind, lang);
@@ -403,7 +435,9 @@ function textIndex(individuals, ind, lang) {
     : ` ${d.pronom[sex]} has no children.`;
   const childText = getChildList(individuals, ind, lang, childNeg);
 
-  return result + '\n' + fratText + '\n' + childText;
+  const parents = ind.noparents ? '' : fetusText(individuals, k => (ind.father && k.father === ind.father) || (ind.mother && k.mother === ind.mother), ind.name, lang);
+  const own = fetusText(individuals, k => k.father === ind.name || k.mother === ind.name, ind.name, lang);
+  return result + '\n' + fratText + parents + '\n' + childText + own;
 }
 
 // ── Relative paragraph ────────────────────────────────────────────────────
@@ -427,7 +461,13 @@ function textRelative(individuals, ind, relationLabel, lang) {
     ? `. ${d.pronom[sex]} ${lang === 'fr' ? 'est suivie/suivi pour un ' : 'is followed for a '}`
     : (lang === 'fr' ? ' est suivie/suivi pour un ' : ' is followed for a ');
 
-  result += getConditionText(ind, lang, condNeg, condPos) + '.';
+  const signs = hasSigns(ind), other = ind.conditions?.length > 0;
+  const alone = signs && !other && civil === '';   // "Son père présente…"
+  if (alone) result += phenoText(ind, lang, { subject: '' }) + '.';
+  else {
+    result += getConditionText(ind, lang, signs ? '' : condNeg, condPos) + '.';
+    if (ind.letter) result += ` ${phenoText(ind, lang, { subject: d.pronom[sex], also: other })}.`;
+  }
   result += getGeneTestText(ind, lang);
 
   // Siblings
@@ -589,12 +629,14 @@ function generateNeurodevNarrative(ind, lang) {
 
 /**
  * Build a plain-text clinical narrative from a GenoTree pedigree.
- * @param {Array} individuals - The individuals array from the pedigree JSON
+ * @param {Array} people - The individuals array from the pedigree JSON
  * @param {string} lang - 'en' or 'fr'
+ * @param {boolean} codes - the [HP:…] and [ORPHA:…] codes after the signs and diseases
  * @returns {string|null} - Plain text narrative, or null if no proband defined
  */
-export function buildClinicalNotes(individuals, lang = 'en') {
-  if (!individuals || individuals.length === 0) return null;
+export function buildClinicalNotes(people, lang = 'en', codes = false) {
+  if (!people || people.length === 0) return null;
+  const individuals = withPhenotypes(people, codes);
 
   const d = DICO[lang] || DICO.en;
   const proband = findProband(individuals);
@@ -660,7 +702,7 @@ export function buildClinicalNotes(individuals, lang = 'en') {
   }
 
   // Polish and join
-  let text = lines.filter(Boolean).join('\n\n');
+  let text = lines.filter(Boolean).join('\n\n').split('\n').map(PhenotypeEngine.finishList).join('\n');
   text = text.replace(/  +/g, ' ').replace(/ \./g, '.').trim();
 
   return text;
