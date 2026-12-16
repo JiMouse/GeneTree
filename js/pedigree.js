@@ -558,7 +558,7 @@
 			name_below: false,    // names centred under the symbol (Bennett), wrapped, not beside it
 			name_wrap: 10,        // characters per line for the names under the symbols
 			hide_default_names: false, // hide the names GeneTree gave ("Oncle pat2", "Fils-Frère4"...)
-			print_legend: false,  // legend at the foot of the printed page: names of the numbers, hidden comments
+			print_legend: false,  // legend at the foot of the printed page: people with a disease or a comment
 			show_comments: true,  // comments written under the symbols (false: hidden, or in the legend)
 			font_family: 'Helvetica',
 			font_weight: 700,
@@ -813,7 +813,8 @@
 		}
 		// Comments on the drawing: shown unless the user hid them (button "Commentaires").
 		var show_comments = (opts.show_comments !== false);
-		// Legend at the foot of the printed page: each person by the label of the drawing (number
+		// Legend at the foot of the printed page: only the people with a disease or a comment (shown on the
+		// drawing or hidden), so that it stays short. Each one by the label of the drawing (number
 		// or name), with the name when the label is a number, and the comment when it is hidden
 		// from the drawing. A comment shown on the drawing is never taken off it by the legend.
 		var legend = [];
@@ -831,13 +832,16 @@
 				.forEach(function(d) {
 					var key = (name_mode === 'number' ? bennett_numbers[d.data.name] : name_text(d));
 					if(!key) return;
+					// the term of a stillbirth alone ("26") is written on the drawing: not a comment
+					var note = (d.data.comment && !stillbirthTermOnly(d.data) ? String(d.data.comment).trim() : '');
+					if(!disease_text(d) && !note) return;
 					var name = '';
 					if(name_mode === 'number') {
 						name = 'display_name' in d.data ? String(d.data.display_name || '') : '';
 						if(opts.hide_default_names && typeof isDefaultName === 'function' && isDefaultName(name, {IndivID: d.data.name}))
 							name = '';
 					}
-					var comment = (!show_comments && d.data.comment ? String(d.data.comment).trim() : '');
+					var comment = (show_comments ? '' : note);
 					var diseases = (diseases_in_legend ? disease_text(d) : '');
 					if(name || comment || diseases) legend.push({key: key, name: name, diseases: diseases, comment: comment});
 				});
