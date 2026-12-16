@@ -1,0 +1,8 @@
+~Index: homme, cancer prostate (64 ans)
+~Père: cancer rein (31 ans)
++Enfant: 29 ans
++Enfant: 33 ans
++Grand-Père mat
++Grand-Mère mat
++Tante mat: cancer sein, cancer sein2, cancer sein
++Cousine: cancer sein (47 ans), BRCA1
