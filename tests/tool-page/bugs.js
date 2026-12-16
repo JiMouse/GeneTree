@@ -583,7 +583,7 @@ test('22. Format A4: a family too wide for the page is flagged under 7 pt; a sma
   expect(!small.small && small.pt >= 8.5 && print.overlaps === 0, 'letter: ' + JSON.stringify(small) + ' ' + print.overlaps);
 });
 
-test('23. print legend: with numbers, the name of each number at the foot of the page; the comments stay on the drawing, in the legend once hidden', 'fr', async (page) => {
+test('23. print legend: with numbers, the names of the people with a disease or a comment only at the foot of the page; the comments stay on the drawing, in the legend once hidden', 'fr', async (page) => {
   const fam = JSON.parse(JSON.stringify(defaultNames));
   fam.find(r => r.IndivID === '1').comment = 'BRCA2 c.68_69del';
   Object.assign(fam.find(r => r.IndivID === '45'), { Name: 'Jeanne Martin', comment: 'cancer du sein bilatéral' });
@@ -594,6 +594,8 @@ test('23. print legend: with numbers, the name of each number at the foot of the
   await page.evaluate(() => $('#a4_name_mode').val('number').trigger('change')); await page.waitForTimeout(500); await a4Idle(page);
   const box = await page.evaluate(() => $('#a4_legend_box').prop('checked'));
   const named = await page.evaluate(() => ptree.legends.pedigree.filter(e => e.comment).length);
+  const listed = await page.evaluate(() => ptree.legends.pedigree.map(e => e.name).sort());
+  expect(JSON.stringify(listed) === '["Index","Jeanne Martin"]', 'comments shown: only the two people with one in the legend: ' + JSON.stringify(listed));
   expect(box && await comments() === 2 && named === 0, 'numbers: legend ticked, the comments still on the drawing, not in the legend: ' + JSON.stringify([box, named]));
   // comments hidden with the button: off the drawing, at the foot of the printed page
   await page.evaluate(() => $('#comments_toggle').click()); await page.waitForTimeout(300); await a4Idle(page);
@@ -604,8 +606,8 @@ test('23. print legend: with numbers, the name of each number at the foot of the
   const r = await pop.evaluate(() => ({ items: [...document.querySelectorAll('.print-legend-item')].map(e => e.textContent),
     svgH: document.querySelector('svg.print-pedigree').getBoundingClientRect().height, legendBottom: document.querySelector('.print-legend').getBoundingClientRect().bottom }));
   const index = r.items.find(i => /BRCA2/.test(i)), aunt = r.items.find(i => /Jeanne/.test(i));
-  expect(r.items.length === fam.filter(p => p.Name || p.comment).length && /^IV-10 Index — BRCA2 c\.68_69del$/.test(index) && /^III-\d+ Jeanne Martin — cancer du sein bilatéral$/.test(aunt)
-    && /^II-\d+ Grand-(Père|Mère) pat$/.test(r.items[0]) && r.legendBottom < 794,   /* who is first depends on the layout */ 'legend: ' + JSON.stringify({ n: r.items.length, index, aunt, first: r.items[0], bottom: r.legendBottom }));
+  expect(r.items.length === 2 && /^IV-10 Index — BRCA2 c\.68_69del$/.test(index) && /^III-\d+ Jeanne Martin — cancer du sein bilatéral$/.test(aunt)
+    && r.legendBottom < 794, 'legend: ' + JSON.stringify({ n: r.items.length, index, aunt, first: r.items[0], bottom: r.legendBottom }));
   await pop.close();
   // default names hidden: only the names typed and the comments
   await page.evaluate(() => $('#a4_hide_default_box').prop('checked', true).trigger('change')); await page.waitForTimeout(500); await a4Idle(page);
@@ -850,6 +852,8 @@ test('30. print: numbers and legend by default whatever the screen shows, the di
   expect(screen.mode === 'number' && screen.legend && !screen.a4 && screen.names === 2 && screen.diseases > 0, 'screen: names and diseases, print settings numbers + legend: ' + JSON.stringify(screen));
   expect(r.numbers.length >= 49 && r.numbers.every(n => /^[IVX]+-\d+$/.test(n)) && r.diseasesOnDrawing === 0, 'print drawing: numbers only, no disease label: ' + JSON.stringify([r.numbers.slice(0, 5), r.diseasesOnDrawing]));
   expect(/^IV-\d+ Index — ca\. sein: 40, ca\. ovaire: 49$/.test(index) && /^III-\d+ Beau-père — ca\. colon: 66$/.test(beau), 'legend: ' + JSON.stringify([index, beau]));
+  // no comment in this family: only the people with a disease are in the legend
+  expect(r.items.length === fam.filter(p => p.Disease1).length && r.items.every(i => /ca\. /.test(i)), 'legend: only the people with a disease: ' + JSON.stringify(r.items));
   expect(JSON.stringify(r.keys) === '["ca. sein","ca. ovaire","ca. colon"]' && r.swatches.every(c => c && c !== 'rgba(0, 0, 0, 0)'), 'key: ' + JSON.stringify([r.keys, r.swatches]));
   expect(r.fill > 0.98, 'the family fills the drawing box: ' + r.fill);
 });
@@ -1281,9 +1285,9 @@ test('38. picture and SVG: the whole family, the same with the editor open, a pe
 });
 
 // Legend of the print: as large as the page allows
-test('39. print: the legend in 12 pt for a small family, 9 pt or more for about 50 people, smaller only for a very large one, always on one page', 'fr', async (page) => {
+test('39. print: the legend in 12 pt for a small family, 11 pt or more for a large one (only the people with a disease or a comment are listed), always on one page', 'fr', async (page) => {
   await page.evaluate(() => { const real = window.open; window.open = function () { const w = real.apply(this, arguments); w.print = function () {}; w.close = function () {}; return w; }; });
-  for (const [file, min, max] of [['layout/01-base-nucleaire.json', 12, 12], ['layout/19-lynch-asymetrique.json', 10, 12], ['layout/20-monstre.json', 9, 11], ['grande-famille.json', 8, 9]]) {
+  for (const [file, min, max] of [['layout/01-base-nucleaire.json', 12, 12], ['layout/19-lynch-asymetrique.json', 10, 12], ['layout/20-monstre.json', 11, 12], ['grande-famille.json', 11, 12]]) {
     await page.setInputFiles('#submitLoad', path.join(__dirname, 'fixtures', file)); await page.waitForTimeout(1200);
     const [pop] = await Promise.all([page.waitForEvent('popup'), page.evaluate(() => $('#print').click())]);
     await pop.setViewportSize({ width: 1123, height: 794 }); await pop.waitForTimeout(400);
