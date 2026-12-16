@@ -140,7 +140,7 @@ Les attendus du corpus suivent ces règles.
 - **D17. « Décédé à 68 ans, cancer de l'intestin »** (la maladie juste après l'âge au décès, sans âge à elle) : 68 ans au diagnostic, comme D1, pour un cancer ou un événement brutal (infarctus, AVC) ; pas pour « décédé à 79 ans, maladie d'Alzheimer ». « Cancer de l'intestin » est un cancer du côlon. Vaut aussi pour la forme abrégée « DCD 60a, K poumon » (texte 75, dont l'attendu a changé). Décidé le 14/12/2026.
 - **D18. Cancer sans organe écrit, développé sur un adénome** (« adénocarcinome moyennement différencié … développé sur un adénome tubulovilleux ») : cancer du côlon ; « perte d'expression de MLH1 et PMS2 » (IHC des protéines MMR) en commentaire (« perte MLH1/PMS2 »). Décidé le 14/12/2026.
 - **D19. Mort subite du nourrisson** : décédé(e), « mort subite du nourrisson » en commentaire, le sexe donné par le texte. Décidé le 14/12/2026.
-- **D20. « La mère (le père) de sa cousine »** : la tante (l'oncle) du côté dit pour la cousine, et la cousine est son enfant. Sans côté dit, les deux sont signalés « côté paternel ou maternel ? » (comme D2), jamais placés d'office. À confirmer par l'utilisateur.
+- **D20. « La mère (le père) de sa cousine »** : la tante (l'oncle) du côté dit pour la cousine, et la cousine est son enfant. Sans côté dit, les deux sont signalés « côté paternel ou maternel ? » (comme D2), jamais placés d'office. Confirmé le 16/12/2026.
 - **D21. Cancer de la prostate (de l'ovaire) du cas index** sans sexe écrit : le cas index est un homme (une femme), même si la famille par défaut dit l'inverse. À confirmer par l'utilisateur.
 - **D5. Facteurs de risque** (« fumeur », « (tabac) ») : pas encore décidé ; aucun attendu ne les compte.
 

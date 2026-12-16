@@ -232,6 +232,8 @@ function textIndex(obj, i){
     msg += ' ' + dico.pronom[sex] + " n'a pas pris de traitement hormonal substitutif.";
   else if(mht_use !== undefined) {
     msg += ' ' + dico.pronom[sex] + " a bénéficié d'un traitement hormonal substitutif";
+    if(mht_use === 'F') msg += " (arrêté depuis plus de cinq ans)";
+    else if(obj[i]['mht_use_type']) msg += (mht_use === 'E' ? " par œstrogènes seuls" : '') + " (au cours des cinq dernières années)";
     msg += (obj[i]['mht_use_yrs'] !== undefined ? ' pendant une durée cumulée de '+obj[i]['mht_use_yrs']+' ans.':'.')
   }
   if(bmi !== undefined)
