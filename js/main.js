@@ -693,6 +693,15 @@ function getFormattedTime() {
     return y + "-" + (m < 10 ? "0" : "") + m + "-" + (d < 10 ? "0" : "") + d;
 }
 
+// the cancers used by CanRisk that a member of the drawing's data has
+function canriskCancers(p) {
+    let affected = [];
+    $.each(cancers_canrisk, function(cancer, key) {
+        if (key in p && String(p[key]).trim() !== '0') affected.push(cancer);
+    });
+    return affected;
+}
+
 // BOADICEA / CanRisk check: every family member with a cancer used by CanRisk (breast,
 // contralateral breast, ovary, prostate, pancreas; other cancers are not checked) needs
 // a valid age: an age and a year of birth that agree with each other, and no age at
@@ -712,10 +721,7 @@ function canriskAgeErrors(dataset) {
         if (!p || p.hidden || p.exclude) return;
 
         // cancers used by CanRisk for this member (age at diagnosis 0 = not affected)
-        let affected = [];
-        $.each(cancers_canrisk, function(cancer, key) {
-            if (key in p && String(p[key]).trim() !== '0') affected.push(cancer);
-        });
+        let affected = canriskCancers(p);
         if (!affected.length) return;
 
         let name = p.display_name || p.name,

@@ -56,6 +56,25 @@ unit('a form header applied twice (D4): nothing more', () => {
   expect(a.rows[0].comment === 'carcinome rénal à cellules claires à 45 ans, grade III, pT1a' && a.rows[0].Age1 === '45', JSON.stringify(a.rows[0]));
   expect(JSON.stringify(a.rows) === JSON.stringify(b.rows) && !b.lines.length, summary(b));
 });
+// notes of a consultation: a cousin and her mother, children by their ages, "n fois", an age said before the cancer
+same('Cousine germaine maternelle à 47 ans néo sein BRC1, la mère de sa cousine 3 fois néo du sein',
+  '+Grand-Père mat / +Grand-Mère mat / +Tante mat: cancer sein, cancer sein2, cancer sein / +Conjoint(e) de Tante mat / +Cousine: cancer sein (47 ans), BRCA1');
+same('Cousin germain, cancer de la prostate à 50 ans, le père de son cousin (côté paternel) cancer du côlon à 70 ans',
+  '+Grand-Père pat / +Grand-Mère pat / +Oncle pat: cancer colon (70 ans) / +Conjoint(e) de Oncle pat / +Cousin: cancer prostate (50 ans)');
+same('Cousine germaine à 47 ans néo sein, la mère de sa cousine 3 fois néo du sein', ' ! Cousine germaine à 47 ans néo sein, [side] | la mère de sa cousine 3 fois néo du sein [side]');   // no side said: listed (D2)
+same('S\'inquiète pour ses enfants de 29 et 33 ans.', '+Conjoint(e) / +Enfant: 29 ans / +Enfant2: 33 ans');
+same('Elle a 2 enfants. Ses enfants de 29 et 33 ans vont bien.', '+Conjoint(e) / +Enfant: 29 ans / +Enfant2: 33 ans');   // counted once
+same('Sa sœur a des filles de 3 et 5 ans.', '+Sœur / +Conjoint(e) de Sœur / +Nièce: 3 ans / +Nièce2: 5 ans');
+same('Sa mère a eu 2 fois un cancer du sein.', '~Mère: cancer sein, cancer sein2');
+same('Sa mère, à 50 ans, cancer du sein, décédée à 60 ans', '~Mère: cancer sein (50 ans), décédé(e) (60 ans)');
+same('Cancer de la prostate à 64 ans chez le patient', '~Index: homme, cancer prostate (64 ans)');
+same('Antécédent personnel : cancer de la prostate à 64 ans', '~Index: homme, cancer prostate (64 ans)');   // the default family's index is a woman
+unit('the cousin and her mother applied twice (D4): no one added, no disease twice', () => {
+  const t = fs.readFileSync(path.join(__dirname, 'free-text-corpus/81-atcd-cousine-maternelle.txt'), 'utf8');
+  const a = plan(t), b = plan(t, fr, a.rows);
+  expect(b.rows.length === a.rows.length + 2, a.rows.length + ' then ' + b.rows.length + ': ' + summary(b));   // the two children, counted: added again
+  expect(['Index', 'Père', 'Tante mat', 'Cousine'].every(n => JSON.stringify(row(a, n)) === JSON.stringify(row(b, n))), summary(b));
+});
 // half-siblings
 same('Il a un demi-frère paternel et 2 demi-sœurs du côté de sa mère.',
   '+Autre conjointe du père / +Demi-frère pat / +Autre conjoint de la mère / +Demi-sœur mat / +Demi-sœur mat2');
@@ -372,7 +391,7 @@ same('La grand-mère maternelle a eu un cancer du sein à 70 ans et sa fille, la
 same('Sa grand-mère a eu un cancer et sa fille, la tante de la patiente, un cancer du sein.', ' ! Sa grand-mère a eu un cancer [side] | la tante de la patiente, un cancer du sein [side]');
 same('Son frère a eu un cancer du rein. Ce frère a deux fils.', '+Frère: cancer rein / +Conjoint(e) de Frère / +Neveu / +Neveu2');
 // ages: "diagnosed at 62", "aged 30", "à environ 65 ans", "2 fils nés en 2005 et 2008" after "3 enfants :"
-same('He has prostate cancer diagnosed at 62. He has one daughter aged 30.', '+Conjoint(e) / +Fille: 30 ans / ~Index: cancer prostate (62 ans)');
+same('He has prostate cancer diagnosed at 62. He has one daughter aged 30.', '~Index: homme, cancer prostate (62 ans) / +Conjoint(e) / +Fille: 30 ans');   // the prostate: a man
 same('Son grand-père paternel est décédé à environ 65 ans d\'un cancer du poumon.', '+Grand-Père pat: cancer poumon (65 ans), décédé(e) (65 ans) / +Grand-Mère pat');
 same('3 enfants : 2 fils nés en 2005 et 2008 et 1 fille née en 2010.', '+Conjoint(e) / +Fils: né(e) en 2005 / +Fils2: né(e) en 2008 / +Fille: né(e) en 2010');
 // "oncle pat. :", G2P2 (D7), a parent's new union, typos

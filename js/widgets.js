@@ -459,6 +459,17 @@
 			$ed.dialog('close');
 	});
 
+	// the values of a person changed elsewhere (table, "Ajouter des informations…"): shown again in the open editor
+	widgets.refreshEditor = function(opts, name) {
+		var $ed = $('#node_properties');
+		if (!$ed.hasClass('ui-dialog-content') || !$ed.dialog('isOpen')) return;
+		var g = $('#' + opts.targetDiv + ' .diagram > g').filter(function () {
+			return this.__data__ && this.__data__.data && String(this.__data__.data.name) === String(name);
+		}).get(0);
+		if (g) openEditDialog(opts, g.__data__);
+		else $ed.dialog('close');
+	};
+
 	function capitaliseFirstLetter(string) {
 	    return string.charAt(0).toUpperCase() + string.slice(1);
 	}
@@ -508,16 +519,27 @@
 
 		var h = "<div id='person_details' class='nm-form'>";
 
+		// risk factors, pathology, genetic tests (CanRisk): the box of the table's toolbar, for this person
+		var moreInfo = docked && window.openPersonInfoById;
+		if (moreInfo)
+			h += "<button type='button' id='id_more_info' class='nm-btn nm-full nm-edit' title='" + esc(title.addInfo) + "'>" +
+			     "<i class='fa fa-pencil-square-o' aria-hidden='true'></i><span>" + esc(lang.addInfo) + "</span></button>";
+
 		// identity
 		h += "<div class='nm-section nm-first'>" + esc(lang.ed_identity) + "</div>";
 		h += "<label class='nm-field'><span>" + esc(lang.name) + "</span>" +
 		     "<input class='nm-input' type='text' id='id_display_name' name='display_name' value='" + esc(p.display_name) + "'></label>";
+		h += "<label class='nm-field'><span>" + esc(lang.ui_name) + "</span>" +
+		     "<input class='nm-input' type='text' id='id_civil_name' name='civil_name' maxlength='60' value='" + esc(p.civil_name) + "'></label>";
+		h += "<label class='nm-field'><span>" + esc(lang.ui_dbirth) + "</span>" +
+		     "<input class='nm-input' type='text' id='id_dbirth' name='dbirth' placeholder='" + esc(lang.ed_dbirth_hint) + "' value='" + esc(p.dbirth) + "'></label>";
 		h += "<div class='nm-grid2'>" +
-		     "<label class='nm-field'><span>" + esc(lang.age) + "</span>" +
-		     "<input class='nm-input' type='number' id='id_age' min='0' max='120' name='age' value='" + esc(p.age) + "'></label>" +
+		     "<label class='nm-field'><span id='id_age_label'>" + esc(String(p.status) === '1' ? lang.ed_age_death : lang.age) + "</span>" +
+		     "<input class='nm-input' type='number' id='id_age' min='0' max='2100' name='age' value='" + esc(p.age) + "'></label>" +
 		     "<label class='nm-field'><span>" + esc(lang.yob) + "</span>" +
 		     "<input class='nm-input' type='number' id='id_yob' min='1900' max='2050' name='yob' value='" + esc(p.yob) + "'></label>" +
 		     "</div>";
+		h += "<div class='nm-warn' id='id_identity_warn' role='alert' style='display:none'></div>";
 		h += "<label class='nm-field nm-muted'><span>" + esc(lang.id) + "</span>" +
 		     "<input class='nm-input' type='text' id='id_name' name='name' value='" + esc(p.name) + "'></label>";
 
@@ -551,7 +573,7 @@
 		// age at diagnosis
 		var exclude = ["children", "name", "parent_node", "top_level", "id", "noparents",
 			           "level", "age", "sex", "status", "display_name", "mother", "father",
-			           "yob", "mztwin", "dztwin", "famid"];
+			           "yob", "mztwin", "dztwin", "famid", "civil_name", "dbirth"];
 		$.merge(exclude, switches);
 h += "<div class='nm-section'>" + esc(lang.diagnosticAge) + "</div><div class='nm-diseases'>";
 		// the diseases of the person first
@@ -577,6 +599,8 @@ h += "<div class='nm-section'>" + esc(lang.diagnosticAge) + "</div><div class='n
 		// other details (comment, name, date of birth…)
 		var other = "";
 		$.each(p, function(k, v) {
+			// a genetic test ({type, result}) has its own box: shown as text here, it would be overwritten
+			if(v !== null && typeof v === 'object') return;
 			if($.inArray(k, exclude) == -1 && k.length > 0) {
 				if(v === true || v === false) {
 					// only the "…cancer" yes/no are saved (pedigree_form.save): the others are shown, read-only
@@ -596,7 +620,73 @@ h += "<div class='nm-section'>" + esc(lang.diagnosticAge) + "</div><div class='n
 		$('#node_properties').html(h);
 		$('#node_properties').dialog('open');
 
+		$('#id_more_info').on('click', function () {
+			// added on the drawing a moment ago: the Id. of the person may have changed, the field has the one drawn
+			if (window.NodeMenu) NodeMenu.close();
+			openPersonInfoById($('#id_name').val());
+		});
+		// the sex of someone who has children: the partner and the children follow after the same question as in
+		// the table (the family could not be drawn otherwise). Returns true when it is dealt with here.
+		function changeSex(sex) {
+			if (!window.tableTreeSync || !window.changeSexInRows) return false;
+			var at = pedigree_util.getIdxByName(pedcache.current(opts), p.name);
+			tableTreeSync.toTable();
+			var rows = JSON.parse(JSON.stringify(hot.getSourceData()));
+			var i = rows.findIndex(function (r) { return String(r.IndivID) === String(p.name); });
+			if (i < 0) i = at;       // added on the drawing: its Id. became a number in the table
+			var me = rows[i], parent = rows.some(function (r) { return String(r.FathID) === String(me.IndivID) || String(r.MothID) === String(me.IndivID); });
+			function back() { $('#id_sex input').prop('checked', false).filter('[value="' + p.sex + '"]').prop('checked', true); }
+			if (!parent) return false;
+			if (sex === 'U') {
+				back();
+				$('#id_identity_warn').text(lang.ed_sex_parent).show();
+				return true;
+			}
+			if (window.NodeMenu) NodeMenu.close();       // it would cover the question
+			me.Sex = sex;
+			var touched = changeSexInRows(rows, i);
+			function done() { hot.loadData(rows); tableTreeSync.toTree(); widgets.refreshEditor(opts, me.IndivID); }
+			if (touched.length) confirmSexChange(rows, i, touched, done, back);
+			else done();
+			return true;
+		}
+		// "Nom Prénom", date of birth, age or year of death: read before they are saved. A value that cannot be
+		// used (data "invalid") stays in its field with the reason; pedigree_form.save leaves the person's as it was.
+		var civilBefore = p.civil_name || '';
+		function readIdentity() {
+			var warn = [], dead = $('#id_status input:checked').val() === '1';
+			$('#id_age_label').text(dead ? lang.ed_age_death : lang.age);
+
+			// "Nom Prénom" is also the name while that one is a default name ("Index", "Père"), as in the table's box
+			var civil = $.trim($('#id_civil_name').val()), name = $('#id_display_name').val();
+			if (civil && civil !== name && (isDefaultName(name, {name: p.name}) || (civilBefore && name === civilBefore))) {
+				$('#id_display_name').val(civil);
+				$ed.dialog('option', 'title', civil);
+			}
+			civilBefore = civil;
+
+			var typed = $.trim($('#id_dbirth').val()), born = readBirthDate(typed);
+			if (typed && !born) warn.push(lang.ui_v_ddn);
+			$('#id_dbirth').data('invalid', !!typed && !born);
+			if (born) {
+				$('#id_dbirth').val(born.date);
+				$('#id_yob').val(born.year);
+				if (!dead) $('#id_age').val(born.age);
+			}
+
+			// deceased: "2010" is the year of death, the age at death comes from the year of birth
+			var death = parseInt($('#id_age').val(), 10), yob = parseInt($('#id_yob').val(), 10), bad = false;
+			if (dead && death > 150) {
+				if (isNaN(yob)) { bad = true; warn.push(lang.ed_death_needs_yob); }
+				else if (death < yob || death - yob > 120 || death > new Date().getFullYear()) { bad = true; warn.push(lang.ed_death_year_bad); }
+				else $('#id_age').val(death - yob);
+			}
+			$('#id_age').data('invalid', bad);
+			$('#id_identity_warn').text(warn.join(' ')).toggle(warn.length > 0);
+		}
 		$('#node_properties input[type=radio], #node_properties input[type=checkbox], #node_properties input[type=text], #node_properties input[type=number]').change(function() {
+			readIdentity();
+			if (this.name === 'sex' && this.value !== p.sex && changeSex(this.value)) return;
 	    	pedigree_form.save(opts);
 	    });
 		$('#node_properties .nm-disease input').on('input change', function() {

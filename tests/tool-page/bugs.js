@@ -1310,9 +1310,224 @@ test('40. patterns: in the SVG file, the picture and the print, an affected pers
   expect(print.patterns > 0 && print.keys > 0 && print.swatches === print.keys, 'print: ' + JSON.stringify(print));
 });
 
+// "Ajouter des informations à un individu", the person editor of the drawing, CanRisk
+const info = async (page, row) => { await page.evaluate(r => { hot.selectCell(r, 0); $('#cancerList').dialog('close'); $('#supp_edit_info').click(); }, row); await page.waitForTimeout(400); };
+const saveInfo = async (page) => { await page.click('.gt-info-dialog:visible .gt-tb-primary'); await page.waitForTimeout(600); };
+const clickId = async (page, id) => {
+  const at = await page.evaluate(i => { document.getElementById('pedigree').scrollIntoView(); const r = [...document.querySelectorAll('#pedigree .diagram > g')].find(g => g.__data__.data.name === i).querySelector('.indi_rect').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, id);
+  await page.mouse.click(...at); await page.waitForTimeout(400);
+};
+const drawRows = async (page, rows) => { await setRows(page, rows); await page.evaluate(() => tableTreeSync.toTree()); };
+const people = (page) => page.evaluate(() => document.querySelectorAll('#pedigree .diagram > g .indi_rect').length);
+const canriskFile = async (page, id = '#save_canrisk') => {
+  const dl = page.waitForEvent('download', { timeout: 5000 }); await page.evaluate(i => $(i).click(), id);
+  return fs.readFileSync(await (await dl).path(), 'utf8');
+};
+const canriskRow = (text, id) => text.split('\n').filter(l => !l.startsWith('##')).map(l => l.split('\t')).find(c => c[3] === id);
+
+test('41. Réinitialiser (bar at the top, and above the drawing): the free text and its preview are emptied, the information box closed', 'fr', async (page) => {
+  for (const button of ['#reset', '#pedigree_history .fa-refresh']) {
+    await page.fill('#freeText', 'Elle a une sœur.'); await page.click('#freeTextAnalyse');
+    await info(page, 0); await page.fill('#hgt', '170');
+    await page.evaluate(b => $(b).click(), button); await page.waitForTimeout(300);
+    await page.evaluate(() => $('.ui-dialog:visible').filter(function () { return $(this).find('#msgDialog').length; }).find('.ui-dialog-buttonset button').first().click()); await page.waitForTimeout(600);
+    const r = await page.evaluate(() => [$('#freeText').val(), $('#freeTextResult').text(), $('#freeTextApply').is(':visible'), $('.gt-info-dialog:visible').length, $('#hgt').val()]);
+    expect(JSON.stringify(r) === '["","",false,0,""]', button + ': ' + JSON.stringify(r));
+  }
+});
+
+test('42. Informations: height, weight and BMI on one line, the BMI computed while typing, saved, in the text and the CanRisk file', 'fr', async (page) => {
+  await template(page, 'nuclear'); await info(page, 0);
+  await page.click('#dbirth'); await page.keyboard.type('07071978');
+  await page.fill('#hgt', '165'); await page.fill('#wgt', '60');
+  const r = await page.evaluate(() => ({ bmi: $('#bmi').val(), tops: ['#hgt', '#wgt', '#bmi'].map(i => Math.round($(i).offset().top)) }));
+  expect(r.bmi === '22.04' && new Set(r.tops).size === 1, JSON.stringify(r));
+  await saveInfo(page);
+  const d = (await data(page))[0];
+  expect(d.hgt === '165' && d.wgt === '60' && d.bmi === '22.04', JSON.stringify(d));
+  const text = await canriskFile(page);
+  expect(/##BMI=22\.04\n##height=165/.test(text) && canriskRow(text, '1')[9] === '48' && canriskRow(text, '1')[10] === '1978', text.slice(0, 600));
+  const story = await page.evaluate(() => $('#story').text());
+  expect(/cancéreuse\. Son IMC est calculé à 22,04 kg\/m². Sa taille est de 165 cm\. Son poids est de 60 kg\./.test(story), 'story: ' + story.slice(0, 400));
+  await info(page, 0); await page.fill('#wgt', ''); await saveInfo(page);
+  expect(!('bmi' in (await data(page))[0]), 'weight removed: the BMI too');
+});
+
+test('43. Informations: one tab shown at a time; emptied for another person, whose data are not those of the one before', 'fr', async (page) => {
+  await template(page, 'nuclear');
+  const visible = () => page.evaluate(() => $('#info .hideTab:visible').map(function () { return this.id; }).get().join());
+  const tab = async (id) => { await page.click('#tablist a[href="#' + id + '"]'); await page.waitForTimeout(300); return visible(); };
+  await info(page, 0);
+  const seen = [await visible(), await tab('gene_test'), await tab('canrisk'), await tab('bc_pathology'), await tab('canrisk')];
+  expect(seen.join(' ') === 'canrisk gene_test canrisk bc_pathology canrisk', seen.join(' '));
+  await page.fill('#hgt', '165'); await page.selectOption('#mdensity', 'c'); await page.fill('#form_id_comment', 'note');
+  await page.evaluate(() => { $('#brca1_gene_test').val('S'); $('#brca1_gene_test_result').val('P'); $('#er_bc_pathology').val('P'); });
+  await saveInfo(page);
+  await info(page, 2);                                            // the mother
+  const blank = await page.evaluate(() => ['hgt', 'mdensity', 'form_id_comment', 'brca1_gene_test', 'brca1_gene_test_result', 'er_bc_pathology'].map(i => $('#' + i).val()).join('|'));
+  expect(blank === '|-||-|-|-', 'mother: ' + blank);
+  await saveInfo(page);
+  const d = await data(page);
+  expect(d[0].brca1_gene_test.result === 'P' && d[0].er_bc_pathology === 'P' && d[0].hgt === '165', JSON.stringify(d[0]));
+  expect(!d[2].brca1_gene_test && !d[2].hgt && !d[2].mdensity && !d[2].er_bc_pathology && !d[2].ovary2, JSON.stringify(d[2]));
+  await info(page, 1);                                            // the father: genetic tests only
+  expect(await visible() === 'gene_test', 'father: ' + await visible());
+});
+
+test('44. Informations: another family loaded, the box closes; saved after a change of the table, only what it changed is written', 'fr', async (page) => {
+  await template(page, 'nuclear'); await info(page, 0); await page.fill('#hgt', '165');
+  await page.evaluate(() => $('#extended1').click()); await page.waitForTimeout(500);
+  expect(await page.evaluate(() => $('.gt-info-dialog:visible').length) === 0, 'still open');
+  await info(page, 0); await page.fill('#form_id_comment', 'note');
+  await page.evaluate(() => hot.setDataAtRowProp(1, 'Age', 70)); await page.waitForTimeout(500);
+  await saveInfo(page);
+  const d = await data(page);
+  expect(d.length === 7 && d[0].comment === 'note' && String(d[1].Age) === '70', JSON.stringify(d.slice(0, 2)));
+});
+
+test('45. Informations: changing the sex asks the question of the table (partner, children), also with the editor of the drawing open; Cancel restores', 'fr', async (page) => {
+  await template(page, 'extended1');
+  await clickId(page, '3'); await page.keyboard.press('Escape');          // the mother's editor has a "sex" of its own
+  const before = JSON.stringify(await data(page));
+  await info(page, 1); await page.check('#id_sex_1'); await page.click('.gt-info-dialog:visible .gt-tb-primary'); await page.waitForTimeout(400);
+  const question = await page.evaluate(() => $('.msgDialog:visible').text());
+  expect(/Père/.test(question) && /Mère/.test(question) && /Index/.test(question), 'question: ' + question);
+  await page.evaluate(() => $('.msgDialog:visible').closest('.ui-dialog').find('.ui-dialog-buttonset button').eq(1).click()); await page.waitForTimeout(300);
+  expect(JSON.stringify(await data(page)) === before && await page.isChecked('#id_sex_0'), 'cancelled');
+  await page.check('#id_sex_1'); await page.click('.gt-info-dialog:visible .gt-tb-primary'); await page.waitForTimeout(400);
+  await page.evaluate(() => $('.msgDialog:visible').closest('.ui-dialog').find('.ui-dialog-buttonset button').first().click()); await page.waitForTimeout(600);
+  const d = await data(page);
+  expect(d[1].Sex === 'F' && d[2].Sex === 'M' && d[0].FathID === '3' && d[0].MothID === '2', JSON.stringify(d.slice(0, 3).map(r => [r.Sex, r.FathID, r.MothID])));
+  expect(await people(page) === 7 && !(await page.isVisible('#syncProblem')), 'drawn: ' + await people(page));
+  await info(page, 0); await page.check('#id_sex_0'); await saveInfo(page);      // nobody else concerned: no question
+  expect((await data(page))[0].Sex === 'M', 'index');
+});
+
+test('46. editor of the drawing: changing the sex of a parent asks the same question, the drawing is never emptied', 'fr', async (page) => {
+  await template(page, 'extended1'); await clickId(page, '2');
+  await page.evaluate(() => $('#id_sex input[value=U]').click()); await page.waitForTimeout(400);
+  expect(await people(page) === 7 && await page.isVisible('#id_identity_warn') && (await data(page))[1].Sex === 'M', 'unknown sex refused');
+  await page.evaluate(() => $('#id_sex input[value=F]').click()); await page.waitForTimeout(400);
+  await page.evaluate(() => $('.msgDialog:visible').closest('.ui-dialog').find('.ui-dialog-buttonset button').first().click()); await page.waitForTimeout(600);
+  const d = await data(page);
+  expect(d[1].Sex === 'F' && d[2].Sex === 'M' && await people(page) === 7, JSON.stringify(d.slice(0, 3).map(r => r.Sex)) + await people(page));
+});
+
+test('47. editor of the drawing: "Nom Prénom", date of birth, age or year of death', 'fr', async (page) => {
+  await template(page, 'nuclear'); await clickId(page, '2');
+  const set = async (id, v) => { await page.fill('#' + id, v); await page.press('#' + id, 'Tab'); await page.waitForTimeout(400); };
+  await set('id_civil_name', 'MARVELIN Jean'); await set('id_dbirth', '7/7/1938');
+  let d = (await data(page))[1];
+  expect(d.Name === 'MARVELIN Jean' && d.civil_name === 'MARVELIN Jean' && d.dbirth === '07/07/1938' && String(d.Yob) === '1938' && String(d.Age) === '88', JSON.stringify(d));
+  await set('id_dbirth', '31/02/1938');
+  expect(await page.isVisible('#id_identity_warn') && (await data(page))[1].dbirth === '07/07/1938', 'a date that does not exist');
+  await set('id_dbirth', '07/07/1938');
+  await page.evaluate(() => $('#id_status input[value=1]').click()); await page.waitForTimeout(400);
+  expect(await page.textContent('#id_age_label') === 'Âge ou année de décès', 'label');
+  await set('id_age', '2010'); d = (await data(page))[1];
+  expect(String(d.Age) === '72' && d.Deceased === '1' && String(d.Yob) === '1938' && d.dbirth === '07/07/1938', JSON.stringify(d));
+  await page.keyboard.press('Escape'); await clickId(page, '3');   // the mother: no year of birth yet
+  await page.evaluate(() => $('#id_status input[value=1]').click()); await page.waitForTimeout(400);
+  await set('id_age', '2015');
+  expect(await page.isVisible('#id_identity_warn') && !(await data(page))[2].Age, 'year of death alone: ' + JSON.stringify((await data(page))[2]));
+  await set('id_yob', '1940'); d = (await data(page))[2];
+  expect(String(d.Age) === '75' && String(d.Yob) === '1940', JSON.stringify(d));
+});
+
+test('48. editor of the drawing: button "Ajouter des informations à un individu", also for someone just added; genetic tests kept by the editor', 'fr', async (page) => {
+  await template(page, 'nuclear'); await clickId(page, '1');
+  await page.evaluate(() => [...document.querySelectorAll('#node_menu .nm-btn')].find(b => /^Sœur$/.test(b.textContent.trim())).click()); await page.waitForTimeout(150);
+  const sister = await page.evaluate(() => pedcache.current(opts).find(p => p.mother === '3' && p.name !== '1').name);
+  await page.keyboard.press('Escape'); await clickId(page, sister);
+  await page.click('#id_more_info'); await page.waitForTimeout(400);
+  await page.fill('#civil_name', 'MARVELIN Zoé');
+  await page.click('#tablist a[href="#gene_test"]'); await page.selectOption('#brca1_gene_test', 'S'); await page.selectOption('#brca1_gene_test_result', 'P');
+  await saveInfo(page);
+  const row = (await data(page)).find(r => r.civil_name === 'MARVELIN Zoé');
+  expect(row && row.MothID === '3' && row.brca1_gene_test.result === 'P', JSON.stringify(await data(page)));
+  expect(await page.inputValue('#id_civil_name') === 'MARVELIN Zoé' && await page.inputValue('#id_name') === row.IndivID, 'editor not refreshed');
+  await page.fill('#id_age', '40'); await page.press('#id_age', 'Tab'); await page.waitForTimeout(400);
+  const after = (await data(page)).find(r => r.civil_name === 'MARVELIN Zoé');
+  expect(String(after.Age) === '40' && after.brca1_gene_test && after.brca1_gene_test.result === 'P', JSON.stringify(after));
+});
+
+test('49. picture: the name of the index case above the family, nothing for "Index"', 'fr', async (page) => {
+  await template(page, 'nuclear');
+  const size = async () => { const dl = page.waitForEvent('download'); await page.evaluate(() => $('#png_download').click()); const b = fs.readFileSync(await (await dl).path()).toString('base64');
+    return page.evaluate(async b => { const i = new Image(); i.src = 'data:image/jpeg;base64,' + b; await i.decode(); const c = document.createElement('canvas'); c.width = i.naturalWidth; c.height = i.naturalHeight; const x = c.getContext('2d'); x.drawImage(i, 0, 0);
+      const top = x.getImageData(0, 0, c.width, 150).data; let ink = 0; for (let k = 0; k < top.length; k += 4) if (top[k] < 100) ink++; return { w: i.naturalWidth, h: i.naturalHeight, ink }; }, b); };
+  const plain = await size();
+  await page.evaluate(() => { hot.setDataAtRowProp(0, 'civil_name', 'MARVELIN-DURANT Marie-Hélène'); tableTreeSync.toTree(); }); await page.waitForTimeout(400);
+  const named = await size();
+  expect(named.h > plain.h + 100 && named.ink > 500, JSON.stringify([plain, named]));
+});
+
+test('50. CanRisk: a deceased relative with a cancer and no year of birth: an estimate is asked for, written in the file only', 'fr', async (page, alerts) => {
+  await template(page, 'extended1');
+  await drawRows(page, { 0: { Age: 46, Yob: 1980 }, 1: { Age: 60, Deceased: '1', Disease1: 'cancer_prostate', Age1: 55 }, 4: { Age: 70, Deceased: '1', Disease1: 'cancer_sein', Age1: 50 } });
+  const before = JSON.stringify(await data(page));
+  await page.evaluate(() => $('#save_canrisk').click()); await page.waitForTimeout(400);
+  const asked = await page.evaluate(() => $('#canrisk_yob input').map(function () { return this.value; }).get().join());
+  expect(asked === '1952,1924' && !alerts.length, asked + ' ' + alerts);
+  await page.fill('#canrisk_yob input >> nth=1', '1990'); await page.click('.gt-info-dialog:visible .gt-tb-primary');
+  expect(await page.isVisible('#canrisk_yob .nm-warn'), 'a year that does not fit the age at death');
+  await page.fill('#canrisk_yob input >> nth=1', '1926');
+  const dl = page.waitForEvent('download'); await page.click('.gt-info-dialog:visible .gt-tb-primary');
+  const text = fs.readFileSync(await (await dl).path(), 'utf8');
+  expect(canriskRow(text, '2').slice(8, 11).join() === '1,60,1952' && canriskRow(text, '5').slice(8, 11).join() === '1,70,1926', text);
+  expect(JSON.stringify(await data(page)) === before, 'table changed');
+  // a living relative without an age, or a deceased one without an age at death: still blocked
+  await drawRows(page, { 2: { Disease1: 'cancer_sein', Age1: 50 } });
+  await page.evaluate(() => $('#save_canrisk').click()); await page.waitForTimeout(300);
+  expect(alerts.length === 1 && /Mère/.test(alerts[0]) && !(await page.isVisible('#canrisk_yob')), JSON.stringify(alerts));
+});
+
+test('51. CanRisk: the year of birth and the age come from the date of birth; a man keeps no risk factor of a woman', 'fr', async (page) => {
+  await template(page, 'nuclear');
+  await drawRows(page, { 0: { dbirth: '08/12/1980', Sex: 'M', parity: '2' }, 2: { dbirth: '01/02/1950', Age: 60, Deceased: '1' } });
+  const text = await canriskFile(page);
+  expect(canriskRow(text, '1').slice(9, 11).join() === '45,1980' && canriskRow(text, '3').slice(9, 11).join() === '60,1950', JSON.stringify(text));
+  expect(!/parity/.test(text), 'parity: ' + JSON.stringify(text));
+});
+
+test('52. CanRisk, hormone therapy: former (F), current oestrogen only (E), current other or unknown (C); Cancel keeps what was recorded', 'fr', async (page) => {
+  await template(page, 'nuclear'); await drawRows(page, { 0: { Age: 60, Yob: 1966 } });
+  const press = async (n) => { await page.evaluate(i => $('#mht_use_div').closest('.ui-dialog').find('.ui-dialog-buttonset button').eq(i).click(), n); await page.waitForTimeout(200); };
+  const exported = async () => ((await canriskFile(page)).match(/##mht_use=(.*)/) || [])[1];
+  const answer = async (recent, type, years) => {
+    await info(page, 0);
+    if (await page.isVisible('#mht_use_detail')) await page.click('#mht_use_detail'); else await page.selectOption('#mht_use', 'Y');
+    await page.check(`input[name=mht_use_5][value=${recent}]`);
+    if (type) await page.check(`input[name=mht_use_radio][value=${type}]`);
+    await page.fill('#mht_use_yrs', years); await press(0); await saveInfo(page);
+    return exported();
+  };
+  const got = [await answer('No', null, '3'), await answer('Yes', 'KnownEtype', '4'), await answer('Yes', 'KnownCtype', '4'), await answer('Yes', 'KnownOthertype', '4'), await answer('Yes', 'Unknown', '4'), await answer('Yes', 'KnownEtype', '6'), await answer('No', null, '6')];
+  expect(got.join('') === 'FECCCEF', got.join(''));
+  let d = (await data(page))[0];
+  expect(d.mht_use_yrs === 6 && !d.mht_use_type, JSON.stringify(d));
+  expect(/substitutif \(arrêté depuis plus de cinq ans\) pendant une durée cumulée de 6 ans\./.test(await page.textContent('#story')), await page.textContent('#story'));
+  // Cancel, and "Oui" without the answer
+  await info(page, 0); await page.click('#mht_use_detail');
+  expect(await page.isChecked('input[name=mht_use_5][value=No]'), 'the answer recorded is shown');
+  await page.check('input[name=mht_use_5][value=Yes]'); await press(1);
+  expect(await page.inputValue('#mht_use') === 'Y' && /ancien/.test(await page.textContent('#mht_use_detail')), 'cancelled');
+  await saveInfo(page); expect(await exported() === 'F', 'F kept');
+  await info(page, 2); await page.selectOption('#mht_use', 'Y'); await press(0);
+  expect(await page.isVisible('#mht_use_msg'), 'an answer is needed'); await press(1);
+  expect(await page.inputValue('#mht_use') === '-', 'nothing recorded'); await saveInfo(page);
+  expect(!('mht_use' in (await data(page))[2]), 'mother: ' + JSON.stringify((await data(page))[2]));
+  // never; then a family saved by an earlier version ("E" without its type): to be checked
+  await info(page, 0); await page.selectOption('#mht_use', 'N'); await saveInfo(page); d = (await data(page))[0];
+  expect(await exported() === 'N' && !('mht_use_yrs' in d), JSON.stringify(d));
+  await drawRows(page, { 0: { mht_use: 'E' } }); await info(page, 0);
+  expect(/à vérifier/.test(await page.textContent('#mht_use_detail')), 'E without its type');
+});
+
 (async () => {
   const b = await chromium.launch(); let failed = 0;
-  for (const t of tests) {
+  const only = process.argv[3];                                    // a part of the name, to run a few tests
+  for (const t of tests.filter(x => !only || new RegExp(only).test(x.name))) {
     const { ctx, page, errors, alerts } = await openTool(b, url, t.lang);
     try {
       await t.fn(page, alerts);
@@ -1321,5 +1536,5 @@ test('40. patterns: in the SVG file, the picture and the print, an affected pers
     } catch (e) { failed++; console.log('FAIL ' + t.name + '\n     ' + e.message.split('\n')[0]); }
     await ctx.close();
   }
-  console.log(`${tests.length - failed}/${tests.length} passed`); await b.close(); process.exit(failed ? 1 : 0);
+  const run = tests.filter(x => !only || new RegExp(only).test(x.name)).length; console.log(`${run - failed}/${run} passed`); await b.close(); process.exit(failed ? 1 : 0);
 })();

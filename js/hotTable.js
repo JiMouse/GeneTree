@@ -35,6 +35,36 @@ document.addEventListener("DOMContentLoaded", function() {
         Object.keys(values).forEach(function (k) { text = String(text).split('{' + k + '}').join(values[k]); });
         return text;
     }
+    // The sex of a person just changed in these rows: his/her partners get the other sex, and the children's
+    // Father / Mother are swapped. Returns the names of the people changed.
+    // Also used by "Ajouter des informations à un individu" (js/indexWidgets.js).
+    function changeSexInRows(rows, row) {
+        let me = rows[row], sex = me.Sex, touched = [];
+        if (sex !== 'M' && sex !== 'F') return touched;
+        let kids = childrenOf(rows, me.IndivID);
+        kids.forEach(function (k) {
+            let otherId = String(rows[k].FathID) === String(me.IndivID) ? rows[k].MothID : rows[k].FathID,
+                p = rowOf(rows, otherId);
+            if (p >= 0 && rows[p].Sex === sex) {
+                rows[p].Sex = (sex === 'M' ? 'F' : 'M');
+                if (touched.indexOf(personLabel(rows[p])) < 0) touched.push(personLabel(rows[p]));
+            }
+        });
+        kids.forEach(function (k) {
+            let f = rowOf(rows, rows[k].FathID), m = rowOf(rows, rows[k].MothID);
+            if ((f >= 0 && rows[f].Sex === 'F') || (m >= 0 && rows[m].Sex === 'M')) {
+                let t = rows[k].FathID; rows[k].FathID = rows[k].MothID; rows[k].MothID = t;
+                touched.push(personLabel(rows[k]));
+            }
+        });
+        return touched;
+    }
+    function confirmSexChange(rows, row, touched, onContinue, onCancel) {
+        confirmTableUpdate(lang.updatePartnersAndChildren_title,
+            fill(lang.sexChange_dialog, {name: personLabel(rows[row]), list: touched.join(', ')}), onContinue, onCancel);
+    }
+    window.changeSexInRows = changeSexInRows;
+    window.confirmSexChange = confirmSexChange;
     // rows created by pasting from Excel get what rows created by the tool have
     function fillPastedRows(changes) {
         let rows = hot.getSourceData(), famID = (rows[0] && !isZero(rows[0].FamID)) ? rows[0].FamID : '1', batch = [], seen = {};
@@ -111,28 +141,11 @@ document.addEventListener("DOMContentLoaded", function() {
                         }                    
                     }
                     if (col == "Sex") { // partners get the other sex; children: Father = the man, Mother = the woman
-                        let rows = JSON.parse(JSON.stringify(hot.getSourceData())),
-                            me = rows[row], sex = me.Sex, oldSex = changes[0][2], touched = [];
-                        if ((sex !== 'M' && sex !== 'F') || sex === oldSex) return;
-                        let kids = childrenOf(rows, me.IndivID);
-                        kids.forEach(function (k) {
-                            let otherId = String(rows[k].FathID) === String(me.IndivID) ? rows[k].MothID : rows[k].FathID,
-                                p = rowOf(rows, otherId);
-                            if (p >= 0 && rows[p].Sex === sex) {
-                                rows[p].Sex = (sex === 'M' ? 'F' : 'M');
-                                if (touched.indexOf(personLabel(rows[p])) < 0) touched.push(personLabel(rows[p]));
-                            }
-                        });
-                        kids.forEach(function (k) {
-                            let f = rowOf(rows, rows[k].FathID), m = rowOf(rows, rows[k].MothID);
-                            if ((f >= 0 && rows[f].Sex === 'F') || (m >= 0 && rows[m].Sex === 'M')) {
-                                let t = rows[k].FathID; rows[k].FathID = rows[k].MothID; rows[k].MothID = t;
-                                touched.push(personLabel(rows[k]));
-                            }
-                        });
+                        let rows = JSON.parse(JSON.stringify(hot.getSourceData())), oldSex = changes[0][2];
+                        if (rows[row].Sex === oldSex) return;
+                        let touched = changeSexInRows(rows, row);
                         if (!touched.length) return;
-                        confirmTableUpdate(lang.updatePartnersAndChildren_title,
-                            fill(lang.sexChange_dialog, {name: personLabel(me), list: touched.join(', ')}),
+                        confirmSexChange(rows, row, touched,
                             function () { hot.loadData(rows); },
                             function () { hot.setDataAtRowProp(row, 'Sex', oldSex, 'GeneTree.cancel'); });
                     }

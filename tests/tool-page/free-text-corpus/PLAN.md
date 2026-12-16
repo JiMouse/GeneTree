@@ -140,6 +140,8 @@ Les attendus du corpus suivent ces règles.
 - **D17. « Décédé à 68 ans, cancer de l'intestin »** (la maladie juste après l'âge au décès, sans âge à elle) : 68 ans au diagnostic, comme D1, pour un cancer ou un événement brutal (infarctus, AVC) ; pas pour « décédé à 79 ans, maladie d'Alzheimer ». « Cancer de l'intestin » est un cancer du côlon. Vaut aussi pour la forme abrégée « DCD 60a, K poumon » (texte 75, dont l'attendu a changé). Décidé le 14/12/2026.
 - **D18. Cancer sans organe écrit, développé sur un adénome** (« adénocarcinome moyennement différencié … développé sur un adénome tubulovilleux ») : cancer du côlon ; « perte d'expression de MLH1 et PMS2 » (IHC des protéines MMR) en commentaire (« perte MLH1/PMS2 »). Décidé le 14/12/2026.
 - **D19. Mort subite du nourrisson** : décédé(e), « mort subite du nourrisson » en commentaire, le sexe donné par le texte. Décidé le 14/12/2026.
+- **D20. « La mère (le père) de sa cousine »** : la tante (l'oncle) du côté dit pour la cousine, et la cousine est son enfant. Sans côté dit, les deux sont signalés « côté paternel ou maternel ? » (comme D2), jamais placés d'office. Confirmé le 16/12/2026.
+- **D21. Cancer de la prostate (de l'ovaire) du cas index** sans sexe écrit : le cas index est un homme (une femme), même si la famille par défaut dit l'inverse. À confirmer par l'utilisateur.
 - **D5. Facteurs de risque** (« fumeur », « (tabac) ») : pas encore décidé ; aucun attendu ne les compte.
 
 ## 8. Passages
@@ -426,3 +428,15 @@ Demande de l'utilisateur, réécrite (nom, prénom inventés) : « Nom : … Pr�
 3. « à cellules claires », « à petites cellules » font partie du nom de la maladie : l'âge qui suit est lu.
 
 Non-régression : 319 textes (corpus, fixtures, textes des tests), en français et en anglais : aucune sortie ne change.
+
+### 16/12/2026, textes 80 et 81 : notes de consultation
+
+Note fournie par l'utilisateur, réécrite (âges changés) : 80, telle quelle, la cousine sans branche ; 81, la même avec « cousine germaine maternelle ». Avant : le cas index restait une femme avec un cancer de la prostate, ses deux enfants n'étaient ni ajoutés ni signalés (erreurs silencieuses) ; la cousine et sa mère signalées sans dire pourquoi, même avec la branche.
+
+1. **« ses enfants de 29 et 33 ans »** : autant d'enfants que d'âges, s'ils n'ont pas déjà été nommés.
+2. **Sexe du cas index** d'après un cancer de la prostate ou de l'ovaire (D21).
+3. **« Cousine …, la mère de sa cousine … »** (D20).
+4. **« 3 fois néo du sein »**, « 2 fois un cancer » : autant de cancers (le troisième en commentaire, D16). « à 47 ans néo sein », « Sa mère, à 50 ans, cancer du sein » : l'âge au diagnostic, et non l'âge actuel.
+5. **« néo sein BRCA1 »** : « BRCA1 » en commentaire, sans « + » puisque le résultat n'est pas écrit ; « BRC1 » est lu BRCA1.
+
+Corpus : 81/81 justes. Non-régression : 310 textes, en français et en anglais ; hors 80 et 81, un seul change, « He has prostate cancer… » (cas index homme, D21).
