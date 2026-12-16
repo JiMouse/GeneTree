@@ -34,7 +34,7 @@ The free text also has a scored corpus of invented family histories, written in 
 
 `phenotype_engine.mjs` (no browser) checks `js/phenotype-core.js` on a small invented catalogue, then on clinical sentences read with the real one (`data/phenotype-catalog.json`): negations ("pas d'épilepsie", a comma after a negation left to the clinician), relatives, hyphens, "PC à -2,5 DS", abbreviations.
 
-`phenotype.js` drives the window (*Phénotype HPO*) in 9 tests: a sign saved in the table and on the drawing and undone by one Ctrl+Z, the signs of a disease consulted without adding it, a suspected disease drawn with "(?)" and removed for good, the other diseases and their ages kept, a free text applied twice, the phenotype kept after an edit on the drawing and in a saved file, the HPO mode and the menu of the drawing, the exports, the English window.
+`phenotype.js` drives the window (*Phénotype HPO*) in 9 tests: a sign saved in the table and on the drawing and undone by one Ctrl+Z, the signs of a disease consulted without adding it, the close diseases suggested only while none is recorded, a suspected disease drawn with "(?)" and removed for good, the other diseases and their ages kept, a free text applied twice, the phenotype kept after an edit on the drawing and in a saved file, the HPO mode and the menu of the drawing, the exports, the English window.
 
 `phenotype_letter.mjs` (no browser) checks the phenotype in the clinical history (`js/phenotype-letter.js`), in GeneTree and GenoTree, in French and English: the sentence of each person, French articles and agreement, deceased people, brothers and sisters, a fetus, the codes; `--show` prints the texts. The box *Codes [HP] et [ORPHA]* is test 9 of `phenotype.js`.
 
