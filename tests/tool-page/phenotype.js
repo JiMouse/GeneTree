@@ -131,6 +131,25 @@ test('7. exports: Phenopacket and TSV of the family', async (page) => {
   expect(/HP:0002650/.test(await get('#exportPhenotypeTsv')), 'tsv');
 });
 
+test('9. the clinical history: the signs in words, the box "Codes", kept after reloading, the copy, a corrected text kept', async (page) => {
+  expect(!(await page.isVisible('#storyCodesBox')), 'box shown without a phenotype');
+  await open(page); await search(page, 'ORPHA:558'); await act(page, 'orpha-status', 'ORPHA:558', 'suspected');
+  await search(page, 'arachnodactylie'); await act(page, 'hpo-status', 'HP:0001166', 'present');
+  await search(page, 'HP:0001250'); await act(page, 'hpo-status', 'HP:0001250', 'excluded'); await save(page);
+  const seen = () => page.evaluate(() => document.getElementById('story').innerText);
+  const copied = async () => { await page.click('#copyToClip'); return page.evaluate(() => navigator.clipboard.readText()); };
+  const WORDS = 'présente un syndrome de Marfan suspecté, associé à une arachnodactylie, sans épilepsie.';
+  expect((await seen()).includes(WORDS), await seen());
+  expect((await copied()).includes(WORDS) && !/\[HP:/.test(await copied()), 'copy without codes: ' + await copied());
+  await page.click('#story'); await page.keyboard.press('Control+End'); await page.keyboard.type(' Texte ajouté.');
+  await page.check('#storyCodes');
+  expect(/Marfan \[ORPHA:558\] suspecté.*\[HP:0001166\], sans épilepsie \[HP:0001250\]/.test(await seen()) && /Texte ajouté/.test(await seen()), 'codes: ' + await seen());
+  expect(/\[HP:0001166\]/.test(await copied()), 'copy with codes');
+  await page.locator('#story').scrollIntoViewIfNeeded(); await shot(page, '9-courrier');
+  await page.evaluate(() => sessionStorage.setItem('__keep', '1')); await page.reload({ waitUntil: 'networkidle' }); await page.waitForTimeout(1200);
+  expect(await page.isChecked('#storyCodes') && /\[ORPHA:558\]/.test(await seen()), 'choice not kept: ' + await seen());
+});
+
 test('8. English; Escape asks before losing changes', async (page, t) => {
   await open(page); await search(page, 'seizure'); await act(page, 'hpo-status', 'HP:0001250', 'excluded');
   expect(/Seizure/.test(await page.textContent('#gtpCatalogList')), 'not in English');

@@ -125,6 +125,7 @@ var lang = {
     copyToClip:"Copier",
     title_story:"Histoire clinique",
     storyBtn: "Régénérer le texte",
+    storyCodesLabel:"Codes [HP] et [ORPHA]",
     title_reference:"Références",
     miscarriage:'FCS',
     termination:'IMG',

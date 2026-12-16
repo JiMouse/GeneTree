@@ -34,7 +34,51 @@ function getPatho(obj, i,text_neg, text_pos) {
       + (obj[k].age != '' && obj[k].age != null ? ' at the age of ' + obj[k].age : '');
   }
 
+  // ---------- phenotype (HPO, Orphanet): js/phenotype-letter.js ----------
+  // Each person with a record gets `letter`; what the record holds is taken out of the diseases, so that a sign
+  // is told once, in its own sentence, and not as a cancer ("suivie pour un scoliose")
+  function withPhenotypes(obj) {
+    let E = typeof GeneTreePhenotype === 'undefined' ? null : GeneTreePhenotype;   // not loaded on the pages of docs/
+    if (!E || !E.letterRecord) return obj;
+    return obj.map(function (p) {
+      if (!p.phenotype) return p;
+      let o = Object.assign({}, p), tag = '_diagnosis_age',
+          keys = Object.keys(o).filter(function (k) { return /_diagnosis_age$/.test(k) && k !== 'approx_diagnosis_age'; }),
+          L = E.letterRecord(p.phenotype, keys.map(function (k) { return {name: k.slice(0, -tag.length), age: o[k]}; }));
+      keys.forEach(function (k) { if (L.covers(k.slice(0, -tag.length))) delete o[k]; });
+      if (L.record) o.letter = L.record;
+      return o;
+    });
+  }
+  function hasSigns(p) { return !!p.letter && GeneTreePhenotype.letterHasPresent(p.letter); }
+  function phenoText(p, options) {
+    if (!p.letter) return '';
+    return GeneTreePhenotype.letterText(p.letter, Object.assign({
+      lang: 'en',
+      escape: function (s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); },
+      code: function (id) { return '<span class="story-code"> [' + id + ']</span>'; }   // shown or hidden by the box "Codes"
+    }, options));
+  }
+  function spaced(a, b) { return b ? a + ' ' + b : a; }
+  // in a list of brothers, sisters or children: " présentant…"
+  function phenoInline(p) {
+    if (!p.letter) return '';
+    return phenoText(p, {inline: true, past: p.hasOwnProperty('status'), after: Object.keys(p).some(function (k) { return /_diagnosis_age$/.test(k) && k !== 'approx_diagnosis_age'; }), comma: GeneTreePhenotype.letterComma});
+  }
+  // the pregnancies are only counted in the letter: those with signs are told after the count
+  function fetusText(obj, father, mother, self) {
+    return obj.filter(function (p) {
+      if (!p.letter || p.name == self || p.hasOwnProperty('noparents')) return false;
+      let parent = father === undefined ? (p.father == mother || p.mother == mother) : (p.father == father || p.mother == mother);
+      return parent && (p.miscarriage || p.termination || p.stillbirth || p.sex == 'U');
+    }).map(function (p) {
+      let kind = p.termination ? lang.termination : p.stillbirth ? lang.stillbirth : p.miscarriage ? lang.miscarriage : lang.pregnancy;
+      return phenoText(p, {subject: 'A fetus (' + kind + ')', past: !!(p.termination || p.stillbirth || p.miscarriage)}) + '.';
+    }).join(' ');
+  }
+
   function buildStoryText(obj) {
+    obj = withPhenotypes(obj);
     let indexID = getRowPedigreeJS(obj,1);
     if (indexID === undefined) indexID = 0;
     if (!obj[indexID]) return '';
@@ -59,6 +103,7 @@ function getPatho(obj, i,text_neg, text_pos) {
     if(typeof(gpm) !== 'undefined') text += '<br>' + dico.pronom2[sex] +" maternal grandfather" + textline(obj, gpm);
     if(typeof(gmm) !== 'undefined') text += '<br>' + dico.pronom2[sex] +" maternal grandmother" + textline(obj, gmm);
     
+    if (obj.some(function (p) { return p.letter; })) text = text.split('<br>').map(GeneTreePhenotype.finishList).join('<br>');
     // Final polishing
     text = text.replace(/ \) \(/g, ''); //remove ") ("
     text = text.replace(/  /g, ' '); //replace double space by simple space
@@ -79,15 +124,17 @@ function getPatho(obj, i,text_neg, text_pos) {
       // motif de consultation
       let text_neg = '. On the day of the consultation, ' + dico.pronom3[sex] + ' does not present any cancerous pathology',
           text_pos = " in the context of a ";
+      if (hasSigns(obj[i])) text_neg = '';   // told by the sentence of the phenotype
       result.index += getPatho(obj, i,text_neg, text_pos)+'.';
+      if (obj[i].letter) result.index += ' ' + phenoText(obj[i], {subject: dico.pronom[sex], past: status == 'décés', also: result.index.indexOf(text_pos) > 0}) + '.';
   
       //enfant & conjoint
       let text_child_neg = " " + dico.pronom[sex] + " has no children.";
-      result.child = getChildList(obj,i,text_child_neg);
+      result.child = spaced(getChildList(obj,i,text_child_neg), fetusText(obj, undefined, obj[i].name));
   
       //fratrie
       let text_frat_neg = " " + dico.pronom[sex] + ' ' + dico.etre[status] + " an only child.";
-      result.fratrie = getFratList(obj,i,text_frat_neg);
+      result.fratrie = spaced(getFratList(obj,i,text_frat_neg), obj[i].hasOwnProperty('noparents') || !obj[i].father ? '' : fetusText(obj, obj[i].father, obj[i].mother, obj[i].name));
   
       //final
       return result.index + '<br>' + result.fratrie + '<br>' + result.child
@@ -112,11 +159,19 @@ function getPatho(obj, i,text_neg, text_pos) {
     let text_neg = (result.civil!='' ? '. ' + dico.pronom[sex]:'')  + ' do not '+ dico.presenter[status] + ' any cancer pathology',
         text_pos = (diedOf(obj[i]) ? " of a "   // "Her mother died at the age of 60 of a breast cancer"
           : (result.civil!='' ? '. ' + dico.pronom[sex]:'')  + ' ' + dico.presenter[status] + " follow-up for a "); //" et" + 
+    let other = getPatho(obj, i, '', '#').indexOf('#') >= 0, signs = hasSigns(obj[i]);
+    if (signs && !other) text_neg = '';
     result.patho = getPatho(obj, i,text_neg, text_pos)+'.';
+    // "Son père présente…", "Son père est né en 1950. Il présente…"
+    if (obj[i].letter) {
+      let alone = signs && !other && result.civil == '';
+      let words = phenoText(obj[i], {subject: alone ? '' : dico.pronom[sex], past: status == 'décés', also: other}) + '.';
+      result.patho = alone ? result.patho.slice(0, -1) + words : result.patho + ' ' + words;
+    }
   
     //fratrie
     let text_frat_neg = " " + dico.pronom[sex] + ' ' + dico.etre[status] + " an only child.";
-    result.fratrie = getFratList(obj,i,text_frat_neg);
+    result.fratrie = spaced(getFratList(obj,i,text_frat_neg), obj[i].hasOwnProperty('noparents') || !obj[i].father ? '' : fetusText(obj, obj[i].father, obj[i].mother, obj[i].name));
   
     //final
     return result.civil + result.patho  + ' ' + result.fratrie
@@ -200,7 +255,7 @@ function storyLosses(before, parts) {
         //patho
         let text_neg = '',
             text_pos = (died ? " of a " : " follow-up for a ");
-        result += getPatho(obj, k,text_neg, text_pos);
+        result += getPatho(obj, k,text_neg, text_pos) + phenoInline(obj[k]);
       }
       return result
     }
@@ -288,7 +343,7 @@ function storyLosses(before, parts) {
         //patho
         let text_neg = '',
             text_pos = (died ? " of a " : " follow-up for a ");
-        result += getPatho(obj, k,text_neg, text_pos);
+        result += getPatho(obj, k,text_neg, text_pos) + phenoInline(obj[k]);
   
         //child
         let text_child_neg = "";
