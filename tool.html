@@ -46,6 +46,7 @@
 <link rel="preload" href="js/voice-dictation.js" as="script">
 	<link rel="preload" href="js/folder-storage.js" as="script">
 	<link rel="preload" href="js/phenotype-core.js" as="script">
+	<link rel="preload" href="js/phenotype-letter.js" as="script">
 	<link rel="preload" href="js/phenotype-ui.js" as="script">
 	<link rel="preload" href="js/data-grid.js" as="script">
 	<link rel="preload" href="js/preloader.js" as="script">
@@ -119,6 +120,7 @@
 
 	<!-- HPO signs and Orphanet diseases of each person -->
 	<script type="text/javascript" src="js/phenotype-core.js" defer></script>
+	<script type="text/javascript" src="js/phenotype-letter.js" defer></script>
 	<script type="text/javascript" src="js/phenotype-ui.js" defer></script>
 	<link rel="stylesheet" type="text/css" href="css/phenotype.css">
 
@@ -1208,6 +1210,9 @@
 						<span id="storyBtn" class="lang"></span>
 					</button>
 					<button class='btn btn-light btn-sm lang' id="copyToClip" style="background-color:#dbe9f5"></button>
+					<label id="storyCodesBox" style="display:none; font-weight:normal; font-size:12px; margin:0 0 0 10px; cursor:pointer;">
+						<input type="checkbox" id="storyCodes" style="vertical-align:middle; margin:0 4px 0 0;"><span id="storyCodesLabel" class="lang"></span>
+					</label>
 				</div>
 			</div>
 

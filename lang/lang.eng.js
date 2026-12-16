@@ -124,6 +124,7 @@ var lang = {
     copyToClip:"Copy",
     title_story:"Clinical history",
     storyBtn: "Rebuild text",
+    storyCodesLabel:"[HP] and [ORPHA] codes",
     title_reference:"References",
     miscarriage:'miscarriage',
     termination:'termination',

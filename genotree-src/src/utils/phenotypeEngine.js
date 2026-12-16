@@ -4,6 +4,7 @@
  * copied from GeneTree by scripts/sync-phenotype.mjs and loaded at the first use.
  */
 import '../../../js/phenotype-core.js';   // sets globalThis.GeneTreePhenotype
+import '../../../js/phenotype-letter.js';
 import { publicUrl } from '../config/staticMode.js';
 
 export const PhenotypeEngine = globalThis.GeneTreePhenotype;

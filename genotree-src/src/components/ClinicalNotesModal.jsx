@@ -13,7 +13,12 @@ export const ClinicalNotesModal = ({ data, onClose }) => {
   const { t, lang } = useLanguage();
   const [copied, setCopied] = useState(false);
 
-  const text = buildClinicalNotes(data?.individuals, lang);
+  // the codes: for a genomics board, not for a letter; the choice is kept on this computer
+  const [codes, setCodes] = useState(() => { try { return localStorage.getItem('storyCodes') === '1'; } catch { return false; } });
+  const changeCodes = (on) => { setCodes(on); try { localStorage.setItem('storyCodes', on ? '1' : '0'); } catch { /* private browsing */ } };
+  const hasPhenotype = (data?.individuals || []).some(i => i.phenotype?.hpo?.length || i.phenotype?.diseases?.length);
+
+  const text = buildClinicalNotes(data?.individuals, lang, codes);
 
   const handleCopy = () => {
     if (!text) return;
@@ -31,6 +36,12 @@ export const ClinicalNotesModal = ({ data, onClose }) => {
         <div className="p-4 bg-slate-50 border-b flex justify-between items-center gap-4">
           <h3 className="font-bold text-slate-700">{t('notes.title')}</h3>
           <div className="flex items-center gap-2">
+            {hasPhenotype && (
+              <label className="flex items-center gap-1.5 text-xs text-slate-600 cursor-pointer mr-2">
+                <input type="checkbox" checked={codes} onChange={(e) => changeCodes(e.target.checked)} />
+                {lang === 'fr' ? 'Codes [HP] et [ORPHA]' : '[HP] and [ORPHA] codes'}
+              </label>
+            )}
             <button
               onClick={handleCopy}
               disabled={!text}
