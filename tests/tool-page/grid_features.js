@@ -31,6 +31,67 @@ test('one Ctrl+Z undoes an age and the year of birth it filled in; Ctrl+Y redoes
   p = (await data(page))[1]; expect(p.Age === 60 && p.Yob === 1966, 'after redo: ' + JSON.stringify([p.Age, p.Yob]));
 });
 
+const birth = async (page, row) => { const p = (await data(page))[row]; return JSON.stringify([p.Yob, p.dbirth || '', p.Age]); };
+const shown = (page, row) => page.evaluate(r => hot.getCell(r, 7).textContent, row);
+test('Ddn: a full date gives the year and the age; a year alone replaces it; one Ctrl+Z', async (page) => {
+  await g.type(page, 1, 7, '07/12/1950');                                 // birthday still to come on 11/11/2026
+  expect(await birth(page, 1) === '[1950,"07/12/1950",75]' && await shown(page, 1) === '07/12/1950', 'date: ' + await birth(page, 1) + ' ' + await shown(page, 1));
+  await page.waitForTimeout(800);
+  const drawn = await page.evaluate(() => $('#pedigree').text());
+  expect(drawn.includes('07/12/1950'), 'not on the drawing: ' + drawn.slice(0, 200));
+  await g.type(page, 1, 6, '75');                                         // the age it already gives: date kept
+  expect(await birth(page, 1) === '[1950,"07/12/1950",75]', 'same age: ' + await birth(page, 1));
+  await g.type(page, 1, 6, '70');                                         // another age: a year only
+  expect(await birth(page, 1) === '[1956,"",70]', 'other age: ' + await birth(page, 1));
+  await page.keyboard.press('Control+Z');
+  expect(await birth(page, 1) === '[1950,"07/12/1950",75]', 'undo: ' + await birth(page, 1));
+  await g.type(page, 1, 7, '1950');
+  expect(await birth(page, 1) === '[1950,"",76]' && await shown(page, 1) === '1950', 'year alone: ' + await birth(page, 1));
+  await g.type(page, 2, 6, '60');                                         // the link age <-> year still works after that
+  expect(await birth(page, 2) === '[1966,"",60]', 'age alone: ' + await birth(page, 2));
+  await g.type(page, 2, 7, '1960');
+  expect(await birth(page, 2) === '[1960,"",66]', 'year: ' + await birth(page, 2));
+  await g.type(page, 2, 7, '7.7.1961'); await g.click(page, 2, 7); await page.keyboard.press('Delete');
+  expect(JSON.parse(await birth(page, 2)).slice(0, 2).every(v => !v) && await shown(page, 2) === '', 'Delete: ' + await birth(page, 2));
+});
+
+test('Ddn: pasted dates, copy, age at death kept, a date that does not exist is marked', async (page) => {
+  await g.paste(page, 0, 7, '1978-07-07\r\n07071948\r\n1950\r\n');
+  expect([await birth(page, 0), await birth(page, 1)].join() === '[1978,"07/07/1978",48],[1948,"07/07/1948",78]' && (await data(page))[2].Yob === 1950, 'paste: ' + JSON.stringify(await data(page)));
+  await g.click(page, 0, 7); await g.click(page, 1, 7, { modifiers: ['Shift'] }); await page.keyboard.press('Control+C');
+  const clip = await page.evaluate(() => navigator.clipboard.readText());
+  expect(clip === '07/07/1978\n07/07/1948', 'copy: ' + JSON.stringify(clip));
+  await page.evaluate(() => { hot.setDataAtRowProp(1, 'Deceased', '1'); hot.setDataAtRowProp(1, 'Age', 60); });
+  await g.type(page, 1, 7, '08/08/1948');
+  expect((await data(page))[1].Age === 60 && (await data(page))[1].dbirth === '08/08/1948', 'age at death: ' + await birth(page, 1));
+  await g.type(page, 2, 7, '31/02/1978');
+  const td = await page.evaluate(() => { const c = hot.getCell(2, 7); return [c.textContent, c.classList.contains('gt-dx-over-age'), c.title]; });
+  expect(td[0] === '31/02/1978' && td[1] && /07\/07\/1978/.test(td[2]) && !(await data(page))[2].dbirth, 'bad date: ' + JSON.stringify(td));
+});
+
+test('Ddn: the person editor of the drawing keeps the date, the year and the age together', async (page) => {
+  await g.type(page, 0, 7, '07/07/1978'); await page.waitForTimeout(300);
+  const fields = () => page.evaluate(() => [$('#id_dbirth').val(), $('#id_yob').val(), $('#id_age').val()].join());
+  const set = (id, v) => page.evaluate(([id, v]) => { $('#' + id).val(v).trigger('input').trigger('change'); }, [id, v]);
+  await page.locator('#pedigree .diagram > g', { hasText: 'Index' }).first().locator('path, rect, circle').first().click({ force: true });
+  await page.waitForTimeout(400);
+  expect(await fields() === '07/07/1978,1978,48', 'opened: ' + await fields());
+  await set('id_dbirth', '08/12/1980'); await page.waitForTimeout(300);
+  expect(await birth(page, 0) === '["1980","08/12/1980","45"]', 'date: ' + await birth(page, 0));
+  await set('id_yob', '1970'); await page.waitForTimeout(300);
+  expect(await birth(page, 0) === '["1970","","56"]' && await shown(page, 0) === '1970', 'year: ' + await birth(page, 0));
+});
+
+test('"Nouvelle famille" is in the bar at the top, its menu works there', async (page) => {
+  const at = await page.evaluate(() => ({ bar: !!$('#dropdownFam').closest('.gt-topbar').length, table: $('#gtToolbar #dropdownFam').length }));
+  expect(at.bar && !at.table, JSON.stringify(at));
+  await page.click('#dropdownFam > button'); await page.waitForTimeout(200);
+  const box = await page.locator('.gt-fam-menu').boundingBox();
+  expect(box && box.x >= 0 && box.x + box.width <= 1400, 'menu: ' + JSON.stringify(box));
+  await page.fill('#brother', '2'); await page.click('#submitCustomFam'); await page.waitForTimeout(500);
+  expect((await data(page)).filter(r => /^Fr/.test(r.Name)).length === 2 && !(await page.locator('.gt-fam-menu').isVisible()), JSON.stringify((await data(page)).map(r => r.Name)));
+});
+
 test('copy a block to Excel (Ctrl+C), with a multi-line cell', async (page) => {
   await page.evaluate(() => hot.setDataAtRowProp(1, 'comment', 'ligne 1\nligne 2'));
   await g.click(page, 0, 0); await g.click(page, 1, 4, { modifiers: ['Shift'] }); await page.keyboard.press('Control+C');

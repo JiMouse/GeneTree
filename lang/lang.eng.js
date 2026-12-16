@@ -12,7 +12,7 @@ var lang = {
     title:"GeneTree",
     subtitle:"An integrated tool to build a family tree, downloadable as a BOADICEA file, and the clinical history of a family.",
 
-    introduction_txt:'Note: the year of the disease can be entered in the "Age" columns of the diseases if the date of birth is entered',
+    introduction_txt:'Note: the year of the disease can be entered in the "Age" columns of the diseases if the date of birth is entered. The "Yob" column takes a year (1978) or a full date, day first (31/07/1978)',
 
     title_table:"Table",
 
@@ -565,6 +565,7 @@ var lang = {
     ui_v_age:"The age must be between 0 and 120.",
     ui_v_number:"Please enter a number (age or year).",
     ui_v_dbirth:"Invalid date: dd/mm/yyyy, year between 1900 and %Y.",
+    ui_v_ddn:"Year (1978) or full, existing date, day first (31/07/1978).",
     ui_v_dx_birth:"The diagnosis cannot be before birth.",
     ui_v_dx_future:"The diagnosis cannot be in the future.",
     ui_v_dx_age:"The age at diagnosis is above the person's age.",
