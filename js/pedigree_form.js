@@ -289,11 +289,9 @@
 			}
         });
 
-		// "Nom" and "Prénom" of the person editor (js/widgets.js), kept together in a hidden field
-		if($('#person_details .nm-name-part:visible').length) {
-			if($('#id_civil_name').val()) person.civil_name = $('#id_civil_name').val();
-			else delete person.civil_name;
-		}
+		// "Nom" and "Prénom" of the person editor (js/widgets.js), once one of them is changed
+		if($('#person_details .nm-name-part:visible').length && $('#id_civil_name').data('edited'))
+			setCivilName(person, $('#id_civil_last').val(), $('#id_civil_first').val());
 
 		// cancer checkboxes
 		$('#person_details input[type="checkbox"][name$="cancer"],input[type="checkbox"][name$="cancer2"]').each(function() {

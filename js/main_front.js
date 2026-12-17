@@ -1418,7 +1418,7 @@ $(document).ready(function() {
         ];
 
 		addKeyToObject(indObj, indexRow, 'dbirth')
-        addKeyToObject(indObj, indexRow, 'civil_name')
+        setCivilName(indObj[indexRow], $('#civil_last').val(), $('#civil_first').val());
         // the name typed takes the place of "Index", as in the tool
         if (indObj[indexRow]['civil_name']) indObj[indexRow]['Name'] = indObj[indexRow]['civil_name'];
         indObj[indexRow]['Sex'] = $('input[name="index_sex"]:checked').val();

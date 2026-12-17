@@ -485,8 +485,6 @@
 								<div class="field col-sm-6">
 									<input type="text" size="17" class="form-control valid"
 										maxlength="60" id="civil_last" aria-invalid="false">
-									<!-- both fields together, "DUPONT Marie": the value saved -->
-									<input type="hidden" id="civil_name">
 								</div>
 							</div>
 							<div class="row">
@@ -498,6 +496,9 @@
 								<div class="field col-sm-6">
 									<input type="text" size="17" class="form-control valid"
 										maxlength="60" id="civil_first" aria-invalid="false">
+									<!-- a name written in one piece (older file, free text): the two fields are a guess -->
+									<div id="civil_check" class="gt-field-msg" style="display:none"><span id="civil_check_txt" class="lang"></span>
+										<button type="button" id="civil_confirm" class="btn btn-link btn-xs"><span id="civil_confirm_txt" class="lang"></span></button></div>
 								</div>
 							</div>
 							<div class="row">
