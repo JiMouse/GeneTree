@@ -1,0 +1,30 @@
+# Courrier réel réécrit : retours à la ligne perdus, tirets en guise de parenthèses, cas index sans « Mme ».
+# Cancer bilatéral : droit en 2007, gauche en 2021 ; le type histologique n'est pas un troisième cancer.
+~Index: DELAUNOIS Martine, né(e) le 17/02/1953 (73 ans), cancer sein (54 ans), cancer sein2 (68 ans), tumorectomie, mastectomie
+~Père: PERRIN Jacques, né(e) en 1927, avc (73 ans), décédé(e) (73 ans)
++Tante pat: né(e) en 1922
++Tante pat: né(e) en 1925, décédé(e) (88 ans)
++Tante pat: décédé(e) (58 ans), déficience intellectuelle congénitale
++Grand-Père pat: décédé(e) (84 ans)
+# « peu de temps avant son décès vers 72 ans » : 72 ans (D23)
++Grand-Mère pat: cancer sein (72 ans), décédé(e) (72 ans)
+~Mère: JACQUEMIN Odette, né(e) en 1926, décédé(e) (91 ans)
++Tante mat: diabète (63 ans)|diabète, décédé(e) (63 ans)
++Tante mat: décédé(e) (63 ans)
++Grand-Père mat: pathologie respiratoire (62 ans)|pathologie respiratoire, décédé(e) (62 ans)
++Grand-Mère mat: cancer gynécologique, décédé(e)
+# « Fratrie de 4 » après la dernière grand-mère : celle du cas index
++Frère: né(e) en 1950
++Nièce
++Nièce
++Neveu
++Neveu
++Sœur: né(e) en 1956, cancer du col de l’utérus
++Nièce
++Sœur: né(e) en 1963
++Neveu
++Neveu
++Fils: né(e) en 1981
++Petite-fille: né(e) en 2010
++Petite-fille: né(e) en 2013
++Fils: né(e) en 1985

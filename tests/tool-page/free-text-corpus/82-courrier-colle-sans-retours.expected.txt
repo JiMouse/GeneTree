@@ -1,0 +1,25 @@
+# Courrier réel réécrit (noms, dates et âges changés, structure gardée) : tous les retours à la ligne sont perdus (copié d'un PDF).
+# « diagnostiqué le 03/06/2022 » : 80 ans (née le 22/11/1941).
+~Index: VASSELIN Huguette, né(e) le 22/11/1941 (84 ans), cancer colon (80 ans), maladie de parkinson, perte MLH1/PMS2, instabilité des microsatellites
+~Père: VASSELIN Fernand, né(e) en 1911, décédé(e) (92 ans) en 2003
++Oncle/tante pat
++Oncle/tante pat
++Oncle/tante pat
++Oncle/tante pat
++Oncle/tante pat
++Oncle/tante pat
++Oncle/tante pat
++Oncle/tante pat
++Oncle/tante pat
++Oncle/tante pat
++Grand-Père pat: décédé(e)
++Grand-Mère pat: décédé(e), typhoïde
+~Mère: CORDIER Jeanne Lucie, né(e) en 1917, décédé(e) (91 ans) en 2008
++Grand-Père mat: décédé(e)
++Grand-Mère mat: décédé(e)
+# la même fille, citée deux fois
++Fille: VASSELIN Anne Sophie, né(e) en 1969
+# « trois enfants, trois filles nées en 1997, et deux jumelles en 2002 » : trois en tout
++Petite-fille: né(e) en 1997
++Petite-fille: né(e) en 2002, jumeau/jumelle dizygote
++Petite-fille: né(e) en 2002, jumeau/jumelle dizygote

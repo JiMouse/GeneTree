@@ -1,0 +1,17 @@
+# Texte inventé : lignes gardées ; la fratrie écrite sur la ligne du grand-père reste la sienne ; une tentative de suicide n'est pas un décès.
+~Index: DESCAMPS Laure, né(e) le 25/05/1983 (43 ans), cancer sein (38 ans)
+# Attendu corrigé après la mesure : la tentative en commentaire (comme « autolyse », D19) ; les arrière-grands-parents, créés pour tenir les grands-oncles, facultatifs.
+~Père: DESCAMPS Yves, né(e) en 1955, tentative de suicide
+?+Arrière-grand-père pat
+?+Arrière-grand-mère pat
++Grand-Père pat: pathologie cardiaque (70 ans)|pathologie cardiaque, décédé(e) (70 ans)
++Grand-oncle pat: décédé(e), cancer prostate
++Grand-oncle pat: décédé(e), cancer prostate
++Grand-Mère pat: né(e) en 1930
+~Mère: DESCAMPS Annie, né(e) en 1957, cancer sein (48 ans)
++Grand-Père mat: né(e) en 1928, décédé(e) (62 ans) en 1990
++Grand-Mère mat: décédé(e), sep
++Frère: né(e) en 1986
++Neveu
++Fille: né(e) en 2011
++Fille: né(e) en 2015
