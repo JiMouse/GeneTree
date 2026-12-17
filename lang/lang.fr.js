@@ -125,7 +125,7 @@ var lang = {
     copyToClip:"Copier",
     icdCodes:"Codes CIM-10",
     icd_title:"Codes CIM-10 des maladies de l'arbre",
-    icd_index:"Cas index", icd_relatives:"Autres personnes de l'arbre", icd_family:"Antécédents familiaux du cas index",
+    icd_index:"Cas index", icd_relatives:"Autres personnes de l'arbre",
     icd_age:"{n} ans", icd_none:"Aucune maladie avec un code dans le tableau.",
     icd_uncoded:"Sans code proposé :",
     icd_note:"Aide au codage, à vérifier : CIM-10 FR (ATIH). Le tableau ne précise pas le siège exact. Cliquer sur un code pour le copier. Rien n'est enregistré ni ajouté au texte clinique.",

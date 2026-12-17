@@ -26,6 +26,7 @@ for (const [, block] of xml.matchAll(/<Disorder id=([\s\S]*?)<\/Disorder>/g)) {
     const code = /^([A-Z]\d\d(?:\.\d+)?)([+*]?),?$/.exec(raw.trim());      // one "A18.0," in 2025
     const relation = RELATION[/<DisorderMappingRelation [^>]*>\s*<Name[^>]*>(\w+)/.exec(ref)[1]];
     if (!code || !relation) throw new Error(`ORPHA:${orpha}: ${raw}`);
+    if (code[1][0] === 'Z') continue;      // Z codes are not used (one in 2025, ORPHA:90053)
     const valid = /<DisorderMappingValidationStatus [^>]*>\s*<Name[^>]*>Valid/.test(ref);
     const item = `${code[1]}${code[2]} ${relation}${valid ? '' : '?'}`;
     if (!list.includes(item)) { list.push(item); links++; }
