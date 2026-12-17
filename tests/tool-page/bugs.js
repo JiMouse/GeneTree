@@ -573,6 +573,29 @@ test('21. hide default names: "Fils2-Tante pat9", "Fille-Frère3", "Oncle pat2" 
   expect(JSON.stringify(shown) === '["Jeanne Martin"]', 'shown: ' + JSON.stringify(shown));
 });
 
+test('21b. default names hidden by default, also for choices saved before version 3; shown once unticked, the choice kept after reloading', 'fr', async (page) => {
+  const fam = JSON.parse(JSON.stringify(defaultNames)); fam.find(r => r.IndivID === '45').Name = 'Jeanne Martin';
+  const open = async (saved) => {
+    await page.evaluate(s => { sessionStorage.setItem('__keep', '1'); sessionStorage.setItem('__a4_default', '1');
+      if (s === null) localStorage.removeItem('genetree_a4'); else if (s) localStorage.setItem('genetree_a4', JSON.stringify(s)); }, saved);
+    await page.reload({ waitUntil: 'networkidle' }); await page.waitForTimeout(1200);
+    await page.evaluate(r => { hot.loadData(r); tableTreeSync.toTree(); }, fam); await page.waitForTimeout(500);
+    return state();
+  };
+  const state = () => page.evaluate(() => ({ ticked: $('#a4_hide_default_box').prop('checked'),
+    names: [...document.querySelectorAll('#pedigree text.ped_name')].map(e => e.textContent.trim()).filter(Boolean) }));
+  const hidden = s => s.ticked && JSON.stringify(s.names) === '["Jeanne Martin"]';
+  let s = await open(null);
+  expect(hidden(s), 'first visit: ' + JSON.stringify(s));
+  s = await open({ version: 2, a4: false, name_mode: 'name', hide_default_names: false, print_legend: false, show_comments: true });
+  expect(hidden(s), 'the former default, saved with another choice: ' + JSON.stringify(s));
+  await page.evaluate(() => $('#a4_hide_default_box').prop('checked', false).trigger('change')); await page.waitForTimeout(500);
+  s = await state();
+  expect(!s.ticked && s.names.includes('Père') && s.names.includes('Tante pat2'), 'unticked: ' + JSON.stringify(s).slice(0, 200));
+  s = await open();
+  expect(!s.ticked && s.names.includes('Père') && s.names.includes('Tante pat2'), 'unticked, after reloading: ' + JSON.stringify(s).slice(0, 200));
+});
+
 test('22. Format A4: a family too wide for the page is flagged under 7 pt; a small family stays readable', 'fr', async (page) => {
   await page.evaluate(r => { hot.loadData(r); tableTreeSync.toTree(); }, bigFamily); await page.waitForTimeout(500);
   await page.evaluate(() => $('#a4_toggle').click()); await page.waitForTimeout(500);

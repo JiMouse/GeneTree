@@ -11,6 +11,12 @@ async function openTool(browser, url, lang = 'fr') {
     window.Date = FakeDate;
     let s = 42; Math.random = () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; };
     try { localStorage.setItem('language', lang); if (!sessionStorage.getItem('__keep')) sessionStorage.clear(); } catch (e) {}
+    // the tests find people by the names GeneTree gave ("Index", "Père"), hidden by default: shown here,
+    // unless a test asks for the default of the tool (sessionStorage '__a4_default', with '__keep')
+    try {
+      if (!sessionStorage.getItem('__a4_default') && !localStorage.getItem('genetree_a4'))
+        localStorage.setItem('genetree_a4', JSON.stringify({ version: 3, hide_default_names: false }));
+    } catch (e) {}
   }, [lang, FIXED]);
   const errors = [], alerts = [];
   page.on('pageerror', e => errors.push(e.message));
