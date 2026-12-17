@@ -1,0 +1,16 @@
+# Même structure que 82, la fille citée une seule fois, en-tête « votre patiente, Mme … ».
+~Index: TARRAGON Odile, né(e) le 30/01/1944 (82 ans), cancer colon (77 ans), maladie de parkinson, perte MSH2/MSH6, instabilité des microsatellites
+~Père: TARRAGON Lucien, né(e) en 1915, décédé(e) (84 ans) en 1999
++Oncle/tante pat
++Oncle/tante pat
++Oncle/tante pat
++Oncle/tante pat
++Grand-Père pat: décédé(e)
++Grand-Mère pat: décédé(e), tuberculose
+~Mère: BESNIER Louise, né(e) en 1919, décédé(e) (82 ans) en 2001
++Grand-Père mat: décédé(e)
++Grand-Mère mat: décédé(e)
++Fille: TARRAGON Claire Agnès
++Petite-fille: né(e) en 1998
++Petite-fille: né(e) en 2003, jumeau/jumelle dizygote
++Petite-fille: né(e) en 2003, jumeau/jumelle dizygote

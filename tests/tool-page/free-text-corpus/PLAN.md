@@ -49,6 +49,7 @@ Styles d'écriture, d'après les demandes déjà faites :
 | Listes à puces (-, •, *) | — | 12 |
 | Sans accents, en majuscules | copie depuis le DPI | 15 |
 | Anglais | page anglaise | 14 |
+| Courrier copié d'un PDF sans aucun retour à la ligne, titres accolés au mot d'avant | courriers oncogénétiques | 82 à 84, 86, 87, 89, 90 |
 
 Phénomènes à lire :
 
@@ -142,6 +143,10 @@ Les attendus du corpus suivent ces règles.
 - **D19. Mort subite du nourrisson** : décédé(e), « mort subite du nourrisson » en commentaire, le sexe donné par le texte. Décidé le 14/12/2026.
 - **D20. « La mère (le père) de sa cousine »** : la tante (l'oncle) du côté dit pour la cousine, et la cousine est son enfant. Sans côté dit, les deux sont signalés « côté paternel ou maternel ? » (comme D2), jamais placés d'office. Confirmé le 16/12/2026.
 - **D21. Cancer de la prostate (de l'ovaire) du cas index** sans sexe écrit : le cas index est un homme (une femme), même si la famille par défaut dit l'inverse. À confirmer par l'utilisateur.
+- **D17, précision du 17/12/2026** : vaut aussi sans virgule ni tiret (« DCD 50a K ovaire », « décédé à 74 ans cancer du pancréas »), forme courante quand la ponctuation est perdue. Confirmé le 17/12/2026.
+- **D22. « Cancer ORL en cours de bilan débuté en avril 2021 »** : l'année du bilan est prise comme année du diagnostic. Confirmé le 17/12/2026.
+- **D23. « Diagnostic d'un cancer du sein peu de temps avant son décès vers 72 ans »** : 72 ans au diagnostic, comme D1. Confirmé le 17/12/2026.
+- **D24. Mutation trouvée dans la tumeur** (« mutation de BRCA1 au niveau tumoral ») : en commentaire « BRCA1+ (tumeur) », jamais « BRCA1+ », qui se lirait comme un résultat constitutionnel. Confirmé le 17/12/2026.
 - **D5. Facteurs de risque** (« fumeur », « (tabac) ») : pas encore décidé ; aucun attendu ne les compte.
 
 ## 8. Passages
@@ -440,3 +445,40 @@ Note fournie par l'utilisateur, réécrite (âges changés) : 80, telle quelle, 
 5. **« néo sein BRCA1 »** : « BRCA1 » en commentaire, sans « + » puisque le résultat n'est pas écrit ; « BRC1 » est lu BRCA1.
 
 Corpus : 81/81 justes. Non-régression : 310 textes, en français et en anglais ; hors 80 et 81, un seul change, « He has prostate cancer… » (cas index homme, D21).
+
+### 17/12/2026, textes 82 à 91 : courriers copiés d'un PDF ou d'un Word
+
+Sept courriers fournis par l'utilisateur, réécrits (noms, dates et âges changés, structure gardée) : 82, 83, 84, 86 et 87, copiés d'un PDF, sans aucun retour à la ligne ; 85 et 88, copiés d'un Word, avec leurs lignes. Trois textes inventés dans le même style (89 à 91), pour vérifier que les règles ne sont pas ajustées aux seuls courriers fournis.
+
+Mesure avant correction (master `b4e7b49`) : **0/10 justes**. Personnes 137/168 (82 %), détails 169/265 (64 %), **40 personnes en trop**. Deux attendus du texte 91 corrigés après la mesure (la tentative de suicide en commentaire ; les arrière-grands-parents facultatifs).
+
+| Texte | Écart | Gravité CanRisk | Signalé |
+|---|---|---|---|
+| 84, 85, 90, 91 | « Père des enfants né en 1986 » : **le père du cas index reçoit l'année de naissance (et le cancer) du conjoint** ; 89, de même pour « Mère des enfants » | erreur silencieuse | non |
+| 86, 89 | « Fratrie de 4 » après la dernière grand-mère : **les frères et sœurs du cas index deviennent des grands-oncles et grands-tantes** | erreur silencieuse | non |
+| 87 | la fratrie de la mère, après « à 75 ans. » : **l'oncle et les cinq tantes maternels (dont un cancer du sein) deviennent les frères et sœurs du cas index** | erreur silencieuse | non |
+| 87, 88 | « mutation de BRCA2 au niveau tumoral » : écrite « BRCA2+ », comme un résultat constitutionnel | erreur silencieuse | non |
+| 82, 83 | « une fille Mme le Dr X, trois enfants trois filles nées en 1997, et deux jumelles en 2002 » : les petites-filles deviennent cinq filles du cas index ; la fille citée deux fois est en double | erreur silencieuse | non |
+| 86, 90 | tirets en guise de parenthèses (« nées en 1956 –cancer du col- - une fille- et 1963 – deux fils ») : cancers et enfants donnés à d'autres | erreur silencieuse | non |
+| 86 | « diagnostic d'un cancer du sein peu de temps avant son décès » : **cancer du sein de la grand-mère perdu** ; « cancer bilatéral … en 2007 et gauche en 2021 » sans âges, et un troisième cancer en trop ; « diabète pour l'une … pour l'autre » aux deux tantes | erreur silencieuse | non |
+| 82, 83, 89 à 91 | « diagnostiqué le 03/06/2022 », « depuis 1999 » : âge au diagnostic perdu | perte | non |
+| 84, 85, 91 | « née KELLERER en 1964 » : année de naissance perdue, donc aussi les âges au diagnostic | perte | non |
+| 86 à 88, 90 | cas index sans « Mme » (« votre patiente, Martine DELAUNOIS, née le … ») : nom perdu, âge de la consultation gardé au lieu de l'âge actuel | perte | non |
+
+### 17/12/2026, après la PR « courriers copiés d'un PDF »
+
+Les textes 82 à 91 ont rejoint le corpus : **91/91 justes**, 824/824 personnes, 945/945 détails, aucune personne en trop. Les sept courriers réels, passés en local, sont lus sans personne en trop ni mal placée.
+
+Non-régression : 339 textes (corpus 01 à 81, fixtures, textes des tests), en français et en anglais ; deux textes seulement donnent une autre sortie que master : 69 et le test « Sa GM mat DCD 50a K ovaire », où le cancer reçoit l'âge au décès (D17, précision ; l'attendu du 69 acceptait déjà les deux). Appliqué deux fois (D4), aucun des 91 textes ne change le cas index, ses parents ni ses grands-parents ; sur master, l'âge du cas index était remplacé par celui de la consultation (« (35 ans) »).
+
+Règles ajoutées :
+1. **Retours à la ligne perdus** : quand une ligne contient au moins trois « Père », « Mère », « GPP »… écrits sans ponctuation devant, elle est recoupée avant chaque titre (« Histoire familiale », « GPM », « Enfants »…), même accolé au mot d'avant (« deux filsEnfants »). « Fratrie » n'est recoupé qu'après le dernier grand-parent : c'est alors celle du cas index.
+2. **« Père des enfants », « Mère des enfants »** : le conjoint ; signalé s'il n'y a pas d'enfant dans l'arbre.
+3. **Tirets en guise de parenthèses** après une année de naissance, le dernier pouvant rester ouvert ; ce qui est dit d'un enfant entre parenthèses s'arrête à la parenthèse.
+4. **Fratrie qui continue après un point-virgule** ; « Fratrie de4 » ; « née en 1925 une décédée à 88 ans, et la 3ème décédée … » ; « d'un diabète pour l'une, sans raison connue pour l'autre ».
+5. **D24**, mutation dans la tumeur ; type histologique (« carcinome canalaire infiltrant ») qui n'est pas un cancer de plus, et qui est un cancer du sein quand aucun organe n'est écrit.
+6. **Dates** : « diagnostiqué le 03/06/2022 » (âge exact avec la date de naissance), « en avril 2021 », « depuis 1999 », « cancer bilatéral … en 2007 et gauche en 2021 », « née KELLERER en 1964 », « née vers 1940 », « suicide en 2011 » (année du décès) ; D22, D23.
+7. **Noms** : « votre patiente, Martine DELAUNOIS, née le … », « Mme le Dr … », « CORDIER ep VASSELIN Jeanne Lucie » (nom de naissance), deux prénoms ; une même fille nommée deux fois n'est créée qu'une fois.
+8. **Maladies** : Crohn, emphysème, déficience intellectuelle, « pathologie cardiaque / respiratoire », cause du décès sans virgule ; instabilité des microsatellites, transplantation et tentative de suicide en commentaire ; « vieillesse », « blessure de guerre » et « a fait l'objet de » ne sont pas des maladies.
+
+Limites : la date d'une intervention (« Chirurgie le … », « Intervention le … ») n'est pas prise comme date du diagnostic : le cancer du cas index reste alors sans âge (84, 85, 87, 88). L'âge aux premières règles et à la première naissance n'est pas repris dans les champs CanRisk.
