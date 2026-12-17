@@ -274,6 +274,8 @@ var lang = {
     canRiskInfo: "Info. CanRisk",
     civil_last_txt: "Nom",
     civil_first_txt: "Prénom",
+    civil_check_txt: "Nom et prénom séparés automatiquement : à vérifier.",
+    civil_confirm_txt: "C'est correct",
     ed_tree_name: "Nom affiché sur l'arbre",
     dbirth_txt: "Date de naissance",
     sex_txt:"Sexe",

@@ -150,17 +150,16 @@ $(document).ready(function(){
 		if(born && obj) showChildren(born.year);	// age at first birth
 	});
 
-	// "Nom" and "Prénom": written together in #civil_name (hidden), only once one of them is changed
+	// "Nom" and "Prénom": saved only once one of them is changed (civilEdited), an older name is left as it was
+	let civilEdited = false;
 	$('#civil_last, #civil_first').on('input change', function() {
-		$('#civil_name').val(joinCivilName($('#civil_last').val(), $('#civil_first').val()));
+		civilEdited = true;
+		$('#civil_check').hide();
 	}).on('change', function() {	// as they are kept: "DUPONT", "Marie"
-		let parts = splitCivilName($('#civil_name').val());
+		let parts = cleanCivilParts($('#civil_last').val(), $('#civil_first').val());
 		$('#civil_last').val(parts.last); $('#civil_first').val(parts.first);
 	});
-	// patient page reloaded: the browser puts back the two fields, not the hidden one
-	$(window).on('load pageshow', function() {
-		if(!$('#civil_name').val() && ($('#civil_last').val() || $('#civil_first').val())) $('#civil_last').trigger('input');
-	});
+	$('#civil_confirm').on('click', function() { $('#civil_last').trigger('change'); });
 
 	// Set onclick action
 	$( "#supp_edit_info" ).on( "click", function() {
@@ -194,10 +193,11 @@ $(document).ready(function(){
 		$("#proband").prop({checked: proband, disabled: proband});
 
 		//civil_name, date of birth, comment
-		$( "#civil_name" ).val(has(me['civil_name']) ? me['civil_name'] : '');
-		let civilParts = splitCivilName($( "#civil_name" ).val());
+		let civilParts = civilNameParts(me);
 		$( "#civil_last" ).val(civilParts.last);
 		$( "#civil_first" ).val(civilParts.first);
+		$( "#civil_check" ).toggle(!civilParts.sure);
+		civilEdited = false;
 		$( "#dbirth" ).val(has(me['dbirth']) ? me['dbirth'] : '');
 		$( "#form_id_comment" ).val(has(me['comment']) ? me['comment'] : '');
 
@@ -269,11 +269,11 @@ $(document).ready(function(){
 		me['Name'] = $( "#form_id_name" ).val();
 
 		//civil_name
-		addKeyToObject(obj, index, 'civil_name')
+		if(civilEdited) setCivilName(me, $( "#civil_last" ).val(), $( "#civil_first" ).val());
 
 		//"Nom" and "Prénom" also become the name in the table and on the drawing,
 		//unless the name is one the user typed
-		let civil = $.trim($( "#civil_name" ).val() || '');
+		let civil = $.trim(me['civil_name'] || '');
 		if (civil !== '' && (isDefaultName(me['Name'], me) || (before.civil_name && me['Name'] === before.civil_name))) me['Name'] = civil;
 
 		//date of birth, with the year of birth and the age (not the age at death)

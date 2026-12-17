@@ -1557,35 +1557,70 @@ function isDefaultName(name, row) {
     return false;
 }
 
-// "Nom" and "Prénom" are two fields of the forms but one value in the data, civil_name: "DUPONT Marie",
-// the surname in capitals first. Every file and export keeps the same format.
-function joinCivilName(last, first) {
+// "Nom" and "Prénom": two fields of the forms, two keys of the data (last_name, first_name), and both together
+// in civil_name, "DUPONT Marie", the surname in capitals first: the only key of older files, and the one read by the
+// drawing, the story and the exports.
+
+// The two fields as they are kept: {last: 'DUPONT', first: 'Marie'}
+function cleanCivilParts(last, first) {
     var clean = function (s) { return String(s == null ? '' : s).replace(/\s+/g, ' ').trim(); };
     last = clean(last).toUpperCase();
     first = clean(first);
-    // "marie", "JEAN-PIERRE": "Marie", "Jean-Pierre"; "Marie-Hélène de J." is left as typed
-    if (first === first.toLowerCase() || first === first.toUpperCase())
+    // "marie", "JEAN-PIERRE": "Marie", "Jean-Pierre"; "Marie-Hélène de J." and the initials "JP" are left as typed
+    if (first === first.toLowerCase() || (first === first.toUpperCase() && !/^[BCDFGHJ-NP-TV-XZ]{2,3}$/.test(first)))
         first = first.toLowerCase().replace(/(^|[\s'’-])(\S)/g, function (m, sep, c) { return sep + c.toUpperCase(); });
-    // several first names and no surname: unbreakable spaces, not to be read as a surname and a first name
-    return last ? last + (first ? ' ' + first : '') : first.replace(/ /g, '\u00a0');
+    return {last: last, first: first};
 }
 
-// "DE LA TOUR Anne", "de LA TOUR Anne": the words in capitals are the surname; a name written without
-// capitals ("Martin Paul", older files): its first word; a single word without capitals: a first name.
+function joinCivilName(last, first) {
+    var p = cleanCivilParts(last, first);
+    // several first names and no surname: unbreakable spaces, not to be read as a surname and a first name
+    return p.last ? p.last + (p.first ? ' ' + p.first : '') : p.first.replace(/ /g, '\u00a0');
+}
+
+// Keep "Nom" and "Prénom" in a person: the three keys, or none of them when both fields are empty
+function setCivilName(person, last, first) {
+    var p = cleanCivilParts(last, first), all = {last_name: p.last, first_name: p.first, civil_name: joinCivilName(last, first)};
+    for (var k in all) {
+        if (all[k]) person[k] = all[k];
+        else delete person[k];
+    }
+}
+
+// "Nom" and "Prénom" of a person: {last, first, sure}. Read as they were typed when the two keys are there and still
+// say the same as civil_name; otherwise civil_name is split, and sure is false when that is only a guess.
+function civilNameParts(person) {
+    var name = person && person.civil_name, key = function (s) { return String(s == null ? '' : s).replace(/\s+/g, ' ').trim().toLowerCase(); };
+    if (key(name) && (person.last_name || person.first_name) && key(joinCivilName(person.last_name, person.first_name)) === key(name))
+        return {last: String(person.last_name || ''), first: String(person.first_name || ''), sure: true};
+    return splitCivilName(name);
+}
+
+// A name written in one piece. "DE LA TOUR Anne", "de LA TOUR Anne", "Anne DE LA TOUR": the words in capitals are the
+// surname; without capitals ("Martin Paul"): the first word; a single word without capitals: a first name.
 function splitCivilName(name) {
-    var words = String(name == null ? '' : name).split(/[ \t\n]+/).filter(Boolean), n = 0;
+    var words = String(name == null ? '' : name).split(/[ \t\n]+/).filter(Boolean), n = 0, i;
     var capitals = function (w) { return w === w.toUpperCase() && w !== w.toLowerCase(); };
     var initials = function (w) { return !/[^\s.'’-]{2}/.test(w); };                        // "J.", "J-P"
     var particle = function (w) { return /^(de|du|des|d['’]|la|le|les|van|von|den|der|el|al|ben)$/i.test(w); };
-    for (var i = 0; i < words.length; i++) {
+    var result = function (last, first, sure) {
+        return {last: last.join(' '), first: first.join(' ').replace(/\u00a0/g, ' '), sure: sure};
+    };
+    for (i = 0; i < words.length; i++) {
         if (capitals(words[i]) && (i === 0 || !initials(words[i]))) n = i + 1;
         else if (!particle(words[i])) break;
     }
-    if (n === 0 && words.length > 1) {
-        while (n < words.length - 2 && particle(words[n])) n++;                             // "Le Goff Anne"
-        n++;
-    }
-    return {last: words.slice(0, n).join(' '), first: words.slice(n).join(' ').replace(/\u00a0/g, ' ')};
+    // "DUPONT MARIE": the first name may be among the capitals; "DUPONT née MARTIN Marie": capitals on both sides
+    if (n > 0) return result(words.slice(0, n), words.slice(n), n === words.length ? n === 1 :
+        !words.slice(n).some(function (w) { return capitals(w) && !initials(w); }));
+    if (words.length < 2) return result([], words, true);
+    // "Marie DUPONT", "Anne de LA TOUR"
+    for (i = words.length; i > 1 && ((capitals(words[i - 1]) && !initials(words[i - 1])) || (i < words.length && particle(words[i - 1]))); ) i--;
+    if (i < words.length && words.slice(i).some(function (w) { return /[^\s.'’-]{3}/.test(w) && !particle(w); }))
+        return result(words.slice(i), words.slice(0, i), !words.slice(0, i).some(capitals));
+    // "Martin Paul", "Le Goff Anne": a guess, the order and the number of surnames are not known
+    while (n < words.length - 2 && particle(words[n])) n++;
+    return result(words.slice(0, n + 1), words.slice(n + 1), false);
 }
 
 // Ages at diagnosis of one disease in the drawing's data: "62" or, for the same disease
