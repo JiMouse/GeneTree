@@ -143,10 +143,10 @@ Les attendus du corpus suivent ces règles.
 - **D19. Mort subite du nourrisson** : décédé(e), « mort subite du nourrisson » en commentaire, le sexe donné par le texte. Décidé le 14/12/2026.
 - **D20. « La mère (le père) de sa cousine »** : la tante (l'oncle) du côté dit pour la cousine, et la cousine est son enfant. Sans côté dit, les deux sont signalés « côté paternel ou maternel ? » (comme D2), jamais placés d'office. Confirmé le 16/12/2026.
 - **D21. Cancer de la prostate (de l'ovaire) du cas index** sans sexe écrit : le cas index est un homme (une femme), même si la famille par défaut dit l'inverse. À confirmer par l'utilisateur.
-- **D17, précision du 17/12/2026** : vaut aussi sans virgule ni tiret (« DCD 50a K ovaire », « décédé à 74 ans cancer du pancréas »), forme courante quand la ponctuation est perdue. À confirmer par l'utilisateur.
-- **D22. « Cancer ORL en cours de bilan débuté en avril 2021 »** : l'année du bilan est prise comme année du diagnostic. À confirmer par l'utilisateur.
-- **D23. « Diagnostic d'un cancer du sein peu de temps avant son décès vers 72 ans »** : 72 ans au diagnostic, comme D1. À confirmer par l'utilisateur.
-- **D24. Mutation trouvée dans la tumeur** (« mutation de BRCA1 au niveau tumoral ») : en commentaire « BRCA1+ (tumeur) », jamais « BRCA1+ », qui se lirait comme un résultat constitutionnel. À confirmer par l'utilisateur.
+- **D17, précision du 17/12/2026** : vaut aussi sans virgule ni tiret (« DCD 50a K ovaire », « décédé à 74 ans cancer du pancréas »), forme courante quand la ponctuation est perdue. Confirmé le 17/12/2026.
+- **D22. « Cancer ORL en cours de bilan débuté en avril 2021 »** : l'année du bilan est prise comme année du diagnostic. Confirmé le 17/12/2026.
+- **D23. « Diagnostic d'un cancer du sein peu de temps avant son décès vers 72 ans »** : 72 ans au diagnostic, comme D1. Confirmé le 17/12/2026.
+- **D24. Mutation trouvée dans la tumeur** (« mutation de BRCA1 au niveau tumoral ») : en commentaire « BRCA1+ (tumeur) », jamais « BRCA1+ », qui se lirait comme un résultat constitutionnel. Confirmé le 17/12/2026.
 - **D5. Facteurs de risque** (« fumeur », « (tabac) ») : pas encore décidé ; aucun attendu ne les compte.
 
 ## 8. Passages
