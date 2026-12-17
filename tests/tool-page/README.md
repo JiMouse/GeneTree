@@ -41,6 +41,7 @@ The free text also has a scored corpus of invented family histories, written in 
 `phenotype_letter.mjs` (no browser) checks the phenotype in the clinical history (`js/phenotype-letter.js`), in GeneTree and GenoTree, in French and English: the sentence of each person, French articles and agreement, deceased people, brothers and sisters, a fetus, the codes; `--show` prints the texts. The box *Codes [HP] et [ORPHA]* is test 9 of `phenotype.js`.
 
 The catalogue is built by `node scripts/build-phenotype-data.mjs` (from the folder of GeneTree).
+The ICD-10 codes of the Orphanet diseases (`data/orpha-icd10.json`) are built by `node scripts/build-orpha-icd10.mjs ORPHA_ICD10_mapping_fr_2025.xml`, once a year, from Orphanet's nomenclature pack (CC BY 4.0).
 
 ## 5. Layout (`layout.js`)
 

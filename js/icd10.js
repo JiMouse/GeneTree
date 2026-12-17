@@ -1,10 +1,13 @@
 // ICD-10 (CIM-10) codes of the diseases of the tree: a list to read and copy, below the clinical history.
 // Nothing is saved, nothing is added to the letter.
 //
-//   icd10List(rows)  rows of the table -> { people, family, uncoded }
+//   icd10List(rows, language, rare)  rows of the table -> { people, family, uncoded }
 //     people   the index case first, then everyone with a disease: C codes for the relatives and for past cancers too
 //     family   the index case's family history (Z80.-, Z83.7-), from the blood relatives only (not the partners)
-//     uncoded  diseases typed by hand, not in the table below (rare diseases: Orphanet -> ICD-10 to come)
+//     uncoded  diseases found neither in the table below nor in Orphanet, or without an ICD-10 code there
+//   rare = rareDiseases(catalogue, data/orpha-icd10.json): the codes that Orphanet gives to its diseases (names and
+//     synonyms of data/phenotype-catalog.json). No Z code from these: a predisposition is often given the code of a cancer.
+//   icd10NoDots(text)  "C18.9" -> "C189", the way the codes are typed in the hospital's software
 //
 // Codes and French labels: CIM-10 FR à usage PMSI (ATIH), with its extensions (Z80.00, Z80.804…).
 // In English the WHO codes (Z80.0, Z80.8…). The table names an organ, not a site: ".9" codes, "à préciser" in the hint.
@@ -97,7 +100,62 @@
         return out;
     }
 
-    function icd10List(rows, code) {
+    function plain(s) {
+        return String(s || '').replace(/œ/g, 'oe').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+    }
+    var RELATION = {
+        E: ['correspondance exacte', 'exact match'],
+        N: ['code plus général que la maladie', 'code broader than the disease'],
+        B: ['code plus précis que la maladie : à choisir', 'code narrower than the disease: to be chosen'],
+        U: ['correspondance non qualifiée par Orphanet', 'relation not qualified by Orphanet']
+    };
+    // find(disease, row) -> { orpha, fr, en, codes: [{ code, hintFr, hintEn }] }, or null
+    function rareDiseases(catalog, mapping) {
+        var names = {}, orpha = catalog.orpha;
+        function add(name, id, rank) {
+            var n = plain(name);
+            if (!n) return;
+            var known = names[n];
+            if (!known || rank < known.rank) names[n] = { rank: rank, ids: [id] };
+            else if (known.rank === rank && known.ids.indexOf(id) < 0) known.ids.push(id);
+        }
+        Object.keys(orpha).forEach(function (id) {
+            var d = orpha[id];
+            [d.fr, d.en].forEach(function (n) { add(n, id, 0); add(String(n || '').replace(/^(?:NON RARE EN|NOT? RARE IN) EUROPE\s*:\s*/i, ''), id, 1); });
+            (d.syn || []).forEach(function (n) { add(n, id, 2); });
+        });
+        return function (disease, row) {
+            var name = String(disease || '').replace(/\s*\(\?\)\s*$/, ''), id = (/\bORPHA[:_ ]?(\d+)/i.exec(name) || [])[1];
+            // chosen in the window "Phénotype HPO": its code is kept with the person
+            if (!id) ((row && row.phenotype && row.phenotype.diseases) || []).forEach(function (d) {
+                if ([d.label, d.labelEn].some(function (l) { return l && plain(l) === plain(name); })) id = String(d.id).replace(/^ORPHA:/i, '');
+            });
+            if (!id) {
+                var hit = names.hasOwnProperty(plain(name)) ? names[plain(name)] : null;
+                if (!hit || hit.ids.length > 1) return null;      // a synonym of several diseases: not guessed
+                id = hit.ids[0];
+            }
+            if (!orpha.hasOwnProperty(id)) return null;
+            var d = orpha[id], title = (d.fr || '') + ' ' + (d.en || '');
+            return { orpha: id, fr: d.fr || d.en, en: d.en || d.fr, codes: (mapping.codes[id] || []).map(function (item) {
+                var m = /^([A-Z][\d.]+)([+*]?) ([ENBU])(\??)$/.exec(item), hints = [[], []];
+                function hint(fr, en) { hints[0].push(fr); hints[1].push(en); }
+                hint(RELATION[m[3]][0], RELATION[m[3]][1]);
+                if (m[2] === '+') hint('étiologie (†)', 'aetiology (†)');
+                if (m[2] === '*') hint('manifestation (*)', 'manifestation (*)');
+                if (m[4]) hint('en cours de validation par Orphanet', 'not validated yet by Orphanet');
+                if (/^C/.test(m[1]) && /syndrom|pr[ée]dispos|h[ée]r[ée]dit|famili/i.test(title)) hint('code de tumeur : seulement si elle est présente', 'code of a tumour: only if there is one');
+                return { code: m[1], hintFr: hints[0].join(' ; '), hintEn: hints[1].join('; ') };
+            }) };
+        };
+    }
+
+    // "C18.9" -> "C189", "C32.-" -> "C32"; the rest of the text is left as it is
+    function icd10NoDots(text) {
+        return String(text).replace(/\b([A-Z]\d\d)\.(\d+|-)/g, function (all, a, b) { return a + (b === '-' ? '' : b); });
+    }
+
+    function icd10List(rows, code, rare) {
         var fr = code !== 'eng', people = [], family = [], uncoded = [], found = {};
         rows = (rows || []).filter(function (r) { return r && !zero(r.IndivID); });
         var index = rows.filter(function (r) { return r.proband === true || r.proband === 'true'; })[0] || rows[0];
@@ -108,7 +166,15 @@
             diseasesOf(r).forEach(function (d) {
                 var c = codeOf(d.disease), shown = d.disease.replace(/_/g, ' ');
                 if (c) shown = shown.replace(/2$/, ' (2)');
-                if (!c) { uncoded.push({ name: person.name, disease: shown }); return; }
+                if (!c) {
+                    var o = rare ? rare(shown, r) : null;
+                    if (!o || !o.codes.length) { uncoded.push({ name: person.name, disease: shown + (o ? ' [ORPHA:' + o.orpha + ']' : '') }); return; }
+                    var suspected = /\(\?\)\s*$/.test(shown) ? (fr ? 'diagnostic suspecté' : 'suspected diagnosis') + ' ; ' : '';
+                    o.codes.forEach(function (x) {
+                        person.diseases.push({ disease: shown, age: d.age, code: x.code, label: (fr ? o.fr : o.en) + ' [ORPHA:' + o.orpha + ']', hint: suspected + (fr ? x.hintFr : x.hintEn), orpha: o.orpha });
+                    });
+                    return;
+                }
                 person.diseases.push({ disease: shown, age: d.age, code: c.code, label: fr ? c.fr : c.en, hint: (fr ? c.hintFr : c.hintEn) || '' });
                 if (r === index || !blood[r.IndivID]) return;
                 var f = FAMILY[c.fam], z = fr ? f[0] : f[2];
@@ -122,20 +188,21 @@
     }
 
     // the list as text, one code per line, columns separated by a tab (also pastes into a spreadsheet)
-    function icd10Text(list, L) {
-        var out = [];
+    function icd10Text(list, L, noDots) {
+        var out = [], shown = function (c) { return noDots ? icd10NoDots(c) : c; };
         list.people.forEach(function (p) {
             p.diseases.forEach(function (d) {
-                out.push([d.code, d.label, p.name + (d.age !== '' ? ' (' + String(L.icd_age).replace('{n}', d.age) + ')' : '')].join('\t'));
+                out.push([shown(d.code), d.label, p.name + (d.age !== '' ? ' (' + String(L.icd_age).replace('{n}', d.age) + ')' : '')].join('\t'));
             });
         });
-        list.family.forEach(function (f) { out.push([f.code, f.label, f.names.join(', ')].join('\t')); });
+        list.family.forEach(function (f) { out.push([shown(f.code), f.label, f.names.join(', ')].join('\t')); });
         return out.join('\r\n');
     }
 
     root.icd10List = icd10List;
     root.icd10Text = icd10Text;
-    if (typeof module !== 'undefined' && module.exports) { module.exports = { icd10List: icd10List, icd10Text: icd10Text, codeOf: codeOf }; return; }
+    root.icd10NoDots = icd10NoDots;
+    if (typeof module !== 'undefined' && module.exports) { module.exports = { icd10List: icd10List, icd10Text: icd10Text, icd10NoDots: icd10NoDots, rareDiseases: rareDiseases, codeOf: codeOf }; return; }
 
     /* ---------- window, opened by the button "Codes CIM-10" of the clinical history ---------- */
     function copy(text, $button) {
@@ -150,17 +217,32 @@
         };
         if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, old); else old();
     }
-    function codeButton(code) {
-        return $('<button type="button" class="gt-icd-code">').text(code).attr('title', lang.icd_copyOne).on('click', function () { copy(code, $(this)); });
+
+    // codes without their dot: the choice is kept on this computer, checked by default
+    var noDots = true;
+    try { noDots = localStorage.getItem('icdNoDots') !== '0'; } catch (e) {}
+    function shownCode(text) { return noDots ? icd10NoDots(text) : text; }
+
+    // Orphanet's names (the catalogue of the window "Phénotype HPO") and codes: loaded the first time they are needed
+    var findRare = null, loadingRare = null;
+    function loadRare() {
+        if (!loadingRare) loadingRare = Promise.all([
+            GeneTreePhenotype.loadCatalog(new URL('data/phenotype-catalog.json', document.baseURI).href),
+            fetch(new URL('data/orpha-icd10.json', document.baseURI).href).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+        ]).then(function (all) { findRare = rareDiseases(all[0], all[1]); }, function (e) { loadingRare = null; throw e; });
+        return loadingRare;
     }
+
     function line(code, label, hint, who) {
-        return $('<tr>').append($('<td>').append(codeButton(code)),
-            $('<td>').text(label).append(hint ? $('<span class="gt-icd-hint">').text(hint) : null), $('<td>').text(who));
+        var shown = shownCode(code);
+        return $('<tr>').append(
+            $('<td>').append($('<button type="button" class="gt-icd-code">').text(shown).attr('title', lang.icd_copyOne).on('click', function () { copy(shown, $(this)); })),
+            $('<td>').text(label).append(hint ? $('<span class="gt-icd-hint">').text(shownCode(hint)) : null), $('<td>').text(who));
     }
-    function openList() {
-        var list = icd10List(hot.getSourceData(), load_lang), $d = $('<div id="icdDialog">');
-        if (!list.people.length) $d.append($('<p>').text(lang.icd_none));
+    function fill($d, list, state) {
+        $d.empty();
         function section(title) { var $t = $('<tbody>'); $d.append($('<div class="nm-section">').text(title), $('<table class="gt-icd">').append($t)); return $t; }
+        if (!list.people.length && state !== 'loading') $d.append($('<p>').text(lang.icd_none));
         [true, false].forEach(function (isIndex) {
             var people = list.people.filter(function (p) { return p.index === isIndex; });
             if (!people.length) return;
@@ -175,15 +257,41 @@
             var $f = section(lang.icd_family);
             list.family.forEach(function (f) { $f.append(line(f.code, f.label, '', f.names.join(', '))); });
         }
-        if (list.uncoded.length) $d.append($('<p class="gt-icd-uncoded">').text(lang.icd_uncoded + ' ' + list.uncoded.map(function (u) { return u.disease + ' (' + u.name + ')'; }).join(', ')));
-        $d.append($('<p class="gt-icd-note">').text(lang.icd_note), $('<div id="icdStatus" role="status">'));
-        var buttons = [{ text: lang.icd_close, 'class': 'gt-tb-btn', click: function () { $(this).dialog('close'); } }];
-        if (list.people.length) buttons.push({ text: lang.icd_copyAll, 'class': 'gt-tb-btn gt-tb-primary', id: 'icdCopyAll', click: function () { copy(icd10Text(list, lang), $('#icdCopyAll')); } });
+        if (state === 'loading') $d.append($('<p id="icdLoading">').text(lang.icd_loading));
+        else if (list.uncoded.length) $d.append($('<p class="gt-icd-uncoded">').text(lang.icd_uncoded + ' ' + list.uncoded.map(function (u) { return u.disease + ' (' + u.name + ')'; }).join(', ')));
+        if (state === 'failed') $d.append($('<p class="gt-icd-uncoded">').text(lang.icd_failed));
+        var rare = list.people.some(function (p) { return p.diseases.some(function (x) { return x.orpha; }); });
+        $d.append($('<p class="gt-icd-note">').text(lang.icd_note + (rare ? ' ' + lang.icd_noteRare : '')), $('<div id="icdStatus" role="status">'));
+    }
+    function openList() {
+        var rows = hot.getSourceData(), $d = $('<div id="icdDialog">'), list, state = '';
+        function show() {
+            list = icd10List(rows, load_lang, findRare);
+            fill($d, list, state);
+            $('#icdCopyAll').prop('disabled', state === 'loading' || !list.people.length);
+        }
         $d.dialog({
             title: lang.icd_title, modal: true, resizable: false, width: Math.min(760, $(window).width() - 30), maxHeight: $(window).height() - 40,
-            classes: { 'ui-dialog': 'nm-editor gt-info-dialog gt-legend-dialog' }, buttons: buttons,
+            classes: { 'ui-dialog': 'nm-editor gt-info-dialog gt-legend-dialog' },
+            buttons: [
+                { text: lang.icd_close, 'class': 'gt-tb-btn', click: function () { $(this).dialog('close'); } },
+                { text: lang.icd_copyAll, 'class': 'gt-tb-btn gt-tb-primary', id: 'icdCopyAll', click: function () { copy(icd10Text(list, lang, noDots), $('#icdCopyAll')); } }
+            ],
             close: function () { $(this).dialog('destroy').remove(); }
         });
+        // beside the buttons: always in view, however long the list
+        $('<label class="gt-icd-dots">').append($('<input type="checkbox" id="icdNoDots">').prop('checked', noDots).on('change', function () {
+            noDots = this.checked;
+            try { localStorage.setItem('icdNoDots', noDots ? '1' : '0'); } catch (e) {}
+            show();
+        }), document.createTextNode(' ' + lang.icd_noDots)).prependTo($d.parent().find('.ui-dialog-buttonpane'));
+        show();
+        if (!findRare && list.uncoded.length) {
+            state = 'loading'; show();
+            loadRare().then(function () { state = ''; }, function (e) { console.warn('orpha-icd10', e); state = 'failed'; }).then(function () {
+                if ($.contains(document.documentElement, $d[0])) { show(); $d.dialog('option', 'position', { my: 'center', at: 'center', of: window }); }
+            });
+        } else $d.dialog('option', 'position', { my: 'center', at: 'center', of: window });
     }
     $(function () { $('#icdCodes').on('click', openList); });
 })(typeof window !== 'undefined' ? window : this);
