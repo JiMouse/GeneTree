@@ -638,6 +638,20 @@ unit('"(34 ans)", the age at the consultation, applied twice (D4): the age today
   const T = 'Votre patiente, Mme Elodie CHARVIN, née le 19/08/1985 (35 ans).', p = plan(T);
   expect(p.rows[0].Age === '41' && summary(plan(T, fr, p.rows)) === '', p.rows[0].Age + ' ' + summary(plan(T, fr, p.rows)));
 });
+// D25: the date of the operation is the date of diagnosis of the index case's only cancer without age; not another operation, nor a relative's,
+// nor when two cancers have no age
+same('Mme Anne DURAND, née le 01/02/1960, a un cancer du sein. Elle a été opérée en mars 2020.',
+  '~Index: DURAND Anne, né(e) le 01/02/1960 (66 ans), cancer sein (60 ans)');
+same('Mme Anne DURAND, née le 01/02/1960, a un cancer du sein à 50 ans et un cancer de l\'ovaire. Chirurgie le 03/01/2020.',
+  '~Index: DURAND Anne, né(e) le 01/02/1960 (66 ans), cancer sein (50 ans), cancer ovaire (59 ans)');
+same('Mme Anne DURAND, née le 01/02/1960, a un cancer du sein. Intervention en 2004 pour appendicite. Intervention prévue le 03/01/2027.',
+  '~Index: DURAND Anne, né(e) le 01/02/1960 (66 ans), cancer sein');
+same('Mme Anne DURAND, née le 01/02/1960, a un cancer du sein. Hystérectomie en 2010. Mastectomie prophylactique droite en 2012.',
+  '~Index: DURAND Anne, né(e) le 01/02/1960 (66 ans), cancer sein, Hystérectomie');
+same('Mme Anne DURAND, née le 01/02/1960, a un cancer du sein et un cancer de l\'ovaire. Chirurgie le 03/01/2020.',
+  '~Index: DURAND Anne, né(e) le 01/02/1960 (66 ans), cancer sein, cancer ovaire');
+same('Mme Anne DURAND, née le 01/02/1960, a un cancer du sein. Sa mère a été opérée le 03/04/1999. Intervention le 05/06/2001.',
+  '~Index: DURAND Anne, né(e) le 01/02/1960 (66 ans), cancer sein');
 // the corpus of invented histories (free-text-corpus/, plan in PLAN.md): every text read as a clinician expects
 unit('free-text corpus: every text read as expected (free-text-corpus/run.js)', () => {
   const bad = require('./free-text-corpus/run.js').all().filter(c => !c.result.pass).map(c => c.name);
