@@ -513,5 +513,6 @@ p.big {
 .gt-icd-code.gt-icd-copied { background: #dcfce7; border-color: #86efac; color: #166534; }
 .gt-icd-hint { display: block; font-size: 11px; color: #64748b; }
 .gt-icd-note { margin: 8px 0 0; font-size: 11px; color: #64748b; }
+.gt-icd-dots { float: left; margin: 8px 0 0 12px; font-size: 13px; font-weight: normal; cursor: pointer; }
 .gt-icd-uncoded { color: #9a3412; }
 #icdStatus { min-height: 18px; font-size: 12px; color: #166534; }
