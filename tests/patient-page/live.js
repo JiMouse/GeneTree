@@ -83,6 +83,8 @@ test('one file, the GeneTree file, named after the patient', async (page) => {
   await page.fill('#civil_last', 'Lefèvre'); await page.fill('#civil_first', 'hélène');
   await addRelatives(page, 'children', [{ sex: 'M', yob: '2005' }]);
   await settle(page);
+  const drawn = await page.evaluate(() => [...document.querySelectorAll('#live_pedigree text.ped_label')].map(e => e.textContent).filter(t => /Index|LEFÈVRE/.test(t)));
+  expect(JSON.stringify(drawn) === '["LEFÈVRE Hélène"]', 'the name once, in place of "Index": ' + JSON.stringify(drawn));
   const files = [];
   page.on('download', d => files.push(d));
   const label = (await page.locator('#ui_dl').innerText()).trim();
