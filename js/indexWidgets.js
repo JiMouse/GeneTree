@@ -157,6 +157,10 @@ $(document).ready(function(){
 		let parts = splitCivilName($('#civil_name').val());
 		$('#civil_last').val(parts.last); $('#civil_first').val(parts.first);
 	});
+	// patient page reloaded: the browser puts back the two fields, not the hidden one
+	$(window).on('load pageshow', function() {
+		if(!$('#civil_name').val() && ($('#civil_last').val() || $('#civil_first').val())) $('#civil_last').trigger('input');
+	});
 
 	// Set onclick action
 	$( "#supp_edit_info" ).on( "click", function() {

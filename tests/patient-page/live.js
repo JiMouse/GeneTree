@@ -80,7 +80,7 @@ test('phone: the drawing is below; "Voir l\'arbre" brings it into view, then hid
 }, PHONE);
 
 test('one file, the GeneTree file, named after the patient', async (page) => {
-  await page.fill('#civil_name', 'Lefèvre Hélène');
+  await page.fill('#civil_last', 'Lefèvre'); await page.fill('#civil_first', 'hélène');
   await addRelatives(page, 'children', [{ sex: 'M', yob: '2005' }]);
   await settle(page);
   const files = [];
@@ -88,10 +88,11 @@ test('one file, the GeneTree file, named after the patient', async (page) => {
   const label = (await page.locator('#ui_dl').innerText()).trim();
   await page.click('#exportPedigreejsCanRisk'); await page.waitForTimeout(800);
   const names = files.map(d => d.suggestedFilename());
+  expect(await page.inputValue('#civil_last') === 'LEFÈVRE' && await page.inputValue('#civil_first') === 'Hélène', 'the two fields');
   expect(label === 'Télécharger le fichier à envoyer à votre médecin', 'button: ' + label);
-  expect(files.length === 1 && /^GeneTree_data_Lefevre_Helene_.*\.json$/.test(names[0]), 'downloads: ' + JSON.stringify(names));
+  expect(files.length === 1 && /^GeneTree_data_LEFEVRE_Helene_.*\.json$/.test(names[0]), 'downloads: ' + JSON.stringify(names));
   const data = JSON.parse(require('fs').readFileSync(await files[0].path(), 'utf8'));
-  expect(data.some(p => p.proband && p.civil_name === 'Lefèvre Hélène') && data.some(p => p.display_name === 'Fils 1'), 'file content');
+  expect(data.some(p => p.proband && p.civil_name === 'LEFÈVRE Hélène') && data.some(p => p.display_name === 'Fils 1'), 'file content');
   expect(!await page.isVisible('.ui-dialog'), 'a dialog is open');
 }, WIDE);
 

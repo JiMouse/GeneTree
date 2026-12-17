@@ -161,7 +161,7 @@ test('the comment is the last section of the questionnaire, and is sent', 'fr', 
 });
 
 test('a whole family: what is sent to the pedigree', 'fr', async (page) => {
-  await fillIndexFields(page, { index: { name: 'Anne Dupont', dbirth: '15/03/1980', sex: 'F', comment: 'note' } });
+  await fillIndexFields(page, { index: { name: 'Dupont Anne', dbirth: '15/03/1980', sex: 'F', comment: 'note' } });
   await openPanel(page, 'cancer'); await page.check('#cancer_Yes');
   await editField(page, 'cancer', 0, 'Cancer', 'cancer_sein'); await editField(page, 'cancer', 0, 'Dx', '42');
   await addRelatives(page, 'children', [{ sex: 'M', yob: '2008' }]);

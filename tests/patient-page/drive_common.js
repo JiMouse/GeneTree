@@ -32,7 +32,9 @@ async function editField(page, table, row, prop, value) {
 }
 
 async function fillIndexFields(page, sc) {
-  await page.fill('#civil_name', sc.index.name);
+  // "Dupont Anne": surname, then first name; a single word is a first name
+  const words = sc.index.name.split(' '), first = words.pop();
+  await page.fill('#civil_last', words.join(' ')); await page.fill('#civil_first', first);
   if (sc.index.dbirth) { await page.click('#dbirth'); await page.keyboard.type(sc.index.dbirth.replace(/\//g, '')); await page.keyboard.press('Tab'); }
   await page.evaluate(id => document.getElementById(id).click(), sc.index.sex === 'M' ? 'index_id_sex_0' : 'index_id_sex_1');
   if (sc.index.comment) { await openPanel(page, 'comment'); await page.fill('#form_id_comment', sc.index.comment); }
