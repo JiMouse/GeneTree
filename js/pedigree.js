@@ -885,20 +885,17 @@
 		// display label defined in opts.labels e.g. alleles/genotype data
 		for(var ilab=0; ilab<opts.labels.length; ilab++) {
 			var label = opts.labels[ilab];
+			if(label === 'comment') continue;	// last line, below the diseases
 			addLabel(opts, node, ".25em", (opts.name_below ? 0 : -(0.7 * opts.symbol_size)),
 				function(d) {
 					if(!d.data[label] || (label === 'yob' && d.data.dbirth)) // not return year if full year is specified
 						return;
 					if(label === 'civil_name' && d.data.civil_name === d.data.display_name) return; // already shown as the name
-					if(label === 'comment' && !show_comments) return; // hidden by the user
-					if(label === 'comment' && stillbirthTermOnly(d.data)) return;    // already in "MFIU 26 SA"
 					var first = (opts.name_below ? opts.symbol_size*0.5 + ((name_lines[d.data.name]||0)+1)*name_lh : font_size*2.25);
 					d.y_offset = (ilab === 0 || !d.y_offset ? first : d.y_offset+font_size);
 					return d.y_offset;
 				},
 				function(d) {
-					if(label === 'comment' && !show_comments) return;
-					if(label === 'comment' && stillbirthTermOnly(d.data)) return;
 					if(d.data[label]) {
 						if(label === 'alleles') {
 							var alleles = "";
@@ -917,8 +914,6 @@
 							return
 						} else if(label === 'civil_name' && d.data.civil_name === d.data.display_name) { // already shown as the name
 							return
-						// } else if(label === 'comment')
-						// 	return d.data[label] //short : max. 10 char. ?
 						}
 						return d.data[label];
 					}
@@ -928,7 +923,7 @@
 		// individuals disease details
 		for(var i=0;i<opts.diseases.length; i++) {
 			var disease = opts.diseases[i].type;
-			addLabel(opts, node, ".25em", (opts.name_below ? 0 : -(opts.symbol_size)),
+			addLabel(opts, node, ".25em", (opts.name_below ? 0 : -(0.7 * opts.symbol_size)),
 					function(d) {
 						var y_offset = (d.y_offset ? d.y_offset+font_size:
 							(opts.name_below ? opts.symbol_size*0.5 + ((name_lines[d.data.name]||0)+1)*name_lh : font_size*2.2));
@@ -945,6 +940,22 @@
 						var dis = disease.replace('_', ' ').replace('cancer', 'ca.');
 						return disease+'_diagnosis_age' in d.data ? dis +": "+ d.data[disease+'_diagnosis_age'] : '';
 					}, 'indi_details');
+		}
+
+		// the comment: always the last line, below the name, the age, the date of birth and the diseases
+		if(show_comments && opts.labels.indexOf('comment') >= 0) {
+			addLabel(opts, node, ".25em", (opts.name_below ? 0 : -(0.7 * opts.symbol_size)),
+				function(d) {
+					var y = (d.y_offset ? d.y_offset+font_size :
+						(opts.name_below ? opts.symbol_size*0.5 + ((name_lines[d.data.name]||0)+1)*name_lh : font_size*2.2));
+					if(!diseases_in_legend) opts.diseases.forEach(function(dis) {
+						if(prefixInObj(dis.type, d.data)) y += font_size-1;
+					});
+					return y;
+				},
+				function(d) {
+					return d.data.comment && !stillbirthTermOnly(d.data) ? d.data.comment : '';	// its term is in "MFIU 26 SA"
+				}, 'indi_details');
 		}
 
 		// editing buttons around each person (none on a preview, e.g. the patient page)

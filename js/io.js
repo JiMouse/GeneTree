@@ -458,7 +458,7 @@
 		return copy;
 	};
 
-	// The family drawn off screen for the print: the labels chosen for the print (numbers and legend by
+	// The family drawn off screen for the print: the labels chosen for the print (names by
 	// default), the A4 spacing (measured for these labels, kept for the next print), whatever the screen shows.
 	io.print_render = function(opts) {
 		var div = $('#print_render');
@@ -476,7 +476,7 @@
 
 	// Print the pedigree on one A4 page in landscape (the usual shape of a family tree),
 	// enlarged or reduced to fill the page, with the index case's name and the date above it;
-	// at the foot, the legend (numbers, diseases, hidden comments) and the colours of the diseases.
+	// at the foot, when it is ticked, the legend (numbers, diseases, hidden comments) and the colours of the diseases.
 	io.print_pedigree = function(opts) {
 		var o = io.print_render(opts);
 		var svg = io.fitted_svg(o);

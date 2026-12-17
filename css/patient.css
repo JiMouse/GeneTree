@@ -3,11 +3,11 @@
 .patient-page { padding: 0 24px; max-width: 2400px; margin: 0 auto; }
 @media (max-width: 600px) { .patient-page { padding: 0 12px; } }
 
-/* the patient's own fields: name, date of birth, sex */
-.patient-identity { grid-template-columns: 2fr 1.2fr 1.4fr; align-items: start; }
+/* the patient's own fields: surname, first name, date of birth, sex */
+.patient-identity { grid-template-columns: 1.3fr 1.3fr 1.2fr 1.4fr; align-items: start; }
 .patient-identity .pt-label { display: block; margin: 0 0 3px; font-size: 12px; font-weight: 600; color: #3d5368; }
 .patient-identity .pt-radios { min-height: 34px; }
-@media (max-width: 600px) { .patient-identity { grid-template-columns: 1fr 1fr; } .patient-identity .pt-field:first-child { grid-column: 1 / -1; } }
+@media (max-width: 600px) { .patient-identity { grid-template-columns: 1fr 1fr; } }
 
 /* "Avez-vous des enfants ?" and "Combien ?" side by side, above the cards */
 .patient-question { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 4px 40px; margin-bottom: 6px; }

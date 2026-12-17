@@ -161,7 +161,7 @@ test('the comment is the last section of the questionnaire, and is sent', 'fr', 
 });
 
 test('a whole family: what is sent to the pedigree', 'fr', async (page) => {
-  await fillIndexFields(page, { index: { name: 'Anne Dupont', dbirth: '15/03/1980', sex: 'F', comment: 'note' } });
+  await fillIndexFields(page, { index: { name: 'Dupont Anne', dbirth: '15/03/1980', sex: 'F', comment: 'note' } });
   await openPanel(page, 'cancer'); await page.check('#cancer_Yes');
   await editField(page, 'cancer', 0, 'Cancer', 'cancer_sein'); await editField(page, 'cancer', 0, 'Dx', '42');
   await addRelatives(page, 'children', [{ sex: 'M', yob: '2008' }]);
@@ -172,7 +172,7 @@ test('a whole family: what is sent to the pedigree', 'fr', async (page) => {
   const ped = await pedigree(page);
   const brief = ped.map(r => [r.IndivID, r.Name, r.FathID, r.MothID, r.Sex, r.Deceased, r.Yob, r.Age, r.Disease1 || '', r.Age1 == null ? '' : r.Age1].join('|'));
   const expected = [
-    '1|Index|2|3|F|0|1980|46|cancer_sein|42',
+    '1|DUPONT Anne|2|3|F|0|1980|46|cancer_sein|42',
     '2|Père|4|5|M|0|||| ',
     '3|Mère|6|7|F|1|1950|62|cancer_sein|45',
     '4|Grand-père paternel|0|0|M|0||||', '5|Grand-mère paternelle|0|0|F|0||||',
