@@ -1,51 +1,39 @@
 // ICD-10 (CIM-10) codes of the diseases of the tree: a list to read and copy, below the clinical history.
 // Nothing is saved, nothing is added to the letter.
 //
-//   icd10List(rows, language, rare)  rows of the table -> { people, family, uncoded }
+//   icd10List(rows, language, rare)  rows of the table -> { people, uncoded }
 //     people   the index case first, then everyone with a disease: C codes for the relatives and for past cancers too
-//     family   the index case's family history (Z80.-, Z83.7-), from the blood relatives only (not the partners)
 //     uncoded  diseases found neither in the table below nor in Orphanet, or without an ICD-10 code there
 //   rare = rareDiseases(catalogue, data/orpha-icd10.json): the codes that Orphanet gives to its diseases (names and
-//     synonyms of data/phenotype-catalog.json). No Z code from these: a predisposition is often given the code of a cancer.
+//     synonyms of data/phenotype-catalog.json).
 //   icd10NoDots(text)  "C18.9" -> "C189", the way the codes are typed in the hospital's software
 //
-// Codes and French labels: CIM-10 FR à usage PMSI (ATIH), with its extensions (Z80.00, Z80.804…).
-// In English the WHO codes (Z80.0, Z80.8…). The table names an organ, not a site: ".9" codes, "à préciser" in the hint.
+// No Z code (personal or family history): the department does not use them.
+//
+// Codes and French labels: CIM-10 FR à usage PMSI (ATIH). The table names an organ, not a site: ".9" codes, "à préciser" in the hint.
 
 (function (root) {
     'use strict';
 
     var C = {
-        breast:   { code: 'C50.9', fr: 'Tumeur maligne du sein, sans précision', en: 'Malignant neoplasm of breast, unspecified', fam: 'breast' },
-        ovary:    { code: 'C56',   fr: "Tumeur maligne de l'ovaire", en: 'Malignant neoplasm of ovary', fam: 'genital' },
-        prostate: { code: 'C61',   fr: 'Tumeur maligne de la prostate', en: 'Malignant neoplasm of prostate', fam: 'genital' },
-        pancreas: { code: 'C25.9', fr: 'Tumeur maligne du pancréas, sans précision', en: 'Malignant neoplasm of pancreas, unspecified', fam: 'liver' },
-        colon:    { code: 'C18.9', fr: 'Tumeur maligne du côlon, sans précision', en: 'Malignant neoplasm of colon, unspecified', fam: 'gut',
+        breast:   { code: 'C50.9', fr: 'Tumeur maligne du sein, sans précision', en: 'Malignant neoplasm of breast, unspecified' },
+        ovary:    { code: 'C56',   fr: "Tumeur maligne de l'ovaire", en: 'Malignant neoplasm of ovary' },
+        prostate: { code: 'C61',   fr: 'Tumeur maligne de la prostate', en: 'Malignant neoplasm of prostate' },
+        pancreas: { code: 'C25.9', fr: 'Tumeur maligne du pancréas, sans précision', en: 'Malignant neoplasm of pancreas, unspecified' },
+        colon:    { code: 'C18.9', fr: 'Tumeur maligne du côlon, sans précision', en: 'Malignant neoplasm of colon, unspecified',
                     hintFr: 'rectum : C20', hintEn: 'rectum: C20' },
-        stomach:  { code: 'C16.9', fr: "Tumeur maligne de l'estomac, sans précision", en: 'Malignant neoplasm of stomach, unspecified', fam: 'gut' },
-        lung:     { code: 'C34.9', fr: 'Tumeur maligne de bronche ou du poumon, sans précision', en: 'Malignant neoplasm of bronchus or lung, unspecified', fam: 'lung' },
-        uterus:   { code: 'C55',   fr: "Tumeur maligne de l'utérus, partie non précisée", en: 'Malignant neoplasm of uterus, part unspecified', fam: 'genital',
+        stomach:  { code: 'C16.9', fr: "Tumeur maligne de l'estomac, sans précision", en: 'Malignant neoplasm of stomach, unspecified' },
+        lung:     { code: 'C34.9', fr: 'Tumeur maligne de bronche ou du poumon, sans précision', en: 'Malignant neoplasm of bronchus or lung, unspecified' },
+        uterus:   { code: 'C55',   fr: "Tumeur maligne de l'utérus, partie non précisée", en: 'Malignant neoplasm of uterus, part unspecified',
                     hintFr: 'endomètre : C54.1', hintEn: 'endometrium: C54.1' },
-        kidney:   { code: 'C64',   fr: "Tumeur maligne du rein, à l'exception du bassinet", en: 'Malignant neoplasm of kidney, except renal pelvis', fam: 'urinary' },
-        liver:    { code: 'C22.9', fr: 'Tumeur maligne du foie, sans précision', en: 'Malignant neoplasm of liver, unspecified', fam: 'liver',
+        kidney:   { code: 'C64',   fr: "Tumeur maligne du rein, à l'exception du bassinet", en: 'Malignant neoplasm of kidney, except renal pelvis' },
+        liver:    { code: 'C22.9', fr: 'Tumeur maligne du foie, sans précision', en: 'Malignant neoplasm of liver, unspecified',
                     hintFr: 'carcinome hépatocellulaire : C22.0', hintEn: 'hepatocellular carcinoma: C22.0' },
-        melanoma: { code: 'C43.9', fr: 'Mélanome malin de la peau, sans précision', en: 'Malignant melanoma of skin, unspecified', fam: 'skin' },
-        head:     { code: 'C76.0', fr: 'Tumeur maligne de la tête, de la face et du cou (siège mal défini)', en: 'Malignant neoplasm of head, face and neck (ill-defined site)', fam: 'other',
+        melanoma: { code: 'C43.9', fr: 'Mélanome malin de la peau, sans précision', en: 'Malignant melanoma of skin, unspecified' },
+        head:     { code: 'C76.0', fr: 'Tumeur maligne de la tête, de la face et du cou (siège mal défini)', en: 'Malignant neoplasm of head, face and neck (ill-defined site)',
                     hintFr: 'siège précis : C00 à C14, larynx C32.-', hintEn: 'known site: C00 to C14, larynx C32.-' },
-        polyps:   { code: 'K63.5', fr: 'Polype du côlon', en: 'Polyp of colon', fam: 'digestive',
+        polyps:   { code: 'K63.5', fr: 'Polype du côlon', en: 'Polyp of colon',
                     hintFr: 'adénome : D12.6', hintEn: 'adenoma: D12.6' }
-    };
-    // family history: [CIM-10 FR code, label, WHO code, label]
-    var FAMILY = {
-        gut:       ['Z80.00',  'Antécédents familiaux de tumeur maligne du tube digestif', 'Z80.0', 'Family history of malignant neoplasm of digestive organs'],
-        liver:     ['Z80.01',  'Antécédents familiaux de tumeur maligne du système hépatobiliaire et du pancréas', 'Z80.0', 'Family history of malignant neoplasm of digestive organs'],
-        lung:      ['Z80.1',   'Antécédents familiaux de tumeur maligne de la trachée, des bronches et des poumons', 'Z80.1', 'Family history of malignant neoplasm of trachea, bronchus and lung'],
-        breast:    ['Z80.3',   'Antécédents familiaux de tumeur maligne du sein', 'Z80.3', 'Family history of malignant neoplasm of breast'],
-        genital:   ['Z80.4',   'Antécédents familiaux de tumeur maligne des organes génitaux', 'Z80.4', 'Family history of malignant neoplasm of genital organs'],
-        urinary:   ['Z80.5',   'Antécédents familiaux de tumeur maligne des voies urinaires', 'Z80.5', 'Family history of malignant neoplasm of urinary tract'],
-        skin:      ['Z80.804', 'Antécédents familiaux de tumeur maligne de la peau et des tissus sous-cutanés', 'Z80.8', 'Family history of malignant neoplasm of other organs or systems'],
-        other:     ['Z80.880', "Antécédents familiaux de tumeur maligne d'autres localisations", 'Z80.8', 'Family history of malignant neoplasm of other organs or systems'],
-        digestive: ['Z83.70',  'Antécédents familiaux de maladies du tube digestif', 'Z83.7', 'Family history of diseases of the digestive system']
     };
     // the disease names of the table, in both languages: a family may have been entered in the other one
     var NAMES = {
@@ -62,30 +50,6 @@
     }
 
     function zero(id) { return id === undefined || id === null || id === '' || String(id) === '0'; }
-
-    // the index case, the ancestors and all their descendants; an adopted person has no blood link to the parents
-    function bloodRelatives(rows, index) {
-        var byId = {}, children = {}, blood = {}, up = [index], seen = {};
-        var adopted = function (r) { return /^adopt/i.test(String(r.Option || '')); };
-        rows.forEach(function (r) {
-            byId[r.IndivID] = r;
-            if (!adopted(r)) [r.FathID, r.MothID].forEach(function (p) { if (!zero(p)) (children[p] = children[p] || []).push(r); });
-        });
-        while (up.length) {
-            var a = up.pop();
-            if (!a || seen[a.IndivID]) continue;
-            seen[a.IndivID] = true;
-            if (!adopted(a)) up.push(byId[a.FathID], byId[a.MothID]);
-        }
-        var down = Object.keys(seen).map(function (id) { return byId[id]; });
-        while (down.length) {
-            var d = down.pop();
-            if (blood[d.IndivID]) continue;
-            blood[d.IndivID] = true;
-            Array.prototype.push.apply(down, children[d.IndivID] || []);
-        }
-        return blood;
-    }
 
     function diseasesOf(row) {
         var out = [];
@@ -156,11 +120,10 @@
     }
 
     function icd10List(rows, code, rare) {
-        var fr = code !== 'eng', people = [], family = [], uncoded = [], found = {};
+        var fr = code !== 'eng', people = [], uncoded = [];
         rows = (rows || []).filter(function (r) { return r && !zero(r.IndivID); });
         var index = rows.filter(function (r) { return r.proband === true || r.proband === 'true'; })[0] || rows[0];
-        if (!index) return { people: people, family: family, uncoded: uncoded };
-        var blood = bloodRelatives(rows, index);
+        if (!index) return { people: people, uncoded: uncoded };
         [index].concat(rows.filter(function (r) { return r !== index; })).forEach(function (r) {
             var person = { name: String(r.Name || '').trim() || 'Id. ' + r.IndivID, index: r === index, diseases: [] };
             diseasesOf(r).forEach(function (d) {
@@ -176,15 +139,10 @@
                     return;
                 }
                 person.diseases.push({ disease: shown, age: d.age, code: c.code, label: fr ? c.fr : c.en, hint: (fr ? c.hintFr : c.hintEn) || '' });
-                if (r === index || !blood[r.IndivID]) return;
-                var f = FAMILY[c.fam], z = fr ? f[0] : f[2];
-                if (!found[z]) family.push(found[z] = { code: z, label: fr ? f[1] : f[3], names: [] });
-                if (found[z].names.indexOf(person.name) < 0) found[z].names.push(person.name);
             });
             if (person.diseases.length) people.push(person);
         });
-        family.sort(function (a, b) { return a.code < b.code ? -1 : 1; });
-        return { people: people, family: family, uncoded: uncoded };
+        return { people: people, uncoded: uncoded };
     }
 
     // the list as text, one code per line, columns separated by a tab (also pastes into a spreadsheet)
@@ -195,7 +153,6 @@
                 out.push([shown(d.code), d.label, p.name + (d.age !== '' ? ' (' + String(L.icd_age).replace('{n}', d.age) + ')' : '')].join('\t'));
             });
         });
-        list.family.forEach(function (f) { out.push([shown(f.code), f.label, f.names.join(', ')].join('\t')); });
         return out.join('\r\n');
     }
 
@@ -253,10 +210,6 @@
                 });
             });
         });
-        if (list.family.length) {
-            var $f = section(lang.icd_family);
-            list.family.forEach(function (f) { $f.append(line(f.code, f.label, '', f.names.join(', '))); });
-        }
         if (state === 'loading') $d.append($('<p id="icdLoading">').text(lang.icd_loading));
         else if (list.uncoded.length) $d.append($('<p class="gt-icd-uncoded">').text(lang.icd_uncoded + ' ' + list.uncoded.map(function (u) { return u.disease + ' (' + u.name + ')'; }).join(', ')));
         if (state === 'failed') $d.append($('<p class="gt-icd-uncoded">').text(lang.icd_failed));

@@ -20,7 +20,6 @@ const family = () => [
   row('8', 'Tante mat', '6', '7', { Disease1: 'cancer_sein', Age1: '48', Disease2: 'polypes' }),
   row('9', 'Oncle mat', '6', '7', { Option: 'Adopté', Disease1: 'cancer_poumon' }),
 ];
-const z = (l) => l.family.map(f => f.code + ' ' + f.names.join('+')).join(' / ');
 
 (async () => {
   await test('every disease of the Onco list has a code, in French and in English', () => {
@@ -38,24 +37,20 @@ const z = (l) => l.family.map(f => f.code + ' ' + f.names.join('+')).join(' / ')
       'Index:C50.9+C50.9 Père:C61 Mère:C56 Conjoint:C64 Fille:C43.9 Grand-Mère mat:C25.9 Tante mat:C50.9+K63.5 Oncle mat:C34.9', JSON.stringify(l.people));
     expect(l.uncoded.length === 1 && l.uncoded[0].disease === 'leucémie', JSON.stringify(l.uncoded));
   });
-  await test('Z80 from the blood relatives: not the index case, the partner, nor an adopted uncle', () => {
-    expect(z(icd10List(family(), 'fr')) === 'Z80.01 Grand-Mère mat / Z80.3 Tante mat / Z80.4 Père+Mère / Z80.804 Fille / Z83.70 Tante mat', z(icd10List(family(), 'fr')));
-    expect(z(icd10List(family(), 'eng')) === 'Z80.0 Grand-Mère mat / Z80.3 Tante mat / Z80.4 Père+Mère / Z80.8 Fille / Z83.7 Tante mat', z(icd10List(family(), 'eng')));
-  });
   await test('diseases beyond the three columns; an empty table; the copied text', () => {
     const l = icd10List([row('1', '', '0', '0', { Disease1: 'cancer_foie', cancer_rein_diagnosis_age: '56, ?' })], 'fr');
     expect(icd10Text(l, { icd_age: '{n} ans' }) === "C22.9\tTumeur maligne du foie, sans précision\tId. 1\r\nC64\tTumeur maligne du rein, à l'exception du bassinet\tId. 1 (56 ans)\r\nC64\tTumeur maligne du rein, à l'exception du bassinet\tId. 1", icd10Text(l, { icd_age: '{n} ans' }));
-    expect(!icd10List([], 'fr').people.length && !icd10List(null).family.length, 'empty');
+    expect(!icd10List([], 'fr').people.length && !icd10List(null).uncoded.length, 'empty');
   });
   const json = f => JSON.parse(fs.readFileSync(path.join(ROOT, 'data', f), 'utf8'));
   const mapping = json('orpha-icd10.json'), catalog = json('phenotype-catalog.json'), rare = rareDiseases(catalog, mapping);
   const codes = (disease, more) => { const l = icd10List([row('1', 'Index', '0', '0', Object.assign({ Disease1: disease }, more))], 'fr', rare);
     return l.people.length ? l.people[0].diseases.map(d => d.code).join('+') : 'none' + (l.uncoded[0] ? ' ' + l.uncoded[0].disease : ''); };
   await test('without the dot: every code, the hints, not the other words', () => {
-    expect(icd10NoDots('C18.9') === 'C189' && icd10NoDots('C56') === 'C56' && icd10NoDots('Z80.804') === 'Z80804', 'codes');
+    expect(icd10NoDots('C18.9') === 'C189' && icd10NoDots('C56') === 'C56' && icd10NoDots('G71.0') === 'G710', 'codes');
     expect(icd10NoDots('C00 à C14, larynx C32.-') === 'C00 à C14, larynx C32' && icd10NoDots('ORPHA:558, 3.5 cm') === 'ORPHA:558, 3.5 cm', 'text');
     const t = icd10Text(icd10List(family(), 'fr'), { icd_age: '{n} ans' }, true);
-    expect(/^C509\t/.test(t) && /\nZ80804\t/.test(t) && !/^[A-Z]\d\d\./m.test(t), t);
+    expect(/^C509\t/.test(t) && /\nC439\t/.test(t) && !/^[A-Z]\d\d\./m.test(t), t);
   });
   await test('Orphanet: the file of the codes is whole, its diseases are in the catalogue', () => {
     const all = Object.entries(mapping.codes);
@@ -69,11 +64,15 @@ const z = (l) => l.family.map(f => f.code + ' ' + f.names.join('+')).join(' / ')
     expect(codes('Nom changé', { phenotype: { diseases: [{ id: 'ORPHA:558', label: 'Nom changé' }], hpo: [] } }) === 'Q87.4', 'kept code');
     expect(codes('maladie inventée') === 'none maladie inventée' && codes('constructor') === 'none constructor' && codes('Maladie de Crohn') === 'none Maladie de Crohn [ORPHA:206]', codes('Maladie de Crohn'));
   });
-  await test('Orphanet: the hints, no Z code from a predisposition, the Onco list first', () => {
+  await test('Orphanet: the hints, the Onco list first', () => {
     const l = icd10List([row('1', 'Index', '2', '0', { Disease1: 'Syndrome de Marfan (?)' }), row('2', 'Père', '0', '0', { Disease1: 'Syndrome de Lynch', Disease2: 'cancer_colon' })], 'fr', rare);
     expect(l.people[0].diseases[0].hint === 'diagnostic suspecté ; correspondance exacte' && l.people[0].diseases[0].label === 'Syndrome de Marfan [ORPHA:558]', JSON.stringify(l.people[0]));
     expect(/seulement si elle est présente/.test(l.people[1].diseases[0].hint) && l.people[1].diseases.pop().code === 'C18.9', JSON.stringify(l.people[1]));
-    expect(z(l) === 'Z80.00 Père', z(l));
+  });
+  await test('no Z code: neither for the family history nor from Orphanet', () => {
+    const t = icd10Text(icd10List(family(), 'fr', rare), { icd_age: '{n} ans' });
+    expect(t.split('\r\n').length === 10 && !/^Z/m.test(t), t);
+    expect(!Object.values(mapping.codes).some(l => l.some(x => x[0] === 'Z')), 'Orphanet');
   });
   if (url) {
     const { chromium, openTool } = require('./harness');
@@ -86,13 +85,13 @@ const z = (l) => l.family.map(f => f.code + ' ' + f.names.join('+')).join(' / ')
       const before = await state();
       await page.click('#icdCodes');
       await page.waitForFunction(() => !document.getElementById('icdLoading'));
-      expect(await page.locator('#icdDialog .gt-icd-code').count() === 16, 'codes: ' + await page.locator('#icdDialog .gt-icd-code').allTextContents());
+      expect(await page.locator('#icdDialog .gt-icd-code').count() === 11, 'codes: ' + await page.locator('#icdDialog .gt-icd-code').allTextContents());
       const clip = () => page.evaluate(() => navigator.clipboard.readText());
       await page.locator('#icdDialog .gt-icd-code').nth(2).click(); await page.waitForTimeout(150);
       expect(await clip() === 'C61', 'one code: ' + await clip());
       await page.click('#icdCopyAll'); await page.waitForTimeout(150);
       const text = await clip();
-      expect(text.split(/\r?\n/).length === 16 && text.includes(code === 'fr' ? 'Z80804\t' : 'Z808\t') && text.includes('Q874\t') && text.includes('(41 ' + (code === 'fr' ? 'ans' : 'y') + ')'), 'list: ' + text);
+      expect(text.split(/\r?\n/).length === 11 && !/^Z/m.test(text) && text.includes('Q874\t') && text.includes('(41 ' + (code === 'fr' ? 'ans' : 'y') + ')'), 'list: ' + text);
       if (process.env.SHOT && code === 'fr') await page.screenshot({ path: process.env.SHOT });
       await page.uncheck('#icdNoDots');
       await page.locator('#icdDialog .gt-icd-code').first().click(); await page.waitForTimeout(150);

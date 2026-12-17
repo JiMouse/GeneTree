@@ -124,7 +124,7 @@ var lang = {
     copyToClip:"Copy",
     icdCodes:"ICD-10 codes",
     icd_title:"ICD-10 codes of the diseases of the tree",
-    icd_index:"Index case", icd_relatives:"Other people of the tree", icd_family:"Family history of the index case",
+    icd_index:"Index case", icd_relatives:"Other people of the tree",
     icd_age:"{n} y", icd_none:"No disease with a code in the table.",
     icd_uncoded:"No code suggested:",
     icd_note:"Coding aid, to be checked: WHO ICD-10. The table does not give the exact site. Click a code to copy it. Nothing is saved or added to the clinical text.",
