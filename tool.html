@@ -81,7 +81,10 @@
 	<link rel="stylesheet" href="package/font-awesome-4.7.0/css/font-awesome.min.css">
 
 	<!-- javascript -->
-	<script src="package/vendor/jquery/jquery.min.js" defer></script>
+	<!-- jQuery without "defer", on purpose: deferred, it runs the ready handlers as soon as the page is parsed,
+	     sometimes before the last scripts are downloaded (js/hotTable.js before js/grid-init.js: "hot is not
+	     defined"). Run while the page is being read, it waits for DOMContentLoaded, after every deferred script. -->
+	<script src="package/vendor/jquery/jquery.min.js"></script>
 	<!-- <script src="package/bootstrap.min.js" defer></script> -->
 	<script src="package/bootstrap.min.js" defer></script>
 	<script src="package/vendor/d3/d3.min.js" defer></script>
