@@ -147,6 +147,7 @@ Les attendus du corpus suivent ces règles.
 - **D22. « Cancer ORL en cours de bilan débuté en avril 2021 »** : l'année du bilan est prise comme année du diagnostic. Confirmé le 17/12/2026.
 - **D23. « Diagnostic d'un cancer du sein peu de temps avant son décès vers 72 ans »** : 72 ans au diagnostic, comme D1. Confirmé le 17/12/2026.
 - **D24. Mutation trouvée dans la tumeur** (« mutation de BRCA1 au niveau tumoral ») : en commentaire « BRCA1+ (tumeur) », jamais « BRCA1+ », qui se lirait comme un résultat constitutionnel. Confirmé le 17/12/2026.
+- **D25. Date de la chirurgie** (« Chirurgie le 18/01/2021 », « Intervention le 14/10/2021 », « opérée en mars 2020 ») : date de diagnostic du cancer du cas index quand aucune autre n'est écrite. Cas index seulement. Pas si deux de ses cancers sont sans âge, ni pour une intervention sans rapport (hernie, chirurgie bariatrique, geste prophylactique, organe différent) ou seulement prévue. S'il y a plusieurs dates, la première. Décidé le 17/12/2026.
 - **D5. Facteurs de risque** (« fumeur », « (tabac) ») : pas encore décidé ; aucun attendu ne les compte.
 
 ## 8. Passages
@@ -481,4 +482,14 @@ Règles ajoutées :
 7. **Noms** : « votre patiente, Martine DELAUNOIS, née le … », « Mme le Dr … », « CORDIER ep VASSELIN Jeanne Lucie » (nom de naissance), deux prénoms ; une même fille nommée deux fois n'est créée qu'une fois.
 8. **Maladies** : Crohn, emphysème, déficience intellectuelle, « pathologie cardiaque / respiratoire », cause du décès sans virgule ; instabilité des microsatellites, transplantation et tentative de suicide en commentaire ; « vieillesse », « blessure de guerre » et « a fait l'objet de » ne sont pas des maladies.
 
-Limites : la date d'une intervention (« Chirurgie le … », « Intervention le … ») n'est pas prise comme date du diagnostic : le cancer du cas index reste alors sans âge (84, 85, 87, 88). L'âge aux premières règles et à la première naissance n'est pas repris dans les champs CanRisk.
+Limites : la date d'une intervention n'est pas prise comme date du diagnostic (corrigé depuis, D25). L'âge aux premières règles et à la première naissance n'est pas repris dans les champs CanRisk.
+
+### 17/12/2026, textes 92 à 95 : date de la chirurgie (D25)
+
+Quatre textes inventés, écrits avant de modifier le parseur. Mesure (master `7239db3`) : 1/4 justes ; personnes 9/9, détails 20/23. Les cancers du cas index des textes 84, 85, 87 et 88 étaient aussi sans âge (leurs attendus suivent maintenant D25). Un attendu du texte 93 corrigé après la mesure (le fibrome est une maladie, règle existante).
+
+Après correction : **95/95 justes**. « Mastectomie le 04/03/2022. » juste après la phrase du cas index va aussi en commentaire, comme sous « Histoire personnelle ». La date n'est lue que tant que le texte parle du cas index : après un apparenté, « Chirurgie le … » n'est pas repris.
+
+Non-régression : 368 textes, en français et en anglais ; seuls 84, 85, 87 et 88 changent. Appliqués deux fois (D4), les 95 textes ne changent rien au cas index, à ses parents ni à ses grands-parents.
+
+Limite : après une chimiothérapie néoadjuvante, la chirurgie suit le diagnostic de quelques mois ; l'âge peut alors être trop élevé d'un an.

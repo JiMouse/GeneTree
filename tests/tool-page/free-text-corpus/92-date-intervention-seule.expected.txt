@@ -1,0 +1,5 @@
+# D25 : la date de la chirurgie (04/03/2022, née le 12/09/1970 : 51 ans) sert de date de diagnostic pour le cas index ; la reconstruction n'est pas prise.
+# Pour la mère, « opérée en 1999 » n'est pas repris (D25 ne concerne que le cas index).
+~Index: VERDIER Solange, né(e) le 12/09/1970 (56 ans), cancer sein (51 ans), mastectomie
+~Mère: né(e) en 1944, cancer sein
+~Père: né(e) en 1941

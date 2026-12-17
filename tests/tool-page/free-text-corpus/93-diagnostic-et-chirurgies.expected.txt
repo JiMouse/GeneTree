@@ -1,0 +1,4 @@
+# Une date de diagnostic écrite passe avant celle de la chirurgie ; les autres interventions ne comptent pas.
+# Attendu corrigé après la mesure : le fibrome est une maladie (règle existante).
+~Index: BOULARD Irène, né(e) le 08/02/1965 (61 ans), cancer sein (55 ans), fibrome, hystérectomie|hystérectomie pour fibrome
++Sœur: né(e) en 1968

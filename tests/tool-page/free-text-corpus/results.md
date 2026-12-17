@@ -1,6 +1,6 @@
 # Résultats du corpus texte libre
 
-`js/text-family.js` du 2026-12-17. 91/91 textes justes · personnes 824/824 (100 %) · détails 945/945 (100 %) · en trop 0 · signalés 19/19.
+`js/text-family.js` du 2026-12-17. 95/95 textes justes · personnes 833/833 (100 %) · détails 969/969 (100 %) · en trop 0 · signalés 19/19.
 
 | Texte | | Personnes | Détails | En trop | Signalés |
 |---|---|---|---|---|---|
@@ -95,3 +95,7 @@
 | 89-courrier-colle-homme-colon | OK | 14/14 | 26/26 | 0 |  |
 | 90-courrier-colle-mere-d-abord | OK | 15/15 | 21/21 | 0 |  |
 | 91-courrier-word-grands-oncles | OK | 13/13 | 23/23 | 0 |  |
+| 92-date-intervention-seule | OK | 3/3 | 7/7 | 0 |  |
+| 93-diagnostic-et-chirurgies | OK | 2/2 | 6/6 | 0 |  |
+| 94-interventions-sans-rapport | OK | 2/2 | 6/6 | 0 |  |
+| 95-homme-opere-hors-sujet | OK | 2/2 | 5/5 | 0 |  |
