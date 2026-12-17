@@ -272,6 +272,8 @@ var lang = {
     canRiskInfo: "CanRisk Info. ",
     civil_last_txt: "Last name",
     civil_first_txt: "First name",
+    civil_check_txt: "Last and first names separated automatically: please check.",
+    civil_confirm_txt: "This is correct",
     ed_tree_name: "Name shown on the pedigree",
     dbirth_txt: "Date of birth",
     sex_txt:"Sex",

@@ -94,7 +94,7 @@ test('one file, the GeneTree file, named after the patient', async (page) => {
   expect(label === 'Télécharger le fichier à envoyer à votre médecin', 'button: ' + label);
   expect(files.length === 1 && /^GeneTree_data_LEFEVRE_Helene_.*\.json$/.test(names[0]), 'downloads: ' + JSON.stringify(names));
   const data = JSON.parse(require('fs').readFileSync(await files[0].path(), 'utf8'));
-  expect(data.some(p => p.proband && p.civil_name === 'LEFÈVRE Hélène') && data.some(p => p.display_name === 'Fils 1'), 'file content');
+  expect(data.some(p => p.proband && p.civil_name === 'LEFÈVRE Hélène' && p.last_name === 'LEFÈVRE' && p.first_name === 'Hélène') && data.some(p => p.display_name === 'Fils 1'), 'file content');
   expect(!await page.isVisible('.ui-dialog'), 'a dialog is open');
 }, WIDE);
 

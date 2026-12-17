@@ -260,7 +260,7 @@ test('10b. disease list: no "Supprimer la maladie" on an empty disease cell; a s
 const infoSave = async (page, row, civil, name) => {
   await g.click(page, row, 0); await g.closeCancerList(page);
   await page.evaluate(() => $('#supp_edit_info').click()); await page.waitForTimeout(400);
-  await page.evaluate(([c, n]) => { $('#civil_name').val(c); if (n != null) $('#form_id_name').val(n); }, [civil, name]);
+  await page.evaluate(([c, n]) => { const w = c.split(' '); if (c) { $('#civil_last').val(w[0]).trigger('change'); $('#civil_first').val(w[1]).trigger('change'); } if (n != null) $('#form_id_name').val(n); }, [civil, name]);
   await page.locator('.ui-dialog:visible .ui-dialog-buttonpane button', { hasText: 'Sauvegarder' }).click(); await page.waitForTimeout(500);
 };
 
@@ -280,7 +280,7 @@ test('11b. same with a numbered default name ("Oncle pat2") and the Id. of a per
   await infoSave(page, 1, 'Martin Paul');
   await infoSave(page, 2, 'Durand Anne');
   const d = await data(page);
-  expect(d[1].Name === 'Martin Paul' && d[2].Name === 'Durand Anne', JSON.stringify([d[1].Name, d[2].Name]));
+  expect(d[1].Name === 'MARTIN Paul' && d[2].Name === 'DURAND Anne', JSON.stringify([d[1].Name, d[2].Name]));
 });
 
 test('11c. a name typed by the user is kept; an empty "Nom Prénom" changes nothing', 'fr', async (page) => {
@@ -1629,6 +1629,52 @@ test('56. the comment is the last line under a symbol, on the screen, in A4 and 
   expect(await pop.evaluate(() => !document.querySelector('.print-footer')), 'no legend with the names'); await pop.close();
   await page.evaluate(() => $('#a4_toggle').click()); await page.waitForTimeout(500); await a4Idle(page);
   check(await page.evaluate(lines, '#pedigree'), 'A4');
+});
+
+// "Nom" and "Prénom" are also two keys of the file: read back as typed, whatever the names
+test('57. "Nom" and "Prénom" in the file: read back as typed, older files open, a guess is shown and can be confirmed', 'fr', async (page) => {
+  const bad = await page.evaluate(() => { const out = [];
+    for (const [l, f, L, F] of [['Dupont Martin', 'Marie Claire', 'DUPONT MARTIN', 'Marie Claire'], ['de la Tour', 'Anne Laure', 'DE LA TOUR', 'Anne Laure'], ['Dupont', 'MARIE Claire', 'DUPONT', 'MARIE Claire'],
+      ['Dupont', 'LE Marie', 'DUPONT', 'LE Marie'], ['X Y', 'Marie', 'X Y', 'Marie'], ['Dupont M.', 'Marie', 'DUPONT M.', 'Marie'], ['Dupont 2', 'Marie', 'DUPONT 2', 'Marie'], ['Dupont', 'JP', 'DUPONT', 'JP'], ['Dupont', 'JP Marie', 'DUPONT', 'JP Marie'],
+      ['', 'Anne Marie', '', 'Anne Marie'], ['', 'JP', '', 'JP'], ['Dupont Martin', '', 'DUPONT MARTIN', ''], ["N'Guyen", 'Van Anh', "N'GUYEN", 'Van Anh'], ['Dupont', 'Léa', 'DUPONT', 'Léa']]) {
+      const o = {}; setCivilName(o, l, f); const p = civilNameParts(JSON.parse(JSON.stringify(o)));
+      if (p.last !== L || p.first !== F || !p.sure) out.push([l, f, o, p]); }
+    return JSON.stringify(out); });
+  expect(bad === '[]', bad);
+  const old = await page.evaluate(() => ['DUPONT Marie', 'DUPONT MARTIN Marie Claire', 'DUPONT J.', 'Marie DUPONT', 'Anne-Laure DE LA TOUR', 'Lucienne', 'DUPONT', '', 'Dupont Marie', 'Dupont Martin Marie', 'DUPONT MARIE', 'Dupont JP', 'DUPONT née MARTIN Marie']
+    .map(n => { const p = civilNameParts({ civil_name: n }); return p.last + '|' + p.first + (p.sure ? '' : '?'); }).join(' ; '));
+  expect(old === 'DUPONT|Marie ; DUPONT MARTIN|Marie Claire ; DUPONT|J. ; DUPONT|Marie ; DE LA TOUR|Anne-Laure ; |Lucienne ; DUPONT| ; | ; Dupont|Marie? ; Dupont|Martin Marie? ; DUPONT MARIE|? ; Dupont|JP? ; DUPONT|née MARTIN Marie?', old);
+  expect(await page.evaluate(() => { const p = civilNameParts({ civil_name: 'DURAND Paul', last_name: 'DUPONT', first_name: 'Marie' }); return p.last + '|' + p.first; }) === 'DURAND|Paul', 'civil_name changed elsewhere: the two keys are not used');
+
+  // typed in the drawing's editor, through the table and the file, read in both editors
+  await template(page, 'nuclear');
+  await clickId(page, '1'); await page.fill('#id_civil_last', 'dupont m.'); await page.press('#id_civil_last', 'Tab'); await page.waitForTimeout(300);
+  await page.fill('#id_civil_first', 'MARIE Claire'); await page.press('#id_civil_first', 'Tab'); await page.waitForTimeout(400);
+  let d = (await data(page))[0];
+  expect(d.civil_name === 'DUPONT M. MARIE Claire' && d.last_name === 'DUPONT M.' && d.first_name === 'MARIE Claire' && d.Name === d.civil_name, JSON.stringify(d));
+  expect(!await page.isVisible('#id_civil_check'), 'note shown for a name typed in two fields');
+  await page.evaluate(() => $('.ui-dialog-content').dialog('close'));
+  const [dl] = await Promise.all([page.waitForEvent('download'), page.evaluate(() => $('#exportJson3').click())]);
+  const text = require('fs').readFileSync(await dl.path(), 'utf8'), me = JSON.parse(text).find(r => r.proband);
+  expect(me.civil_name === 'DUPONT M. MARIE Claire' && me.last_name === 'DUPONT M.' && me.first_name === 'MARIE Claire', 'file: ' + JSON.stringify(me));
+  await template(page, 'nuclear'); expect(!(await data(page))[0].last_name, 'template not empty');
+  await page.setInputFiles('#submitLoad', { name: 'famille.json', mimeType: 'application/json', buffer: Buffer.from(text) }); await page.waitForTimeout(1200);
+  await info(page, 0);
+  expect(await page.inputValue('#civil_last') === 'DUPONT M.' && await page.inputValue('#civil_first') === 'MARIE Claire' && !await page.isVisible('#civil_check'), 'read back');
+  await saveInfo(page);
+
+  // an older file: the note, nothing changed until confirmed or edited
+  await setRows(page, { 0: { civil_name: 'Martin Paul', last_name: undefined, first_name: undefined } });
+  await info(page, 0); expect(await page.isVisible('#civil_check'), 'no note'); await saveInfo(page);
+  d = (await data(page))[0]; expect(d.civil_name === 'Martin Paul' && !d.last_name, 'changed without editing: ' + JSON.stringify(d));
+  await info(page, 0); await page.click('#civil_confirm'); expect(!await page.isVisible('#civil_check'), 'note kept'); await saveInfo(page);
+  d = (await data(page))[0]; expect(d.civil_name === 'MARTIN Paul' && d.last_name === 'MARTIN' && d.first_name === 'Paul', 'confirmed: ' + JSON.stringify(d));
+  await info(page, 0); await page.fill('#civil_last', ''); await page.fill('#civil_first', ''); await saveInfo(page);
+  d = (await data(page))[0]; expect(!d.civil_name && !d.last_name && !d.first_name, 'emptied: ' + JSON.stringify(d));
+  await setRows(page, { 0: { civil_name: 'Martin Paul' } }); await page.evaluate(() => tableTreeSync.toTree()); await page.waitForTimeout(500);
+  await clickId(page, '1'); expect(await page.isVisible('#id_civil_check'), 'no note in the editor of the drawing');
+  await page.click('#id_civil_confirm'); await page.waitForTimeout(400);
+  d = (await data(page))[0]; expect(d.civil_name === 'MARTIN Paul' && d.first_name === 'Paul' && !await page.isVisible('#id_civil_check'), 'confirmed in the editor: ' + JSON.stringify(d));
 });
 
 (async () => {
