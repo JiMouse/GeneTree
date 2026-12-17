@@ -1,6 +1,6 @@
 # Résultats du corpus texte libre
 
-`js/text-family.js` du 2026-12-16. 81/81 textes justes · personnes 656/656 (100 %) · détails 680/680 (100 %) · en trop 0 · signalés 19/19.
+`js/text-family.js` du 2026-12-17. 91/91 textes justes · personnes 824/824 (100 %) · détails 945/945 (100 %) · en trop 0 · signalés 19/19.
 
 | Texte | | Personnes | Détails | En trop | Signalés |
 |---|---|---|---|---|---|
@@ -85,3 +85,13 @@
 | 79-entete-de-formulaire | OK | 5/5 | 8/8 | 0 |  |
 | 80-atcd-cousine-sans-branche | OK | 4/4 | 5/5 | 0 | 2/2 |
 | 81-atcd-cousine-maternelle | OK | 8/8 | 10/10 | 0 |  |
+| 82-courrier-colle-sans-retours | OK | 21/21 | 24/24 | 0 |  |
+| 83-courrier-colle-entete-court | OK | 15/15 | 23/23 | 0 |  |
+| 84-courrier-colle-mots-accoles | OK | 13/13 | 28/28 | 0 |  |
+| 85-courrier-word-pere-des-enfants | OK | 13/13 | 28/28 | 0 |  |
+| 86-courrier-colle-tirets-parentheses | OK | 26/26 | 36/36 | 0 |  |
+| 87-courrier-colle-mutation-tumorale | OK | 19/19 | 28/28 | 0 |  |
+| 88-courrier-word-mutation-tumorale | OK | 19/19 | 28/28 | 0 |  |
+| 89-courrier-colle-homme-colon | OK | 14/14 | 26/26 | 0 |  |
+| 90-courrier-colle-mere-d-abord | OK | 15/15 | 21/21 | 0 |  |
+| 91-courrier-word-grands-oncles | OK | 13/13 | 23/23 | 0 |  |

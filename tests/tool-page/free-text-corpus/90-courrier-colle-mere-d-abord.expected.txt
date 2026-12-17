@@ -1,0 +1,16 @@
+# Texte inventé dans le même style : la mère d'abord, titres accolés, tirets en guise de parenthèses.
+~Index: POIRIER Sandrine, né(e) le 08/10/1979 (47 ans), cancer sein (42 ans), hypothyroïdie (31 ans)
+~Mère: BLANCHET Monique, né(e) en 1951, cancer ovaire (58 ans)
++Tante mat: né(e) en 1953
++Cousine
++Tante mat: né(e) en 1957, cancer sein (50 ans)
++Grand-Père mat: infarctus (66 ans), décédé(e) (66 ans)
++Grand-Mère mat: cancer sein (45 ans), décédé(e) (45 ans)
+~Père: POIRIER Gilles, né(e) en 1948
++Grand-Père pat: décédé(e) (91 ans)
++Grand-Mère pat: décédé(e) (79 ans)
++Sœur: né(e) en 1975
++Neveu
++Neveu
++Frère: né(e) en 1982
++Fille: né(e) en 2008

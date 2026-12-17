@@ -1,0 +1,15 @@
+# Texte inventé dans le même style, pour vérifier que les règles ne sont pas ajustées aux seuls courriers fournis : un homme, « Antécédents … », « Mère des enfants ».
+~Index: homme, LACHAUME Bertrand, né(e) le 14/03/1962 (64 ans), cancer colon (60 ans), maladie de crohn (33 ans)
+~Père: LACHAUME Roger, né(e) en 1930, cancer pancréas (74 ans), décédé(e) (74 ans)
++Tante pat: né(e) en 1932
++Tante pat: né(e) en 1936
++Grand-Père pat: décédé(e) (60 ans)
++Grand-Mère pat: décédé(e) (88 ans)
+~Mère: FOURNEL Simone, né(e) en 1934, cancer utérus (52 ans)
++Oncle mat: né(e) en 1931, cancer colon (49 ans), décédé(e) (49 ans)
++Grand-Père mat: cancer estomac (65 ans), décédé(e) (65 ans)
++Grand-Mère mat: décédé(e) (90 ans)
++Frère: né(e) en 1959
++Sœur: né(e) en 1965
++Fille: né(e) en 1991
++Fils: né(e) en 1994

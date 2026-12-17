@@ -1,0 +1,17 @@
+# Courrier réel réécrit : retours à la ligne perdus, titres accolés au mot d'avant (« RPHistoire personnelle »), comme copié d'un PDF.
+# « cancer du sein gauche carcinome mammaire infiltrant » : un seul cancer, sans âge dit (la chirurgie n'est pas le diagnostic).
+~Index: CHARVIN Elodie, né(e) le 19/08/1985 (41 ans), cancer sein, maladie de crohn, mastectomie gauche|mastectomie gauche complète
+# « cancer ORL en cours de bilan débuté en … » : l'année du bilan (D22, à confirmer)
+~Père: MASSELOT Didier, né(e) en 1961, cancer orl (60 ans)
++Oncle pat: né(e) en 1968, transplantation rénale en 2001|transplantation rénale (33 ans), suicide, décédé(e) (43 ans) en 2011
++Grand-Père pat: né(e) en 1937, cancer prostate (60 ans)
++Grand-Mère pat: né(e) en 1940
+~Mère: MASSELOT Sylvie, né(e) en 1964, sclérose en plaques (35 ans), avc (48 ans)
++Oncle mat: né(e) en 1960
++Oncle mat: né(e) en 1967
++Grand-Père mat: né(e) en 1929, cancer orl (72 ans), décédé(e) (72 ans)
++Grand-Mère mat: né(e) en 1942
+# « Père des enfants né en 1986 » : le conjoint (non compté), jamais le père du cas index
++Fille: né(e) en 2012
++Fils: né(e) en 2014
++Fils: né(e) en 2017
