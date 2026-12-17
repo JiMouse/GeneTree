@@ -528,7 +528,7 @@ const loadDefaultNames = async (page) => { await page.evaluate(r => { hot.loadDa
 
 test('19. Format A4: the text on paper goes from under 4 pt to 7 pt or more, no label overlapping, off again, kept after reloading', 'fr', async (page) => {
   await loadDefaultNames(page);
-  await page.evaluate(() => $('#a4_name_mode').val('name').trigger('change')); await page.waitForTimeout(400);   // names (the default is numbers)
+  await page.evaluate(() => $('#a4_name_mode').val('name').trigger('change')); await page.waitForTimeout(400);   // names (the default)
   const before = await a4Info(page);
   await page.evaluate(() => $('#a4_toggle').click()); await page.waitForTimeout(500);
   const on = await a4Info(page), print = await printed(page);
@@ -627,7 +627,7 @@ test('23b. Commentaires button: comments shown by default, hidden then shown aga
   let s = await state();
   expect(await shown() === 1 && s.text === 'Commentaires' && s.pressed === 'true' && s.active, 'shown by default: ' + JSON.stringify(s));
   // a choice of numbers and legend saved by an earlier version: the comments stay on the screen drawing
-  await page.evaluate(() => localStorage.setItem('genetree_a4', JSON.stringify({ a4: false, name_mode: 'number', hide_default_names: false, print_legend: true })));
+  await page.evaluate(() => localStorage.setItem('genetree_a4', JSON.stringify({ a4: false, name_mode: 'number', hide_default_names: false, print_legend: true })));   // no version: the default of that time
   await page.evaluate(() => sessionStorage.setItem('__keep', '1'));
   await page.reload({ waitUntil: 'networkidle' }); await page.waitForTimeout(1200); await load();
   expect(await shown() === 1, 'numbers and legend saved before: comments still drawn');
@@ -662,12 +662,14 @@ test('24. Format A4: a loading box while measuring; the family edited with A4 on
   const after = await page.evaluate(() => ({ drawn: $('#pedigree text.ped_name').filter(function () { return $(this).text().indexOf('ajouté') >= 0; }).length > 0,
     box: $('#a4_loading').is(':visible'), sig: opts._a4_sig.indexOf('Cousin ajouté') >= 0 }));
   expect(edit.drawn && edit.box && edit.compact && edit.ms < 1000 && after.drawn && !after.box && after.sig, 'edit: ' + JSON.stringify([edit, after]));
-  // numbers: legend ticked, also for a choice saved before the legend existed
+  // numbers: legend ticked; a choice of numbers made since names are the default is kept, numbers saved before are not
   await page.evaluate(() => $('#a4_name_mode').val('number').trigger('change')); await a4Idle(page);
   expect(await page.evaluate(() => $('#a4_legend_box').prop('checked')), 'legend ticked with the numbers');
-  await page.evaluate(() => localStorage.setItem('genetree_a4', JSON.stringify({ a4: false, name_mode: 'number', hide_default_names: false })));
   await page.reload({ waitUntil: 'networkidle' }); await page.waitForTimeout(1200);
-  expect(await page.evaluate(() => $('#a4_legend_box').prop('checked') && opts.print_legend === true), 'legend ticked from an older saved choice');
+  expect(await page.evaluate(() => opts.name_mode === 'number' && $('#a4_legend_box').prop('checked') && opts.print_legend === true), 'numbers chosen: kept after reloading');
+  await page.evaluate(() => localStorage.setItem('genetree_a4', JSON.stringify({ a4: false, name_mode: 'number', hide_default_names: true, print_legend: true })));
+  await page.reload({ waitUntil: 'networkidle' }); await page.waitForTimeout(1200);
+  expect(await page.evaluate(() => opts.name_mode === 'name' && $('#a4_name_mode').val() === 'name' && !opts.print_legend && opts.hide_default_names), 'numbers saved by the earlier version: names again, the rest kept');
 });
 
 test('25. a file dropped anywhere on the page is loaded (GeneTree JSON, CanRisk); a drag of no file shows nothing', 'fr', async (page) => {
@@ -826,11 +828,12 @@ test('29. Format A4: a family with a remarried grandfather stays compact (10 pt 
   expect(pt >= 10 && !doubled && !doubledA4, JSON.stringify({ info, doubled, doubledA4 }));
 });
 
-// Print by default: numbers and legend, the screen drawing with its names; the diseases in the legend
+// Print: names by default; with numbers and legend, the screen drawing keeps its names, the diseases in the legend
 // (not under the symbols) with the key of their colours; a person drawn twice on one generation
-test('30. print: numbers and legend by default whatever the screen shows, the diseases in the legend with their colours, the frame on the family', 'fr', async (page) => {
+test('30. print: numbers and legend once chosen, whatever the screen shows, the diseases in the legend with their colours, the frame on the family', 'fr', async (page) => {
   const fam = require('./fixtures/layout/20-monstre.json');
   await page.evaluate(r => { hot.loadData(r); tableTreeSync.toTree(); }, fam); await page.waitForTimeout(800);
+  await page.evaluate(() => $('#a4_name_mode').val('number').trigger('change')); await page.waitForTimeout(500);
   const screen = await page.evaluate(() => ({ mode: opts.name_mode, legend: opts.print_legend, a4: !!opts.a4,
     names: [...document.querySelectorAll('#pedigree text.ped_name')].map(t => t.textContent).filter(t => /^Index$|^AGP$/.test(t)).length,
     diseases: [...document.querySelectorAll('#pedigree text.indi_details')].filter(t => /^ca\. /.test(t.textContent)).length }));
@@ -1286,6 +1289,7 @@ test('38. picture and SVG: the whole family, the same with the editor open, a pe
 
 // Legend of the print: as large as the page allows
 test('39. print: the legend in 12 pt for a small family, 11 pt or more for a large one (only the people with a disease or a comment are listed), always on one page', 'fr', async (page) => {
+  await page.evaluate(() => $('#a4_name_mode').val('number').trigger('change'));   // numbers and legend
   await page.evaluate(() => { const real = window.open; window.open = function () { const w = real.apply(this, arguments); w.print = function () {}; w.close = function () {}; return w; }; });
   for (const [file, min, max] of [['layout/01-base-nucleaire.json', 12, 12], ['layout/19-lynch-asymetrique.json', 10, 12], ['layout/20-monstre.json', 11, 12], ['grande-famille.json', 11, 12]]) {
     await page.setInputFiles('#submitLoad', path.join(__dirname, 'fixtures', file)); await page.waitForTimeout(1200);
@@ -1300,7 +1304,7 @@ test('39. print: the legend in 12 pt for a small family, 11 pt or more for a lar
 // "Motifs": the patterns are defined in the page, outside the drawing
 test('40. patterns: in the SVG file, the picture and the print, an affected person keeps his/her pattern', 'fr', async (page) => {
   await page.setInputFiles('#submitLoad', path.join(__dirname, 'fixtures', 'layout', '02-oncles-tantes-maries.json')); await page.waitForTimeout(1200);
-  await page.evaluate(() => { opts.diseases.forEach((d, i) => { d.colour = patterns()[i % patterns().length]; }); opts.dataset = ptree.copy_dataset(pedcache.current(opts)); ptree.rebuild(opts); });
+  await page.evaluate(() => { opts.diseases.forEach((d, i) => { d.colour = patterns()[i % patterns().length]; }); $('#a4_name_mode').val('number').trigger('change'); opts.dataset = ptree.copy_dataset(pedcache.current(opts)); ptree.rebuild(opts); });
   const dl = page.waitForEvent('download'); await page.evaluate(() => $('#svg_download').click());
   const svg = fs.readFileSync(await (await dl).path(), 'utf8');
   const file = await page.evaluate(t => { const d = new DOMParser().parseFromString(t, 'image/svg+xml').documentElement; 
@@ -1417,10 +1421,10 @@ test('46. editor of the drawing: changing the sex of a parent asks the same ques
   expect(d[1].Sex === 'F' && d[2].Sex === 'M' && await people(page) === 7, JSON.stringify(d.slice(0, 3).map(r => r.Sex)) + await people(page));
 });
 
-test('47. editor of the drawing: "Nom Prénom", date of birth, age or year of death', 'fr', async (page) => {
+test('47. editor of the drawing: "Nom" and "Prénom", date of birth, age or year of death', 'fr', async (page) => {
   await template(page, 'nuclear'); await clickId(page, '2');
   const set = async (id, v) => { await page.fill('#' + id, v); await page.press('#' + id, 'Tab'); await page.waitForTimeout(400); };
-  await set('id_civil_name', 'MARVELIN Jean'); await set('id_dbirth', '7/7/1938');
+  await set('id_civil_last', 'Marvelin'); await set('id_civil_first', 'jean'); await set('id_dbirth', '7/7/1938');
   let d = (await data(page))[1];
   expect(d.Name === 'MARVELIN Jean' && d.civil_name === 'MARVELIN Jean' && d.dbirth === '07/07/1938' && String(d.Yob) === '1938' && String(d.Age) === '88', JSON.stringify(d));
   await set('id_dbirth', '31/02/1938');
@@ -1444,12 +1448,12 @@ test('48. editor of the drawing: button "Ajouter des informations à un individu
   const sister = await page.evaluate(() => pedcache.current(opts).find(p => p.mother === '3' && p.name !== '1').name);
   await page.keyboard.press('Escape'); await clickId(page, sister);
   await page.click('#id_more_info'); await page.waitForTimeout(400);
-  await page.fill('#civil_name', 'MARVELIN Zoé');
+  await page.fill('#civil_last', 'Marvelin'); await page.fill('#civil_first', 'Zoé');
   await page.click('#tablist a[href="#gene_test"]'); await page.selectOption('#brca1_gene_test', 'S'); await page.selectOption('#brca1_gene_test_result', 'P');
   await saveInfo(page);
   const row = (await data(page)).find(r => r.civil_name === 'MARVELIN Zoé');
   expect(row && row.MothID === '3' && row.brca1_gene_test.result === 'P', JSON.stringify(await data(page)));
-  expect(await page.inputValue('#id_civil_name') === 'MARVELIN Zoé' && await page.inputValue('#id_name') === row.IndivID, 'editor not refreshed');
+  expect(await page.inputValue('#id_civil_last') === 'MARVELIN' && await page.inputValue('#id_civil_first') === 'Zoé' && await page.inputValue('#id_name') === row.IndivID, 'editor not refreshed');
   await page.fill('#id_age', '40'); await page.press('#id_age', 'Tab'); await page.waitForTimeout(400);
   const after = (await data(page)).find(r => r.civil_name === 'MARVELIN Zoé');
   expect(String(after.Age) === '40' && after.brca1_gene_test && after.brca1_gene_test.result === 'P', JSON.stringify(after));
@@ -1561,6 +1565,47 @@ test('54. a file that cannot be read: a message, the family shown unchanged', 'f
   await loadText(page, 'bonjour', 'lettre.txt');
   expect(alerts.length === 3 && alerts.every(a => /^Fichier illisible/.test(a)) && /version 9/.test(alerts[0]) && /27.*expected 28/.test(alerts[1]) && /lettre\.txt/.test(alerts[2]), JSON.stringify(alerts));
   expect(JSON.stringify(await data(page)) === before, 'family changed');
+});
+
+// "Nom" and "Prénom" are two fields, one value in the data ("DUPONT Marie")
+test('55. "Nom" and "Prénom": split and joined, older names unchanged until edited, the same in both editors', 'fr', async (page) => {
+  const split = await page.evaluate(() => ['DUPONT Marie', 'DE LA TOUR Anne Laure', 'de LA TOUR Anne', 'MARVELIN-DURANT Marie-Hélène', 'DUPONT J.', 'Martin Paul', 'Le Goff Anne', 'Lucienne', 'DUPONT', '', undefined]
+    .map(n => { const p = splitCivilName(n); return p.last + '|' + p.first; }).join(' ; '));
+  expect(split === 'DUPONT|Marie ; DE LA TOUR|Anne Laure ; de LA TOUR|Anne ; MARVELIN-DURANT|Marie-Hélène ; DUPONT|J. ; Martin|Paul ; Le Goff|Anne ; |Lucienne ; DUPONT| ; | ; |', split);
+  const back = await page.evaluate(() => [['dupont', 'MARIE'], ['Lefèvre', 'jean-pierre'], [' de la  tour ', 'Anne'], ['', 'Anne Marie'], ['Petit', ''], ['', '']]
+    .map(([l, f]) => { const j = joinCivilName(l, f), p = splitCivilName(j); return j.replace(/\u00a0/g, '_') + '>' + p.last + '|' + p.first; }).join(' ; '));
+  expect(back === 'DUPONT Marie>DUPONT|Marie ; LEFÈVRE Jean-Pierre>LEFÈVRE|Jean-Pierre ; DE LA TOUR Anne>DE LA TOUR|Anne ; Anne_Marie>|Anne Marie ; PETIT>PETIT| ; >|', back);
+  await template(page, 'nuclear'); await setRows(page, { 0: { civil_name: 'Martin Paul' } });
+  await info(page, 0);
+  expect(await page.inputValue('#civil_last') === 'Martin' && await page.inputValue('#civil_first') === 'Paul', 'read');
+  await page.fill('#form_id_comment', 'note'); await saveInfo(page);
+  expect((await data(page))[0].civil_name === 'Martin Paul', 'not edited: unchanged');
+  await info(page, 0); await page.fill('#civil_last', 'durand'); await saveInfo(page);
+  let d = (await data(page))[0];
+  expect(d.civil_name === 'DURAND Paul' && !Object.keys(d).some(k => /civil_(last|first)/.test(k) || k === ''), JSON.stringify(d));
+  await clickId(page, '1'); await page.fill('#id_civil_last', ''); await page.press('#id_civil_last', 'Tab'); await page.waitForTimeout(300);
+  await page.fill('#id_civil_first', ''); await page.press('#id_civil_first', 'Tab'); await page.waitForTimeout(400);
+  d = (await data(page))[0];
+  expect(!d.civil_name && !Object.keys(d).some(k => /civil_(last|first)/.test(k) || k === ''), 'emptied: ' + JSON.stringify(d));
+});
+
+test('56. the comment is the last line under a symbol, on the screen, in A4 and on the print; printed with the names by default', 'fr', async (page) => {
+  await template(page, 'nuclear');
+  await drawRows(page, { 0: { Name: 'DUPONT Marie', civil_name: 'DUPONT Marie', Age: '46', Yob: '1980', dbirth: '01/02/1980', Disease1: 'cancer_sein', Age1: '40', Disease2: 'cancer_ovaire', Age2: '44', comment: 'BRCA2 c.68' },
+    1: { Age: '70', Yob: '1956', comment: 'suivi' }, 2: { comment: 'seul' } });
+  await page.waitForTimeout(500);
+  const lines = (root) => { const out = {}; document.querySelectorAll(root + ' .diagram > g').forEach(g => {
+    const t = [...g.querySelectorAll('text.ped_label')].filter(e => e.textContent).map(e => [e.getBBox().y, e.textContent]).sort((a, b) => a[0] - b[0]);
+    if (t.some((e, i) => i && e[0] - t[i - 1][0] < 5)) out.overlap = t; if (t.length) out[t[0][1]] = t.map(e => e[1]); }); return out; };
+  const check = (o, where) => expect(!o.overlap && JSON.stringify(o['DUPONT Marie']) === '["DUPONT Marie","46 ans","01/02/1980","ca. sein: 40","ca. ovaire: 44","BRCA2 c.68"]'
+    && JSON.stringify(o['Père']) === '["Père","70 ans","1956","suivi"]' && JSON.stringify(o['Mère']) === '["Mère","seul"]', where + ': ' + JSON.stringify(o));
+  check(await page.evaluate(lines, '#pedigree'), 'screen');
+  await page.evaluate(() => { const real = window.open; window.open = function () { const w = real.apply(this, arguments); w.print = function () {}; w.close = function () {}; return w; }; });
+  const [pop] = await Promise.all([page.waitForEvent('popup'), page.evaluate(() => $('#print').click())]); await pop.waitForTimeout(400);
+  check(await pop.evaluate(lines, 'svg'), 'print');
+  expect(await pop.evaluate(() => !document.querySelector('.print-footer')), 'no legend with the names'); await pop.close();
+  await page.evaluate(() => $('#a4_toggle').click()); await page.waitForTimeout(500); await a4Idle(page);
+  check(await page.evaluate(lines, '#pedigree'), 'A4');
 });
 
 (async () => {

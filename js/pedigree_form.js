@@ -273,7 +273,7 @@
 		else
 			delete person.approx_diagnosis_age;
 
-		$("#person_details select[name*='_diagnosis_age']:visible, #person_details input[type=text]:visible, #person_details input[type=number]:visible").each(function() {
+		$("#person_details select[name*='_diagnosis_age']:visible, #person_details input[type=text]:visible, #person_details input[type=number]:visible").not('.nm-name-part').each(function() {
 			if($(this).data('invalid')) return;	// not usable (person editor, js/widgets.js): the person's value is kept
 			var name = (this.name.indexOf("_diagnosis_age")>-1 ? this.name.substring(0, this.name.length-2): this.name);
 
@@ -288,6 +288,12 @@
 				delete person[name];
 			}
         });
+
+		// "Nom" and "Prénom" of the person editor (js/widgets.js), kept together in a hidden field
+		if($('#person_details .nm-name-part:visible').length) {
+			if($('#id_civil_name').val()) person.civil_name = $('#id_civil_name').val();
+			else delete person.civil_name;
+		}
 
 		// cancer checkboxes
 		$('#person_details input[type="checkbox"][name$="cancer"],input[type="checkbox"][name$="cancer2"]').each(function() {
