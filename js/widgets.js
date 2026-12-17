@@ -529,14 +529,17 @@
 		h += "<div class='nm-section nm-first'>" + esc(lang.ed_identity) + "</div>";
 		h += "<label class='nm-field'><span>" + esc(lang.ed_tree_name) + "</span>" +
 		     "<input class='nm-input' type='text' id='id_display_name' name='display_name' value='" + esc(p.display_name) + "'></label>";
-		// "Nom" and "Prénom": together in id_civil_name, the value saved (pedigree_form.save)
-		var civilParts = splitCivilName(p.civil_name);
+		// "Nom" and "Prénom": saved by pedigree_form.save once one of them is changed; id_civil_name: both together
+		var civilParts = civilNameParts(p);
 		h += "<div class='nm-grid2'>" +
 		     "<label class='nm-field'><span>" + esc(lang.civil_last_txt) + "</span>" +
 		     "<input class='nm-input nm-name-part' type='text' id='id_civil_last' maxlength='60' value='" + esc(civilParts.last) + "'></label>" +
 		     "<label class='nm-field'><span>" + esc(lang.civil_first_txt) + "</span>" +
 		     "<input class='nm-input nm-name-part' type='text' id='id_civil_first' maxlength='60' value='" + esc(civilParts.first) + "'></label>" +
 		     "<input type='hidden' id='id_civil_name' name='civil_name' value='" + esc(p.civil_name) + "'></div>";
+		// a name written in one piece (older file, free text): the two fields are a guess
+		if(!civilParts.sure) h += "<div class='nm-warn' id='id_civil_check'>" + esc(lang.civil_check_txt) +
+		     " <button type='button' class='btn btn-link btn-xs' id='id_civil_confirm'>" + esc(lang.civil_confirm_txt) + "</button></div>";
 		h += "<label class='nm-field'><span>" + esc(lang.ui_dbirth) + "</span>" +
 		     "<input class='nm-input' type='text' id='id_dbirth' name='dbirth' placeholder='" + esc(lang.ed_dbirth_hint) + "' value='" + esc(p.dbirth) + "'></label>";
 		h += "<div class='nm-grid2'>" +
@@ -579,7 +582,7 @@
 		// age at diagnosis
 		var exclude = ["children", "name", "parent_node", "top_level", "id", "noparents",
 			           "level", "age", "sex", "status", "display_name", "mother", "father",
-			           "yob", "mztwin", "dztwin", "famid", "civil_name", "dbirth"];
+			           "yob", "mztwin", "dztwin", "famid", "civil_name", "last_name", "first_name", "dbirth"];
 		$.merge(exclude, switches);
 h += "<div class='nm-section'>" + esc(lang.diagnosticAge) + "</div><div class='nm-diseases'>";
 		// the diseases of the person first
@@ -691,11 +694,13 @@ h += "<div class='nm-section'>" + esc(lang.diagnosticAge) + "</div><div class='n
 			$('#id_identity_warn').text(warn.join(' ')).toggle(warn.length > 0);
 		}
 		$('#node_properties .nm-name-part').on('input change', function() {
-			$('#id_civil_name').val(joinCivilName($('#id_civil_last').val(), $('#id_civil_first').val()));
+			$('#id_civil_name').val(joinCivilName($('#id_civil_last').val(), $('#id_civil_first').val())).data('edited', true);
+			$('#id_civil_check').hide();
 		}).on('change', function() {	// as they are kept: "DUPONT", "Marie"
-			var parts = splitCivilName($('#id_civil_name').val());
+			var parts = cleanCivilParts($('#id_civil_last').val(), $('#id_civil_first').val());
 			$('#id_civil_last').val(parts.last); $('#id_civil_first').val(parts.first);
 		});
+		$('#id_civil_confirm').on('click', function() { $('#id_civil_last').trigger('change'); });
 		$('#node_properties input[type=radio], #node_properties input[type=checkbox], #node_properties input[type=text], #node_properties input[type=number]').change(function() {
 			readIdentity();
 			if (this.name === 'sex' && this.value !== p.sex && changeSex(this.value)) return;
