@@ -150,6 +150,18 @@ test('7. every script and stylesheet is preloaded before the CSP; no source map'
   expect(maps.length === 0, 'source map comments left: ' + maps.join(', '));
 });
 
+// jQuery must not run the ready handlers before the last deferred script ("hot is not defined" on a slow connection).
+test('8. a script that arrives late does not break the page', { lang: 'fr' }, async (page, t) => {
+  for (const late of ['data-grid.js', 'grid-init.js', 'indexWidgets.js', 'patterns.js']) {
+    const slow = async (route) => { await new Promise(r => setTimeout(r, 1000)); await route.continue(); };
+    await page.route('**/js/' + late, slow);
+    await page.reload({ waitUntil: 'networkidle' }); await page.waitForTimeout(300);
+    await page.unroute('**/js/' + late, slow);
+    expect(t.errors.length === 0, late + ' late: ' + t.errors.join(' | '));
+    expect(await page.evaluate(() => hot.countRows() >= 3 && $('#pedigree svg .node').length >= 3), late + ' late: table or pedigree missing');
+  }
+});
+
 (async () => {
   const b = await chromium.launch(); let failed = 0;
   for (const { name, opts, fn } of tests) {
