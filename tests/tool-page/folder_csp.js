@@ -25,7 +25,8 @@ async function openToolWith(browser, lang, opts) {
   browser.newContext = async (o) => { const c = await orig(o); await prepare(c, opts); return c; };
   try { return await openTool(browser, url, lang); } finally { browser.newContext = orig; }
 }
-const menu = async (page) => { await page.click('#folderMenu'); await page.waitForTimeout(300); };
+// the menu is hidden for now in tool.html: the tests show it
+const menu = async (page) => { await page.evaluate(() => { document.getElementById('dropdownFolder').style.display = 'inline'; }); await page.click('#folderMenu'); await page.waitForTimeout(300); };
 const listed = (page) => page.$$eval('#folderList .folder-name', els => els.map(e => e.textContent));
 const csp = (page) => page.evaluate(() => window.__csp);
 
@@ -39,6 +40,7 @@ test('1. the tool loads with the CSP and nothing is blocked', { lang: 'fr' }, as
   expect((await page.evaluate(() => $('#story').text())).length > 20, 'no story text');
   expect((await csp(page)).length === 0, 'blocked: ' + (await csp(page)).join(' | '));
   expect(t.errors.length === 0, 'page errors: ' + t.errors.join(' | '));
+  expect(!(await page.isVisible('#folderMenu')), 'the folder menu is shown');
 });
 
 test('2. the CSP blocks a request to another site', { lang: 'fr' }, async (page) => {

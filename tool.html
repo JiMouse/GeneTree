@@ -333,8 +333,10 @@
 							</label>
 						</li>
 						<li>
-							<!-- folder storage (js/folder-storage.js): saved trees read and written in a chosen folder -->
-							<div class="dropdown" id="dropdownFolder" style="display:inline;">
+							<!-- folder storage (js/folder-storage.js): saved trees read and written in a chosen folder.
+							     Hidden for now: Chrome and Edge refuse the Downloads, Documents and Desktop folders themselves
+							     (only their subfolders can be chosen). To show it again: display:inline below. -->
+							<div class="dropdown" id="dropdownFolder" style="display:none;">
 								<button id="folderMenu" class="btn btn-default dropdown-toggle" type="button" data-toggle="dropdown" style="margin-right:5px;">
 									<i class="fa fa-hdd-o"></i>
 									<span id="folderMenuText" class="lang"></span>
