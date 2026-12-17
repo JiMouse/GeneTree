@@ -1,0 +1,21 @@
+# Le même type de courrier que 87, copié d'un Word avec ses retours à la ligne.
+# Mutation trouvée dans la tumeur : jamais écrite comme un résultat constitutionnel « BRCA1+ ». « Âge de premières règles » n'est pas un âge.
+~Index: TOURNIER Isabelle, né(e) le 23/09/1966 (60 ans), cancer ovaire, BRCA1+ (tumeur), carcinome cutané (37 ans)
+~Père: TOURNIER Michel, né(e) en 1934, décédé(e) (85 ans) en 2019, emphysème pulmonaire
++Tante pat: décédé(e), sep
++Cousine: cancer sein
++Cousine: cancer sein
++Tante pat
++Tante pat
++Grand-Père pat: décédé(e) (79 ans)
++Grand-Mère pat: décédé(e), maladie d’alzheimer
+~Mère: AUBRY Denise, né(e) en 1942, cancer sein (76 ans)
++Oncle mat: décédé(e), pathologie cardiaque
++Tante mat: né(e) en 1936, cancer sein (39 ans), décédé(e) (48 ans)
++Tante mat
++Tante mat
++Tante mat
++Tante mat
++Grand-Père mat: décédé(e) (73 ans)
++Grand-Mère mat: décédé(e) (54 ans), pathologie cardiaque
++Fils: né(e) en 1995

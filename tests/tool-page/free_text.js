@@ -471,7 +471,7 @@ same('Motif : Bilan de retard psychomoteur et épilepsie chez le propositus, Lé
 same('Un petit frère de 2 ans, Mathis, est en bonne santé.', '+Frère: Mathis, 2 ans');
 same('Sa mère a une ataxie débutée vers 40 ans. Son père est hypertendu. Son frère présente une dysarthrie discrète.', '+Frère: dysarthrie discrète / ~Mère: ataxie (40 ans) / ~Père: hypertendu');
 // texts 66-75: "GM mat", ages in notes ("54a"); "le conjoint de Mme A." and "la sœur de Mme D." are not the index case
-same('Sa GM mat DCD 50a K ovaire. Son père 54a va bien.', '+Grand-Père mat / +Grand-Mère mat: cancer ovaire, décédé(e) (50 ans) / ~Père: 54 ans');
+same('Sa GM mat DCD 50a K ovaire. Son père 54a va bien.', '+Grand-Père mat / +Grand-Mère mat: cancer ovaire (50 ans), décédé(e) (50 ans) / ~Père: 54 ans');   // D17, also without the comma
 same('Mme A., 26 ans. Le conjoint de Mme A. (28a) est sain.', '~Index: A., 26 ans ! Le conjoint de Mme A [relative]');
 same('Mme D., 37 ans. La sœur de Mme D. (34 ans) a eu deux fausses couches et un garçon de 3 ans. Les parents de Mme D. (65 et 67 ans) vont bien.',
   '~Index: D., 37 ans / +Sœur: 34 ans / +Conjoint(e) de Sœur / +Neveu: 3 ans / ~Père: 65 ans / ~Mère: 67 ans / +FCS / +FCS2');
@@ -588,6 +588,56 @@ same('Fratrie de 3 : 2 frères nés en 1969 (polype du côlon (origine ?) résé
 // "2 enfants dont son fils décédé par autolyse": one of the two, her son
 same('Mère née en 1948. Fratrie de 3 : 2 sœurs nées en 1936 (3 enfants) et 1944 (2 enfants dont son fils décédé par autolyse).',
   '+Grand-Père mat / +Grand-Mère mat / +Tante mat: né(e) en 1936 / +Tante mat2: né(e) en 1944 / +Conjoint(e) de Tante mat / +Cousin(e) / +Cousin(e)2 / +Cousin(e)3 / +Conjoint(e) de Tante mat2 / +Cousin: autolyse, décédé(e) / +Cousin(e)4 / ~Mère: né(e) en 1948');
+// letters copied from a PDF with every line break lost (texts 82 to 91): the lines found again by "Père", "GPP", "Mère", "Fratrie", "Enfants"
+same('Histoire familiale Père DUPUIS Jean né en 1950 GPP décédé vers 80 ans GMP née en 1925 Mère MOREL ep DUPUIS Anne Lise née en 1952 GPM décédé GMM décédée vers 90 ansFratrie de 3 : un frère né en 1975 ; une sœur née en 1980Enfants : une fille née en 2005 Père des enfants né en 1974',
+  '+Grand-Père pat: décédé(e) (80 ans) / +Grand-Mère pat: né(e) en 1925 / +Grand-Père mat: décédé(e) / +Grand-Mère mat: décédé(e) (90 ans) / +Frère: né(e) en 1975 / +Sœur: né(e) en 1980 / +Conjoint(e): né(e) en 1974 / +Fille: né(e) en 2005 / ~Père: DUPUIS Jean, né(e) en 1950 / ~Mère: MOREL Anne Lise, né(e) en 1952');
+// "Père des enfants": the partner; without children in the tree, listed
+same('Elle a deux filles. Le père des enfants a eu un cancer du côlon à 40 ans.',
+  '+Conjoint(e): cancer colon (40 ans) / +Fille / +Fille2');
+same('Père des enfants né en 1980.',
+  ' ! Père des enfants [relative]');
+// dashes as brackets after a year of birth, the last one left open
+same('Fratrie de 3 : deux sœurs nées en 1953 – une fille- et 1957 –cancer du sein à 50 ans- - deux fils-',
+  '+Sœur: né(e) en 1953 / +Sœur2: cancer sein (50 ans), né(e) en 1957 / +Conjoint(e) de Sœur / +Nièce / +Conjoint(e) de Sœur2 / +Neveu / +Neveu2');
+same('Deux fils nés en 1981 – deux filles nées en 2010 et 2013- et 1985 –pas d’enfant',
+  '+Conjoint(e) / +Fils: né(e) en 1981 / +Fils2: né(e) en 1985 / +Conjoint(e) de Fils / +Petite-fille: né(e) en 2010 / +Petite-fille2: né(e) en 2013');
+// a sibship that goes on after a semicolon
+same('Fratrie de 4 : un frère né en 1950 ; deux sœurs nées en 1955 et 1960.',
+  '+Frère: né(e) en 1950 / +Sœur: né(e) en 1955 / +Sœur2: né(e) en 1960');
+// one by one, in other words; "pour l'une … pour l'autre" said after
+same('Père né en 1927. Fratrie de4 : trois sœurs dont une née en 1922, née en 1925 une décédée à 88 ans, et la 3ème décédée vers 58 ans.',
+  '+Grand-Père pat / +Grand-Mère pat / +Tante pat: né(e) en 1922 / +Tante pat2: né(e) en 1925, décédé(e) (88 ans) / +Tante pat3: décédé(e) (58 ans) / ~Père: né(e) en 1927');
+same('Sa mère a deux sœurs décédées à 63 ans d’un diabète pour l’une, sans raison connue pour l’autre.',
+  '+Grand-Père mat / +Grand-Mère mat / +Tante mat: diabète (63 ans), décédé(e) (63 ans) / +Tante mat2: décédé(e) (63 ans)');
+// a mutation found in the tumour is not a result of the person
+same('La patiente a une mutation de BRCA1 au niveau tumoral. Sa mère est porteuse d’une mutation BRCA1.',
+  '~Index: BRCA1+ (tumeur) / ~Mère: BRCA1+');
+// full dates of diagnosis, "depuis", maiden name, "née vers"
+same('Votre patiente, Martine DELAUNOIS, née le 17/02/1953 (68 ans), a eu un cancer du côlon diagnostiqué le 03/01/2020.',
+  '~Index: DELAUNOIS Martine, né(e) le 17/02/1953 (73 ans), cancer colon (66 ans)');
+same('Mère Sylvie MASSELOT née KELLERER en 1964 Sclérose en plaques depuis 1999. Son père a une sœur née vers 1940.',
+  '+Grand-Père pat / +Grand-Mère pat / +Tante pat: né(e) en 1940 / ~Mère: Sclérose en plaques (35 ans), MASSELOT Sylvie, né(e) en 1964');
+// D22, D23: the year of the work-up, "peu avant son décès"
+same('Père né en 1961 cancer ORL en cours de bilan débuté en avril 2021.',
+  '~Père: cancer orl (60 ans), né(e) en 1961');
+same('GMP diagnostic d’un cancer du sein peu de temps avant son décès vers 72 ans.',
+  '+Grand-Père pat / +Grand-Mère pat: cancer sein (72 ans), décédé(e) (72 ans)');
+// the cause of death without comma; "de vieillesse" and a war wound are not diseases
+same('GPP décédé pathologie respiratoire vers 62 ans. GMP décédée de vieillesse à 90 ans. GPM décédé des suites d’une blessure de guerre. GMM décédée à 60 ans cancer du pancréas.',
+  '+Grand-Père pat: pathologie respiratoire (62 ans), décédé(e) (62 ans) / +Grand-Mère pat: décédé(e) (90 ans) / +Grand-Père mat: décédé(e) / +Grand-Mère mat: cancer pancréas (60 ans), décédé(e) (60 ans)');
+same('Son oncle paternel a fait une tentative de suicide en 2001. Son père a un frère né en 1968 (suicide en 2011).',
+  '+Grand-Père pat / +Grand-Mère pat / +Oncle pat: tentative de suicide / +Oncle pat2: suicide, né(e) en 1968, décédé(e) (43 ans) en 2011');
+// one bilateral cancer, a year for each side; the histological type is not one more cancer
+same('La patiente, née en 1953, a eu un cancer bilatéral du sein droit (tumorectomie) en 2007 et gauche en 2021, carcinome canalaire infiltrant.',
+  '~Index: cancer sein (54 ans), cancer sein2 (68 ans), tumorectomie, né(e) en 1953');
+// the daughter named twice, her children, the twins among the three
+same('Mme VASSELIN Huguette est accompagnée de sa fille Anne Sophie VASSELIN née en 1969. Enfants : une fille Mme le Dr VASSELIN Anne Sophie présente ce jour, trois enfants trois filles nées en 1997, et deux jumelles en 2002',
+  '~Index: VASSELIN Huguette / +Conjoint(e) / +Fille: VASSELIN Anne Sophie, né(e) en 1969 / +Conjoint(e) de Fille / +Petite-fille: né(e) en 1997 / +Petite-fille2: né(e) en 2002, jumeau/jumelle dizygote / +Petite-fille3: né(e) en 2002, jumeau/jumelle dizygote');
+same('Mère AUBRY épouse TOURNIER Denise née en 1942, cancer du sein à 50 ans.', '~Mère: cancer sein (50 ans), AUBRY Denise, né(e) en 1942');
+unit('"(34 ans)", the age at the consultation, applied twice (D4): the age today is kept', () => {
+  const T = 'Votre patiente, Mme Elodie CHARVIN, née le 19/08/1985 (35 ans).', p = plan(T);
+  expect(p.rows[0].Age === '41' && summary(plan(T, fr, p.rows)) === '', p.rows[0].Age + ' ' + summary(plan(T, fr, p.rows)));
+});
 // the corpus of invented histories (free-text-corpus/, plan in PLAN.md): every text read as a clinician expects
 unit('free-text corpus: every text read as expected (free-text-corpus/run.js)', () => {
   const bad = require('./free-text-corpus/run.js').all().filter(c => !c.result.pass).map(c => c.name);
@@ -613,7 +663,7 @@ test('Analyser: preview, nothing changed yet', 'fr', async (page) => {
   await page.click('#freeTextAnalyse');
   const lines = await page.$$eval('#freeTextResult li', li => li.map(x => x.textContent));
   // "son père a un demi-frère paternel": a half-uncle, son of another partner of the paternal grandfather
-  expect(lines.length === 6 && lines[0] === 'Sœur (nouveau) : cancer sein (45 ans), décédé(e)' && lines[5] === 'Demi-oncle pat (nouveau)', 'lines: ' + JSON.stringify(lines));
+  expect(lines.length === 6 && lines[0] === 'Sœur (nouveau) : cancer sein (45 ans), décédé(e) (45 ans)' && lines[5] === 'Demi-oncle pat (nouveau)', 'lines: ' + JSON.stringify(lines));
   const result = await page.textContent('#freeTextResult');
   expect(/Vérifiez avant/.test(result) && /Non ajoutés.*Une cousine/.test(result) && !/Non ajoutés.*demi-frère/.test(result), 'result: ' + result);
   expect(await page.isVisible('#freeTextApply') && await page.isVisible('#freeText'), 'apply button or text box');
