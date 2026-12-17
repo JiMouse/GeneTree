@@ -42,7 +42,7 @@ var lang = {
     folder_error:"Le dossier n'est pas accessible : ",
     folder_filter:"Rechercher un nom",
     folder_readonly_open:"Ouvrir un dossier (lecture seule)",
-    folder_hint:"Les arbres sont lus et enregistrés directement dans ce dossier (sur cet ordinateur ou sur le réseau de l'hôpital) ; rien n'est envoyé.",
+    folder_hint:"Choisissez ou créez un sous-dossier, par exemple Documents\\GeneTree : le navigateur refuse les dossiers Documents, Téléchargements et Bureau eux-mêmes. Les arbres sont lus et enregistrés directement dans ce dossier (sur cet ordinateur ou sur le réseau de l'hôpital) ; rien n'est envoyé.",
     folder_readonly_note:"Ce navigateur ne permet pas d'enregistrer dans un dossier (Chrome et Edge le permettent) : enregistrez avec « Enregistrer », puis rangez le fichier dans le dossier.",
     nuclear_1:"Noyau",
     extended1_1:"er",

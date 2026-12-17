@@ -41,7 +41,7 @@ var lang = {
     folder_error:"The folder cannot be accessed: ",
     folder_filter:"Search a name",
     folder_readonly_open:"Open a folder (read-only)",
-    folder_hint:"Trees are read from and saved straight to this folder (on this computer or the hospital network); nothing is sent.",
+    folder_hint:"Choose or create a subfolder, for example Documents\\GeneTree: the browser refuses the Documents, Downloads and Desktop folders themselves. Trees are read from and saved straight to this folder (on this computer or the hospital network); nothing is sent.",
     folder_readonly_note:"This browser cannot save to a folder (Chrome and Edge can): save with \u201cSave\u201d, then put the file in the folder.",
     nuclear_1:"Nuclear",
     extended1_1:"st",
