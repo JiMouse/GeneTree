@@ -599,6 +599,25 @@
     // "(espacé de 5 cm de la première tumeur)": the tumour already said
     var SAID_BEFORE = /\b(?:de la|la|cette|sa|of the|the)\s+(?:premiere|1ere|seconde|deuxieme|precedente|meme|first|previous|same)\s+$/;
 
+    // D25: "Chirurgie le 18/01/2021", "opérée en mars 2020", "Mastectomie gauche le 04/03/2022": the operation of a cancer and its date;
+    // not "chirurgie bariatrique en 2010", "intervention pour hernie le …", "mastectomie prophylactique", "intervention prévue le …"
+    var SURGERY = /(?<![\w-])(chirurgie|intervention|operation|operee?|surgery|mastectomie|mastectomy|tumorectomie|lumpectomy|quadrantectomie|(?:hemi)?colectomie|sigmoidectomie|prostatectomie|nephrectomie|gastrectomie|lobectomie|pneumonectomie|hysterectomie|annexectomie|ovariectomie)((?:\s+(?:a ete|est|was|realisee?|effectuee?|pratiquee?|faite?|performed|chirurgicale|carcinologique|tumorale|mammaire|conservatrice|partielle|totale|complete|elargie|bilaterale|gauche|droite?|left|right|du sein|du colon|de l ovaire|de la tumeur|du cancer))*)\s+(?:le|en|in|on)\s+(?=\d|[a-z]+\s+(?:19|20)\d\d)/g;
+    var SURGERY_OF = [[/^(?:mast|tumorect|lumpect|quadrant)/, 'breast'], [/^(?:hemi)?colect|^sigmoid/, 'colon'], [/^prostat/, 'prostate'], [/^nephr/, 'kidney'],
+                      [/^gastr/, 'stomach'], [/^(?:lobect|pneumon)/, 'lung'], [/^hyster/, 'uterus'], [/^(?:annex|ovari)/, 'ovary']];
+    function surgeries(text) {
+        var out = [], m;
+        SURGERY.lastIndex = 0;
+        while ((m = SURGERY.exec(text)) !== null) {
+            var rest = ' en ' + text.slice(m.index + m[0].length), date = dateAfter(rest);
+            if (!date || /\b(?:pas d|pas de|sans|avant|before|no)\s+(?:l |la |une? )?$/.test(text.slice(Math.max(0, m.index - 15), m.index))) continue;
+            // "intervention en 2004 pour appendicite": for something else
+            if (/^\s*,?\s*(?:pour|for)\s+(?!(?:(?:un|une|le|la|son|sa|ce|cette|a|the)\s+)?(?:cancer|carcinome|adenocarcinome|tumeur|neo|k\b|ablation|exerese|resection))/.test(rest.slice(date.length))) continue;
+            var of = SURGERY_OF.filter(function (x) { return x[0].test(m[1]); })[0];
+            out.push({ date: date, cancer: of ? of[1] : null });
+        }
+        return out;
+    }
+
     function ageAfter(text, from) {
         var m = text.slice(from).match(AGE_AFTER);
         if (!m || !(m[1] || m[2] || m[4])) return null;
@@ -1197,6 +1216,8 @@
         // "Histoire personnelle :" then "38 ans : cancer du sein gauche (…)", "2025 (55 ans) adénocarcinome…": the index case's,
         // until "Histoire familiale :"
         var personal = false;
+        // the operations written about the index case, until a relative is named (D25)
+        var indexTalk = false, operations = [];
         // after the header of a form, "carcinome rénal … pT1a R0" alone is the index case's, until a relative is named
         var formLead = !!form;
         if (form && form.bad) unhandled.push({ text: form.bad, reason: 'date' });
@@ -1979,6 +2000,15 @@
                 var ia = attributes(new View(norm, lead0));
                 if (hasAttributes(ia)) merge(role('index').attrs, ia);
             } else if (!toks.length || !toks[0].chez) orphan.push(lead0);
+            if (toks.length) indexTalk = toks.every(function (t) { return t.type !== 'absorb' && t.targets && t.targets.length && t.targets.every(function (p) { return p.role === 'index'; }); });
+            else if (personal) indexTalk = true;
+            else if (/\bfamil/.test(sentence)) indexTalk = false;
+            if (indexTalk) {
+                var ops = surgeries(sentence);
+                operations = operations.concat(ops);
+                // "Mastectomie le 04/03/2022." after the index case's sentence: in the comment, as in "Histoire personnelle"
+                if (ops.length && !toks.length && !personal) merge(role('index').attrs, { diseases: [], notes: attributes(new View(norm, lead0)).notes });
+            }
             orphan.forEach(function (ranges) {
                 var v = new View(norm, ranges), a = attributes(v);
                 if ((personal || formLead) && !toks.length && (a.diseases.length || a.notes.length || a.genes.length)) {
@@ -2042,6 +2072,17 @@
             if (form.age && !id.dbirth && role('index').attrs.age == null) role('index').attrs.age = form.age;
         }
         if (id && !indexSex) indexSex = id.sex;
+        // D25: the only cancer of the index case without age nor year, and the date of its operation: the date of diagnosis.
+        // Not when two cancers have no age (which one was operated?), nor an operation of another cancer of that year
+        var cancers = roles.index ? roles.index.attrs.diseases.filter(function (d) { return d.cancer ? d.cancer !== 'polyps' : new RegExp('^(?:' + CANCER_WORD.source + ')').test(normalise(d.label).text) && !/^polyp/i.test(d.label); }) : [];
+        var undated = cancers.filter(function (d) { return d.age == null && !d.year; });
+        if (undated.length === 1) {
+            var when = function (x) { return x.date.year * 10000 + (x.date.month || 0) * 100 + (x.date.day || 0); };
+            var first = operations.filter(function (x) {
+                return (!x.cancer || x.cancer === undated[0].cancer) && !cancers.some(function (d) { return d.year === x.date.year; });
+            }).sort(function (x, y) { return when(x) - when(y); })[0];
+            if (first) { undated[0].year = first.date.year; undated[0].month = first.date.month; undated[0].day = first.date.day; }
+        }
         // a cancer of the prostate (of the ovary): the index case is a man (a woman), even when the table says otherwise
         var own = roles.index ? roles.index.attrs.diseases : [], hasOwn = function (c) { return own.some(function (d) { return d.cancer === c; }); };
         if (!tableSex && !civilSex && !(id && id.sex)) {

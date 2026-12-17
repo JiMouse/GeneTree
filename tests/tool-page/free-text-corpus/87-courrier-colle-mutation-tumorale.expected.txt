@@ -1,6 +1,7 @@
 # Courrier réel réécrit : retours à la ligne perdus.
 # Mutation trouvée dans la tumeur : jamais écrite comme un résultat constitutionnel « BRCA2+ ». « Âge de premières règles » n'est pas un âge.
-~Index: MARCHAND Corinne, né(e) le 05/06/1970 (56 ans), cancer ovaire, BRCA2+ (tumeur), carcinome cutané (36 ans)
+# D25 : seule la date de l'intervention est écrite, elle sert de date de diagnostic.
+~Index: MARCHAND Corinne, né(e) le 05/06/1970 (56 ans), cancer ovaire (51 ans), BRCA2+ (tumeur), carcinome cutané (36 ans)
 ~Père: MARCHAND Henri, né(e) en 1938, décédé(e) (83 ans) en 2021, emphysème pulmonaire
 +Tante pat: décédé(e), sep
 +Cousine: cancer sein
