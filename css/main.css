@@ -480,9 +480,10 @@ p.big {
 .gt-field-msg { color: #a94442; font-size: 12px; }
 .gt-info-wide fieldset { display: grid; grid-template-columns: 1fr 1fr; column-gap: 24px; }
 .gt-info-wide fieldset > .row { margin-left: 0; margin-right: 0; }
-.gt-info-wide fieldset > .row:nth-child(n+5) { grid-column: 1 / -1; }
+/* the identifier alone, then "Nom" | "Prénom", date of birth | sex, the comment and the tabs in full width */
+.gt-info-wide fieldset > .row:first-child, .gt-info-wide fieldset > .row:nth-child(n+6) { grid-column: 1 / -1; }
 .gt-info-wide fieldset > br { display: none; }
-.gt-info-wide fieldset > .row:nth-child(5) { padding-bottom: 8px !important; }
+.gt-info-wide fieldset > .row:nth-child(6) { padding-bottom: 8px !important; }
 
 /* ---------- "Modifier la légende" (#fh_settings) and its messages, as the person editor (.nm-editor) ---------- */
 .gt-legend-dialog { text-align: left; }

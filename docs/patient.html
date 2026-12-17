@@ -221,9 +221,16 @@
 							<!-- same layout as the relatives' cards: label above each field -->
 							<div class="pt-grid patient-identity">
 								<div class="pt-field">
-									<label class="pt-label" for="civil_name"><span class="lang" id="ui_name"></span></label>
-									<input type="text" name="display_name" class="form-control valid" maxlength="60"
-										id="civil_name" aria-invalid="false" autocomplete="name">
+									<label class="pt-label" for="civil_last"><span class="lang" id="civil_last_txt"></span></label>
+									<input type="text" class="form-control valid" maxlength="60"
+										id="civil_last" aria-invalid="false" autocomplete="family-name">
+									<!-- both fields together, "DUPONT Marie": the value sent (js/indexWidgets.js) -->
+									<input type="hidden" id="civil_name">
+								</div>
+								<div class="pt-field">
+									<label class="pt-label" for="civil_first"><span class="lang" id="civil_first_txt"></span></label>
+									<input type="text" class="form-control valid" maxlength="60"
+										id="civil_first" aria-invalid="false" autocomplete="given-name">
 								</div>
 								<div class="pt-field">
 									<label class="pt-label" for="dbirth"><span class="lang" id="ui_dbirth"></span></label>

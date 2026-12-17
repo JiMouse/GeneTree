@@ -1557,6 +1557,37 @@ function isDefaultName(name, row) {
     return false;
 }
 
+// "Nom" and "Prénom" are two fields of the forms but one value in the data, civil_name: "DUPONT Marie",
+// the surname in capitals first. Every file and export keeps the same format.
+function joinCivilName(last, first) {
+    var clean = function (s) { return String(s == null ? '' : s).replace(/\s+/g, ' ').trim(); };
+    last = clean(last).toUpperCase();
+    first = clean(first);
+    // "marie", "JEAN-PIERRE": "Marie", "Jean-Pierre"; "Marie-Hélène de J." is left as typed
+    if (first === first.toLowerCase() || first === first.toUpperCase())
+        first = first.toLowerCase().replace(/(^|[\s'’-])(\S)/g, function (m, sep, c) { return sep + c.toUpperCase(); });
+    // several first names and no surname: unbreakable spaces, not to be read as a surname and a first name
+    return last ? last + (first ? ' ' + first : '') : first.replace(/ /g, '\u00a0');
+}
+
+// "DE LA TOUR Anne", "de LA TOUR Anne": the words in capitals are the surname; a name written without
+// capitals ("Martin Paul", older files): its first word; a single word without capitals: a first name.
+function splitCivilName(name) {
+    var words = String(name == null ? '' : name).split(/[ \t\n]+/).filter(Boolean), n = 0;
+    var capitals = function (w) { return w === w.toUpperCase() && w !== w.toLowerCase(); };
+    var initials = function (w) { return !/[^\s.'’-]{2}/.test(w); };                        // "J.", "J-P"
+    var particle = function (w) { return /^(de|du|des|d['’]|la|le|les|van|von|den|der|el|al|ben)$/i.test(w); };
+    for (var i = 0; i < words.length; i++) {
+        if (capitals(words[i]) && (i === 0 || !initials(words[i]))) n = i + 1;
+        else if (!particle(words[i])) break;
+    }
+    if (n === 0 && words.length > 1) {
+        while (n < words.length - 2 && particle(words[n])) n++;                             // "Le Goff Anne"
+        n++;
+    }
+    return {last: words.slice(0, n).join(' '), first: words.slice(n).join(' ').replace(/\u00a0/g, ' ')};
+}
+
 // Ages at diagnosis of one disease in the drawing's data: "62" or, for the same disease
 // several times, "56, 62" ("?" = age not known). Returns ['56', '62'] (unknown -> '').
 function splitDiagnosisAges(value) {

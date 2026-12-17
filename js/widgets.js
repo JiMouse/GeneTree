@@ -527,10 +527,16 @@
 
 		// identity
 		h += "<div class='nm-section nm-first'>" + esc(lang.ed_identity) + "</div>";
-		h += "<label class='nm-field'><span>" + esc(lang.name) + "</span>" +
+		h += "<label class='nm-field'><span>" + esc(lang.ed_tree_name) + "</span>" +
 		     "<input class='nm-input' type='text' id='id_display_name' name='display_name' value='" + esc(p.display_name) + "'></label>";
-		h += "<label class='nm-field'><span>" + esc(lang.ui_name) + "</span>" +
-		     "<input class='nm-input' type='text' id='id_civil_name' name='civil_name' maxlength='60' value='" + esc(p.civil_name) + "'></label>";
+		// "Nom" and "Prénom": together in id_civil_name, the value saved (pedigree_form.save)
+		var civilParts = splitCivilName(p.civil_name);
+		h += "<div class='nm-grid2'>" +
+		     "<label class='nm-field'><span>" + esc(lang.civil_last_txt) + "</span>" +
+		     "<input class='nm-input nm-name-part' type='text' id='id_civil_last' maxlength='60' value='" + esc(civilParts.last) + "'></label>" +
+		     "<label class='nm-field'><span>" + esc(lang.civil_first_txt) + "</span>" +
+		     "<input class='nm-input nm-name-part' type='text' id='id_civil_first' maxlength='60' value='" + esc(civilParts.first) + "'></label>" +
+		     "<input type='hidden' id='id_civil_name' name='civil_name' value='" + esc(p.civil_name) + "'></div>";
 		h += "<label class='nm-field'><span>" + esc(lang.ui_dbirth) + "</span>" +
 		     "<input class='nm-input' type='text' id='id_dbirth' name='dbirth' placeholder='" + esc(lang.ed_dbirth_hint) + "' value='" + esc(p.dbirth) + "'></label>";
 		h += "<div class='nm-grid2'>" +
@@ -650,14 +656,14 @@ h += "<div class='nm-section'>" + esc(lang.diagnosticAge) + "</div><div class='n
 			else done();
 			return true;
 		}
-		// "Nom Prénom", date of birth, age or year of death: read before they are saved. A value that cannot be
+		// "Nom" and "Prénom", date of birth, age or year of death: read before they are saved. A value that cannot be
 		// used (data "invalid") stays in its field with the reason; pedigree_form.save leaves the person's as it was.
 		var civilBefore = p.civil_name || '';
 		function readIdentity() {
 			var warn = [], dead = $('#id_status input:checked').val() === '1';
 			$('#id_age_label').text(dead ? lang.ed_age_death : lang.age);
 
-			// "Nom Prénom" is also the name while that one is a default name ("Index", "Père"), as in the table's box
+			// "Nom Prénom" together is also the name while that one is a default name ("Index", "Père"), as in the table's box
 			var civil = $.trim($('#id_civil_name').val()), name = $('#id_display_name').val();
 			if (civil && civil !== name && (isDefaultName(name, {name: p.name}) || (civilBefore && name === civilBefore))) {
 				$('#id_display_name').val(civil);
@@ -684,6 +690,12 @@ h += "<div class='nm-section'>" + esc(lang.diagnosticAge) + "</div><div class='n
 			$('#id_age').data('invalid', bad);
 			$('#id_identity_warn').text(warn.join(' ')).toggle(warn.length > 0);
 		}
+		$('#node_properties .nm-name-part').on('input change', function() {
+			$('#id_civil_name').val(joinCivilName($('#id_civil_last').val(), $('#id_civil_first').val()));
+		}).on('change', function() {	// as they are kept: "DUPONT", "Marie"
+			var parts = splitCivilName($('#id_civil_name').val());
+			$('#id_civil_last').val(parts.last); $('#id_civil_first').val(parts.first);
+		});
 		$('#node_properties input[type=radio], #node_properties input[type=checkbox], #node_properties input[type=text], #node_properties input[type=number]').change(function() {
 			readIdentity();
 			if (this.name === 'sex' && this.value !== p.sex && changeSex(this.value)) return;

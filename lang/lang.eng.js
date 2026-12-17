@@ -270,7 +270,9 @@ var lang = {
     probandSwith_cancel:"cancel",
 
     canRiskInfo: "CanRisk Info. ",
-    name_surname: "Name Surname",
+    civil_last_txt: "Last name",
+    civil_first_txt: "First name",
+    ed_tree_name: "Name shown on the pedigree",
     dbirth_txt: "Date of birth",
     sex_txt:"Sex",
     man_txt:"Man",

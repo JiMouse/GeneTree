@@ -221,13 +221,19 @@ if (document.getElementById('a4_toggle')) {
     try {
         var a4prefs = JSON.parse(localStorage.getItem(A4_PREFS_KEY) || '{}');
         opts.a4 = !!a4prefs.a4;
-        // labels of the print and of its preview (Format A4): numbers and legend unless chosen otherwise;
-        // the usual screen drawing keeps the names (screen_names)
+        // labels of the print and of its preview (Format A4): names unless chosen otherwise; the usual
+        // screen drawing always keeps the names (screen_names)
         opts.screen_names = true;
-        opts.name_mode = 'number';
+        opts.name_mode = 'name';
+        // Numbers were the default before version 2 of these choices, and were saved with any other choice
+        // (Format A4, comments): numbers saved then are not a choice of the user.
+        if (!(a4prefs.version >= 2) && a4prefs.name_mode === 'number') {
+            delete a4prefs.name_mode;
+            delete a4prefs.print_legend;
+        }
         if (['name', 'number', 'none'].indexOf(a4prefs.name_mode) >= 0) opts.name_mode = a4prefs.name_mode;
         opts.hide_default_names = !!a4prefs.hide_default_names;
-        // the legend of the numbers, ticked by default with the numbers (choices saved before it existed too)
+        // the legend of the numbers, ticked by default with the numbers
         opts.print_legend = ('print_legend' in a4prefs ? !!a4prefs.print_legend : opts.name_mode === 'number');
         // comments on the drawing: shown unless the user hid them
         opts.show_comments = ('show_comments' in a4prefs ? !!a4prefs.show_comments : true);
@@ -671,7 +677,7 @@ $(document).ready(function() {
     $( ".exportJson" ).click(function(event) {
         event.stopPropagation();
         event.stopImmediatePropagation();
-        // named after the index case ("Nom Prénom" of Ajouter des informations), if given
+        // named after the index case ("Nom" and "Prénom" of Ajouter des informations), if given
         let rows = JSON.parse(JSON.stringify(hot.getSourceData()));
         ExportJSON(rows, familyIdentifier(rows));
     });
@@ -1158,7 +1164,7 @@ $(document).ready(function() {
     if ($('#a4_toggle').length) {
         var saveA4Prefs = function () {
             try {
-                localStorage.setItem(A4_PREFS_KEY, JSON.stringify({a4: !!opts.a4, name_mode: opts.name_mode || 'name',
+                localStorage.setItem(A4_PREFS_KEY, JSON.stringify({version: 2, a4: !!opts.a4, name_mode: opts.name_mode || 'name',
                     hide_default_names: !!opts.hide_default_names, print_legend: !!opts.print_legend,
                     show_comments: opts.show_comments !== false}));
             } catch (e) {}
@@ -1411,6 +1417,8 @@ $(document).ready(function() {
 
 		addKeyToObject(indObj, indexRow, 'dbirth')
         addKeyToObject(indObj, indexRow, 'civil_name')
+        // the name typed takes the place of "Index", as in the tool
+        if (indObj[indexRow]['civil_name']) indObj[indexRow]['Name'] = indObj[indexRow]['civil_name'];
         indObj[indexRow]['Sex'] = $('input[name="index_sex"]:checked').val();
         addKeyToObject(indObj, indexRow, 'comment', 'form_id_comment');
 

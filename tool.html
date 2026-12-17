@@ -482,13 +482,26 @@
 							</div>
 							<div class="row">
 								<div class="col-sm-5 text-right field_label">
-									<label for="civil_name">
-										<span id="name_surname" class="lang"></span>
+									<label for="civil_last">
+										<span id="civil_last_txt" class="lang"></span>
 									</label>
 								</div>
 								<div class="field col-sm-6">
-									<input type="text" name="display_name" size="17" class="form-control valid"
-										maxlength="60" id="civil_name" aria-invalid="false">
+									<input type="text" size="17" class="form-control valid"
+										maxlength="60" id="civil_last" aria-invalid="false">
+									<!-- both fields together, "DUPONT Marie": the value saved -->
+									<input type="hidden" id="civil_name">
+								</div>
+							</div>
+							<div class="row">
+								<div class="col-sm-5 text-right field_label">
+									<label for="civil_first">
+										<span id="civil_first_txt" class="lang"></span>
+									</label>
+								</div>
+								<div class="field col-sm-6">
+									<input type="text" size="17" class="form-control valid"
+										maxlength="60" id="civil_first" aria-invalid="false">
 								</div>
 							</div>
 							<div class="row">
