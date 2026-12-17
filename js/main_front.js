@@ -232,7 +232,9 @@ if (document.getElementById('a4_toggle')) {
             delete a4prefs.print_legend;
         }
         if (['name', 'number', 'none'].indexOf(a4prefs.name_mode) >= 0) opts.name_mode = a4prefs.name_mode;
-        opts.hide_default_names = !!a4prefs.hide_default_names;
+        // the names GeneTree gave ("Oncle pat2"): hidden unless the user shows them. They were shown by default
+        // before version 3, and saved so with any other choice: not a choice of the user.
+        opts.hide_default_names = (a4prefs.version >= 3 && 'hide_default_names' in a4prefs ? !!a4prefs.hide_default_names : true);
         // the legend of the numbers, ticked by default with the numbers
         opts.print_legend = ('print_legend' in a4prefs ? !!a4prefs.print_legend : opts.name_mode === 'number');
         // comments on the drawing: shown unless the user hid them
@@ -1164,7 +1166,7 @@ $(document).ready(function() {
     if ($('#a4_toggle').length) {
         var saveA4Prefs = function () {
             try {
-                localStorage.setItem(A4_PREFS_KEY, JSON.stringify({version: 2, a4: !!opts.a4, name_mode: opts.name_mode || 'name',
+                localStorage.setItem(A4_PREFS_KEY, JSON.stringify({version: 3, a4: !!opts.a4, name_mode: opts.name_mode || 'name',
                     hide_default_names: !!opts.hide_default_names, print_legend: !!opts.print_legend,
                     show_comments: opts.show_comments !== false}));
             } catch (e) {}
