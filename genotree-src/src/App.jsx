@@ -19,7 +19,7 @@ import { ClinicalNotesModal } from './components/ClinicalNotesModal.jsx';
 import { FreeTextModal } from './components/FreeTextModal.jsx';
 import { HelpModal } from './components/HelpModal.jsx';
 import { HpoPickerModal } from './components/HpoPickerModal.jsx';
-import { loadPhenotypeCatalog, syncConditionsWithPhenotype } from './utils/phenotypeEngine.js';
+import { loadPhenotypeCatalog, syncConditionsWithPhenotype, PhenotypeEngine } from './utils/phenotypeEngine.js';
 import { CanRiskModal } from './components/CanRiskModal.jsx';
 import FloatingNodeMenu from './components/FloatingNodeMenu.jsx';
 import MergeModal from './components/MergeModal.jsx';
@@ -605,6 +605,8 @@ export default function GenoTreeApp({ onBack }) {
     const empty = !phenotype.diseases.length && !phenotype.hpo.length;
     pushToHistory({ ...data, individuals: data.individuals.map(ind => ind.name !== id ? ind : {
       ...ind, phenotype: empty ? undefined : phenotype, conditions: syncConditionsWithPhenotype(phenotype, ind, lang),
+      // every sign present in the table: those not pinned in the comment, "Scoliose (HPO)"
+      comment: PhenotypeEngine.commentWithHpo(ind.comment, phenotype, lang, PhenotypeEngine.ensurePhenotype(ind.phenotype)) || undefined,
     }) });
   };
 

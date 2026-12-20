@@ -15,7 +15,7 @@
     'use strict';
 
     // Shown beside the "beta" label in GeneTree and GenoTree: change it with the rules.
-    var UPDATED = '2026-12-17';
+    var UPDATED = '2026-12-20';
 
     // ------------------------------------------------------------------ text
 
@@ -141,6 +141,18 @@
         if (b <= a) return '';
         var s = this.norm.map[this.offs[a]], e = this.norm.map[this.offs[b - 1]] + 1;
         return this.norm.src.slice(s, e).replace(/([A-Za-zÀ-ÿ])-[ \t]*\r?\n[ \t]*(?=[a-zà-ÿ])/g, '$1').replace(/\s+/g, ' ').trim();   // "docu-\nmentée"
+    };
+
+    // The ranges of the original text this view is made of, [start, end[ each
+    View.prototype.sourceRanges = function () {
+        var out = [], map = this.norm.map;
+        for (var i = 0; i < this.offs.length; i++) {
+            var p = map[this.offs[i]], last = out[out.length - 1];
+            if (p == null) continue;
+            if (last && p >= last[0] && p <= last[1] + 1) last[1] = Math.max(last[1], p + 1);
+            else out.push([p, p + 1]);
+        }
+        return out;
     };
 
     function originalOf(norm, a, b) { return new View(norm, [[a, b]]).original(0, b - a); }
@@ -1009,10 +1021,17 @@
         }
         delete a.causeAt; delete a.causeNext;
         a.diseases.forEach(function (d) { delete d.at; });
+        // the HPO signs read in this piece of text (parseFamilyText with a phenotype engine): this person's
+        if (view.norm.hpo && view.norm.hpo.length) {
+            var mine = view.sourceRanges();
+            a.hpo = view.norm.hpo.filter(function (sp) {
+                return mine.some(function (r) { return sp.start >= r[0] && sp.end <= r[1] + 1; });
+            });
+        }
         return a;
     }
 
-    function hasAttributes(a) { return a.deceased || a.adopted || a.miscarriages || (a.terminations && a.terminations.length) || (a.stillbirths && a.stillbirths.length) || (a.pregnancies && a.pregnancies.length) || a.age != null || a.yob != null || a.civil || a.diseases.length > 0 || (a.genes || []).length > 0 || (a.notes || []).length > 0; }
+    function hasAttributes(a) { return (a.hpo || []).length > 0 || a.deceased || a.adopted || a.miscarriages || (a.terminations && a.terminations.length) || (a.stillbirths && a.stillbirths.length) || (a.pregnancies && a.pregnancies.length) || a.age != null || a.yob != null || a.civil || a.diseases.length > 0 || (a.genes || []).length > 0 || (a.notes || []).length > 0; }
     function merge(into, a) {
         if (a.diseases.some(function (d) { return d.cancer; }))
             into.diseases = into.diseases.filter(function (d) { return d.cancer || !/^(?:cancers?|k|tumeurs?|tumou?rs?|néo|neo)$/i.test(d.label); });
@@ -1021,6 +1040,7 @@
             into.deathAge = a.diseases.filter(function (d) { return d.elided && d.age != null; })[0].age;   // D1
         (a.genes || []).forEach(function (g) { into.genes = into.genes || []; if (into.genes.indexOf(g) < 0) into.genes.push(g); });
         (a.notes || []).forEach(function (g) { into.notes = into.notes || []; if (into.notes.indexOf(g) < 0) into.notes.push(g); });
+        (a.hpo || []).forEach(function (sp) { into.hpo = into.hpo || []; if (into.hpo.indexOf(sp) < 0) into.hpo.push(sp); });
         if (a.dbirth) { into.dbirth = a.dbirth; into.bday = a.bday; into.bmonth = a.bmonth; }
         if (a.deceased) into.deceased = true;
         if (a.adopted) into.adopted = true;
@@ -1193,11 +1213,16 @@
     // grade, stage, size, margins: kept in the comment, the table has only the name of the disease
     var PATHOLOGY = /\b(?:grades?|stades?|stage|gleason|sbr|isup|fuhrman|[cpy]{0,3}t[0-4](?:[a-d]|is)?(?:n[0-3x])?(?:m[01x])?|r[0-2]|her2|rh[+-]?|\d+(?:[.,\/]\d+)?\s*[mc]m)(?![a-z])/;
 
-    function parseFamilyText(text) {
+    // options.phenotype: the HPO engine (js/phenotype-core.js) with its catalogue loaded, options.lang 'fr' or 'en':
+    // the signs of the text are read too, each given to the person whose words hold it (attrs.hpo)
+    function parseFamilyText(text, options) {
+        options = options || {};
         // the header of a form is read apart, then left blank (same length: the positions stay those of the text)
         var form = formHeader(text);
         if (form) text = text.slice(0, form.start) + text.slice(form.start, form.end).replace(/./g, ' ') + text.slice(form.end);
         var norm = normalise(text);
+        var hpoSpans = readHpo(text, options);
+        norm.hpo = hpoSpans;
         var persons = [], unhandled = [], groups = [], indexSex = '', branch = '';
         // the last man / woman named and the person the previous sentence was about, for
         // "Il est décédé." after "Son père a eu un lymphome."
@@ -1917,7 +1942,7 @@
                     return;
                 }
                 var a = attributes(new View(norm, ranges));
-                if (t.saidOfFirst && a.diseases.length) { merge(t.saidOfFirst.attrs, { diseases: a.diseases }); a.diseases = []; }
+                if (t.saidOfFirst && a.diseases.length) { merge(t.saidOfFirst.attrs, { diseases: a.diseases, hpo: a.hpo }); a.diseases = []; delete a.hpo; }
                 var twinYear = t.twinsOnly && a.yob == null && new View(norm, ranges).text.match(/^\s*(?:en|in) ((?:19|20)\d\d)\b/);
                 if (twinYear) a.yob = +twinYear[1];                   // "deux jumelles en 2002"
                 if (a.sexLetter && t.targets.length === 1) {          // "Propositus (III.4) F 39": the Sexe column
@@ -1988,7 +2013,7 @@
                 }
                 // "Sa mère et sa sœur ont eu un cancer du sein à 45 et 50 ans": one each, in that order
                 if (!each && shared.length > 1 && a.diseases.length === shared.length && a.diseases.every(function (d) { return d.label === a.diseases[0].label && d.age != null; })) {
-                    shared.forEach(function (p, i) { var ai = JSON.parse(JSON.stringify(a)); ai.diseases = [a.diseases[i]]; merge(p.attrs, ai); });
+                    shared.forEach(function (p, i) { var ai = JSON.parse(JSON.stringify(a)); ai.diseases = [a.diseases[i]]; delete ai.hpo; merge(p.attrs, ai); });   // the signs: whose is not said (listed)
                 }
                 else if (each) t.targets.forEach(function (p, i) { if (hasAttributes(each[i])) merge(p.attrs, each[i]); });
                 else if (hasAttributes(a) && shared.length) shared.forEach(function (p) { merge(p.attrs, a); });
@@ -2089,7 +2114,54 @@
             if (hasOwn('prostate') && !hasOwn('ovary') && indexSex !== 'F') tableSex = 'M';
             else if (hasOwn('ovary') && !hasOwn('prostate') && indexSex !== 'M') tableSex = 'F';
         }
+        if (hpoSpans.length) placeHpo(hpoSpans, persons, function () { return role('index'); }, unhandled, norm.src);
         return { persons: persons, unhandled: unhandled, indexSex: indexSex, indexSexCivil: tableSex || civilSex || (id ? id.sex : ''), identity: id };
+    }
+
+    // ------------------------------------------------------------------ HPO signs
+
+    // The signs of the whole text, with their places in it (js/phenotype-core.js): none without the engine
+    function readHpo(text, options) {
+        var E = options.phenotype;
+        if (!E || typeof E.extractHpoFromText !== 'function' || (E.isLoaded && !E.isLoaded())) return [];
+        var lang = options.lang === 'en' || options.lang === 'eng' ? 'en' : 'fr';
+        var ex;
+        try { ex = E.extractHpoFromText(String(text || ''), { lang: lang }); } catch (e) { return []; }
+        // the cancers are the table's diseases already (Disease1..3): their HPO terms (Neoplasm, HP:0002664) are not repeated
+        return (ex.spans || []).filter(function (sp) {
+            var term = E.getTerm ? E.getTerm(sp.id, lang) : null;
+            return !(term && (term.systems || []).indexOf('0002664') >= 0);
+        }).map(function (sp) {
+            var term = E.getTerm ? E.getTerm(sp.id, lang) : null;
+            return { start: sp.start, end: sp.end, text: String(text || '').slice(sp.start, sp.end), id: sp.id, status: sp.status, isRelative: !!sp.isRelative, uncertain: !!sp.uncertain,
+                label: term ? (term.labelFr || term.label) : sp.id, labelEn: term ? (term.labelEn || term.label) : sp.id };
+        });
+    }
+
+    // Each sign goes to the people whose words hold it ("son frère a une épilepsie": the brother's). A sign said of
+    // nobody in particular goes to the index case when the engine reads it as the patient's ("Elle présente une
+    // hypotonie"); a doubt ("?", "possible"), a sign of a relative not placed, or a sign the engine gives a relative in
+    // the index case's own words: listed, not written (the clinician decides in the Phénotype HPO window).
+    function placeHpo(spans, persons, indexPerson, unhandled, src) {
+        var placed = [];
+        var listed = function (sp) {
+            if (unhandled.some(function (u) { return u.reason === 'hpo' && u.at === sp.start; })) return;
+            unhandled.push({ text: src.slice(sp.start, sp.end), reason: 'hpo', at: sp.start });
+        };
+        persons.forEach(function (p) {
+            var list = p.attrs.hpo || [];
+            p.attrs.hpo = list.filter(function (sp) {
+                placed.push(sp);
+                if (sp.uncertain || (p.role === 'index' && sp.isRelative)) { listed(sp); return false; }
+                return true;
+            });
+        });
+        spans.forEach(function (sp) {
+            if (placed.indexOf(sp) >= 0) return;
+            if (sp.isRelative || sp.uncertain) { listed(sp); return; }
+            var ix = indexPerson();
+            (ix.attrs.hpo = ix.attrs.hpo || []).push(sp);
+        });
     }
 
     // ------------------------------------------------------------------ plan
@@ -2335,6 +2407,36 @@
                 note(r, label);
             });
             if (a.civil && !r.civil_name) { r.civil_name = a.civil; note(r, a.civil); }
+            // HPO signs (parseFamilyText with the phenotype engine): in the person's phenotype, as the Phénotype HPO window
+            // records them, and always visible in the table:
+            //  - a sign present goes into the first free column Pathologie 1..3, pinned (on the drawing, and the window keeps
+            //    it there); one the text has written already as a disease ("épilepsie") is pinned where it is;
+            //  - when the three columns are taken (cancers first): in the comment, "Scoliose (HPO)" (drawn under the symbol);
+            //  - an excluded sign ("Pas de microcéphalie"): in the record and the preview only, not drawn.
+            var flat = function (x) { return normalise(String(x || '')).text.replace(/[^a-z0-9]+/g, ' ').trim(); };
+            var shownDiseases = [1, 2, 3].map(function (i) { return flat(r['Disease' + i]); }).filter(Boolean);
+            var english = ctx.lang === 'en' || ctx.lang === 'eng';
+            (a.hpo || []).forEach(function (sp) {
+                var ph = r.phenotype && typeof r.phenotype === 'object' ? r.phenotype : { diseases: [], hpo: [] };
+                ph.diseases = Array.isArray(ph.diseases) ? ph.diseases : [];
+                ph.hpo = Array.isArray(ph.hpo) ? ph.hpo : [];
+                var known = ph.hpo.filter(function (h) { return h.id === sp.id; })[0];
+                if (known && known.status === sp.status) return;   // the same text applied twice
+                var shown = english ? sp.labelEn : sp.label, present = sp.status === 'present', pin = false;
+                if (present && [sp.text, sp.label, sp.labelEn].some(function (x) { return shownDiseases.indexOf(flat(x)) >= 0; })) pin = true;
+                else if (present) {
+                    for (var j = 1; j <= 3 && !pin; j++) {
+                        if (!r['Disease' + j]) { r['Disease' + j] = shown; r['Age' + j] = ''; shownDiseases.push(flat(shown)); pin = true; }
+                    }
+                }
+                if (known) { known.status = sp.status; known.pin = pin; }
+                else ph.hpo.push({ id: sp.id, label: sp.label, labelEn: sp.labelEn, status: sp.status, pin: pin });
+                r.phenotype = ph;
+                var said = String(t(present ? 'ft_hpo' : 'ft_hpoNot', present ? '{label} (HPO)' : 'pas de {label} (HPO)')).replace('{label}', function () { return shown; });
+                var had = String(r.comment || '').split(/\s*,\s*/).indexOf(said) >= 0 || (said.indexOf(',') >= 0 && String(r.comment || '').indexOf(said) >= 0);   // "Petit nez court, triangulaire (HPO)"
+                if (present && !pin && !had) r.comment = (r.comment ? r.comment + ', ' : '') + said;
+                note(r, said);
+            });
             // "BRCA2+": in the comment (the table has no column for it; the CanRisk test type is not said);
             // "AVP", "sigmoïdectomie pour inflammation (53)": there too
             (a.genes || []).concat(a.notes || []).forEach(function (g) {
