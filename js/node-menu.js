@@ -42,7 +42,7 @@
 
 	function current(opts) { return gtHistory.current(opts); }
 
-	function person(opts, name) { return pedigree_util.getNodeByName(current(opts), name); }
+	function person(opts, name) { return family.get(current(opts), name); }
 
 	// a person and all his/her ancestors (names)
 	function lineage(dataset, name) {
@@ -51,7 +51,7 @@
 			var n = todo.pop();
 			if (seen[n]) continue;
 			seen[n] = true;
-			var p = pedigree_util.getNodeByName(dataset, n);
+			var p = family.get(dataset, n);
 			if (p && p.mother) todo.push(p.mother);
 			if (p && p.father) todo.push(p.father);
 		}
@@ -68,7 +68,7 @@
 	function apply(change, keepOpen) {
 		var opts = state.opts, name = state.name;
 		var dataset = ptree.copy_dataset(current(opts));
-		var node = pedigree_util.getNodeByName(dataset, name);
+		var node = family.get(dataset, name);
 		var moved = {dx: state.dx, dy: state.dy};
 		NodeMenu.close();
 		change(dataset, node, opts);
@@ -160,10 +160,10 @@
 		}
 		endLink();
 		// as the partner line of the drawing: a child of unknown sex ties the couple
-		var child = {name: ptree.makeid(4), sex: 'U',
+		var child = {name: family.makeId(dataset), sex: 'U',
 			mother: from.sex === 'F' ? from.name : other.name,
 			father: from.sex === 'F' ? other.name : from.name};
-		dataset.splice(pedigree_util.getIdxByName(dataset, from.name) + 1, 0, child);
+		dataset.splice(family.idx(dataset, from.name) + 1, 0, child);
 		opts.dataset = dataset;
 		ptree.rebuild(opts);
 		$(document).trigger('fhChange', [opts]);

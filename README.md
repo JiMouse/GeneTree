@@ -87,7 +87,7 @@ npm run build      # optional: the compiled site, in genotree-src/dist/
 - `js/user-interface.js`: the patient interface's logic.
 - `js/layout.js`, `js/relationship-geometry.js`, `js/family.js`: where the people stand, the lines between them, adding and deleting people (shared with GenoTree, written for GeneTree).
 - `js/history.js`, `js/toolbar.js`, `js/zoom.js`, `js/nodes.js`, `js/person-form.js`, `js/export.js`: Undo and Redo, the buttons above the drawing, moving and zooming it, clicks on the people and their editor, saving the editor, the picture, SVG file and print (written for GeneTree).
-- `js/pedigree.js`, `js/canrisk_file.js`…: symbols and texts of the drawing, the CanRisk format, adapted from pedigreejs (being replaced, see `docs/moteur-dessin.md`).
+- `js/pedigree.js`, `js/canrisk_file.js`: symbols and texts of the drawing, Format A4 and the print legend; the CanRisk format (pedigreejs at first, written again for GeneTree, see `docs/moteur-dessin.md`).
 - `lang/`: texts and text generation in French (`*.fr.js`) and English (`*.eng.js`).
 - `package/`: third-party libraries, served locally.
 

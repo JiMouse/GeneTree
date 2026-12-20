@@ -168,7 +168,7 @@ $(document).ready(function(){
 	});
 	// from the drawing: the person of the editor (js/nodes.js)
 	window.openPersonInfoById = function(name) {
-		let i = pedigree_util.getIdxByName(gtHistory.current(opts), name);
+		let i = family.idx(gtHistory.current(opts), name);
 		if(window.tableTreeSync) tableTreeSync.toTable();	// someone just added on the drawing
 		let rows = hot.getSourceData(), row = rows.findIndex(function(r) { return String(r.IndivID) === String(name); });
 		// added on the drawing: the Id. made there became a number in the table, the rows keep their order
@@ -534,23 +534,15 @@ $(document).ready(function(){
 		showMht();
 	});
 
-	$("#select_all_gene_tests").on('change', function (e) {
-		if(this.value === "S") {
-			// select all mutation search to be negative
-			$("#gene_test").find("select[name$='_gene_test']").val("S").change();
-			$("#gene_test").find("select[name$='_gene_test_result']").val("N").change();
-		} else if(this.value === "T") {
-			// select all direct gene tests to be negative
-			$("#gene_test").find("select[name$='_gene_test']").val("T").change();
-			$("#gene_test").find("select[name$='_gene_test_result']").val("N").change();
-		} else if(this.value === "N") {
-			// select all gene tests to be negative
-			$("#gene_test").find("select[name$='_gene_test_result']").val("N").change();
-		} else if(this.value === "reset") {
-			$("#gene_test").find("select[name$='_gene_test']").val("-").change();
-			$("#gene_test").find("select[name$='_gene_test_result']").val("-").change();
-		}
+	// "All the genes": S (searched) or T (direct test), negative; N: every result negative; reset: nothing
+	$('#select_all_gene_tests').on('change', function () {
+		var tests = $('#gene_test').find("select[name$='_gene_test']"), results = $('#gene_test').find("select[name$='_gene_test_result']");
+		var set = {S: ['S', 'N'], T: ['T', 'N'], N: [null, 'N'], reset: ['-', '-']}[this.value];
+		if(!set) return;
+		if(set[0] !== null) tests.val(set[0]).change();
+		results.val(set[1]).change();
 	});
+
 
 
 });
