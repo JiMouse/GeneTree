@@ -6,7 +6,7 @@ function getPatho(obj, i,text_neg, text_pos) {
       tag = '_diagnosis_age',
       result = '';
   
-  let comment = (obj[i].hasOwnProperty('comment') ? ' ('+obj[i].comment+')' : '')
+  let comment = (String(obj[i].comment == null ? '' : obj[i].comment).trim() ? ' ('+obj[i].comment+')' : '')   // an empty comment: no "()"
   if (!keys.length) return text_neg + comment
 
   for (var j = 0; j < keys.length; j++) {

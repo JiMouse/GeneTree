@@ -937,7 +937,7 @@ const mfiuCheck = async (page, opt, words, labels) => {
   expect(back.length === 2 && back.every(x => x.indexOf(opt + '/') === 0), 'table: ' + JSON.stringify(back));
 };
 test('32. MFIU: drawn as Bennett (symbol of the sex, struck through, SB), told apart in the story, kept in the table', 'fr', async (page, alerts) => {
-  await mfiuCheck(page, 'MFIU', /un fils \(8 ans\), 2 MFIU/, ['MFIU 26 SA', 'MFIU']);
+  await mfiuCheck(page, 'MFIU', /un fils né en 2018 \(8 ans\), 2 MFIU/, ['MFIU 26 SA', 'MFIU']);   // the year of birth told since 16/12
   expect(!alerts.length, 'alerts: ' + alerts.join(' | '));
 });
 test('32b. same in English ("stillbirth", "SB 26 wk")', 'eng', async (page) => { await mfiuCheck(page, 'stillbirth', /2 stillbirths/, ['SB 26 wk', 'SB']); });
