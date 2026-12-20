@@ -76,6 +76,10 @@ var lang = {
     ft_reason_side:"paternal or maternal side?",
     ft_reason_sex:"sex to be given",
     ft_reason_sibship:"more brothers and sisters named than counted: is the index case one of them?",
+    ft_reason_hpo:"HPO sign: whose, or present? To enter in the HPO phenotype window",
+    ft_hpo:"{label} (HPO)",
+    ft_hpoNot:"no {label} (HPO)",
+    freeTextLoadingHpo:"Loading the HPO catalogue…",
     freeTextUnhandled:"Not added (enter them in the table): ",
     freeTextDictateText:"Dictate",
     dictStop:"Stop",
@@ -143,6 +147,8 @@ var lang = {
     stillbirth:'stillbirth',            // stillbirth (Bennett: symbol of the sex, struck through, "SB")
     stillbirth_label:'SB',              // under the symbol, with the term: "SB 26 wk"
     stillbirth_term:'wk',
+    hpo_sign:'HPO sign',                // under the symbol: "+ 1 HPO sign", "+ 11 HPO signs" (the comment's signs)
+    hpo_signs:'HPO signs',
     adopted_in:'adopted',
     mztwin:"mztwin",
     dztwin:"dztwin",

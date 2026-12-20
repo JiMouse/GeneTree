@@ -975,6 +975,39 @@
       phenotype.hpo.filter(function (h) { return h.pin; }).length < 2;
   }
 
+  // A sign added by hand or from the free text is pinned while a column Pathologie 1..3 is free: the conditions
+  // that are not the record's (manual: cancers...), the diseases and the signs pinned already take one each.
+  // The others go into the comment (commentWithHpo), so that every sign present is in the table.
+  function hasFreeColumn(phenotype, manual) {
+    var p = ensurePhenotype(phenotype);
+    var used = (manual || []).length +
+      p.diseases.filter(function (d) { return d.status !== 'excluded' && d.pin !== false; }).length +
+      p.hpo.filter(function (h) { return h.status === 'present' && h.pin === true; }).length;
+    return used < 3;
+  }
+
+  // The comment of the table with the record's signs not pinned: "suivie, Scoliose (HPO), Strabisme (HPO)".
+  // Its "... (HPO)" are the record's: those of before (previous, or any) are taken out, those present and not
+  // pinned now written at the end; the rest of the comment stays as it was written.
+  function commentWithHpo(comment, phenotype, lang, previous) {
+    var p = ensurePhenotype(phenotype), before = ensurePhenotype(previous);
+    var isFr = lang !== 'en' && lang !== 'eng';
+    var c = String(comment == null ? '' : comment);
+    var esc = function (x) { return x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); };
+    var cut = function (pattern) {
+      c = c.replace(new RegExp('(^|,)\\s*' + pattern + '\\s*(?=,|$)', 'g'), '$1');
+    };
+    // the names of the record first (one may hold a comma: "Petit nez court, triangulaire"), then any other
+    p.hpo.concat(before.hpo).forEach(function (h) {
+      [h.label, h.labelEn].filter(Boolean).forEach(function (l) { cut('(?:(?:pas de|no) )?' + esc(l) + ' \\(HPO\\)'); });
+    });
+    cut('[^,]*\\(HPO\\)');
+    c = c.replace(/(?:\s*,)+\s*(?=,|$)/g, '').replace(/^\s*,\s*/, '').trim();
+    var add = p.hpo.filter(function (h) { return h.status === 'present' && h.pin !== true; })
+      .map(function (h) { return (isFr ? (h.label || h.labelEn) : (h.labelEn || h.label)) + ' (HPO)'; });
+    return (c && add.length ? c + ', ' : c) + add.join(', ');
+  }
+
   function ensurePhenotype(rawPhenotype, fallbackConditions) {
     var p = rawPhenotype && typeof rawPhenotype === 'object'
       ? {
@@ -1310,6 +1343,8 @@
     extractHpoFromText: extractHpoFromText,
     ensurePhenotype: ensurePhenotype,
     defaultPin: defaultPin,
+    hasFreeColumn: hasFreeColumn,
+    commentWithHpo: commentWithHpo,
     buildPinnedConditions: buildPinnedConditions,
     formatPrescriptionHpo: formatPrescriptionHpo,
     formatClinicalSummary: formatClinicalSummary,

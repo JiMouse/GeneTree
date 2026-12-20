@@ -77,6 +77,10 @@ var lang = {
     ft_reason_side:"côté paternel ou maternel ?",
     ft_reason_sex:"sexe à préciser",
     ft_reason_sibship:"plus de frères et sœurs cités que comptés : la personne index est-elle l\'une d\'elles ?",
+    ft_reason_hpo:"signe HPO : de qui, ou présent ? À saisir dans la fenêtre Phénotype HPO",
+    ft_hpo:"{label} (HPO)",
+    ft_hpoNot:"pas de {label} (HPO)",
+    freeTextLoadingHpo:"Chargement du catalogue HPO…",
     freeTextUnhandled:"Non ajoutés (à saisir dans le tableau) : ",
     freeTextDictateText:"Dicter",
     dictStop:"Arrêter",
@@ -144,6 +148,8 @@ var lang = {
     stillbirth:'MFIU',            // mort fœtale in utero (Bennett: symbol of the sex, struck through, "SB")
     stillbirth_label:'MFIU',      // under the symbol, with the term: "MFIU 26 SA"
     stillbirth_term:'SA',
+    hpo_sign:'signe HPO',         // under the symbol: "+ 1 signe HPO", "+ 11 signes HPO" (the comment's signs)
+    hpo_signs:'signes HPO',
     adopted_in:'Adopté',
     mztwin:"JumMZ",
     dztwin:"JumDZ",

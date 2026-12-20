@@ -112,6 +112,8 @@
       next[k] = next[k] === undefined ? a : next[k] + ', ' + (a || '?');
     });
     next.phenotype = state.draft.diseases.length || state.draft.hpo.length ? JSON.parse(JSON.stringify(state.draft)) : '';
+    // every sign present in the table: those not pinned in the comment, "Scoliose (HPO)"
+    next.comment = Engine.commentWithHpo(row.comment, state.draft, langCode(), state.initialPhenotype);
 
     var changes = Object.keys(next)
       .filter(function (k) { return !sameJson(next[k] === '' ? null : next[k], row[k] === '' ? null : row[k]); })
@@ -197,7 +199,7 @@
         label: term.labelFr || term.label,
         labelEn: term.labelEn || term.label,
         status: status,
-        pin: status === 'present' && Engine.defaultPin(state.draft),
+        pin: status === 'present' && Engine.hasFreeColumn(state.draft, state.manual),   // a free column, else the comment
       });
     }
   }
