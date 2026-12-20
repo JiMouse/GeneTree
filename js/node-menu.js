@@ -90,20 +90,20 @@
 	// ---------- actions ----------
 
 	function addParents() {
-		apply(function (dataset, node, opts) { opts.dataset = dataset; ptree.addparents(opts, dataset, node.name); }, true);
+		apply(function (dataset, node) { family.addParents(dataset, node.name); }, true);
 	}
 	function addPartner() {
-		apply(function (dataset, node, opts) { ptree.addpartner(opts, dataset, node.name); }, true);
+		apply(function (dataset, node) { family.addPartner(dataset, node.name); }, true);
 	}
 	function addSibling(sex, twin) {
-		apply(function (dataset, node) { ptree.addsibling(dataset, node, sex, false, twin); }, true);
+		apply(function (dataset, node) { family.addSibling(dataset, node.name, sex, false, twin); }, true);
 	}
 	function addChild(sex) {
-		apply(function (dataset, node) { ptree.addchild(dataset, node, sex, 1); }, true);
+		apply(function (dataset, node) { family.addChild(dataset, node.name, sex, 1); }, true);
 	}
 	function addFetus(type, weeks) {
 		apply(function (dataset, node) {
-			var c = ptree.addchild(dataset, node, 'U', 1)[0];
+			var c = family.addChild(dataset, node.name, 'U', 1)[0];
 			if (type === 'miscarriage') c.miscarriage = true;
 			if (type === 'termination') { c.termination = true; c.status = 1; }
 			if (type === 'stillbirth') { c.stillbirth = true; c.status = 1; }
@@ -114,7 +114,7 @@
 		var opts = state.opts, name = state.name;
 		var dataset = ptree.copy_dataset(current(opts));
 		NodeMenu.close();
-		ptree.delete_node_dataset(dataset, pedigree_util.getNodeByName(dataset, name), opts, function (opts, dataset) {
+		ptree.delete_person(opts, dataset, name, function (opts, dataset) {
 			opts.dataset = dataset;
 			ptree.rebuild(opts);
 			$(document).trigger('fhChange', [opts]);
@@ -198,13 +198,14 @@
 
 		var add = el('div', 'nm-section' + (docked ? ' nm-first' : ''), t('nm_add'));
 		m.appendChild(add);
-		if (p.noparents || p.top_level)
+		// (js/family.js: the parents given by pedigreejs to a partner, noparents, are not his/her parents)
+		if (!family.realParents(dataset, p))
 			m.appendChild(button('nm-full', 'fa-level-up', t('nm_parents'), addParents));
-		var partners = (d.data.parent_node || []).length;
+		var partners = family.partnersOf(dataset, p.name).length;
 		if (partners <= 1)
 			m.appendChild(button('nm-full', 'fa-user-plus', t('nm_partner'), addPartner));
 
-		var hasParents = p.mother && !p.noparents;
+		var hasParents = !!family.realParents(dataset, p);
 		if (hasParents) {
 			var sib = el('div', 'nm-row');
 			sib.appendChild(button('nm-m', 'fa-user-plus', t('nm_brother'), function () { addSibling('M'); }));

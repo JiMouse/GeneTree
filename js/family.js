@@ -1,0 +1,230 @@
+// Editing a family on its list of people (GeneTree's tool.html, the pages of docs/): add parents, a partner,
+// a brother or sister, children, twins; delete a person with the branch that would be left hanging.
+//
+// No tree: pedigreejs's d3.hierarchy (ptree.roots) is no longer needed to edit. The list is the drawing's dataset
+// (pedigreejs's keys: name, sex, father, mother, mztwin, dztwin, proband...). Its "noparents" people may carry the
+// parents of their partner, given by pedigreejs to place them (FormatToPedigreeJS): those are not real parents, and
+// every function here reads them as none. The people it adds have only real parents: a person without parents is
+// written top_level (the first generation) or noparents (married in), with no parents given.
+//
+//   family.realParents(ds, p)        [father, mother] names, or null
+//   family.childrenOf(ds, name)      the real children
+//   family.partnersOf(ds, name)      the names of his/her partners (a couple: a child in common)
+//   family.addChild / addSibling / addParents / addPartner
+//   family.deletePlan(ds, name)      {remove, extra, locked}: as the table deletes (js/hotTable.js)
+//   family.remove(ds, names)         the dataset without them, twins checked
+//   family.consanguineous(ds, a, b)  an ancestor in common
+(function (root, factory) {
+	var api = factory();
+	if (typeof module === 'object' && module.exports) module.exports = api;
+	if (root) root.family = api;
+}(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+	'use strict';
+
+	function idx(ds, name) {
+		for (var i = 0; i < ds.length; i++) if (ds[i].name === name) return i;
+		return -1;
+	}
+	function get(ds, name) { var i = idx(ds, name); return i < 0 ? null : ds[i]; }
+	function makeId(ds) {
+		var abc = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz', id;
+		do {
+			id = '';
+			for (var i = 0; i < 4; i++) id += abc.charAt(Math.floor(Math.random() * abc.length));
+		} while (get(ds, id));
+		return id;
+	}
+
+	// [father, mother] when both are in the list and are real parents (not those of a partner)
+	function realParents(ds, p) {
+		if (!p || p.noparents || !p.father || !p.mother) return null;
+		return get(ds, p.father) && get(ds, p.mother) ? [p.father, p.mother] : null;
+	}
+	function childrenOf(ds, name) {
+		return ds.filter(function (c) {
+			var pr = realParents(ds, c);
+			return pr && (pr[0] === name || pr[1] === name);
+		});
+	}
+	function partnersOf(ds, name) {
+		var out = [];
+		childrenOf(ds, name).forEach(function (c) {
+			var other = (c.father === name ? c.mother : c.father);
+			if (out.indexOf(other) < 0) out.push(other);
+		});
+		return out;
+	}
+	function siblingsOf(ds, p) {
+		var pr = realParents(ds, p);
+		if (!pr) return [];
+		return ds.filter(function (q) {
+			var qp = realParents(ds, q);
+			return q !== p && qp && qp[0] === pr[0] && qp[1] === pr[1];
+		});
+	}
+	function ancestors(ds, name) {
+		var seen = {}, todo = [name];
+		while (todo.length) {
+			var n = todo.pop(), p = get(ds, n), pr = realParents(ds, p);
+			if (!pr) continue;
+			pr.forEach(function (a) { if (!seen[a]) { seen[a] = true; todo.push(a); } });
+		}
+		return seen;
+	}
+	function consanguineous(ds, a, b) {
+		var A = ancestors(ds, a), B = ancestors(ds, b);
+		return Object.keys(A).some(function (n) { return B[n]; });
+	}
+
+	// a new id of twins (1..9, A), as pedigreejs gave them
+	function twinId(ds, type) {
+		var ids = [1, 2, 3, 4, 5, 6, 7, 8, 9, 'A'];
+		ds.forEach(function (p) { if (p[type]) { var k = ids.indexOf(p[type]); if (k > -1) ids.splice(k, 1); } });
+		return ids.length ? ids[0] : undefined;
+	}
+	function makeTwins(ds, p, q, type) {
+		if (!p[type]) p[type] = twinId(ds, type);
+		if (!p[type]) return false;
+		q[type] = p[type];
+		if (p.yob) q.yob = p.yob;
+		if (p.age && (p.status == 0 || !p.status)) q.age = p.age;
+		return true;
+	}
+	// a twin alone (the other deleted): no longer a twin
+	function checkTwins(ds) {
+		['mztwin', 'dztwin'].forEach(function (type) {
+			ds.forEach(function (p) {
+				if (p[type] && ds.filter(function (q) { return q[type] == p[type]; }).length < 2) delete p[type];
+			});
+		});
+	}
+
+	// a person without parents of his/her own: the first generation (top_level) or married in (noparents)
+	function founder(sex, like) {
+		var p = {name: null, sex: sex};
+		if (like && like.top_level) p.top_level = true; else p.noparents = true;
+		return p;
+	}
+
+	// a brother or sister, next to the person (lhs: on the left); a twin with twin 'mztwin' or 'dztwin'
+	function addSibling(ds, name, sex, lhs, twin) {
+		var p = get(ds, name), pr = realParents(ds, p);
+		var s = {name: makeId(ds), sex: sex};
+		if (pr) { s.father = pr[0]; s.mother = pr[1]; }
+		else if (p.top_level) s.top_level = true;
+		else s.noparents = true;
+		if (twin) makeTwins(ds, p, s, twin);
+		var i = idx(ds, name);
+		ds.splice(lhs ? Math.max(i, 0) : i + 1, 0, s);
+		return s;
+	}
+
+	// n children (a twin: 'mztwin' or 'dztwin'), with the partner of the first children, or a new partner
+	function addChild(ds, name, sex, n, twin) {
+		var p = get(ds, name), kids = childrenOf(ds, name), partner, at;
+		n = n || 1;
+		if (!kids.length) {
+			var q = founder(p.sex === 'F' ? 'M' : 'F', p);
+			q.name = makeId(ds);
+			var i = idx(ds, name);
+			ds.splice(p.sex === 'F' ? i : i + 1, 0, q);   // the man on the left
+			partner = q.name;
+			at = idx(ds, name) + (p.sex === 'F' ? 1 : 2);
+		} else {
+			partner = (kids[0].father === name ? kids[0].mother : kids[0].father);
+			at = idx(ds, kids[0].name);
+		}
+		var id = twin ? twinId(ds, twin) : undefined, out = [];
+		for (var k = 0; k < n; k++) {
+			var c = {name: makeId(ds), sex: sex,
+				mother: p.sex === 'F' ? name : partner, father: p.sex === 'F' ? partner : name};
+			if (twin) c[twin] = id;
+			ds.splice(at, 0, c);
+			out.push(c);
+		}
+		return out;
+	}
+
+	// a father and a mother for someone who has none (or only those of a partner)
+	function addParents(ds, name) {
+		var p = get(ds, name);
+		if (realParents(ds, p)) return null;
+		var fa = {name: makeId(ds), sex: 'M'}, mo;
+		fa.top_level = true;
+		ds.splice(idx(ds, name), 0, fa);
+		mo = {name: makeId(ds), sex: 'F', top_level: true};
+		ds.splice(idx(ds, name), 0, mo);
+		p.father = fa.name;
+		p.mother = mo.name;
+		delete p.noparents;
+		delete p.top_level;
+		return [fa, mo];
+	}
+
+	// a partner, married in, and a son: a couple is drawn through a child (as pedigreejs and GenoTree do)
+	function addPartner(ds, name) {
+		var p = get(ds, name);
+		var q = founder(p.sex === 'F' ? 'M' : 'F', p);
+		q.name = makeId(ds);
+		if (q.top_level) { delete q.top_level; q.noparents = true; }
+		var i = idx(ds, name);
+		ds.splice(p.sex === 'F' ? i : i + 1, 0, q);
+		var c = {name: makeId(ds), sex: 'M',
+			mother: p.sex === 'F' ? name : q.name, father: p.sex === 'F' ? q.name : name};
+		ds.splice(idx(ds, name) + (p.sex === 'F' ? 1 : 2), 0, c);
+		return [q, c];
+	}
+
+	// the index case and all his/her ancestors: they cannot be deleted (the tree could no longer be drawn)
+	function indexLine(ds) {
+		var start = ds.filter(function (p) { return p.proband; })[0] || ds[0], keep = {};
+		if (!start) return keep;
+		keep[start.name] = true;
+		Object.keys(ancestors(ds, start.name)).forEach(function (n) { keep[n] = true; });
+		return keep;
+	}
+	// what deleting these people takes with them, as the table does (js/hotTable.js, beforeRemoveRow): their
+	// descendants, then the partners without parents all of whose children go
+	function deletePlan(ds, names) {
+		names = [].concat(names);
+		var line = indexLine(ds), locked = names.filter(function (n) { return line[n]; });
+		if (locked.length) return {locked: locked, remove: [], extra: []};
+		var remove = {};
+		names.forEach(function (n) { remove[n] = true; });
+		var queue = names.slice();
+		while (queue.length) {
+			childrenOf(ds, queue.shift()).forEach(function (c) {
+				if (!remove[c.name] && !line[c.name]) { remove[c.name] = true; queue.push(c.name); }
+			});
+		}
+		var more = true;
+		while (more) {
+			more = false;
+			ds.forEach(function (p) {
+				if (remove[p.name] || line[p.name] || realParents(ds, p)) return;
+				var kids = childrenOf(ds, p.name);
+				if (kids.length && kids.every(function (k) { return remove[k.name]; })) { remove[p.name] = true; more = true; }
+			});
+		}
+		var all = ds.filter(function (p) { return remove[p.name]; }).map(function (p) { return p.name; });
+		return {locked: [], remove: all, extra: all.filter(function (n) { return names.indexOf(n) < 0; })};
+	}
+	function remove(ds, names) {
+		var gone = {};
+		[].concat(names).forEach(function (n) { gone[n] = true; });
+		var out = ds.filter(function (p) { return !gone[p.name]; });
+		// a partner whose parents were those of someone deleted: no longer given them
+		out.forEach(function (p) {
+			if (p.noparents && ((p.father && gone[p.father]) || (p.mother && gone[p.mother]))) { delete p.father; delete p.mother; }
+		});
+		checkTwins(out);
+		return out;
+	}
+
+	return {
+		get: get, idx: idx, makeId: makeId, realParents: realParents, childrenOf: childrenOf, partnersOf: partnersOf,
+		siblingsOf: siblingsOf, ancestors: ancestors, consanguineous: consanguineous, indexLine: indexLine,
+		addSibling: addSibling, addChild: addChild, addParents: addParents, addPartner: addPartner,
+		deletePlan: deletePlan, remove: remove, checkTwins: checkTwins, makeTwins: makeTwins
+	};
+}));
