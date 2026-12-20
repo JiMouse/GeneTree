@@ -77,19 +77,6 @@
     return token;
   }
 
-  function tokenizeMeaningful(normStr) {
-    if (!normStr) return [];
-    var parts = normStr.split(' ');
-    var out = [];
-    for (var i = 0; i < parts.length; i++) {
-      var w = parts[i];
-      if (!w || STOP_WORDS.has(w)) continue;
-      if (w.length < 2 && !/^\d$/.test(w)) continue;
-      out.push(stemToken(w));
-    }
-    return out;
-  }
-
   function formatHpoId(codeOrId) {
     var m = /(?:HP[_:]|^)(\d{7})$/i.exec(String(codeOrId || '').trim());
     if (m) return 'HP:' + m[1];

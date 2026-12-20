@@ -213,13 +213,6 @@ function UpdateNullKey(o,i) {
 
 }
 
-function hasParentsPedigreeJS(row){//obj[i]
-    return (row.hasOwnProperty('father')
-    && row.father != '0'
-    || row.hasOwnProperty('mother')
-    && row.mother != '0');
-}
-
 // The generations of the family for the drawing (the format the drawing reads, after FormatToPedigreeJS):
 //  - level: how many generations of ancestors a person has above him/her, the two parents of a couple on the
 //    same level (the higher one), counted twice over the family so that a level found late reaches the founders;
@@ -551,69 +544,6 @@ function getPartner(o,i) {
         parent = (o[child]['father']==o[i]['name'] ? 'mother' : 'father' );
     
     return o[child][parent];
-}
-
-function getChildFromHot(obj,row) { //IndivID FathID MothID Sex
-    for (let j = 0; j < obj.length; j++) {
-        if (obj[j]['FathID']==obj[row]['IndivID'] | obj[j]['MothID']==obj[row]['IndivID']) {
-            let result = [{'index':j,
-                            'name':obj[j]['IndivID']
-                        }];
-            return result;
-        };
-    };
-}
-
-function getPartnerFromHot(obj,row) {
-    if (typeof getChildFromHot(obj,row) === 'undefined') return 'undefined';
-    let child = getChildFromHot(obj,row)[0].index,
-        parent = (obj[child]['FathID']==obj[row]['IndivID'] ? 'MothID' : 'FathID' );
-    
-    return obj[child][parent];
-}
-
-function getPartnersFromHot(obj, row) {
-    let children = [];
-    for (let j = 0; j < obj.length; j++) {
-        if (obj[j]['FathID']==obj[row]['IndivID'] | obj[j]['MothID']==obj[row]['IndivID']) {
-            children.push(j);
-        };
-    };
-
-    if (children == []) return 'undefined';
-    let partners = [];
-    for (let c = 0; c < children.length; c++) {
-        let child = children[c];
-        let parent = (obj[child]['FathID']==obj[row]['IndivID'] ? 'MothID' : 'FathID' );
-        if(!partners.includes(obj[child][parent])) partners.push(obj[child][parent])
-    }
-    return partners
-}
-
-
-function getChildListFromHot(obj,row) { //to do
-    let child,
-        child1 = [],
-        child2 = [],
-        fath,
-        moth,
-        sex = obj[row].sex;
-    var fcs1=0, fcs2=0; //miscarriage
-    var img1=0, img2=0; //termination
-    //grossesse : obj[k].sex == "U"
-  
-    for (var k = 0; k < obj.length; k++) {
-      if (obj[k].sex == "U" || obj[k].hasOwnProperty('noparents')) continue
-      if (obj[k]['FathID'] == obj[row]['IndivID'] || obj[k]['MothID'] == obj[row]['name']) {
-        if (typeof fath === 'undefined') {
-            let fath = obj[k]['father'],
-                moth = obj[k]['mother'];
-            child1.push(k);
-        } else if(fath != obj[k]['father'] || moth != obj[k]['mother']) { //si 2ième union
-          child1.push(k);
-        } else child1.push(k)
-      };
-    };
 }
 
 // Today's date for file names: 2026-12-09 (two-digit month and day, so files sort by date)
@@ -975,16 +905,6 @@ function getName(i, tableData, rowData) { //JSONData, table format
     return result
 }
 
-function displayName(JSONData) {
-    var obj = typeof JSONData != 'object' ? JSON.parse(JSONData) : JSONData,
-        names = [];
-    for (var i = 0; i < obj.length; i++) {
-        result = getName(i, obj);
-        names.push([result]);
-    }
-    hot.populateFromArray(0, 1, names);
-}
-
   function copyToClipboard(element) {
     var copy = $('#'+element).clone();
     if (element === 'story' && $('#story').hasClass('story-no-codes')) copy.find('.story-code').remove();   // the codes not shown are not copied
@@ -1173,37 +1093,20 @@ function createFamily(famObj, hotObj){
     hot.loadData(obj);
   }
 
-  function createjscssfile(filename, filetype){
-    if (filetype=="js"){ //if filename is a external JavaScript file
-        var fileref=document.createElement('script')
-        fileref.setAttribute("type","text/javascript")
-        fileref.setAttribute("src", filename)
-    }
-    else if (filetype=="css"){ //if filename is an external CSS file
-        var fileref=document.createElement("link")
-        fileref.setAttribute("rel", "stylesheet")
-        fileref.setAttribute("type", "text/css")
-        fileref.setAttribute("href", filename)
-    }
-    return fileref
-}
- 
-function replacejscssfile(oldfilename, newfilename, filetype){
-    var targetelement=(filetype=="js")? "script" : (filetype=="css")? "link" : "none" //determine element type to create nodelist using
-    var targetattr=(filetype=="js")? "src" : (filetype=="css")? "href" : "none" //determine corresponding attribute to test for
-    var allsuspects=document.getElementsByTagName(targetelement), loaded=[], replaced=false
-    for (var i=allsuspects.length; i>=0; i--){ //search backwards within nodelist for matching elements to remove
-        if (allsuspects[i] && allsuspects[i].getAttribute(targetattr)!=null && allsuspects[i].getAttribute(targetattr).indexOf(oldfilename)!=-1){
-            // tool.html lists both languages: replace one file, drop the others, so it runs once
-            if (replaced) { allsuspects[i].parentNode.removeChild(allsuspects[i]); continue; }
-            replaced=true
-            var newelement=createjscssfile(newfilename, filetype)
-            // resolves once the new file has run (or failed), so callers can wait for it
-            loaded.push(new Promise(function (resolve) { newelement.onload = resolve; newelement.onerror = resolve; }))
-            allsuspects[i].parentNode.replaceChild(newelement, allsuspects[i])
-        }
-    }
-    return Promise.all(loaded)
+// The language files of a page: the <script> whose src holds oldFile is replaced by newFile (the others holding it,
+// as tool.html lists both languages, are removed so that it runs once). A promise, resolved once the new file has run
+// (or failed to load).
+function swapScript(oldFile, newFile) {
+    var found = Array.prototype.filter.call(document.getElementsByTagName('script'), function (el) {
+        return (el.getAttribute('src') || '').indexOf(oldFile) >= 0;
+    });
+    if (!found.length) return Promise.resolve();
+    found.slice(0, -1).forEach(function (el) { el.parentNode.removeChild(el); });
+    var last = found[found.length - 1], fresh = document.createElement('script');
+    var done = new Promise(function (resolve) { fresh.onload = resolve; fresh.onerror = resolve; });
+    fresh.src = newFile;
+    last.parentNode.replaceChild(fresh, last);
+    return done;
 }
 
 function setSetterLanguage(newLang, src=''){
@@ -1233,8 +1136,8 @@ function setLanguage(oldLang, newLang){
     window.GT_LANG = newLang;
 
     return Promise.all([
-        replacejscssfile(root+"lang/lang."+oldLang+".js", root+"lang/lang."+newLang+".js", "js"),
-        replacejscssfile(root+"lang/story."+oldLang+".js", root+"lang/story."+newLang+".js", "js")
+        swapScript(root + "lang/lang." + oldLang + ".js", root + "lang/lang." + newLang + ".js"),
+        swapScript(root + "lang/story." + oldLang + ".js", root + "lang/story." + newLang + ".js")
     ])
 }
 
@@ -1339,13 +1242,27 @@ function updateLangage(oldLang, newLang) {
     });   
 }
 
+// The story is HTML: what the user typed (comment, name, risk factors, the name of a disease) is written as text,
+// "<", ">" and "&" escaped. The Ids (name, father, mother) stay as they are, to find the people.
+function storyEscaped(obj) {
+    var esc = function (v) { return typeof v === 'string' ? v.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') : v; };
+    return obj.map(function (p) {
+        var q = {};
+        Object.keys(p).forEach(function (k) {
+            var key = /_diagnosis_age$/.test(k) ? esc(k) : k;
+            q[key] = (k === 'name' || k === 'father' || k === 'mother') ? p[k] : esc(p[k]);
+        });
+        return q;
+    });
+}
+
 // Clinical history text. It takes a few milliseconds (under 5 ms for 80 people), so it is
 // rebuilt by itself after each change of the table (autoStory); the button rebuilds it at once.
 var storyEdited = false;  // the user has typed in the text: kept until the button is clicked
 function loadStory(){
     let myDeepClone = JSON.stringify(hot.getSourceData()),
         obj = withoutNoChildren(FormatToPedigreeJS(JSON.parse(myDeepClone)));
-    document.getElementById('story').innerHTML = buildStoryText(obj);
+    document.getElementById('story').innerHTML = buildStoryText(storyEscaped(obj));
     storyEdited = false;
     storyCodes();
 }
@@ -1400,13 +1317,6 @@ function getRowPedigreeJS(obj, id) {
     };
 }
   
-function isFatherPedigreeJS(obj, i, index) {
-    return(obj[i].name == obj[index].father);
-}
-
-function isMotherPedigreeJS(obj, i, index) {
-    return(obj[i].name == obj[index].mother);
-}
 
 function cleanDiseaseText(patho) {
     if(dicoD().hasOwnProperty(patho.toLowerCase())) {

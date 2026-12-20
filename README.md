@@ -109,7 +109,8 @@ node tests/tool-page/grid_features.js http://localhost:8000/GeneTree/
 
 - [pedigreejs](https://ccge-boadicea.github.io/pedigreejs/): GeneTree's drawing started from it (since replaced by code written for GeneTree, see `docs/moteur-dessin.md`); its data format is still read and written
 - [HPO translations](https://github.com/drseb/HPO-translations) and ORPHAdata: phenotype and disease lists
-- jQuery, jQuery UI, Bootstrap, d3 and Font Awesome
+- jQuery 3.7.1, jQuery UI 1.13.3, Bootstrap 3.4.1, d3 5.16, Font Awesome 4.7 and Inputmask 5 (`package/`); Transformers.js / ONNX Runtime Web and the Whisper *base* model for the dictation
+- [gedcom](https://github.com/tmcw/gedcom) (Tom MacWright, ISC licence): the first GEDCOM reader started from it; it was written again for GeneTree in December 2026 (`js/gedcom_parser.js`)
 
 Until November 2026 the tables were built with Handsontable. They are now GeneTree's own code (`js/data-grid.js`, `js/person-table.js`), and Handsontable is no longer part of the repository.
 
