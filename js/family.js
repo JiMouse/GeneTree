@@ -90,6 +90,17 @@
 		if (p.age && (p.status == 0 || !p.status)) q.age = p.age;
 		return true;
 	}
+	// what twins share, from p to his/her twins: the sex of identical twins, the year of birth, the age while alive
+	function syncTwins(ds, p) {
+		var type = p.mztwin ? 'mztwin' : (p.dztwin ? 'dztwin' : null);
+		if (!type) return;
+		ds.forEach(function (q) {
+			if (q === p || q.name === p.name || !q[type] || q[type] != p[type]) return;
+			if (type === 'mztwin') q.sex = p.sex;
+			if (p.yob) q.yob = p.yob;
+			if (p.age && (p.status == 0 || !p.status)) q.age = p.age;
+		});
+	}
 	// a twin alone (the other deleted): no longer a twin
 	function checkTwins(ds) {
 		['mztwin', 'dztwin'].forEach(function (type) {
@@ -225,6 +236,6 @@
 		get: get, idx: idx, makeId: makeId, realParents: realParents, childrenOf: childrenOf, partnersOf: partnersOf,
 		siblingsOf: siblingsOf, ancestors: ancestors, consanguineous: consanguineous, indexLine: indexLine,
 		addSibling: addSibling, addChild: addChild, addParents: addParents, addPartner: addPartner,
-		deletePlan: deletePlan, remove: remove, checkTwins: checkTwins, makeTwins: makeTwins
+		deletePlan: deletePlan, remove: remove, checkTwins: checkTwins, makeTwins: makeTwins, syncTwins: syncTwins
 	};
 }));

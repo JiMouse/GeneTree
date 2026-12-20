@@ -5,15 +5,6 @@
 		return typeof $(obj).attr('proband') !== typeof undefined && $(obj).attr('proband') !== false;
 	};
 
-	pedigree_util.setProband = function(dataset, name, is_proband) {
-		$.each(dataset, function(i, p) {
-			if (name === p.name)
-				p.proband = is_proband;
-			else
-				delete p.proband;
-		});
-	};
-
 	pedigree_util.getProbandIndex = function(dataset) {
 		var proband;
 		$.each(dataset, function(i, val) {
@@ -540,7 +531,7 @@
 
 		// drag and zoom
 		if(!opts.measure_only) {
-			pzoom.init_zoom(opts,svg);
+			gtZoom.init(opts,svg);
 			if(typeof ptree.onbuilt === 'function') ptree.onbuilt(opts);
 		}
 
@@ -1390,24 +1381,6 @@
 			newdataset.push(obj);
 		}
 		return newdataset;
-	};
-
-	// sync attributes of twins
-	ptree.syncTwins = function(dataset, d1) {
-		if(!d1.mztwin && !d1.dztwin)
-			return;
-		var twin_type = (d1.mztwin ? "mztwin" : "dztwin");
-		for(var i=0; i<dataset.length; i++) {
-			var d2 = dataset[i];
-			if(d2[twin_type] && d1[twin_type] == d2[twin_type] && d2.name !== d1.name) {
-				if(twin_type === "mztwin")
-				  d2.sex = d1.sex;
-				if(d1.yob)
-					d2.yob = d1.yob;
-				if(d1.age && (d1.status == 0 || !d1.status))
-					d2.age = d1.age;
-			}
-		}
 	};
 
 	// Delete a person from the drawing, as the table deletes a row (js/family.js, deletePlan): the index case and
