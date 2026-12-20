@@ -1,111 +1,6 @@
 // Pedigree Tree Utils
 (function(pedigree_util, $, undefined) {
 
-	pedigree_util.buildTree = function(opts, person, root, partnerLinks, id) {
-		if (typeof person.children === typeof undefined)
-			person.children = pedigree_util.getChildren(opts.dataset, person);
-
-		if (typeof partnerLinks === typeof undefined) {
-			partnerLinks = [];
-			id = 1;
-		}
-
-		var nodes = pedigree_util.flatten(root);
-		//console.log('NAME='+person.name+' NO. CHILDREN='+person.children.length);
-		var partners = [];
-		$.each(person.children, function(i, child) {
-			$.each(opts.dataset, function(j, p) {
-				if (((child.name === p.mother) || (child.name === p.father)) && child.id === undefined) {
-					var m = pedigree_util.getNodeByName(nodes, p.mother);
-					var f = pedigree_util.getNodeByName(nodes, p.father);
-					m = (m !== undefined? m : pedigree_util.getNodeByName(opts.dataset, p.mother));
-					f = (f !== undefined? f : pedigree_util.getNodeByName(opts.dataset, p.father));
-					if(!contains_parent(partners, m, f))
-						partners.push({'mother': m, 'father': f});
-				}
-			});
-		});
-		$.merge(partnerLinks, partners);
-
-		$.each(partners, function(i, ptr) {
-			var mother = ptr.mother;
-			var father = ptr.father;
-			mother.children = [];
-			var parent = {
-					name : ptree.makeid(4),
-					hidden : true,
-					parent : null,
-					father : father,
-					mother : mother,
-					children : pedigree_util.getChildren(opts.dataset, mother, father)
-			};
-
-			var midx = pedigree_util.getIdxByName(opts.dataset, mother.name);
-			var fidx = pedigree_util.getIdxByName(opts.dataset, father.name);
-			if(!('id' in father) && !('id' in mother))
-				id = setChildrenId(person.children, id);
-
-			// look at grandparents index
-			var gp = pedigree_util.get_grandparents_idx(opts.dataset, midx, fidx);
-			if(gp.fidx < gp.midx) {
-				father.id = id++;
-				parent.id = id++;
-				mother.id = id++;
-			} else {
-				mother.id = id++;
-				parent.id = id++;
-				father.id = id++;
-			}
-			id = updateParent(mother, parent, id, nodes, opts);
-			id = updateParent(father, parent, id, nodes, opts);
-			person.children.push(parent);
-		});
-		id = setChildrenId(person.children, id);
-
-		$.each(person.children, function(i, p) {
-			id = pedigree_util.buildTree(opts, p, root, partnerLinks, id)[1];
-		});
-		return [partnerLinks, id];
-	};
-
-	// update parent node and sort twins
-	function updateParent(p, parent, id, nodes, opts) {
-		// add to parent node
-		if('parent_node' in p)
-			p.parent_node.push(parent);
-		else
-			p.parent_node = [parent];
-
-		// check twins lie next to each other
-		if(p.mztwin || p.dztwins) {
-			var twins = pedigree_util.getTwins(opts.dataset, p);
-			for(var i=0; i<twins.length; i++) {
-				var twin = pedigree_util.getNodeByName(nodes, twins[i].name);
-				if(twin)
-					twin.id = id++;
-			}
-		}
-		return id;
-	}
-
-	function setChildrenId(children, id) {
-		// sort twins to lie next to each other
-		children.sort(function(a, b) {
-			if(a.mztwin && b.mztwin && a.mztwin == b.mztwin)
-				return 0;
-			else if(a.dztwin && b.dztwin && a.dztwin == b.dztwin)
-				return 0;
-			else if(a.mztwin || b.mztwin || a.dztwin || b.dztwin)
-				return 1;
-			return 0;
-		});
-
-		$.each(children, function(i, p) {
-			if(p.id === undefined) p.id = id++;
-		});
-		return id;
-	}
-
 	pedigree_util.isProband = function(obj) {
 		return typeof $(obj).attr('proband') !== typeof undefined && $(obj).attr('proband') !== false;
 	};
@@ -128,68 +23,6 @@
 			}
 		});
 		return proband;
-	};
-
-	pedigree_util.getChildren = function(dataset, mother, father) {
-		var children = [];
-		var names = [];
-		if(mother.sex === 'F')
-			$.each(dataset, function(i, p) {
-				if(mother.name === p.mother)
-					if(!father || father.name == p.father) {
-						if($.inArray(p.name, names) === -1){
-							children.push(p);
-							names.push(p.name);
-						}
-					}
-			});
-		return children;
-	};
-
-	function contains_parent(arr, m, f) {
-		for(var i=0; i<arr.length; i++)
-			if(arr[i].mother === m && arr[i].father === f)
-				return true;
-		return false;
-	}
-
-	// get the siblings of a given individual - sex is an optional parameter
-	// for only returning brothers or sisters
-	pedigree_util.getSiblings = function(dataset, person, sex) {
-		if(person === undefined || !person.mother || person.noparents)
-			return [];
-
-		return $.map(dataset, function(p, i){
-			return  p.name !== person.name && !('noparents' in p) && p.mother &&
-			       (p.mother === person.mother && p.father === person.father) &&
-			       (!sex || p.sex == sex) ? p : null;
-		});
-	};
-
-	// get the siblings + adopted siblings
-	pedigree_util.getAllSiblings = function(dataset, person, sex) {
-		return $.map(dataset, function(p, i){
-			return  p.name !== person.name && !('noparents' in p) && p.mother &&
-			       (p.mother === person.mother && p.father === person.father) &&
-			       (!sex || p.sex == sex) ? p : null;
-		});
-	};
-
-	// get the mono/di-zygotic twin(s)
-	pedigree_util.getTwins = function(dataset, person) {
-		var sibs = pedigree_util.getSiblings(dataset, person);
-		var twin_type = (person.mztwin ? "mztwin" : "dztwin");
-		return $.map(sibs, function(p, i){
-			return p.name !== person.name && p[twin_type] == person[twin_type] ? p : null;
-		});
-	};
-
-	// get the adopted siblings of a given individual
-	pedigree_util.getAdoptedSiblings = function(dataset, person) {
-		return $.map(dataset, function(p, i){
-			return  p.name !== person.name && 'noparents' in p &&
-			       (p.mother === person.mother && p.father === person.father) ? p : null;
-		});
 	};
 
 	pedigree_util.getAllChildren = function(dataset, person, sex) {
@@ -224,147 +57,7 @@
 		return idx;
 	};
 
-	// get the nodes at a given depth sorted by their x position
-	pedigree_util.getNodesAtDepth = function(fnodes, depth, exclude_names) {
-		return $.map(fnodes, function(p, i){
-			return p.depth == depth && !p.data.hidden && $.inArray(p.data.name, exclude_names) == -1 ? p : null;
-		}).sort(function (a,b) {return a.x - b.x;});
-	};
-
-	// convert the partner names into corresponding tree nodes
-	pedigree_util.linkNodes = function(flattenNodes, partners) {
-		var links = [];
-		for(var i=0; i< partners.length; i++)
-			links.push({'mother': pedigree_util.getNodeByName(flattenNodes, partners[i].mother.name),
-						'father': pedigree_util.getNodeByName(flattenNodes, partners[i].father.name)});
-		return links;
-	};
-
-	// get ancestors of a node
-	pedigree_util.ancestors = function(dataset, node) {
-		var ancestors = [];
-		function recurse(node) {
-			if(node.data) node = node.data;
-			if('mother' in node && 'father' in node && !('noparents' in node)){
-				recurse(pedigree_util.getNodeByName(dataset, node.mother));
-				recurse(pedigree_util.getNodeByName(dataset, node.father));
-			}
-			ancestors.push(node);
-		}
-		recurse(node);
-		return ancestors;
-	}
-
-	// test if two nodes are consanguinous partners
-	pedigree_util.consanguity = function(node1, node2, opts) {
-		if(node1.depth !== node2.depth) // parents at different depths
-			return true;
-		var ancestors1 = pedigree_util.ancestors(opts.dataset, node1);
-		var ancestors2 = pedigree_util.ancestors(opts.dataset, node2);
-		var names1 = $.map(ancestors1, function(ancestor, i){return ancestor.name;});
-		var names2 = $.map(ancestors2, function(ancestor, i){return ancestor.name;});
-  		var consanguity = false;
-  		$.each(names1, function( index, name ) {
-  			if($.inArray(name, names2) !== -1){
-  				consanguity = true;
-  				return false;
-  			}
-  		});
-  		return consanguity;
-	}
-
-	// return a flattened representation of the tree
-	pedigree_util.flatten = function(root) {
-		var flat = [];
-		function recurse(node) {
-			if(node.children)
-				node.children.forEach(recurse);
-			flat.push(node);
-		}
-		recurse(root);
-		return flat;
-	};
-
-	// Adjust D3 layout positioning.
-	// Position hidden parent node centring them between father and mother nodes. Remove kinks
-	// from links - e.g. where there is a single child plus a hidden child
-	pedigree_util.adjust_coords  = function(opts, root, flattenNodes) {
-		function recurse(node) {
-			if (node.children) {
-				node.children.forEach(recurse);
-
-				if(node.data.father !== undefined) { 	// hidden nodes
-					var father = pedigree_util.getNodeByName(flattenNodes, node.data.father.name);
-					var mother = pedigree_util.getNodeByName(flattenNodes, node.data.mother.name);
-					var xmid = (father.x + mother.x) /2;
-					if(!pedigree_util.overlap(opts, root.descendants(), xmid, node.depth, [node.data.name])) {
-						node.x = xmid;   // centralise parent nodes
-						var diff = node.x - xmid;
-						if(node.children.length == 2 && (node.children[0].data.hidden || node.children[1].data.hidden)) {
-							if(!(node.children[0].data.hidden && node.children[1].data.hidden)) {
-								var child1 = (node.children[0].data.hidden ? node.children[1] : node.children[0]);
-								var child2 = (node.children[0].data.hidden ? node.children[0] : node.children[1]);
-								if( ((child1.x < child2.x && xmid < child2.x) || (child1.x > child2.x && xmid > child2.x)) &&
-								    !pedigree_util.overlap(opts, root.descendants(), xmid, child1.depth, [child1.data.name])){
-									child1.x = xmid;
-								}
-							}
-						} else if(node.children.length == 1 && !node.children[0].data.hidden) {
-							if(!pedigree_util.overlap(opts, root.descendants(), xmid, node.children[0].depth, [node.children[0].data.name]))
-								node.children[0].x = xmid;
-						} else {
-							if(diff !== 0 && !nodesOverlap(opts, node, diff, root)){
-								if(node.children.length == 1) {
-									node.children[0].x = xmid;
-								} else {
-									var descendants = node.descendants();
-									if(opts.DEBUG)
-										console.log('ADJUSTING '+node.data.name+' NO. DESCENDANTS '+descendants.length+' diff='+diff);
-									for(var i=0; i<descendants.length; i++) {
-										if(node.data.name !== descendants[i].data.name)
-											descendants[i].x -= diff;
-									}
-								}
-							}
-						}
-					} else if((node.x < father.x && node.x < mother.x) || (node.x > father.x && node.x > mother.x)){
-							node.x = xmid;   // centralise parent nodes if it doesn't lie between mother and father
-					}
-				}
-			}
-		}
-		recurse(root);
-		recurse(root);
-	};
-
-	// test if moving siblings by diff overlaps with other nodes
-	function nodesOverlap(opts, node, diff, root) {
-		var descendants = node.descendants();
-		var descendantsNames = $.map(descendants, function(descendant, i){return descendant.data.name;});
-		var nodes = root.descendants();
-		for(var i=0; i<descendants.length; i++){
-			var descendant = descendants[i];
-			if(node.data.name !== descendant.data.name){
-				var xnew = descendant.x - diff;
-				if(pedigree_util.overlap(opts, nodes, xnew, descendant.depth, descendantsNames))
-					return true;
-			}
-		}
-		return false;
-	}
-
-	// test if x position overlaps a node at the same depth
-	pedigree_util.overlap = function(opts, nodes, xnew, depth, exclude_names) {
-		for(var n=0; n<nodes.length; n++) {
-			if(depth == nodes[n].depth && $.inArray(nodes[n].data.name, exclude_names) == -1){
-				if(Math.abs(xnew - nodes[n].x) < (opts.symbol_size*1.15))
-					return true;
-			}
-		}
-		return false;
-	};
-
-	// given a persons name return the corresponding d3 tree node
+	// given a person's name, the person (in a list of people) or the node drawn (in a list of nodes)
 	pedigree_util.getNodeByName = function(nodes, name) {
 		for (var i = 0; i < nodes.length; i++) {
 			if(nodes[i].data && name === nodes[i].data.name)
@@ -383,144 +76,11 @@
 	       return results[1] || 0;
 	};
 
-	// get grandparents index
-	pedigree_util.get_grandparents_idx = function(dataset, midx, fidx) {
-		var gmidx = midx;
-		var gfidx = fidx;
-		while(  'mother' in dataset[gmidx] && 'mother' in dataset[gfidx] &&
-			  !('noparents' in dataset[gmidx]) && !('noparents' in dataset[gfidx])){
-			gmidx = pedigree_util.getIdxByName(dataset, dataset[gmidx].mother);
-			gfidx = pedigree_util.getIdxByName(dataset, dataset[gfidx].mother);
-		}
-		return {'midx': gmidx, 'fidx': gfidx};
-	};
-
-	// Set or remove proband attributes.
-	// If a value is not provided the attribute is removed from the proband.
-	// 'key' can be a list of keys or a single key.
-	pedigree_util.proband_attr = function(opts, keys, value){
-		var proband = opts.dataset[ pedigree_util.getProbandIndex(opts.dataset) ];
-		pedigree_util.node_attr(opts, proband.name, keys, value);
-	}
-
-	// Set or remove node attributes.
-	// If a value is not provided the attribute is removed.
-	// 'key' can be a list of keys or a single key.
-	pedigree_util.node_attr = function(opts, name, keys, value){
-		var newdataset = ptree.copy_dataset(pedcache.current(opts));
-		var node = pedigree_util.getNodeByName(newdataset, name);
-		if(!node){
-			console.warn("No person defined");
-			return;
-		}
-
-		if(!$.isArray(keys)) {
-			keys = [keys];
-		}
-
-		if(value) {
-			for(var i=0; i<keys.length; i++) {
-				var k = keys[i];
-				//console.log('VALUE PROVIDED', k, value, (k in node));
-				if(k in node && keys.length === 1) {
-					if(node[k] === value)
-						return;
-					try{
-					   if(JSON.stringify(node[k]) === JSON.stringify(value))
-						   return;
-					} catch(e){}
-				}
-				node[k] = value;
-			}
-		} else {
-			var found = false;
-			for(var i=0; i<keys.length; i++) {
-				var k = keys[i];
-				//console.log('NO VALUE PROVIDED', k, (k in node));
-				if(k in node) {
-					delete node[k];
-					found = true;
-				}
-			}
-			if(!found)
-				return;
-		}
-        ptree.syncTwins(newdataset, node);
-		opts.dataset = newdataset;
-		ptree.rebuild(opts);
-	}
-
-	// add a child to the proband; giveb sex, age, yob and breastfeeding months (optional)
-	pedigree_util.proband_add_child = function(opts, sex, age, yob, breastfeeding){
-		var newdataset = ptree.copy_dataset(pedcache.current(opts));
-		var proband = newdataset[ pedigree_util.getProbandIndex(newdataset) ];
-		if(!proband){
-			console.warn("No proband defined");
-			return;
-		}
-		var newchild = ptree.addchild(newdataset, proband, sex, 1)[0];
-	    newchild.age = age;
-	    newchild.yob = yob;
-	    if(breastfeeding !== undefined)
-	    	newchild.breastfeeding = breastfeeding;
-		opts.dataset = newdataset;
-		ptree.rebuild(opts);
-		return newchild.name;
-	}
-
-	// delete node using the name
-	pedigree_util.delete_node_by_name = function(opts, name){
-		function onDone(opts, dataset) {
-			// assign new dataset and rebuild pedigree
-			opts.dataset = dataset;
-			ptree.rebuild(opts);
-		}
-		var newdataset = ptree.copy_dataset(pedcache.current(opts));
-		var node = pedigree_util.getNodeByName(pedcache.current(opts), name);
-		if(!node){
-			console.warn("No node defined");
-			return;
-		}
-		ptree.delete_node_dataset(newdataset, node, opts, onDone);
-	}
-
-	// check by name if the individual exists
-	pedigree_util.exists = function(opts, name){
-		return pedigree_util.getNodeByName(pedcache.current(opts), name) !== undefined;
-	}
-
-	// print options and dataset
-	pedigree_util.print_opts = function(opts){
-    	$("#pedigree_data").remove();
-    	$("body").append("<div id='pedigree_data'></div>" );
-    	var key;
-    	for(var i=0; i<opts.dataset.length; i++) {
-    		var person = "<div class='row'><strong class='col-md-1 text-right'>"+opts.dataset[i].name+"</strong><div class='col-md-11'>";
-    		for(key in opts.dataset[i]) {
-    			if(key === 'name') continue;
-    			if(key === 'parent')
-    				person += "<span>"+key + ":" + opts.dataset[i][key].name+"; </span>";
-    			else if (key === 'children') {
-    				if (opts.dataset[i][key][0] !== undefined)
-    					person += "<span>"+key + ":" + opts.dataset[i][key][0].name+"; </span>";
-    			} else
-    				person += "<span>"+key + ":" + opts.dataset[i][key]+"; </span>";
-    		}
-    		$("#pedigree_data").append(person + "</div></div>");
-
-    	}
-    	$("#pedigree_data").append("<br /><br />");
-    	for(key in opts) {
-    		if(key === 'dataset') continue;
-    		$("#pedigree_data").append("<span>"+key + ":" + opts[key]+"; </span>");
-    	}
-	};
 }(window.pedigree_util = window.pedigree_util || {}, jQuery));
 
 
 // Pedigree Tree Builder
 (function(ptree, $, undefined) {
-	ptree.roots = {};
 	ptree.legends = {};		// legend of each drawing, for the print (see print_legend)
 	ptree.disease_keys = {};	// colours of the diseases of each drawing, for the print
 	ptree.build = function(options) {
@@ -546,7 +106,6 @@
 			keep_proband_on_reset: false,
 			font_size: '.75em',
 			// Compact layout (A4): the spacing no longer depends on the size of the screen
-			layout: 'layered',    // 'layered' (js/layout.js: generations, fewest crossings, Bennett order) or 'tree' (d3.tree, as before)
 			compact: false,       // true: fixed spacing between symbols, set by hgap and vgap
 			hgap: 1.0,            // horizontal spacing, in symbol widths (between siblings ~1.2*hgap)
 			vgap: 3.0,            // vertical spacing between generations, in symbol heights
@@ -586,8 +145,6 @@
         // group top level nodes by partners
         opts.dataset = group_top_level(opts.dataset);
 
-        if(opts.DEBUG)
-        	pedigree_util.print_opts(opts);
         var svg_dimensions = get_svg_dimensions(opts);
         var svg = d3.select("#"+opts.targetDiv)
 					 .append("svg:svg")
@@ -619,21 +176,6 @@
 				 .attr("class", "diagram")
 	             .attr("transform", "translate("+xtransform+"," + ytransform + ") scale("+zoom+")");
 
-		var layered = (opts.layout !== 'tree' && typeof pedigree_layout !== 'undefined');
-		var root = null;
-		if(!layered) {	// the former layout of pedigreejs (opts.layout 'tree'): its tree under a hidden root
-			var top_level = $.map(opts.dataset, function(val, i){return 'top_level' in val && val.top_level ? val : null;});
-			var hidden_root = {
-				name : 'hidden_root',
-				id : 0,
-				hidden : true,
-				children : top_level
-			};
-			pedigree_util.buildTree(opts, hidden_root, hidden_root);
-			root = d3.hierarchy(hidden_root);
-		}
-		ptree.roots[opts.targetDiv] = root;
-
 		/// get score at each depth used to adjust node separation
 		var tree_dimensions = ptree.get_tree_dimensions(opts);
 		if(opts.DEBUG)
@@ -646,44 +188,14 @@
 			throw create_err('NUMBER OF VISIBLE NODES DIFFERENT TO NUMBER IN THE DATASET');
 		}
 
-		var nodes, flattenNodes;
-		if(layered) {
-			// the places of the people: js/layout.js alone (shared with GenoTree). No tree: one node per person
-			// and one hidden node per couple with children (where the line to them leaves), as pedigreejs drew them
-			flattenNodes = flat_nodes(opts.dataset);
-			nodes = {descendants: function() { return flattenNodes; }};
-			ptree.layered_coords(opts, flattenNodes, tree_dimensions);
-			// the hidden nodes the engine does not place (the root, the parents given to a partner): over their first
-			// child placed, or at the origin; they are not drawn
-			flattenNodes.slice().reverse().forEach(function(d) {
-				if(d.x !== undefined && d.y !== undefined) return;
-				var c = (d.children || []).filter(function(k) { return k.x !== undefined; })[0];
-				d.x = c ? c.x : 0;
-				d.y = c ? c.y - opts.symbol_size*opts.vgap : 0;
-			});
-		} else {	// the former layout of pedigreejs (opts.layout 'tree')
-			var treemap = d3.tree().separation(function(a, b) {
-				var couple = Math.max(opts.couple_gap, 0.85/opts.hgap);
-				if(a.data.hidden || b.data.hidden)		// a partner and the couple's (hidden) node
-					// compact: partners at least 1.7 symbols apart, so that the line between them is seen
-					return (opts.compact ? couple : 1.2);
-				return a.parent === b.parent ? 1.2 : (opts.compact ? opts.family_gap : 2.2);
-			});
-			if(opts.compact)	// fixed spacing: the drawing is as wide as the family needs, not as the screen
-				treemap.nodeSize([opts.symbol_size*opts.hgap, opts.symbol_size*opts.vgap]);
-			else
-				treemap.size([tree_dimensions.width, tree_dimensions.height]);
-
-			nodes = treemap(root.sort(function(a, b) { return a.data.id - b.data.id; }));
-			flattenNodes = nodes.descendants();
-			if(opts.compact) {	// nodeSize centres the root on 0: move the family back to the right of 0
-				var minx = d3.min(flattenNodes, function(d) { return d.x; });
-				flattenNodes.forEach(function(d) { d.x += -minx + opts.symbol_size; });
-			}
-
-			pedigree_util.adjust_coords(opts, nodes, flattenNodes);
-
-		}
+		// the places of the people: js/layout.js (shared with GenoTree). One node per person and one hidden node per
+		// couple with children (where the line to them leaves)
+		var flattenNodes = flat_nodes(opts.dataset);
+		var nodes = {descendants: function() { return flattenNodes; }};
+		ptree.layered_coords(opts, flattenNodes, tree_dimensions);
+		flattenNodes.forEach(function(d) {	// a hidden node the engine did not place: not drawn
+			if(d.x === undefined || d.y === undefined) { d.x = 0; d.y = 0; }
+		});
 
 		// (the lines of couples go over the symbols between the partners: js/relationship-geometry.js)
 
@@ -997,7 +509,7 @@
 		// GenoTree (js/relationship-geometry.js), from the positions of the people drawn. One path per couple and one
 		// per child, bound to the nodes as pedigreejs bound them ({mother, father}, {source, target}).
 		draw_lines(opts, ped, flattenNodes);
-		if(opts.edit && !opts.preview && !opts.measure_only && opts.layout !== 'tree' && typeof pedigree_layout !== 'undefined')
+		if(opts.edit && !opts.preview && !opts.measure_only)
 			add_move(opts, ped, node, flattenNodes);
 		// "Réorganiser": shown while someone has been moved
 		$('#' + (opts.btn_target || 'pedigree_history') + ' .fa-th').toggle(ptree.hasPositions(opts.dataset));
@@ -1182,10 +694,9 @@
 	    	if($.inArray( arr2[i], arr1 ) == -1) arr1.push(arr2[i]);
 	}
 
-	// Positions from the layered layout (js/layout.js) in place of d3.tree(): generations, order of each
-	// generation chosen to avoid crossings (Bennett: twins side by side, the eldest on the left, the man on
-	// the left), each family under its parents. The d3 hierarchy is kept (links, buttons); only x, y and
-	// depth change. depth becomes the generation (1 = the top one); the depth in the tree is kept in tree_depth.
+	// Positions from the layered layout (js/layout.js, shared with GenoTree): generations, order of each generation
+	// chosen to avoid crossings (Bennett: twins side by side, the eldest on the left, the man on the left), each family
+	// under its parents. depth is the generation (1 = the top one).
 	ptree.layered_coords = function(opts, flattenNodes, dims) {
 		var couple = (opts.compact ? Math.max(opts.couple_gap, 0.85/opts.hgap) : 1.2);
 		var L = pedigree_layout.compute(opts.dataset, {partner: 2*couple, sibling: 1.2, family: (opts.compact ? opts.family_gap : 2.2)});
@@ -1202,7 +713,6 @@
 		}
 		var byName = {};
 		flattenNodes.forEach(function(d) {
-			d.tree_depth = d.depth;
 			if(!d.data.hidden && L.x[d.data.name] !== undefined) {
 				d.x = offset + L.x[d.data.name]*unit;
 				d.y = vy(L.gen[d.data.name]);
@@ -1242,7 +752,6 @@
 			if(byName[name] && g && g.x !== undefined) ghosts[name] = {x: offset + g.x*unit, y: vy(g.gen)};
 		});
 		ptree.ghosts[opts.targetDiv] = ghosts;
-		ptree.sibship_levels(flattenNodes, ghosts);
 	};
 	ptree.ghosts = {};
 
@@ -1314,52 +823,7 @@
 				$(document).trigger('fhChange', [opts]);
 			}));
 	}
-	// where the line from the parents ends: the copy of someone drawn twice, otherwise the person
-	function link_target(opts, d) {
-		var g = (ptree.ghosts[opts.targetDiv] || {})[d.target.data.name];
-		return g ? {x: g.x, y: g.y} : {x: d.target.x, y: d.target.y};
-	}
 
-	// Two families whose lines to their children would overlap on the same height: the family whose
-	// vertical line comes down over the other's children is drawn higher (bar_level), so that the lines
-	// never lie on each other and cross only where they must.
-	ptree.sibship_levels = function(flattenNodes, ghosts) {
-		ghosts = ghosts || {};
-		var bars = [];
-		flattenNodes.forEach(function(d) {
-			if(!(d.data.hidden && d.data.father && d.children)) return;
-			d.bar_level = 0;
-			var kids = d.children.filter(function(c) { return !c.data.hidden && c.data.noparents === undefined; });
-			if(!kids.length) return;
-			var xs = kids.map(function(c) { return ghosts[c.data.name] ? ghosts[c.data.name].x : c.x; });
-			bars.push({d: d, y: kids[0].y, lo: Math.min.apply(null, xs), hi: Math.max.apply(null, xs), x: d.x});
-		});
-		var above = bars.map(function() { return []; });	// above[i]: bars that bar i must be drawn above
-		for(var i=0; i<bars.length; i++) for(var j=i+1; j<bars.length; j++) {
-			var a = bars[i], b = bars[j];
-			if(Math.abs(a.y - b.y) > 1) continue;
-			var alo = Math.min(a.lo, a.x), ahi = Math.max(a.hi, a.x), blo = Math.min(b.lo, b.x), bhi = Math.max(b.hi, b.x);
-			if(Math.min(ahi, bhi) - Math.max(alo, blo) <= 1) continue;
-			var aOverB = a.x > b.lo - 1 && a.x < b.hi + 1, bOverA = b.x > a.lo - 1 && b.x < a.hi + 1;
-			if(aOverB && !bOverA) above[i].push(j);
-			else if(bOverA && !aOverB) above[j].push(i);
-			else (a.x < b.x ? above[i] : above[j]).push(a.x < b.x ? j : i);
-		}
-		var level = {}, seen = {};
-		function lvl(i) {
-			if(level[i] !== undefined) return level[i];
-			if(seen[i]) return 0;		// a cycle: keep it simple
-			seen[i] = true;
-			var l = 0;
-			above[i].forEach(function(j) { l = Math.max(l, lvl(j) + 1); });
-			return (level[i] = l);
-		}
-		bars.forEach(function(b, i) { b.d.bar_level = lvl(i); });
-		// highest level on each generation: that line at the usual height, the others below it
-		var top = {};
-		bars.forEach(function(b) { var k = Math.round(b.y); top[k] = Math.max(top[k] || 0, b.d.bar_level); });
-		bars.forEach(function(b) { b.d.bar_max = top[Math.round(b.y)]; });
-	};
 	// The nodes of the drawing without pedigreejs's tree: {data: the person, x, y, depth} for each person, and for each
 	// couple with children {data: {name, hidden: true, father, mother}} (the parents given by pedigreejs to a partner,
 	// noparents, are not a couple of the family)
@@ -1376,10 +840,6 @@
 		});
 		return out;
 	}
-	ptree.nodes = function(opts) {	// the nodes drawn (people and couples), as flat_nodes gives them, placed
-		return $('#' + opts.targetDiv + ' .diagram > g').map(function() { return this.__data__; }).get()
-			.filter(function(d) { return d && d.data && !d.data.ghost_of; });
-	};
 
 	// The lines of the drawing from js/relationship-geometry.js (one geometry for tool.html and GenoTree).
 	function draw_lines(opts, ped, flattenNodes) {
@@ -1388,7 +848,7 @@
 		var S = opts.symbol_size, ghosts = ptree.ghosts[opts.targetDiv] || {};
 		var byName = {}, couple = {};
 		flattenNodes.forEach(function(d) {
-			if(!d.data || d.data.name === 'hidden_root') return;
+			if(!d.data) return;
 			if(d.data.hidden && d.data.father && d.data.mother) {	// the node of a couple: where its line to the children leaves
 				couple[d.data.father.name + '|' + d.data.mother.name] = d;
 				return;
@@ -1422,7 +882,7 @@
 			// partners related, or of two generations (as pedigreejs drew them: a double line)
 			consanguineous: function(a, b) {
 				if(byName[a].depth !== byName[b].depth) return true;
-				return typeof family !== 'undefined' ? family.consanguineous(opts.dataset, a, b) : pedigree_util.consanguity(byName[a], byName[b], opts);
+				return family.consanguineous(opts.dataset, a, b);
 			}
 		});
 		var M = function(x, y) { return 'M' + x + ',' + y; }, L = function(x, y) { return 'L' + x + ',' + y; };
@@ -1510,54 +970,7 @@
 	function sibship_at(opts) { return opts.name_below ? 0.65 : 0.5; }
 	ptree.sibship_at = sibship_at;
 
-	// height of the line from a couple to its children: half way, raised by its bar_level
-	// (bar_level: the families whose lines would overlap are drawn one under the other, the highest at
-	// the usual height, so that no line goes up into the labels of the parents)
-	function sibship_y(opts, source, target) {
-		var mid = source.y + (target.y - source.y) * sibship_at(opts);
-		if(!source.bar_max) return mid;
-		var room = (target.y - opts.symbol_size/2 - 4) - mid;		// down to just above the children
-		var step = Math.max(0, Math.min(opts.symbol_size*0.35, room / source.bar_max));
-		return mid + (source.bar_max - (source.bar_level || 0))*step;
-	}
 	ptree.layouts = {};
-
-	// check for crossing of partner lines
-	function check_ptr_links(opts, ptrLinkNodes){
-		for(var a=0; a<ptrLinkNodes.length; a++) {
-			var clash = ptree.check_ptr_link_clashes(opts, ptrLinkNodes[a]);
-			if(clash)
-				console.log("CLASH :: "+ptrLinkNodes[a].mother.data.name+" "+ptrLinkNodes[a].father.data.name, clash);
-		}
-	}
-
-	ptree.check_ptr_link_clashes = function(opts, anode) {
-		var root = ptree.roots[opts.targetDiv];
-		var flattenNodes = pedigree_util.flatten(root);
-		var mother, father;
-		if('name' in anode) {
-			anode = pedigree_util.getNodeByName(flattenNodes, anode.name);
-			if(!('mother' in anode.data))
-				return null;
-			mother = pedigree_util.getNodeByName(flattenNodes, anode.data.mother);
-			father = pedigree_util.getNodeByName(flattenNodes, anode.data.father);
-		} else {
-			mother = anode.mother;
-			father = anode.father;
-		}
-
-		var x1 = (mother.x < father.x ? mother.x : father.x);
-		var x2 = (mother.x < father.x ? father.x : mother.x);
-		var dy = mother.y;
-
-		// identify clashes with other nodes at the same depth
-  		var clash = $.map(flattenNodes, function(bnode, i){
-  			return !bnode.data.hidden &&
-  				    bnode.data.name !== mother.data.name &&  bnode.data.name !== father.data.name &&
-  				    bnode.y == dy && bnode.x > x1 && bnode.x < x2 ? bnode.x : null;
-  		});
-  		return clash.length > 0 ? clash : null;
-	};
 
 	function get_svg_dimensions(opts) {
         return {'width' : (pbuttons.is_fullscreen()? window.innerWidth  : opts.width),
@@ -1981,98 +1394,6 @@
 		return newdataset;
 	};
 
-	// add children to a given node
-	ptree.addchild = function(dataset, node, sex, nchild, twin_type) {
-		if(twin_type && $.inArray(twin_type, [ "mztwin", "dztwin" ] ) === -1)
-			return new Error("INVALID TWIN TYPE SET: "+twin_type);
-
-		if (typeof nchild === typeof undefined)
-			nchild = 1;
-		var children = pedigree_util.getAllChildren(dataset, node);
-		var ptr_name, idx;
-		if (children.length === 0) {
-			var partner = ptree.addsibling(dataset, node, node.sex === 'F' ? 'M': 'F', node.sex === 'F');
-			partner.noparents = true;
-			ptr_name = partner.name;
-			idx = pedigree_util.getIdxByName(dataset, node.name)+1;
-		} else {
-			var c = children[0];
-			ptr_name = (c.father === node.name ? c.mother : c.father);
-			idx = pedigree_util.getIdxByName(dataset, c.name);
-		}
-
-		if(twin_type)
-			var twin_id = getUniqueTwinID(dataset, twin_type);
-		var newchildren = [];
-		for (var i = 0; i < nchild; i++) {
-			var child = {"name": ptree.makeid(4), "sex": sex,
-					     "mother": (node.sex === 'F' ? node.name : ptr_name),
-				         "father": (node.sex === 'F' ? ptr_name : node.name)};
-			dataset.splice(idx, 0, child);
-
-			if(twin_type)
-				child[twin_type] = twin_id;
-			newchildren.push(child);
-		}
-		return newchildren;
-	};
-
-	//
-	ptree.addsibling = function(dataset, node, sex, add_lhs, twin_type) {
-		if(twin_type && $.inArray(twin_type, [ "mztwin", "dztwin" ] ) === -1)
-			return new Error("INVALID TWIN TYPE SET: "+twin_type);
-
-		var newbie = {"name": ptree.makeid(4), "sex": sex};
-		if(node.top_level) {
-			newbie.top_level = true;
-		} else {
-			newbie.mother = node.mother;
-			newbie.father = node.father;
-		}
-		var idx = pedigree_util.getIdxByName(dataset, node.name);
-
-		if(twin_type) {
-			setMzTwin(dataset, dataset[idx], newbie, twin_type);
-		}
-
-		if(add_lhs) { // add to LHS
-			if(idx > 0) idx--;
-		} else
-			idx++;
-		dataset.splice(idx, 0, newbie);
-		return newbie;
-	};
-
-	// set two siblings as twins
-	function setMzTwin(dataset, d1, d2, twin_type) {
-		if(!d1[twin_type]) {
-			d1[twin_type] = getUniqueTwinID(dataset, twin_type);
-			if(!d1[twin_type])
-				return false;
-		}
-		d2[twin_type] = d1[twin_type];
-		if(d1.yob)
-			d2.yob = d1.yob;
-		if(d1.age && (d1.status == 0 || !d1.status))
-			d2.age = d1.age;
-		return true;
-	}
-
-	// get a new unique twins ID, max of 10 twins in a pedigree
-	function getUniqueTwinID(dataset, twin_type) {
-		var mz = [1, 2, 3, 4, 5, 6, 7, 8, 9, "A"];
-		for(var i=0; i<dataset.length; i++) {
-			if(dataset[i][twin_type]) {
-				var idx = mz.indexOf(dataset[i][twin_type]);
-				if (idx > -1)
-					mz.splice(idx, 1);
-			}
-		}
-		if(mz.length > 0)
-			return mz[0];
-		return undefined;
-	}
-
 	// sync attributes of twins
 	ptree.syncTwins = function(dataset, d1) {
 		if(!d1.mztwin && !d1.dztwin)
@@ -2090,159 +1411,6 @@
 			}
 		}
 	};
-
-	// check integrity twin settings
-	function checkTwins(dataset) {
-		var twin_types = ["mztwin", "dztwin"];
-		for(var i=0; i<dataset.length; i++) {
-			for(var j=0; j<twin_types.length; j++) {
-				var twin_type = twin_types[j];
-				if(dataset[i][twin_type]) {
-					var count = 0;
-					for(var j=0; j<dataset.length; j++) {
-						if(dataset[j][twin_type] == dataset[i][twin_type])
-							count++;
-					}
-					if(count < 2)
-						delete dataset[i][[twin_type]];
-				}
-			}
-		}
-	}
-
-	// add parents to the 'node'
-	ptree.addparents = function(opts, dataset, name) {
-		var mother, father;
-		var root = ptree.roots[opts.targetDiv];
-		var flat_tree = pedigree_util.flatten(root);
-		var tree_node = pedigree_util.getNodeByName(flat_tree, name);
-		var node  = tree_node.data;
-		var depth = (tree_node.tree_depth !== undefined ? tree_node.tree_depth : tree_node.depth);   // depth in the tree (1 = a top_level node)
-
-		var pid = -101;
-		var ptr_name;
-		var children = pedigree_util.getAllChildren(dataset, node);
-		if(children.length > 0){
-			ptr_name = children[0].mother == node.name ? children[0].father : children[0].mother;
-			pid = pedigree_util.getNodeByName(flat_tree, ptr_name).data.id;
-		}
-
-		var i;
-		if(depth == 1) {
-			mother = {"name": ptree.makeid(4), "sex": "F", "top_level": true};
-			father = {"name": ptree.makeid(4), "sex": "M", "top_level": true};
-			dataset.splice(0, 0, mother);
-			dataset.splice(0, 0, father);
-
-			for(i=0; i<dataset.length; i++){
-				if(dataset[i].top_level && dataset[i].name !== mother.name && dataset[i].name !== father.name){
-					delete dataset[i].top_level;
-					dataset[i].noparents = true;
-					dataset[i].mother = mother.name;
-					dataset[i].father = father.name;
-				}
-			}
-		} else {
-			var node_mother = pedigree_util.getNodeByName(flat_tree, tree_node.data.mother);
-			var node_father = pedigree_util.getNodeByName(flat_tree, tree_node.data.father);
-			var node_sibs = pedigree_util.getAllSiblings(dataset, node);
-
-			// lhs & rhs id's for siblings of this node
-			var rid = 10000;
-			var lid = tree_node.data.id;
-			for(i=0; i<node_sibs.length; i++){
-				var sid = pedigree_util.getNodeByName(flat_tree, node_sibs[i].name).data.id;
-				if(sid < rid && sid > tree_node.data.id)
-					rid = sid;
-				if(sid < lid)
-					lid = sid;
-			}
-			var add_lhs = (lid >= tree_node.data.id || (pid == lid && rid < 10000));
-			if(opts.DEBUG)
-				console.log('lid='+lid+' rid='+rid+' nid='+tree_node.data.id+' ADD_LHS='+add_lhs);
-			var midx;
-			if( (!add_lhs && node_father.data.id > node_mother.data.id) ||
-				(add_lhs && node_father.data.id < node_mother.data.id) )
-				midx = pedigree_util.getIdxByName(dataset, node.father);
-			else
-				midx = pedigree_util.getIdxByName(dataset, node.mother);
-
-			var parent = dataset[midx];
-			father = ptree.addsibling(dataset, parent, 'M', add_lhs);
-			mother = ptree.addsibling(dataset, parent, 'F', add_lhs);
-
-			var faidx = pedigree_util.getIdxByName(dataset, father.name);
-			var moidx = pedigree_util.getIdxByName(dataset, mother.name);
-			if(faidx > moidx) {                   // switch to ensure father on lhs of mother
-				var tmpfa = dataset[faidx];
-				dataset[faidx] = dataset[moidx];
-				dataset[moidx] = tmpfa;
-			}
-
-			var orphans = pedigree_util.getAdoptedSiblings(dataset, node);
-			var nid = tree_node.data.id;
-			for(i=0; i<orphans.length; i++){
-				var oid = pedigree_util.getNodeByName(flat_tree, orphans[i].name).data.id;
-				if(opts.DEBUG)
-					console.log('ORPHAN='+i+' '+orphans[i].name+' '+(nid < oid && oid < rid)+' nid='+nid+' oid='+oid+' rid='+rid);
-				if((add_lhs || nid < oid) && oid < rid){
-					var oidx = pedigree_util.getIdxByName(dataset, orphans[i].name);
-					dataset[oidx].mother = mother.name;
-					dataset[oidx].father = father.name;
-				}
-			}
-		}
-
-		if(depth == 2) {
-			mother.top_level = true;
-			father.top_level = true;
-		} else if(depth > 2) {
-			mother.noparents = true;
-			father.noparents = true;
-		}
-		var idx = pedigree_util.getIdxByName(dataset, node.name);
-		dataset[idx].mother = mother.name;
-		dataset[idx].father = father.name;
-		delete dataset[idx].noparents;
-
-		if('parent_node' in node) {
-			var ptr_node = dataset[pedigree_util.getIdxByName(dataset, ptr_name)];
-			if('noparents' in ptr_node) {
-				ptr_node.mother = mother.name;
-				ptr_node.father = father.name;
-			}
-		}
-	};
-
-	// add partner
-	ptree.addpartner = function(opts, dataset, name) {
-		var root = ptree.roots[opts.targetDiv];
-		var flat_tree = pedigree_util.flatten(root);
-		var tree_node = pedigree_util.getNodeByName(flat_tree, name);
-
-		var partner = ptree.addsibling(dataset, tree_node.data, tree_node.data.sex === 'F' ? 'M' : 'F', tree_node.data.sex === 'F');
-		partner.noparents = true;
-
-		var child = {"name": ptree.makeid(4), "sex": "M"};
-		child.mother = (tree_node.data.sex === 'F' ? tree_node.data.name : partner.name);
-		child.father = (tree_node.data.sex === 'F' ? partner.name : tree_node.data.name);
-
-		var idx = pedigree_util.getIdxByName(dataset, tree_node.data.name)+2;
-		dataset.splice(idx, 0, child);
-	};
-
-	// get adjacent nodes at the same depth
-	function adjacent_nodes(root, node, excludes) {
-		var dnodes = pedigree_util.getNodesAtDepth(pedigree_util.flatten(root), node.depth, excludes);
-		var lhs_node, rhs_node;
-		for(var i=0; i<dnodes.length; i++) {
-			if(dnodes[i].x < node.x)
-				lhs_node = dnodes[i];
-			if(!rhs_node && dnodes[i].x > node.x)
-				rhs_node = dnodes[i];
-		}
-		return [lhs_node, rhs_node];
-	}
 
 	// Delete a person from the drawing, as the table deletes a row (js/family.js, deletePlan): the index case and
 	// his/her ancestors refused; with the person, his/her descendants and the partners left with no child, after
@@ -2262,110 +1430,6 @@
 		if(window.gtConfirm) window.gtConfirm(L.removePartnersAndChildren_title || '', msg, go);
 		else if(window.confirm(msg)) go();
 		return plan;
-	};
-
-	// delete a node and descendants (pedigreejs: kept until it is removed, no longer used by GeneTree)
-	ptree.delete_node_dataset = function(dataset, node, opts, onDone) {
-		var root = ptree.roots[opts.targetDiv];
-		var fnodes = pedigree_util.flatten(root);
-		var deletes = [];
-		var i, j;
-
-		// get d3 data node
-		if(node.id === undefined) {
-			var d3node = pedigree_util.getNodeByName(fnodes, node.name);
-			if(d3node !== undefined)
-				node = d3node.data;
-		}
-
-		if(node.parent_node) {
-			for(i=0; i<node.parent_node.length; i++){
-				var parent = node.parent_node[i];
-				var ps = [pedigree_util.getNodeByName(dataset, parent.mother.name),
-					      pedigree_util.getNodeByName(dataset, parent.father.name)];
-				// delete parents
-				for(j=0; j<ps.length; j++) {
-					if(ps[j].name === node.name || ps[j].noparents !== undefined || ps[j].top_level) {
-						dataset.splice(pedigree_util.getIdxByName(dataset, ps[j].name), 1);
-						deletes.push(ps[j]);
-					}
-				}
-
-				var children = parent.children;
-				var children_names = $.map(children, function(p, i){return p.name;});
-				for(j=0; j<children.length; j++) {
-					var child = pedigree_util.getNodeByName(dataset, children[j].name);
-					if(child){
-						child.noparents = true;
-						var ptrs = get_partners(dataset, child);
-						var ptr;
-						if(ptrs.length > 0)
-							ptr = pedigree_util.getNodeByName(dataset, ptrs[0]);
-						if(ptr && ptr.mother !== child.mother) {
-							child.mother = ptr.mother;
-							child.father = ptr.father;
-						} else if(ptr) {
-							var child_node  = pedigree_util.getNodeByName(fnodes, child.name);
-							var adj = adjacent_nodes(root, child_node, children_names);
-							child.mother = adj[0] ? adj[0].data.mother : (adj[1] ? adj[1].data.mother : null);
-							child.father = adj[0] ? adj[0].data.father : (adj[1] ? adj[1].data.father : null);
-						} else {
-							dataset.splice(pedigree_util.getIdxByName(dataset, child.name), 1);
-						}
-					}
-				}
-			}
-		} else {
-			dataset.splice(pedigree_util.getIdxByName(dataset, node.name), 1);
-		}
-
-		// delete ancestors
-		console.log(deletes);
-		for(i=0; i<deletes.length; i++) {
-			var del = deletes[i];
-			var sibs = pedigree_util.getAllSiblings(dataset, del);
-			console.log('DEL', del.name, sibs);
-			if(sibs.length < 1) {
-				console.log('del sibs', del.name, sibs);
-				var data_node  = pedigree_util.getNodeByName(fnodes, del.name);
-				var ancestors = data_node.ancestors();
-				for(j=0; j<ancestors.length; j++) {
-					console.log(ancestors[i]);
-					if(ancestors[j].data.mother){
-						console.log('DELETE ', ancestors[j].data.mother, ancestors[j].data.father);
-						dataset.splice(pedigree_util.getIdxByName(dataset, ancestors[j].data.mother.name), 1);
-						dataset.splice(pedigree_util.getIdxByName(dataset, ancestors[j].data.father.name), 1);
-					}
-				}
-			}
-		}
-		// check integrity of mztwins settings
-		checkTwins(dataset);
-
-		try	{
-			// validate new pedigree dataset
-			var newopts = $.extend({}, opts);
-			newopts.dataset = ptree.copy_dataset(dataset);
-			ptree.validate_pedigree(newopts);
-			// check if pedigree is split
-			var unconnected = ptree.unconnected(dataset);
-		} catch(err) {
-			utils.messages('Warning', 'Deletion of this pedigree member is disallowed.')
-			throw err;
-		}
-		if(unconnected.length > 0) {
-			// check & warn only if this is a new split
-			if(ptree.unconnected(opts.dataset).length === 0) {
-				console.error("individuals unconnected to pedigree ", unconnected);
-				utils.messages("Warning", "Deleting this will split the pedigree. Continue?", onDone, opts, dataset);
-				return;
-			}
-		}
-
-		if(onDone) {
-			onDone(opts, dataset);
-		}
-		return dataset;
 	};
 
 	ptree.makeid = function(len) {
