@@ -85,7 +85,7 @@
 				dataset.forEach(function(p) { delete p.Position; });
 				opts.dataset = dataset;
 				ptree.rebuild(opts);
-			} else if(b.hasClass('fa-arrows')) pzoom.scale_to_fit(opts);
+			} else if(b.hasClass('fa-arrows')) gtZoom.fit(opts);
 			$(document).trigger('fhChange', [opts]);
 		});
 	}
