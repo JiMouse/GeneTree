@@ -16,18 +16,7 @@ $(document).ready(function(){
     var uiPages = ["/GeneTree/docs/patient.html", "/docs/patient.html"];
     if (uiPages.indexOf(window.location.pathname) < 0) return
 
-    // navbar language setter
-    $( "#LangSetterFr" ).click(function() {
-        $(".se-pre-con").show();
-        updateLangage("eng", "fr");
-        $(".se-pre-con").fadeOut("slow");
-    });
-
-    $( "#LangSetterEng" ).click(function() {
-        $(".se-pre-con").show();
-        updateLangage("fr", "eng");
-        $(".se-pre-con").fadeOut("slow");
-    });
+    // (the language buttons: js/main_front.js)
 
     /* ---------- helpers ---------- */
 

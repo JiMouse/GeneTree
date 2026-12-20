@@ -1,114 +1,38 @@
-// Based on https://github.com/tmcw/gedcom/blob/main/lib/tokenize.ts
+// GEDCOM files (genealogy software): read into the rows of the table, and the family written as GEDCOM.
+// A GEDCOM line: "level [@xref@] TAG [value]", the value a text or a pointer "@I12@". A record starts at level 0.
 
-  const cDigit = "0-9";
-  const rLevel = new RegExp(`^([${cDigit}]*)`);
-  const cDelim = new RegExp("(\\s+)");
-  const rDelim = new RegExp(`^([${cDelim}])`);
-  const cAt = "@";
-  const cAlpha = "A-ZÀ-ÿa-z_";
-  const cAlphanum = `${cAlpha}${cDigit}`;
-  const cHash = "#";
-  const cNonAt = `${cAlpha}${cDigit}${cDelim}${cHash}`;
-  const cPointerChar = cNonAt;
-  const rPointer = new RegExp(
-    `^${cAt}([${cAlphanum}])([${cPointerChar}\\-])*${cAt}`
-  );
-  const rTag = new RegExp(`^(_?[${cAlphanum}]+)`);
-  const rLineItem = new RegExp(/^(.*)/);
-
-  function tokenize(buf) {
-    function expect(re, message) {
-      const match = buf.match(re);
-      if (!match) throw new Error(message);
-      buf = buf.substring(match[0].length);
-      return match[1];
+  // One line -> {level, tag, value}: the value is the line's text after the tag (a pointer alone when it starts
+  // with one), else the xref of the line (level 0: "0 @I1@ INDI" -> INDI = "@I1@").
+  function gedcomLine(text) {
+    const m = text.trimStart().match(/^(\d*)\s(?:(@[^@\s][^@]*@)\s)?(_?[0-9A-Za-zÀ-ÿ_]+)(?:\s(.*))?$/);
+    if (!m) throw new Error("Unreadable GEDCOM line: " + text.slice(0, 40));
+    let value = m[2];
+    if (m[4] !== undefined) {
+      const pointer = m[4].match(/^@[^@\s][^@]*@/);
+      value = pointer ? pointer[0] : m[4];
     }
-
-    buf = buf.trimStart();
-    let xref_id = undefined;
-    const levelStr = expect(rLevel, "Expected level");
-
-    if (levelStr.length > 2 || (levelStr.length === 2 && levelStr[0] === "0")) {
-      throw new Error(`Invalid level: ${levelStr}`);
-    }
-
-    const level = parseInt(levelStr);
-
-    expect(rDelim, "Expected delimiter after level");
-
-    const xref = buf.match(rPointer);
-    if (xref) {
-      xref_id = xref[0];
-      buf = buf.substring(xref[0].length);
-      expect(rDelim, "Expected delimiter after pointer");
-    }
-
-    const tag = expect(rTag, "Expected tag");
-
-    let line  = {
-      level,
-      tag,
-    };
-
-    // if (xref_id) line.xref_id = xref_id;
-    if (xref_id) line.value = xref_id;
-
-
-    const delim = buf.match(rDelim);
-    if (delim) {
-      buf = buf.substring(delim[0].length);
-      const pointer_match = buf.match(rPointer);
-      const value_match = buf.match(rLineItem);
-      if (pointer_match) {
-        // line.pointer = pointer_match[0];
-        line.value = pointer_match[0];
-      } else if (value_match) {
-        line.value = value_match[1];
-      }
-    }
-
-    return line;
+    return {level: m[1], tag: m[3], value: value};
   }
 
-  const rTerminator = new RegExp("(\\r|\\n|\\r\\n|\\n\\r)", "g");
-
+  // The text of a file -> one object per record: its tag at level 0 (INDI, FAM...) with its value; each tag of
+  // level 1 with its value; a tag deeper down as "<level 1 tag>.<tag>" ("BIRT.DATE").
   function parse(input) {
-
-    const lines = input.split(rTerminator).filter((str) => str.trim());
-
-    let stack = {};
-    let lastLevel = 0;
-    let tree = [];
-    let previousTag = ""
-    let tag =''
-    let value =''
-
-    for (const line of lines) {
-      const tokens = tokenize(line);
-      const { level } = tokens;
-      value = tokens.value
-      tag = tokens.tag
-
-      if (level == 0) {
-        if(Object.keys(stack).length !== 0) tree.push(stack); //push previous stack
-        stack = {}
-        stack[tag] = value
-      } else {
-        //check level => if > 2 : 
-        
-        if(level == 1) {
-          stack[tag] = value
-          previousTag = tag
-        } else {
-          tag = previousTag + '.' + tag
-        }
-        if(tag !== undefined) stack[tag] = tokens.value
-        
+    const records = [];
+    let record = null, parent = '';
+    input.split(/\r\n|\n\r|\r|\n/).filter((l) => l.trim()).forEach(function (text) {
+      const line = gedcomLine(text);
+      if (line.level == 0) {
+        if (record) records.push(record);
+        record = {};
+        record[line.tag] = line.value;
+        return;
       }
-      lastLevel = level;
-    }
-    tree.push(stack);  //add last line
-    return tree;
+      record = record || {};
+      if (line.level == 1) { parent = line.tag; record[line.tag] = line.value; }
+      else record[parent + '.' + line.tag] = line.value;
+    });
+    records.push(record || {});
+    return records;
   }
 
   function gedCom_to_GeneTree (input) {
@@ -175,16 +99,6 @@
       return res ? res : false;
     }
   }
-
-  function cleanString(input) {
-    var output = "";
-    for (var i=0; i<input.length; i++) {
-        if (input.charCodeAt(i) <= 127) {
-            output += input.charAt(i);
-        }
-    }
-    return output;
-}
 
   function ExportGEDCOM(JSONData) {
     var arrData = typeof JSONData != 'object' ? JSON.parse(JSONData) : JSONData,

@@ -5,7 +5,7 @@
 
 import { useRef, useEffect } from 'react';
 import * as d3 from 'd3';
-import { BIOMETRIC_REFS, interpolate } from '../config/biometricReferences.js';
+import { BIOMETRIC_REFS } from '../config/biometricReferences.js';
 import { useLanguage } from '../i18n/LanguageContext.jsx';
 
 const CHART_W = 520;

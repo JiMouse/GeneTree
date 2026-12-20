@@ -345,7 +345,7 @@
 		if(!v) return undefined;
 		if(label === 'yob' && p.dbirth) return undefined;		// the full date of birth is written instead
 		if(label === 'civil_name' && p.civil_name === p.display_name) return undefined;	// already the name
-		if(label === 'age') return v + ' ans';
+		if(label === 'age') return v + ' ' + (((typeof lang !== 'undefined' && lang) || {}).age_unit || 'ans');
 		if(label === 'alleles') return String(v).split(';').filter(function(a) { return a !== ''; }).map(function(a) { return a + ';'; }).join('');
 		if(label === 'stillbirth') {
 			// Bennett: "SB 26 wk"; in French "MFIU 26 SA" (the term is written in the comment)

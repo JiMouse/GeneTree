@@ -1,5 +1,4 @@
 import React from 'react';
-import { colors } from '../styles/design-system.js';
 
 /**
  * ClinicalButton - Consistent button component for clinical interfaces
