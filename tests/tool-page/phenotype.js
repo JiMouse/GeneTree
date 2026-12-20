@@ -107,7 +107,7 @@ test('4. free text: negation, relative and doubt left to the clinician, applied 
 
 test('5. the phenotype survives an edit on the drawing and a saved file', async (page) => {
   await open(page); await search(page, 'arachnodactylie'); await act(page, 'hpo-status', 'HP:0001166', 'present'); await save(page);
-  await page.evaluate(() => { const ds = ptree.copy_dataset(pedcache.current(opts)); ds.find(p => p.proband).age = '33'; opts.dataset = ds; ptree.rebuild(opts); });
+  await page.evaluate(() => { const ds = ptree.copy_dataset(gtHistory.current(opts)); ds.find(p => p.proband).age = '33'; opts.dataset = ds; ptree.rebuild(opts); });
   await page.waitForTimeout(600);
   const r = await page.evaluate(() => hot.getSourceData().find(x => x.proband));
   expect(String(r.Age) === '33' && r.phenotype && r.phenotype.hpo[0].id === 'HP:0001166', JSON.stringify(r));

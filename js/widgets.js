@@ -97,7 +97,7 @@
 		// click the person type selection
 		d3.selectAll(".persontype")
 		  .on("click", function () {
-			var newdataset = ptree.copy_dataset(pedcache.current(opts));
+			var newdataset = ptree.copy_dataset(gtHistory.current(opts));
 			var mztwin = d3.select(this).classed("mztwin");
 			var dztwin = d3.select(this).classed("dztwin");
 			var twin_type;
@@ -255,7 +255,7 @@
 			if(opt === 'settings') {
 				widgets.editPerson(opts, d);
 			} else if(opt === 'delete') {
-				newdataset = ptree.copy_dataset(pedcache.current(opts));
+				newdataset = ptree.copy_dataset(gtHistory.current(opts));
 				function onDone(opts, dataset) {
 					// assign new dataset and rebuild pedigree
 					opts.dataset = dataset;
@@ -263,12 +263,12 @@
 				}
 				ptree.delete_person(opts, newdataset, d.data.name, onDone);
 			} else if(opt === 'addparents') {
-				newdataset = ptree.copy_dataset(pedcache.current(opts));
+				newdataset = ptree.copy_dataset(gtHistory.current(opts));
 				family.addParents(newdataset, d.data.name);
 				opts.dataset = newdataset;
 				ptree.rebuild(opts);
 			} else if(opt === 'addpartner') {
-				newdataset = ptree.copy_dataset(pedcache.current(opts));
+				newdataset = ptree.copy_dataset(gtHistory.current(opts));
 				family.addPartner(newdataset, d.data.name);
 				opts.dataset = newdataset;
 				ptree.rebuild(opts);
@@ -457,7 +457,7 @@
 		var $ed = $('#node_properties');
 		if (!$ed.hasClass('ui-dialog-content') || !$ed.dialog('isOpen')) return;
 		var name = $('#id_name').val();
-		if (name && !pedigree_util.getNodeByName(pedcache.current(opts), name))
+		if (name && !pedigree_util.getNodeByName(gtHistory.current(opts), name))
 			$ed.dialog('close');
 	});
 
@@ -640,7 +640,7 @@ h += "<div class='nm-section'>" + esc(lang.diagnosticAge) + "</div><div class='n
 		// the table (the family could not be drawn otherwise). Returns true when it is dealt with here.
 		function changeSex(sex) {
 			if (!window.tableTreeSync || !window.changeSexInRows) return false;
-			var at = pedigree_util.getIdxByName(pedcache.current(opts), p.name);
+			var at = pedigree_util.getIdxByName(gtHistory.current(opts), p.name);
 			tableTreeSync.toTable();
 			var rows = JSON.parse(JSON.stringify(hot.getSourceData()));
 			var i = rows.findIndex(function (r) { return String(r.IndivID) === String(p.name); });

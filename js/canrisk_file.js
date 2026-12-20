@@ -16,7 +16,7 @@ $(document).ready(function(){
 	// Save the CanRisk file at once, named after the index case and dated:
 	// canrisk_Dupont_Anne_2026-12-09.txt (canrisk_2026-12-09.txt when there is no name)
 	saveCanRisk = function(dataset) {
-		dataset = withBirthDates(dataset || pedcache.current(opts));
+		dataset = withBirthDates(dataset || gtHistory.current(opts));
 		let text = get_non_anon_pedigree(dataset, get_meta(dataset));
 		let id = familyIdentifier(dataset), famid = canriskFamId(id);
 		if(famid) text = text.replace(/^XXXX/mg, famid);
@@ -24,7 +24,7 @@ $(document).ready(function(){
 	};
 
 	$('#save_canrisk').on('click', function (e) {
-		downloadCanRisk(pedcache.current(opts));
+		downloadCanRisk(gtHistory.current(opts));
 	});
 
 	// The CanRisk file has no column for a date of birth, only the year of birth and the age (format
