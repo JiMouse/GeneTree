@@ -142,6 +142,9 @@ test('HPO signs: in the phenotype of the index case and of a new brother; not wi
   // "présente une hypotonie": a disease of the table as before, its sign pinned; the excluded sign not pinned
   expect(ix.phenotype.hpo.map(h => h.id + h.status + h.pin).join() === 'HP:0001252presenttrue,HP:0000252excludedfalse', JSON.stringify(ix.phenotype));
   expect(ix.conditions.map(c => c.name).join() === 'Cancer du sein,hypotonie' && ix.comment === 'suivie', JSON.stringify(ix));
+  // a sign the text does not write as a disease: in a free column, so drawn
+  const s2 = planFreeText(base(), 'Son frère a une épilepsie et une scoliose.', 'fr', E);
+  expect(by(s2.data, 'Frère').conditions.map(c => c.name).join() === 'épilepsie,Scoliose', JSON.stringify(by(s2.data, 'Frère')));
   expect(bro.phenotype.hpo[0].id === 'HP:0001250' && bro.phenotype.hpo[0].pin === true && bro.conditions.map(c => c.name).join() === 'épilepsie', JSON.stringify(bro));
   const without = planFreeText(base(), t, 'fr');
   expect(!without.data.individuals.some(i => i.phenotype), 'no engine: no sign');

@@ -2408,23 +2408,34 @@
             });
             if (a.civil && !r.civil_name) { r.civil_name = a.civil; note(r, a.civil); }
             // HPO signs (parseFamilyText with the phenotype engine): in the person's phenotype, as the Phénotype HPO window
-            // records them. Pinned only when the table shows it already as a disease ("épilepsie", written above from the
-            // same words): the window then keeps that disease; the others are not pinned, so the table's diseases and the
-            // drawing stay as they were (the clinician pins them in the window)
+            // records them, and always visible in the table:
+            //  - a sign present goes into the first free column Pathologie 1..3, pinned (on the drawing, and the window keeps
+            //    it there); one the text has written already as a disease ("épilepsie") is pinned where it is;
+            //  - when the three columns are taken (cancers first): in the comment, "Scoliose (HPO)" (drawn under the symbol);
+            //  - an excluded sign ("Pas de microcéphalie"): in the record and the preview only, not drawn.
             var flat = function (x) { return normalise(String(x || '')).text.replace(/[^a-z0-9]+/g, ' ').trim(); };
             var shownDiseases = [1, 2, 3].map(function (i) { return flat(r['Disease' + i]); }).filter(Boolean);
+            var english = ctx.lang === 'en' || ctx.lang === 'eng';
             (a.hpo || []).forEach(function (sp) {
                 var ph = r.phenotype && typeof r.phenotype === 'object' ? r.phenotype : { diseases: [], hpo: [] };
                 ph.diseases = Array.isArray(ph.diseases) ? ph.diseases : [];
                 ph.hpo = Array.isArray(ph.hpo) ? ph.hpo : [];
                 var known = ph.hpo.filter(function (h) { return h.id === sp.id; })[0];
                 if (known && known.status === sp.status) return;   // the same text applied twice
-                if (known) { known.status = sp.status; if (sp.status === 'excluded') known.pin = false; }
-                else ph.hpo.push({ id: sp.id, label: sp.label, labelEn: sp.labelEn, status: sp.status,
-                    pin: sp.status === 'present' && [sp.text, sp.label, sp.labelEn].some(function (x) { return shownDiseases.indexOf(flat(x)) >= 0; }) });
+                var shown = english ? sp.labelEn : sp.label, present = sp.status === 'present', pin = false;
+                if (present && [sp.text, sp.label, sp.labelEn].some(function (x) { return shownDiseases.indexOf(flat(x)) >= 0; })) pin = true;
+                else if (present) {
+                    for (var j = 1; j <= 3 && !pin; j++) {
+                        if (!r['Disease' + j]) { r['Disease' + j] = shown; r['Age' + j] = ''; shownDiseases.push(flat(shown)); pin = true; }
+                    }
+                }
+                if (known) { known.status = sp.status; known.pin = pin; }
+                else ph.hpo.push({ id: sp.id, label: sp.label, labelEn: sp.labelEn, status: sp.status, pin: pin });
                 r.phenotype = ph;
-                var shown = ctx.lang === 'en' || ctx.lang === 'eng' ? sp.labelEn : sp.label;
-                note(r, String(t(sp.status === 'excluded' ? 'ft_hpoNot' : 'ft_hpo', sp.status === 'excluded' ? 'pas de {label} (HPO)' : '{label} (HPO)')).replace('{label}', function () { return shown; }));
+                var said = String(t(present ? 'ft_hpo' : 'ft_hpoNot', present ? '{label} (HPO)' : 'pas de {label} (HPO)')).replace('{label}', function () { return shown; });
+                var had = String(r.comment || '').split(/\s*,\s*/).indexOf(said) >= 0 || (said.indexOf(',') >= 0 && String(r.comment || '').indexOf(said) >= 0);   // "Petit nez court, triangulaire (HPO)"
+                if (present && !pin && !had) r.comment = (r.comment ? r.comment + ', ' : '') + said;
+                note(r, said);
             });
             // "BRCA2+": in the comment (the table has no column for it; the CanRisk test type is not said);
             // "AVP", "sigmoïdectomie pour inflammation (53)": there too

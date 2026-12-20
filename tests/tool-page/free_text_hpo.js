@@ -4,7 +4,7 @@
 // 1. Each sign goes to the person whose words hold it; a doubt or a sign of nobody placed is listed, not written.
 // 2. Non-regression: every text known to the repository (the two corpora, the fixtures, the texts of free_text.js),
 //    read with and without the engine, gives the same rows, preview and list, but for the HPO signs.
-// 3. In the tool: the signs in the preview, in the table's phenotype (not pinned: the diseases and the drawing as before).
+// 3. In the tool: the signs in the preview, then in the table: free columns Pathologie 1..3 (drawn), else the comment.
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
@@ -57,22 +57,30 @@ unit('cancers: no HPO term (Neoplasm), the table as without the engine', () => {
   expect(!a.rows.some(r => r.phenotype), signs(a));
   expect(JSON.stringify(a.rows) === JSON.stringify(b.rows), 'rows differ');
 });
-// not pinned: the diseases and the drawing as before; the preview says it
-// pinned only when the table shows it as a disease already (the free text writes "épilepsie" in Disease1): the
-// Phénotype HPO window keeps then that disease; the other signs are not pinned, the drawing as before
-unit('pinned only when shown as a disease already; in the preview with "(HPO)"', () => {
+// Always visible in the table: a sign present in the first free column Pathologie 1..3, pinned (drawn, and the
+// Phénotype HPO window keeps it); one already written as a disease by the text ("épilepsie") pinned where it is;
+// the columns taken (cancers first): in the comment (drawn under the symbol); a sign excluded: in the record only.
+// The preview says each with "(HPO)".
+unit('in a free column (pinned), or already there as a disease; in the preview with "(HPO)"', () => {
   const p = plan('Son frère a une épilepsie et une hypotonie.');
   const r = p.rows.find(x => x.Name === 'Frère');
-  expect(r.Disease1 === 'épilepsie' && !r.Disease2, JSON.stringify(r));
-  expect(r.phenotype.hpo.map(h => h.id + ':' + h.pin).join() === 'HP:0001250:true,HP:0001252:false' && r.phenotype.hpo.every(h => h.status === 'present' && h.labelEn), JSON.stringify(r.phenotype));
-  // the window, from these rows: the disease column kept (pinned sign), the unpinned one not added
-  const conds = E.buildPinnedConditions(r.phenotype, [{ name: r.Disease1 }], 'fr');
-  expect(conds.map(c => c.name).join() === 'Épilepsie', JSON.stringify(conds));
+  expect(r.Disease1 === 'épilepsie' && r.Disease2 === 'Hypotonie musculaire' && r.Age2 === '' && !r.Disease3 && !r.comment, JSON.stringify(r));
+  expect(r.phenotype.hpo.map(h => h.id + ':' + h.pin).join() === 'HP:0001250:true,HP:0001252:true' && r.phenotype.hpo.every(h => h.status === 'present' && h.labelEn), JSON.stringify(r.phenotype));
+  // the window, from these rows: the same two columns
+  const conds = E.buildPinnedConditions(r.phenotype, [{ name: r.Disease1 }, { name: r.Disease2 }], 'fr');
+  expect(conds.map(c => c.name).join() === 'Épilepsie,Hypotonie musculaire', JSON.stringify(conds));
   const line = p.lines.find(l => l.name === 'Frère');
   expect(line.details.includes('Épilepsie (HPO)') && line.details.includes('Hypotonie musculaire (HPO)'), JSON.stringify(line));
-  const en = plan('Her brother has epilepsy and hypotonia.', 'en').lines.find(l => l.name === 'Brother');
-  expect(en.details.includes('Seizure (HPO)') && en.details.includes('Hypotonia (HPO)'), JSON.stringify(en));
-  expect(plan('Pas de microcéphalie.').lines[0].details.includes('pas de Microcéphalie (HPO)'), 'excluded');
+  const en = plan('Her brother has epilepsy and hypotonia.', 'en');
+  const enr = en.rows.find(x => x.Name === 'Brother');
+  expect(en.lines.find(l => l.name === 'Brother').details.includes('Hypotonia (HPO)') && enr.Disease2 === 'Hypotonia', JSON.stringify(enr));
+});
+unit('the three columns taken (a cancer first): in the comment; an excluded sign: in the record only', () => {
+  const p = plan("Elle présente une hypotonie, un strabisme et une scoliose. Pas de microcéphalie. Elle a eu un cancer du sein à 40 ans.");
+  const r = p.rows.find(x => x.proband === true || x.proband === 'true');
+  expect([r.Disease1, r.Disease2, r.Disease3].join('|') === 'hypotonie|cancer_sein|Strabisme', JSON.stringify(r));
+  expect(r.comment === 'Scoliose (HPO)', r.comment);
+  expect(r.phenotype.hpo.map(h => h.label + ':' + h.status + ':' + h.pin).join() === 'Hypotonie musculaire:present:true,Strabisme:present:true,Scoliose:present:false,Microcéphalie:excluded:false', JSON.stringify(r.phenotype.hpo));
 });
 // the same text applied twice: nothing more; a sign already recorded kept as it is
 unit('the same text applied twice adds nothing (D4)', () => {
@@ -85,7 +93,7 @@ unit('a sign recorded before (pinned in the HPO window) kept as it is', () => {
   rows[0].phenotype = { diseases: [], hpo: [{ id: 'HP:0001250', label: 'Épilepsie', labelEn: 'Seizure', status: 'present', pin: true }] };
   const p = plan('Elle a une épilepsie et une hypotonie.', 'fr', rows);
   const h = p.rows[0].phenotype.hpo;
-  expect(h.length === 2 && h[0].pin === true && h[1].id === 'HP:0001252' && h[1].pin === false, JSON.stringify(h));
+  expect(h.length === 2 && h[0].pin === true && h[1].id === 'HP:0001252' && h[1].pin === true && p.rows[0].Disease2 === 'Hypotonie musculaire', JSON.stringify(p.rows[0]));
 });
 unit('without the engine, or its catalogue not loaded: no sign, the reading of before', () => {
   const t = 'Elle présente une épilepsie. Son frère a une surdité.';
@@ -105,9 +113,23 @@ function allTexts() {
   for (const m of src.matchAll(/(['"`])((?:\\.|(?!\1)[^\\\n]){12,}?)\1/g)) texts.push(['free_text.js', m[2].replace(/\\n/g, '\n').replace(/\\t/g, '\t').replace(/\\(.)/g, '$1')]);
   return texts.filter(([n]) => !/\.(expected|attendu)\.txt$/.test(n));
 }
+// the signs taken out: the phenotype, the columns Pathologie filled with a sign (nothing was there without the
+// engine), the comment's "... (HPO)"
+const withoutSigns = (r, base) => {
+  const x = Object.assign({}, r); delete x.phenotype;
+  const labels = ((r.phenotype && r.phenotype.hpo) || []).map(h => [h.label, h.labelEn]).flat();
+  for (let j = 1; j <= 3; j++) if (!(base && base['Disease' + j]) && labels.includes(x['Disease' + j]) && x['Age' + j] === '') { x['Disease' + j] = base ? base['Disease' + j] : ''; x['Age' + j] = base ? base['Age' + j] : ''; }
+  if (x.comment != null) {
+    let c = String(x.comment);
+    for (const l of labels) for (const said of ['pas de ' + l + ' (HPO)', 'no ' + l + ' (HPO)', l + ' (HPO)']) c = c.split(said).join('');
+    c = c.split(/\s*,\s*/).filter(Boolean).join(', ');
+    if (c || (base && base.comment != null)) x.comment = c; else delete x.comment;
+  }
+  return x;
+};
 unit('every text of the repository: the same rows, preview and list with the engine, but for the HPO signs', () => {
-  const strip = (p) => JSON.stringify({
-    rows: p.rows.map(r => { const x = Object.assign({}, r); delete x.phenotype; return x; }),
+  const strip = (p, base) => JSON.stringify({
+    rows: p.rows.map((r, i) => withoutSigns(r, base ? base.rows[i] : null)),
     lines: p.lines.map(l => ({ name: l.name, isNew: l.isNew, details: l.details.filter(d => !/\(HPO\)$/.test(d)) })).filter(l => l.isNew || l.details.length),
     unhandled: p.unhandled.filter(u => u.reason !== 'hpo'),
   });
@@ -116,7 +138,7 @@ unit('every text of the repository: the same rows, preview and list with the eng
   for (const [name, text] of allTexts()) for (const lc of ['fr', 'en']) {
     n++;
     const a = planFamilyText(LG[lc].D, parseFamilyText(text), ctxOf(lc)), b = plan(text, lc);
-    if (strip(a) !== strip(b)) bad.push(name + ' (' + lc + '): ' + text.slice(0, 80).replace(/\s+/g, ' '));
+    if (strip(a, a) !== strip(b, a)) bad.push(name + ' (' + lc + '): ' + text.slice(0, 80).replace(/\s+/g, ' '));
     if (b.rows.some(r => r.phenotype)) withSigns++;
   }
   expect(!bad.length, bad.length + ' texts read otherwise:\n       ' + bad.slice(0, 8).join('\n       '));
@@ -137,7 +159,7 @@ if (url) (async () => {
   const tests = [];
   const test = (name, lang, fn) => tests.push({ name, lang, fn });
   const data = (page) => page.evaluate(() => JSON.parse(JSON.stringify(hot.getSourceData())));
-  test('GeneTree: the signs in the preview, then in the phenotype of the rows, not on the drawing', 'fr', async (page) => {
+  test('GeneTree: the signs in the preview, then in the rows: free columns (drawn), else the comment', 'fr', async (page) => {
     await page.fill('#freeText', "Elle présente une épilepsie. Pas de microcéphalie. Son frère a une surdité de perception. Possible ptosis.");
     await page.click('#freeTextAnalyse');
     // read at once without the signs, then again once the catalogue is there
@@ -150,10 +172,12 @@ if (url) (async () => {
     const d = await data(page);
     const idx = d.find(r => r.proband === true || r.proband === 'true'), bro = d.find(r => r.Name === 'Frère');
     expect(idx.phenotype.hpo.map(h => h.id + h.status).join() === 'HP:0001250present,HP:0000252excluded', JSON.stringify(idx.phenotype));
-    // the diseases written as before ("épilepsie", "surdité de perception"), their signs pinned; nothing else drawn
+    // the diseases written as the text says them ("épilepsie", "surdité de perception"), their signs pinned;
+    // the excluded sign in the record only: not in the comment, not drawn
     expect(bro.phenotype.hpo[0].id === 'HP:0000407' && bro.phenotype.hpo[0].pin === true && bro.Disease1 === 'surdité de perception' && idx.Disease1 === 'épilepsie' && !idx.Disease2, JSON.stringify([idx, bro]));
+    expect(!idx.comment, idx.comment);
     const after = await page.evaluate(() => document.querySelector('#pedigrees svg').textContent);
-    expect(!/Hypoacousie|Microcéphalie/i.test(after) && /Frère/.test(after) && before !== after, after);
+    expect(/épilepsie/i.test(after) && !/Microcéphalie/i.test(after) && /Frère/.test(after) && before !== after, after);
   });
   test('GeneTree: an oncology letter read as before (the courrier fixture: the same rows, no sign)', 'fr', async (page) => {
     const text = fs.readFileSync(path.join(__dirname, 'fixtures/courrier-oncogenetique.txt'), 'utf8');
