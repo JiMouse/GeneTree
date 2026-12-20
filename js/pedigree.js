@@ -637,34 +637,51 @@
 			console.log('opts.width='+svg_dimensions.width+' width='+tree_dimensions.width+
 					    ' opts.height='+svg_dimensions.height+' height='+tree_dimensions.height);
 
-		var treemap = d3.tree().separation(function(a, b) {
-			var couple = Math.max(opts.couple_gap, 0.85/opts.hgap);
-			if(a.data.hidden || b.data.hidden)		// a partner and the couple's (hidden) node
-				// compact: partners at least 1.7 symbols apart, so that the line between them is seen
-				return (opts.compact ? couple : 1.2);
-			return a.parent === b.parent ? 1.2 : (opts.compact ? opts.family_gap : 2.2);
-		});
-		if(opts.compact)	// fixed spacing: the drawing is as wide as the family needs, not as the screen
-			treemap.nodeSize([opts.symbol_size*opts.hgap, opts.symbol_size*opts.vgap]);
-		else
-			treemap.size([tree_dimensions.width, tree_dimensions.height]);
-
-		var nodes = treemap(root.sort(function(a, b) { return a.data.id - b.data.id; }));
-		var flattenNodes = nodes.descendants();
-		if(opts.compact) {	// nodeSize centres the root on 0: move the family back to the right of 0
-			var minx = d3.min(flattenNodes, function(d) { return d.x; });
-			flattenNodes.forEach(function(d) { d.x += -minx + opts.symbol_size; });
-		}
-
 		// check the number of visible nodes equals the size of the pedigree dataset
 		var vis_nodes = $.map(opts.dataset, function(p, i){return p.hidden ? null : p;});
 		if(vis_nodes.length != opts.dataset.length) {
 			throw create_err('NUMBER OF VISIBLE NODES DIFFERENT TO NUMBER IN THE DATASET');
 		}
 
-		pedigree_util.adjust_coords(opts, nodes, flattenNodes);
-		if(opts.layout !== 'tree' && typeof pedigree_layout !== 'undefined')
+		var nodes, flattenNodes;
+		if(opts.layout !== 'tree' && typeof pedigree_layout !== 'undefined') {
+			// the places of the people: js/layout.js alone (shared with GenoTree), no d3.tree() any more.
+			// The tree of pedigreejs (root) still gives the structure that the editing functions walk.
+			nodes = root.sort(function(a, b) { return a.data.id - b.data.id; });
+			flattenNodes = nodes.descendants();
+			flattenNodes.forEach(function(d) { d.x = undefined; d.y = undefined; });
 			ptree.layered_coords(opts, flattenNodes, tree_dimensions);
+			// the hidden nodes the engine does not place (the root, the parents given to a partner): over their first
+			// child placed, or at the origin; they are not drawn
+			flattenNodes.slice().reverse().forEach(function(d) {
+				if(d.x !== undefined && d.y !== undefined) return;
+				var c = (d.children || []).filter(function(k) { return k.x !== undefined; })[0];
+				d.x = c ? c.x : 0;
+				d.y = c ? c.y - opts.symbol_size*opts.vgap : 0;
+			});
+		} else {	// the former layout of pedigreejs (opts.layout 'tree')
+			var treemap = d3.tree().separation(function(a, b) {
+				var couple = Math.max(opts.couple_gap, 0.85/opts.hgap);
+				if(a.data.hidden || b.data.hidden)		// a partner and the couple's (hidden) node
+					// compact: partners at least 1.7 symbols apart, so that the line between them is seen
+					return (opts.compact ? couple : 1.2);
+				return a.parent === b.parent ? 1.2 : (opts.compact ? opts.family_gap : 2.2);
+			});
+			if(opts.compact)	// fixed spacing: the drawing is as wide as the family needs, not as the screen
+				treemap.nodeSize([opts.symbol_size*opts.hgap, opts.symbol_size*opts.vgap]);
+			else
+				treemap.size([tree_dimensions.width, tree_dimensions.height]);
+
+			nodes = treemap(root.sort(function(a, b) { return a.data.id - b.data.id; }));
+			flattenNodes = nodes.descendants();
+			if(opts.compact) {	// nodeSize centres the root on 0: move the family back to the right of 0
+				var minx = d3.min(flattenNodes, function(d) { return d.x; });
+				flattenNodes.forEach(function(d) { d.x += -minx + opts.symbol_size; });
+			}
+
+			pedigree_util.adjust_coords(opts, nodes, flattenNodes);
+
+		}
 
 		// (the lines of couples go over the symbols between the partners: js/relationship-geometry.js)
 
