@@ -279,6 +279,8 @@
 
 		// other mouse events
 		var highlight = [];
+		// the people selected with Ctrl+click: moved together on the drawing (js/pedigree.js, add_move)
+		ptree.selected_names = function() { return highlight.map(function(d) { return d.data.name; }); };
 
 		node.filter(function (d) { return !d.data.hidden; })
 		.style("cursor", opts.edit ? "pointer" : null)
@@ -300,11 +302,11 @@
 			} else
 				highlight = [d];
 
-			if('nodeclick' in opts) {
-				opts.nodeclick(d.data);
-				d3.selectAll(".indi_rect").style("opacity", 0);
+			if('nodeclick' in opts) opts.nodeclick(d.data);
+			// the people selected (Ctrl+click) shown, so that one sees who moves together
+			d3.selectAll(".indi_rect").style("opacity", 0);
+			if(highlight.length > 1 || d3.event.ctrlKey || d3.event.metaKey)
 				d3.selectAll('.indi_rect').filter(function(d) {return highlight.indexOf(d) != -1;}).style("opacity", 0.5);
-			}
 
 			// a click on the person opens the floating menu (or, without it, his/her editor)
 			// (Ctrl+click keeps selecting several people)

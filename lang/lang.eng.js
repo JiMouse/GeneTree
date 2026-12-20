@@ -671,6 +671,7 @@ var title = {
 
     //undo_redo_refresh.js
     center:"Center the pedigree",
+    rearrange:"Rearrange: put the people moved back in their places",
     fullScreen:"Full screen"
 };
 

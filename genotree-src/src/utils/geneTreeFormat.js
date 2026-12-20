@@ -173,8 +173,31 @@ export function parseGeneTreeRows(rows) {
     const m = individuals.find(i => i.name === f.mother);
     if (m) m.pregnant = true;
   });
-  return { individuals };
+  // people moved by hand in GeneTree: Position "dx,dy" in symbol sizes -> GenoTree's offsets (_positions, in pixels)
+  const _positions = {};
+  rows.forEach(item => {
+    const o = positionOf(item.Position);
+    if (o && !isNoChildrenRow(item)) _positions[str(item.IndivID)] = { dx: Math.round(o.dx * POSITION_UNIT), dy: Math.round(o.dy * POSITION_UNIT) };
+  });
+  return Object.keys(_positions).length ? { individuals, _positions } : { individuals };
 }
+
+// GeneTree's Position ("dx,dy": how far a person was moved from the layout, in symbol sizes) and GenoTree's
+// offsets in pixels: a symbol of the layout is 36 px (layoutNodes, symbol_size 36)
+export const POSITION_UNIT = 36;
+export function positionOf(value) {
+  const m = typeof value === 'string' && value.match(/^\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*$/);
+  if (!m) return null;
+  const dx = parseFloat(m[1]), dy = parseFloat(m[2]);
+  return dx || dy ? { dx, dy } : null;
+}
+export function positionText(offset) {
+  if (!offset) return '';
+  const r = (v) => Math.round((v / POSITION_UNIT) * 100) / 100;
+  const dx = r(offset.dx || 0), dy = r(offset.dy || 0);
+  return dx || dy ? `${dx},${dy}` : '';
+}
+function isNoChildrenRow(item) { return optionOf(item.Option) === 'noChildren'; }
 
 // ---------- writing ----------
 
@@ -220,6 +243,8 @@ export function toGeneTreeRows(data) {
       row.comment = (row.comment ? row.comment + ', ' : '') + ind.pregnancy_weeks + ' SA';
     if (ind.phenotype?.hpo?.length || ind.phenotype?.diseases?.length) row.phenotype = ind.phenotype;
     if (ind.proband) row.proband = true;
+    const moved = positionText(data._positions?.[ind.name]);   // moved by hand: GeneTree's Position
+    if (moved) row.Position = moved;
     return row;
   });
 }

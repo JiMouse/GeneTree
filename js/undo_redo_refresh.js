@@ -12,7 +12,8 @@
 					{"fa": "fa-repeat", "title": title.redo},
 					{"fa": "fa-refresh", "title": title.reset},
 					{"fa": "fa-arrows", "title": title.center},
-					{"fa": "fa-arrows-alt", "title": title.fullscreen}
+					{"fa": "fa-arrows-alt", "title": title.fullscreen},
+					{"fa": "fa-th", "title": title.rearrange}	// shown while someone has been moved (js/pedigree.js)
 				];
 		var lis = "";
 		for(var i=0; i<btns.length; i++) {
@@ -23,6 +24,8 @@
 			lis += '</li>';
 		}
 		$( "#"+opts.btn_target ).append(lis);
+		// "Réorganiser": only while someone has been moved (also set by each drawing, js/pedigree.js)
+		$( "#"+opts.btn_target ).find('.fa-th').toggle(!!(opts.dataset && ptree.hasPositions && ptree.hasPositions(opts.dataset)));
 		click(opts);
 	};
 
@@ -91,6 +94,11 @@
 						},
 					}],
 				});
+			} else if ($(e.target).hasClass('fa-th')) {	// "Réorganiser": every person back to the place of the layout
+				var dataset = ptree.copy_dataset(pedcache.current(opts));
+				dataset.forEach(function(p) { delete p.Position; });
+				opts.dataset = dataset;
+				ptree.rebuild(opts);
 			} else if ($(e.target).hasClass('fa-arrows')) { //scale_to_fit
 				pzoom.scale_to_fit(opts);
 			} 
