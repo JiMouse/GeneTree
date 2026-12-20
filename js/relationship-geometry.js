@@ -365,6 +365,19 @@ function relationshipGeometry(nodes, data, opts = {}) {
             continue;
         }
 
+        // a couple with no children (Bennett): a short line down from the couple, a step to the mark, a bar
+        // as wide as a symbol; no rail
+        if (f.kids.length === 1 && f.kids[0].ind?.no_children) {
+            const k = f.kids[0], dy = k.n.y - f.midY;
+            const y1 = f.midY + 0.2 * dy, ybar = f.midY + 0.4 * dy;
+            add(`nc-${k.id}-a`, 'child', f.midX, startY, f.midX, y1);
+            add(`nc-${k.id}-b`, 'child', f.midX, y1, k.n.x, y1);
+            add(`nc-${k.id}-c`, 'child', k.n.x, y1, k.n.x, ybar);
+            add(`ncbar-${k.id}`, 'nochild', k.n.x - S / 2, ybar, k.n.x + S / 2, ybar);
+            f.noChild = { id: k.id, x: k.n.x, y1, ybar };
+            continue;
+        }
+
         add('drop', 'drop', f.midX, startY, f.midX, railY);
         add('rail', 'rail', Math.min(f.midX, ...f.points), railY, Math.max(f.midX, ...f.points), railY);
 
@@ -386,12 +399,12 @@ function relationshipGeometry(nodes, data, opts = {}) {
             const twinMidX = ks.reduce((s, k) => s + k.n.x, 0) / ks.length;
             const tops = ks.map(k => ({ id: k.id, x: k.n.x, y: k.n.y - S / 2 }));
             const avgTopY = tops.reduce((s, t) => s + t.y, 0) / tops.length;
-            const vertexY = (railY + avgTopY) / 2;
-            add(`${g}-vert`, 'twin', twinMidX, railY, twinMidX, vertexY);
+            // Bennett: both lines start from one point of the rail (a V), no line straight down first
+            const vertexY = railY;
             for (const t of tops) add(`${g}-obl-${t.id}`, 'twin', twinMidX, vertexY, t.x, t.y);
             if (mz) {
                 // identical twins: a bar between the two lines
-                const barY = (vertexY + avgTopY) / 2;
+                const barY = vertexY + (avgTopY - vertexY) * 2 / 3;   // nearer the twins: off the rails above
                 const barXs = tops.map(t => {
                     const span = t.y - vertexY;
                     return Math.abs(span) < 0.001 ? twinMidX : twinMidX + (t.x - twinMidX) * (barY - vertexY) / span;
