@@ -18,10 +18,10 @@ Les symboles et les textes peuvent rester propres à chaque outil. Pour déplace
 1. **Traits communs.**
    - a. `js/relationship-geometry.js` : la géométrie des traits de GenoTree devient un module partagé, comme `js/layout.js`. GenoTree l'importe sans changement (tests `test:layout`, 42/42 familles). **Fait.**
    - b. GeneTree dessine ses traits avec ce module, à partir des positions de ses personnes (`draw_lines` dans `js/pedigree.js`). **Fait.** Galerie `tests/tool-page/layout.js` : 42/42 sans régression ; 26 des 42 dessins identiques au pixel près, les autres changent par les choix ci-dessous.
-   - c. GeneTree place ses personnes directement avec `js/layout.js`, sans `d3.tree()` ni racine cachée. Les éléments du dessin gardent la même forme (`d.data`, `d.x`, `d.y`), pour que le menu flottant, l'éditeur, les boutons et les tests continuent de fonctionner.
+   - c. GeneTree place ses personnes avec `js/layout.js` seul : `d3.tree()` et `adjust_coords` ne servent plus (ils restent pour l'option `layout: 'tree'`, retirés à l'étape 4). L'arbre `d3.hierarchy` de pedigreejs reste construit, parce que les fonctions d'édition (ajouter des parents, un conjoint, supprimer) le parcourent encore : il disparaîtra à l'étape 3. Les éléments du dessin gardent la même forme (`d.data`, `d.x`, `d.y`). **Fait** : les 42 dessins identiques au pixel près à l'étape 1b.
 2. **Déplacer.** Glisser un individu (ou une sélection) dans GeneTree, avec les mêmes décalages `{dx, dy}` que GenoTree. Ils sont enregistrés dans le fichier GeneTree et transmis par « Ouvrir dans GenoTree ». « Réorganiser » les efface.
 3. **Le reste de pedigreejs.** `pedcache` (annuler/rétablir), `io` (lecture/écriture), `widgets` (ajouts de parents, frères et sœurs, conjoints) : ils travaillent sur la liste des personnes, sans l'arbre `d3.hierarchy`.
-4. **Retirer** `pedigree_util` et le code de pedigreejs devenu inutile.
+4. **Retirer** `pedigree_util` et le code de pedigreejs devenu inutile, dans une PR à part (facile à annuler).
 
 ## Différences entre les traits des deux outils
 
