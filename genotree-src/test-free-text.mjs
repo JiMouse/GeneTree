@@ -152,6 +152,13 @@ test('HPO signs: in the phenotype of the index case and of a new brother; not wi
   expect(twice.data === null && twice.lines.length === 0, JSON.stringify(twice.lines));
 });
 
+const { commentOnDrawing } = await import('./src/utils/commentText.js');
+test('drawn comment: its HPO signs counted, the rest kept', () => {
+  const ind = { comment: 'suivie, Petit nez court, triangulaire (HPO), Scoliose (HPO)', phenotype: { hpo: [{ label: 'Petit nez court, triangulaire', status: 'present' }] } };
+  expect(commentOnDrawing(ind, 'fr') === 'suivie + 2 signes HPO', commentOnDrawing(ind, 'fr'));
+  expect(commentOnDrawing({ comment: 'Scoliose (HPO)' }, 'en') === '+ 1 HPO sign' && commentOnDrawing({ comment: 'suivie' }) === 'suivie', 'en');
+});
+
 test('nothing recognised: no change', () => {
   const r = planFreeText(base(), 'Consultation pour conseil génétique.', 'fr');
   expect(r.data === null && r.lines.length === 0, JSON.stringify(r));

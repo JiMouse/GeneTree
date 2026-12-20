@@ -11,6 +11,7 @@ import { ghostLinks, labelLayout, nameMaxChars, wrapName } from '../renderer/rel
 import { isOngoingFoetus } from '../utils/pregnancy.js';
 import { colors, spacing } from '../styles/design-system.js';
 import { useLanguage } from '../i18n/LanguageContext.jsx';
+import { commentOnDrawing } from '../utils/commentText.js';
 import { ClinicalButton } from './ClinicalUI.jsx';
 import { getDiseaseColor } from '../config/diseases.js';
 
@@ -162,7 +163,9 @@ const stillbirthTermOnly = (ind) => ind.terminated_type === 'SB'
   && /^\s*(?:à\s*|a\s*)?\d{1,2}\s*(?:SA|sem\w*|wk|weeks?|w|GA)\s*\.?\s*$/i.test(String(ind.comment || ''));
 
 // ── Draggable comment text box ──────────────────────────────────────────
-const DraggableComment = ({ nodeId, text, position, onDrag }) => {
+const DraggableComment = ({ nodeId, individual, position, onDrag }) => {
+  const { lang } = useLanguage();
+  const text = commentOnDrawing(individual, lang);   // its HPO signs counted: "+ 11 signes HPO"
   const ref = useRef(null);
 
   useEffect(() => {
@@ -207,6 +210,7 @@ const DraggableComment = ({ nodeId, text, position, onDrag }) => {
       data-node-id={nodeId}
       data-block-type="comment"
     >
+      <title>{individual.comment}</title>
       <rect
         width={boxWidth}
         height={boxHeight}
@@ -835,7 +839,7 @@ export const PedigreeCanvas = ({
               <DraggableComment
                 key={`comment-${ind.name}`}
                 nodeId={ind.name}
-                text={ind.comment}
+                individual={ind}
                 position={pos}
                 onDrag={(x, y) => setCommentPositions(prev => ({ ...prev, [ind.name]: { x, y } }))}
               />

@@ -557,6 +557,8 @@
 			name_mode: 'name',    // 'name', 'number' (Bennett: II-3, generations in roman numerals) or 'none'
 			name_below: false,    // names centred under the symbol (Bennett), wrapped, not beside it
 			name_wrap: 10,        // characters per line for the names under the symbols
+			comment_wrap: 26,     // characters per line for the comment under the symbols
+			comment_lines: 3,     // at most so many lines of comment, the last one ending with "…"
 			hide_default_names: false, // hide the names GeneTree gave ("Oncle pat2", "Fils-Frère4"...)
 			print_legend: false,  // legend at the foot of the printed page: people with a disease or a comment
 			show_comments: true,  // comments written under the symbols (false: hidden, or in the legend)
@@ -833,7 +835,7 @@
 					var key = (name_mode === 'number' ? bennett_numbers[d.data.name] : name_text(d));
 					if(!key) return;
 					// the term of a stillbirth alone ("26") is written on the drawing: not a comment
-					var note = (d.data.comment && !stillbirthTermOnly(d.data) ? String(d.data.comment).trim() : '');
+					var note = comment_on_drawing(d.data);
 					if(!disease_text(d) && !note) return;
 					var name = '';
 					if(name_mode === 'number') {
@@ -942,20 +944,29 @@
 					}, 'indi_details');
 		}
 
-		// the comment: always the last line, below the name, the age, the date of birth and the diseases
+		// the comment: always the last lines, below the name, the age, the date of birth and the diseases; cut into
+		// lines (comment_wrap characters, at most comment_lines), its HPO signs counted ("+ 11 signes HPO")
 		if(show_comments && opts.labels.indexOf('comment') >= 0) {
-			addLabel(opts, node, ".25em", (opts.name_below ? 0 : -(0.7 * opts.symbol_size)),
-				function(d) {
-					var y = (d.y_offset ? d.y_offset+font_size :
-						(opts.name_below ? opts.symbol_size*0.5 + ((name_lines[d.data.name]||0)+1)*name_lh : font_size*2.2));
-					if(!diseases_in_legend) opts.diseases.forEach(function(dis) {
-						if(prefixInObj(dis.type, d.data)) y += font_size-1;
-					});
-					return y;
-				},
-				function(d) {
-					return d.data.comment && !stillbirthTermOnly(d.data) ? d.data.comment : '';	// its term is in "MFIU 26 SA"
-				}, 'indi_details');
+			node.filter(function (d) { return (!d.data.hidden || opts.DEBUG) && comment_on_drawing(d.data); }).each(function(d) {
+				var parts = comment_parts(d.data), nmax = opts.comment_lines || 3;
+				var y = (d.y_offset ? d.y_offset+font_size :
+					(opts.name_below ? opts.symbol_size*0.5 + ((name_lines[d.data.name]||0)+1)*name_lh : font_size*2.2));
+				if(!diseases_in_legend) opts.diseases.forEach(function(dis) {
+					if(prefixInObj(dis.type, d.data)) y += font_size-1;
+				});
+				// the count of the HPO signs on a last line of its own, never cut
+				var lines = (parts.text ? comment_lines(parts.text, opts.comment_wrap, parts.hpo ? Math.max(nmax-1, 1) : nmax) : []);
+				if(parts.hpo) lines.push(parts.hpo);
+				var t = d3.select(this).append("text")
+					.attr("text-anchor", (opts.name_below ? "middle" : null))
+					.attr("class", "indi_details ped_label ped_comment")
+					.attr("font-family", opts.font_family)
+					.attr("font-size", opts.font_size)
+					.attr("font-weight", opts.font_weight);
+				lines.forEach(function(l, i) {
+					t.append("tspan").attr("x", (opts.name_below ? 0 : -(0.7 * opts.symbol_size))).attr("y", y + i*(font_size-1)).text(l);
+				});
+			});
 		}
 
 		// editing buttons around each person (none on a preview, e.g. the patient page)
@@ -1628,6 +1639,49 @@
 		if(cur) lines.push(cur);
 		return lines;
 	}
+
+	// The comment as drawn under the symbol: without the term of a stillbirth said alone (it is in "MFIU 26 SA"),
+	// its HPO signs ("Scoliose (HPO)", written by the free text or the Phénotype HPO window) counted, not listed:
+	// "suivie + 11 signes HPO". The table keeps the whole comment.
+	function comment_on_drawing(data) {
+		var parts = comment_parts(data);
+		return parts.text + (parts.text && parts.hpo ? ' ' : '') + parts.hpo;
+	}
+	// {text: the comment without its HPO signs, hpo: "+ 11 signes HPO" or ''}
+	function comment_parts(data) {
+		if(!data || !data.comment || stillbirthTermOnly(data)) return {text: '', hpo: ''};
+		var c = String(data.comment), n = 0;
+		// the signs of the record first: their names may hold a comma ("Petit nez court, triangulaire")
+		var hpo = (data.phenotype && Array.isArray(data.phenotype.hpo) ? data.phenotype.hpo : []);
+		hpo.forEach(function(h) {
+			var names = [h.label, h.labelEn].filter(Boolean);
+			for(var i=0; i<names.length; i++) {
+				var said = names[i] + ' (HPO)', at = c.indexOf(said);
+				if(at >= 0) { c = c.slice(0, at) + c.slice(at + said.length); n++; return; }
+			}
+		});
+		var rest = c.split(/\s*,\s*/).filter(function(x) {
+			if(!x.trim()) return false;
+			if(/\(HPO\)\s*$/.test(x)) { n++; return false; }
+			return true;
+		}).join(', ').trim();
+		var L = (typeof lang !== 'undefined' && lang) || {};
+		return {text: rest, hpo: n ? '+ ' + n + ' ' + (n > 1 ? (L.hpo_signs || 'HPO signs') : (L.hpo_sign || 'HPO sign')) : ''};
+	}
+	ptree.comment_on_drawing = comment_on_drawing;
+
+	// A comment cut into lines of about max characters, at most nmax lines, the last ending with "…" when cut
+	function comment_lines(text, max, nmax) {
+		var lines = wrap_name(text, max || 26);
+		nmax = nmax || 3;
+		if(lines.length > nmax) {
+			lines = lines.slice(0, nmax);
+			var last = lines[nmax-1];
+			lines[nmax-1] = (last.length > (max || 26) - 1 ? last.slice(0, (max || 26) - 1).trim() : last) + '…';
+		}
+		return lines;
+	}
+	ptree.comment_lines = comment_lines;
 
 	// Add label
 	// The term of a stillbirth, written in its comment ("26 SA", "26 sem", "26 wk"): 26
