@@ -214,7 +214,8 @@ document.addEventListener("DOMContentLoaded", function() {
     $(document).on('input', '#story', function () { storyEdited = true; });
     autoStory();
 
-    // dialog: Continue / Cancel
+    // dialog: Continue / Cancel (also used to delete a person from the drawing, js/pedigree.js)
+    window.gtConfirm = function (title, message, onContinue, onCancel) { confirmTableUpdate(title, message, onContinue, onCancel || function () {}); };
     function confirmTableUpdate(title, message, onContinue, onCancel) {
         let d = $('<div class="msgDialog" style="white-space: pre-line"></div>').text(message);
         d.dialog($.extend({}, updatePartnersAndChildren_dialog_param, {
