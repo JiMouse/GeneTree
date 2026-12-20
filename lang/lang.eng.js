@@ -157,7 +157,6 @@ var lang = {
     no_children_name:"No children",
     Acknowledgment: "Tool initiated in the clinical genetics service of the CHRU of Nancy.",
     contact:" Contact me",
-    unknown: "unknown",
     pos:"Positive",
     neg:"Negative",
     full:"Full",
@@ -344,6 +343,7 @@ var lang = {
     mht_use_yes:"Yes",
     mht_use_no:"No",
     years: "Years",
+    age_unit: "y",            // after the age under a symbol: "40 y"
     mht_use_5_txt: "Have you taken HRT in the last 5 years ? ",
     mht_use_type_txt: "What kind of HRT ?",
     mht_use_5_missing:"Please answer this question: it sets the code given to CanRisk.",
@@ -515,7 +515,6 @@ var lang = {
     ed_status:"Status",
     ed_pregnancy:"Pregnancy and adoption",
     ed_other:"Other details",
-    id:"User ID",
     name:"Name",
     age:"Age",
     yob:"Year of birth",

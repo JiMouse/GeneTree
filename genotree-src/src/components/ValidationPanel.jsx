@@ -3,7 +3,7 @@
  * Handles validation error display and family creation modal
  */
 
-import React, { useState } from 'react';
+import React from 'react';
 import { AlertTriangle, X } from 'lucide-react';
 import { ClinicalButton } from './ClinicalUI.jsx';
 import { useLanguage } from '../i18n/LanguageContext.jsx';

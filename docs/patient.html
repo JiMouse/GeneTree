@@ -7,9 +7,10 @@
 	<meta name="viewport" content="width=device-width,maximum-scale=2">
 	<meta name="author" content="Jean-Marie Ravel">
 	<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+	<!-- Content-Security-Policy, as tool.html: files from GeneTree only, nothing sent to another site, no inline script
+	     (the patient's answers stay in this page) -->
+	<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; connect-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self'; object-src 'none'; form-action 'none'; base-uri 'self'">
 
-	<!-- load bootstrap dependencies -->
-	<script src="../package/vendor/popper/popper.min.js"></script>
 
 	<!-- libraries of the drawing and the page: jquery, bootstrap, font-awesome, d3 -->
 		<!-- css -->
@@ -26,25 +27,11 @@
 	<script src="../package/jquery.inputmask.min.js"></script>
 
 	<!-- languages script -->
-	<script>
-		//check if one prefered langages is french else set english as default
-		var userLang = navigator.languages || navigator.userLanguage;
-		function isFr(lang) {
-			return /fr/.test(lang)
-		}
-		default_lang=(userLang.some(isFr) ? "fr" : "eng");
-		
-		//define load lang : check if localStorage
-		var local_lang = localStorage.getItem("language");
-		if (local_lang !== undefined && local_lang !== null) {
-			load_lang = local_lang;
-		} else {
-			load_lang = default_lang;
-		}
-		//load languages scripts
-		document.write('<scr'+'ipt type="text/javascript" src="../lang/lang.'+load_lang+'.js"></sc'+'ript>');
-		document.write('<scr'+'ipt type="text/javascript" src="../lang/story.'+load_lang+'.js"></sc'+'ript>');
-	</script>
+	<script src="../js/lang-loader.js"></script>
+	<script src="../lang/lang.fr.js"></script>
+	<script src="../lang/lang.eng.js"></script>
+	<script src="../lang/story.fr.js"></script>
+	<script src="../lang/story.eng.js"></script>
 	
 	<!-- the drawing of the family (written for GeneTree, docs/moteur-dessin.md) -->
     <script src="../js/export.js"></script>
@@ -77,48 +64,11 @@
 	<link rel="stylesheet" type="text/css" href="../css/patient.css">
 
 	<!-- Display a loading icon until the page loads completely --> 
-	<script>
-		$(window).on("load", function (e) {
-			$(".se-pre-con").fadeOut("slow");
-		});
-	</script>
+	<script src="../js/preloader.js"></script>
 </head>
 <body>
 	<div class="se-pre-con"></div>
-	<script>
-		$(document).ready(function () {
-			populateText=function() {
-				$('.lang').each(function () {
-					var value = $(this).attr('id');
-					if (typeof (lang[value]) != 'undefined') $('#' + value).text(lang[value]); //add text
-					if (typeof (title[value]) != 'undefined') $('#' + value).prop('title', title[value]); //add title
-					if (typeof (placeholder[value]) != 'undefined') $('#' + value).prop('placeholder', placeholder[value]); // add placeholder
-
-					// class yes and no
-					$('.lang.lang-yes').text(lang["yes"]);
-					$('.lang.lang-no').text(lang["no"]);
-					$('.lang.lang-unknown').text(lang["unknown"]);
-					$('.lang.lang-pos').text(lang["pos"]);
-					$('.lang.lang-neg').text(lang["neg"]);
-					$('.lang.lang-full').text(lang["full"]);
-					$('.lang.lang-untested').text(lang["untested"]);
-					$('.lang.lang-targeted').text(lang["targeted"]);
-
-				})
-			}
-			populateText();
-
-			//Load load_lang
-			setSetterLanguage(load_lang);
-
-			// (function () {
-			// 	var strLink = '/GeneTree/docs/'+ 'user-interface.html'
-			// 	document.getElementById("userLink").setAttribute("href", strLink);
-			// 	var strLink2 = '/GeneTree/docs/' + load_lang + '/guide.html'
-			// 	document.getElementById("guideLink").setAttribute("href", strLink2);
-			// })();
-		});
-	</script>
+	<script src="../js/populate-text.js"></script>
 	<nav class="navbar navbar-default header" style="margin-bottom:0px;margin-top:0px;background-color: #002e5d;">
 		<div class="container-fluid">
 			<!-- Brand and toggle get grouped for better mobile display -->
@@ -169,7 +119,7 @@
 						</a>
 					</li>
 					<li class="active">
-						<a class="headerlink" id="userLink" href="/GeneTree/docs/patient.html" style="color:#dbe9f5" onclick="gtToolbar.newFamily(opts);">
+						<a class="headerlink" id="userLink" href="/GeneTree/docs/patient.html" style="color:#dbe9f5">
 							<span id="user_friendly" class="lang"></span>
 						</a>
 					</li>
@@ -573,15 +523,7 @@
 		<svg height="8" width="8" xmlns="http://www.w3.org/2000/svg" version="1.1"> <defs> <pattern id="crosshatch" patternUnits="userSpaceOnUse" width="8" height="8"> <image xlink:href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPSc4JyBoZWlnaHQ9JzgnPgogIDxyZWN0IHdpZHRoPSc4JyBoZWlnaHQ9JzgnIGZpbGw9JyNmZmYnLz4KICA8cGF0aCBkPSdNMCAwTDggOFpNOCAwTDAgOFonIHN0cm9rZS13aWR0aD0nMC41JyBzdHJva2U9JyNhYWEnLz4KPC9zdmc+Cg==" x="0" y="0" width="8" height="8"> </image> </pattern> </defs> </svg>        
 		<svg height="5" width="5" xmlns="http://www.w3.org/2000/svg" version="1.1"> <defs> <pattern id="lightstripe" patternUnits="userSpaceOnUse" width="5" height="5"> <image xlink:href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPSc1JyBoZWlnaHQ9JzUnPgogIDxyZWN0IHdpZHRoPSc1JyBoZWlnaHQ9JzUnIGZpbGw9J3doaXRlJy8+CiAgPHBhdGggZD0nTTAgNUw1IDBaTTYgNEw0IDZaTS0xIDFMMSAtMVonIHN0cm9rZT0nIzg4OCcgc3Ryb2tlLXdpZHRoPScxJy8+Cjwvc3ZnPg==" x="0" y="0" width="5" height="5"> </image> </pattern> </defs> </svg>
 	</div>
-	<script>
-		var patternsId = function(){//all id
-			items = ['circles-1', 'diagonal-stripe-1', 'dots-8', 'horizontal-stripe-2', 'vertical-stripe-2', 'crosshatch', 'lightstripe'];
-			for (let i = 0; i < items.length; i++) {
-				items[i] = 'url(#' + items[i] + ')';
-			}
-			return items
-		}
-	</script>
+	<script src="../js/patterns.js"></script>
 </body>
 
 </html>
