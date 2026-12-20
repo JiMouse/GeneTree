@@ -156,7 +156,7 @@
 
 		//New buttons
 		$('#boadicea_download').click(function(e) {
-			var content = JSON.stringify(pedcache.current(opts));
+			var content = JSON.stringify(gtHistory.current(opts));
 			ExportBOADICEv4(content);
 		});
 
@@ -301,7 +301,7 @@
 
 	// get printable svg div, adjust size to tree dimensions and scale to fit
 	io.get_printable_svg = function(opts) {
-		var local_dataset = pedcache.current(opts); // get current dataset
+		var local_dataset = gtHistory.current(opts); // get current dataset
 		if (local_dataset !== undefined && local_dataset !== null) {
 			opts.dataset = local_dataset;
 		}
@@ -355,7 +355,7 @@
 
 	// name of the index case: "Nom Prénom", or the name typed for him/her ('' for "Index")
 	io.patient_name = function(opts) {
-		var p = $.grep(pedcache.current(opts) || opts.dataset || [], function(q) { return q.proband; })[0];
+		var p = $.grep(gtHistory.current(opts) || opts.dataset || [], function(q) { return q.proband; })[0];
 		if(!p) return '';
 		if($.trim(p.civil_name || '')) return $.trim(p.civil_name);
 		return isDefaultName(p.display_name, p) ? '' : $.trim(p.display_name);
@@ -465,7 +465,7 @@
 		if(!div.length)
 			div = $('<div id="print_render" aria-hidden="true" style="position:absolute;left:-30000px;top:0;visibility:hidden;"></div>').appendTo('body');
 		div.empty();
-		var dataset = pedcache.current(opts) || opts.dataset;
+		var dataset = gtHistory.current(opts) || opts.dataset;
 		var o = $.extend({}, opts, {targetDiv: 'print_render', dataset: JSON.parse(JSON.stringify(dataset)),
 			preview: true, a4: true, _a4_sync: true, screen_names: false});
 		ptree.a4_apply(o);
@@ -604,7 +604,7 @@
 			console.log(content);
 		if(!filename) {
 			let id = '';
-			try { id = familyIdentifier(pedcache.current(opts)); } catch (e) {}
+			try { id = familyIdentifier(gtHistory.current(opts)); } catch (e) {}
 			filename = 'GeneTree_'+ lang.pedigree +'_'+ (id ? id + '_' : '') + getFormattedTime() +"_pedigreejs.json";
 		}
 		if(!type) type = "text/plain";
@@ -627,12 +627,12 @@
 	}
 
 	io.save = function(opts){
-		var content = JSON.stringify(pedcache.current(opts));
+		var content = JSON.stringify(gtHistory.current(opts));
 		io.save_file(opts, content);
 	};
 
 	io.save_canrisk = function(opts, meta){
-		saveCanRisk(pedcache.current(opts));
+		saveCanRisk(gtHistory.current(opts));
 	};
 
 	io.canrisk_validation = function(opts) {

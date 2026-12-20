@@ -129,7 +129,7 @@ var folderStorage = (function () {
 
     function fileName() {
         var id = '';
-        try { id = familyIdentifier(pedcache.current(opts)); } catch (e) {}
+        try { id = familyIdentifier(gtHistory.current(opts)); } catch (e) {}
         return 'GeneTree_data_' + (id ? id + '_' : '') + getFormattedTime() + '.json';
     }
 

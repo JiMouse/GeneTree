@@ -26,7 +26,7 @@ $(document).ready(function () {
 
 	// patient interface link: start from an empty family (was an onclick attribute)
 	$('#userLink').on('click', function () {
-		pbuttons.reset(opts, opts.keep_proband_on_reset);
+		gtToolbar.newFamily(opts);
 	});
 
 	// (function () {

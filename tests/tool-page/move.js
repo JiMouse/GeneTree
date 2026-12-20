@@ -97,7 +97,7 @@ test('6. a file with Position (as saved): drawn moved, on the screen and in Form
   await page.evaluate(r => { hot.loadData(r); tableTreeSync.toTree(); }, rows); await page.waitForTimeout(800);
   const { S } = await scale(page), moved = await node(page, '1');
   expect(Math.abs(moved.x - base.x - 2 * S) < 1 && Math.abs(moved.y - base.y - 0.5 * S) < 1, JSON.stringify([base, moved, S]));
-  expect((await page.evaluate(() => FormatToTable(JSON.parse(JSON.stringify(pedcache.current(opts)))).find(r => String(r.IndivID) === '1').Position)) === '2,0.5', 'not written back');
+  expect((await page.evaluate(() => FormatToTable(JSON.parse(JSON.stringify(gtHistory.current(opts)))).find(r => String(r.IndivID) === '1').Position)) === '2,0.5', 'not written back');
   // Format A4: the same move, in symbol sizes of the page (with and without it, the same family)
   await page.evaluate(() => { if (!opts.a4) $('#a4_toggle').click(); });
   await page.waitForFunction(() => !window.a4Busy && opts.a4, null, { timeout: 30000 }); await page.waitForTimeout(300);
