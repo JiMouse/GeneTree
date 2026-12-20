@@ -78,6 +78,7 @@ test('3. folder: choose, save, list, reopen a saved tree', { lang: 'fr' }, async
 });
 
 test('4. folder: remembered on the next visit; filter', { lang: 'fr' }, async (page) => {
+  page.on('crash', () => console.log('DEBUG page crash')); page.on('close', () => console.log('DEBUG page close')); page.on('console', m => console.log('DEBUG console', m.type(), m.text().slice(0, 200))); page.on('pageerror', e => console.log('DEBUG pageerror', e.message)); page.on('framenavigated', f => { if (f === page.mainFrame()) console.log('DEBUG nav', f.url()); });
   // choose the folder, put two trees in it, then reload the page
   await menu(page); await page.click('#folderChoose'); await page.waitForTimeout(400);
   await page.evaluate(async () => {
