@@ -1,0 +1,41 @@
+# Un seul moteur de dessin pour GeneTree (tool.html) et GenoTree
+
+But : pouvoir déplacer les individus dans GeneTree comme dans GenoTree, et retirer pedigreejs (`js/pedigree.js`, `js/pedcache.js`, `pedigree_util`, l'arbre `d3.tree()` à racine cachée).
+
+## Où on en est
+
+| | GeneTree (tool.html) | GenoTree | Commun |
+|---|---|---|---|
+| Positions automatiques (générations, ordre, peu de croisements, doublons de Bennett) | `js/layout.js` | `js/layout.js` (via `layoutEngine.js`) | oui, depuis décembre |
+| Traits (couples, rails, enfants, jumeaux, « sans enfant ») | pedigreejs (`ptree.build`, liens de `d3.hierarchy`) | `relationship-geometry.js` | **non** |
+| Positions déplacées à la main | impossibles | décalages `{dx, dy}` par personne (`_positions`) | non |
+| Symboles, textes sous les symboles, A4, impression, légende | `js/pedigree.js` | React (`PedigreeCanvas.jsx`) | non (et ce n'est pas nécessaire) |
+
+Les symboles et les textes peuvent rester propres à chaque outil. Pour déplacer un individu, il faut que **les traits soient calculés à partir des positions des personnes**, et non à partir de l'arbre de pedigreejs.
+
+## Étapes
+
+1. **Traits communs.**
+   - a. `js/relationship-geometry.js` : la géométrie des traits de GenoTree devient un module partagé, comme `js/layout.js`. GenoTree l'importe sans changement (tests `test:layout`, 42/42 familles). **Fait.**
+   - b. GeneTree dessine ses traits avec ce module, à partir des positions de ses personnes (`draw_lines` dans `js/pedigree.js`). **Fait.** Galerie `tests/tool-page/layout.js` : 42/42 sans régression ; 26 des 42 dessins identiques au pixel près, les autres changent par les choix ci-dessous.
+   - c. GeneTree place ses personnes avec `js/layout.js` seul : `d3.tree()` et `adjust_coords` ne servent plus (ils restent pour l'option `layout: 'tree'`, retirés à l'étape 4). L'arbre `d3.hierarchy` de pedigreejs reste construit, parce que les fonctions d'édition (ajouter des parents, un conjoint, supprimer) le parcourent encore : il disparaîtra à l'étape 3. Les éléments du dessin gardent la même forme (`d.data`, `d.x`, `d.y`). **Fait** : les 42 dessins identiques au pixel près à l'étape 1b.
+2. **Déplacer.** Glisser un individu (ou une sélection) dans GeneTree, avec les mêmes décalages `{dx, dy}` que GenoTree. Ils sont enregistrés dans le fichier GeneTree et transmis par « Ouvrir dans GenoTree ». « Réorganiser » les efface.
+3. **Le reste de pedigreejs.** `pedcache` (annuler/rétablir), `io` (lecture/écriture), `widgets` (ajouts de parents, frères et sœurs, conjoints) : ils travaillent sur la liste des personnes, sans l'arbre `d3.hierarchy`.
+4. **Retirer** `pedigree_util` et le code de pedigreejs devenu inutile, dans une PR à part (facile à annuler).
+
+## Différences entre les traits des deux outils
+
+Tranché le 20/12/2026, appliqué dans le module commun (donc aux deux outils) :
+
+| | Avant dans GeneTree | Avant dans GenoTree | Retenu |
+|---|---|---|---|
+| Trait de couple qui passe sur un symbole placé entre les conjoints | contourne le symbole par le haut | trait droit | contourner (et tout le trait un peu relevé, pour ne jamais se poser sur le trait d'un autre couple) |
+| Enfant adopté (adopté dans la famille) | trait vers l'enfant en pointillés | trait plein | pointillés |
+| Divorce | deux barres aux 2/3 du trait | deux barres au milieu | au milieu |
+| Deux rails à la même hauteur qui se chevauchent | toutes les familles de la génération décalées | seules les familles qui se chevauchent | GenoTree |
+| Enfant unique presque sous le couple | trait droit, sans petit décrochement | décrochement | trait droit |
+
+| Jumeaux | V partant du rail | petit trait vertical, puis V | V partant du rail ; la barre des jumeaux monozygotes aux 2/3 du V (au-dessous d'un rail voisin décalé) |
+| Couple sans enfant (« SansEnfant ») | trait court sous le couple, barre de la largeur d'un symbole | trait jusqu'à la génération suivante | trait court de GeneTree |
+
+Conséquence dans GenoTree (`test-layout-baseline.json`) : famille 05, plus de trait superposé ni de trait à travers un symbole (contournement) ; famille 20 sans copies, 8 croisements au lieu de 7 (le V des jumeaux part d'un rail placé au-dessus d'un autre rail décalé et le croise ; le trait vertical d'avant s'arrêtait juste sur ce rail).
