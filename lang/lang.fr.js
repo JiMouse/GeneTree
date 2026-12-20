@@ -146,6 +146,8 @@ var lang = {
     stillbirth:'MFIU',            // mort fœtale in utero (Bennett: symbol of the sex, struck through, "SB")
     stillbirth_label:'MFIU',      // under the symbol, with the term: "MFIU 26 SA"
     stillbirth_term:'SA',
+    hpo_sign:'signe HPO',         // under the symbol: "+ 1 signe HPO", "+ 11 signes HPO" (the comment's signs)
+    hpo_signs:'signes HPO',
     adopted_in:'Adopté',
     mztwin:"JumMZ",
     dztwin:"JumDZ",

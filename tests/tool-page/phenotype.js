@@ -188,6 +188,30 @@ test('10. phenotype.html, without a pedigree: from the home page, text read, cho
   expect(t.alerts.some(a => /Clear the text/.test(a)) && await page.inputValue('#gtpFreeTextarea') === '' && /0 HPO \+/.test(await page.textContent('#gtpHeader')), 'not cleared');
 });
 
+test('11. signs added by hand: in the free columns Pathologie 1..3, then in the comment; drawn as "+ N signes HPO"; removed, gone from the comment', async (page) => {
+  await page.evaluate(() => hot.setDataAtRowProp([[0, 'Disease1', 'cancer_sein'], [0, 'Age1', '45'], [0, 'comment', 'suivie']]));
+  await page.waitForTimeout(500);
+  await open(page);
+  for (const [q, id] of [['épilepsie', 'HP:0001250'], ['strabisme', 'HP:0000486'], ['scoliose', 'HP:0002650'], ['nystagmus', 'HP:0000639']]) {
+    await search(page, q); await act(page, 'hpo-status', id, 'present');
+  }
+  await search(page, 'microcéphalie'); await act(page, 'hpo-status', 'HP:0000252', 'excluded');
+  await save(page);
+  let r = await row(page);
+  expect(r.Disease1 === 'cancer_sein' && String(r.Age1) === '45' && r.Disease2 === 'Épilepsie' && r.Disease3 === 'Strabisme', JSON.stringify(r));
+  expect(r.comment === 'suivie, Scoliose (HPO), Nystagmus (HPO)', r.comment);   // the excluded sign: in the record only
+  expect(r.phenotype.hpo.map(h => h.pin).join() === 'true,true,false,false,false', JSON.stringify(r.phenotype.hpo));
+  const d = await drawing(page);
+  expect(/suivie\s*\+ 2 signes HPO/.test(d) && !/Scoliose|Nystagmus|Microcéphalie/.test(d), d);
+  // the scoliosis taken off: gone from the comment; the epilepsy too: its column freed
+  await open(page); await search(page, 'scoliose'); await act(page, 'hpo-status', 'HP:0002650', 'present');
+  await search(page, 'épilepsie'); await act(page, 'hpo-status', 'HP:0001250', 'present');
+  await save(page);
+  r = await row(page);
+  expect(r.comment === 'suivie, Nystagmus (HPO)' && !/Épilepsie/.test(JSON.stringify([r.Disease1, r.Disease2, r.Disease3])), JSON.stringify(r));
+  expect(/suivie\s*\+ 1 signe HPO/.test(await drawing(page)), await drawing(page));
+});
+
 test('8. English; Escape asks before losing changes', async (page, t) => {
   await open(page); await search(page, 'seizure'); await act(page, 'hpo-status', 'HP:0001250', 'excluded');
   expect(/Seizure/.test(await page.textContent('#gtpCatalogList')), 'not in English');

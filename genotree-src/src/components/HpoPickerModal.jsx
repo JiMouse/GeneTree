@@ -49,6 +49,8 @@ export const HpoPickerModal = ({
   onClose,
 }) => {
   const { lang } = useLanguage();
+  // the person's conditions that are not the record's (cancers...): they take a column each (hasFreeColumn)
+  const manualOf = (record) => PhenotypeEngine.buildPinnedConditions(null, individual?.conditions || [], lang, record);
   const isFr = lang === 'fr';
 
   // Local draft so multiple clicks commit as a single Undo/Redo step
@@ -191,7 +193,7 @@ export const HpoPickerModal = ({
             label: full.labelFr || full.label,
             labelEn: full.labelEn || full.label,
             status: nextStatus,
-            pin: nextStatus === 'present' && PhenotypeEngine.defaultPin(prev),
+            pin: nextStatus === 'present' && PhenotypeEngine.hasFreeColumn(prev, manualOf(prev)),   // a free column, else the comment
           },
         ];
       }
@@ -268,7 +270,7 @@ export const HpoPickerModal = ({
           status: st,
           pin: st === 'present' && (hpoMap.get(t.id)?.status === 'present'
             ? !!hpoMap.get(t.id).pin
-            : PhenotypeEngine.defaultPin({ diseases: prev.diseases, hpo: [...hpoMap.values()] })),
+            : PhenotypeEngine.hasFreeColumn({ diseases: prev.diseases, hpo: [...hpoMap.values()] }, manualOf(prev))),
         });
       });
 

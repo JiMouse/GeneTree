@@ -145,6 +145,8 @@ var lang = {
     stillbirth:'stillbirth',            // stillbirth (Bennett: symbol of the sex, struck through, "SB")
     stillbirth_label:'SB',              // under the symbol, with the term: "SB 26 wk"
     stillbirth_term:'wk',
+    hpo_sign:'HPO sign',                // under the symbol: "+ 1 HPO sign", "+ 11 HPO signs" (the comment's signs)
+    hpo_signs:'HPO signs',
     adopted_in:'adopted',
     mztwin:"mztwin",
     dztwin:"dztwin",

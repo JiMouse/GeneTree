@@ -102,6 +102,21 @@ unit('without the engine, or its catalogue not loaded: no sign, the reading of b
   expect(!without.rows.some(r => r.phenotype) && JSON.stringify(without) === JSON.stringify(unloaded), 'differs');
 });
 
+// the rule shared with the Phénotype HPO window (js/phenotype-core.js)
+unit('hasFreeColumn and commentWithHpo: the comment holds the signs present not pinned, the rest of it as written', () => {
+  const ph = { diseases: [], hpo: [
+    { id: 'HP:1', label: 'Scoliose', labelEn: 'Scoliosis', status: 'present', pin: false },
+    { id: 'HP:2', label: 'Petit nez court, triangulaire', labelEn: 'Short nose', status: 'present', pin: false },
+    { id: 'HP:3', label: 'Strabisme', labelEn: 'Strabismus', status: 'present', pin: true },
+    { id: 'HP:4', label: 'Microcéphalie', labelEn: 'Microcephaly', status: 'excluded', pin: false }] };
+  expect(E.hasFreeColumn(ph, [{ name: 'cancer_sein' }]) && !E.hasFreeColumn(ph, [{ name: 'a' }, { name: 'b' }]), 'free column');
+  const cases = [['', 'Scoliose (HPO), Petit nez court, triangulaire (HPO)'], ['suivie,AVP', 'suivie,AVP, Scoliose (HPO), Petit nez court, triangulaire (HPO)'],
+    ['suivie, Scoliose (HPO), Strabisme (HPO), Petit nez court, triangulaire (HPO), Ancien (HPO)', 'suivie, Scoliose (HPO), Petit nez court, triangulaire (HPO)']];
+  for (const [c, want] of cases) { const got = E.commentWithHpo(c, ph, 'fr'); expect(got === want, JSON.stringify([c, got])); }
+  expect(E.commentWithHpo('suivie, Scoliose (HPO)', { diseases: [], hpo: [] }, 'fr', ph) === 'suivie', 'a sign removed');
+  expect(E.commentWithHpo('', ph, 'en') === 'Scoliosis (HPO), Short nose (HPO)', 'English');
+});
+
 // ---- 2. every text known to the repository: the same reading with the engine, but for the signs
 function allTexts() {
   const texts = [];
@@ -197,6 +212,26 @@ if (url) (async () => {
     await page.click('#freeTextAnalyse');
     await page.waitForFunction(() => /\(HPO\)/.test(document.querySelector('#freeTextResult').textContent), null, { timeout: 30000 });
     expect(/Seizure \(HPO\)/.test(await page.textContent('#freeTextResult')), await page.textContent('#freeTextResult'));
+  });
+  test('GeneTree, drawing: the comment cut into lines (3 at most, "…"), its HPO signs counted; the table keeps it whole', 'fr', async (page) => {
+    const lines = () => page.evaluate(() => [...document.querySelectorAll('#pedigrees .ped_comment')].map(t => [...t.querySelectorAll('tspan')].map(x => x.textContent)));
+    const long = 'suivie en neurologie depuis 2015 pour des céphalées, IRM normale en 2019, bilan ophtalmologique prévu au printemps prochain';
+    await page.evaluate(c => { hot.setDataAtRowProp([[0, 'comment', c]]); }, long);
+    await page.waitForTimeout(600);
+    let l = (await lines())[0];
+    expect(l.length === 3 && l.every(x => x.length <= 26) && /…$/.test(l[2]) && l[0] === 'suivie en neurologie', JSON.stringify(l));
+    expect((await data(page))[0].comment === long, 'the table keeps the comment');
+    // the clinical letter of the HPO corpus: three signs in the columns, the others counted
+    await page.fill('#freeText', fs.readFileSync(path.join(__dirname, 'hpo-corpus/01-neuro-consultation.txt'), 'utf8'));
+    await page.click('#freeTextAnalyse');
+    await page.waitForFunction(() => /\(HPO\)/.test(document.querySelector('#freeTextResult').textContent) && !document.querySelector('.freeTextHpoWait'), null, { timeout: 30000 });
+    await page.click('#freeTextApply');
+    await page.waitForTimeout(800);
+    const idx = (await data(page)).find(r => r.proband === true || r.proband === 'true');
+    const n = (String(idx.comment).match(/\(HPO\)/g) || []).length;
+    // the count on a last line of its own, never cut; the rest of the comment on two lines
+    l = (await lines()).find(x => x.join(' ').includes('signes HPO'));
+    expect(n === 7 && l && l.length === 3 && l[2] === '+ 7 signes HPO' && /…$/.test(l[1]) && !/Hyperréflexie/.test(l.join(' ')), JSON.stringify([idx.comment, l]));
   });
   test('GeneTree: the catalogue not reachable: the text read as before, no sign, no error', 'fr', async (page) => {
     await page.route('**/data/phenotype-catalog.json', r => r.abort());
