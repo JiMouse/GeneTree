@@ -5,12 +5,24 @@
  * "Add to the pedigree" applies it (one step of the undo history). Beta.
  */
 
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { X, ScrollText } from 'lucide-react';
 import { useLanguage } from '../i18n/LanguageContext.jsx';
 import { planFreeText, freeTextUpdated } from '../utils/freeTextFamily.js';
+import { PhenotypeEngine, loadPhenotypeCatalog } from '../utils/phenotypeEngine.js';
 
-const REASONS = { side: 'freeText.reasonSide', sex: 'freeText.reasonSex', sibship: 'freeText.reasonSibship' };
+const REASONS = { side: 'freeText.reasonSide', sex: 'freeText.reasonSex', sibship: 'freeText.reasonSibship', hpo: 'freeText.reasonHpo' };
+
+// The HPO signs of the text too (GeneTree's js/phenotype-core.js). Until its catalogue is there (fetched once, the first
+// time the text is touched) the text is read without them, and the preview is shown again with them once it is;
+// without it (offline, an error), the reading of before. "Ajouter à l'arbre" adds what the preview showed.
+const engineNow = () => (PhenotypeEngine.isLoaded() ? PhenotypeEngine : null);
+let loading = null;
+const loadEngine = () => {
+  if (PhenotypeEngine.isLoaded()) return Promise.resolve();
+  if (!loading) loading = loadPhenotypeCatalog().catch((e) => { console.warn('HPO catalogue not loaded: free text read without the signs', e); });
+  return loading;
+};
 
 export const FreeTextModal = ({ data, onApply, onClose }) => {
   const { t, lang } = useLanguage();
@@ -20,9 +32,20 @@ export const FreeTextModal = ({ data, onApply, onClose }) => {
   const updated = freeTextUpdated();
   const shownDate = lang === 'fr' && /^\d{4}-\d\d-\d\d$/.test(updated) ? updated.split('-').reverse().join('/') : updated;
 
-  const analyse = () => setResult(planFreeText(data, text, lang));
+  const textRef = useRef(text);
+  useEffect(() => { textRef.current = text; }, [text]);
+  const analyse = () => {
+    const E = engineNow();
+    setResult({ ...planFreeText(data, text, lang, E), loading: !E });
+    if (E) return;
+    const asked = text;
+    loadEngine().then(() => {
+      if (textRef.current !== asked) return;   // the text changed since: its preview is gone
+      setResult(prev => (prev && prev.loading && !prev.done ? planFreeText(data, asked, lang, engineNow()) : prev));
+    });
+  };
   const apply = () => {
-    const r = planFreeText(data, text, lang);   // from the pedigree as it is now
+    const r = planFreeText(data, text, lang, engineNow());   // from the pedigree as it is now
     if (r.data) onApply(r.data);
     setResult({ ...r, done: true });
   };
@@ -60,6 +83,7 @@ export const FreeTextModal = ({ data, onApply, onClose }) => {
             value={text}
             autoFocus
             rows={6}
+            onFocus={loadEngine}
             onChange={(e) => { setText(e.target.value); setResult(null); }}   // the preview no longer matches
             onKeyDown={(e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) analyse(); }}
             placeholder={t('freeText.placeholder')}
@@ -107,6 +131,7 @@ export const FreeTextModal = ({ data, onApply, onClose }) => {
               <div className="text-slate-500">{t('freeText.none')}</div>
             )}
             {!result?.error && unhandled}
+            {result?.loading && !result.done && <div className="text-slate-400 mt-1" data-testid="freeTextHpoWait">{t('freeText.loadingHpo')}</div>}
           </div>
         </div>
 

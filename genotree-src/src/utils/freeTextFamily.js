@@ -101,21 +101,25 @@ function toRows(individuals, L, li) {
       row['Disease' + i] = c ? conditionKey(c, li) : '';
       row['Age' + i] = c ? str(c.age) : '';
     }
+    if (ind.phenotype) row.phenotype = ind.phenotype;   // HPO signs: the same text applied twice adds nothing
     if (ind.proband) row.proband = true;
     if (ind.dob) row.dbirth = fromIso(ind.dob) || ind.dob;
     return row;
   });
 }
 
-export function planFreeText(data, text, lang) {
+// phenotype: GeneTree's HPO engine with its catalogue loaded (utils/phenotypeEngine.js), or nothing: the HPO
+// signs of the text are then not read
+export function planFreeText(data, text, lang, phenotype = null) {
   const individuals = data.individuals || [];
   if (!individuals.some(i => i.proband)) return { error: 'noProband', lines: [], unhandled: [], data: null };
 
   const li = lang === 'fr' ? 0 : 1;
   const L = TEXT_FAMILY_LANG[lang === 'fr' ? 'fr' : 'en'];
   const before = toRows(individuals, L, li);
-  const plan = window.planFamilyText(before, window.parseFamilyText(text),
-    { L, cancerKeys: Object.values(CODE_KEYS).map(k => k[li]), year: new Date().getFullYear() });
+  const code = lang === 'fr' ? 'fr' : 'en';
+  const plan = window.planFamilyText(before, window.parseFamilyText(text, { phenotype, lang: code }),
+    { L, cancerKeys: Object.values(CODE_KEYS).map(k => k[li]), year: new Date().getFullYear(), lang: code });
 
   if (!plan.lines.length) return { lines: [], unhandled: plan.unhandled, data: null };
 
@@ -172,6 +176,7 @@ export function planFreeText(data, text, lang) {
       if (toIso(r.dbirth)) ind.dob = toIso(r.dbirth);
       if (withFull(r.comment, label.full)) ind.comment = withFull(r.comment, label.full);
       if (twin) ind[twin[0]] = twin[1];
+      if (r.phenotype) ind.phenotype = r.phenotype;
       Object.assign(ind, optionFields(r));
       changed.set(ind.name, ind);
       return;
@@ -195,6 +200,7 @@ export function planFreeText(data, text, lang) {
       if (label.full) patch.comment = withFull(patch.comment ?? ind.comment, label.full);
     }
     if (twin) patch[twin[0]] = twin[1];
+    if (r.phenotype && JSON.stringify(r.phenotype) !== JSON.stringify(old.phenotype || null)) patch.phenotype = r.phenotype;
     if (r.Option && r.Option !== old.Option && !twin) Object.assign(patch, optionFields(r));   // "son frère a été adopté"
     if (Object.keys(patch).length) changed.set(ind.name, { ...ind, ...patch });
   });

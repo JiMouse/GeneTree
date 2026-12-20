@@ -131,6 +131,24 @@ test('English: the stillbirth row in English', () => {
   expect(sb && sb.pregnancy_weeks === 30 && sb.comment === '30 wk', JSON.stringify(sb));
 });
 
+// HPO signs (GeneTree's js/phenotype-core.js, the catalogue of data/): in each person's phenotype
+await import('../js/phenotype-core.js');
+const E = globalThis.GeneTreePhenotype;
+E.setCatalog(JSON.parse(readFileSync('../data/phenotype-catalog.json', 'utf8')), readFileSync('../data/hpo-expressions.txt', 'utf8'));
+test('HPO signs: in the phenotype of the index case and of a new brother; not without the engine; twice: nothing more', () => {
+  const t = "Elle présente une hypotonie. Pas de microcéphalie. Son frère a une épilepsie.";
+  const r = planFreeText(base(), t, 'fr', E);
+  const ix = by(r.data, 'Index'), bro = by(r.data, 'Frère');
+  // "présente une hypotonie": a disease of the table as before, its sign pinned; the excluded sign not pinned
+  expect(ix.phenotype.hpo.map(h => h.id + h.status + h.pin).join() === 'HP:0001252presenttrue,HP:0000252excludedfalse', JSON.stringify(ix.phenotype));
+  expect(ix.conditions.map(c => c.name).join() === 'Cancer du sein,hypotonie' && ix.comment === 'suivie', JSON.stringify(ix));
+  expect(bro.phenotype.hpo[0].id === 'HP:0001250' && bro.phenotype.hpo[0].pin === true && bro.conditions.map(c => c.name).join() === 'épilepsie', JSON.stringify(bro));
+  const without = planFreeText(base(), t, 'fr');
+  expect(!without.data.individuals.some(i => i.phenotype), 'no engine: no sign');
+  const twice = planFreeText(r.data, t, 'fr', E);
+  expect(twice.data === null && twice.lines.length === 0, JSON.stringify(twice.lines));
+});
+
 test('nothing recognised: no change', () => {
   const r = planFreeText(base(), 'Consultation pour conseil génétique.', 'fr');
   expect(r.data === null && r.lines.length === 0, JSON.stringify(r));

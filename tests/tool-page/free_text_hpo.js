@@ -1,0 +1,198 @@
+// HPO signs in the family free text: js/text-family.js read with the phenotype engine (js/phenotype-core.js).
+// usage: node free_text_hpo.js [<tool url>]   (without a url, the tests without a browser only)
+//
+// 1. Each sign goes to the person whose words hold it; a doubt or a sign of nobody placed is listed, not written.
+// 2. Non-regression: every text known to the repository (the two corpora, the fixtures, the texts of free_text.js),
+//    read with and without the engine, gives the same rows, preview and list, but for the HPO signs.
+// 3. In the tool: the signs in the preview, in the table's phenotype (not pinned: the diseases and the drawing as before).
+const fs = require('fs');
+const path = require('path');
+const vm = require('vm');
+const ROOT = path.join(__dirname, '../..');
+const E = require(path.join(ROOT, 'js/phenotype-core.js'));
+E.setCatalog(JSON.parse(fs.readFileSync(path.join(ROOT, 'data/phenotype-catalog.json'), 'utf8')), fs.readFileSync(path.join(ROOT, 'data/hpo-expressions.txt'), 'utf8'));
+const { parseFamilyText, planFamilyText } = require(path.join(ROOT, 'js/text-family.js'));
+const [url] = process.argv.slice(2);
+const expect = (cond, msg) => { if (!cond) throw new Error(msg); };
+
+function language(code) {
+  const c = {};
+  vm.createContext(c);
+  vm.runInContext(fs.readFileSync(path.join(ROOT, `lang/lang.${code}.js`), 'utf8') + ';this.L = lang; this.K = onco_full(); this.D = myData;', c);
+  return c;
+}
+const LG = { fr: language('fr'), en: language('eng') };
+const ctxOf = (lc) => ({ L: LG[lc].L, cancerKeys: LG[lc].K, year: 2026, today: new Date('2026-11-11T10:00:00'), lang: lc });
+const plan = (text, lc = 'fr', rows = LG[lc].D, engine = E) => planFamilyText(rows, parseFamilyText(text, { phenotype: engine, lang: lc }), ctxOf(lc));
+// "Index: Épilepsie, NOT Microcéphalie / Frère: Hypoacousie ! ptosis"
+function signs(p, lc = 'fr') {
+  const s = p.rows.filter(r => r.phenotype && r.phenotype.hpo && r.phenotype.hpo.length)
+    .map(r => r.Name + ': ' + r.phenotype.hpo.map(h => (h.status === 'excluded' ? 'NOT ' : '') + (lc === 'en' ? h.labelEn : h.label)).join(', ')).join(' / ');
+  const listed = p.unhandled.filter(u => u.reason === 'hpo').map(u => u.text);
+  return s + (listed.length ? ' ! ' + listed.join(' | ') : '');
+}
+
+const units = [];
+const unit = (name, fn) => units.push({ name, fn });
+const same = (text, expected, lc = 'fr') => unit(text.replace(/\s+/g, ' ').slice(0, 100), () => {
+  const s = signs(plan(text, lc), lc); expect(s === expected, '\n       got      ' + s + '\n       expected ' + expected);
+});
+
+// ---- 1. whose sign
+same("Elle présente une déficience intellectuelle et une épilepsie depuis l'âge de 3 ans. Pas de microcéphalie.",
+  'Index: Déficience intellectuelle, Épilepsie, NOT Microcéphalie');
+same('Son frère a une surdité de perception. Sa mère a eu un cancer du sein à 45 ans.', 'Frère: Hypoacousie de perception');   // the cancer: a disease of the table, not repeated in HPO
+same('Sa sœur présente une hypotonie et un retard de langage. Son père est en bonne santé.', 'Sœur: Hypotonie musculaire, Retard développemental du langage et de la parole');
+same('Fratrie de 3 : un frère avec une épilepsie, une sœur avec une scoliose.', 'Frère: Épilepsie / Sœur: Scoliose');
+same('Hypotonie axiale, strabisme. Son oncle maternel avait une déficience intellectuelle.', 'Index: hypotonie musculaire du tronc, Strabisme / Oncle mat: Déficience intellectuelle');
+same('Ses deux fils ont une macrocéphalie.', 'Fils: Macrocéphalie / Fils2: Macrocéphalie');
+same('Possible ptosis. Son père est en bonne santé.', ' ! ptosis');   // a doubt: the clinician decides
+same("deux sœurs décédées à 63 ans d'un diabète pour l'une, sans raison connue pour l'autre", 'Sœur: Diabète sucré');
+same('Sa mère a une sclérose en plaques.', '');   // a disease, not a sign
+same('Her brother has epilepsy. She has hypotonia.', 'Index: Hypotonia / Brother: Seizure', 'en');
+// the cancers stay the table's: no HPO term of the Neoplasm branch
+unit('cancers: no HPO term (Neoplasm), the table as without the engine', () => {
+  const t = "Sa mère a eu un cancer du sein à 45 ans et un cancer de l'ovaire à 60 ans. Son père : mélanome à 50 ans.";
+  const a = plan(t), b = plan(t, 'fr', LG.fr.D, null);
+  expect(!a.rows.some(r => r.phenotype), signs(a));
+  expect(JSON.stringify(a.rows) === JSON.stringify(b.rows), 'rows differ');
+});
+// not pinned: the diseases and the drawing as before; the preview says it
+// pinned only when the table shows it as a disease already (the free text writes "épilepsie" in Disease1): the
+// Phénotype HPO window keeps then that disease; the other signs are not pinned, the drawing as before
+unit('pinned only when shown as a disease already; in the preview with "(HPO)"', () => {
+  const p = plan('Son frère a une épilepsie et une hypotonie.');
+  const r = p.rows.find(x => x.Name === 'Frère');
+  expect(r.Disease1 === 'épilepsie' && !r.Disease2, JSON.stringify(r));
+  expect(r.phenotype.hpo.map(h => h.id + ':' + h.pin).join() === 'HP:0001250:true,HP:0001252:false' && r.phenotype.hpo.every(h => h.status === 'present' && h.labelEn), JSON.stringify(r.phenotype));
+  // the window, from these rows: the disease column kept (pinned sign), the unpinned one not added
+  const conds = E.buildPinnedConditions(r.phenotype, [{ name: r.Disease1 }], 'fr');
+  expect(conds.map(c => c.name).join() === 'Épilepsie', JSON.stringify(conds));
+  const line = p.lines.find(l => l.name === 'Frère');
+  expect(line.details.includes('Épilepsie (HPO)') && line.details.includes('Hypotonie musculaire (HPO)'), JSON.stringify(line));
+  const en = plan('Her brother has epilepsy and hypotonia.', 'en').lines.find(l => l.name === 'Brother');
+  expect(en.details.includes('Seizure (HPO)') && en.details.includes('Hypotonia (HPO)'), JSON.stringify(en));
+  expect(plan('Pas de microcéphalie.').lines[0].details.includes('pas de Microcéphalie (HPO)'), 'excluded');
+});
+// the same text applied twice: nothing more; a sign already recorded kept as it is
+unit('the same text applied twice adds nothing (D4)', () => {
+  const t = 'Elle a une épilepsie. Son frère a une surdité.';
+  const a = plan(t), b = plan(t, 'fr', a.rows);
+  expect(JSON.stringify(a.rows) === JSON.stringify(b.rows) && !b.lines.length, JSON.stringify(b.lines));
+});
+unit('a sign recorded before (pinned in the HPO window) kept as it is', () => {
+  const rows = JSON.parse(JSON.stringify(LG.fr.D));
+  rows[0].phenotype = { diseases: [], hpo: [{ id: 'HP:0001250', label: 'Épilepsie', labelEn: 'Seizure', status: 'present', pin: true }] };
+  const p = plan('Elle a une épilepsie et une hypotonie.', 'fr', rows);
+  const h = p.rows[0].phenotype.hpo;
+  expect(h.length === 2 && h[0].pin === true && h[1].id === 'HP:0001252' && h[1].pin === false, JSON.stringify(h));
+});
+unit('without the engine, or its catalogue not loaded: no sign, the reading of before', () => {
+  const t = 'Elle présente une épilepsie. Son frère a une surdité.';
+  const without = planFamilyText(LG.fr.D, parseFamilyText(t), ctxOf('fr'));
+  const unloaded = planFamilyText(LG.fr.D, parseFamilyText(t, { phenotype: { extractHpoFromText: E.extractHpoFromText, isLoaded: () => false }, lang: 'fr' }), ctxOf('fr'));
+  expect(!without.rows.some(r => r.phenotype) && JSON.stringify(without) === JSON.stringify(unloaded), 'differs');
+});
+
+// ---- 2. every text known to the repository: the same reading with the engine, but for the signs
+function allTexts() {
+  const texts = [];
+  const add = (dir, re) => fs.readdirSync(dir).filter(f => re.test(f)).forEach(f => texts.push([path.basename(dir) + '/' + f, fs.readFileSync(path.join(dir, f), 'utf8')]));
+  add(path.join(__dirname, 'free-text-corpus'), /^\d.*\.txt$/);
+  add(path.join(__dirname, 'hpo-corpus'), /^\d.*\.txt$/);
+  add(path.join(__dirname, 'fixtures'), /\.txt$/);
+  const src = fs.readFileSync(path.join(__dirname, 'free_text.js'), 'utf8');
+  for (const m of src.matchAll(/(['"`])((?:\\.|(?!\1)[^\\\n]){12,}?)\1/g)) texts.push(['free_text.js', m[2].replace(/\\n/g, '\n').replace(/\\t/g, '\t').replace(/\\(.)/g, '$1')]);
+  return texts.filter(([n]) => !/\.(expected|attendu)\.txt$/.test(n));
+}
+unit('every text of the repository: the same rows, preview and list with the engine, but for the HPO signs', () => {
+  const strip = (p) => JSON.stringify({
+    rows: p.rows.map(r => { const x = Object.assign({}, r); delete x.phenotype; return x; }),
+    lines: p.lines.map(l => ({ name: l.name, isNew: l.isNew, details: l.details.filter(d => !/\(HPO\)$/.test(d)) })).filter(l => l.isNew || l.details.length),
+    unhandled: p.unhandled.filter(u => u.reason !== 'hpo'),
+  });
+  const bad = [];
+  let n = 0, withSigns = 0;
+  for (const [name, text] of allTexts()) for (const lc of ['fr', 'en']) {
+    n++;
+    const a = planFamilyText(LG[lc].D, parseFamilyText(text), ctxOf(lc)), b = plan(text, lc);
+    if (strip(a) !== strip(b)) bad.push(name + ' (' + lc + '): ' + text.slice(0, 80).replace(/\s+/g, ' '));
+    if (b.rows.some(r => r.phenotype)) withSigns++;
+  }
+  expect(!bad.length, bad.length + ' texts read otherwise:\n       ' + bad.slice(0, 8).join('\n       '));
+  expect(n > 700 && withSigns > 100, n + ' readings, ' + withSigns + ' with signs');
+});
+
+let failed = 0;
+for (const u of units) {
+  try { u.fn(); console.log('ok   ' + u.name); }
+  catch (e) { failed++; console.log('FAIL ' + u.name + ' ' + e.message); }
+}
+console.log(`${units.length - failed}/${units.length} without a browser`);
+
+// ---- 3. in the tool
+if (url) (async () => {
+  const { chromium, openTool } = require('./harness');
+  const b = await chromium.launch();
+  const tests = [];
+  const test = (name, lang, fn) => tests.push({ name, lang, fn });
+  const data = (page) => page.evaluate(() => JSON.parse(JSON.stringify(hot.getSourceData())));
+  test('GeneTree: the signs in the preview, then in the phenotype of the rows, not on the drawing', 'fr', async (page) => {
+    await page.fill('#freeText', "Elle présente une épilepsie. Pas de microcéphalie. Son frère a une surdité de perception. Possible ptosis.");
+    await page.click('#freeTextAnalyse');
+    // read at once without the signs, then again once the catalogue is there
+    await page.waitForFunction(() => /\(HPO\)/.test(document.querySelector('#freeTextResult').textContent) && !document.querySelector('.freeTextHpoWait'), null, { timeout: 30000 });
+    const preview = await page.textContent('#freeTextResult');
+    expect(/Index : .*Épilepsie \(HPO\), pas de Microcéphalie \(HPO\)/.test(preview) && /Frère \(nouveau\) : surdité de perception, Hypoacousie de perception \(HPO\)/.test(preview) && /ptosis \(signe HPO/.test(preview), preview);
+    const before = await page.evaluate(() => document.querySelector('#pedigrees svg').textContent);
+    await page.click('#freeTextApply');
+    await page.waitForFunction(() => hot.getSourceData().some(r => r.phenotype), null, { timeout: 15000 });
+    const d = await data(page);
+    const idx = d.find(r => r.proband === true || r.proband === 'true'), bro = d.find(r => r.Name === 'Frère');
+    expect(idx.phenotype.hpo.map(h => h.id + h.status).join() === 'HP:0001250present,HP:0000252excluded', JSON.stringify(idx.phenotype));
+    // the diseases written as before ("épilepsie", "surdité de perception"), their signs pinned; nothing else drawn
+    expect(bro.phenotype.hpo[0].id === 'HP:0000407' && bro.phenotype.hpo[0].pin === true && bro.Disease1 === 'surdité de perception' && idx.Disease1 === 'épilepsie' && !idx.Disease2, JSON.stringify([idx, bro]));
+    const after = await page.evaluate(() => document.querySelector('#pedigrees svg').textContent);
+    expect(!/Hypoacousie|Microcéphalie/i.test(after) && /Frère/.test(after) && before !== after, after);
+  });
+  test('GeneTree: an oncology letter read as before (the courrier fixture: the same rows, no sign)', 'fr', async (page) => {
+    const text = fs.readFileSync(path.join(__dirname, 'fixtures/courrier-oncogenetique.txt'), 'utf8');
+    await page.fill('#freeText', text);
+    await page.click('#freeTextAnalyse');
+    await page.waitForSelector('#freeTextApply', { state: 'visible', timeout: 30000 });
+    await page.waitForFunction(() => !document.querySelector('.freeTextHpoWait'), null, { timeout: 30000 });
+    await page.click('#freeTextApply');
+    await page.waitForTimeout(800);
+    const d = await data(page), want = require('./fixtures/courrier-oncogenetique.json');
+    const key = r => [r.Name, r.Sex, r.Deceased, r.Age, r.Disease1, r.Age1, r.Disease2, r.Age2, r.Disease3, r.Age3].join('|');
+    expect(JSON.stringify(d.map(key)) === JSON.stringify(want.map(key)), JSON.stringify(d.map(key)));
+    expect(!d.some(r => r.phenotype && r.phenotype.hpo && r.phenotype.hpo.length), 'no sign');
+  });
+  test('GeneTree in English', 'eng', async (page) => {
+    await page.fill('#freeText', 'Her brother has epilepsy.');
+    await page.click('#freeTextAnalyse');
+    await page.waitForFunction(() => /\(HPO\)/.test(document.querySelector('#freeTextResult').textContent), null, { timeout: 30000 });
+    expect(/Seizure \(HPO\)/.test(await page.textContent('#freeTextResult')), await page.textContent('#freeTextResult'));
+  });
+  test('GeneTree: the catalogue not reachable: the text read as before, no sign, no error', 'fr', async (page) => {
+    await page.route('**/data/phenotype-catalog.json', r => r.abort());
+    await page.evaluate(() => console.warn = () => {});
+    await page.fill('#freeText', 'Son frère a une épilepsie.');
+    await page.click('#freeTextAnalyse');
+    expect(/Frère \(nouveau\) : épilepsie$/.test((await page.textContent('.freeTextLine')).trim()), await page.textContent('#freeTextResult'));
+    await page.waitForFunction(() => !document.querySelector('.freeTextHpoWait'), null, { timeout: 30000 });
+    await page.click('#freeTextApply');
+    await page.waitForTimeout(500);
+    const d = await data(page);
+    expect(d.find(r => r.Name === 'Frère').Disease1 === 'épilepsie' && !d.some(r => r.phenotype), JSON.stringify(d));
+  });
+  for (const t of tests) {
+    const { ctx, page, errors } = await openTool(b, url, t.lang);
+    try { await t.fn(page); expect(!errors.length, 'page errors: ' + errors.join(' | ')); console.log('PASS ' + t.name); }
+    catch (e) { failed++; console.log('FAIL ' + t.name + '\n     ' + e.message.slice(0, 600)); }
+    await ctx.close();
+  }
+  await b.close();
+  console.log(failed ? failed + ' failed' : 'all passed');
+  process.exit(failed ? 1 : 0);
+})(); else process.exit(failed ? 1 : 0);
