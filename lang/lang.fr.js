@@ -26,6 +26,8 @@ var lang = {
     dragAndDrop:" Glisser-déposer un fichier ici !",
     drop:"Déposer le fichier !",
     savePedigree:" Enregistrer",
+    openGenoTreeText:" Ouvrir dans GenoTree",
+    openGenoTree_failed:"Le navigateur n'a pas pu transmettre l'arbre à GenoTree. Enregistrez-le, puis ouvrez le fichier dans GenoTree.",
     // folder storage (js/folder-storage.js)
     folderMenuText:"Dossier",
     folder_choose:"Choisir un dossier",

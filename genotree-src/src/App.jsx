@@ -28,6 +28,7 @@ import BiometricTool from './components/BiometricTool.jsx';
 import PedigreeLibrary from './components/PedigreeLibrary.jsx';
 import { generateCanRiskFile, parseCanRiskFile } from './utils/canriskFormat.js';
 import { parseGeneTreeRows, toGeneTreeRows, withoutNoChildren, isNoChildren } from './utils/geneTreeFormat.js';
+import { takeGeneTreeHandoff } from './utils/geneTreeHandoff.js';
 import { ONCOLOGICAL_DISEASES, DISEASE_MAP, REVERSE_DISEASE_MAP } from './config/diseases.js';
 import { useLanguage } from './i18n/LanguageContext.jsx';
 import { translations } from './i18n/translations.js';
@@ -1904,6 +1905,26 @@ const handleImportFHIR = (e) => {
   };
   const importFileRef = useRef(importFile);
   useEffect(() => { importFileRef.current = importFile; });
+
+  // Opened from GeneTree's tool ("Ouvrir dans GenoTree"): the tree on screen there, read once
+  // (src/utils/geneTreeHandoff.js), opened as a GeneTree file would be
+  useEffect(() => {
+    const rows = takeGeneTreeHandoff();
+    if (!rows) return;
+    try {
+      const parsed = parseGeneTreeRows(rows);
+      if (parsed && parsed.individuals && parsed.individuals.length > 0) {
+        pushToHistoryRef.current(parsed, { newFamily: true, loading: true });
+        safeSetTimeout(() => centerView(), 150);
+      } else {
+        alert(t('alert.invalidPedigree'));
+      }
+    } catch (err) {
+      console.error('GeneTree handoff error:', err);
+      alert(t('alert.errorParsingFile'));
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // A file dragged over the page (as in GeneTree's tool): an overlay says where it goes, and dropping it
   // anywhere opens it as the Import button does. Only drags that carry files are caught, so moving
