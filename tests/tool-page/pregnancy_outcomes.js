@@ -13,7 +13,7 @@ const expect = (ok, msg) => { if (!ok) throw new Error(msg); };
 function tool(code) {
   const any = new Proxy(function () {}, { get: (t, k) => (k === Symbol.toPrimitive ? () => '' : any), apply: () => any, construct: () => any });
   const ctx = { console, window: any, document: any, $: any, jQuery: any, navigator: {}, localStorage: any, setTimeout() {}, alert() {}, d3: any,
-    hot: any, pedigree_util: any, gtHistory: any, colsDiseases: ['Disease1', 'Disease2', 'Disease3'], colsAges: ['Age1', 'Age2', 'Age3'] };
+    hot: any, family: any, gtHistory: any, colsDiseases: ['Disease1', 'Disease2', 'Disease3'], colsAges: ['Age1', 'Age2', 'Age3'] };
   vm.createContext(ctx);
   for (const f of [`lang/lang.${code}.js`, `lang/story.${code}.js`, 'js/main.js']) vm.runInContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), ctx, { filename: f });
   return ctx;
