@@ -16,7 +16,7 @@ $(document).ready(function(){
 		};
 	}
 	width = dialogSize().width;
-	// same look as the person editor of the pedigree (.nm-editor, css/pedigreejs.css)
+	// same look as the person editor of the pedigree (.nm-editor, css/drawing.css)
 	dialog = $( "#supp_info" ).dialog({
 		autoOpen: false,
 		classes: {
