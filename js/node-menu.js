@@ -131,6 +131,9 @@
 		var p = person(state.opts, state.name);
 		linking = {opts: state.opts, name: state.name, sex: p.sex};
 		NodeMenu.close();
+		// the docked editor narrows the drawing and may hide the partner: closed, the whole drawing to choose from
+		var $ed = $('#node_properties');
+		if ($ed.hasClass('ui-dialog-content') && $ed.dialog('isOpen')) $ed.dialog('close');
 		banner = el('div', 'nm-banner');
 		banner.id = 'node_menu_banner';
 		banner.appendChild(el('span', 'nm-banner-text', t('nm_link_hint')));
