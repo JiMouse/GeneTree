@@ -38,6 +38,10 @@ The free text is also read by the phenotype engine (`js/phenotype-core.js`) when
 
 Without a browser: every page (tool, home, phenotype, the three pages of `docs/`) has a Content-Security-Policy whose `script-src` allows no inline script, and no inline `<script>` nor `on…=` handler; jQuery, jQuery UI and Bootstrap at least at the versions that fixed their known XSS. With the tool's url: a comment and a disease typed with `<`, `>` and `&` are written as text in the clinical history, no HTML made of them (`storyEscaped`, `js/main.js`). See `docs/audit-2026-12.md`.
 
+## 0b. The tool in English (`i18n.js`)
+
+3 tests in the tool, the person's editor and the floating menu open: loaded in English, then switched from French, no text of the French language file is left on the page (`lang`, `title`, `placeholder` texts that differ from the English ones), the buttons above the drawing on one line with English titles, the age under a symbol "40 y"; a change of language keeps the family (before, it was replaced by the default family, without warning): the diseases known in both languages (`cancer_sein` / `breast_cancer`…) and the names GeneTree gave ("Père" / "Father") translated, a disease typed freely kept, and back.
+
 ## 4b'''''. The person editor saved, the zoom (`person_form.js`)
 
 6 tests in the tool: the age, the comment, the status, a chip and an age at diagnosis saved from the editor of the drawing, one Undo step each, the rest of the family kept (the Ashkenazi origin and the approximate age read from a CanRisk file too); a field emptied removing the value; an identical twin following the year of birth and the age; the name and first name saved together; *Centrer* fitting the family, a zoom kept when the family is drawn again (`js/history.js`, view); the wheel alone scrolling the page with its hint, Ctrl + wheel zooming.

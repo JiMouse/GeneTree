@@ -1141,11 +1141,60 @@ function setLanguage(oldLang, newLang){
     ])
 }
 
+// The family in the new language (a change of language keeps it): the diseases known in both languages
+// (window.cancerKeyPairs, js/text-family.js: cancer_sein <-> breast_cancer...) in the columns Disease1..3, the keys
+// "<disease>_diagnosis_age" and the legend (colours kept, the new language's defaults added); the names GeneTree gave
+// in the language left ("Père", "Index"...: oldTexts) in the new one. Diseases typed freely stay as they are.
+// -> {rows, diseases}
+function familyInLanguage(rows, diseases, from, to, oldTexts) {
+    var col = {fr: 0, eng: 1}, map = {};
+    Object.keys(window.cancerKeyPairs || {}).forEach(function (k) {
+        var pair = window.cancerKeyPairs[k];
+        if (col[from] !== undefined && col[to] !== undefined) map[pair[col[from]]] = pair[col[to]];
+    });
+    var name = {};
+    DEFAULT_NAME_KEYS.concat(['index']).forEach(function (k) {
+        if (typeof oldTexts[k] === 'string' && typeof lang[k] === 'string' && oldTexts[k] !== lang[k]) name[oldTexts[k]] = lang[k];
+    });
+    var out = JSON.parse(JSON.stringify(rows || [])).map(function (r) {
+        var q = {};
+        Object.keys(r).forEach(function (k) {
+            var m = k.match(/^(.*)_diagnosis_age$/);
+            q[m && map[m[1]] ? map[m[1]] + '_diagnosis_age' : k] = r[k];
+        });
+        colsDiseases.forEach(function (c) { if (map[q[c]]) q[c] = map[q[c]]; });
+        if (typeof q.Name === 'string' && name[q.Name]) q.Name = name[q.Name];
+        return q;
+    });
+    var legend = (diseases || []).map(function (d) { return $.extend({}, d, {type: map[d.type] || d.type}); });
+    (typeof DEFAULT_DISEASES !== 'undefined' ? DEFAULT_DISEASES : []).forEach(function (d) {
+        if (!legend.some(function (x) { return x.type === d.type; })) legend.push($.extend({}, d));
+    });
+    return {rows: out, diseases: legend};
+}
+
+// After a change of language, what was built in the previous one: the titles of the buttons above the drawing, the
+// floating menu (closed), the editor of a person (shown again) and the texts under the symbols ("40 ans" / "40 y")
+function drawingInLanguage() {
+    var o = window.opts;
+    if (!o || !document.getElementById(o.targetDiv)) return;
+    if (window.gtToolbar) gtToolbar.retitle(o);
+    if (window.NodeMenu && NodeMenu.close) NodeMenu.close();
+    if (window.ptree && window.gtHistory && gtHistory.current(o)) {
+        o.dataset = gtHistory.current(o);
+        $('#' + o.targetDiv).empty();
+        ptree.build(o);
+    }
+    var name = $('#id_name').val();
+    if (name && window.gtNodes) gtNodes.refreshEditor(o, name);
+}
+
 var languageSwitching = null;
 function updateLangage(oldLang, newLang) { 
     // some pages attach the language buttons twice: one switch at a time
     if (languageSwitching === newLang) return;
     languageSwitching = newLang;
+    var oldTexts = (typeof lang !== 'undefined' ? $.extend({}, lang) : {});
     var filesLoaded = setLanguage(oldLang, newLang);
 
     loadExternalData(newLang, ''); //load HPO
@@ -1163,7 +1212,7 @@ function updateLangage(oldLang, newLang) {
         let checkBox = document.getElementById("myCheckOnco"),
             checkBoxHPO = document.getElementById("myCheckHPO");
 
-        if(checkBox == null || checkBoxHPO == null) return;
+        if(checkBox == null || checkBoxHPO == null) { drawingInLanguage(); return; }
         if (checkBox.checked == true){
             document.getElementById('myCheckHPO').checked = false;
             
@@ -1226,18 +1275,14 @@ function updateLangage(oldLang, newLang) {
             });
         }
 
-        if (checkBox.checked == true){
-            opts.diseases = $.extend(true, [], DEFAULT_DISEASES);
-        } else {
-            opts.diseases = $.extend(true, [], []);
-        }
+        // the family is kept: its diseases and the names GeneTree gave are written in the new language
+        var family = familyInLanguage(hot.getSourceData(), opts.diseases, oldLang, newLang, oldTexts);
+        opts.diseases = (checkBox.checked == true ? family.diseases : []);
         sessionStorage.setItem('diseases', JSON.stringify(opts.diseases));
-
-        //reset tree
-        gtToolbar.newFamily(opts);
-
-        //load new table
-        hot.loadData(JSON.parse(myDataSafe));
+        hot.loadData(family.rows);
+        if (window.tableTreeSync) tableTreeSync.toTree();
+        autoStory();
+        drawingInLanguage();
 
     });   
 }
