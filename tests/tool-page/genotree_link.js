@@ -94,6 +94,24 @@ const genoTreeNames = (page) => page.evaluate(() => [...document.querySelectorAl
     await ctx.close();
   });
 
+  await test('5. a person moved in GeneTree is moved in GenoTree; saved again from GenoTree, the same Position', async () => {
+    const { ctx, page } = await openTool(browser, url);
+    const fixture = JSON.parse(JSON.stringify(require('./fixtures/courrier-oncogenetique.json')));
+    const idx = fixture.find(r => r.proband === true || String(r.IndivID) === '1');
+    idx.Position = '1.5,0.5';
+    await page.evaluate(r => { hot.loadData(r); tableTreeSync.toTree(); }, fixture);
+    await page.waitForTimeout(800);
+    await realClock(page);
+    const [tab] = await Promise.all([ctx.waitForEvent('page'), page.click('#openGenoTree')]);
+    await tab.waitForLoadState('networkidle'); await tab.waitForTimeout(2500);
+    const [dl] = await Promise.all([tab.waitForEvent('download'), tab.getByRole('button', { name: /^GeneTree$/i }).click()]);
+    const back = JSON.parse(require('fs').readFileSync(await dl.path(), 'utf8'));
+    const i2 = back.find(r => String(r.IndivID) === String(idx.IndivID));
+    assert.strictEqual(i2.Position, '1.5,0.5');
+    assert.ok(!back.some(r => r !== i2 && r.Position), 'nobody else moved');
+    await ctx.close();
+  });
+
   await test('4. the English page: "Open in GenoTree"', async () => {
     const { ctx, page } = await openTool(browser, url, 'eng');
     assert.match((await page.textContent('#openGenoTree')).trim(), /Open in GenoTree/);
