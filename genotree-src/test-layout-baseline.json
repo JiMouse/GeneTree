@@ -129,8 +129,8 @@
  },
  "05-trois-unions.json": {
   "crossings": 0,
-  "overlaps": 1,
-  "through_symbol": 1,
+  "overlaps": 0,
+  "through_symbol": 0,
   "symbol_overlap": 0,
   "separated_couples": 1,
   "partners_not_level": 0,
@@ -145,8 +145,8 @@
  },
  "05-trois-unions.json (no copies)": {
   "crossings": 0,
-  "overlaps": 1,
-  "through_symbol": 1,
+  "overlaps": 0,
+  "through_symbol": 0,
   "symbol_overlap": 0,
   "separated_couples": 1,
   "partners_not_level": 0,
@@ -624,7 +624,7 @@
   "people": 49
  },
  "20-monstre.json (no copies)": {
-  "crossings": 7,
+  "crossings": 8,
   "overlaps": 0,
   "through_symbol": 0,
   "symbol_overlap": 0,

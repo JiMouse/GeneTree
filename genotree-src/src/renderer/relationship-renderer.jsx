@@ -27,7 +27,7 @@ export const renderRelationships = (nodes, data, opts = {}) => {
                     x1={s.x1} y1={s.y1}
                     x2={s.x2} y2={s.y2}
                     {...lineStyle}
-                    strokeDasharray={s.kind === 'partner' && f.informal ? "6 4" : undefined}
+                    strokeDasharray={s.dashed ? "5 5" : s.kind === 'partner' && f.informal ? "6 4" : undefined}
                 />
             ))}
             {/* Divorce slashes */}

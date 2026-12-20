@@ -637,37 +637,53 @@
 			console.log('opts.width='+svg_dimensions.width+' width='+tree_dimensions.width+
 					    ' opts.height='+svg_dimensions.height+' height='+tree_dimensions.height);
 
-		var treemap = d3.tree().separation(function(a, b) {
-			var couple = Math.max(opts.couple_gap, 0.85/opts.hgap);
-			if(a.data.hidden || b.data.hidden)		// a partner and the couple's (hidden) node
-				// compact: partners at least 1.7 symbols apart, so that the line between them is seen
-				return (opts.compact ? couple : 1.2);
-			return a.parent === b.parent ? 1.2 : (opts.compact ? opts.family_gap : 2.2);
-		});
-		if(opts.compact)	// fixed spacing: the drawing is as wide as the family needs, not as the screen
-			treemap.nodeSize([opts.symbol_size*opts.hgap, opts.symbol_size*opts.vgap]);
-		else
-			treemap.size([tree_dimensions.width, tree_dimensions.height]);
-
-		var nodes = treemap(root.sort(function(a, b) { return a.data.id - b.data.id; }));
-		var flattenNodes = nodes.descendants();
-		if(opts.compact) {	// nodeSize centres the root on 0: move the family back to the right of 0
-			var minx = d3.min(flattenNodes, function(d) { return d.x; });
-			flattenNodes.forEach(function(d) { d.x += -minx + opts.symbol_size; });
-		}
-
 		// check the number of visible nodes equals the size of the pedigree dataset
 		var vis_nodes = $.map(opts.dataset, function(p, i){return p.hidden ? null : p;});
 		if(vis_nodes.length != opts.dataset.length) {
 			throw create_err('NUMBER OF VISIBLE NODES DIFFERENT TO NUMBER IN THE DATASET');
 		}
 
-		pedigree_util.adjust_coords(opts, nodes, flattenNodes);
-		if(opts.layout !== 'tree' && typeof pedigree_layout !== 'undefined')
+		var nodes, flattenNodes;
+		if(opts.layout !== 'tree' && typeof pedigree_layout !== 'undefined') {
+			// the places of the people: js/layout.js alone (shared with GenoTree), no d3.tree() any more.
+			// The tree of pedigreejs (root) still gives the structure that the editing functions walk.
+			nodes = root.sort(function(a, b) { return a.data.id - b.data.id; });
+			flattenNodes = nodes.descendants();
+			flattenNodes.forEach(function(d) { d.x = undefined; d.y = undefined; });
 			ptree.layered_coords(opts, flattenNodes, tree_dimensions);
+			// the hidden nodes the engine does not place (the root, the parents given to a partner): over their first
+			// child placed, or at the origin; they are not drawn
+			flattenNodes.slice().reverse().forEach(function(d) {
+				if(d.x !== undefined && d.y !== undefined) return;
+				var c = (d.children || []).filter(function(k) { return k.x !== undefined; })[0];
+				d.x = c ? c.x : 0;
+				d.y = c ? c.y - opts.symbol_size*opts.vgap : 0;
+			});
+		} else {	// the former layout of pedigreejs (opts.layout 'tree')
+			var treemap = d3.tree().separation(function(a, b) {
+				var couple = Math.max(opts.couple_gap, 0.85/opts.hgap);
+				if(a.data.hidden || b.data.hidden)		// a partner and the couple's (hidden) node
+					// compact: partners at least 1.7 symbols apart, so that the line between them is seen
+					return (opts.compact ? couple : 1.2);
+				return a.parent === b.parent ? 1.2 : (opts.compact ? opts.family_gap : 2.2);
+			});
+			if(opts.compact)	// fixed spacing: the drawing is as wide as the family needs, not as the screen
+				treemap.nodeSize([opts.symbol_size*opts.hgap, opts.symbol_size*opts.vgap]);
+			else
+				treemap.size([tree_dimensions.width, tree_dimensions.height]);
 
-		var ptrLinkNodes = pedigree_util.linkNodes(flattenNodes, partners);
-		check_ptr_links(opts, ptrLinkNodes);   // check for crossing of partner lines
+			nodes = treemap(root.sort(function(a, b) { return a.data.id - b.data.id; }));
+			flattenNodes = nodes.descendants();
+			if(opts.compact) {	// nodeSize centres the root on 0: move the family back to the right of 0
+				var minx = d3.min(flattenNodes, function(d) { return d.x; });
+				flattenNodes.forEach(function(d) { d.x += -minx + opts.symbol_size; });
+			}
+
+			pedigree_util.adjust_coords(opts, nodes, flattenNodes);
+
+		}
+
+		// (the lines of couples go over the symbols between the partners: js/relationship-geometry.js)
 
 		var node = ped.selectAll(".node")
 					  .data(nodes.descendants())
@@ -975,199 +991,10 @@
 		node.filter(function (d) { return d.data.no_children; }).selectAll('*').remove();
 		draw_ghosts(opts, ped, node);
 
-		// links between partners
-		var clash_depth = {};
-		partners = ped.selectAll(".partner")
-		  	.data(ptrLinkNodes)
-		  	.enter()
-		  		.insert("path", "g")
-		  		.attr("fill", "none")
-		  		.attr("stroke", "#000")
-		  		.attr("shape-rendering", "auto")
-		  		.attr('d', function(d, i) {
-		  			var node1 = pedigree_util.getNodeByName(flattenNodes, d.mother.data.name);
-		  			var node2 = pedigree_util.getNodeByName(flattenNodes, d.father.data.name);
-		  			var consanguity = pedigree_util.consanguity(node1, node2, opts);
-		  			var divorced = (d.mother.data.divorced &&  d.mother.data.divorced === d.father.data.name);
-
-		  			var x1 = (d.mother.x < d.father.x ? d.mother.x : d.father.x);
-	  				var x2 = (d.mother.x < d.father.x ? d.father.x : d.mother.x);
-	  				var dy1 = d.mother.y;
-
-	  				// identify clashes with other nodes at the same depth
-		  			var clash = ptree.check_ptr_link_clashes(opts, d);
-		  			var path = "";
-		  			if(clash) {
-		  				if(d.mother.depth in clash_depth)
-		  					clash_depth[d.mother.depth] += 4;
-		  				else
-		  					clash_depth[d.mother.depth] = 4;
-
-		  				dy1 -= clash_depth[d.mother.depth];
-		  				var dx = clash_depth[d.mother.depth] + opts.symbol_size/2 + 2;
-
-		  				var parent_nodes = d.mother.data.parent_node;
-		  				var parent_node_name = parent_nodes[0];
-		  				for(var ii=0; ii<parent_nodes.length; ii++) {
-		  					if(parent_nodes[ii].father.name === d.father.data.name &&
-		  					   parent_nodes[ii].mother.name === d.mother.data.name)
-		  						 parent_node_name = parent_nodes[ii].name;
-		  				}
-		  				var parent_node = pedigree_util.getNodeByName(flattenNodes, parent_node_name);
-						parent_node.y = dy1; // adjust hgt of parent node
-		  				clash.sort(function (a,b) {return a - b;});
-
-		  				var dy2 = (dy1-opts.symbol_size/2-3);
-		  				// get path looping over node(s)
-		  				draw_path = function(clash, dx, dy1, dy2, parent_node, cshift) {
-			  				extend = function(i, l) {
-			  					if(i+1 < l)   //  && Math.abs(clash[i] - clash[i+1]) < (opts.symbol_size*1.25)
-			  						return extend(++i);
-			  					return i;
-			  				};
-		  					var path = "";
-			  				for(var j=0; j<clash.length; j++) {
-			  					var k = extend(j, clash.length);
-			  					var dx1 = clash[j] - dx - cshift;
-			  					var dx2 = clash[k] + dx + cshift;
-			  					if(parent_node.x > dx1 && parent_node.x < dx2)
-			  						parent_node.y = dy2;
-
-		  						path += "L" + dx1 + "," +  (dy1 - cshift) +
-			  					        "L" + dx1 + "," +  (dy2 - cshift) +
-			  					        "L" + dx2 + "," +  (dy2 - cshift) +
-			  					        "L" + dx2 + "," +  (dy1 - cshift);
-		  						j = k;
-			  				}
-			  				return path;
-		  				}
-		  				path = draw_path(clash, dx, dy1, dy2, parent_node, 0);
-		  			}
-
-		  			var divorce_path = "";
-		  			if(divorced && !clash)
-		  				divorce_path = "M" + (x1+((x2-x1)*.66)+6) + "," + (dy1-6) +
-		  				               "L"+  (x1+((x2-x1)*.66)-6) + "," + (dy1+6) +
-		  				               "M" + (x1+((x2-x1)*.66)+10) + "," + (dy1-6) +
-		  				               "L"+  (x1+((x2-x1)*.66)-2)  + "," + (dy1+6);
-		  			if(consanguity) {  // consanguinous, draw double line between partners
-		  				dy1 = (d.mother.x < d.father.x ? d.mother.y : d.father.y);
-		  				dy2 = (d.mother.x < d.father.x ? d.father.y : d.mother.y);
-
-		  				var cshift = 3;
-		  				if(Math.abs(dy1-dy2) > 0.1) {      // DIFFERENT LEVEL
-		  					return	"M" + x1 + "," + dy1 + "L" + x2 + "," + dy2 +
-	  				                "M" + x1 + "," + (dy1 - cshift) + "L" + x2 + "," + (dy2 - cshift);
-		  				} else {                           // SAME LEVEL
-			  				var path2 = (clash ? draw_path(clash, dx, dy1, dy2, parent_node, cshift) : "");
-			  				return	"M" + x1 + "," + dy1 + path + "L" + x2 + "," + dy1 +
-			  				        "M" + x1 + "," + (dy1 - cshift) + path2 + "L" + x2 + "," + (dy1 - cshift) + divorce_path;
-		  				}
-		  			}
-		  			return	"M" + x1 + "," + dy1 + path + "L" + x2 + "," + dy1 + divorce_path;
-		  		});
-
-		// links to children
-		var links = ped.selectAll(".link")
-			.data(root.links(nodes.descendants()))
-			.enter()
-				.filter(function (d) {
-					// filter unless debug is set
-					return (opts.DEBUG ||
-							(d.target.data.noparents === undefined && d.source.parent !== null && !d.target.data.hidden));
-				})
-				.insert("path", "g")
-				.attr("fill", "none")
-				.attr("stroke-width", function(d, i) {
-					if(d.target.data.noparents !== undefined || d.source.parent === null || d.target.data.hidden)
-						return 1;
-					return (opts.DEBUG ? 2 : 1);
-				})
-				.attr("stroke", function(d, i) {
-					if(d.target.data.noparents !== undefined || d.source.parent === null || d.target.data.hidden)
-						return 'pink';
-					return "#000";
-				})
-				.attr("stroke-dasharray", function(d, i) {
-					if(!d.target.data.adopted_in) return null;
-					var dash_len = Math.abs(d.source.y-((d.source.y + d.target.y) / 2));
-					var dash_array = [dash_len, 0, Math.abs(d.source.x-d.target.x), 0];
-					var twins = pedigree_util.getTwins(opts.dataset, d.target.data);
-					if(twins.length >= 1) dash_len = dash_len * 3;
-					for(var usedlen = 0; usedlen < dash_len; usedlen += 10)
-						$.merge(dash_array, [5, 5]);
-					return dash_array;
-				})
-				.attr("shape-rendering", function(d, i) {
-					if(d.target.data.mztwin || d.target.data.dztwin)
-						return "geometricPrecision";
-					return "auto";
-				})
-				.attr("d", function(d, i) {
-					if(d.target.data.no_children) {
-						// Bennett, no children: a short line down from the couple ending with a bar
-						var dy = d.target.y - d.source.y, ybar = d.source.y + 0.4*dy;
-						return "M" + (d.source.x) + "," + (d.source.y) +
-						       "V" + (d.source.y + 0.2*dy) +
-						       "H" + (d.target.x) +
-						       "V" + ybar +
-						       "M" + (d.target.x - opts.symbol_size/2) + "," + ybar +
-						       "H" + (d.target.x + opts.symbol_size/2);
-					}
-					if(d.target.data.mztwin || d.target.data.dztwin) {
-						// get twin position
-						var twins = pedigree_util.getTwins(opts.dataset, d.target.data);
-						if(twins.length >= 1) {
-							var twinx = 0;
-							var xmin = d.target.x;
-							var xmax = d.target.x;
-							for(var t=0; t<twins.length; t++) {
-								var thisx = pedigree_util.getNodeByName(flattenNodes, twins[t].name).x;
-								if(xmin > thisx) xmin = thisx;
-								if(xmax < thisx) xmax = thisx;
-								twinx += thisx;
-							}
-
-							var xmid = ((d.target.x + twinx) / (twins.length+1));
-							var ymid = sibship_y(opts, d.source, d.target);
-
-							var xhbar = "";
-							if(xmin === d.target.x && d.target.data.mztwin) {
-								// horizontal bar for mztwins
-								var xx = (xmid + d.target.x)/2;
-								var yy = (ymid + (d.target.y-opts.symbol_size/2))/2;
-								xhbar = "M" + xx + "," + yy +
-								     	"L" + (xmid + (xmid-xx)) + " " + yy;
-							}
-
-							return "M" + (d.source.x) + "," + (d.source.y ) +
-						           "V" + ymid +
-						           "H" + xmid +
-						           "L" + (d.target.x) + " " + (d.target.y-opts.symbol_size/2) +
-						           xhbar;
-						}
-					}
-
-					var tg = link_target(opts, d);
-					if(d.source.data.mother) {   // check parents depth to see if they are at the same level in the tree
-						var ma = pedigree_util.getNodeByName(flattenNodes, d.source.data.mother.name);
-						var pa = pedigree_util.getNodeByName(flattenNodes, d.source.data.father.name);
-
-						if(ma.depth !== pa.depth) {
-							return "M" + (d.source.x) + "," + ((ma.y + pa.y) / 2) +
-							       "H" + (tg.x) +
-						           "V" + (tg.y);
-						}
-					}
-
-					var only_child = (d.source.children || []).filter(function(c) { return !c.data.hidden && c.data.noparents === undefined; }).length === 1;
-					if(only_child && Math.abs(tg.x - d.source.x) < opts.symbol_size*0.2 && !d.source.bar_level)	// an only child nearly under the couple: straight down, no small step
-						return "M" + (tg.x) + "," + (d.source.y) + "V" + (tg.y);
-					return "M" + (d.source.x) + "," + (d.source.y ) +
-					       "V" + sibship_y(opts, d.source, tg) +
-					       "H" + (tg.x) +
-					       "V" + (tg.y);
-				});
+		// lines between people (couples, lines to the children, twins, "no children"): the geometry shared with
+		// GenoTree (js/relationship-geometry.js), from the positions of the people drawn. One path per couple and one
+		// per child, bound to the nodes as pedigreejs bound them ({mother, father}, {source, target}).
+		draw_lines(opts, ped, flattenNodes);
 
 		// draw proband arrow
 		var probandIdx  = pedigree_util.getProbandIndex(opts.dataset);
@@ -1440,6 +1267,94 @@
 		bars.forEach(function(b) { var k = Math.round(b.y); top[k] = Math.max(top[k] || 0, b.d.bar_level); });
 		bars.forEach(function(b) { b.d.bar_max = top[Math.round(b.y)]; });
 	};
+	// The lines of the drawing from js/relationship-geometry.js (one geometry for tool.html and GenoTree).
+	function draw_lines(opts, ped, flattenNodes) {
+		var G = (typeof pedigree_geometry !== 'undefined' ? pedigree_geometry : null);
+		if(!G) { console.error('js/relationship-geometry.js not loaded: no lines drawn'); return; }
+		var S = opts.symbol_size, ghosts = ptree.ghosts[opts.targetDiv] || {};
+		var byName = {}, couple = {};
+		flattenNodes.forEach(function(d) {
+			if(!d.data || d.data.name === 'hidden_root') return;
+			if(d.data.hidden && d.data.father && d.data.mother) {	// the node of a couple: where its line to the children leaves
+				couple[d.data.father.name + '|' + d.data.mother.name] = d;
+				return;
+			}
+			if(!d.data.hidden) byName[d.data.name] = d;
+		});
+		// the people, with where the line to the children leaves each couple (drops)
+		var nodes = Object.keys(byName).map(function(n) {
+			var d = byName[n], g = ghosts[n];
+			return {id: n, x: d.x, y: d.y, ghost: g ? {x: g.x, y: g.y} : undefined};
+		});
+		var nodeOf = {};
+		nodes.forEach(function(n) { nodeOf[n.id] = n; });
+		Object.keys(couple).forEach(function(k) {
+			var f = nodeOf[k.split('|')[0]], m = nodeOf[k.split('|')[1]], c = couple[k];
+			if(!f || !m || Math.abs(m.x - f.x) < 0.01) return;
+			f.drops = f.drops || {};
+			f.drops[m.id] = (c.x - f.x) / (m.x - f.x);
+		});
+		// a partner placed with the parents of their partner (noparents) has no parents of their own
+		var individuals = opts.dataset.filter(function(p) { return byName[p.name]; }).map(function(p) {
+			var c = $.extend({}, p);
+			if(p.noparents) { delete c.father; delete c.mother; }
+			return c;
+		});
+		var fams = G.relationshipGeometry(nodes, {individuals: individuals}, {
+			symbolSize: S,
+			levelStep: S*0.35,
+			// half way between the generations (lower with the names under the symbols, Format A4)
+			railY: function(f) { return f.midY + (f.kidY - f.midY) * sibship_at(opts); },
+			consanguineous: function(a, b) { return pedigree_util.consanguity(byName[a], byName[b], opts); }
+		});
+		var M = function(x, y) { return 'M' + x + ',' + y; }, L = function(x, y) { return 'L' + x + ',' + y; };
+		var segPath = function(s) { return M(s.x1, s.y1) + L(s.x2, s.y2); };
+		fams.forEach(function(f) {
+			var fa = byName[f.partners[0].id], mo = byName[f.partners[1].id];
+			var seg = {};
+			f.segments.forEach(function(s) { seg[s.key] = s; });
+			// the couple: its line (over the symbols between the partners), doubled when related, Bennett's two strokes when divorced
+			var d = f.segments.filter(function(s) { return s.kind === 'partner' || s.kind === 'partner2'; }).map(segPath).join('');
+			if(f.divorced) {
+				var mx = (f.partners[0].x + f.partners[1].x) / 2, my = f.midY - ((f.overSpans || {}).lift || 0);
+				(f.overSpans || []).forEach(function(sp) { if(mx > sp.lo && mx < sp.hi) my = sp.y; });
+				d += M(mx+4, my-6) + L(mx-8, my+6) + M(mx+8, my-6) + L(mx-4, my+6);
+			}
+			ped.insert("path", "g").datum({mother: mo, father: fa})
+				.attr("class", "partner").attr("fill", "none").attr("stroke", "#000").attr("shape-rendering", "auto").attr("d", d);
+			if(!f.kids.length) return;
+			var source = couple[f.partners[0].id + '|' + f.partners[1].id] || {x: f.midX, y: f.midY, data: {father: fa.data, mother: mo.data}};
+			var down = (f.straight ? '' : M(f.midX, f.startY) + 'V' + f.railY);
+			var twinDone = {};
+			f.kids.forEach(function(k) {
+				var t = byName[k.id], path, dashed = false;
+				if(!t) return;
+				var g = null;
+				f.twinGroups.forEach(function(ks, key) { if(ks.some(function(x) { return x.id === k.id; })) g = key; });
+				if(g) {
+					// twins: a V from one point of the rail (Bennett), a bar between identical twins
+					var obl = seg[g + '-obl-' + k.id], bar = seg[g + '-bar'];
+					path = down + 'H' + obl.x1 + L(obl.x2, obl.y2) + (bar && !twinDone[g] ? segPath(bar) : '');
+					twinDone[g] = true;
+				} else if(f.noChild && f.noChild.id === k.id) {
+					// no children: a short line from the couple, a bar as wide as a symbol
+					var nc = f.noChild;
+					path = M(f.midX, f.startY) + 'V' + nc.y1 + 'H' + nc.x + 'V' + nc.ybar + segPath(seg['ncbar-' + k.id]);
+				} else {
+					var c = seg[k.id];
+					if(!c) return;
+					dashed = !!c.dashed;
+					path = (f.straight ? segPath(c) : down + 'H' + c.x1 + 'V' + c.y2);
+				}
+				ped.insert("path", "g").datum({source: source, target: t})
+					.attr("class", "link").attr("fill", "none").attr("stroke", "#000").attr("stroke-width", 1)
+					.attr("stroke-dasharray", dashed ? "5,5" : null)
+					.attr("shape-rendering", g ? "geometricPrecision" : "auto")
+					.attr("d", path);
+			});
+		});
+	}
+
 	// Bennett: a person drawn twice. The copy (symbol and name, no buttons) stands in the sibship, the
 	// line from the parents ends on it, and a dashed line joins the two.
 	function draw_ghosts(opts, ped, node) {
