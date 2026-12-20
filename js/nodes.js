@@ -1,437 +1,71 @@
+// GeneTree: the people of the drawing under the mouse (click, double-click, Ctrl+click to select several) and the
+// editor of a person (written for GeneTree; it replaces pedigreejs's widgets, whose icons shown on hover, popup and
+// line dragged between two people gave way to the floating menu, js/node-menu.js).
+//
+//   gtNodes.add(opts, node)          the events of the people drawn (node: their d3 selection)
+//   gtNodes.editPerson(opts, d)      the editor of a person (d: node of the drawing), docked or floating
+//   gtNodes.isDocked(opts)           the editor opens beside the drawing (opts.editor_dock), not in full screen
+//   gtNodes.refreshEditor(opts, n)   the open editor shows the person n again (changed elsewhere)
+(function(gtNodes, $) {
 
-// pedigree widgets
-(function(widgets, $, undefined) {
+	gtNodes.add = function(opts, node) {
+		var useMenu = gtNodes.usesMenu(opts);
+		var selected = [];		// Ctrl+click: people moved together on the drawing (js/pedigree.js, add_move)
+		ptree.selected_names = function() { return selected.map(function(d) { return d.data.name; }); };
+		var people = node.filter(function(d) { return !d.data.hidden; });
 
-	function getTranslation(transform) {
-    	  // Create a dummy g for calculation purposes only. This will never
-    	  // be appended to the DOM and will be discarded once this function
-    	  // returns.
-    	  var g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+		// the box behind a person: shown under the mouse, and for the people selected
+		node.filter(function(d) { return !d.data.hidden || opts.DEBUG; }).append('rect')
+			.attr('class', 'indi_rect')
+			.attr('rx', 6).attr('ry', 6)
+			.attr('x', -0.75*opts.symbol_size).attr('y', -opts.symbol_size)
+			.attr('width', (1.5*opts.symbol_size) + 'px').attr('height', (2*opts.symbol_size) + 'px')
+			.style('stroke', 'black').style('stroke-width', 0.7).style('opacity', 0)
+			.attr('fill', 'lightgrey');
 
-    	  // Set the transform attribute to the provided string value.
-    	  g.setAttributeNS(null, "transform", transform);
-
-    	  // consolidate the SVGTransformList containing all transformations
-    	  // to a single SVGTransform of type SVG_TRANSFORM_MATRIX and get
-    	  // its SVGMatrix.
-    	  var matrix = g.transform.baseVal.consolidate().matrix;
-
-    	  // As per definition values e and f are the ones for the translation.
-    	  return [matrix.e, matrix.f];
-    	}
-
-	var dragging;
-	var last_mouseover;
-	//
-	// Add widgets to nodes and bind events
-    widgets.addWidgets = function(opts, node) {
-
-		// the floating menu (js/node-menu.js) replaces the small icons shown on hover
-		var useMenu = widgets.usesMenu(opts);
-
-    	// popup gender selection box
-    	var font_size = parseInt($("body").css('font-size'));
-    	var popup_selection = d3.select('.diagram');
-    	popup_selection.append("rect").attr("class", "popup_selection")
-    							.attr("rx", 6)
-    							.attr("ry", 6)
-    							.attr("transform", "translate(-1000,-100)")
-    							.style("opacity", 0)
-    							.attr("width",  font_size*7.9)
-    							.attr("height", font_size*2)
-    							.style("stroke", "darkgrey")
-    							.attr("fill", "white");
-
-		var square = popup_selection.append("text")  // male
-			.attr('font-family', 'FontAwesome')
-			.style("opacity", 0)
-			.attr('font-size', '1.em' )
-			.attr("class", "popup_selection fa-lg fa-square persontype")
-			.attr("transform", "translate(-1000,-100)")
-			.attr("x", font_size/3)
-			.attr("y", font_size*1.5)
-			.text("\uf096 ");
-		var square_title = square.append("svg:title").text(lang.addMale);
-
-		var circle = popup_selection.append("text")  // female
-			.attr('font-family', 'FontAwesome')
-			.style("opacity", 0)
-			.attr('font-size', '1.em' )
-			.attr("class", "popup_selection fa-lg fa-circle persontype")
-			.attr("transform", "translate(-1000,-100)")
-			.attr("x", font_size*1.7)
-			.attr("y", font_size*1.5)
-			.text("\uf10c ");
-		var circle_title = circle.append("svg:title").text(lang.addFemale);
-
-		var unspecified = popup_selection.append("text")  // unspecified
-			.attr('font-family', 'FontAwesome')
-			.style("opacity", 0)
-			.attr('font-size', '1.em' )
-			.attr("transform", "translate(-1000,-100)")
-			.attr("class", "popup_selection fa-lg fa-unspecified popup_selection_rotate45 persontype")
-			.text("\uf096 ");
-		var unspecified_title = unspecified.append("svg:title").text(lang.addUnknown);
-
-		var dztwin = popup_selection.append("text")  // dizygotic twins
-			.attr('font-family', 'FontAwesome')
-			.style("opacity", 0)
-			.attr("transform", "translate(-1000,-100)")
-			.attr("class", "popup_selection fa-2x fa-angle-up persontype dztwin")
-			.attr("x", font_size*4.6)
-			.attr("y", font_size*1.5)
-			.text("\uf106 ");
-		var dztwin_title = dztwin.append("svg:title").text(lang.addDZTwin);
-
-		var mztwin = popup_selection.append("text")  // monozygotic twins
-		.attr('font-family', 'FontAwesome')
-		.style("opacity", 0)
-		.attr("transform", "translate(-1000,-100)")
-		.attr("class", "popup_selection fa-2x fa-caret-up persontype mztwin")
-		.attr("x", font_size*6.2)
-		.attr("y", font_size*1.5)
-		.text("\uf0d8");
-		var mztwin_title = mztwin.append("svg:title").text(lang.addDZTwin);
-
-		var add_person = {};
-		// click the person type selection
-		d3.selectAll(".persontype")
-		  .on("click", function () {
-			var newdataset = ptree.copy_dataset(gtHistory.current(opts));
-			var mztwin = d3.select(this).classed("mztwin");
-			var dztwin = d3.select(this).classed("dztwin");
-			var twin_type;
-			var sex;
-			if(mztwin || dztwin) {
-				sex = add_person.node.datum().data.sex;
-				twin_type = (mztwin ? "mztwin" : "dztwin");
-			} else {
-				sex = d3.select(this).classed("fa-square") ? 'M' : (d3.select(this).classed("fa-circle") ? 'F' : 'U');
-			}
-
-			if(add_person.type === 'addsibling')
-				family.addSibling(newdataset, add_person.node.datum().data.name, sex, false, twin_type);
-			else if(add_person.type === 'addchild')
-				family.addChild(newdataset, add_person.node.datum().data.name, (twin_type ? 'U' : sex), (twin_type ? 2 : 1), twin_type);
-			else
-				return;
-			opts.dataset = newdataset;
-			ptree.rebuild(opts);
-			d3.selectAll('.popup_selection').style("opacity", 0);
-			add_person = {};
-		  })
-		  .on("mouseover", function() {
-			  if(add_person.node)
-				  add_person.node.select('rect').style("opacity", 0.2);
-			  d3.selectAll('.popup_selection').style("opacity", 1);
-			  // add tooltips to font awesome widgets
-			  if(add_person.type === 'addsibling'){
-				 if(d3.select(this).classed("fa-square"))
-					  square_title.text(title.add_brother);
-				  else
-					  circle_title.text(title.add_sister);
-			  } else if(add_person.type === 'addchild'){
-				  if(d3.select(this).classed("fa-square"))
-					  square_title.text(title.add_son);
-				  else
-					  circle_title.text(title.add_daughter);
-			  }
-		  });
-
-		// handle mouse out of popup selection
-		d3.selectAll(".popup_selection").on("mouseout", function () {
-			// hide rect and popup selection
-			if(add_person.node !== undefined && highlight.indexOf(add_person.node.datum()) == -1)
-				add_person.node.select('rect').style("opacity", 0);
-			d3.selectAll('.popup_selection').style("opacity", 0);
-		});
-
-
-		// drag line between nodes to create partners (with the floating menu: "Lier à un conjoint existant";
-		// the line, left where the mouse last passed, could also cover a symbol and take its click)
-		if(!useMenu)
-			drag_handle(opts);
-
-		// rectangle used to highlight on mouse over
-		node.append("rect")
-			.filter(function (d) {
-			    return d.data.hidden && !opts.DEBUG ? false : true;
+		people.style('cursor', opts.edit ? 'pointer' : null)
+			.on('click', function(d) {
+				var e = d3.event;
+				if(e.defaultPrevented) return;		// the end of a pan of the drawing or of a move of the person
+				if(useMenu && NodeMenu.isLinking()) {	// "Lier à un conjoint existant": this click chooses the partner
+					e.stopPropagation();
+					NodeMenu.link(d);
+					return;
+				}
+				var many = e.ctrlKey || e.metaKey;
+				if(e.ctrlKey) {
+					var at = selected.indexOf(d);
+					if(at < 0) selected.push(d); else selected.splice(at, 1);
+				} else selected = [d];
+				d3.selectAll('.indi_rect').style('opacity', 0);
+				if(selected.length > 1 || many)
+					d3.selectAll('.indi_rect').filter(function(x) { return selected.indexOf(x) >= 0; }).style('opacity', 0.5);
+				// the floating menu (and the editor docked beside the drawing), or the editor alone
+				if(opts.edit && !many) {
+					if(useMenu) NodeMenu.open(opts, d, this);
+					if(!useMenu || gtNodes.isDocked(opts)) gtNodes.editPerson(opts, d);
+				}
 			})
-			.attr("class", 'indi_rect')
-			.attr("rx", 6)
-			.attr("ry", 6)
-			.attr("x", function(d) { return - 0.75*opts.symbol_size; })
-			.attr("y", function(d) { return - opts.symbol_size; })
-			.attr("width",  (1.5 * opts.symbol_size)+'px')
-			.attr("height", (2 * opts.symbol_size)+'px')
-			.style("stroke", "black")
-			.style("stroke-width", 0.7)
-			.style("opacity", 0)
-			.attr("fill", "lightgrey");
-
-		// widgets
-		var fx = function(d) {return off - 0.75*opts.symbol_size;};
-		var fy = opts.symbol_size -2;
-		var off = 0;
-		var icons = {
-			'addchild':   {'text': '\uf063', 'title': lang.addChild,   'fx': fx, 'fy': fy},
-			'addsibling': {'text': '\uf234', 'title': lang.addSiblings, 'fx': fx, 'fy': fy},
-			'addpartner': {'text': '\uf0c1', 'title': lang.addSpouse, 'fx': fx, 'fy': fy},
-			'addparents': {
-				'text': '\uf062', 'title': lang.addParents,
-				'fx': - 0.75*opts.symbol_size,
-				'fy': - opts.symbol_size + 11
-			},
-			'delete': {
-				'text': 'X', 'title': lang.delete,
-				'fx': opts.symbol_size/2 - 1,
-				'fy': - opts.symbol_size + 12,
-				'styles': {"font-weight": "bold", "fill": "darkred", "font-family": "monospace"}
-			}
-		};
-
-		if(opts.edit) {
-			icons.settings = {'text': '\uf013', 'title': lang.parameters, 'fx': -font_size/2+2, 'fy': -opts.symbol_size + 11};
-		}
-
-		for(var key in icons) {
-			if(useMenu) break;
-			var widget = node.append("text")
-				.filter(function (d) {
-			    	return  (d.data.hidden && !opts.DEBUG ? false : true) &&
-			    	       !(!family.realParents(opts.dataset, d.data) && key === 'addsibling') &&
-			    	       !(family.partnersOf(opts.dataset, d.data.name).length > 1 && key === 'addpartner') &&
-			    	       !(!family.partnersOf(opts.dataset, d.data.name).length && key === 'addchild') &&
-			    	       !(family.realParents(opts.dataset, d.data) && key === 'addparents');
-				})
-				.attr("class", key)
-				.style("opacity", 0)
-				.attr('font-family', 'FontAwesome')
-				.attr("xx", function(d){return d.x;})
-				.attr("yy", function(d){return d.y;})
-				.attr("x", icons[key].fx)
-				.attr("y", icons[key].fy)
-				.attr('font-size', '0.9em' )
-				.text(icons[key].text);
-
-			if('styles' in icons[key])
-				for(var style in icons[key].styles){
-					widget.attr(style, icons[key].styles[style]);
-				}
-
-			widget.append("svg:title").text(icons[key].title);
-			off += 17;
-		}
-
-		// add sibling or child
-		d3.selectAll(".addsibling, .addchild")
-		  .on("mouseover", function () {
-			  var type = d3.select(this).attr('class');
-			  d3.selectAll('.popup_selection').style("opacity", 1);
-			  add_person = {'node': d3.select(this.parentNode), 'type': type};
-
-			  //var translate = getTranslation(d3.select('.diagram').attr("transform"));
-			  var x = parseInt(d3.select(this).attr("xx")) + parseInt(d3.select(this).attr("x"));
-			  var y = parseInt(d3.select(this).attr("yy")) + parseInt(d3.select(this).attr("y"));
-			  d3.selectAll('.popup_selection').attr("transform", "translate("+x+","+(y+2)+")");
-			  d3.selectAll('.popup_selection_rotate45')
-			  	.attr("transform", "translate("+(x+3*font_size)+","+(y+(font_size*1.2))+") rotate(45)");
-		  });
-
-		// the sibling widget works with its popup: a click on it is not a click on the person
-		d3.selectAll(".addsibling").on("click", function () { d3.event.stopPropagation(); });
-
-		// handle widget clicks
-		d3.selectAll(".addchild, .addpartner, .addparents, .delete, .settings")
-		  .on("click", function () {
-			d3.event.stopPropagation();
-			var opt = d3.select(this).attr('class');
-			var d = d3.select(this.parentNode).datum();
-			if(opts.DEBUG) {
-				console.log(opt);
-			}
-
-			var newdataset;
-			if(opt === 'settings') {
-				widgets.editPerson(opts, d);
-			} else if(opt === 'delete') {
-				newdataset = ptree.copy_dataset(gtHistory.current(opts));
-				function onDone(opts, dataset) {
-					// assign new dataset and rebuild pedigree
-					opts.dataset = dataset;
-					ptree.rebuild(opts);
-				}
-				ptree.delete_person(opts, newdataset, d.data.name, onDone);
-			} else if(opt === 'addparents') {
-				newdataset = ptree.copy_dataset(gtHistory.current(opts));
-				family.addParents(newdataset, d.data.name);
-				opts.dataset = newdataset;
-				ptree.rebuild(opts);
-			} else if(opt === 'addpartner') {
-				newdataset = ptree.copy_dataset(gtHistory.current(opts));
-				family.addPartner(newdataset, d.data.name);
-				opts.dataset = newdataset;
-				ptree.rebuild(opts);
-			}
-			// trigger fhChange event
-			$(document).trigger('fhChange', [opts]);
-		});
-
-		// other mouse events
-		var highlight = [];
-		// the people selected with Ctrl+click: moved together on the drawing (js/pedigree.js, add_move)
-		ptree.selected_names = function() { return highlight.map(function(d) { return d.data.name; }); };
-
-		node.filter(function (d) { return !d.data.hidden; })
-		.style("cursor", opts.edit ? "pointer" : null)
-		.on("click", function (d) {
-			// a click that ends a pan of the drawing or a drag of the partner line is not a click on the person
-			if (d3.event.defaultPrevented || dragging)
-				return;
-			// "Lier à un conjoint existant": this click chooses the partner
-			if (useMenu && NodeMenu.isLinking()) {
+			.on('dblclick', function(d) {		// the editor at once, without zooming the drawing
+				if(!opts.edit) return;
 				d3.event.stopPropagation();
-				NodeMenu.link(d);
-				return;
-			}
-			if (d3.event.ctrlKey) {
-				if(highlight.indexOf(d) == -1)
-					highlight.push(d);
-				else
-					highlight.splice(highlight.indexOf(d), 1);
-			} else
-				highlight = [d];
-
-			if('nodeclick' in opts) opts.nodeclick(d.data);
-			// the people selected (Ctrl+click) shown, so that one sees who moves together
-			d3.selectAll(".indi_rect").style("opacity", 0);
-			if(highlight.length > 1 || d3.event.ctrlKey || d3.event.metaKey)
-				d3.selectAll('.indi_rect').filter(function(d) {return highlight.indexOf(d) != -1;}).style("opacity", 0.5);
-
-			// a click on the person opens the floating menu (or, without it, his/her editor)
-			// (Ctrl+click keeps selecting several people)
-			// With the editor docked beside the drawing (tool page, opts.editor_dock), the click also shows
-			// the person in it, as GenoTree does with its side panel.
-			if (opts.edit && !d3.event.ctrlKey && !d3.event.metaKey) {
-				if (useMenu)
-					NodeMenu.open(opts, d, this);
-				if (!useMenu || widgets.isDocked(opts))
-					widgets.editPerson(opts, d);
-			}
-     	})
-		.on("dblclick", function (d) {
-			if (!opts.edit)
-				return;
-			// a double-click opens the editor at once (and does not zoom the drawing)
-			d3.event.stopPropagation();
-			d3.event.preventDefault();
-			if (useMenu && !widgets.isDocked(opts))
-				NodeMenu.close();
-			widgets.editPerson(opts, d);
-		})
-		.on("mouseover", function(d){
-			d3.event.stopPropagation();
-			last_mouseover = d;
-			if(dragging) {
-				if(dragging.data.name !== last_mouseover.data.name &&
-				   dragging.data.sex !== last_mouseover.data.sex) {
-					d3.select(this).select('rect').style("opacity", 0.2);
-				}
-				return;
-			}
-			d3.select(this).select('rect').style("opacity", 0.2);
-			d3.select(this).selectAll('.addchild, .addsibling, .addpartner, .addparents, .delete, .settings').style("opacity", 1);
-			d3.select(this).selectAll('.indi_details').style("opacity", 0);
-			setLineDragPosition(opts.symbol_size-10, 0, opts.symbol_size-2, 0, d.x+","+(d.y+2));
-		})
-		.on("mouseout", function(d){
-			if(dragging)
-				return;
-
-			d3.select(this).selectAll('.addchild, .addsibling, .addpartner, .addparents, .delete, .settings').style("opacity", 0);
-			if(highlight.indexOf(d) == -1)
-				d3.select(this).select('rect').style("opacity", 0);
-			d3.select(this).selectAll('.indi_details').style("opacity", 1);
-			// hide popup if it looks like the mouse is moving north
-	        if(d3.mouse(this)[1] < 0.8*opts.symbol_size)
-	        	d3.selectAll('.popup_selection').style("opacity", 0);
-	        if(!dragging) {
-	        	// hide popup if it looks like the mouse is moving north, south or west
-	        	if(Math.abs(d3.mouse(this)[1]) > 0.25*opts.symbol_size ||
-	        	   Math.abs(d3.mouse(this)[1]) < -0.25*opts.symbol_size ||
-	        	   d3.mouse(this)[0] < 0.2*opts.symbol_size){
-	        		setLineDragPosition(0, 0, 0, 0);
-	        	}
-	        }
-		});
+				d3.event.preventDefault();
+				if(useMenu && !gtNodes.isDocked(opts)) NodeMenu.close();
+				gtNodes.editPerson(opts, d);
+			})
+			.on('mouseover', function() {
+				d3.event.stopPropagation();
+				d3.select(this).select('rect').style('opacity', 0.2);
+				d3.select(this).selectAll('.indi_details').style('opacity', 0);
+			})
+			.on('mouseout', function(d) {
+				if(selected.indexOf(d) < 0) d3.select(this).select('rect').style('opacity', 0);
+				d3.select(this).selectAll('.indi_details').style('opacity', 1);
+			});
 	};
 
-	// drag line between nodes to create partners
-	function drag_handle(opts) {
-		var line_drag_selection = d3.select('.diagram');
-		var dline = line_drag_selection.append("line").attr("class", 'line_drag_selection')
-	        .attr("stroke-width", 6)
-	        .style("stroke-dasharray", ("2, 1"))
-	        .attr("stroke","black")
-	        .call(d3.drag()
-	                .on("start", dragstart)
-	                .on("drag", drag)
-	                .on("end", dragstop));
-		dline.append("svg:title").text(lang.addConsang);
-
-		setLineDragPosition(0, 0, 0, 0);
-
-		function dragstart(d) {
-			d3.event.sourceEvent.stopPropagation();
-			dragging = last_mouseover;
-			d3.selectAll('.line_drag_selection')
-				.attr("stroke","darkred");
-		}
-
-		function dragstop(d) {
-			if(last_mouseover &&
-			   dragging.data.name !== last_mouseover.data.name &&
-			   dragging.data.sex  !== last_mouseover.data.sex) {
-				// make partners
-				var child = {"name": ptree.makeid(4), "sex": 'U',
-					     "mother": (dragging.data.sex === 'F' ? dragging.data.name : last_mouseover.data.name),
-				         "father": (dragging.data.sex === 'F' ? last_mouseover.data.name : dragging.data.name)};
-				newdataset = ptree.copy_dataset(opts.dataset);
-				opts.dataset = newdataset;
-
-				var idx = pedigree_util.getIdxByName(opts.dataset, dragging.data.name)+1;
-				opts.dataset.splice(idx, 0, child);
-				ptree.rebuild(opts);
-			}
-			setLineDragPosition(0, 0, 0, 0);
-			d3.selectAll('.line_drag_selection')
-				.attr("stroke","black");
-			dragging = undefined;
-			return;
-		}
-
-		function drag(d) {
-			d3.event.sourceEvent.stopPropagation();
-			var dx = d3.event.dx;
-			var dy = d3.event.dy;
-            var xnew = parseFloat(d3.select(this).attr('x2'))+ dx;
-            var ynew = parseFloat(d3.select(this).attr('y2'))+ dy;
-            setLineDragPosition(opts.symbol_size-10, 0, xnew, ynew);
-		}
-	}
-
-	function setLineDragPosition(x1, y1, x2, y2, translate) {
-		if(translate)
-			d3.selectAll('.line_drag_selection').attr("transform", "translate("+translate+")");
-		d3.selectAll('.line_drag_selection')
-	    	.attr("x1", x1)
-	    	.attr("y1", y1)
-	    	.attr("x2", x2)
-	        .attr("y2", y2);
-	}
-
 	// open the editor of a person (d: node of the drawing)
-	widgets.editPerson = function(opts, d) {
+	gtNodes.editPerson = function(opts, d) {
 		if(typeof opts.edit === 'function')
 			opts.edit(opts, d);
 		else
@@ -439,30 +73,30 @@
 	};
 
 	// the floating menu is used when the drawing can be edited, the page loads js/node-menu.js
-	// and opts.node_menu is set (the tool page); otherwise the icons shown on hover
-	widgets.usesMenu = function(opts) {
+	// and opts.node_menu is set (the tool page); otherwise a click opens the editor
+	gtNodes.usesMenu = function(opts) {
 		return !!(opts.edit && opts.node_menu && window.NodeMenu);
 	};
 
 	// the editor opens in a panel beside the drawing (opts.editor_dock: its selector), not in a
 	// floating window; not in full screen, where only the drawing is shown
-	widgets.isDocked = function(opts) {
+	gtNodes.isDocked = function(opts) {
 		var fs = document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement;
 		return !!(opts.editor_dock && $(opts.editor_dock).length && !fs);
 	};
 
 	// the person shown in the docked editor was deleted (or undone away): the panel closes
 	$(document).on('fhChange', function(e, opts) {
-		if (!opts || !widgets.isDocked(opts)) return;
+		if (!opts || !gtNodes.isDocked(opts)) return;
 		var $ed = $('#node_properties');
 		if (!$ed.hasClass('ui-dialog-content') || !$ed.dialog('isOpen')) return;
 		var name = $('#id_name').val();
-		if (name && !pedigree_util.getNodeByName(gtHistory.current(opts), name))
+		if (name && !family.get(gtHistory.current(opts) || [], name))
 			$ed.dialog('close');
 	});
 
 	// the values of a person changed elsewhere (table, "Ajouter des informations…"): shown again in the open editor
-	widgets.refreshEditor = function(opts, name) {
+	gtNodes.refreshEditor = function(opts, name) {
 		var $ed = $('#node_properties');
 		if (!$ed.hasClass('ui-dialog-content') || !$ed.dialog('isOpen')) return;
 		var g = $('#' + opts.targetDiv + ' .diagram > g').filter(function () {
@@ -496,7 +130,7 @@
 		var anchor = $('#' + opts.targetDiv + ' .diagram > g').filter(function () {
 			return this.__data__ && this.__data__.data && this.__data__.data.name === p.name;
 		}).get(0);
-		var docked = widgets.isDocked(opts);
+		var docked = gtNodes.isDocked(opts);
 		var $ed = $('#node_properties');
 		// docked and floating windows are not the same dialog: made again when the mode changes
 		// (full screen entered or left)
@@ -640,7 +274,7 @@ h += "<div class='nm-section'>" + esc(lang.diagnosticAge) + "</div><div class='n
 		// the table (the family could not be drawn otherwise). Returns true when it is dealt with here.
 		function changeSex(sex) {
 			if (!window.tableTreeSync || !window.changeSexInRows) return false;
-			var at = pedigree_util.getIdxByName(gtHistory.current(opts), p.name);
+			var at = family.idx(gtHistory.current(opts) || [], p.name);
 			tableTreeSync.toTable();
 			var rows = JSON.parse(JSON.stringify(hot.getSourceData()));
 			var i = rows.findIndex(function (r) { return String(r.IndivID) === String(p.name); });
@@ -656,7 +290,7 @@ h += "<div class='nm-section'>" + esc(lang.diagnosticAge) + "</div><div class='n
 			if (window.NodeMenu) NodeMenu.close();       // it would cover the question
 			me.Sex = sex;
 			var touched = changeSexInRows(rows, i);
-			function done() { hot.loadData(rows); tableTreeSync.toTree(); widgets.refreshEditor(opts, me.IndivID); }
+			function done() { hot.loadData(rows); tableTreeSync.toTree(); gtNodes.refreshEditor(opts, me.IndivID); }
 			if (touched.length) confirmSexChange(rows, i, touched, done, back);
 			else done();
 			return true;
@@ -748,4 +382,4 @@ h += "<div class='nm-section'>" + esc(lang.diagnosticAge) + "</div><div class='n
 		return;
     }
 
-}(window.widgets = window.widgets || {}, jQuery));
+}(window.gtNodes = window.gtNodes || {}, jQuery));

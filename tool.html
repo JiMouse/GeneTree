@@ -30,7 +30,7 @@
 	<link rel="preload" href="lang/lang.eng.js" as="script">
 	<link rel="preload" href="lang/story.fr.js" as="script">
 	<link rel="preload" href="lang/story.eng.js" as="script">
-	<link rel="preload" href="js/io.js" as="script">
+	<link rel="preload" href="js/export.js" as="script">
 	<link rel="preload" href="js/person-form.js" as="script">
 	<link rel="preload" href="js/layout.js" as="script">
 	<link rel="preload" href="js/relationship-geometry.js" as="script">
@@ -38,7 +38,7 @@
 	<link rel="preload" href="js/pedigree.js" as="script">
 	<link rel="preload" href="js/history.js" as="script">
 	<link rel="preload" href="js/toolbar.js" as="script">
-	<link rel="preload" href="js/widgets.js" as="script">
+	<link rel="preload" href="js/nodes.js" as="script">
 	<link rel="preload" href="js/node-menu.js" as="script">
 	<link rel="preload" href="js/zoom.js" as="script">
 	<link rel="preload" href="js/canrisk_file.js" as="script">
@@ -107,7 +107,7 @@
 	<script src="lang/story.eng.js" defer></script>
 
 	<!-- load pedigreejs -->
-	<script src="js/io.js" defer></script>
+	<script src="js/export.js" defer></script>
 	<script src="js/person-form.js" defer></script>
 	<script src="js/layout.js" defer></script>
 	<script src="js/relationship-geometry.js" defer></script>
@@ -115,7 +115,7 @@
 	<script src="js/pedigree.js" defer></script>
 	<script src="js/history.js" defer></script>
 	<script src="js/toolbar.js" defer></script>
-	<script src="js/widgets.js" defer></script>
+	<script src="js/nodes.js" defer></script>
 	<script src="js/node-menu.js" defer></script>
 	<script src="js/zoom.js" defer></script>
 	<script src="js/canrisk_file.js" defer></script>
@@ -1138,7 +1138,7 @@
 			</div>
 		</div>
 		<div class="row text-center">
-			<!-- the drawing and, on its right, the editor of the person clicked (js/widgets.js, opts.editor_dock) -->
+			<!-- the drawing and, on its right, the editor of the person clicked (js/nodes.js, opts.editor_dock) -->
 			<div id="pedigree_area" class="gt-tree-area">
 				<div id="pedigrees"></div>
 				<aside id="pedigree_side" class="gt-side"></aside>

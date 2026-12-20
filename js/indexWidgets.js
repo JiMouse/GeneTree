@@ -166,7 +166,7 @@ $(document).ready(function(){
 		let sel = hot.getSelectedLast();
 		openPersonInfo(sel ? sel[0] : 0); //selected row
 	});
-	// from the drawing: the person of the editor (js/widgets.js)
+	// from the drawing: the person of the editor (js/nodes.js)
 	window.openPersonInfoById = function(name) {
 		let i = pedigree_util.getIdxByName(gtHistory.current(opts), name);
 		if(window.tableTreeSync) tableTreeSync.toTable();	// someone just added on the drawing
@@ -341,7 +341,7 @@ $(document).ready(function(){
 		//the drawing at once, and its editor with the new values
 		if(window.tableTreeSync) {
 			tableTreeSync.toTree();
-			widgets.refreshEditor(opts, shown);
+			gtNodes.refreshEditor(opts, shown);
 		}
 	}
 

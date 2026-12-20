@@ -3,10 +3,10 @@
 // A click on a person opens a small card beside him/her, as in GenoTree
 // (genotree-src/src/components/FloatingNodeMenu.jsx): edit the details, add parents,
 // a partner, a brother or sister, a son or daughter, a twin, a pregnancy (ongoing,
-// FCS, MFIU, IMG), link to an existing partner, delete. It replaces the small icons
-// shown on hover (js/widgets.js keeps them for the pages that do not load this file).
+// FCS, MFIU, IMG), link to an existing partner, delete. It replaced the small icons
+// pedigreejs showed on hover.
 //
-// Each button uses the functions of js/pedigree.js the icons used, then rebuilds the
+// Each button uses the functions of js/family.js, then rebuilds the
 // drawing and triggers fhChange: undo/redo and the table work as before.
 // The card follows its person when the drawing is zoomed or moved, can be dragged by
 // its title bar, stays open on the same person after an addition (to add several
@@ -123,7 +123,7 @@
 	function edit() {
 		var opts = state.opts, g = findNode(opts, state.name);
 		NodeMenu.close();
-		if (g) widgets.editPerson(opts, g.__data__);
+		if (g) gtNodes.editPerson(opts, g.__data__);
 	}
 
 	// "Lier à un conjoint existant": the next click on the drawing chooses the partner
@@ -192,7 +192,7 @@
 		dragBy(head, m);
 
 		// the editor already opened docked beside the drawing by the same click: no button for it
-		var docked = window.widgets && widgets.isDocked && widgets.isDocked(opts);
+		var docked = window.gtNodes && gtNodes.isDocked(opts);
 		if (!docked)
 			m.appendChild(button('nm-full nm-edit', 'fa-pencil', t('nm_edit'), edit));
 
@@ -320,7 +320,7 @@
 		var r = a.getBoundingClientRect();
 		var w = menu.offsetWidth, h = menu.offsetHeight;
 		var vw = window.innerWidth, vh = window.innerHeight;
-		// the editor docked on the right of the drawing (js/widgets.js): the card stays on its left
+		// the editor docked on the right of the drawing (js/nodes.js): the card stays on its left
 		var side = document.querySelector('#pedigree_area.gt-side-open .gt-side');
 		if (side) {
 			var sr = side.getBoundingClientRect();
