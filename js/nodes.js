@@ -123,7 +123,7 @@
 	}
 
     // if opt.edit is set true (rather than given a function) this is called to edit node attributes.
-    // The editor has the look of the floating menu (js/node-menu.js, css/pedigreejs.css .nm-*):
+    // The editor has the look of the floating menu (js/node-menu.js, css/drawing.css .nm-*):
     // the ids and names of its fields are those personForm.save (js/person-form.js) reads, every change is saved at once.
     function openEditDialog(opts, d) {
 		var p = d.data;
