@@ -1315,12 +1315,14 @@
 				var g = null;
 				f.twinGroups.forEach(function(ks, key) { if(ks.some(function(x) { return x.id === k.id; })) g = key; });
 				if(g) {
-					var vert = seg[g + '-vert'], obl = seg[g + '-obl-' + k.id], bar = seg[g + '-bar'];
-					path = down + 'H' + vert.x1 + 'V' + vert.y2 + L(obl.x2, obl.y2) + (bar && !twinDone[g] ? segPath(bar) : '');
+					// twins: a V from one point of the rail (Bennett), a bar between identical twins
+					var obl = seg[g + '-obl-' + k.id], bar = seg[g + '-bar'];
+					path = down + 'H' + obl.x1 + L(obl.x2, obl.y2) + (bar && !twinDone[g] ? segPath(bar) : '');
 					twinDone[g] = true;
-				} else if(seg['nc-' + k.id]) {
-					var nc = seg['nc-' + k.id], ncbar = seg['ncbar-' + k.id];
-					path = down + 'H' + nc.x1 + 'V' + nc.y2 + segPath(ncbar);
+				} else if(f.noChild && f.noChild.id === k.id) {
+					// no children: a short line from the couple, a bar as wide as a symbol
+					var nc = f.noChild;
+					path = M(f.midX, f.startY) + 'V' + nc.y1 + 'H' + nc.x + 'V' + nc.ybar + segPath(seg['ncbar-' + k.id]);
 				} else {
 					var c = seg[k.id];
 					if(!c) return;

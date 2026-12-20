@@ -35,9 +35,7 @@ Tranché le 20/12/2026, appliqué dans le module commun (donc aux deux outils) :
 | Deux rails à la même hauteur qui se chevauchent | toutes les familles de la génération décalées | seules les familles qui se chevauchent | GenoTree |
 | Enfant unique presque sous le couple | trait droit, sans petit décrochement | décrochement | trait droit |
 
-Encore à trancher :
+| Jumeaux | V partant du rail | petit trait vertical, puis V | V partant du rail ; la barre des jumeaux monozygotes aux 2/3 du V (au-dessous d'un rail voisin décalé) |
+| Couple sans enfant (« SansEnfant ») | trait court sous le couple, barre de la largeur d'un symbole | trait jusqu'à la génération suivante | trait court de GeneTree |
 
-| | GeneTree avant 1b | Module commun aujourd'hui |
-|---|---|---|
-| Jumeaux | les deux traits partent du rail, en V | un petit trait vertical sous le rail, puis le V |
-| Couple sans enfant (« SansEnfant ») | trait court sous le couple, barre de la largeur d'un symbole | trait jusqu'à la génération suivante, petite barre |
+Conséquence dans GenoTree (`test-layout-baseline.json`) : famille 05, plus de trait superposé ni de trait à travers un symbole (contournement) ; famille 20 sans copies, 8 croisements au lieu de 7 (le V des jumeaux part d'un rail placé au-dessus d'un autre rail décalé et le croise ; le trait vertical d'avant s'arrêtait juste sur ce rail).
