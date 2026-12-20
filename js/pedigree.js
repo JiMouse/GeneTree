@@ -619,16 +619,19 @@
 				 .attr("class", "diagram")
 	             .attr("transform", "translate("+xtransform+"," + ytransform + ") scale("+zoom+")");
 
-		var top_level = $.map(opts.dataset, function(val, i){return 'top_level' in val && val.top_level ? val : null;});
-		var hidden_root = {
-			name : 'hidden_root',
-			id : 0,
-			hidden : true,
-			children : top_level
-		};
-
-		var partners = pedigree_util.buildTree(opts, hidden_root, hidden_root)[0];
-		var root = d3.hierarchy(hidden_root);
+		var layered = (opts.layout !== 'tree' && typeof pedigree_layout !== 'undefined');
+		var root = null;
+		if(!layered) {	// the former layout of pedigreejs (opts.layout 'tree'): its tree under a hidden root
+			var top_level = $.map(opts.dataset, function(val, i){return 'top_level' in val && val.top_level ? val : null;});
+			var hidden_root = {
+				name : 'hidden_root',
+				id : 0,
+				hidden : true,
+				children : top_level
+			};
+			pedigree_util.buildTree(opts, hidden_root, hidden_root);
+			root = d3.hierarchy(hidden_root);
+		}
 		ptree.roots[opts.targetDiv] = root;
 
 		/// get score at each depth used to adjust node separation
@@ -644,12 +647,11 @@
 		}
 
 		var nodes, flattenNodes;
-		if(opts.layout !== 'tree' && typeof pedigree_layout !== 'undefined') {
-			// the places of the people: js/layout.js alone (shared with GenoTree), no d3.tree() any more.
-			// The tree of pedigreejs (root) still gives the structure that the editing functions walk.
-			nodes = root.sort(function(a, b) { return a.data.id - b.data.id; });
-			flattenNodes = nodes.descendants();
-			flattenNodes.forEach(function(d) { d.x = undefined; d.y = undefined; });
+		if(layered) {
+			// the places of the people: js/layout.js alone (shared with GenoTree). No tree: one node per person
+			// and one hidden node per couple with children (where the line to them leaves), as pedigreejs drew them
+			flattenNodes = flat_nodes(opts.dataset);
+			nodes = {descendants: function() { return flattenNodes; }};
 			ptree.layered_coords(opts, flattenNodes, tree_dimensions);
 			// the hidden nodes the engine does not place (the root, the parents given to a partner): over their first
 			// child placed, or at the origin; they are not drawn
@@ -1358,6 +1360,27 @@
 		bars.forEach(function(b) { var k = Math.round(b.y); top[k] = Math.max(top[k] || 0, b.d.bar_level); });
 		bars.forEach(function(b) { b.d.bar_max = top[Math.round(b.y)]; });
 	};
+	// The nodes of the drawing without pedigreejs's tree: {data: the person, x, y, depth} for each person, and for each
+	// couple with children {data: {name, hidden: true, father, mother}} (the parents given by pedigreejs to a partner,
+	// noparents, are not a couple of the family)
+	function flat_nodes(dataset) {
+		var byName = {}, out = [], seen = {};
+		dataset.forEach(function(p) { byName[p.name] = p; out.push({data: p, x: undefined, y: undefined, depth: undefined}); });
+		dataset.forEach(function(p) {
+			if(p.noparents || !p.father || !p.mother || !byName[p.father] || !byName[p.mother]) return;
+			var k = p.father + '|' + p.mother;
+			if(seen[k]) return;
+			seen[k] = true;
+			out.push({data: {name: 'couple_' + p.father + '_' + p.mother, hidden: true, father: byName[p.father], mother: byName[p.mother]},
+				x: undefined, y: undefined, depth: undefined});
+		});
+		return out;
+	}
+	ptree.nodes = function(opts) {	// the nodes drawn (people and couples), as flat_nodes gives them, placed
+		return $('#' + opts.targetDiv + ' .diagram > g').map(function() { return this.__data__; }).get()
+			.filter(function(d) { return d && d.data && !d.data.ghost_of; });
+	};
+
 	// The lines of the drawing from js/relationship-geometry.js (one geometry for tool.html and GenoTree).
 	function draw_lines(opts, ped, flattenNodes) {
 		var G = (typeof pedigree_geometry !== 'undefined' ? pedigree_geometry : null);
@@ -1396,7 +1419,11 @@
 			levelStep: S*0.35,
 			// half way between the generations (lower with the names under the symbols, Format A4)
 			railY: function(f) { return f.midY + (f.kidY - f.midY) * sibship_at(opts); },
-			consanguineous: function(a, b) { return pedigree_util.consanguity(byName[a], byName[b], opts); }
+			// partners related, or of two generations (as pedigreejs drew them: a double line)
+			consanguineous: function(a, b) {
+				if(byName[a].depth !== byName[b].depth) return true;
+				return typeof family !== 'undefined' ? family.consanguineous(opts.dataset, a, b) : pedigree_util.consanguity(byName[a], byName[b], opts);
+			}
 		});
 		var M = function(x, y) { return 'M' + x + ',' + y; }, L = function(x, y) { return 'L' + x + ',' + y; };
 		var segPath = function(s) { return M(s.x1, s.y1) + L(s.x2, s.y2); };
@@ -2217,7 +2244,27 @@
 		return [lhs_node, rhs_node];
 	}
 
-	// delete a node and descendants
+	// Delete a person from the drawing, as the table deletes a row (js/family.js, deletePlan): the index case and
+	// his/her ancestors refused; with the person, his/her descendants and the partners left with no child, after
+	// "Continue". onDone(opts, dataset) with the family without them.
+	ptree.delete_person = function(opts, dataset, name, onDone) {
+		var plan = family.deletePlan(dataset, name);
+		var label = function(n) { var p = family.get(dataset, n); return (p && $.trim(p.display_name || '')) || 'Id. ' + n; };
+		var fill = function(text, v) { Object.keys(v).forEach(function(k) { text = String(text).split('{' + k + '}').join(v[k]); }); return text; };
+		var L = (typeof lang !== 'undefined' && lang) || {};
+		if(plan.locked.length) {
+			alert(fill(L.removeIndexLine_alert || '{name}: the index case and his/her ancestors cannot be deleted.', {name: plan.locked.map(label).join(', ')}));
+			return null;
+		}
+		var go = function() { if(onDone) onDone(opts, family.remove(dataset, plan.remove)); };
+		if(!plan.extra.length) { go(); return plan; }
+		var msg = fill(L.removeBranch_dialog || '{name} has children. Also deleted: {list}.', {name: label(name), list: plan.extra.map(label).join(', ')});
+		if(window.gtConfirm) window.gtConfirm(L.removePartnersAndChildren_title || '', msg, go);
+		else if(window.confirm(msg)) go();
+		return plan;
+	};
+
+	// delete a node and descendants (pedigreejs: kept until it is removed, no longer used by GeneTree)
 	ptree.delete_node_dataset = function(dataset, node, opts, onDone) {
 		var root = ptree.roots[opts.targetDiv];
 		var fnodes = pedigree_util.flatten(root);

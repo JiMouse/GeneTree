@@ -110,9 +110,9 @@
 			}
 
 			if(add_person.type === 'addsibling')
-				ptree.addsibling(newdataset, add_person.node.datum().data, sex, false, twin_type);
+				family.addSibling(newdataset, add_person.node.datum().data.name, sex, false, twin_type);
 			else if(add_person.type === 'addchild')
-				ptree.addchild(newdataset, add_person.node.datum().data, (twin_type ? 'U' : sex), (twin_type ? 2 : 1), twin_type);
+				family.addChild(newdataset, add_person.node.datum().data.name, (twin_type ? 'U' : sex), (twin_type ? 2 : 1), twin_type);
 			else
 				return;
 			opts.dataset = newdataset;
@@ -199,10 +199,10 @@
 			var widget = node.append("text")
 				.filter(function (d) {
 			    	return  (d.data.hidden && !opts.DEBUG ? false : true) &&
-			    	       !((d.data.mother === undefined || d.data.noparents) && key === 'addsibling') &&
-			    	       !(d.data.parent_node !== undefined && d.data.parent_node.length > 1 && key === 'addpartner') &&
-			    	       !(d.data.parent_node === undefined && key === 'addchild') &&
-			    	       !((d.data.noparents === undefined && d.data.top_level === undefined) && key === 'addparents');
+			    	       !(!family.realParents(opts.dataset, d.data) && key === 'addsibling') &&
+			    	       !(family.partnersOf(opts.dataset, d.data.name).length > 1 && key === 'addpartner') &&
+			    	       !(!family.partnersOf(opts.dataset, d.data.name).length && key === 'addchild') &&
+			    	       !(family.realParents(opts.dataset, d.data) && key === 'addparents');
 				})
 				.attr("class", key)
 				.style("opacity", 0)
@@ -261,15 +261,15 @@
 					opts.dataset = dataset;
 					ptree.rebuild(opts);
 				}
-				ptree.delete_node_dataset(newdataset, d.data, opts, onDone);
+				ptree.delete_person(opts, newdataset, d.data.name, onDone);
 			} else if(opt === 'addparents') {
 				newdataset = ptree.copy_dataset(pedcache.current(opts));
+				family.addParents(newdataset, d.data.name);
 				opts.dataset = newdataset;
-				ptree.addparents(opts, newdataset, d.data.name);
 				ptree.rebuild(opts);
 			} else if(opt === 'addpartner') {
 				newdataset = ptree.copy_dataset(pedcache.current(opts));
-				ptree.addpartner(opts, newdataset, d.data.name);
+				family.addPartner(newdataset, d.data.name);
 				opts.dataset = newdataset;
 				ptree.rebuild(opts);
 			}
