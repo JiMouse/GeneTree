@@ -448,4 +448,4 @@ HP:0000474 Thickened nuchal skin fold = pli nucal épais ; pli nucal épaissi ; 
 HP:0001188 Hand clenching = mains serrées ; poings serrés ; mains serrées en permanence ; mains fermées en permanence
 
 # Pièges
-PAS UN SIGNE = communication non verbale ; langage non verbal ; photosensibilité ; compétences non verbales ; échelle non verbale ; fentes palpébrales ; perte de poids maternelle ; tête ; crâne ; lampe à fente
+PAS UN SIGNE = sclérose en plaques ; communication non verbale ; langage non verbal ; photosensibilité ; compétences non verbales ; échelle non verbale ; fentes palpébrales ; perte de poids maternelle ; tête ; crâne ; lampe à fente

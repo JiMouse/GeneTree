@@ -1,6 +1,6 @@
 # Résultats du corpus texte libre
 
-`js/text-family.js` du 2026-12-17. 95/95 textes justes · personnes 833/833 (100 %) · détails 969/969 (100 %) · en trop 0 · signalés 19/19.
+`js/text-family.js` du 2026-12-20. 95/95 textes justes · personnes 833/833 (100 %) · détails 969/969 (100 %) · en trop 0 · signalés 19/19.
 
 | Texte | | Personnes | Détails | En trop | Signalés |
 |---|---|---|---|---|---|

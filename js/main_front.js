@@ -403,20 +403,49 @@ $(document).ready(function() {
         var d = String(window.textFamilyUpdated || '').split('-');   // "2026-12-10"
         $('#freeTextUpdated').text(d.length === 3 && load_lang === 'fr' ? d[2] + '/' + d[1] + '/' + d[0] : (window.textFamilyUpdated || ''));
     })();
+    // The HPO signs of the text too (js/phenotype-core.js). Its catalogue is fetched once, from the first time the
+    // text is touched; until it is there the text is read without the signs, and the preview is shown again with
+    // them once it is (without it, offline or after an error, the reading of before). "Ajouter à l'arbre" adds
+    // what the preview showed.
+    var freeTextLoading = null;
+    function freeTextEngine() {
+        var E = window.GeneTreePhenotype;
+        return E && E.isLoaded() ? E : null;
+    }
+    function freeTextLoad() {
+        var E = window.GeneTreePhenotype;
+        if (!E || E.isLoaded()) return Promise.resolve();
+        if (!freeTextLoading) freeTextLoading = E.loadCatalog(new URL('data/phenotype-catalog.json', document.baseURI).href)
+            .catch(function (e) { console.warn('HPO catalogue not loaded: free text read without the signs', e); });
+        return freeTextLoading;
+    }
+    $('#freeText').on('focus input', function () { freeTextLoad(); });
     function freeTextPlan() {
-        return planFamilyText(hot.getSourceData(), parseFamilyText($('#freeText').val()),
-                              {L: lang, cancerKeys: onco_full(), year: new Date().getFullYear()});
+        var E = freeTextEngine(), code = load_lang === 'fr' ? 'fr' : 'en';
+        return planFamilyText(hot.getSourceData(), parseFamilyText($('#freeText').val(), {phenotype: E, lang: code}),
+                              {L: lang, cancerKeys: onco_full(), year: new Date().getFullYear(), lang: code});
     }
     function freeTextUnhandled($out, unhandled) {
         if (!unhandled.length) return;
-        var reasons = {side: lang.ft_reason_side, sex: lang.ft_reason_sex, sibship: lang.ft_reason_sibship};
+        var reasons = {side: lang.ft_reason_side, sex: lang.ft_reason_sex, sibship: lang.ft_reason_sibship, hpo: lang.ft_reason_hpo};
         $out.append($('<div>').css({'color': '#a94442', 'padding-top': '3px'}).text(lang.freeTextUnhandled + unhandled.map(function (u) {
             return u.text + (reasons[u.reason] ? ' (' + reasons[u.reason] + ')' : '');
         }).join(' ; ')));
     }
     $( "#freeTextAnalyse" ).click(function() {
-        var plan = freeTextPlan(),
-            $out = $('#freeTextResult').empty();
+        freeTextShow(freeTextPlan());
+        if (freeTextEngine() || !window.GeneTreePhenotype) return;
+        // the signs once the catalogue is there: the preview again, if it is still the one of this text
+        var text = $('#freeText').val(), $wait = $('<div>').addClass('freeTextHpoWait').css('color', 'grey').text(lang.freeTextLoadingHpo);
+        $('#freeTextResult').append($wait);
+        freeTextLoad().then(function () {
+            var still = $.contains(document, $wait[0]) && $('#freeText').val() === text;
+            $wait.remove();
+            if (still && freeTextEngine()) freeTextShow(freeTextPlan());
+        });
+    });
+    function freeTextShow(plan) {
+        var $out = $('#freeTextResult').empty();
         $('#freeTextApply').toggle(plan.lines.length > 0);
         if (plan.lines.length) {
             $out.append($('<div>').css('font-weight', 'bold').text(lang.freeTextPreview));
@@ -433,7 +462,7 @@ $(document).ready(function() {
             $out.append($('<div>').css('color', 'grey').text(lang.freeTextNone));
         }
         freeTextUnhandled($out, plan.unhandled);
-    });
+    }
     $( "#freeTextApply" ).click(function() {
         var plan = freeTextPlan();
         if (plan.lines.length) {
