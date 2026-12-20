@@ -25,6 +25,8 @@ var lang = {
     dragAndDrop:"Drag and drop a file here!",
     drop:"Drop a file here!",
     savePedigree:"Save",
+    openGenoTreeText:" Open in GenoTree",
+    openGenoTree_failed:"The browser could not pass the tree to GenoTree. Save it, then open the file in GenoTree.",
     // folder storage (js/folder-storage.js)
     folderMenuText:"Folder",
     folder_choose:"Choose a folder",
