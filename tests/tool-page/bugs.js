@@ -899,7 +899,7 @@ test('31. a family loaded from a file is fitted and centred; an edit keeps the z
   await page.setInputFiles('#submitLoad', big); await page.waitForTimeout(1200);
   const loaded = await view();
   expect(loaded.out === 0 && Math.abs(loaded.dx) <= 2 && Math.abs(loaded.dy) <= 2 && loaded.k < 1, 'loaded: ' + JSON.stringify(loaded));
-  await page.evaluate(() => pzoom.btn_zoom(opts, 1.6)); await page.waitForTimeout(300);
+  await page.evaluate(() => gtZoom.zoomBy(opts, 1.6)); await page.waitForTimeout(300);
   const zoomed = await view();
   await page.evaluate(() => { const d = hot.getSourceData(); d[0].Age = '33'; hot.loadData(d); tableTreeSync.toTree(); }); await page.waitForTimeout(400);
   const edited = await view();
@@ -1023,7 +1023,7 @@ test('33b. wide screen: the page and the drawing use the width of the window; th
   const menuRight = await page.evaluate(() => $('#node_menu')[0].getBoundingClientRect().right);
   expect(menuRight <= docked.sideLeft, 'menu over the panel: ' + menuRight + ' > ' + docked.sideLeft);
   // the index case is still inside the drawing
-  expect(await page.evaluate(() => pzoom.fits_in_view(opts)) || await page.evaluate((n) => {
+  expect(await page.evaluate(() => gtZoom.fitsInView(opts)) || await page.evaluate((n) => {
     const g = $('#pedigree .diagram > g').filter(function () { return this.__data__ && this.__data__.data.name === n; })[0];
     const r = g.getBoundingClientRect(), svg = $('#pedigree svg')[0].getBoundingClientRect();
     return r.left >= svg.left && r.right <= svg.right;
@@ -1297,7 +1297,7 @@ test('38. picture and SVG: the whole family, the same with the editor open, a pe
   await page.mouse.click(...person); await page.waitForTimeout(400);
   const screen = await page.evaluate(() => ({ editor: $('#pedigree_area').hasClass('gt-side-open'), rect: $('.nm-selected .indi_rect').css('opacity') }));
   expect(screen.editor && +screen.rect > 0, 'a person selected, the editor open: ' + JSON.stringify(screen));
-  await page.evaluate(() => pzoom.btn_zoom(opts, 1.6)); await page.waitForTimeout(300);
+  await page.evaluate(() => gtZoom.zoomBy(opts, 1.6)); await page.waitForTimeout(300);
   const svg = (await file('#svg_download')).toString('utf8');
   const r = await page.evaluate(([a, b]) => [a, b].map(t => { const d = new DOMParser().parseFromString(t, 'image/svg+xml').documentElement;
     return { box: d.getAttribute('viewBox').split(' ').map(x => Math.round(x)).join(' '), ns: d.namespaceURI, grey: d.querySelectorAll('.indi_rect').length,

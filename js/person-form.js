@@ -1,0 +1,57 @@
+// GeneTree: saving the person editor of the drawing (js/widgets.js, #person_details) into the family.
+// Written for GeneTree (it replaces pedigreejs's pedigree_form). Each change of a field saves the whole editor:
+// one step of Undo.
+//
+//   personForm.read(person, $form)   the person (an object of the family) updated from the fields of the editor
+//   personForm.save(opts)            the person of the editor (#id_name) updated in a copy of the family, drawn again
+(function(personForm, $) {
+
+	var SWITCHES = ['adopted_in', 'adopted_out', 'miscarriage', 'stillbirth', 'termination'];
+
+	personForm.read = function(person, $form) {
+		var radio = function(group) { var r = $form.find('input[type=radio][name=' + group + ']:checked'); return r.length ? r.val() : null; };
+		var status = radio('status'), sex = radio('sex');
+		if(status !== null) person.status = status;		// 0 alive, 1 deceased
+		if(sex !== null) person.sex = sex;
+
+		// pregnancy and adoption: present or not
+		SWITCHES.forEach(function(k) {
+			var box = $form.find('#id_' + k);
+			if(!box.length) return;
+			if(box.is(':checked')) person[k] = true; else delete person[k];
+		});
+
+		// the fields shown: names, dates, ages, comment and the other details; the ages at diagnosis "<disease>_diagnosis_age_0"
+		$form.find('input[type=text]:visible, input[type=number]:visible').not('.nm-name-part').each(function() {
+			var f = $(this);
+			if(!this.name || f.data('invalid')) return;		// not usable: the person's value is kept (js/widgets.js)
+			var key = /_diagnosis_age_0$/.test(this.name) ? this.name.slice(0, -2) : this.name;
+			var value = f.val();
+			if(value) person[key] = value;
+			else if(f.data('noage') === 1) person[key] = '';	// a disease without age: kept
+			else delete person[key];
+		});
+
+		// "Nom" and "Prénom", once one of them has been changed
+		var civil = $form.find('#id_civil_name');
+		if(civil.data('edited') && $form.find('.nm-name-part:visible').length)
+			setCivilName(person, $form.find('#id_civil_last').val(), $form.find('#id_civil_first').val());
+
+		// the yes/no of a cancer (the other yes/no of the other details are shown, read-only)
+		$form.find('input[type=checkbox]').filter(function() { return /cancer2?$/.test(this.name); }).each(function() {
+			if(this.checked) person[this.name] = true; else delete person[this.name];
+		});
+		return person;
+	};
+
+	personForm.save = function(opts) {
+		var dataset = ptree.copy_dataset(gtHistory.current(opts));
+		var person = family.get(dataset, $('#id_name').val());
+		if(!person) { console.warn('person not found when saving details'); return; }
+		personForm.read(person, $('#person_details'));
+		family.syncTwins(dataset, person);
+		opts.dataset = dataset;
+		ptree.rebuild(opts);
+	};
+
+}(window.personForm = window.personForm || {}, jQuery));

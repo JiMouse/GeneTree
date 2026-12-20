@@ -1,166 +1,129 @@
-//zoom
-(function(pzoom, $, undefined) {
-    
-    // initialise zoom and drag
-    pzoom.init_zoom= function(opts, svg) {
-        
-        // offsets
-        let xi = opts.symbol_size/2;
-        let yi = -opts.symbol_size*2.5;
+// GeneTree: moving and zooming the drawing (written for GeneTree; it replaces pedigreejs's pzoom).
+//
+//   gtZoom.init(opts, svg)               the drawing can be dragged, and zoomed with Ctrl (Cmd) + wheel or a pinch;
+//                                        it opens where it was left (js/history.js, view)
+//   gtZoom.fit(opts, duration, maxScale) the whole family centred in the drawing area; duration 0: at once, with room
+//                                        for the labels; maxScale: never enlarged beyond it (a small family)
+//   gtZoom.zoomBy(opts, factor)          zoom in (> 1) or out (< 1) around the centre
+//   gtZoom.fitsInView(opts)              every person inside the drawing area, as it is zoomed now
+//   gtZoom.setTransform(opts, t)         the drawing moved or zoomed to a d3 transform
+//   gtZoom.userMoved                     the user moved or zoomed it: kept when the family is drawn again
+(function(gtZoom, $) {
 
-        zoom = d3.zoom()
-            .scaleExtent([min_scale(opts, svg), opts.zoomOut])
-            // the wheel alone scrolls the page; Ctrl (or Cmd) + wheel, and a trackpad pinch, zoom the drawing
-            .filter(function() {
-                let e = d3.event;
-                if (e.type === 'wheel') return e.ctrlKey || e.metaKey;
-                return !e.ctrlKey && !e.button;
-            })
-            .on('zoom', function() { zooming(opts); });
-        svg.call(zoom);
-        svg.on('wheel.hint', function() {
-            if (!d3.event.ctrlKey && !d3.event.metaKey) wheel_hint(svg);
-        });
-        
-        // set initial position & scale
-        let xyk = gtHistory.view(opts);		// cached position
-        let k = (xyk.length == 3 ? xyk[2] : 1);
-        let x = (xyk[0] !== null ? xyk[0]/k: (xi*k));
-        let y = (xyk[1] !== null ? xyk[1]/k: (yi*k));
+	var behavior = null;		// the d3 zoom of the drawing shown
+	gtZoom.userMoved = false;
 
-        var transform = d3.zoomIdentity
-        .scale(k)
-        .translate(x, y);
-    svg.call(zoom.transform, transform);
-    }
+	function svgOf(opts) { return d3.select('#' + opts.targetDiv).select('svg'); }
+	function sizeOf(svg) { var n = svg.node(); return {w: n.clientWidth, h: n.clientHeight}; }
 
-    // Tell, for a moment, how to zoom with the wheel (once the page has been scrolled over the drawing)
-    let hint_timer;
-    function wheel_hint(svg) {
-        let box = $(svg.node()).closest('#pedigrees');
-        if (!box.length) return;
-        let hint = box.children('.gt-wheel-hint');
-        if (!hint.length) {
-            let mac = /Mac|iPhone|iPad/.test(navigator.platform);
-            let txt = (typeof lang !== 'undefined' && lang.wheelZoomHint) || 'Ctrl + wheel to zoom';
-            hint = $('<div class="gt-wheel-hint" role="status"></div>')
-                .text(mac ? txt.replace('Ctrl', '⌘') : txt).appendTo(box);
-        }
-        hint.addClass('gt-show');
-        clearTimeout(hint_timer);
-        hint_timer = setTimeout(function() { hint.removeClass('gt-show'); }, 1200);
-    }
+	// the box around the symbols (and the hidden nodes, placed between them), in the drawing's own units
+	function bounds(opts) {
+		var half = opts.symbol_size / 2, b = {x0: Infinity, x1: -Infinity, y0: Infinity, y1: -Infinity};
+		d3.select('#' + opts.targetDiv).select('.diagram').selectAll('g').each(function(d) {
+			// x may be 0 (the person furthest left): a number, not a truthy value
+			if(!d || !d.data || typeof d.x !== 'number' || !isFinite(d.x) || !isFinite(d.y)) return;
+			b.x0 = Math.min(b.x0, d.x - half); b.x1 = Math.max(b.x1, d.x + half);
+			b.y0 = Math.min(b.y0, d.y - half); b.y1 = Math.max(b.y1, d.y + half);
+		});
+		return {width: Math.abs(b.x1 - b.x0), height: Math.abs(b.y1 - b.y0), cx: (b.x0 + b.x1) / 2, cy: (b.y0 + b.y1) / 2};
+	}
 
-    // Smallest scale reachable with the mouse wheel: opts.zoomIn, or less for a large family,
-    // so that the whole family can be seen with room around it (70 % of the fitting scale).
-    function min_scale(opts, svg) {
-        let min = opts.zoomIn;
-        try {
-            let d = get_dimensions(opts), size = get_svg_size(svg);
-            let w = size.w || opts.width, h = size.h || opts.height;
-            if (d.wid > 0 && d.hgt > 0 && isFinite(d.wid) && isFinite(d.hgt)) {
-                let fit = Math.min(w / d.wid, h / d.hgt);
-                min = Math.min(min, fit * 0.7);
-            }
-        } catch (e) {}
-        return Math.max(min, 0.02);
-    }
+	// the smallest scale of the wheel: opts.zoomIn, or less for a large family, so that it can be seen whole with
+	// room around it (70 % of the scale that fits it)
+	function minScale(opts, svg) {
+		var min = opts.zoomIn;
+		try {
+			var b = bounds(opts), s = sizeOf(svg), w = s.w || opts.width, h = s.h || opts.height;
+			if(b.width > 0 && b.height > 0 && isFinite(b.width) && isFinite(b.height))
+				min = Math.min(min, 0.7 * Math.min(w / b.width, h / b.height));
+		} catch(e) { /* not drawn yet */ }
+		return Math.max(min, 0.02);
+	}
 
-    // the user moved or zoomed the drawing (wheel, drag, + and - buttons): kept when the family is
-    // drawn again; set back by scale_to_fit
-    pzoom.user_moved = false;
+	// for a moment, how to zoom with the wheel (the page was scrolled over the drawing)
+	var hintTimer;
+	function wheelHint(svg) {
+		var box = $(svg.node()).closest('#pedigrees');
+		if(!box.length) return;
+		var hint = box.children('.gt-wheel-hint');
+		if(!hint.length) {
+			var text = (typeof lang !== 'undefined' && lang.wheelZoomHint) || 'Ctrl + wheel to zoom';
+			if(/Mac|iPhone|iPad/.test(navigator.platform)) text = text.replace('Ctrl', '⌘');
+			hint = $('<div class="gt-wheel-hint" role="status"></div>').text(text).appendTo(box);
+		}
+		hint.addClass('gt-show');
+		clearTimeout(hintTimer);
+		hintTimer = setTimeout(function() { hint.removeClass('gt-show'); }, 1200);
+	}
 
-    function zooming(opts) {
-        (opts.DEBUG && console.log("zoom", d3.event, d3.event.transform));
-        let t = d3.event.transform;
-        if (d3.event.sourceEvent) pzoom.user_moved = true;
-        let k = (t.k ? t.k : 1);   // stored also when back to 1 (an older zoom stayed in the cache)
-        gtHistory.saveView(opts, t.x, t.y, k);
-        let ped = d3.select("#"+opts.targetDiv).select(".diagram");
-        ped.attr('transform', 'translate(' + t.x + ',' + t.y + ')' + (k ? ' scale(' + k + ')' : ''));
-        if (window.NodeMenu) NodeMenu.reposition();   // the floating menu follows its person
-    };
+	function moved(opts) {
+		var e = d3.event, t = e.transform, k = t.k || 1;
+		if(e.sourceEvent) gtZoom.userMoved = true;
+		gtHistory.saveView(opts, t.x, t.y, k);		// kept also when back to 1
+		d3.select('#' + opts.targetDiv).select('.diagram').attr('transform', 'translate(' + t.x + ',' + t.y + ') scale(' + k + ')');
+		if(window.NodeMenu) NodeMenu.reposition();		// the floating menu follows its person
+	}
 
-    // Is every person of the drawing inside the drawing area (with the current zoom and position)?
-    pzoom.fits_in_view = function(opts) {
-        let svg = d3.select("#"+opts.targetDiv).select("svg");
-        if (svg.empty()) return true;
-        let size = get_svg_size(svg), t = d3.zoomTransform(svg.node()), half = opts.symbol_size/2, ok = true;
-        d3.select("#"+opts.targetDiv).selectAll('.diagram > g').each(function(d) {
-            if (!ok || !d || !d.data || (d.data.hidden && !d.data.ghost_of) || typeof d.x !== 'number') return;
-            let x = t.applyX(d.x), y = t.applyY(d.y), r = half*t.k;
-            if (x - r < 0 || x + r > size.w || y - r < 0 || y + r > size.h) ok = false;
-        });
-        return ok;
-    };
+	gtZoom.init = function(opts, svg) {
+		behavior = d3.zoom()
+			.scaleExtent([minScale(opts, svg), opts.zoomOut])
+			// the wheel alone scrolls the page; Ctrl (or Cmd) + wheel, and a pinch of the trackpad, zoom the drawing
+			.filter(function() {
+				var e = d3.event;
+				return e.type === 'wheel' ? (e.ctrlKey || e.metaKey) : (!e.ctrlKey && !e.button);
+			})
+			.on('zoom', function() { moved(opts); });
+		svg.call(behavior);
+		svg.on('wheel.hint', function() { if(!d3.event.ctrlKey && !d3.event.metaKey) wheelHint(svg); });
 
-    // scale size the pedigree
-    pzoom.btn_zoom=function(opts, scale) {
-        pzoom.user_moved = true;
-        let svg = d3.select("#"+opts.targetDiv).select("svg");
-        svg.transition().duration(50).call(zoom.scaleBy, scale);
-    }
+		// where it was left, or the default place of a new drawing
+		var v = gtHistory.view(opts), k = v[2] || 1;
+		var x = v[0] !== null ? v[0] / k : opts.symbol_size / 2 * k;
+		var y = v[1] !== null ? v[1] / k : -opts.symbol_size * 2.5 * k;
+		svg.call(behavior.transform, d3.zoomIdentity.scale(k).translate(x, y));
+	};
 
-    // maxScale: never enlarge beyond it (a small family stays at its normal size)
-    pzoom.scale_to_fit=function(opts, duration=700, maxScale) {
-        pzoom.user_moved = false;
-        let d = get_dimensions(opts);
-        let svg = d3.select("#"+opts.targetDiv).select("svg");
-        let size = get_svg_size(svg);
-        let f = (size.w-opts.symbol_size*2)/size.w;
-        let k = (f / Math.max(d.wid/size.w, d.hgt/size.h));
-        if (maxScale !== undefined && k > maxScale) k = maxScale;
-        if (duration === 0) {   // at once, e.g. after each change of the patient's questionnaire
-            // room for the names beside the symbols and the lines of text below them
-            k = Math.min((size.w - opts.symbol_size*8)/Math.max(d.wid, 1), (size.h - opts.symbol_size*4)/Math.max(d.hgt, 1));
-            if (maxScale !== undefined && k > maxScale) k = maxScale;
-            if(k < zoom.scaleExtent()[0]) zoom.scaleExtent([k, opts.zoomOut]);
-            let c = get_pedigree_center(opts);
-            svg.call(zoom.transform, d3.zoomIdentity.translate(size.w/2, size.h/2).scale(k).translate(-c.x, -c.y));
-            return;
-        }
+	gtZoom.setTransform = function(opts, t) {
+		var svg = svgOf(opts);
+		if(behavior && !svg.empty()) svg.call(behavior.transform, t);
+	};
 
-        if(k < zoom.scaleExtent()[0]) zoom.scaleExtent([k, opts.zoomOut]);
+	gtZoom.zoomBy = function(opts, factor) {
+		gtZoom.userMoved = true;
+		svgOf(opts).transition().duration(50).call(behavior.scaleBy, factor);
+	};
 
-        let ped = get_pedigree_center(opts);
-        svg.call(zoom.translateTo, ped.x, ped.y);
-        setTimeout(function(){svg.transition().duration(duration).call(zoom.scaleTo, k)}, 400);
-    }
+	gtZoom.fitsInView = function(opts) {
+		var svg = svgOf(opts);
+		if(svg.empty()) return true;
+		var s = sizeOf(svg), t = d3.zoomTransform(svg.node()), r = opts.symbol_size / 2 * t.k, inside = true;
+		d3.select('#' + opts.targetDiv).selectAll('.diagram > g').each(function(d) {
+			if(!inside || !d || !d.data || (d.data.hidden && !d.data.ghost_of) || typeof d.x !== 'number') return;
+			var x = t.applyX(d.x), y = t.applyY(d.y);
+			if(x - r < 0 || x + r > s.w || y - r < 0 || y + r > s.h) inside = false;
+		});
+		return inside;
+	};
 
-    function get_pedigree_center(opts) {
-        let b = get_bounds(opts);
-        return {x: b.xmin+(b.xmax-b.xmin)/2, y: b.ymin+(b.ymax-b.ymin)/2};
-    }
+	gtZoom.fit = function(opts, duration, maxScale) {
+		if(duration === undefined) duration = 700;
+		gtZoom.userMoved = false;
+		var svg = svgOf(opts), s = sizeOf(svg), b = bounds(opts), S = opts.symbol_size, k;
+		var room = function(k) {		// a scale the wheel could not reach: the wheel goes down to it
+			if(k < behavior.scaleExtent()[0]) behavior.scaleExtent([k, opts.zoomOut]);
+		};
+		if(duration === 0) {	// at once (after each change of the patient's questionnaire...): room for the names and the texts
+			k = Math.min((s.w - S*8) / Math.max(b.width, 1), (s.h - S*4) / Math.max(b.height, 1));
+			if(maxScale !== undefined && k > maxScale) k = maxScale;
+			room(k);
+			svg.call(behavior.transform, d3.zoomIdentity.translate(s.w/2, s.h/2).scale(k).translate(-b.cx, -b.cy));
+			return;
+		}
+		k = ((s.w - S*2) / s.w) / Math.max(b.width / s.w, b.height / s.h);
+		if(maxScale !== undefined && k > maxScale) k = maxScale;
+		room(k);
+		svg.call(behavior.translateTo, b.cx, b.cy);
+		setTimeout(function() { svg.transition().duration(duration).call(behavior.scaleTo, k); }, 400);
+	};
 
-    // find width/height of pedigree graphic
-    function get_dimensions(opts) {
-        let b = get_bounds(opts);
-        return {wid: Math.abs(b.xmax-b.xmin), hgt: Math.abs(b.ymax-b.ymin)};
-    }
-
-    function get_bounds(opts) {
-        let ped = d3.select("#"+opts.targetDiv).select(".diagram");
-        let xmin = Number.MAX_VALUE;
-        let xmax = -1000000;
-        let ymin = Number.MAX_VALUE;
-        let ymax = -1000000;
-        let sym2 = opts.symbol_size/2;
-        ped.selectAll('g').each(function(d, _i) {
-            // x may be 0 (the person furthest left): test that it is a number, not that it is truthy
-            if(d && d.data && typeof d.x === 'number' && isFinite(d.x) && isFinite(d.y) && d.data.name !== 'hidden_root') {
-                if(d.x-sym2 < xmin) xmin = d.x-sym2;
-                if(d.x+sym2 > xmax) xmax = d.x+sym2;
-                if(d.y-sym2 < ymin) ymin = d.y-sym2;
-                if(d.y+sym2 > ymax) ymax = d.y+sym2;
-            }
-        });
-        return {xmin:xmin, xmax:xmax, ymin:ymin, ymax:ymax};
-    }
-
-    function get_svg_size(svg) {
-        return {w: svg.node().clientWidth, h:svg.node().clientHeight};
-    }
-
-}(window.pzoom = window.pzoom || {}, jQuery));
-
-
+}(window.gtZoom = window.gtZoom || {}, jQuery));
