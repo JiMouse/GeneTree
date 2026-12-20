@@ -165,7 +165,7 @@ var PedigreeArea = (function () {
         if (!o) return;
         o.width = width();
         o.height = height();
-        if (pbuttons.is_fullscreen && pbuttons.is_fullscreen()) return;
+        if (gtToolbar.isFullscreen && gtToolbar.isFullscreen()) return;
         var svg = $('#' + o.targetDiv + ' > svg');
         if (!svg.length) return;
         var before = +svg.attr('width');
@@ -627,7 +627,7 @@ $(document).ready(function() {
             });
             //reset diseases (onco)
             opts.diseases = $.extend(true, [], DEFAULT_DISEASES);
-            newdataset = ptree.copy_dataset(pedcache.current(opts));
+            newdataset = ptree.copy_dataset(gtHistory.current(opts));
             opts.dataset = newdataset;
             ptree.rebuild(opts);
             update_diseases();
@@ -653,7 +653,7 @@ $(document).ready(function() {
             });
                 //reset diseases (empty if not onco)
                 opts.diseases = $.extend(true, [], []);
-                newdataset = ptree.copy_dataset(pedcache.current(opts));
+                newdataset = ptree.copy_dataset(gtHistory.current(opts));
                 opts.dataset = newdataset;
                 ptree.rebuild(opts);
                 update_diseases();
@@ -764,7 +764,7 @@ $(document).ready(function() {
     });
     // patient page: the GeneTree file for the doctor, named after the index case
     $( "#exportPedigreejsCanRisk" ).click(function() {
-        let obj = pedcache.current(opts);
+        let obj = gtHistory.current(opts);
         ExportJSON(obj, familyIdentifier(obj));
     });
 
@@ -796,7 +796,7 @@ $(document).ready(function() {
     $( "#pedigrees" ).append( $( "<div id='pedigree'></div>" ) );
 
     // load tree 
-    var local_dataset = pedcache.current(opts);
+    var local_dataset = gtHistory.current(opts);
     if (local_dataset !== undefined && local_dataset !== null) {
         opts.dataset = local_dataset;
     } else {
@@ -854,7 +854,7 @@ $(document).ready(function() {
                                 text: lang.yes,
                                 'class': 'gt-tb-btn gt-tb-primary',
                                 click: function () {
-                                    newdataset = ptree.copy_dataset(pedcache.current(opts));
+                                    newdataset = ptree.copy_dataset(gtHistory.current(opts));
                                     opts.dataset = newdataset;
 
                                     // the colours in use, for the button "Couleurs"
@@ -895,7 +895,7 @@ $(document).ready(function() {
                                 text: lang.yes,
                                 'class': 'gt-tb-btn gt-tb-primary',
                                 click: function () {
-                                    newdataset = ptree.copy_dataset(pedcache.current(opts));
+                                    newdataset = ptree.copy_dataset(gtHistory.current(opts));
                                     opts.dataset = newdataset;
                                     opts.diseases = $.extend(true, [], DEFAULT_DISEASES);
                                     ptree.rebuild(opts);
@@ -918,7 +918,7 @@ $(document).ready(function() {
                   'class': 'gt-tb-btn gt-tb-primary',
                   click: function() {
                     $( this ).dialog( "close" );
-                    newdataset = ptree.copy_dataset(pedcache.current(opts));
+                    newdataset = ptree.copy_dataset(gtHistory.current(opts));
                     opts.dataset = newdataset;
                     ptree.rebuild(opts);
                   }
@@ -1001,7 +1001,7 @@ $(document).ready(function() {
 
     function restoreColours() {
         var back = coloursBack();
-        opts.dataset = ptree.copy_dataset(pedcache.current(opts));
+        opts.dataset = ptree.copy_dataset(gtHistory.current(opts));
         opts.diseases = opts.diseases.map(function(d) {
             return $.extend({}, d, d.type in back ? {colour: back[d.type]} : {});
         });
@@ -1227,7 +1227,7 @@ $(document).ready(function() {
         // drawn again with the same family (no new step for Undo), the A4 spacing measured now;
         // fitted to the screen unless keepZoom
         var redrawA4 = function (keepZoom) {
-            var current = pedcache.current(opts);
+            var current = gtHistory.current(opts);
             if (!current) return;
             if (!opts.a4) $.extend(opts, A4_SCREEN);
             opts.dataset = current;                    // a clean copy, as Undo does
@@ -1338,7 +1338,7 @@ $(document).ready(function() {
                 lastOk = true,      // the last drawing of the table succeeded
                 busy = false;       // one side is being written from the other
             function rowsKey() { return JSON.stringify(hot.getSourceData()); }
-            function treeKey() { try { return JSON.stringify(pedcache.current(opts)); } catch (e) { return null; } }
+            function treeKey() { try { return JSON.stringify(gtHistory.current(opts)); } catch (e) { return null; } }
             // a question is open (e.g. sex change: partner and children): wait for the answer
             function waiting() { return $('.ui-widget-overlay:visible').length > 0; }
             function showProblem(message) {
@@ -1422,7 +1422,7 @@ $(document).ready(function() {
 
     $('#save_canrisk_fromHot').on('click', function (e) {
         loadFromHot();
-        downloadCanRisk(pedcache.current(opts));
+        downloadCanRisk(gtHistory.current(opts));
 	});
 
     // patient page: draw the family from the questionnaire, sized to the pedigree column

@@ -23,7 +23,7 @@
         });
         
         // set initial position & scale
-        let xyk = pedcache.getposition(opts);		// cached position
+        let xyk = gtHistory.view(opts);		// cached position
         let k = (xyk.length == 3 ? xyk[2] : 1);
         let x = (xyk[0] !== null ? xyk[0]/k: (xi*k));
         let y = (xyk[1] !== null ? xyk[1]/k: (yi*k));
@@ -75,7 +75,7 @@
         let t = d3.event.transform;
         if (d3.event.sourceEvent) pzoom.user_moved = true;
         let k = (t.k ? t.k : 1);   // stored also when back to 1 (an older zoom stayed in the cache)
-        pedcache.setposition(opts, t.x, t.y, k);
+        gtHistory.saveView(opts, t.x, t.y, k);
         let ped = d3.select("#"+opts.targetDiv).select(".diagram");
         ped.attr('transform', 'translate(' + t.x + ',' + t.y + ')' + (k ? ' scale(' + k + ')' : ''));
         if (window.NodeMenu) NodeMenu.reposition();   // the floating menu follows its person

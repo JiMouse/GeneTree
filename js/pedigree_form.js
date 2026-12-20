@@ -33,7 +33,7 @@
 	    		buttons: {
 		        	"Continue": function () {
 		                $(this).dialog('close');
-		                var dataset = pedcache.current(opts);
+		                var dataset = gtHistory.current(opts);
 		                opts.dataset = ptree.copy_dataset(dataset);
 		                pedigree_util.setProband(opts.dataset, name, true);
 		                ptree.rebuild(opts);
@@ -48,7 +48,7 @@
 	    		}
 			});
 		} else if($(this).attr("id") === 'id_exclude') {
-			var dataset = pedcache.current(opts);
+			var dataset = gtHistory.current(opts);
             opts.dataset = ptree.copy_dataset(dataset);
 			var idx = pedigree_util.getIdxByName(opts.dataset, name);
 			if($(this).is(':checked'))
@@ -96,7 +96,7 @@
 	$(document).on('fhChange', function(e, opts){
 		try {
 			var id = $('#id_name').val();  // get name from hidden field
-			var node = pedigree_util.getNodeByName(pedcache.current(opts), id)
+			var node = pedigree_util.getNodeByName(gtHistory.current(opts), id)
 			// only the form that edits the selected person: other forms of the page
 			// (personal information, risk factors) must stay usable
 			var fieldsets = $('#id_name').closest('form').children('fieldset');
@@ -212,7 +212,7 @@
 
 	// Save Ashkenazi status
 	pedigree_form.save_ashkn = function(opts) {
-		var dataset = pedcache.current(opts);
+		var dataset = gtHistory.current(opts);
 		var newdataset = ptree.copy_dataset(dataset);
 		update_ashkn(newdataset);
 		opts.dataset = newdataset;
@@ -220,7 +220,7 @@
 	}
 
     pedigree_form.save = function(opts) {
-		var dataset = pedcache.current(opts);
+		var dataset = gtHistory.current(opts);
 		var name = $('#id_name').val();
 		var newdataset = ptree.copy_dataset(dataset);
 		var person = pedigree_util.getNodeByName(newdataset, name);

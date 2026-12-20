@@ -510,7 +510,7 @@ const defaultNames = require('./fixtures/famille-noms-par-defaut.json');   // 57
 // the A4 spacing is measured behind a loading box: wait until it is done
 const a4Idle = (page) => page.waitForFunction(() => !window.a4Busy, null, { timeout: 30000 }).then(() => page.waitForTimeout(100));
 const a4Info = async (page) => (await a4Idle(page), page).evaluate(() => ({ text: $('#a4_info').text(), pt: +$('#a4_info').attr('data-pt'), small: $('#a4_info').hasClass('a4-small'),
-  active: $('#a4_toggle').hasClass('active'), steps: pedcache.nstore(opts) }));
+  active: $('#a4_toggle').hasClass('active'), steps: gtHistory.size(opts) }));
 const printed = async (page) => {
   await a4Idle(page);
   await page.evaluate(() => { const real = window.open; window.open = function () { const w = real.apply(this, arguments); w.print = function () {}; w.close = function () {}; return w; }; });
@@ -675,7 +675,7 @@ test('24. Format A4: a loading box while measuring; the family edited with A4 on
   expect(on.active && on.pt >= 7 && !(await page.evaluate(() => $('#a4_loading').is(':visible'))), 'measured, box hidden: ' + JSON.stringify(on));
   // an edit with A4 on: the new person is drawn at once, then the spacing measured again
   const edit = await page.evaluate(() => {
-    const t0 = performance.now(), d = pedcache.current(opts);
+    const t0 = performance.now(), d = gtHistory.current(opts);
     d.push({ famid: d[0].famid, name: 'nouveau', display_name: 'Cousin ajouté', sex: 'M', mother: '12', father: '37' });
     opts.dataset = d; ptree.rebuild(opts);
     return { ms: performance.now() - t0, drawn: $('#pedigree text.ped_name').filter(function () { return $(this).text().indexOf('ajouté') >= 0; }).length > 0,
@@ -769,7 +769,7 @@ test('27. SansEnfant: a bar under each couple and no symbol; left out of the sto
   const lines = canrisk.split(/\r?\n/).filter(l => l.trim() && !l.startsWith('##'));
   expect(lines.length === 19 && !/Sans enfant|2e épouse|1re compagne/.test(canrisk), 'CanRisk: ' + lines.length + ' people');
   // back from the drawing to the table: the 5 rows are still "SansEnfant"
-  const back = await page.evaluate(() => FormatToTable(JSON.parse(JSON.stringify(pedcache.current(opts)))).filter(r => r.Option === 'SansEnfant').map(r => r.Name));
+  const back = await page.evaluate(() => FormatToTable(JSON.parse(JSON.stringify(gtHistory.current(opts)))).filter(r => r.Option === 'SansEnfant').map(r => r.Name));
   expect(back.length === 5 && back.every(n => n === 'Sans enfant'), 'table: ' + JSON.stringify(back));
 });
 
@@ -933,7 +933,7 @@ const mfiuCheck = async (page, opt, words, labels) => {
   await page.evaluate(() => $('#loadStory').click());
   const story = await page.evaluate(() => document.getElementById('story').innerText);
   expect(words.test(story) && !/trois enfants|three children|3 children/.test(story), 'story: ' + story.slice(0, 300));
-  const back = await page.evaluate(() => FormatToTable(JSON.parse(JSON.stringify(pedcache.current(opts)))).filter(r => r.Name.indexOf('MFIU') === 0).map(r => r.Option + '/' + r.Sex + '/' + r.Deceased));
+  const back = await page.evaluate(() => FormatToTable(JSON.parse(JSON.stringify(gtHistory.current(opts)))).filter(r => r.Name.indexOf('MFIU') === 0).map(r => r.Option + '/' + r.Sex + '/' + r.Deceased));
   expect(back.length === 2 && back.every(x => x.indexOf(opt + '/') === 0), 'table: ' + JSON.stringify(back));
 };
 test('32. MFIU: drawn as Bennett (symbol of the sex, struck through, SB), told apart in the story, kept in the table', 'fr', async (page, alerts) => {
@@ -963,7 +963,7 @@ const clickPerson = async (page, name, mod) => {
 const menuTitle = (page) => page.evaluate(() => $('#node_menu:visible .nm-title').text() || null);
 const editorTitle = (page) => page.evaluate(() => $('#node_properties').hasClass('ui-dialog-content') && $('#node_properties').dialog('isOpen') ? $('#node_properties').dialog('option', 'title') : null);
 const menuButton = async (page, label) => { await page.locator('#node_menu .nm-btn', { hasText: label }).first().click(); await page.waitForTimeout(400); };
-const family = (page) => page.evaluate(() => JSON.parse(JSON.stringify(pedcache.current(opts))));
+const family = (page) => page.evaluate(() => JSON.parse(JSON.stringify(gtHistory.current(opts))));
 const childrenOf = (ds, name) => ds.filter(p => p.mother === name || p.father === name);
 
 test('33. a click on a person opens his/her floating menu and his/her editor docked on the right of the drawing; Ctrl+click only selects; a double-click opens the editor; no icons on hover', 'fr', async (page) => {
@@ -1093,7 +1093,7 @@ test('34b. floating menu: pregnancies (ongoing, FCS with its term, MFIU, IMG) as
   const want = ['U/false/false/false/0/', 'U/true/false/false/0/12 SA', 'U/false/true/false/1/26 SA', 'U/false/false/true/1/'].sort();
   expect(JSON.stringify(got) === JSON.stringify(want), 'pregnancies: ' + JSON.stringify(got));
   // in the table: Grossesse, FCS, MFIU, IMG
-  const options = await page.evaluate(n => FormatToTable(JSON.parse(JSON.stringify(pedcache.current(opts)))).filter(r => r.MothID === n || r.FathID === n).map(r => r.Option).sort(), idx.name);
+  const options = await page.evaluate(n => FormatToTable(JSON.parse(JSON.stringify(gtHistory.current(opts)))).filter(r => r.MothID === n || r.FathID === n).map(r => r.Option).sort(), idx.name);
   expect(JSON.stringify(options) === JSON.stringify(['FCS', 'Grossesse', 'IMG', 'MFIU']), 'table options: ' + JSON.stringify(options));
 });
 
@@ -1190,7 +1190,7 @@ test('35b. the person editor: the age of a living person fills in the year of bi
 });
 
 // The table and the drawing follow each other (js/main_front.js, tableTreeSync): no button
-const undoCount = (page) => page.evaluate(() => Number(pedcache.get_count(opts)));
+const undoCount = (page) => page.evaluate(() => Number(gtHistory.index(opts)));
 const syncMessage = (page) => page.evaluate(() => $('#syncProblem').is(':visible') ? $('#syncProblem').text().replace(/\s+/g, ' ').trim() : '');
 
 test('36. the table and the drawing follow each other: a cell typed redraws the family, the floating menu and Undo of the drawing rewrite the table; no button, no loop', 'fr', async (page, alerts) => {
@@ -1327,7 +1327,7 @@ test('39. print: the legend in 12 pt for a small family, 11 pt or more for a lar
 // "Motifs": the patterns are defined in the page, outside the drawing
 test('40. patterns: in the SVG file, the picture and the print, an affected person keeps his/her pattern', 'fr', async (page) => {
   await page.setInputFiles('#submitLoad', path.join(__dirname, 'fixtures', 'layout', '02-oncles-tantes-maries.json')); await page.waitForTimeout(1200);
-  await page.evaluate(() => { opts.diseases.forEach((d, i) => { d.colour = patterns()[i % patterns().length]; }); $('#a4_name_mode').val('number').trigger('change'); opts.dataset = ptree.copy_dataset(pedcache.current(opts)); ptree.rebuild(opts); });
+  await page.evaluate(() => { opts.diseases.forEach((d, i) => { d.colour = patterns()[i % patterns().length]; }); $('#a4_name_mode').val('number').trigger('change'); opts.dataset = ptree.copy_dataset(gtHistory.current(opts)); ptree.rebuild(opts); });
   const dl = page.waitForEvent('download'); await page.evaluate(() => $('#svg_download').click());
   const svg = fs.readFileSync(await (await dl).path(), 'utf8');
   const file = await page.evaluate(t => { const d = new DOMParser().parseFromString(t, 'image/svg+xml').documentElement; 
@@ -1468,7 +1468,7 @@ test('47. editor of the drawing: "Nom" and "Prénom", date of birth, age or year
 test('48. editor of the drawing: button "Ajouter des informations à un individu", also for someone just added; genetic tests kept by the editor', 'fr', async (page) => {
   await template(page, 'nuclear'); await clickId(page, '1');
   await page.evaluate(() => [...document.querySelectorAll('#node_menu .nm-btn')].find(b => /^Sœur$/.test(b.textContent.trim())).click()); await page.waitForTimeout(150);
-  const sister = await page.evaluate(() => pedcache.current(opts).find(p => p.mother === '3' && p.name !== '1').name);
+  const sister = await page.evaluate(() => gtHistory.current(opts).find(p => p.mother === '3' && p.name !== '1').name);
   await page.keyboard.press('Escape'); await clickId(page, sister);
   await page.click('#id_more_info'); await page.waitForTimeout(400);
   await page.fill('#civil_last', 'Marvelin'); await page.fill('#civil_first', 'Zoé');
