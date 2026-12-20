@@ -131,7 +131,6 @@ if(utils.isIE() || utils.isEdge()) {
 var opts = {
     'targetDiv': 'pedigree',
     'btn_target': 'pedigree_history',
-    //'nodeclick': pedigree_form.nodeclick,
     'width': ($(window).width() > 450 ? 1100 : $(window).width()- 30), //900 (tool page: the width of its column, below)
     'height': 500,
     'symbol_size': 30,
@@ -177,7 +176,7 @@ var PedigreeArea = (function () {
     // the person shown in the editor, moved left if the narrower drawing hides him/her
     function keepInView(o) {
         var name = $('#id_name').val();
-        if (!name || typeof zoom === 'undefined') return;
+        if (!name) return;
         var svg = d3.select('#' + o.targetDiv).select('svg');
         var g = $('#' + o.targetDiv + ' .diagram > g').filter(function () {
             return this.__data__ && this.__data__.data && this.__data__.data.name === name;
@@ -186,7 +185,7 @@ var PedigreeArea = (function () {
         var t = d3.zoomTransform(svg.node()), d = g.__data__;
         var x = t.applyX(d.x), margin = 3 * o.symbol_size * t.k;
         var dx = Math.min(0, o.width - margin - x);
-        if (dx < 0) svg.call(zoom.transform, d3.zoomIdentity.translate(t.x + dx, t.y).scale(t.k));
+        if (dx < 0) gtZoom.setTransform(o, d3.zoomIdentity.translate(t.x + dx, t.y).scale(t.k));
     }
     var timer = null;
     $(window).on('resize', function () {
@@ -195,7 +194,7 @@ var PedigreeArea = (function () {
             resize();
             // a smaller window: the family fitted again unless the user placed it
             var o = window.opts;
-            if (o && !pzoom.user_moved && !pzoom.fits_in_view(o)) pzoom.scale_to_fit(o, 0, 1);
+            if (o && !gtZoom.userMoved && !gtZoom.fitsInView(o)) gtZoom.fit(o, 0, 1);
         }, 120);
     });
     return {
@@ -1122,7 +1121,7 @@ $(document).ready(function() {
         if (lastFamily) Object.keys(family).forEach(function (k) { if (lastFamily[k]) same++; });
         var other = !lastFamily || same < 0.5*Math.max(n, Object.keys(lastFamily).length);
         lastFamily = family;
-        if (other || (!pzoom.user_moved && !pzoom.fits_in_view(opts))) pzoom.scale_to_fit(opts, 0, 1);
+        if (other || (!gtZoom.userMoved && !gtZoom.fitsInView(opts))) gtZoom.fit(opts, 0, 1);
     }
 
     // Update dataset from the table (tool page: through tableTreeSync, below, which keeps both in step)
@@ -1238,7 +1237,7 @@ $(document).ready(function() {
             } finally {
                 opts._a4_sync = false;
             }
-            if (!keepZoom || (!pzoom.user_moved && !pzoom.fits_in_view(opts))) pzoom.scale_to_fit(opts, 0);
+            if (!keepZoom || (!gtZoom.userMoved && !gtZoom.fitsInView(opts))) gtZoom.fit(opts, 0);
         };
         // Loading box while the A4 spacing is measured (one to a few seconds): shown, painted by
         // the browser, then the work; window.a4Busy counts what is still to do.
@@ -1440,7 +1439,7 @@ $(document).ready(function() {
             opts.height = 420;
         }
         finalFamObj = createPed();
-        if (loadFromObj(finalFamObj, true)) pzoom.scale_to_fit(opts, 0, 1);
+        if (loadFromObj(finalFamObj, true)) gtZoom.fit(opts, 0, 1);
     };
 
     function createPed() {//build pedigree object for user-interface

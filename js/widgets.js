@@ -490,7 +490,7 @@
 
     // if opt.edit is set true (rather than given a function) this is called to edit node attributes.
     // The editor has the look of the floating menu (js/node-menu.js, css/pedigreejs.css .nm-*):
-    // the ids and names of its fields are those pedigree_form.save reads, every change is saved at once.
+    // the ids and names of its fields are those personForm.save (js/person-form.js) reads, every change is saved at once.
     function openEditDialog(opts, d) {
 		var p = d.data;
 		var anchor = $('#' + opts.targetDiv + ' .diagram > g').filter(function () {
@@ -531,7 +531,7 @@
 		h += "<div class='nm-section nm-first'>" + esc(lang.ed_identity) + "</div>";
 		h += "<label class='nm-field'><span>" + esc(lang.ed_tree_name) + "</span>" +
 		     "<input class='nm-input' type='text' id='id_display_name' name='display_name' value='" + esc(p.display_name) + "'></label>";
-		// "Nom" and "Prénom": saved by pedigree_form.save once one of them is changed; id_civil_name: both together
+		// "Nom" and "Prénom": saved by personForm.save once one of them is changed; id_civil_name: both together
 		var civilParts = civilNameParts(p);
 		h += "<div class='nm-grid2'>" +
 		     "<label class='nm-field'><span>" + esc(lang.civil_last_txt) + "</span>" +
@@ -554,7 +554,7 @@
 		h += "<label class='nm-field nm-muted'><span>" + esc(lang.id) + "</span>" +
 		     "<input class='nm-input' type='text' id='id_name' name='name' value='" + esc(p.name) + "'></label>";
 
-		// sex and status: segmented buttons (the radios are kept, hidden, for pedigree_form.save)
+		// sex and status: segmented buttons (the radios are kept, hidden, for personForm.save)
 		function seg(group, id, items) {
 			var out = "<div class='nm-seg' id='" + id + "' role='radiogroup'>";
 			items.forEach(function (it) {
@@ -614,7 +614,7 @@ h += "<div class='nm-section'>" + esc(lang.diagnosticAge) + "</div><div class='n
 			if(v !== null && typeof v === 'object') return;
 			if($.inArray(k, exclude) == -1 && k.length > 0) {
 				if(v === true || v === false) {
-					// only the "…cancer" yes/no are saved (pedigree_form.save): the others are shown, read-only
+					// only the "…cancer" yes/no are saved (personForm.save): the others are shown, read-only
 					var ro = !/cancer2?$/.test(k);
 					other += "<label class='nm-chip" + (ro ? " nm-ro" : "") + "'><input type='checkbox' id='id_" + esc(k) + "' name='" + esc(k) + "' value='" + v + "'" +
 					         (v ? " checked" : "") + (ro ? " disabled" : "") + "><span>" + esc(otherLabel(k)) + "</span></label>";
@@ -662,7 +662,7 @@ h += "<div class='nm-section'>" + esc(lang.diagnosticAge) + "</div><div class='n
 			return true;
 		}
 		// "Nom" and "Prénom", date of birth, age or year of death: read before they are saved. A value that cannot be
-		// used (data "invalid") stays in its field with the reason; pedigree_form.save leaves the person's as it was.
+		// used (data "invalid") stays in its field with the reason; personForm.save leaves the person's as it was.
 		var civilBefore = p.civil_name || '';
 		function readIdentity() {
 			var warn = [], dead = $('#id_status input:checked').val() === '1';
@@ -706,7 +706,7 @@ h += "<div class='nm-section'>" + esc(lang.diagnosticAge) + "</div><div class='n
 		$('#node_properties input[type=radio], #node_properties input[type=checkbox], #node_properties input[type=text], #node_properties input[type=number]').change(function() {
 			readIdentity();
 			if (this.name === 'sex' && this.value !== p.sex && changeSex(this.value)) return;
-	    	pedigree_form.save(opts);
+	    	personForm.save(opts);
 	    });
 		$('#node_properties .nm-disease input').on('input change', function() {
 			$(this).closest('.nm-disease').toggleClass('nm-filled', this.value !== '' || $(this).data('noage') === 1);
@@ -745,7 +745,6 @@ h += "<div class='nm-section'>" + esc(lang.diagnosticAge) + "</div><div class='n
 		});
 		$('#id_age, #node_properties .nm-disease input').on('input change', checkDiagnosisAges);
 		checkDiagnosisAges();
-		pedigree_form.update(opts);
 		return;
     }
 
