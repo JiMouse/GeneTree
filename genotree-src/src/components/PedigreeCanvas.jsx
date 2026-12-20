@@ -4,12 +4,12 @@
  * zoom/pan functionality, node interactions, and visual components.
  */
 
-import React, { useRef, useEffect, useMemo, useCallback, useState } from 'react';
+import React, { useRef, useEffect, useMemo, useCallback } from 'react';
 import * as d3 from 'd3';
 import { renderRelationships } from '../renderer/relationship-renderer.jsx';
 import { ghostLinks, labelLayout, nameMaxChars, wrapName } from '../renderer/relationship-geometry.js';
 import { isOngoingFoetus } from '../utils/pregnancy.js';
-import { colors, spacing } from '../styles/design-system.js';
+import { spacing } from '../styles/design-system.js';
 import { useLanguage } from '../i18n/LanguageContext.jsx';
 import { commentOnDrawing } from '../utils/commentText.js';
 import { ClinicalButton } from './ClinicalUI.jsx';

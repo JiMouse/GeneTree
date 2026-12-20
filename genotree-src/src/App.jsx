@@ -43,7 +43,7 @@ const tStatic = (key) => {
   return translations[lang]?.[key] ?? translations['en']?.[key] ?? key;
 };
 import './App.css';
-import { STATIC, publicUrl } from './config/staticMode.js';
+import { STATIC } from './config/staticMode.js';
 
 // ==========================================
 // 1. CONSTANTS & CONFIGURATION

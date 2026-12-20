@@ -353,10 +353,6 @@ $(document).ready(function(){
 		}
 	}
 
-	loadKeyObjectToJSform=function(obj,i, key, jsname=key){
-		$( "#"+jsname ).val(obj[i][key]);
-	}
-
 	$('#tablist li').click(function(e) {
 		e.preventDefault();
 		showTab($(this).find('a:first').attr('href'));

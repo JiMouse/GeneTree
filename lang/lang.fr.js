@@ -158,7 +158,6 @@ var lang = {
     no_children_name:"Sans enfant",
     Acknowledgment: "Outil initié au sein du service de génétique clinique du CHRU de Nancy.",
     contact:" Me contacter",
-    unknown: "Inconnu",
     pos:"Positif",
     neg:"Négatif",
     full:"Complet",
@@ -347,6 +346,7 @@ var lang = {
     mht_use_yes:"Yes",
     mht_use_no:"No",
     years: "Années",
+    age_unit: "ans",          // after the age under a symbol: "40 ans"
     mht_use_5_txt: "Avez-vous eu recours à un THS au cours des 5 dernières années ?",
     mht_use_type_txt: "A quel type de THS avez-vous eu recours ?",
     mht_use_5_missing:"Répondez à cette question : elle détermine le code transmis à CanRisk.",
@@ -519,7 +519,6 @@ var lang = {
     ed_status:"Statut",
     ed_pregnancy:"Grossesse et adoption",
     ed_other:"Autres informations",
-    id:"Identifiant",
     name:"Nom",
     age:"Âge",
     yob:"Année de naissance",
