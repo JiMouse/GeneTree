@@ -135,7 +135,7 @@ var opts = {
     'edit': true,
     'labels': ['stillbirth', 'age', 'yob', 'comment', 'dbirth', 'civil_name'],
     'diseases': $.extend(true, [], DEFAULT_DISEASES),
-    'DEBUG': (pedigree_util.urlParam('debug') === null ? false : true)};
+    'DEBUG': new URLSearchParams(window.location.search).has('debug')};
 
 // Tool page: the drawing takes the width of its column (wider screen, wider drawing) and the
 // height of the window, and the editor of a person opens docked on its right (#pedigree_side).
@@ -781,7 +781,7 @@ $(document).ready(function() {
     });
 
 //---Pedigreejs script---
-    var DEBUG = (pedigree_util.urlParam('debug') === null ? false : true);
+    var DEBUG = new URLSearchParams(window.location.search).has('debug');
 
     // append graphic to body
     $( "#pedigrees" ).append( $( "<div id='pedigree_history'></div>" ) );
