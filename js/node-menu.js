@@ -40,7 +40,7 @@
 
 	// ---------- data ----------
 
-	function current(opts) { return pedcache.current(opts); }
+	function current(opts) { return gtHistory.current(opts); }
 
 	function person(opts, name) { return pedigree_util.getNodeByName(current(opts), name); }
 

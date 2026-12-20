@@ -168,7 +168,7 @@ $(document).ready(function(){
 	});
 	// from the drawing: the person of the editor (js/widgets.js)
 	window.openPersonInfoById = function(name) {
-		let i = pedigree_util.getIdxByName(pedcache.current(opts), name);
+		let i = pedigree_util.getIdxByName(gtHistory.current(opts), name);
 		if(window.tableTreeSync) tableTreeSync.toTable();	// someone just added on the drawing
 		let rows = hot.getSourceData(), row = rows.findIndex(function(r) { return String(r.IndivID) === String(name); });
 		// added on the drawing: the Id. made there became a number in the table, the rows keep their order

@@ -1423,7 +1423,7 @@ function updateLangage(oldLang, newLang) {
         sessionStorage.setItem('diseases', JSON.stringify(opts.diseases));
 
         //reset tree
-        pbuttons.reset(opts, opts.keep_proband_on_reset);
+        gtToolbar.newFamily(opts);
 
         //load new table
         hot.loadData(JSON.parse(myDataSafe));

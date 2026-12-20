@@ -94,7 +94,6 @@
         	width: 600,
         	height: 400,
 			symbol_size: 35,
-			store_type: 'session',
         	zoomIn: 3,
         	zoomOut: 0.3,
         	diseases: [	{'type': 'breast_cancer', 'colour': '#F68F35'},
@@ -103,7 +102,6 @@
 						{'type': 'pancreatic_cancer', 'colour': '#4289BA'},
 						{'type': 'prostate_cancer', 'colour': '#D5494A'}],
 			labels: ['stillbirth', 'age', 'yob', 'alleles'],
-			keep_proband_on_reset: false,
 			font_size: '.75em',
 			// Compact layout (A4): the spacing no longer depends on the size of the screen
 			compact: false,       // true: fixed spacing between symbols, set by hgap and vgap
@@ -130,14 +128,14 @@
 
         if ( $( "#fullscreen" ).length === 0 && !opts.measure_only) {
         	// add undo, redo, fullscreen buttons and event listeners once
-			pbuttons.add(opts); //add undo, redo, fullscreen buttons 
+			gtToolbar.add(opts); //add undo, redo, fullscreen buttons 
 			io.add(opts); //event listeners
         }
 
         if(!opts.measure_only) {
-	        if(pedcache.nstore(opts) == -1)
-	        	pedcache.add(opts);
-	        pbuttons.updateButtons(opts);
+	        if(gtHistory.size(opts) === 0)
+	        	gtHistory.add(opts);
+	        gtToolbar.update(opts);
         }
 
         // validate pedigree data
@@ -160,7 +158,7 @@
        		.style("fill", opts.background) // or none
        		.style("stroke-width", 1);
 
-		var xytransform = pedcache.getposition(opts);  // cached position
+		var xytransform = gtHistory.view(opts);  // cached position
 		var xtransform = xytransform[0];
 		var ytransform = xytransform[1];
 		var zoom = 1;
@@ -813,7 +811,7 @@
 				start = null;
 				if(!s || !s.moving) return;
 				// as the other edits of the drawing: on a copy of the family as it is in the history
-				var dataset = ptree.copy_dataset(pedcache.current(opts));
+				var dataset = ptree.copy_dataset(gtHistory.current(opts));
 				s.names.forEach(function(n) {
 					var p = pedigree_util.getNodeByName(dataset, n), o = ptree.position(p) || {dx: 0, dy: 0};
 					if(p) ptree.setPosition(p, o.dx + s.dx/S, o.dy + s.dy/S);
@@ -973,8 +971,8 @@
 	ptree.layouts = {};
 
 	function get_svg_dimensions(opts) {
-        return {'width' : (pbuttons.is_fullscreen()? window.innerWidth  : opts.width),
-        	    'height': (pbuttons.is_fullscreen()? window.innerHeight : opts.height)};
+        return {'width' : (gtToolbar.isFullscreen()? window.innerWidth  : opts.width),
+        	    'height': (gtToolbar.isFullscreen()? window.innerHeight : opts.height)};
 	}
 
 	ptree.get_tree_dimensions = function(opts) {
@@ -1361,7 +1359,7 @@
 
 	ptree.rebuild = function(opts) {
 		$("#"+opts.targetDiv).empty();
-		pedcache.add(opts);
+		gtHistory.add(opts);
 		try {
 			ptree.build(opts);
 		} catch(e) {

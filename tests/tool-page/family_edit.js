@@ -90,7 +90,7 @@ if (url) (async () => {
   const b = await chromium.launch();
   const tests = [];
   const test = (name, fn) => tests.push({ name, fn });
-  const ds = (page) => page.evaluate(() => JSON.parse(JSON.stringify(pedcache.current(opts))));
+  const ds = (page) => page.evaluate(() => JSON.parse(JSON.stringify(gtHistory.current(opts))));
   const click = async (page, name) => {
     const s = await page.evaluate(n => { const g = $('#pedigree .diagram > g').filter(function () { const x = this.__data__; return x && x.data && !x.data.hidden && x.data.name === n; }).get(0); g.scrollIntoView({ block: 'center' }); const r = g.querySelector('path').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }, name);
     await page.mouse.click(s.x, s.y); await page.waitForTimeout(300);

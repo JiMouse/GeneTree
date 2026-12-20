@@ -456,7 +456,7 @@ var lang = {
     removeBranch_dialog:"{name} a des enfants. Seront aussi supprimés : {list}.\n\n« Annuler » ne supprime personne.",
     removeIndexLine_alert:"{name} ne peut pas être supprimé(e) : le cas index et ses ascendants (parents, grands-parents…) sont nécessaires pour dessiner l'arbre.\n\nVous pouvez laisser cette ligne sans informations.",
 
-    //undo_redo_refresh.js
+    //toolbar.js
     confirmReset:"Si vous continuez, les données seront supprimées.",
     continue:"Continuer",
     cancel:"Annuler",
@@ -673,7 +673,7 @@ var title = {
     help: "Les pathologies sont représentées sur le graphique par des couleurs ou des motifs. Les couleurs peuvent être renseignées par un code HEX ou en toute lettre anglais. Les motifs possibles sont : ",
     // first_birth_title: "âge lors de la naissance du premier-né",
 
-    //undo_redo_refresh.js
+    //toolbar.js
     center:"Centrer l'arbre",
     rearrange:"Réorganiser : remettre à leur place les personnes déplacées",
     fullScreen:"Plein écran"

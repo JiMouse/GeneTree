@@ -452,7 +452,7 @@ var lang = {
     removeBranch_dialog:"{name} has children. Also deleted: {list}.\n\n'Cancel' deletes nobody.",
     removeIndexLine_alert:"{name} cannot be deleted: the index case and his/her ancestors (parents, grandparents…) are needed to draw the pedigree.\n\nYou can leave this row without information.",
 
-    //undo_redo_refresh.js
+    //toolbar.js
     confirmReset:"Resetting will result in loss of data.",
     continue:"Continue",
     cancel:"Cancel",
@@ -669,7 +669,7 @@ var title = {
     help: "Pathologies are represented on the graph by colours or patterns. The colours can be filled in with a HEX code or in English. The possible patterns are: ",
     // first_birth_title: "âge lors de la naissance du premier-né",
 
-    //undo_redo_refresh.js
+    //toolbar.js
     center:"Center the pedigree",
     rearrange:"Rearrange: put the people moved back in their places",
     fullScreen:"Full screen"
