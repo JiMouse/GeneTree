@@ -1,3 +1,6 @@
+// the pathology tests of the CanRisk file (oestrogen, progesterone, HER2, CK14, CK5/6 receptors)
+var PATHOLOGY_TESTS = ['er', 'pr', 'her2', 'ck14', 'ck56'];
+
 $(document).ready(function(){
 	// The family is identified by the index case's name, "Nom Prénom" (field civil_name):
 	// "Lefèvre Hélène" -> "Lefevre_Helene". Accents and characters other than letters,
@@ -20,7 +23,7 @@ $(document).ready(function(){
 		let text = get_non_anon_pedigree(dataset, get_meta(dataset));
 		let id = familyIdentifier(dataset), famid = canriskFamId(id);
 		if(famid) text = text.replace(/^XXXX/mg, famid);
-		io.save_file(opts, text, "canrisk_" + (id ? id + "_" : "") + getFormattedTime() + ".txt");
+		gtExport.saveFile(opts, text, "canrisk_" + (id ? id + "_" : "") + getFormattedTime() + ".txt");
 	};
 
 	$('#save_canrisk').on('click', function (e) {
@@ -411,15 +414,15 @@ $(document).ready(function(){
 			}
 			
 
-			for(let j=0; j<io.pathology_tests.length; j++) {
+			for(let j=0; j<PATHOLOGY_TESTS.length; j++) {
 				// status, 0 = unspecified, N = negative, P = positive
-				if(io.pathology_tests[j]+'_bc_pathology' in p) {
-					msg += p[io.pathology_tests[j]+'_bc_pathology'];
-					console.log('pathology '+p[io.pathology_tests[j]+'_bc_pathology']+' for '+p.display_name);
+				if(PATHOLOGY_TESTS[j]+'_bc_pathology' in p) {
+					msg += p[PATHOLOGY_TESTS[j]+'_bc_pathology'];
+					console.log('pathology '+p[PATHOLOGY_TESTS[j]+'_bc_pathology']+' for '+p.display_name);
 				} else {
 					msg += '0';
 				}
-				if(j<(io.pathology_tests.length-1))
+				if(j<(PATHOLOGY_TESTS.length-1))
 					msg += ":";
 			}
 		

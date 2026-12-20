@@ -120,7 +120,7 @@
         if ( $( "#fullscreen" ).length === 0 && !opts.measure_only) {
         	// add undo, redo, fullscreen buttons and event listeners once
 			gtToolbar.add(opts); //add undo, redo, fullscreen buttons 
-			io.add(opts); //event listeners
+			gtExport.add(opts); // the export buttons
         }
 
         if(!opts.measure_only) {
@@ -489,7 +489,7 @@
 		}
 
 		// editing buttons around each person (none on a preview, e.g. the patient page)
-		if(!opts.preview) widgets.addWidgets(opts, node);
+		if(!opts.preview) gtNodes.add(opts, node);
 		// "SansEnfant" (a couple with no children): no symbol, no label, no button; only the link drawn below
 		node.filter(function (d) { return d.data.no_children; }).selectAll('*').remove();
 		draw_ghosts(opts, ped, node);
@@ -930,7 +930,7 @@
 			var g = ghosts[d.data.name];
 			if(!g) return;
 			var copy = this.cloneNode(true);
-			$(copy).find('.popup_selection, .indi_rect, .line_drag_selection, text.indi_details').remove();
+			$(copy).find('.indi_rect, text.indi_details').remove();
 			$(copy).find('text').filter(function() { return !$(this).hasClass('ped_label'); }).remove();
 			$(copy).find('[id]').removeAttr('id');
 			copy.setAttribute('transform', 'translate(' + g.x + ',' + g.y + ')');
@@ -1145,7 +1145,7 @@
     }
 
 	// ---- Format A4 -----------------------------------------------------------------------
-	// The printed page: A4 in landscape, 10 mm margins, 7 mm of header (see io.print_pedigree).
+	// The printed page: A4 in landscape, 10 mm margins, 7 mm of header (see gtExport.printPedigree).
 	ptree.A4 = {width: 277, height: 180};
 	var PT_PER_MM = 1/0.3528;
 
@@ -1226,7 +1226,7 @@
 		});
 		// what is printed: the same box as the print (lines and the index case's arrow included)
 		var diagram = $('#a4_measure .diagram').get(0), bb = null;
-		try { bb = (typeof io !== 'undefined' && io.drawn_bounds && diagram ? io.drawn_bounds(diagram) : null); } catch(e) {}
+		try { bb = (typeof gtExport !== 'undefined' && diagram ? gtExport.drawnBounds(diagram) : null); } catch(e) {}
 		if(bb) { x0 = bb.x; x1 = bb.x+bb.width; y0 = bb.y; y1 = bb.y+bb.height; }
 		var hit = function(a, b) { return a.x1 < b.x2-0.5 && b.x1 < a.x2-0.5 && a.y1 < b.y2-0.5 && b.y1 < a.y2-0.5; };
 		// overlaps on one generation (what the horizontal spacing can fix) and in all (a tall label over
