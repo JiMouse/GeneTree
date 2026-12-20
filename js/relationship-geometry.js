@@ -174,9 +174,20 @@ function dropX(p1, p2) {
  * @returns [{ id, partners: [p1, p2], midX, midY, railY, consanguineous, divorced, informal,
  *             segments: [{ key, kind, x1, y1, x2, y2 }] }]
  *   kind: partner, partner2 (consanguinity), drop (couple to rail), rail, child, twin, nochild (bar)
+ *   dashed: true on the line to a child adopted into the family (Bennett)
+ *
+ * The line of a couple goes over the symbols standing between the partners (GeneTree's rule), and the
+ * line to the children then leaves it from above them when it starts over one.
+ *
+ * opts (GeneTree's tool.html, which draws its own symbols and texts; GenoTree leaves them out):
+ *   symbolSize        the size of a symbol (NODE_SIZE)
+ *   railY(f)          the usual height of a family's rail (default: under the parents' texts, labelLayout)
+ *   levelStep         between two rails drawn one under the other (LEVEL_STEP)
+ *   consanguineous(a, b)  whether the partners a and b (ids) are related (default: a child marked consanguineous)
  */
 function relationshipGeometry(nodes, data, opts = {}) {
     if (!nodes || nodes.length === 0 || !data || !data.individuals) return [];
+    const S = opts.symbolSize || NODE_SIZE;
     const nodeMap = new Map(nodes.map(n => [n.id, n]));
     const individualMap = new Map(data.individuals.map(i => [i.name, i]));
     const relationships = data.relationships || buildRelationships(data.individuals);
@@ -194,11 +205,13 @@ function relationshipGeometry(nodes, data, opts = {}) {
             return { ...c, n: n && n.ghost ? { ...n, x: n.ghost.x, y: n.ghost.y } : n, ind: individualMap.get(c.id) };
         }).filter(k => k.n);
         const midY = (p1.y + p2.y) / 2;
+        // divorced: true (GenoTree) or the name of the partner (GeneTree's tool.html)
+        const div = (a, b) => a && (a.divorced === true || (b && a.divorced === b.name));
         fams.push({
             id: rel.id, partners: [p1, p2], kids,
             midX: kids.length ? dropX(p1, p2) : (p1.x + p2.x) / 2, midY,
-            consanguineous: kids.some(k => k.ind && k.ind.consanguineous),
-            divorced: (ind1?.divorced || ind2?.divorced) === true,
+            consanguineous: typeof opts.consanguineous === 'function' ? !!opts.consanguineous(p1.id, p2.id) : kids.some(k => k.ind && k.ind.consanguineous),
+            divorced: !!(div(ind1, ind2) || div(ind2, ind1)),
             informal: (ind1?.informal || ind2?.informal) === true,
         });
     }
@@ -264,30 +277,95 @@ function relationshipGeometry(nodes, data, opts = {}) {
         textBottom.set(key, Math.max(textBottom.get(key) ?? -Infinity, n.y + bottom));
     }
 
+    // symbols standing on the line of a couple, between the partners: the line goes over them, one step
+    // higher for each couple of the same row that already goes over some (GeneTree's tool.html)
+    const overDepth = new Map();
+    const detours = (f) => {
+        const [p1, p2] = f.partners;
+        if (Math.abs(p1.y - p2.y) > 1) return [];
+        const lo = Math.min(p1.x, p2.x), hi = Math.max(p1.x, p2.x);
+        // the symbols of the row, the copies of people drawn twice included
+        const pts = [];
+        nodes.forEach(n => {
+            if (n !== p1 && n !== p2 && typeof n.x === 'number') pts.push({ x: n.x, y: n.y });
+            if (n.ghost) pts.push({ x: n.ghost.x, y: n.ghost.y });
+        });
+        const xs = pts.filter(n => Math.abs(n.y - p1.y) < 1 && n.x > lo + S / 2 && n.x < hi - S / 2).map(n => n.x).sort((a, b) => a - b);
+        if (!xs.length) return [];
+        const row = Math.round(p1.y), depth = (overDepth.get(row) || 0) + 4;
+        overDepth.set(row, depth);
+        const dx = depth + S / 2 + 2, top = p1.y - depth - S / 2 - 3;
+        const spans = [];
+        for (const x of xs) {
+            const last = spans[spans.length - 1];
+            if (last && x - dx <= last.hi) last.hi = x + dx;
+            else spans.push({ lo: x - dx, hi: x + dx });
+        }
+        spans.forEach(sp => { sp.y = top; });
+        // the whole line raised as well, so that it never lies on the line of another couple of the row
+        spans.lift = depth;
+        return spans;
+    };
+
     for (const f of fams) {
         const { partners: [p1, p2] } = f;
         const seg = [];
-        const add = (key, kind, x1, y1, x2, y2) => seg.push({ key, kind, x1, y1, x2, y2 });
-        add('partner', 'partner', p1.x, p1.y, p2.x, p2.y);
-        if (f.consanguineous) add('partner2', 'partner2', p1.x, p1.y + 4, p2.x, p2.y + 4);
+        const add = (key, kind, x1, y1, x2, y2, more) => seg.push(Object.assign({ key, kind, x1, y1, x2, y2 }, more));
+        const spans = detours(f);
+        // the partners' line, over the symbols between them: pieces from left to right
+        const line = (kind, shift) => {
+            const [a, b] = p1.x <= p2.x ? [p1, p2] : [p2, p1];
+            if (!spans.length) { add(kind, kind, a.x, a.y + shift, b.x, b.y + shift); return; }
+            let x = a.x, i = 0;
+            const y = a.y + shift - spans.lift;
+            for (const sp of spans) {
+                const top = sp.y + shift;
+                add(`${kind}-${i++}`, kind, x, y, sp.lo, y);
+                add(`${kind}-${i++}`, kind, sp.lo, y, sp.lo, top);
+                add(`${kind}-${i++}`, kind, sp.lo, top, sp.hi, top);
+                add(`${kind}-${i++}`, kind, sp.hi, top, sp.hi, y);
+                x = sp.hi;
+            }
+            add(`${kind}-${i}`, kind, x, y, b.x, y);
+        };
+        line('partner', 0);
+        if (f.consanguineous) line('partner2', Math.abs(p1.y - p2.y) > 1 || spans.length ? -3 : 4);
         f.segments = seg;
+        f.overSpans = spans;
         if (!f.kids.length) continue;
+        // the line to the children starts from the line of the couple, over a symbol if it is there
+        const over = spans.find(sp => f.midX > sp.lo && f.midX < sp.hi);
+        const startY = over ? over.y : f.midY - (spans.lift || 0);
+        f.startY = startY;
 
         // the rail: at the usual height, the families below it one step lower each
-        const kidTop = f.kidY - NODE_SIZE / 2;
-        let railY = f.midY + RAIL;
-        // under the text of the parents' generation, but well above the children
-        const below = (textBottom.get(Math.round(f.midY)) ?? -Infinity) + RAIL_GAP;
-        if (below > railY) railY = Math.max(f.midY + RAIL, Math.min(below, kidTop - RAIL_ABOVE_KIDS));
+        const kidTop = f.kidY - S / 2;
+        let railY;
+        if (typeof opts.railY === 'function') railY = opts.railY(f);
+        else {
+            railY = f.midY + RAIL;
+            // under the text of the parents' generation, but well above the children
+            const below = (textBottom.get(Math.round(f.midY)) ?? -Infinity) + RAIL_GAP;
+            if (below > railY) railY = Math.max(f.midY + RAIL, Math.min(below, kidTop - RAIL_ABOVE_KIDS));
+        }
         const max = f.group !== undefined ? top.get(f.group) || 0 : 0;
         if (max) {
             const room = (kidTop - 4) - railY;
-            const step = Math.max(0, Math.min(LEVEL_STEP, room / max));
+            const step = Math.max(0, Math.min(opts.levelStep || LEVEL_STEP, room / max));
             railY += (max - (f.level || 0)) * step;
         }
         f.railY = railY;
 
-        add('drop', 'drop', f.midX, f.midY, f.midX, railY);
+        // an only child nearly under the couple, on no other level: straight down, no small step
+        const only = f.kids.length === 1 && f.twinGroups.size === 0 && !max && !f.kids[0].ind?.no_children;
+        if (only && Math.abs(f.points[0] - f.midX) < S * 0.2) {
+            const k = f.kids[0];
+            add(k.id, 'child', k.n.x, startY, k.n.x, k.n.y - S / 2, adoptedIn(k.ind) ? { dashed: true } : undefined);
+            f.straight = true;
+            continue;
+        }
+
+        add('drop', 'drop', f.midX, startY, f.midX, railY);
         add('rail', 'rail', Math.min(f.midX, ...f.points), railY, Math.max(f.midX, ...f.points), railY);
 
         const twinIds = new Set([...f.twinGroups.values()].flat().map(k => k.id));
@@ -295,18 +373,18 @@ function relationshipGeometry(nodes, data, opts = {}) {
             if (twinIds.has(k.id)) continue;
             if (k.ind?.no_children) {
                 // Bennett: no children, a line ending in a bar, no symbol
-                const y = k.n.y - NODE_SIZE / 2;
+                const y = k.n.y - S / 2;
                 add(`nc-${k.id}`, 'child', k.n.x, railY, k.n.x, y);
                 add(`ncbar-${k.id}`, 'nochild', k.n.x - BAR, y, k.n.x + BAR, y);
                 continue;
             }
-            add(k.id, 'child', k.n.x, railY, k.n.x, k.n.y - NODE_SIZE / 2);
+            add(k.id, 'child', k.n.x, railY, k.n.x, k.n.y - S / 2, adoptedIn(k.ind) ? { dashed: true } : undefined);
         }
 
         for (const [g, ks] of f.twinGroups) {
             const mz = g.startsWith('mz:');
             const twinMidX = ks.reduce((s, k) => s + k.n.x, 0) / ks.length;
-            const tops = ks.map(k => ({ id: k.id, x: k.n.x, y: k.n.y - NODE_SIZE / 2 }));
+            const tops = ks.map(k => ({ id: k.id, x: k.n.x, y: k.n.y - S / 2 }));
             const avgTopY = tops.reduce((s, t) => s + t.y, 0) / tops.length;
             const vertexY = (railY + avgTopY) / 2;
             add(`${g}-vert`, 'twin', twinMidX, railY, twinMidX, vertexY);
@@ -329,6 +407,10 @@ function relationshipGeometry(nodes, data, opts = {}) {
  * People drawn twice (Bennett): a dashed curve from the person to the copy, over both symbols.
  * @returns [{ id, d, from: {x, y}, to: {x, y} }]
  */
+// a child adopted into the family (Bennett: a dashed line to the parents who adopted): adopted_in in GeneTree's
+// tool.html, adoption_type "in" in GenoTree
+function adoptedIn(ind) { return !!ind && (ind.adopted_in === true || ind.adoption_type === 'in'); }
+
 function ghostLinks(nodes) {
     return (nodes || []).filter(n => n.ghost).map(n => {
         const g = n.ghost, s = NODE_SIZE;

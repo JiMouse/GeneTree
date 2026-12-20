@@ -17,19 +17,27 @@ Les symboles et les textes peuvent rester propres à chaque outil. Pour déplace
 
 1. **Traits communs.**
    - a. `js/relationship-geometry.js` : la géométrie des traits de GenoTree devient un module partagé, comme `js/layout.js`. GenoTree l'importe sans changement (tests `test:layout`, 42/42 familles). **Fait.**
-   - b. GeneTree dessine ses traits avec ce module, à partir des positions de ses personnes. La galerie `tests/tool-page/layout.js` (42 familles, écran et A4) et `bugs.js` servent à vérifier.
+   - b. GeneTree dessine ses traits avec ce module, à partir des positions de ses personnes (`draw_lines` dans `js/pedigree.js`). **Fait.** Galerie `tests/tool-page/layout.js` : 42/42 sans régression ; 26 des 42 dessins identiques au pixel près, les autres changent par les choix ci-dessous.
    - c. GeneTree place ses personnes directement avec `js/layout.js`, sans `d3.tree()` ni racine cachée. Les éléments du dessin gardent la même forme (`d.data`, `d.x`, `d.y`), pour que le menu flottant, l'éditeur, les boutons et les tests continuent de fonctionner.
 2. **Déplacer.** Glisser un individu (ou une sélection) dans GeneTree, avec les mêmes décalages `{dx, dy}` que GenoTree. Ils sont enregistrés dans le fichier GeneTree et transmis par « Ouvrir dans GenoTree ». « Réorganiser » les efface.
 3. **Le reste de pedigreejs.** `pedcache` (annuler/rétablir), `io` (lecture/écriture), `widgets` (ajouts de parents, frères et sœurs, conjoints) : ils travaillent sur la liste des personnes, sans l'arbre `d3.hierarchy`.
 4. **Retirer** `pedigree_util` et le code de pedigreejs devenu inutile.
 
-## Différences entre les traits des deux outils (à trancher avant 1b)
+## Différences entre les traits des deux outils
 
-| | GeneTree aujourd'hui | GenoTree (module commun) | Proposition |
+Tranché le 20/12/2026, appliqué dans le module commun (donc aux deux outils) :
+
+| | Avant dans GeneTree | Avant dans GenoTree | Retenu |
 |---|---|---|---|
-| Trait de couple qui passe sur un symbole placé entre les conjoints | contourne le symbole par le haut | trait droit | contourner, à ajouter au module |
-| Enfant adopté (adopté dans la famille) | trait vers l'enfant en pointillés | trait plein | pointillés, à ajouter au module |
-| Conjoints consanguins à deux hauteurs différentes | double trait oblique | double trait | à vérifier sur un arbre test |
-| Divorce | deux barres aux 2/3 du trait | deux barres au milieu | au milieu (Bennett ne fixe pas la place) |
-| Deux rails à la même hauteur qui se chevauchent | toutes les familles concernées décalées | seules les familles qui se chevauchent sont décalées | GenoTree (moins de décalages) |
-| Trait pointillé entre une personne et sa copie (Bennett) | oui | oui | identique |
+| Trait de couple qui passe sur un symbole placé entre les conjoints | contourne le symbole par le haut | trait droit | contourner (et tout le trait un peu relevé, pour ne jamais se poser sur le trait d'un autre couple) |
+| Enfant adopté (adopté dans la famille) | trait vers l'enfant en pointillés | trait plein | pointillés |
+| Divorce | deux barres aux 2/3 du trait | deux barres au milieu | au milieu |
+| Deux rails à la même hauteur qui se chevauchent | toutes les familles de la génération décalées | seules les familles qui se chevauchent | GenoTree |
+| Enfant unique presque sous le couple | trait droit, sans petit décrochement | décrochement | trait droit |
+
+Encore à trancher :
+
+| | GeneTree avant 1b | Module commun aujourd'hui |
+|---|---|---|
+| Jumeaux | les deux traits partent du rail, en V | un petit trait vertical sous le rail, puis le V |
+| Couple sans enfant (« SansEnfant ») | trait court sous le couple, barre de la largeur d'un symbole | trait jusqu'à la génération suivante, petite barre |
