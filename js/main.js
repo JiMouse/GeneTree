@@ -220,100 +220,64 @@ function hasParentsPedigreeJS(row){//obj[i]
     && row.mother != '0');
 }
 
-//Update parents levels (adapted from io.js of pedigreejs)
+// The generations of the family for the drawing (the format the drawing reads, after FormatToPedigreeJS):
+//  - level: how many generations of ancestors a person has above him/her, the two parents of a couple on the
+//    same level (the higher one), counted twice over the family so that a level found late reaches the founders;
+//  - a person without a mother (rank 1, see motherRank) is a founder (top_level) on the highest level; otherwise
+//    a partner married in (noparents), who is given for the drawing the parents of his/her partner, or failing
+//    that those of a couple of the generation above (the last one found);
+//  - top_level is taken off the people who have a mother.
+// Written for GeneTree (it replaces code adapted from pedigreejs's io.js); the people are found by name with ==.
 function UpdateLevels(obj) {
-    // for a given individual assign levels to a parents ancestors
-    function getLevel(obj, name) {
-        var idx = getRowPedigreeJS(obj, name);
-        var level = (obj[idx].level ? obj[idx].level : 0);
-        update_parents_level(idx, level, obj);
-    }
+    var rowOf = function (name) { return getRowPedigreeJS(obj, name); };
 
-    // recursively update parents levels
-    function update_parents_level(idx, level, obj) {
-        var parents = ['mother', 'father'];
+    // raise the level of the two parents of the person at row r to at least level + 1, and so on up the family
+    function raiseParents(r, level) {
         level++;
-        for(var i=0; i<parents.length; i++) {
-            var pidx = getRowPedigreeJS(obj, obj[idx][parents[i]]);
-            if(pidx >= 0) {
-                var ma = obj[getRowPedigreeJS(obj, obj[idx].mother)];
-                var pa = obj[getRowPedigreeJS(obj, obj[idx].father)];
-                if(!obj[pidx].level || obj[pidx].level < level) {
-                    ma.level = level;
-                    pa.level = level;
-                }
+        ['mother', 'father'].forEach(function (parent) {
+            var up = rowOf(obj[r][parent]);
+            if (!(up >= 0)) return;
+            var mother = obj[rowOf(obj[r].mother)], father = obj[rowOf(obj[r].father)];
+            if (!obj[up].level || obj[up].level < level) mother.level = father.level = level;
+            if (mother.level < father.level) mother.level = father.level;
+            else if (father.level < mother.level) father.level = mother.level;
+            raiseParents(up, level);
+        });
+    }
+    for (var pass = 0; pass < 2; pass++) {
+        obj.forEach(function (p) {
+            var r = rowOf(p.name);
+            raiseParents(r, obj[r].level || 0);
+        });
+    }
+    var highest = obj.reduce(function (m, p) { return p.level && p.level > m ? p.level : m; }, 0);
 
-                if(ma.level < pa.level) {
-                    ma.level = pa.level;
-                } else if(pa.level < ma.level) {
-                    pa.level = ma.level;
-                }
-                update_parents_level(pidx, level, obj);
-            }
+    // 1 for a person without a mother, 2 for a founder (top_level) and the children of a rank 1, and so on
+    function motherRank(name) {
+        var r = rowOf(name), rank = 1;
+        while (r >= 0 && ('mother' in obj[r] || obj[r].top_level)) {
+            r = rowOf(obj[r].mother);
+            rank++;
         }
+        return rank;
     }
 
-    for(var j=0;j<2;j++) {
-        for(var i=0;i<obj.length;i++) {
-            getLevel(obj, obj[i].name);
-        }
-    }
-
-    // find the max level (i.e. top_level)
-    var max_level = 0;
-    for(i=0;i<obj.length;i++) {
-        if(obj[i].level && obj[i].level > max_level)
-            max_level = obj[i].level;
-    }
-
-    // get the depth of the given person from the root
-    getDepth = function(dataset, name) {
-        var idx = getRowPedigreeJS(dataset, name);
-        var depth = 1;
-
-        while(idx >= 0 && ('mother' in dataset[idx] || dataset[idx].top_level)){
-            idx = getRowPedigreeJS(dataset, dataset[idx].mother);
-            depth++;
-        }
-        return depth;
-    };
-
-    // identify top_level and other nodes without parents
-    for(i=0;i<obj.length;i++) {
-        if(getDepth(obj, obj[i].name) == 1) { //?
-            if(obj[i].level && obj[i].level == max_level) {
-                obj[i].top_level = true;
-            } else {
-                obj[i].noparents = true;
-                // 1. look for partners parents
-                var pidx = getRowPedigreeJS(obj,getPartner(obj,i));
-            
-                if(typeof(pidx)!= 'undefined') {
-                    if(obj[pidx].mother) {
-                        obj[i].mother = obj[pidx].mother;
-                        obj[i].father = obj[pidx].father;
-                    }
-                }
-                
-                // 2. or adopt parents from level above
-                if(!obj[i].mother){
-                    for(var j=0; j<obj.length; j++) {
-                        if(obj[i].level == (obj[j].level-1)) {
-                            pidx = getRowPedigreeJS(obj,getPartner(obj,j));
-                            if(pidx > -1) {
-                                obj[i].mother = (obj[j].sex === 'F' ? obj[j].name : obj[pidx].name);
-                                obj[i].father = (obj[j].sex === 'M' ? obj[j].name : obj[pidx].name);
-                            }
-                        }
-                    }
-                }
-                
-            }
-        } else {
-            delete obj[i].top_level;
-        }
-    }
-    return obj
+    obj.forEach(function (p, i) {
+        if (motherRank(p.name) !== 1) { delete p.top_level; return; }
+        if (p.level && p.level === highest) { p.top_level = true; return; }
+        p.noparents = true;
+        var partner = obj[rowOf(getPartner(obj, i))];
+        if (partner && partner.mother) { p.mother = partner.mother; p.father = partner.father; }
+        if (p.mother) return;
+        obj.forEach(function (q, j) {
+            if (p.level != q.level - 1) return;
+            var other = rowOf(getPartner(obj, j));
+            if (!(other > -1)) return;
+            p.mother = (q.sex === 'F' ? q.name : obj[other].name);
+            p.father = (q.sex === 'M' ? q.name : obj[other].name);
+        });
+    });
+    return obj;
 }
 
 function UpdateDiseases(o,i){
@@ -507,83 +471,51 @@ function FormatToTable(JSONData) {
     return obj;
 }
 
-function Formatboadicea(boadicea_lines) { //import Boadicea file
-    var lines = boadicea_lines.trim().split('\n'),
-        ped = [];
+// The BOADICEA file, version 4 (BOADICEA import pedigree file format 4.0): two header lines, then a row per person,
+// columns separated by spaces or tabs: family, name, index (1), IndivID, father, mother, sex, MZ twin, deceased (1),
+// age, year of birth, the ages of the 5 cancers of onco() (0 = none, AU = age unknown), Ashkenazi (1), a type and a
+// result for each gene of BOADICEA_GENES (type S search or T direct test, result P or N; 0 0 = untested), then the 5
+// receptors of a breast cancer (BOADICEA_RECEPTORS: P, N or 0).
+var BOADICEA_GENES = ['brca1', 'brca2', 'palb2', 'atm', 'chek2'];
+var BOADICEA_RECEPTORS = ['er', 'pr', 'her2', 'ck14', 'ck56'];
 
-    // assumes two line header
-    for(var i = 2;i < lines.length;i++){
-        var attr = $.map(lines[i].trim().split(/\s+/), function(val, i){return val.trim();});
-            if(attr.length > 1) {
-                var indi = {
-                    'FamID': attr[0],
-                    'Name': attr[1],
-                    'IndivID':	attr[3],
-                    'FathID': attr[4],
-                    'MothID': attr[5],
-                    'Sex': attr[6],
-                    'Affected': '1',
-                    'Deceased': attr[8]
-                };
-                if(attr[2] == 1) indi.proband = true;
-                if(attr[9] !== "0") indi.Age = attr[9];
-                if(attr[10] !== "0") indi.Yob = attr[10];
-                
-                // add diseases
-                // Age at 1st cancer or 0 = unaffected, AU = unknown age at diagnosis (affected unknown)
-                var patho = [],
-                    age = [];
+// The text of a BOADICEA file -> the rows of the table (the diseases in the columns of the table, at most as many
+// as colsDiseases; the gene tests and receptors as keys of the row)
+function Formatboadicea(text) {
+    var rows = [];
+    text.trim().split('\n').slice(2).forEach(function (line, k) {
+        var at = k + 2, cells = line.trim().split(/\s+/).map(function (c) { return c.trim(); });
+        if (cells.length < 2) return;
+        var row = {FamID: cells[0], Name: cells[1], IndivID: cells[3], FathID: cells[4], MothID: cells[5], Sex: cells[6],
+                   Affected: '1', Deceased: cells[8]};
+        if (cells[2] == 1) row.proband = true;
+        if (cells[9] !== '0') row.Age = cells[9];
+        if (cells[10] !== '0') row.Yob = cells[10];
 
-                var idx = 11;
-                for (var o = 0; o < onco().length; o++) {
-					if(attr[idx] !== "0") {
-                        patho.push(onco()[o]);
-                        var out = attr[idx] != 'AU' ? attr[idx] : '';
-                        age.push(out);
-					}
-					idx++;
-                };
-                
-                //Add diseases
-                for (let c = 0; c < colsDiseases.length; c++) {
-                    indi[colsDiseases[c]]=patho[c];
-                    indi[colsAges[c]]=age[c];
-                }
+        var col = 11, diseases = [], ages = [];
+        onco().forEach(function (dis) {
+            if (cells[col] !== '0') { diseases.push(dis); ages.push(cells[col] !== 'AU' ? cells[col] : ''); }
+            col++;
+        });
+        colsDiseases.forEach(function (c, n) { row[c] = diseases[n]; row[colsAges[n]] = ages[n]; });
 
-                //Add test and hormonal status
-                let gt = ['brca1', 'brca2', 'palb2', 'atm', 'chek2'];
-                let pathology_tests = ['er', 'pr', 'her2', 'ck14', 'ck56'];               
-                
-                if(attr[idx++] !== "0") indi.ashkenazi = 1;
-				// BRCA1, BRCA2, PALB2, ATM, CHEK2, .... genetic tests
-				// genetic test type, 0 = untested, S = mutation search, T = direct gene test
-				// genetic test result, 0 = untested, P = positive, N = negative
-                
-				for(let j=0; j<gt.length; j++) {
-					let gene_test = [attr[idx], attr[idx+1]];
-					if(gene_test[0] !== '0') {
-						if((gene_test[0] === 'S' || gene_test[0] === 'T') && (gene_test[1] === 'P' || gene_test[1] === 'N'))
-							indi[gt[j] + '_gene_test'] = {'type': gene_test[0], 'result': gene_test[1]};
-						else
-							console.warn('UNRECOGNISED GENE TEST ON LINE '+ (i+1) + ": " + gene_test[0] + " " + gene_test[1]);
-					}
-					idx+=2;
-				}
-
-				// status, 0 = unspecified, N = negative, P = positive
-                let path_test = [attr[idx], attr[idx+1], attr[idx+2], attr[idx+3], attr[idx+4]];
-				for(let j=0; j<path_test.length; j++) {
-					if(path_test[j] !== '0') {
-						if(path_test[j] === 'N' || path_test[j] === 'P')
-							indi[pathology_tests[j] + '_bc_pathology'] = path_test[j];
-						else
-							console.warn('UNRECOGNISED PATHOLOGY ON LINE '+ (i+1) + ": " +pathology_tests[j] + " " +path_test[j]);
-					}
-				}
-                ped.push(indi);  
-            }
-        }
-    return ped;
+        if (cells[col++] !== '0') row.ashkenazi = 1;
+        BOADICEA_GENES.forEach(function (gene) {
+            var type = cells[col], result = cells[col + 1];
+            col += 2;
+            if (type === '0') return;
+            if ((type === 'S' || type === 'T') && (result === 'P' || result === 'N')) row[gene + '_gene_test'] = {type: type, result: result};
+            else console.warn('UNRECOGNISED GENE TEST ON LINE ' + (at + 1) + ': ' + type + ' ' + result);
+        });
+        BOADICEA_RECEPTORS.forEach(function (r, n) {
+            var v = cells[col + n];
+            if (v === '0') return;
+            if (v === 'N' || v === 'P') row[r + '_bc_pathology'] = v;
+            else console.warn('UNRECOGNISED PATHOLOGY ON LINE ' + (at + 1) + ': ' + r + ' ' + v);
+        });
+        rows.push(row);
+    });
+    return rows;
 }
 
 // identifier (optional): added to the file name, e.g. GeneTree_data_Dupont_Anne_<time>.json
@@ -892,37 +824,13 @@ function ExportBOADICEv4(JSONData) {
         let row = rowInit.concat(rowDiseases);
         row.push(KeyStatus(i,'Ashkn',arrData[i]['Ashkn']));
         
-        //tests
-        let gt = ['brca1', 'brca2', 'palb2', 'atm', 'chek2'];
-        let pathology_tests = ['er', 'pr', 'her2', 'ck14', 'ck56'];               
-
-        let rowTest=[];
-        let p = arrData[i];
-        for(let j=0; j<gt.length; j++) {
-            if(gt[j]+'_gene_test' in p &&
-            p[gt[j]+'_gene_test']['type'] !== '-' &&
-            p[gt[j]+'_gene_test']['result'] !== '-') {
-                rowTest.push(p[gt[j]+'_gene_test']['type']);
-                rowTest.push(p[gt[j]+'_gene_test']['result']);
-            } else {
-                rowTest.push(0);
-                rowTest.push(0);
-            }
-        }
-
-        // receptors
-        let rowRecept=[];    
-        for(let j=0; j<pathology_tests.length; j++) {
-            // status, 0 = unspecified, N = negative, P = positive
-            if(pathology_tests[j]+'_bc_pathology' in p) {
-                rowRecept.push(p[pathology_tests[j]+'_bc_pathology']);
-                // console.log('pathology '+p[pathology_tests[j]+'_bc_pathology']+' for '+p.display_name);
-            } else {
-                rowRecept.push('0');
-            }
-            // if(j<(pathology_tests.length-1))
-            //     msg += ":";
-        }
+        // gene tests (type and result, 0 0 when untested) and the receptors of a breast cancer
+        let p = arrData[i], gt = BOADICEA_GENES, rowTest = [];
+        gt.forEach(function (g) {
+            let t = p[g + '_gene_test'];
+            if (t && t.type !== '-' && t.result !== '-') rowTest.push(t.type, t.result); else rowTest.push(0, 0);
+        });
+        let rowRecept = BOADICEA_RECEPTORS.map(function (r) { return (r + '_bc_pathology') in p ? p[r + '_bc_pathology'] : '0'; });
 
         row = row.concat(rowTest).concat(rowRecept).join('\t');
         CSV += row + '\r\n';

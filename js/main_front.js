@@ -805,7 +805,7 @@ $(document).ready(function() {
     
     opts= ptree.build(opts);
 
-    // Windows of the legend (diseases and their colours): the look of the person editor (.nm-editor, css/pedigreejs.css)
+    // Windows of the legend (diseases and their colours): the look of the person editor (.nm-editor, css/drawing.css)
     var LEGEND_CLASSES = {"ui-dialog": "nm-editor gt-info-dialog gt-legend-dialog"};
     function legendWidth(width) { return Math.min(width, $(window).width() - 30); }
     function escapeText(text) {
