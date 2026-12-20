@@ -101,6 +101,14 @@
 			if (p.age && (p.status == 0 || !p.status)) q.age = p.age;
 		});
 	}
+	// the index case: proband set and not false
+	function isProband(p) { return !!p && p.proband !== undefined && p.proband !== false; }
+	// the place of the index case in the list, undefined without one
+	function probandIndex(ds) {
+		for (var i = 0; i < ds.length; i++) if (isProband(ds[i])) return i;
+		return undefined;
+	}
+
 	// a twin alone (the other deleted): no longer a twin
 	function checkTwins(ds) {
 		['mztwin', 'dztwin'].forEach(function (type) {
@@ -236,6 +244,7 @@
 		get: get, idx: idx, makeId: makeId, realParents: realParents, childrenOf: childrenOf, partnersOf: partnersOf,
 		siblingsOf: siblingsOf, ancestors: ancestors, consanguineous: consanguineous, indexLine: indexLine,
 		addSibling: addSibling, addChild: addChild, addParents: addParents, addPartner: addPartner,
-		deletePlan: deletePlan, remove: remove, checkTwins: checkTwins, makeTwins: makeTwins, syncTwins: syncTwins
+		deletePlan: deletePlan, remove: remove, checkTwins: checkTwins, makeTwins: makeTwins, syncTwins: syncTwins,
+		isProband: isProband, probandIndex: probandIndex
 	};
 }));

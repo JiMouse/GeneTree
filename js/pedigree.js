@@ -1,186 +1,40 @@
-// Pedigree Tree Utils
-(function(pedigree_util, $, undefined) {
-
-	pedigree_util.isProband = function(obj) {
-		return typeof $(obj).attr('proband') !== typeof undefined && $(obj).attr('proband') !== false;
-	};
-
-	pedigree_util.getProbandIndex = function(dataset) {
-		var proband;
-		$.each(dataset, function(i, val) {
-			if (pedigree_util.isProband(val)) {
-				proband = i;
-				return proband;
-			}
-		});
-		return proband;
-	};
-
-	pedigree_util.getAllChildren = function(dataset, person, sex) {
-		return $.map(dataset, function(p, i){
-			return !('noparents' in p) &&
-			       (p.mother === person.name || p.father === person.name) &&
-			       (!sex || p.sex === sex) ? p : null;
-		});
-	};
-
-	// get the depth of the given person from the root
-	pedigree_util.getDepth = function(dataset, name) {
-		var idx = pedigree_util.getIdxByName(dataset, name);
-		var depth = 1;
-
-		while(idx >= 0 && ('mother' in dataset[idx] || dataset[idx].top_level)){
-			idx = pedigree_util.getIdxByName(dataset, dataset[idx].mother);
-			depth++;
-		}
-		return depth;
-	};
-
-	// given an array of people get an index for a given person
-	pedigree_util.getIdxByName = function(arr, name) {
-		var idx = -1;
-		$.each(arr, function(i, p) {
-			if (name === p.name) {
-				idx = i;
-				return idx;
-			}
-		});
-		return idx;
-	};
-
-	// given a person's name, the person (in a list of people) or the node drawn (in a list of nodes)
-	pedigree_util.getNodeByName = function(nodes, name) {
-		for (var i = 0; i < nodes.length; i++) {
-			if(nodes[i].data && name === nodes[i].data.name)
-				return nodes[i];
-			else if (name === nodes[i].name)
-				return nodes[i];
-		}
-	};
-
-	// given the name of a url param get the value
-	pedigree_util.urlParam = function(name){
-	    var results = new RegExp('[\?&]' + name + '=([^&#]*)').exec(window.location.href);
-	    if (results===null)
-	       return null;
-	    else
-	       return results[1] || 0;
-	};
-
-}(window.pedigree_util = window.pedigree_util || {}, jQuery));
-
-
-// Pedigree Tree Builder
-(function(ptree, $, undefined) {
+// GeneTree's drawing of a family: symbols, texts, lines, Format A4, print legend. It started from pedigreejs
+// (CCGE-BOADICEA, GPL-3.0); what remained of it was written again for GeneTree (docs/moteur-dessin.md, step 5d).
+(function(ptree, $) {
 	ptree.legends = {};		// legend of each drawing, for the print (see print_legend)
 	ptree.disease_keys = {};	// colours of the diseases of each drawing, for the print
 	ptree.build = function(options) {
 		if(options && options.a4 && !options.measure_only)
 			ptree.a4_apply(options);	// spacing chosen for an A4 page, again when the family changed
-        var opts = $.extend({ // defaults
-        	targetDiv: 'pedigree_edit',
-        	dataset: [ {"name": "m21", "display_name": "father", "sex": "M", "top_level": true},
-        		       {"name": "f21", "display_name": "mother", "sex": "F", "top_level": true},
-        			   {"name": "ch1", "display_name": "me", "sex": "F", "mother": "f21", "father": "m21", "proband": true}],
-        	width: 600,
-        	height: 400,
-			symbol_size: 35,
-        	zoomIn: 3,
-        	zoomOut: 0.3,
-        	diseases: [	{'type': 'breast_cancer', 'colour': '#F68F35'},
-        				{'type': 'breast_cancer2', 'colour': 'pink'},
-						{'type': 'ovarian_cancer', 'colour': '#4DAA4D'},
-						{'type': 'pancreatic_cancer', 'colour': '#4289BA'},
-						{'type': 'prostate_cancer', 'colour': '#D5494A'}],
-			labels: ['stillbirth', 'age', 'yob', 'alleles'],
-			font_size: '.75em',
-			// Compact layout (A4): the spacing no longer depends on the size of the screen
-			compact: false,       // true: fixed spacing between symbols, set by hgap and vgap
-			hgap: 1.0,            // horizontal spacing, in symbol widths (between siblings ~1.2*hgap)
-			vgap: 3.0,            // vertical spacing between generations, in symbol heights
-			family_gap: 2.2,      // spacing between two sibships (cousins), in hgap units (siblings: 1.2)
-			couple_gap: 1.2,      // spacing between a partner and the couple's line, in hgap units
-			a4: false,            // "Format A4": compact layout whose spacing is chosen to fill an A4 page
-			measure_only: false,  // internal: a drawing built off screen to be measured (no buttons, no zoom)
-			name_mode: 'name',    // 'name', 'number' (Bennett: II-3, generations in roman numerals) or 'none'
-			name_below: false,    // names centred under the symbol (Bennett), wrapped, not beside it
-			name_wrap: 10,        // characters per line for the names under the symbols
-			comment_wrap: 26,     // characters per line for the comment under the symbols
-			comment_lines: 3,     // at most so many lines of comment, the last one ending with "…"
-			hide_default_names: false, // hide the names GeneTree gave ("Oncle pat2", "Fils-Frère4"...)
-			print_legend: false,  // legend at the foot of the printed page: people with a disease or a comment
-			show_comments: true,  // comments written under the symbols (false: hidden, or in the legend)
-			font_family: 'Helvetica',
-			font_weight: 700,
-			background: '#FFF', //"#EEE", 
-			node_background: '#fdfdfd',
-			validate: true,
-        	DEBUG: false}, options );
+		var opts = $.extend({}, ptree.defaults(), options);
 
-        if ( $( "#fullscreen" ).length === 0 && !opts.measure_only) {
-        	// add undo, redo, fullscreen buttons and event listeners once
-			gtToolbar.add(opts); //add undo, redo, fullscreen buttons 
-			gtExport.add(opts); // the export buttons
-        }
-
-        if(!opts.measure_only) {
-	        if(gtHistory.size(opts) === 0)
-	        	gtHistory.add(opts);
-	        gtToolbar.update(opts);
-        }
-
-        // validate pedigree data
-        ptree.validate_pedigree(opts);
-        // group top level nodes by partners
-        opts.dataset = group_top_level(opts.dataset);
-
-        var svg_dimensions = get_svg_dimensions(opts);
-        var svg = d3.select("#"+opts.targetDiv)
-					 .append("svg:svg")
-					 .attr("width", svg_dimensions.width)
-					 .attr("height", svg_dimensions.height);
-
-		svg.append("rect")
-			.attr("width", "100%")
-			.attr("height", "100%")
-			.attr("rx", 6)
-			.attr("ry", 6)
-			.style("stroke", "darkgrey")
-       		.style("fill", opts.background) // or none
-       		.style("stroke-width", 1);
-
-		var xytransform = gtHistory.view(opts);  // cached position
-		var xtransform = xytransform[0];
-		var ytransform = xytransform[1];
-		var zoom = 1;
-		if(xytransform.length == 3){
-			zoom = xytransform[2];
+		if(!opts.measure_only) {
+			if(!$('#fullscreen').length) {		// the buttons above the drawing and the export buttons, once
+				gtToolbar.add(opts);
+				gtExport.add(opts);
+			}
+			if(gtHistory.size(opts) === 0) gtHistory.add(opts);
+			gtToolbar.update(opts);
 		}
 
-		if(xtransform === null || ytransform === null) {
-			xtransform = opts.symbol_size/2;
-			ytransform = (-opts.symbol_size*2.5);
-		}
-		var ped = svg.append("g")
-				 .attr("class", "diagram")
-	             .attr("transform", "translate("+xtransform+"," + ytransform + ") scale("+zoom+")");
+		ptree.validate_pedigree(opts);
+		opts.dataset = founders_first(opts.dataset);
 
-		/// get score at each depth used to adjust node separation
+		var size = svg_size(opts);
+		var svg = d3.select('#' + opts.targetDiv).append('svg:svg').attr('width', size.width).attr('height', size.height);
+		svg.append('rect')		// the frame of the drawing area
+			.attr('width', '100%').attr('height', '100%').attr('rx', 6).attr('ry', 6)
+			.style('stroke', 'darkgrey').style('fill', opts.background).style('stroke-width', 1);
+		// where the drawing was left (js/history.js), else a little to the right and up
+		var view = gtHistory.view(opts), k = view[2] || 1;
+		var tx = (view[0] === null || view[1] === null ? opts.symbol_size/2 : view[0]);
+		var ty = (view[0] === null || view[1] === null ? -opts.symbol_size*2.5 : view[1]);
+		var ped = svg.append('g').attr('class', 'diagram').attr('transform', 'translate(' + tx + ',' + ty + ') scale(' + k + ')');
 		var tree_dimensions = ptree.get_tree_dimensions(opts);
-		if(opts.DEBUG)
-			console.log('opts.width='+svg_dimensions.width+' width='+tree_dimensions.width+
-					    ' opts.height='+svg_dimensions.height+' height='+tree_dimensions.height);
-
-		// check the number of visible nodes equals the size of the pedigree dataset
-		var vis_nodes = $.map(opts.dataset, function(p, i){return p.hidden ? null : p;});
-		if(vis_nodes.length != opts.dataset.length) {
-			throw create_err('NUMBER OF VISIBLE NODES DIFFERENT TO NUMBER IN THE DATASET');
-		}
 
 		// the places of the people: js/layout.js (shared with GenoTree). One node per person and one hidden node per
 		// couple with children (where the line to them leaves)
 		var flattenNodes = flat_nodes(opts.dataset);
-		var nodes = {descendants: function() { return flattenNodes; }};
 		ptree.layered_coords(opts, flattenNodes, tree_dimensions);
 		flattenNodes.forEach(function(d) {	// a hidden node the engine did not place: not drawn
 			if(d.x === undefined || d.y === undefined) { d.x = 0; d.y = 0; }
@@ -188,121 +42,10 @@
 
 		// (the lines of couples go over the symbols between the partners: js/relationship-geometry.js)
 
-		var node = ped.selectAll(".node")
-					  .data(nodes.descendants())
-					  .enter()
-					   	.append("g")
-					   	.attr("transform", function(d, i) {
-							return "translate(" + d.x + "," + d.y + ")";
-						});
-
-		// provide a border to the node
-		node.append("path")
-			.filter(function (d) {return !d.data.hidden;})
-			.attr("shape-rendering", "geometricPrecision")
-			.attr("transform", function(d) {return d.data.sex == "U" && !(d.data.miscarriage || d.data.termination) ? "rotate(45)" : "";})
-			.attr("d", d3.symbol().size(function(d) { return (opts.symbol_size * opts.symbol_size) + 2;})
-					.type(function(d) {
-						if(d.data.miscarriage || d.data.termination)
-							return d3.symbolTriangle;
-						return d.data.sex == "F" ? d3.symbolCircle : d3.symbolSquare;}))
-			.style("stroke", function (d) {
-				return d.data.age && d.data.yob && !d.data.exclude ? "#303030" : "grey";
-			})
-			.style("stroke-width", function (d) {
-				return d.data.age && d.data.yob && !d.data.exclude ? ".3em" : ".1em";
-			})
-			.style("stroke-dasharray", function (d) {return !d.data.exclude ? null : ("3, 3");})
-			.style("fill", "none");
-
-		// set a clippath
-		node.append("clipPath")
-			.attr("id", function (d) {return d.data.name;}).append("path")
-			.filter(function (d) {return !(d.data.hidden && !opts.DEBUG);})
-			.attr("class", "node")
-			.attr("transform", function(d) {return d.data.sex == "U" && !(d.data.miscarriage || d.data.termination) ? "rotate(45)" : "";})
-			.attr("d", d3.symbol().size(function(d) {
-					if (d.data.hidden)
-						return opts.symbol_size * opts.symbol_size / 5;
-					return opts.symbol_size * opts.symbol_size;
-				})
-				.type(function(d) {
-					if(d.data.miscarriage || d.data.termination)
-						return d3.symbolTriangle;
-					return d.data.sex == "F" ? d3.symbolCircle :d3.symbolSquare;}));
-
-		// pie plots for disease colours
-		var pienode = node.selectAll("pienode")
-		   .data(function(d) {     		// set the disease data for the pie plot
-			   var ncancers = 0;
-			   var cancers = $.map(opts.diseases, function(val, i){
-				   if(prefixInObj(opts.diseases[i].type, d.data)) {ncancers++; return 1;} else return 0;
-			   });
-			   if(ncancers === 0) cancers = [1];
-			   return [$.map(cancers, function(val, i){
-				   return {'cancer': val, 'ncancers': ncancers, 'id': d.data.name,
-					   	   'sex': d.data.sex, 'proband': d.data.proband, 'hidden': d.data.hidden,
-					   	   'affected': d.data.affected,
-					   	   'exclude': d.data.exclude};})];
-		   })
-		   .enter()
-		    .append("g");
-
-		pienode.selectAll("path")
-		    .data(d3.pie().value(function(d) {return d.cancer;}))
-		    .enter().append("path")
-		    	.attr("clip-path", function(d) {return "url(#"+d.data.id+")";}) // clip the rectangle
-			    .attr("class", "pienode")
-			    .attr("d", d3.arc().innerRadius(0).outerRadius(opts.symbol_size))
-			    .style("fill", function(d, i) {
-			    	if(d.data.exclude)
-			    		return 'lightgrey';
-			    	if(d.data.ncancers === 0) {
-			    		if(d.data.affected)
-			    			return 'darkgrey';
-				    	return opts.node_background;
-			    	}
-					//if patterns
-					if(patterns().includes(opts.diseases[i].colour)){
-						return patternsId()[patterns().indexOf(opts.diseases[i].colour)]
-					}
-			    	return opts.diseases[i].colour;
-			    });
-
-		// adopted in/out brackets
-		node.append("path")
-			.filter(function (d) {return !d.data.hidden && (d.data.adopted_in || d.data.adopted_out);})
-			.attr("d", function(d) { {
-				function get_bracket(dx, dy, indent) {
-					return 	"M" + (dx+indent) + "," + dy +
-							"L" + dx + " " + dy +
-							"L" + dx + " " + (dy+(opts.symbol_size *  1.28)) +
-							"L" + dx + " " + (dy+(opts.symbol_size *  1.28)) +
-							"L" + (dx+indent) + "," + (dy+(opts.symbol_size *  1.28))
-				}
-				var dx = -(opts.symbol_size * 0.66);
-				var dy = -(opts.symbol_size * 0.64);
-				var indent = opts.symbol_size/4;
-				return get_bracket(dx, dy, indent)+get_bracket(-dx, dy, -indent);
-				}})
-			.style("stroke", function (d) {
-				return d.data.age && d.data.yob && !d.data.exclude ? "#303030" : "grey";
-			})
-			.style("stroke-width", function (d) {
-				return ".1em";
-			})
-			.style("stroke-dasharray", function (d) {return !d.data.exclude ? null : ("3, 3");})
-			.style("fill", "none");
-
-
-		// alive status = 0; dead status = 1
-		var status = node.append('line')
-		.filter(function (d) {return d.data.status == 1;})
-		    .style("stroke", "black")
-		    .attr("x1", function(d, i) {return -0.6*opts.symbol_size;})
-		    .attr("y1", function(d, i) {return 0.6*opts.symbol_size;})
-		    .attr("x2", function(d, i) {return 0.6*opts.symbol_size;})
-		    .attr("y2", function(d, i) {return -0.6*opts.symbol_size;});
+		// one group per node, at its place; the symbols of the people
+		var node = ped.selectAll('g.gt-node').data(flattenNodes).enter().append('g')
+			.attr('transform', function(d) { return 'translate(' + d.x + ',' + d.y + ')'; });
+		draw_symbols(opts, node);
 
 		// The labels chosen for the print (name_mode: names, numbers or none) are those of the A4 page and
 		// of its preview; with screen_names, the usual screen drawing (not compact) keeps the names.
@@ -374,7 +117,7 @@
 		}).map(function(dis) { return {label: dis.type.replace('_', ' ').replace('cancer', 'ca.'), colour: dis.colour}; });
 
 		var name_lines = {};	// lines of each name under its symbol (name_below)
-		var name_lh = parseFloat(getPx(opts.font_size))*1.1 + 1;	// height of a line of text under a symbol
+		var name_lh = parseFloat(text_px(opts.font_size))*1.1 + 1;	// height of a line of text under a symbol
 		if(opts.name_below) {
 			node.filter(function (d) { return !d.data.hidden || opts.DEBUG; }).each(function(d) {
 				var lines = wrap_name(name_text(d), opts.name_wrap);
@@ -390,78 +133,37 @@
 				});
 			});
 		} else {
-			addLabel(opts, node, ".25em", -(0.4 * opts.symbol_size), -(0.1 * opts.symbol_size), name_text, 'ped_name');
+			node.filter(function(d) { return !d.data.hidden || opts.DEBUG; }).each(function(d) {
+				label_text(opts, d3.select(this), 'ped_name ped_label', -0.4*opts.symbol_size, -0.1*opts.symbol_size, name_text(d));
+			});
 		}
 
-/*		var warn = node.filter(function (d) {
-    		return (!d.data.age || !d.data.yob) && !d.data.hidden;
-		}).append("text")
-		.attr('font-family', 'FontAwesome')
-		.attr("x", ".25em")
-		.attr("y", -(0.4 * opts.symbol_size), -(0.2 * opts.symbol_size))
-		.html("\uf071");
-		warn.append("svg:title").text("incomplete");*/
-
-		var font_size = parseInt(getPx(opts.font_size)) + 4;
-		// display label defined in opts.labels e.g. alleles/genotype data
-		for(var ilab=0; ilab<opts.labels.length; ilab++) {
-			var label = opts.labels[ilab];
-			if(label === 'comment') continue;	// last line, below the diseases
-			addLabel(opts, node, ".25em", (opts.name_below ? 0 : -(0.7 * opts.symbol_size)),
-				function(d) {
-					if(!d.data[label] || (label === 'yob' && d.data.dbirth)) // not return year if full year is specified
-						return;
-					if(label === 'civil_name' && d.data.civil_name === d.data.display_name) return; // already shown as the name
-					var first = (opts.name_below ? opts.symbol_size*0.5 + ((name_lines[d.data.name]||0)+1)*name_lh : font_size*2.25);
-					d.y_offset = (ilab === 0 || !d.y_offset ? first : d.y_offset+font_size);
-					return d.y_offset;
-				},
-				function(d) {
-					if(d.data[label]) {
-						if(label === 'alleles') {
-							var alleles = "";
-							var vars = d.data.alleles.split(';');
-							for(var ivar = 0;ivar < vars.length;ivar++) {
-								if(vars[ivar] !== "") alleles += vars[ivar] + ';';
-							}
-							return alleles;
-						} else if(label === 'age') {
-							return d.data[label] +' ans'; // switch 'y' to ' ans'
-						} else if(label === 'stillbirth') {
-							// Bennett: "SB 26 wk"; in French "MFIU 26 SA" (the term is written in the comment)
-							var L = (typeof lang !== 'undefined' && lang) || {}, term = stillbirthTerm(d.data);
-							return (L.stillbirth_label || 'SB') + (term ? ' ' + term + ' ' + (L.stillbirth_term || 'wk') : '');
-						} else if(label === 'yob' && d.data.dbirth) { // not return year if full year is specified
-							return
-						} else if(label === 'civil_name' && d.data.civil_name === d.data.display_name) { // already shown as the name
-							return
-						}
-						return d.data[label];
-					}
-				}, 'indi_details');
-		}
-
-		// individuals disease details
-		for(var i=0;i<opts.diseases.length; i++) {
-			var disease = opts.diseases[i].type;
-			addLabel(opts, node, ".25em", (opts.name_below ? 0 : -(0.7 * opts.symbol_size)),
-					function(d) {
-						var y_offset = (d.y_offset ? d.y_offset+font_size:
-							(opts.name_below ? opts.symbol_size*0.5 + ((name_lines[d.data.name]||0)+1)*name_lh : font_size*2.2));
-						for(var j=0;j<opts.diseases.length; j++) {
-							if(disease === opts.diseases[j].type)
-								break;
-							if(prefixInObj(opts.diseases[j].type, d.data))
-								y_offset += font_size-1;
-						}
-						return y_offset;
-					},
-					function(d) {
-						if(diseases_in_legend) return '';	// in the legend of the page
-						var dis = disease.replace('_', ' ').replace('cancer', 'ca.');
-						return disease+'_diagnosis_age' in d.data ? dis +": "+ d.data[disease+'_diagnosis_age'] : '';
-					}, 'indi_details');
-		}
+		// under the name: the labels of opts.labels (age, year of birth...), one line each, then the diseases with
+		// their ages ("ca. sein: 40"); a line, font_size high
+		var font_size = parseInt(text_px(opts.font_size)) + 4;
+		var first_line = function(d, f) {
+			return opts.name_below ? opts.symbol_size*0.5 + ((name_lines[d.data.name] || 0) + 1)*name_lh : font_size*f;
+		};
+		var detail_x = (opts.name_below ? 0 : -0.7*opts.symbol_size);
+		node.filter(function(d) { return !d.data.hidden || opts.DEBUG; }).each(function(d) {
+			var g = d3.select(this), y = undefined;
+			opts.labels.forEach(function(label, at) {
+				if(label === 'comment') return;		// last, below the diseases
+				var text = detail_text(d.data, label);
+				if(text === undefined) return;
+				y = (at === 0 || !y ? first_line(d, 2.25) : y + font_size);
+				label_text(opts, g, 'indi_details ped_label', detail_x, y, text, true);
+			});
+			d.y_offset = y;
+			var dy = 0;
+			opts.diseases.forEach(function(dis) {
+				var key = dis.type + '_diagnosis_age';
+				if(!diseases_in_legend && key in d.data)
+					label_text(opts, g, 'indi_details ped_label', detail_x, (y ? y + font_size : first_line(d, 2.2)) + dy,
+						disease_label(dis.type) + ': ' + d.data[key], true);
+				if(has_disease(dis.type, d.data)) dy += font_size - 1;
+			});
+		});
 
 		// the comment: always the last lines, below the name, the age, the date of birth and the diseases; cut into
 		// lines (comment_wrap characters, at most comment_lines), its HPO signs counted ("+ 11 signes HPO")
@@ -471,7 +173,7 @@
 				var y = (d.y_offset ? d.y_offset+font_size :
 					(opts.name_below ? opts.symbol_size*0.5 + ((name_lines[d.data.name]||0)+1)*name_lh : font_size*2.2));
 				if(!diseases_in_legend) opts.diseases.forEach(function(dis) {
-					if(prefixInObj(dis.type, d.data)) y += font_size-1;
+					if(has_disease(dis.type, d.data)) y += font_size-1;
 				});
 				// the count of the HPO signs on a last line of its own, never cut
 				var lines = (parts.text ? comment_lines(parts.text, opts.comment_wrap, parts.hpo ? Math.max(nmax-1, 1) : nmax) : []);
@@ -503,31 +205,7 @@
 		// "Réorganiser": shown while someone has been moved
 		$('#' + (opts.btn_target || 'pedigree_history') + ' .fa-th').toggle(ptree.hasPositions(opts.dataset));
 
-		// draw proband arrow
-		var probandIdx  = pedigree_util.getProbandIndex(opts.dataset);
-		if(typeof probandIdx !== 'undefined') {
-			var probandNode = pedigree_util.getNodeByName(flattenNodes, opts.dataset[probandIdx].name);
-
-			ped.append("svg:defs").append("svg:marker")    // arrow head
-			    .attr("id", "triangle")
-			    .attr("refX", 6)
-			    .attr("refY", 6)
-			    .attr("markerWidth", 20)
-			    .attr("markerHeight", 20)
-			    .attr("orient", "auto")
-			    .append("path")
-			    .attr("d", "M 0 0 12 6 0 12 3 6")
-			    .style("fill", "black");
-
-			ped.append("line")
-		        .attr("x1", probandNode.x-opts.symbol_size)
-		        .attr("y1", probandNode.y+opts.symbol_size)
-		        .attr("x2", probandNode.x-opts.symbol_size/2)
-		        .attr("y2", probandNode.y+opts.symbol_size/2)
-		        .attr("stroke-width", 1)
-		        .attr("stroke", "black")
-		        .attr("marker-end", "url(#triangle)");
-		}
+		draw_proband_arrow(opts, ped, flattenNodes);
 
 		// drag and zoom
 		if(!opts.measure_only) {
@@ -538,150 +216,187 @@
 		return opts;
 	};
 
-	// validate pedigree data
-	ptree.validate_pedigree = function(opts){
-		if(opts.validate) {
-			if (typeof opts.validate == 'function') {
-				if(opts.DEBUG)
-					console.log('CALLING CONFIGURED VALIDATION FUNCTION');
-				return opts.validate.call(this, opts);;
-		    }
-
-			function create_err(err) {
-				console.error(err);
-				return new Error(err);
-			}
-
-			// check consistency of parents sex
-			var uniquenames = [];
-			var famids = [];
-			for(var p=0; p<opts.dataset.length; p++) {
-				if(!p.hidden) {
-					if(opts.dataset[p].mother || opts.dataset[p].father) {
-						var display_name = opts.dataset[p].display_name;
-						if(!display_name)
-							display_name = 'unnamed';
-						display_name += ' (IndivID: '+opts.dataset[p].name+')';
-						var mother = opts.dataset[p].mother;
-						var father = opts.dataset[p].father;
-						if(!mother || !father) {
-							throw create_err('Missing parent for '+display_name);
-						}
-
-						var midx = pedigree_util.getIdxByName(opts.dataset, mother);
-						var fidx = pedigree_util.getIdxByName(opts.dataset, father);
-						if(midx === -1)
-							throw create_err('The mother (IndivID: '+mother+') of family member '+
-									         display_name+' is missing from the pedigree.');
-						if(fidx === -1)
-							throw create_err('The father (IndivID: '+father+') of family member '+
-									         display_name+' is missing from the pedigree.');
-						if(opts.dataset[midx].sex !== "F")
-							throw create_err("The mother of family member "+display_name+
-									" is not specified as female. All mothers in the pedigree must have sex specified as 'F'.");
-						if(opts.dataset[fidx].sex !== "M")
-							throw create_err("The father of family member "+display_name+
-									" is not specified as male. All fathers in the pedigree must have sex specified as 'M'.");
-					}
-				}
-				if(!opts.dataset[p].name)
-					throw create_err(display_name+' has no IndivID.');
-				if($.inArray(opts.dataset[p].name, uniquenames) > -1)
-					throw create_err('IndivID for family member '+display_name+' is not unique.');
-				uniquenames.push(opts.dataset[p].name);
-
-				if($.inArray(opts.dataset[p].famid, famids) === -1 && opts.dataset[p].famid) {
-					famids.push(opts.dataset[p].famid);
-				}
-			}
-
-			if(famids.length > 1) {
-				throw create_err('More than one family found: '+famids.join(", ")+'.');
-			}
-			// warn if there is a break in the pedigree
-			var unconnected = ptree.unconnected(opts.dataset);
-			if(unconnected.length > 0)
-				console.warn("individuals unconnected to pedigree ", unconnected);
-		}
-	}
-
-	// check if the object contains a key with a given prefix
-	function prefixInObj(prefix, obj) {
-		var found = false;
-		if(obj)
-			$.each(obj, function(k, n){
-			    if(k.indexOf(prefix+"_") === 0 || k === prefix) {
-			    	found = true;
-			    	return found;
-			    }
-			});
-		return found;
-	}
-
-	// return a list of individuals that aren't connected to the target
-	ptree.unconnected = function(dataset){
-		var target = dataset[ pedigree_util.getProbandIndex(dataset) ];
-		if(!target){
-			console.warn("No target defined");
-			if(dataset.length == 0) {
-				throw "empty pedigree data set";
-			}
-			target = dataset[0];
-		}
-        var connected = [target.name];
-        var change = true;
-        var ii = 0;
-        while(change && ii < 200) {
-        	ii++;
-        	var nconnect = connected.length;
-            $.each(dataset, function( idx, p ) {
-            	if($.inArray( p.name, connected ) != -1) {
-            		// check if this person or a partner has a parent
-            		var ptrs = get_partners(dataset, p);
-            		var has_parent = (p.name === target.name || !p.noparents);
-            		for(var i=0; i<ptrs.length; i++){
-            			if(!pedigree_util.getNodeByName(dataset, ptrs[i]).noparents)
-            				has_parent = true;
-            		}
-
-            		if(has_parent){
-	            		if(p.mother && $.inArray( p.mother, connected ) == -1)
-	            			connected.push(p.mother);
-	            		if(p.father && $.inArray( p.father, connected ) == -1)
-	            			connected.push(p.father);
-            		}
-            	} else if( !p.noparents &&
-            			  ((p.mother && $.inArray( p.mother, connected ) != -1) ||
-            			   (p.father && $.inArray( p.father, connected ) != -1))){
-            		connected.push(p.name);
-            	}
-        		// include any children
-            	include_children(connected, p, dataset);
-            });
-            change = (nconnect != connected.length);
-        }
-        var names = $.map(dataset, function(val, i){return val.name;});
-        return $.map(names, function(name, i){return $.inArray(name, connected) == -1 ? name : null;});
+	// The options of a drawing when the page gives none (the tool page gives most: js/main_front.js)
+	ptree.defaults = function() {
+		var L = (typeof lang !== 'undefined' && lang) || {};
+		return {
+			targetDiv: 'pedigree_edit',
+			dataset: [{name: 'm21', display_name: L.father || 'father', sex: 'M', top_level: true},
+			          {name: 'f21', display_name: L.mother || 'mother', sex: 'F', top_level: true},
+			          {name: 'ch1', display_name: 'Index', sex: 'F', mother: 'f21', father: 'm21', proband: true}],
+			width: 600, height: 400,
+			symbol_size: 35,
+			zoomIn: 3, zoomOut: 0.3,
+			diseases: (typeof DEFAULT_DISEASES !== 'undefined' ? $.extend(true, [], DEFAULT_DISEASES) : []),
+			labels: ['stillbirth', 'age', 'yob', 'alleles'],
+			font_size: '.75em', font_family: 'Helvetica', font_weight: 700,
+			background: '#FFF',			// the drawing area
+			node_background: '#fdfdfd',		// a person without a disease
+			// Compact layout (A4): the spacing no longer depends on the size of the screen
+			compact: false,       // true: fixed spacing between symbols, set by hgap and vgap
+			hgap: 1.0,            // horizontal spacing, in symbol widths (between siblings ~1.2*hgap)
+			vgap: 3.0,            // vertical spacing between generations, in symbol heights
+			family_gap: 2.2,      // spacing between two sibships (cousins), in hgap units (siblings: 1.2)
+			couple_gap: 1.2,      // spacing between a partner and the couple's line, in hgap units
+			a4: false,            // "Format A4": compact layout whose spacing is chosen to fill an A4 page
+			measure_only: false,  // internal: a drawing built off screen to be measured (no buttons, no zoom)
+			name_mode: 'name',    // 'name', 'number' (Bennett: II-3, generations in roman numerals) or 'none'
+			name_below: false,    // names centred under the symbol (Bennett), wrapped, not beside it
+			name_wrap: 10,        // characters per line for the names under the symbols
+			comment_wrap: 26,     // characters per line for the comment under the symbols
+			comment_lines: 3,     // at most so many lines of comment, the last one ending with "…"
+			hide_default_names: false, // hide the names GeneTree gave ("Oncle pat2", "Fils-Frère4"...)
+			print_legend: false,  // legend at the foot of the printed page: people with a disease or a comment
+			show_comments: true,  // comments written under the symbols (false: hidden, or in the legend)
+			validate: true,
+			DEBUG: false
+		};
 	};
 
-	function include_children(connected, p, dataset) {
-		if($.inArray( p.name, connected ) == -1)
-			return;
-		combineArrays(connected, get_partners(dataset, p));
-		var children = pedigree_util.getAllChildren(dataset, p);
-    	$.each(children, function( child_idx, child ) {
-    		if($.inArray( child.name, connected ) == -1) {
-    			connected.push(child.name);
-    			combineArrays(connected, get_partners(dataset, child));
-    		}
-    	});
+	// ---- The symbols (Bennett) ----------------------------------------------------------------------
+	// a square for a man, a circle for a woman, a diamond (a square turned by 45°) for an unknown sex, a triangle for
+	// a pregnancy that ended early (miscarriage, termination)
+	function shape_of(p) {
+		if(p.miscarriage || p.termination) return d3.symbolTriangle;
+		return p.sex === 'F' ? d3.symbolCircle : d3.symbolSquare;
+	}
+	function turn_of(p) { return p.sex === 'U' && !(p.miscarriage || p.termination) ? 'rotate(45)' : ''; }
+	// the outline: darker and thicker with both the age and the year of birth; dashed for a person excluded
+	function outline(p) { return p.age && p.yob && !p.exclude ? '#303030' : 'grey'; }
+
+	// a disease of opts.diseases in the person's data: its key, or a key that starts with it ("cancer_sein_...")
+	function has_disease(type, data) {
+		return !!data && Object.keys(data).some(function(k) { return k === type || k.indexOf(type + '_') === 0; });
+	}
+	function disease_label(type) { return type.replace('_', ' ').replace('cancer', 'ca.'); }
+	// the fill of a disease: its colour, or the pattern drawn for it ("Motifs")
+	function fill_of(colour) {
+		var at = patterns().indexOf(colour);
+		return at >= 0 ? patternsId()[at] : colour;
 	}
 
-	// combine arrays ignoring duplicates
-	function combineArrays(arr1, arr2) {
-	    for(var i=0; i<arr2.length; i++)
-	    	if($.inArray( arr2[i], arr1 ) == -1) arr1.push(arr2[i]);
+	function draw_symbols(opts, node) {
+		var S = opts.symbol_size, people = node.filter(function(d) { return !d.data.hidden; });
+		var symbol = function(area) { return d3.symbol().size(area).type(function(d) { return shape_of(d.data); }); };
+
+		people.append('path')
+			.attr('shape-rendering', 'geometricPrecision')
+			.attr('transform', function(d) { return turn_of(d.data); })
+			.attr('d', symbol(S*S + 2))
+			.style('stroke', function(d) { return outline(d.data); })
+			.style('stroke-width', function(d) { return d.data.age && d.data.yob && !d.data.exclude ? '.3em' : '.1em'; })
+			.style('stroke-dasharray', function(d) { return d.data.exclude ? '3, 3' : null; })
+			.style('fill', 'none');
+
+		// the inside of the symbol, cut by the symbol itself: one slice per disease, in its colour
+		people.append('clipPath').attr('id', function(d) { return d.data.name; })
+			.append('path').attr('class', 'node')
+			.attr('transform', function(d) { return turn_of(d.data); })
+			.attr('d', symbol(S*S));
+		var arc = d3.arc().innerRadius(0).outerRadius(S), pie = d3.pie().sort(null).value(function() { return 1; });
+		people.each(function(d) {
+			var p = d.data, ill = opts.diseases.filter(function(dis) { return has_disease(dis.type, p); });
+			var slices = pie(ill.length ? ill : [null]);
+			d3.select(this).append('g').selectAll('path').data(slices).enter().append('path')
+				.attr('clip-path', 'url(#' + p.name + ')')
+				.attr('class', 'pienode')
+				.attr('d', arc)
+				.style('fill', function(sl) {
+					if(p.exclude) return 'lightgrey';
+					if(!sl.data) return p.affected ? 'darkgrey' : opts.node_background;
+					return fill_of(sl.data.colour);
+				});
+		});
+
+		// adopted (in or out): brackets on both sides of the symbol
+		var bracket = function(x, inward) {
+			var top = -0.64*S, bottom = top + 1.28*S;
+			return 'M' + (x + inward) + ',' + top + 'L' + x + ' ' + top + 'L' + x + ' ' + bottom + 'L' + (x + inward) + ',' + bottom;
+		};
+		people.filter(function(d) { return d.data.adopted_in || d.data.adopted_out; }).append('path')
+			.attr('d', bracket(-0.66*S, S/4) + bracket(0.66*S, -S/4))
+			.style('stroke', function(d) { return outline(d.data); })
+			.style('stroke-width', '.1em')
+			.style('stroke-dasharray', function(d) { return d.data.exclude ? '3, 3' : null; })
+			.style('fill', 'none');
+
+		// deceased: a stroke across the symbol
+		node.filter(function(d) { return d.data.status == 1; }).append('line')
+			.style('stroke', 'black')
+			.attr('x1', -0.6*S).attr('y1', 0.6*S).attr('x2', 0.6*S).attr('y2', -0.6*S);
 	}
+
+	// ---- The texts under the symbols ------------------------------------------------------------------
+	// one line of text in the group of a person (empty and skip: not written)
+	function label_text(opts, g, cls, x, y, text, skip) {
+		if(skip && (text === undefined || text === null || text === '')) return null;
+		return g.append('text')
+			.attr('text-anchor', opts.name_below ? 'middle' : null)
+			.attr('class', cls)
+			.attr('x', x).attr('y', y)
+			.attr('font-family', opts.font_family)
+			.attr('font-size', opts.font_size)
+			.attr('font-weight', opts.font_weight)
+			.text(text);
+	}
+	// the text of a label of opts.labels for a person, undefined when there is nothing to write
+	function detail_text(p, label) {
+		var v = p[label];
+		if(!v) return undefined;
+		if(label === 'yob' && p.dbirth) return undefined;		// the full date of birth is written instead
+		if(label === 'civil_name' && p.civil_name === p.display_name) return undefined;	// already the name
+		if(label === 'age') return v + ' ans';
+		if(label === 'alleles') return String(v).split(';').filter(function(a) { return a !== ''; }).map(function(a) { return a + ';'; }).join('');
+		if(label === 'stillbirth') {
+			// Bennett: "SB 26 wk"; in French "MFIU 26 SA" (the term is written in the comment)
+			var L = (typeof lang !== 'undefined' && lang) || {}, term = stillbirthTerm(p);
+			return (L.stillbirth_label || 'SB') + (term ? ' ' + term + ' ' + (L.stillbirth_term || 'wk') : '');
+		}
+		return v;
+	}
+
+	// the index case: an arrow pointing to the lower left of his/her symbol
+	function draw_proband_arrow(opts, ped, flattenNodes) {
+		var at = family.probandIndex(opts.dataset);
+		if(at === undefined) return;
+		var name = opts.dataset[at].name, S = opts.symbol_size;
+		var d = flattenNodes.filter(function(n) { return n.data && n.data.name === name; })[0];
+		if(!d) return;
+		ped.append('svg:defs').append('svg:marker')
+			.attr('id', 'triangle').attr('refX', 6).attr('refY', 6).attr('markerWidth', 20).attr('markerHeight', 20).attr('orient', 'auto')
+			.append('path').attr('d', 'M 0 0 12 6 0 12 3 6').style('fill', 'black');
+		ped.append('line')
+			.attr('x1', d.x - S).attr('y1', d.y + S).attr('x2', d.x - S/2).attr('y2', d.y + S/2)
+			.attr('stroke-width', 1).attr('stroke', 'black').attr('marker-end', 'url(#triangle)');
+	}
+
+	// The family must be drawable: both parents or none, present, a mother a woman and a father a man, a unique
+	// IndivID each, one family. The reason in English, thrown (the table shows it above the drawing). opts.validate:
+	// false skips it, a function replaces it.
+	ptree.validate_pedigree = function(opts) {
+		if(!opts.validate) return;
+		if(typeof opts.validate === 'function') return opts.validate.call(this, opts);
+		var fail = function(msg) { console.error(msg); throw new Error(msg); };
+		var ds = opts.dataset, seen = {}, famids = [];
+		ds.forEach(function(p) {
+			var who = (p.display_name || 'unnamed') + ' (IndivID: ' + p.name + ')';
+			if(p.mother || p.father) {
+				if(!p.mother || !p.father) fail('Missing parent for ' + who);
+				var mother = family.get(ds, p.mother), father = family.get(ds, p.father);
+				if(!mother) fail('The mother (IndivID: ' + p.mother + ') of family member ' + who + ' is missing from the pedigree.');
+				if(!father) fail('The father (IndivID: ' + p.father + ') of family member ' + who + ' is missing from the pedigree.');
+				if(mother.sex !== 'F')
+					fail('The mother of family member ' + who + " is not specified as female. All mothers in the pedigree must have sex specified as 'F'.");
+				if(father.sex !== 'M')
+					fail('The father of family member ' + who + " is not specified as male. All fathers in the pedigree must have sex specified as 'M'.");
+			}
+			if(!p.name) fail(who + ' has no IndivID.');
+			if(seen[p.name]) fail('IndivID for family member ' + who + ' is not unique.');
+			seen[p.name] = true;
+			if(p.famid && famids.indexOf(p.famid) < 0) famids.push(p.famid);
+		});
+		if(famids.length > 1) fail('More than one family found: ' + famids.join(', ') + '.');
+	};
 
 	// Positions from the layered layout (js/layout.js, shared with GenoTree): generations, order of each generation
 	// chosen to avoid crossings (Bennett: twins side by side, the eldest on the left, the man on the left), each family
@@ -804,7 +519,7 @@
 				// as the other edits of the drawing: on a copy of the family as it is in the history
 				var dataset = ptree.copy_dataset(gtHistory.current(opts));
 				s.names.forEach(function(n) {
-					var p = pedigree_util.getNodeByName(dataset, n), o = ptree.position(p) || {dx: 0, dy: 0};
+					var p = family.get(dataset, n), o = ptree.position(p) || {dx: 0, dy: 0};
 					if(p) ptree.setPosition(p, o.dx + s.dx/S, o.dy + s.dy/S);
 				});
 				opts.dataset = dataset;
@@ -961,102 +676,85 @@
 
 	ptree.layouts = {};
 
-	function get_svg_dimensions(opts) {
-        return {'width' : (gtToolbar.isFullscreen()? window.innerWidth  : opts.width),
-        	    'height': (gtToolbar.isFullscreen()? window.innerHeight : opts.height)};
+	// the size of the drawing area: the window in full screen
+	function svg_size(opts) {
+		var full = gtToolbar.isFullscreen();
+		return {width: full ? window.innerWidth : opts.width, height: full ? window.innerHeight : opts.height};
 	}
 
+	// The generation of a person counted from the top through the mothers, as the family was first laid out on the
+	// screen: 1 for a person without a mother, 2 for a founder (top_level) and the children of a person of rank 1...
+	// (the parents given to a partner married in count too).
+	function mother_rank(ds, name) {
+		var p = family.get(ds, name), rank = 1;
+		while(p && ('mother' in p || p.top_level)) {
+			p = family.get(ds, p.mother);
+			rank++;
+		}
+		return rank;
+	}
+	// the children of a person, without the partners married in (noparents)
+	function children_of(ds, p) {
+		return ds.filter(function(c) { return !('noparents' in c) && (c.mother === p.name || c.father === p.name); });
+	}
+	// the partners of a person: the other parent of each of his/her children
+	function partners_of(ds, p) {
+		var out = [];
+		ds.forEach(function(c) {
+			var other = (c.mother === p.name ? c.father : (c.father === p.name ? c.mother : undefined));
+			if(other !== undefined && out.indexOf(other) < 0) out.push(other);
+		});
+		return out;
+	}
+
+	// The room the screen drawing takes (not compact): as wide as the drawing area, or more for a generation with
+	// many people (a person counts 1, plus 0.55 and 0.25 a child when he/she has children, plus 0.25 with a father);
+	// as tall, or 3.5 symbols a generation.
 	ptree.get_tree_dimensions = function(opts) {
-		/// get score at each depth used to adjust node separation
-		var svg_dimensions = get_svg_dimensions(opts);
-		var maxscore = 0;
-		var generation = {};
-		for(var i=0; i<opts.dataset.length; i++) {
-			var depth = pedigree_util.getDepth(opts.dataset, opts.dataset[i].name);
-			var children = pedigree_util.getAllChildren(opts.dataset, opts.dataset[i]);
-
-			// score based on no. of children and if parent defined
-			var score = 1 + (children.length > 0 ? 0.55+(children.length*0.25) : 0) + (opts.dataset[i].father ? 0.25 : 0);
-			if(depth in generation)
-				generation[depth] += score;
-			else
-				generation[depth] = score;
-
-			if(generation[depth] > maxscore)
-				maxscore = generation[depth];
-		}
-
-		var max_depth = Object.keys(generation).length*opts.symbol_size*3.5;
-		var tree_width =  (svg_dimensions.width - opts.symbol_size > maxscore*opts.symbol_size*1.65 ?
-				           svg_dimensions.width - opts.symbol_size : maxscore*opts.symbol_size*1.65);
-		var tree_height = (svg_dimensions.height - opts.symbol_size > max_depth ?
-		      		       svg_dimensions.height - opts.symbol_size : max_depth);
-		return {'width': tree_width, 'height': tree_height};
+		var area = svg_size(opts), S = opts.symbol_size, score = {}, widest = 0;
+		opts.dataset.forEach(function(p) {
+			var rank = mother_rank(opts.dataset, p.name), n = children_of(opts.dataset, p).length;
+			score[rank] = (score[rank] || 0) + 1 + (n ? 0.55 + n*0.25 : 0) + (p.father ? 0.25 : 0);
+			widest = Math.max(widest, score[rank]);
+		});
+		var tall = Object.keys(score).length*S*3.5;
+		return {width: Math.max(area.width - S, widest*S*1.65), height: Math.max(area.height - S, tall)};
 	};
 
-	// get the partners for a given node
-	function get_partners(dataset, anode) {
-		var ptrs = [];
-		for(var i=0; i<dataset.length; i++) {
-			var bnode = dataset[i];
-			if(anode.name === bnode.mother && $.inArray(bnode.father, ptrs) == -1)
-				ptrs.push(bnode.father);
-			else if(anode.name === bnode.father && $.inArray(bnode.mother, ptrs) == -1)
-				ptrs.push(bnode.mother);
-		}
-		return ptrs;
+	// The founders first, each followed by his/her partners, then the others in their order. A founder: rank 2
+	// (mother_rank), marked top_level.
+	function founders_first(ds) {
+		ds.forEach(function(p) { if(mother_rank(ds, p.name) === 2) p.top_level = true; });
+		var first = [], taken = {};
+		ds.forEach(function(p) {
+			if(!('top_level' in p) || taken[p.name]) return;
+			taken[p.name] = true;
+			first.push(p);
+			partners_of(ds, p).forEach(function(n) {
+				if(taken[n]) return;
+				taken[n] = true;
+				first.push(family.get(ds, n));
+			});
+		});
+		return first.concat(ds.filter(function(p) { return !('top_level' in p && p.top_level); }));
 	}
 
-	// group top_level nodes by their partners
-	function group_top_level(dataset) {
-		// var top_level = $.map(dataset, function(val, i){return 'top_level' in val && val.top_level ? val : null;});
-		// calculate top_level nodes
-		for(var i=0;i<dataset.length;i++) {
-			if(pedigree_util.getDepth(dataset, dataset[i].name) == 2)
-				dataset[i].top_level = true;
+	// a size of text in pixels ("0.75em", "12px", 12); an em measured once in the page
+	var px_of = {};
+	function text_px(size) {
+		if(typeof size === 'number') return size;
+		size = String(size);
+		if(size.indexOf('px') >= 0) return size.replace('px', '');
+		if(size.indexOf('em') < 0) return size;
+		if(!px_of[size]) {
+			var probe = $('<div>&nbsp;</div>').css({display: 'none', 'font-size': size, margin: 0, padding: 0, height: 'auto', 'line-height': 1, border: 0}).appendTo('body');
+			var h = probe.height();
+			probe.remove();
+			if(h > 0) px_of[size] = h;
+			return h;
 		}
-
-		var top_level = [];
-        var top_level_seen = [];
-        for(i=0;i<dataset.length;i++) {
-        	var node = dataset[i];
-        	if('top_level' in node && $.inArray(node.name, top_level_seen) == -1){
-        		top_level_seen.push(node.name);
-        		top_level.push(node);
-        		var ptrs = get_partners(dataset, node);
-        		for(var j=0; j<ptrs.length; j++){
-        			if($.inArray(ptrs[j], top_level_seen) == -1) {
-	        			top_level_seen.push(ptrs[j]);
-	        			top_level.push(pedigree_util.getNodeByName(dataset, ptrs[j]));
-        			}
-        		}
-        	}
-        }
-
-        var newdataset = $.map(dataset, function(val, i){return 'top_level' in val && val.top_level ? null : val;});
-        for (i = top_level.length; i > 0; --i)
-        	newdataset.unshift(top_level[i-1]);
-        return newdataset;
+		return px_of[size];
 	}
-
-	// get height in pixels (measured once per value: measuring forces a layout of the page,
-	// which made the drawing of a large family slow)
-	var pxCache = {};
-	function getPx(emVal){
-		if (emVal === parseInt(emVal, 10)) // test if integer
-			return emVal;
-
-		if(emVal.indexOf("px") > -1)
-			return emVal.replace('px', '');
-		else if(emVal.indexOf("em") === -1)
-			return emVal;
-		if(pxCache[emVal]) return pxCache[emVal];
-		var adiv = $('<div style="display: none; font-size: '+emVal+'; margin: 0; padding:0; height: auto; line-height: 1; border:0;">&nbsp;</div>').appendTo('body');
-		var hgt = adiv.height();
-		adiv.remove();
-		if(hgt > 0) pxCache[emVal] = hgt;
-		return hgt;
-	};
 
 	// A name cut into lines of about max characters, at spaces and hyphens ("Fils2-Tante pat9"
 	// -> "Fils2-", "Tante pat9"); a word longer than max stays whole.
@@ -1118,7 +816,6 @@
 	}
 	ptree.comment_lines = comment_lines;
 
-	// Add label
 	// The term of a stillbirth, written in its comment ("26 SA", "26 sem", "26 wk"): 26
 	function stillbirthTerm(data) {
 		var m = data && data.stillbirth && String(data.comment || '').match(/(\d{1,2})\s*(?:SA|sem\w*|wk|weeks?|w|GA)\b/i);
@@ -1129,20 +826,6 @@
 		return !!stillbirthTerm(data) && /^\s*(?:à\s*|a\s*)?\d{1,2}\s*(?:SA|sem\w*|wk|weeks?|w|GA)\s*\.?\s*$/i.test(String(data.comment || ''));
 	}
 
-	function addLabel(opts, node, size, fx, fy, ftext, class_label) {
-		node.filter(function (d) {
-    		return d.data.hidden && !opts.DEBUG ? false : true;
-		}).append("text")
-		.attr("text-anchor", (opts.name_below && class_label ? "middle" : null))
-		.attr("class", class_label + ' ped_label' || "ped_label")
-		.attr("x", fx)
-		.attr("y", fy)
-		//.attr("dy", size)
-		.attr("font-family", opts.font_family)
-		.attr("font-size", opts.font_size)
-		.attr("font-weight", opts.font_weight)
-		.text(ftext);
-    }
 
 	// ---- Format A4 -----------------------------------------------------------------------
 	// The printed page: A4 in landscape, 10 mm margins, 7 mm of header (see gtExport.printPedigree).
@@ -1251,7 +934,7 @@
 	// then the generations spread over the height the page leaves free. The text size is
 	// what counts; among sizes within 5 % of the best text, the largest symbols win.
 	ptree.a4_fit = function(options) {
-		var font = parseFloat(getPx(options.font_size)) || 10;
+		var font = parseFloat(text_px(options.font_size)) || 10;
 		var base = {vgap: 3, family_gap: 1.5, couple_gap: 0.75, name_wrap: options.name_wrap || 10};
 
 		// one symbol size: the tightest spacing without overlap, then the height of the generations
@@ -1348,39 +1031,23 @@
 						   family_gap: f.family_gap, couple_gap: f.couple_gap, name_wrap: f.name_wrap || 10});
 	};
 
+	// the family of opts.dataset drawn again, one more step in the history
 	ptree.rebuild = function(opts) {
-		$("#"+opts.targetDiv).empty();
+		$('#' + opts.targetDiv).empty();
 		gtHistory.add(opts);
-		try {
-			ptree.build(opts);
-		} catch(e) {
-			console.error(e);
-			throw e;
-		}
-
-		try {
-			templates.update(opts);
-		} catch(e) {
-			// templates not declared
-		}
+		ptree.build(opts);
 	};
 
+	// a copy of the family to change (the people copied one level deep, without the keys of the drawing)
 	ptree.copy_dataset = function(dataset) {
-		if(dataset[0].id) { // sort by id
-			dataset.sort(function(a,b){return (!a.id || !b.id ? 0: (a.id > b.id) ? 1 : ((b.id > a.id) ? -1 : 0));});
-		}
-
-		var disallowed = ["id", "parent_node"];
-		var newdataset = [];
-		for(var i=0; i<dataset.length; i++){
-			var obj = {};
-			for(var key in dataset[i]) {
-				if(disallowed.indexOf(key) == -1)
-					obj[key] = dataset[i][key];
-			}
-			newdataset.push(obj);
-		}
-		return newdataset;
+		var list = dataset.slice();
+		if(list.length && list[0].id)		// numbered: in the order of their numbers
+			list.sort(function(a, b) { return (!a.id || !b.id) ? 0 : (a.id > b.id ? 1 : (b.id > a.id ? -1 : 0)); });
+		return list.map(function(p) {
+			var q = {};
+			Object.keys(p).forEach(function(k) { if(k !== 'id' && k !== 'parent_node') q[k] = p[k]; });
+			return q;
+		});
 	};
 
 	// Delete a person from the drawing, as the table deletes a row (js/family.js, deletePlan): the index case and
@@ -1403,12 +1070,5 @@
 		return plan;
 	};
 
-	ptree.makeid = function(len) {
-	    var text = "";
-	    var possible = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
-	    for( var i=0; i < len; i++ )
-	        text += possible.charAt(Math.floor(Math.random() * possible.length));
-	    return text;
-	};
 
 }(window.ptree = window.ptree || {}, jQuery));

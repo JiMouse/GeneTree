@@ -144,34 +144,11 @@ $(document).ready(function(){
 		return true;
 	};
 
-	// get surgical ops and PRS for canrisk header
-	get_meta=function(dataset) {
-		let meta = get_surgical_ops(dataset);
-		let prs;
-		// try {
-		// 	prs = io.get_prs_values();
-		// 	if(prs.breast_cancer_prs && prs.breast_cancer_prs.alpha !== 0 && prs.breast_cancer_prs.zscore !== 0) {
-		// 		meta += "\n##PRS_BC=alpha="+prs.breast_cancer_prs.alpha+",zscore="+prs.breast_cancer_prs.zscore;
-		// 	}
-
-		// 	if(prs.ovarian_cancer_prs && prs.ovarian_cancer_prs.alpha !== 0 && prs.ovarian_cancer_prs.zscore !== 0) {
-		// 		meta += "\n##PRS_OC=alpha="+prs.ovarian_cancer_prs.alpha+",zscore="+prs.ovarian_cancer_prs.zscore;
-		// 	}
-		// } catch(err) { alert("PRS", prs); }
-		return meta;
-	}
-
+	// added to the first line of the CanRisk file: the surgery of the index case (both ovaries, both breasts removed)
+	get_meta = function(dataset) { return get_surgical_ops(dataset); };
 	get_surgical_ops = function(dataset) {
-		let meta = "";
-		let probandIdx  = pedigree_util.getProbandIndex(dataset);
-
-		if(dataset[probandIdx]['ovary2'] === "Y") {
-			meta += ";OVARY2=y";
-		}
-		if(dataset[probandIdx]['mast2'] === "Y") {
-			meta += ";MAST2=y";
-		}
-		return meta;
+		let at = family.probandIndex(dataset), p = (at === undefined ? {} : dataset[at]);
+		return (p.ovary2 === 'Y' ? ';OVARY2=y' : '') + (p.mast2 === 'Y' ? ';MAST2=y' : '');
 	};
 
 	// Genes of the CanRisk file, in the order of its columns: BARD1 since version 2, HOXB13 since version 4
@@ -181,257 +158,112 @@ $(document).ready(function(){
 		return version >= 4 ? genes.concat('hoxb13') : genes;
 	};
 
-	readCanRisk=function(boadicea_lines) {//import CanRisk File
-		let cancers = cancers_canrisk //language dependant
-		let pathology_tests = ['er', 'pr', 'her2', 'ck14', 'ck56'];
+	// ---- The CanRisk file (format of canrisk.org: "##" lines, then one tab-separated row per person) ----------
+	// columns of a person: family, name, index (1), IndivID, father, mother, sex, MZ twin, deceased (1), age,
+	// year of birth, the ages of 5 cancers (cancers_canrisk, 0 = none, AU = age unknown), Ashkenazi (1), one
+	// "type:result" per gene (canriskGenes; S search, T direct test; P positive, N negative), then the pathology
+	// of the breast cancer "ER:PR:HER2:CK14:CK56" (P, N or 0).
+	const CANRISK_COLUMNS = {1: 26, 2: 27, 3: 27, 4: 28};
 
-		let lines = boadicea_lines.trim().split('\n');
-		let ped = [];
-		let hdr = [];  // collect risk factor header lines
-		const regexp = /([0-9])/;
-		let version = 2;
-		let gt = canriskGenes(version);
-		let ncol = [26, 27, 27, 28];	// number of columns - v1, v2, v3, v4
-		// assumes two line header
-		for(let i = 0;i < lines.length;i++){
-			let ln = lines[i].trim();
-			if(ln.indexOf("##") === 0) {
-				if(ln.indexOf("##CanRisk") === 0) {
-					const match = ln.match(regexp);
-					version = parseInt(match[1]);
-					if(!ncol[version-1]) throw new Error('CanRisk version '+version+' not supported');
-					gt = canriskGenes(version);
-					console.log("CanRisk File Format version "+version);
-	
-					if(ln.indexOf(";") > -1) {   // contains surgical op data
-						let ops = ln.split(";");
-						for(let j=1; j<ops.length; j++) {
-							let opdata = ops[j].split("=");
-							if(opdata.length === 2) {
-								hdr.push(ops[j]);
-							}
-						}
-					}
-				}
-				if(ln.indexOf("CanRisk") === -1 && ln.indexOf("##FamID") !== 0) {
-					hdr.push(ln.replace("##", ""));
-				}
-				continue;
+	// The text of a CanRisk file -> [the header lines (risk factors, "OVARY2=y"...), the people]. The people come
+	// in the reverse order of the rows. An error for a version not handled or a row of the wrong length.
+	readCanRisk = function(text) {
+		let version = 2, header = [], people = [];
+		text.trim().split('\n').forEach(function(raw, at) {
+			let line = raw.trim();
+			if(line.indexOf('##') === 0) {
+				if(line.indexOf('##CanRisk') === 0) {
+					version = parseInt(line.match(/([0-9])/)[1]);
+					if(!CANRISK_COLUMNS[version]) throw new Error('CanRisk version ' + version + ' not supported');
+					// "##CanRisk 2.0;OVARY2=y;MAST2=y": the surgery of the index case
+					line.split(';').slice(1).forEach(function(op) { if(op.split('=').length === 2) header.push(op); });
+				} else if(line.indexOf('CanRisk') < 0 && line.indexOf('##FamID') !== 0) header.push(line.replace('##', ''));
+				return;
 			}
-	
-			let delim = /\t/;
-			if(ln.indexOf('\t') < 0) {
-				delim = /\s+/;
-				console.log("NOT TAB DELIM");
-			}
-			let attr = $.map(ln.split(delim), function(val, _i){return val.trim();});
-	
-			if(attr.length > 1) {
-				if(attr.length !== ncol[version-1]) {
-					console.error(ln, attr);
-					throw new Error('Line '+(i+1)+': found number of columns '+attr.length+'; expected '+ncol[version-1]+' for CanRisk version '+version);
-				}
-				let indi = {
-					'famid': attr[0],
-					'display_name': attr[1],
-					'name':	attr[3],
-					'sex': attr[6],
-					'status': attr[8]
-				};
-				if(attr[2] == 1) indi.proband = true;
-				if(attr[4] !== "0") indi.father = attr[4];
-				if(attr[5] !== "0") indi.mother = attr[5];
-				if(attr[7] !== "0") indi.mztwin = attr[7];
-				if(attr[9] !== "0") indi.age = attr[9];
-				if(attr[10] !== "0") indi.yob = attr[10];
-	
-				let idx = 11;
-				$.each(cancers, function(cancer, diagnosis_age) {
-					// Age at 1st cancer or 0 = unaffected, AU = unknown age at diagnosis (affected unknown)
-					if(attr[idx] !== "0") {
-						indi[diagnosis_age] = attr[idx];
-					}
-					idx++;
-				});
-	
-				if(attr[idx++] !== "0") indi.ashkenazi = 1;
-				// BRCA1, BRCA2, PALB2, ATM, CHEK2, .... genetic tests
-				// genetic test type, 0 = untested, S = mutation search, T = direct gene test
-				// genetic test result, 0 = untested, P = positive, N = negative
-				for(let j=0; j<gt.length; j++) {
-					let gene_test = attr[idx].split(":");
-					// version 4 tells a heterozygous from a homozygous carrier: GeneTree records a carrier
-					if(gene_test[1] === 'HET' || gene_test[1] === 'HOM') gene_test[1] = 'P';
-					if(gene_test[0] !== '0') {
-						if((gene_test[0] === 'S' || gene_test[0] === 'T') && (gene_test[1] === 'P' || gene_test[1] === 'N'))
-							indi[gt[j] + '_gene_test'] = {'type': gene_test[0], 'result': gene_test[1]};
-						else
-							console.warn('UNRECOGNISED GENE TEST ON LINE '+ (i+1) + ": " + gene_test[0] + " " + gene_test[1]);
-					}
-					idx++;
-				}
-				// status, 0 = unspecified, N = negative, P = positive
-				let path_test = attr[idx].split(":");
-				for(let j=0; j<path_test.length; j++) {
-					if(path_test[j] !== '0') {
-						if(path_test[j] === 'N' || path_test[j] === 'P')
-							indi[pathology_tests[j] + '_bc_pathology'] = path_test[j];
-						else
-							console.warn('UNRECOGNISED PATHOLOGY ON LINE '+ (i+1) + ": " +pathology_tests[j] + " " +path_test[j]);
-					}
-				}
-				ped.unshift(indi);
-			}
-		}
-		return [hdr, ped];
-	}
-
-	get_pedigree=function(dataset, famid, meta, isanon, version) { //Write CanRisk File
-		// version 2, or 4 when HOXB13 was tested: it has no column before
-		if(!version) version = (dataset || []).some(function(p) { return p.hoxb13_gene_test; }) ? 4 : 2;
-		if(typeof withoutNoChildren === 'function') dataset = withoutNoChildren(dataset);  // "SansEnfant": not a person
-		let cancers = cancers_canrisk //language dependant
-
-		let RISK_FACTOR_STORE = new Object();
-
-		let msg = "##CanRisk " + (version === 4 ? "4" : version + ".0");
-		if(!famid) {
-			famid = "XXXX";
-		}
-		if(meta) {
-			msg += meta;
-		}
-		if(typeof isanon === 'undefined') {
-			isanon = true;
-		}
-		// array of individuals excluded from the calculation
-		let excl = $.map(dataset, function(p, _i){return 'exclude' in p && p.exclude ? p.name : null;});
-
-		// female risk factors
-		let probandIdx  = pedigree_util.getProbandIndex(dataset);
-		let sex = 'F';
-		if(probandIdx !== undefined) {	// 0 too: the index case is often the first
-			sex = dataset[probandIdx].sex;
-		}
-
-		if(sex !== 'M') {
-			let menarche    = dataset[probandIdx]['menarche'];
-			let parity      = dataset[probandIdx]['parity'];
-			let first_birth = dataset[probandIdx]['first_birth'];
-			let oc_use      = dataset[probandIdx]['oc_use'];
-			let mht_use     = dataset[probandIdx]['mht_use'];
-			let bmi         = dataset[probandIdx]['bmi'];
-			let alcohol     = dataset[probandIdx]['alcohol'];
-			let menopause   = dataset[probandIdx]['menopause'];
-			let mdensity    = dataset[probandIdx]['mdensity'];
-			let hgt         = dataset[probandIdx]['hgt'];
-			let tl          = dataset[probandIdx]['tl'];
-			let endo        = dataset[probandIdx]['endo'];
-
-			if(menarche !== undefined)
-				msg += "\n##menarche="+menarche;
-			if(parity !== undefined)
-				msg += "\n##parity="+parity;
-			if(first_birth !== undefined)
-				msg += "\n##first_live_birth="+first_birth;
-			if(oc_use !== undefined)
-				msg += "\n##oc_use="+oc_use;
-			if(mht_use !== undefined)
-				msg += "\n##mht_use="+mht_use;
-			if(bmi !== undefined)
-				msg += "\n##BMI="+bmi;
-			if(alcohol !== undefined)
-				msg += "\n##alcohol="+alcohol;
-			if(menopause !== undefined)
-				msg += "\n##menopause="+menopause;
-			if(mdensity !== undefined)
-				msg += "\n##birads="+mdensity;
-			if(hgt !== undefined)
-				msg += "\n##height="+hgt;
-			if(tl !== undefined)
-				if(tl !== "n" && tl !== "N")
-					msg += "\n##TL=Y";
-				else
-					msg += "\n##TL=N";
-
-			if(endo !== undefined)
-				msg += "\n##endo="+endo;
-		}
-		msg += "\n##FamID\tName\tTarget\tIndivID\tFathID\tMothID\tSex\tMZtwin\tDead\tAge\tYob\tBC1\tBC2\tOC\tPRO\tPAN\tAshkn"
-
-		let gt = canriskGenes(version);
-		for(let i=0; i<gt.length; i++) {
-			msg += "\t"+gt[i].toUpperCase();
-		}
-		msg += "\tER:PR:HER2:CK14:CK56";
-
-		for(let i=0; i<dataset.length; i++) {
-			let p = dataset[i];
-			if($.inArray(p.name, excl) != -1) {
-				console.log('EXCLUDE: '+p.name);
-				continue;
-			}
-
-			msg += '\n'+famid+'\t';		
-			// max 13 chars
-			if(isanon)
-				msg += i+'\t';													// display_name (ANONIMISE) max 8 chars
-			else
-				msg += (p.display_name ? p.display_name : "NA")+'\t';
-			msg += ('proband' in p ? '1' : 0)+'\t';
-			msg += p.name+'\t';													// max 7 chars
-			msg += ('father' in p && !('noparents' in p) && ($.inArray(p.mother, excl) == -1)? p.father : 0)+'\t';	// max 7 chars
-			msg += ('mother' in p && !('noparents' in p) && ($.inArray(p.mother, excl) == -1)? p.mother : 0)+'\t';	// max 7 chars
-			msg += p.sex+'\t';
-			msg += ('mztwin' in p ? p.mztwin : 0)+'\t'; 						// MZtwin
-			msg += ('status' in p ? p.status : 0)+'\t';							// current status: 0 = alive, 1 = dead
-			msg += ('age' in p && p.age!=='' ? p.age : 0)+'\t';								// Age at last follow up or 0 = unspecified
-			msg += ('yob' in p && p.yob!=='' ? p.yob : 0)+'\t';								// YOB or 0 = unspecified
-
-			$.each(cancers, function(cancer, diagnosis_age) {
-				// Age at 1st cancer or 0 = unaffected, AU = unknown age at diagnosis (affected unknown)
-				if(diagnosis_age in p) {
-					// the same cancer twice ("56, 62"): the first
-					let a = (typeof firstDiagnosisAge === 'function' ? firstDiagnosisAge(p[diagnosis_age]) : p[diagnosis_age]);
-					msg += (a !== '' && a != null ? a : 'AU')+'\t';
-				} else
-					msg += '0\t';
+			let cells = line.split(line.indexOf('\t') >= 0 ? /\t/ : /\s+/).map(function(c) { return c.trim(); });
+			if(cells.length < 2) return;
+			if(cells.length !== CANRISK_COLUMNS[version])
+				throw new Error('Line ' + (at+1) + ': found number of columns ' + cells.length + '; expected ' + CANRISK_COLUMNS[version] + ' for CanRisk version ' + version);
+			let p = {famid: cells[0], display_name: cells[1], name: cells[3], sex: cells[6], status: cells[8]};
+			if(cells[2] == 1) p.proband = true;
+			[['father', 4], ['mother', 5], ['mztwin', 7], ['age', 9], ['yob', 10]].forEach(function(f) {
+				if(cells[f[1]] !== '0') p[f[0]] = cells[f[1]];
 			});
+			let col = 11;
+			Object.keys(cancers_canrisk).forEach(function(c) {
+				if(cells[col] !== '0') p[cancers_canrisk[c]] = cells[col];
+				col++;
+			});
+			if(cells[col++] !== '0') p.ashkenazi = 1;
+			canriskGenes(version).forEach(function(gene) {
+				let t = cells[col++].split(':'), type = t[0], result = t[1];
+				if(result === 'HET' || result === 'HOM') result = 'P';	// version 4: a carrier, homozygous or not
+				if(type === '0') return;
+				if((type === 'S' || type === 'T') && (result === 'P' || result === 'N')) p[gene + '_gene_test'] = {type: type, result: result};
+				else console.warn('UNRECOGNISED GENE TEST ON LINE ' + (at+1) + ': ' + type + ' ' + result);
+			});
+			cells[col].split(':').forEach(function(v, k) {
+				if(v === '0') return;
+				if(v === 'N' || v === 'P') p[PATHOLOGY_TESTS[k] + '_bc_pathology'] = v;
+				else console.warn('UNRECOGNISED PATHOLOGY ON LINE ' + (at+1) + ': ' + PATHOLOGY_TESTS[k] + ' ' + v);
+			});
+			people.unshift(p);
+		});
+		return [header, people];
+	};
 
-			// Ashkenazi status, 0 = not Ashkenazi, 1 = Ashkenazi
-			msg += ('ashkenazi' in p ? p.ashkenazi : 0)+'\t';
+	// The family -> the text of a CanRisk file. famid: the first column ("XXXX" if none); meta: added to the first
+	// line (";OVARY2=y"); isanon: the names replaced by numbers (default); version: 2, or 4 when HOXB13 was tested.
+	// The risk factors of a woman index case in "##" lines. People excluded (exclude) are left out, and their
+	// children written without parents.
+	get_pedigree = function(dataset, famid, meta, isanon, version) {
+		if(!version) version = (dataset || []).some(function(p) { return p.hoxb13_gene_test; }) ? 4 : 2;
+		if(typeof withoutNoChildren === 'function') dataset = withoutNoChildren(dataset);	// "SansEnfant": not a person
+		famid = famid || 'XXXX';
+		if(isanon === undefined) isanon = true;
+		let excluded = dataset.filter(function(p) { return p.exclude; }).map(function(p) { return p.name; });
+		let out = ['##CanRisk ' + (version === 4 ? '4' : version + '.0') + (meta || '')];
 
-			for(let j=0; j<gt.length; j++) {
-				if(gt[j]+'_gene_test' in p &&
-				p[gt[j]+'_gene_test']['type'] !== '-' &&
-				p[gt[j]+'_gene_test']['result'] !== '-') {
-					msg += p[gt[j]+'_gene_test']['type'] + ':';
-					msg += p[gt[j]+'_gene_test']['result'] + '\t';
-				} else {
-					msg += '0:0\t';		// type, 0=untested, S=mutation search, T=direct gene test
-										// result, 0=untested, P=positive, N=negative
-				}
-			}
-			
-
-			for(let j=0; j<PATHOLOGY_TESTS.length; j++) {
-				// status, 0 = unspecified, N = negative, P = positive
-				if(PATHOLOGY_TESTS[j]+'_bc_pathology' in p) {
-					msg += p[PATHOLOGY_TESTS[j]+'_bc_pathology'];
-					console.log('pathology '+p[PATHOLOGY_TESTS[j]+'_bc_pathology']+' for '+p.display_name);
-				} else {
-					msg += '0';
-				}
-				if(j<(PATHOLOGY_TESTS.length-1))
-					msg += ":";
-			}
-		
+		let at = family.probandIndex(dataset), index = (at === undefined ? null : dataset[at]);
+		if(index && index.sex !== 'M') {
+			[['menarche', 'menarche'], ['parity', 'parity'], ['first_birth', 'first_live_birth'], ['oc_use', 'oc_use'],
+			 ['mht_use', 'mht_use'], ['bmi', 'BMI'], ['alcohol', 'alcohol'], ['menopause', 'menopause'],
+			 ['mdensity', 'birads'], ['hgt', 'height']].forEach(function(f) {
+				if(index[f[0]] !== undefined) out.push('##' + f[1] + '=' + index[f[0]]);
+			});
+			if(index.tl !== undefined) out.push('##TL=' + (index.tl === 'n' || index.tl === 'N' ? 'N' : 'Y'));
+			if(index.endo !== undefined) out.push('##endo=' + index.endo);
 		}
 
-		// console.log(msg, RISK_FACTOR_STORE);
-		// alert(msg, RISK_FACTOR_STORE);
-		return msg;
-	}
+		let genes = canriskGenes(version);
+		out.push(['##FamID', 'Name', 'Target', 'IndivID', 'FathID', 'MothID', 'Sex', 'MZtwin', 'Dead', 'Age', 'Yob',
+			'BC1', 'BC2', 'OC', 'PRO', 'PAN', 'Ashkn'].concat(genes.map(function(g) { return g.toUpperCase(); }), 'ER:PR:HER2:CK14:CK56').join('\t'));
+
+		let given = function(v) { return v !== undefined && v !== '' ? v : 0; };
+		dataset.forEach(function(p, i) {
+			if(excluded.indexOf(p.name) >= 0) return;
+			let parents = ('mother' in p && 'father' in p && !('noparents' in p) &&
+				excluded.indexOf(p.mother) < 0 && excluded.indexOf(p.father) < 0);
+			let row = [famid, isanon ? i : (p.display_name || 'NA'), 'proband' in p ? '1' : 0, p.name,
+				parents ? p.father : 0, parents ? p.mother : 0, p.sex,
+				'mztwin' in p ? p.mztwin : 0, 'status' in p ? p.status : 0, given(p.age), given(p.yob)];
+			Object.keys(cancers_canrisk).forEach(function(c) {
+				let key = cancers_canrisk[c];
+				if(!(key in p)) { row.push('0'); return; }
+				// the same cancer twice ("56, 62"): the first; no age: AU
+				let a = (typeof firstDiagnosisAge === 'function' ? firstDiagnosisAge(p[key]) : p[key]);
+				row.push(a !== '' && a != null ? a : 'AU');
+			});
+			row.push('ashkenazi' in p ? p.ashkenazi : 0);
+			genes.forEach(function(g) {
+				let t = p[g + '_gene_test'];
+				row.push(t && t.type !== '-' && t.result !== '-' ? t.type + ':' + t.result : '0:0');
+			});
+			row.push(PATHOLOGY_TESTS.map(function(k) { return (k + '_bc_pathology') in p ? p[k + '_bc_pathology'] : '0'; }).join(':'));
+			out.push(row.join('\t'));
+		});
+		return out.join('\n');
+	};
 
 	get_non_anon_pedigree=function(dataset, meta) {
 		return get_pedigree(dataset, undefined, meta, false);
