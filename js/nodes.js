@@ -106,6 +106,12 @@
 		else $ed.dialog('close');
 	};
 
+	// the name of a disease of the legend in the language of the page ("Breast cancer", "Cancer du sein"), else its key
+	function diseaseName(type) {
+		var names = (typeof dicoD === 'function' ? dicoD() : {});
+		return capitaliseFirstLetter(names[String(type).toLowerCase()] || String(type).replace(/_/g, ' '));
+	}
+
 	function capitaliseFirstLetter(string) {
 	    return string.charAt(0).toUpperCase() + string.slice(1);
 	}
@@ -231,7 +237,7 @@ h += "<div class='nm-section'>" + esc(lang.diagnosticAge) + "</div><div class='n
 			var noage = diagnosis_age === '';
 			rows[filled || noage ? 'filled' : 'empty'] += "<label class='nm-disease" + (filled || noage ? " nm-filled" : "") + "'>" +
 			     "<i class='nm-dot' style='background:" + esc(v.colour) + "'></i>" +
-			     "<span>" + esc(capitaliseFirstLetter(v.type.replace("_", " "))) + "</span>" +
+			     "<span>" + esc(diseaseName(v.type)) + "</span>" +
 			     "<input class='nm-input' id='id_" + esc(v.type) + "_diagnosis_age_0' max='110' min='0' name='" + esc(v.type) + "_diagnosis_age_0' type='" +
 			     // the same disease twice ("56, 62") does not fit a number field
 			     (filled && String(diagnosis_age).indexOf(',') >= 0 ? "text" : "number") + "' value='" + esc(filled ? diagnosis_age : "") + "'" +

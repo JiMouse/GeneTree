@@ -4,6 +4,7 @@
 //   gtToolbar.add(opts)            the buttons, in #opts.btn_target, and what they do
 //   gtToolbar.update(opts)         Undo and Redo greyed out when there is nothing to undo or redo
 //   gtToolbar.newFamily(opts)      the history forgotten, a new family: the index case and his/her parents
+//   gtToolbar.retitle(opts)        the titles of the buttons in the language of the page
 //   gtToolbar.isFullscreen()       the drawing is full screen
 (function(gtToolbar, $) {
 
@@ -20,14 +21,21 @@
 	function words() { return (typeof title !== 'undefined' && title) || {}; }
 
 	gtToolbar.add = function(opts) {
-		var bar = target(opts), t = words();
+		var bar = target(opts);
 		BUTTONS.forEach(function(b) {
-			var icon = $('<i class="fa fa-lg" aria-hidden="true"></i>').addClass(b[0]).attr('title', t[b[1]] || '');
+			var icon = $('<i class="fa fa-lg" aria-hidden="true"></i>').addClass(b[0]);
 			if(b[2]) icon.attr('id', b[2]);
-			bar.append($('<li></li>').append('&nbsp;', icon));
+			bar.append($('<span class="gt-history-btn"></span>').append('&nbsp;', icon));	// side by side
 		});
+		gtToolbar.retitle(opts);
 		bar.find('.fa-th').toggle(!!(opts.dataset && ptree.hasPositions(opts.dataset)));
 		listen(opts);
+	};
+
+	// the titles of the buttons in the language of the page (again after a change of language)
+	gtToolbar.retitle = function(opts) {
+		var bar = target(opts), t = words();
+		BUTTONS.forEach(function(b) { bar.find('.' + b[0]).attr('title', t[b[1]] || ''); });
 	};
 
 	gtToolbar.isFullscreen = function() {
