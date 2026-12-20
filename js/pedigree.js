@@ -995,6 +995,10 @@
 		// GenoTree (js/relationship-geometry.js), from the positions of the people drawn. One path per couple and one
 		// per child, bound to the nodes as pedigreejs bound them ({mother, father}, {source, target}).
 		draw_lines(opts, ped, flattenNodes);
+		if(opts.edit && !opts.preview && !opts.measure_only && opts.layout !== 'tree' && typeof pedigree_layout !== 'undefined')
+			add_move(opts, ped, node, flattenNodes);
+		// "Réorganiser": shown while someone has been moved
+		$('#' + (opts.btn_target || 'pedigree_history') + ' .fa-th').toggle(ptree.hasPositions(opts.dataset));
 
 		// draw proband arrow
 		var probandIdx  = pedigree_util.getProbandIndex(opts.dataset);
@@ -1208,8 +1212,26 @@
 			if(d.data.hidden && d.data.father && d.data.mother) {
 				var f = byName[d.data.father.name], m = byName[d.data.mother.name];
 				var drop = L.drop[d.data.father.name + '|' + d.data.mother.name];
-				if(f && m) { d.x = (drop !== undefined ? offset + drop*unit : (f.x + m.x)/2); d.y = f.y; d.depth = f.depth; }
+				if(f && m) {
+					d.x = (drop !== undefined ? offset + drop*unit : (f.x + m.x)/2); d.y = f.y; d.depth = f.depth;
+					d.drop_t = (Math.abs(m.x - f.x) > 0.01 ? (d.x - f.x) / (m.x - f.x) : 0.5);	// where the line to the children leaves, between the partners
+				}
 			}
+		});
+		// people moved by hand (Position "dx,dy", in symbol sizes, as GenoTree's offsets): from their place in the
+		// layout; the line to a couple's children keeps its place between the partners
+		var S = opts.symbol_size, moved = false;
+		Object.keys(byName).forEach(function(n) {
+			var o = ptree.position(byName[n].data);
+			if(!o) return;
+			byName[n].x += o.dx*S;
+			byName[n].y += o.dy*S;
+			moved = true;
+		});
+		if(moved) flattenNodes.forEach(function(d) {
+			if(!(d.data.hidden && d.data.father && d.data.mother)) return;
+			var f = byName[d.data.father.name], m = byName[d.data.mother.name];
+			if(f && m) { d.x = f.x + (m.x - f.x)*d.drop_t; d.y = (f.y + m.y)/2; }
 		});
 		// people drawn twice (Bennett): the copy's place, in its sibship
 		var ghosts = {};
@@ -1221,6 +1243,75 @@
 		ptree.sibship_levels(flattenNodes, ghosts);
 	};
 	ptree.ghosts = {};
+
+	// A person moved by hand: Position "dx,dy" (in symbol sizes, from his/her place in the layout), as in the table
+	// and the file; GenoTree reads it as its offsets (_positions). null when not moved.
+	ptree.position = function(p) {
+		var m = p && typeof p.Position === 'string' && p.Position.match(/^\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*$/);
+		if(!m) return null;
+		var dx = parseFloat(m[1]), dy = parseFloat(m[2]);
+		return (dx || dy) ? {dx: dx, dy: dy} : null;
+	};
+	ptree.setPosition = function(p, dx, dy) {
+		var r = function(v) { return Math.round(v*100)/100; };
+		dx = r(dx); dy = r(dy);
+		if(Math.abs(dx) < 0.01 && Math.abs(dy) < 0.01) delete p.Position;
+		else p.Position = dx + ',' + dy;
+	};
+	ptree.hasPositions = function(dataset) { return (dataset || []).some(function(p) { return !!ptree.position(p); }); };
+
+	// Moving people on the drawing (GeneTree's layout only): a person dragged, with the people selected with him/her
+	// (Ctrl+click), the lines following; at the end, their Position, one step of Undo. A click without moving stays
+	// a click (floating menu).
+	function add_move(opts, ped, node, flattenNodes) {
+		var S = opts.symbol_size, start = null;
+		var couples = flattenNodes.filter(function(d) { return d.data.hidden && d.data.father && d.data.mother; });
+		var byName = {};
+		flattenNodes.forEach(function(d) { if(!d.data.hidden) byName[d.data.name] = d; });
+		var gOf = function(name) { return node.filter(function(d) { return !d.data.hidden && d.data.name === name; }); };
+		var redrawLines = function() {
+			couples.forEach(function(c) {
+				var f = byName[c.data.father.name], m = byName[c.data.mother.name];
+				if(f && m && c.drop_t !== undefined) { c.x = f.x + (m.x - f.x)*c.drop_t; c.y = (f.y + m.y)/2; }
+			});
+			ped.selectAll('path.partner, path.link').remove();
+			draw_lines(opts, ped, flattenNodes);
+		};
+		node.filter(function(d) { return !d.data.hidden && !d.data.no_children; }).call(d3.drag()
+			.filter(function() { return !d3.event.button && !d3.event.ctrlKey && !d3.event.metaKey && !(typeof NodeMenu !== 'undefined' && NodeMenu.isLinking && NodeMenu.isLinking()); })
+			.clickDistance(4)
+			.on('start', function(d) {
+				var sel = ptree.selected_names ? ptree.selected_names(opts) : [];
+				var names = (sel.indexOf(d.data.name) >= 0 ? sel : [d.data.name]).filter(function(n) { return byName[n]; });
+				start = {names: names, from: names.map(function(n) { return {x: byName[n].x, y: byName[n].y}; }), dx: 0, dy: 0};
+			})
+			.on('drag', function() {
+				if(!start) return;
+				start.dx += d3.event.dx; start.dy += d3.event.dy;
+				if(!start.moving && Math.hypot(start.dx, start.dy) < 4) return;
+				if(!start.moving) { start.moving = true; if(typeof NodeMenu !== 'undefined' && NodeMenu.close) NodeMenu.close(); }
+				start.names.forEach(function(n, i) {
+					var d = byName[n];
+					d.x = start.from[i].x + start.dx; d.y = start.from[i].y + start.dy;
+					gOf(n).attr('transform', 'translate(' + d.x + ',' + d.y + ')');
+				});
+				redrawLines();
+			})
+			.on('end', function() {
+				var s = start;
+				start = null;
+				if(!s || !s.moving) return;
+				// as the other edits of the drawing: on a copy of the family as it is in the history
+				var dataset = ptree.copy_dataset(pedcache.current(opts));
+				s.names.forEach(function(n) {
+					var p = pedigree_util.getNodeByName(dataset, n), o = ptree.position(p) || {dx: 0, dy: 0};
+					if(p) ptree.setPosition(p, o.dx + s.dx/S, o.dy + s.dy/S);
+				});
+				opts.dataset = dataset;
+				ptree.rebuild(opts);
+				$(document).trigger('fhChange', [opts]);
+			}));
+	}
 	// where the line from the parents ends: the copy of someone drawn twice, otherwise the person
 	function link_target(opts, d) {
 		var g = (ptree.ghosts[opts.targetDiv] || {})[d.target.data.name];

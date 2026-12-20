@@ -675,6 +675,7 @@ var title = {
 
     //undo_redo_refresh.js
     center:"Centrer l'arbre",
+    rearrange:"Réorganiser : remettre à leur place les personnes déplacées",
     fullScreen:"Plein écran"
 };
 
