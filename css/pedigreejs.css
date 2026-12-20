@@ -2,12 +2,6 @@
 .disabled {
 	color: grey;
 }
-.popup_selection, .addpartner, .addparents, .delete, .settings {
-	cursor: pointer;
-}
-.addsibling, .addchild {
-	cursor: default;
-}
 
 /* ---------- floating menu of a person (js/node-menu.js) ---------- */
 .nm-menu {

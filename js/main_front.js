@@ -120,13 +120,6 @@ function autRenderer2(instance, td, row, col, prop, value, cellProperties) {
 //-----------------------------------
 
 //---Pedigreejs variables---
-if(utils.isIE() || utils.isEdge()) {
-    //<!-- canvg used to convert svf to png image -->
-    // added as an element: document.write is ignored in a deferred script
-    var canvgScript = document.createElement('script');
-    canvgScript.src = 'package/vendor/canvg/canvg.min.js';
-    document.head.appendChild(canvgScript);
-}
 
 var opts = {
     'targetDiv': 'pedigree',
@@ -209,7 +202,7 @@ var PedigreeArea = (function () {
 if (PedigreeArea) {
     opts.width = PedigreeArea.width();
     opts.height = PedigreeArea.height();
-    opts.editor_dock = '#pedigree_side';      // js/widgets.js: a click on a person opens the editor there
+    opts.editor_dock = '#pedigree_side';      // js/nodes.js: a click on a person opens the editor there
 }
 
 // Format A4 and labels of the drawing (tool page): the user's last choice, kept in the browser
@@ -252,7 +245,7 @@ $(document).ready(function() {
                     data = Formatboadicea(event.target.result);
                 } else if(event.target.result.indexOf("##") === 0 && event.target.result.indexOf("CanRisk") !== -1) {
                     //load pedigreeJS
-                    let canrisk_data = io.readCanRiskFile(event.target.result);
+                    let canrisk_data = readCanRisk(event.target.result);
                     risk_factors = canrisk_data[0]; //to add as new key
                     content = canrisk_data[1];
                     content = FormatToTable(content);
@@ -1277,12 +1270,12 @@ $(document).ready(function() {
                 if (opts.a4) redrawA4(keepZoom);
             });
         };
-        // size of the text of the drawing once printed on an A4 page in landscape (io.print_pedigree)
+        // size of the text of the drawing once printed on an A4 page in landscape (gtExport.printPedigree)
         window.updateA4Info = function () {
             var info = $('#a4_info'), live = $('#' + opts.targetDiv + ' .diagram').get(0);
             var text = $('#' + opts.targetDiv + ' text.ped_label').filter(function () { return $(this).text().trim() !== ''; }).get(0);
             var bb = null;
-            try { bb = live && io.drawn_bounds(live); } catch (e) {}
+            try { bb = live && gtExport.drawnBounds(live); } catch (e) {}
             if (!bb || !text) { info.text('').removeClass('a4-small'); return; }
             var px = parseFloat(window.getComputedStyle(text).fontSize);
             var legend = opts.print_legend ? (ptree.legends[opts.targetDiv] || []) : [];

@@ -1,4 +1,4 @@
-// GeneTree: saving the person editor of the drawing (js/widgets.js, #person_details) into the family.
+// GeneTree: saving the person editor of the drawing (js/nodes.js, #person_details) into the family.
 // Written for GeneTree (it replaces pedigreejs's pedigree_form). Each change of a field saves the whole editor:
 // one step of Undo.
 //
@@ -24,7 +24,7 @@
 		// the fields shown: names, dates, ages, comment and the other details; the ages at diagnosis "<disease>_diagnosis_age_0"
 		$form.find('input[type=text]:visible, input[type=number]:visible').not('.nm-name-part').each(function() {
 			var f = $(this);
-			if(!this.name || f.data('invalid')) return;		// not usable: the person's value is kept (js/widgets.js)
+			if(!this.name || f.data('invalid')) return;		// not usable: the person's value is kept (js/nodes.js)
 			var key = /_diagnosis_age_0$/.test(this.name) ? this.name.slice(0, -2) : this.name;
 			var value = f.val();
 			if(value) person[key] = value;
