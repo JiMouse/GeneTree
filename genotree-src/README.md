@@ -28,6 +28,8 @@ npm run test:layout  # layout of the pedigree, without a browser: complex_exampl
 npm run test:free-text  # free-text family history, without a browser
 ```
 
+The built pages carry a Content-Security-Policy, as GeneTree's pages: they load only GenoTree's own files, send nothing to another site and run no inline script. `vite.config.js` adds it at `npm run build` only, since `npm run dev` needs an inline script for its hot reload; `public/medecin.html` has its own. `../tests/genotree/csp.js` checks that nothing is refused.
+
 Publishing is automatic: on every push to `master`, the GitHub Action `../.github/workflows/pages.yml` runs `npm ci && npm run build`, and publishes `dist/` as `genotree/` with the rest of GeneTree. To add a tool, add it to `VIEWS` in `src/main.jsx`, to `TOOLS` in `src/HomePage.jsx` and to `STATIC_PAGES` in `src/config/staticMode.js`. Then add an HTML page like `tool.html`, and add it to `build.rollupOptions.input` in `vite.config.js`.
 
 ## Features
