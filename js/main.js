@@ -330,8 +330,8 @@ function UpdateOptions(o,i) {
         return;
     }
     var content = o[i][ "Option" ],
-        options1 = [lang.miscarriage, lang.termination, lang.adopted_in, lang.stillbirth],
-        output1 = ['miscarriage', 'termination', 'adopted_in', 'stillbirth'];
+        options1 = [lang.miscarriage, lang.termination, lang.adopted_in, lang.stillbirth, lang.ectopic],
+        output1 = ['miscarriage', 'termination', 'adopted_in', 'stillbirth', 'ectopic'];
 
     if (content != "" && content != null && typeof(content) !="undefined"){
         for (var j = 0; j < options1.length; j++) {
@@ -374,8 +374,9 @@ function FormatToTable(JSONData) {
             if(obj[i].hasOwnProperty('mztwin')) opt =  lang.mztwin;
             if(obj[i].hasOwnProperty('dztwin')) opt =  lang.dztwin;
             // an ongoing pregnancy: a person of unknown sex who is not a pregnancy loss (a miscarriage is of unknown sex too)
-            if(obj[i].sex == 'U' && !obj[i].miscarriage && !obj[i].termination && !obj[i].stillbirth) opt =  lang.pregnancy;
+            if(obj[i].sex == 'U' && !obj[i].miscarriage && !obj[i].termination && !obj[i].stillbirth && !obj[i].ectopic) opt =  lang.pregnancy;
             if(obj[i].stillbirth) opt = lang.stillbirth;
+            if(obj[i].ectopic) opt = lang.ectopic;   // ectopic pregnancy (GEU)
             if(obj[i].no_children) opt = lang.no_children;
             return opt;
         }
@@ -398,7 +399,7 @@ function FormatToTable(JSONData) {
 
         //save all other fields in other object
         const toRemove = new Set(['famid','display_name','name','father','mother','sex', 'affected', 'status','yob','age'
-                                    ,'proband','top_level','noparents','miscarriage','termination','adopted_in','mztwin','dztwin'
+                                    ,'proband','top_level','noparents','miscarriage','termination','adopted_in','mztwin','dztwin','ectopic'
                                     , 'Option', 'level', 'no_children']);
         let otherKeys = keys.filter( x => !toRemove.has(x) && !isDiagnosisKey(x) );
         let otherObj = {};

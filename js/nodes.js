@@ -366,7 +366,7 @@
 		h += "<div class='nm-warn' id='id_dx_warn' role='alert' style='display:none'></div>";
 
 		// pregnancy and adoption: chips
-		var switches = ["adopted_in", "adopted_out", "miscarriage", "stillbirth", "termination"];
+		var switches = ["adopted_in", "adopted_out", "miscarriage", "stillbirth", "termination", "ectopic"];
 		h += "<div class='nm-section'>" + esc(lang.ed_pregnancy) + "</div><div class='nm-chips'>";
 		for(var iswitch=0; iswitch<switches.length; iswitch++){
 			var attr = switches[iswitch];
@@ -393,9 +393,49 @@
 		h += choice('copy_number', ['het', 'hom', 'compound_het'], 'nm-copy');
 		h += "<div class='nm-grid2'>" + choice('gender_identity', ['TM', 'TF', 'NB', 'GNC']) + choice('donor_type', ['egg', 'sperm', 'embryo', 'surrogate']) + "</div>";
 
+		// the couples of the person (as in GenoTree): divorced or separated (Bennett: two strokes on the line of the
+		// couple), consanguineous (a double line). A couple related in the tree is consanguineous without the box.
+		var ds = gtHistory.current(opts) || opts.dataset || [];
+		var mates = gtNodes.partnersOf(ds, p.name);
+		if (mates.length) {
+			h += "<div class='nm-section'>" + esc(lang.ed_couples) + "</div>";
+			mates.forEach(function (q) {
+				var auto = family.consanguineous(ds, p.name, q.name);
+				h += "<div class='nm-couple' data-partner='" + esc(q.name) + "'><span class='nm-couple-name'>" + esc(q.display_name || q.name) + "</span>" +
+				     "<label class='nm-chip'><input type='checkbox' class='nm-couple-box' data-field='divorced'" +
+				     (gtNodes.coupleFlag(ds, p.name, q.name, 'divorced') ? " checked" : "") + "><span>" + esc(lang.ed_divorced) + "</span></label>" +
+				     "<label class='nm-chip" + (auto ? " nm-ro" : "") + "'" + (auto ? " title='" + esc(lang.ed_consang_auto) + "'" : "") + ">" +
+				     "<input type='checkbox' class='nm-couple-box' data-field='consanguineous'" +
+				     (auto || gtNodes.coupleFlag(ds, p.name, q.name, 'consanguineous') ? " checked" : "") + (auto ? " disabled" : "") +
+				     "><span>" + esc(lang.ed_consanguineous) + "</span></label></div>";
+			});
+		}
+
+		// genetic tests (as in GenoTree): any gene, its test (S: targeted, T: whole gene) and its result (P, N);
+		// "Panel négatif": the genes of the usual breast / ovarian panel, tested and negative. The genes of CanRisk
+		// are the same tests as in the box "Ajouter des informations" (key "<gene>_gene_test")
+		var tests = gtNodes.geneTests(p);
+		h += "<div class='nm-section'>" + esc(lang.ed_gene_tests) + "</div><div class='nm-genes'>";
+		tests.forEach(function (t) {
+			var opt = function (v, label, cur) { return "<option value='" + v + "'" + (cur === v ? " selected" : "") + ">" + esc(label) + "</option>"; };
+			h += "<div class='nm-gene' data-gene='" + esc(t.key) + "'><span class='nm-gene-name'>" + esc(t.gene) + "</span>" +
+			     "<select class='nm-input nm-gene-type' aria-label='" + esc(lang.ed_gene_type) + "'>" + opt('-', lang.ed_gene_type_unknown, t.type) +
+			     opt('S', lang.ed_gene_type_S, t.type) + opt('T', lang.ed_gene_type_T, t.type) + "</select>" +
+			     "<select class='nm-input nm-gene-result' aria-label='" + esc(lang.ed_gene_result) + "'>" + opt('-', lang.ed_gene_result_unknown, t.result) +
+			     opt('P', lang.ed_gene_result_P, t.result) + opt('N', lang.ed_gene_result_N, t.result) + "</select>" +
+			     "<button type='button' class='gt-icon-btn nm-gene-del' title='" + esc(lang.ed_dx_remove + ' : ' + t.gene) + "' aria-label='" + esc(lang.ed_dx_remove + ' : ' + t.gene) + "'>" +
+			     "<i class='fa fa-times' aria-hidden='true'></i></button></div>";
+		});
+		h += "<div class='nm-dx-add'><input class='nm-input nm-gene-new' type='text' id='id_gene_new' maxlength='20' autocomplete='off'" +
+		     " placeholder='" + esc(lang.ed_gene_new) + "' aria-label='" + esc(lang.ed_gene_new) + "'>" +
+		     "<button type='button' class='nm-btn' id='id_gene_add' title='" + esc(lang.ed_gene_add) + "' aria-label='" + esc(lang.ed_gene_add) + "'>" +
+		     "<i class='fa fa-plus' aria-hidden='true'></i></button></div>" +
+		     "<button type='button' class='nm-btn nm-full' id='id_gene_panel' title='" + esc(gtNodes.PANEL_GENES.join(', ')) + "'>" + esc(lang.ed_gene_panel) + "</button></div>";
+
 		$.merge(exclude, switches);
 		$.merge(exclude, MARKS);
 		$.merge(exclude, CHOICES);
+		$.merge(exclude, ['divorced', 'consanguineous']);
 
 		// other details (comment, name, date of birth…)
 		var other = "";
@@ -582,6 +622,57 @@
 			$('#id_dx_new').focus();
 		}
 		$('#id_dx_add').on('click', addDisease);
+
+		// the couple: divorced, consanguineous (one Undo step each)
+		$('#node_properties .nm-couple-box').on('change', function () {
+			var dataset = ptree.copy_dataset(gtHistory.current(opts));
+			gtNodes.setCoupleFlag(dataset, p.name, $(this).closest('.nm-couple').data('partner'), $(this).data('field'), this.checked);
+			opts.dataset = dataset;
+			ptree.rebuild(opts);
+			gtNodes.refreshEditor(opts, p.name);
+		});
+		// the genetic tests: one Undo step each change
+		function changeTests(fn) {
+			var dataset = ptree.copy_dataset(gtHistory.current(opts));
+			var person = family.get(dataset, p.name);
+			if (!person) return;
+			var was = JSON.stringify(person);
+			fn(person);
+			if (JSON.stringify(person) === was) return;
+			opts.dataset = dataset;
+			ptree.rebuild(opts);
+			gtNodes.refreshEditor(opts, p.name);
+		}
+		$('#node_properties .nm-gene select').on('change', function () {
+			var row = $(this).closest('.nm-gene'), key = row.data('gene');
+			var t = {type: row.find('.nm-gene-type').val(), result: row.find('.nm-gene-result').val()};
+			changeTests(function (person) { person[key] = t; });
+		});
+		$('#node_properties .nm-gene-del').on('click', function () {
+			var key = $(this).closest('.nm-gene').data('gene');
+			changeTests(function (person) { delete person[key]; });
+		});
+		function addGene() {
+			var gene = $.trim($('#id_gene_new').val());
+			if (!gene) { $('#id_gene_new').focus(); return; }
+			var key = gtNodes.geneKey(gene);
+			if (!key) return;
+			changeTests(function (person) {
+				if (!person[key] || typeof person[key] !== 'object') person[key] = {type: 'T', result: '-'};
+				else if (person[key].type === '-' && person[key].result === '-') person[key] = {type: 'T', result: '-'};
+			});
+			$('#id_gene_new').focus();
+		}
+		$('#id_gene_add').on('click', addGene);
+		$('#id_gene_new').on('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); addGene(); } });
+		$('#id_gene_panel').on('click', function () {
+			changeTests(function (person) {
+				gtNodes.PANEL_GENES.forEach(function (g) {
+					var key = gtNodes.geneKey(g), t = person[key];
+					if (!t || typeof t !== 'object' || (t.type === '-' && t.result === '-')) person[key] = {type: 'T', result: 'N'};
+				});
+			});
+		});
 		$('#id_dx_new, #id_dx_new_age').on('keydown', function (e) {
 			if (e.key === 'Enter') { e.preventDefault(); addDisease(); }
 		}).on('input', function () { $('#id_dx_new_warn').hide(); });
@@ -630,6 +721,64 @@
 		return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
 			.replace(/[_\s]+/g, ' ').replace(/[’]/g, "'").trim();
 	}
+
+	// ---- couples and genetic tests of the editor ----
+
+	// the partners of a person: the other parent of each of his/her children (a "SansEnfant" row too), in order
+	gtNodes.partnersOf = function (ds, name) {
+		var out = [], seen = {};
+		(ds || []).forEach(function (c) {
+			if (c.noparents) return;		// a partner placed with the parents of his/her partner: not their child
+			var other = c.father === name ? c.mother : (c.mother === name ? c.father : null);
+			if (!other || seen[other]) return;
+			var q = family.get(ds, other);
+			if (q) { seen[other] = true; out.push(q); }
+		});
+		return out;
+	};
+	// a flag of a couple, kept on the partners as GeneTree writes "divorced": the name of the other (a list for several)
+	function flagHas(p, field, other) {
+		var v = p && p[field];
+		if (v === true) return true;
+		return [].concat(v === undefined || v === null || v === false ? [] : v).map(String).indexOf(String(other)) >= 0;
+	}
+	gtNodes.coupleFlag = function (ds, a, b, field) {
+		return flagHas(family.get(ds, a), field, b) || flagHas(family.get(ds, b), field, a);
+	};
+	gtNodes.setCoupleFlag = function (ds, a, b, field, on) {
+		var A = family.get(ds, a), B = family.get(ds, b);
+		var drop = function (p, other) {
+			if (!p || p[field] === undefined) return;
+			var l = (p[field] === true ? [] : [].concat(p[field])).map(String).filter(function (x) { return x !== String(other); });
+			if (p[field] === true && gtNodes.partnersOf(ds, p.name).length > 1) {	// "true" (GenoTree): every partner but this one
+				l = gtNodes.partnersOf(ds, p.name).map(function (q) { return q.name; }).filter(function (x) { return String(x) !== String(other); });
+			}
+			if (l.length) p[field] = (l.length === 1 ? l[0] : l); else delete p[field];
+		};
+		drop(A, b); drop(B, a);
+		if (on && A) {
+			var l = [].concat(A[field] === undefined ? [] : A[field]);
+			l.push(b);
+			A[field] = (l.length === 1 ? l[0] : l);
+		}
+	};
+
+	// the usual panel of breast and ovarian cancer genes (GenoTree's "Panel négatif")
+	gtNodes.PANEL_GENES = ['BRCA1', 'BRCA2', 'PALB2', 'CHEK2', 'ATM', 'RAD51C', 'RAD51D', 'BRIP1'];
+	// "BRCA 2", "brca2" -> "brca2_gene_test"; null for what is not a gene name
+	gtNodes.geneKey = function (gene) {
+		var g = String(gene || '').toLowerCase().replace(/[^a-z0-9-]+/g, '').replace(/-/g, '');
+		return /^[a-z][a-z0-9]{0,14}$/.test(g) ? g + '_gene_test' : null;
+	};
+	// the genetic tests of a person: [{key, gene, type, result}], those of CanRisk without a test left out
+	gtNodes.geneTests = function (p) {
+		return Object.keys(p || {}).filter(function (k) {
+			var t = p[k];
+			return /_gene_test$/.test(k) && t && typeof t === 'object' && !(t.type === '-' && t.result === '-' );
+		}).map(function (k) {
+			return {key: k, gene: k.replace(/_gene_test$/, '').toUpperCase(), type: p[k].type || '-', result: p[k].result || '-'};
+		});
+	};
 
 	// the key of a disease typed ("Cancer du sein", "cancer sein", "épilepsie", "Maladie d'Alzheimer"): a disease
 	// of the list (dicoD), of the legend, of the family or of NeuroDev when it is the same words, else the text as the

@@ -121,6 +121,20 @@
 .nm-dot { width: 9px; height: 9px; border-radius: 50%; flex: none; box-shadow: 0 0 0 1px rgba(0, 0, 0, .08); }
 .nm-chip.nm-ro span { cursor: default; opacity: .8; }
 .nm-chip.nm-ro span:hover { background: inherit; }
+.nm-chip.nm-ro input:checked + span { background: #f1f5f9; border-color: #94a3b8; color: #475569; }
+/* the couples of the person editor (divorced, consanguineous) and the genetic tests (js/nodes.js) */
+.nm-couple { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-bottom: 4px; }
+.nm-couple-name { flex: 1 1 100%; font-size: 12px; font-weight: 600; color: #1e293b; }
+.nm-couple .nm-chip { margin: 0; }
+.nm-genes { display: flex; flex-direction: column; gap: 3px; }
+.nm-gene { display: flex; align-items: center; gap: 5px; padding: 2px 4px; border-radius: 8px; background: #f8fafc; }
+.nm-gene-name { flex: 1; min-width: 0; font-size: 12px; font-weight: 600; color: #1e293b; overflow: hidden; text-overflow: ellipsis; }
+.nm-gene .nm-input { flex: none; width: 92px; height: 26px; padding: 2px 4px; font-size: 12px; }
+.nm-gene .nm-gene-del { flex: none; width: 24px; border: 0; background: none; color: #94a3b8; border-radius: 6px; cursor: pointer; }
+.nm-gene .nm-gene-del:hover, .nm-gene .nm-gene-del:focus-visible { background: #fef2f2; color: #dc2626; }
+.nm-genes .nm-dx-add { margin: 2px 0 0; }
+.nm-genes #id_gene_new { flex: 1; min-width: 0; }
+#id_gene_panel { margin: 0 0 4px; font-size: 12px; }
 
 /* merging two people (js/node-menu.js, openMerge): the two people side by side, the details that differ */
 .nm-merge-intro, .nm-merge-note { font-size: 12px; color: #64748b; margin: 0 0 10px; }
