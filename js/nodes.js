@@ -558,15 +558,20 @@
 				return;
 			}
 			var type = gtNodes.diseaseKey(text, opts);
+			// an HPO sign or an Orphanet disease of the catalogue: also in the person's record, as the window
+			// "Phénotype HPO" records it (the window finds it under the name written, whatever its case or apostrophe)
+			var term = gtNodes.catalogTerm(text, gtNodes.knownDiseaseKey(text, opts));
 			var dataset = ptree.copy_dataset(gtHistory.current(opts));
 			var person = family.get(dataset, p.name);
 			if (!person) return;
+			var was = JSON.stringify(person);
 			var key = type + '_diagnosis_age', before = person[key];
 			// the same disease again with another age: a second diagnosis ("56, 62"), as in the table
 			if (before === undefined || before === '') person[key] = age;
 			else if (age !== '' && typeof splitDiagnosisAges === 'function' && splitDiagnosisAges(before).indexOf(age) < 0) person[key] = before + ', ' + age;
-			gtNodes.addToLegend(opts, type);
-			if (person[key] !== before) {
+			if (term) gtNodes.pinTerm(person, term, person[key]);
+			gtNodes.addToLegend(opts, type, true);
+			if (JSON.stringify(person) !== was) {
 				opts.dataset = dataset;
 				ptree.rebuild(opts);
 			}
@@ -611,6 +616,7 @@
 			var person = family.get(dataset, p.name);
 			if (!person || !((type + '_diagnosis_age') in person)) return;
 			delete person[type + '_diagnosis_age'];
+			gtNodes.unpinTerm(person, type);
 			opts.dataset = dataset;
 			ptree.rebuild(opts);
 			gtNodes.refreshEditor(opts, p.name);
@@ -629,6 +635,13 @@
 	// of the list (dicoD), of the legend, of the family or of NeuroDev when it is the same words, else the text as the
 	// table writes a disease typed in a cell, its first letter in lower case ("épilepsie", but "TDAH")
 	gtNodes.diseaseKey = function (text, opts) {
+		var k = gtNodes.knownDiseaseKey(text, opts);
+		if (k !== null) return k;
+		var s = String(text).trim().replace(/\s+/g, ' ');
+		return /^\S\S/.test(s) && s.charAt(1) === s.charAt(1).toLowerCase() ? s.charAt(0).toLowerCase() + s.slice(1) : s;
+	};
+	// the key of a disease already known by these words, else null
+	gtNodes.knownDiseaseKey = function (text, opts) {
 		var t = plain(text), names = (typeof dicoD === 'function' ? dicoD() : {});
 		var known = Object.keys(names).concat(
 			(opts && opts.diseases || []).map(function (d) { return d.type; }),
@@ -637,8 +650,7 @@
 			window.gtNeurodev ? [].concat.apply([], Object.keys(gtNeurodev.keyPairs()).map(function (f) { return gtNeurodev.keyPairs()[f]; })) : []);
 		for (var i = 0; i < known.length; i++)
 			if (plain(known[i]) === t || (names[known[i]] && plain(names[known[i]]) === t)) return known[i];
-		var s = String(text).trim().replace(/\s+/g, ' ');
-		return /^\S\S/.test(s) && s.charAt(1) === s.charAt(1).toLowerCase() ? s.charAt(0).toLowerCase() + s.slice(1) : s;
+		return null;
 	};
 
 	// the diseases written for someone of the family ("<key>_diagnosis_age")
@@ -657,15 +669,101 @@
 	// NeuroDev diagnosis, else a colour of the palette not yet used, else one at random as the table does
 	var PALETTE = ['#e6194b', '#3cb44b', '#4363d8', '#f58231', '#911eb4', '#42d4f4', '#f032e6', '#bfef45',
 	               '#469990', '#9a6324', '#800000', '#808000', '#000075', '#fabed4', '#dcbeff', '#aaffc3'];
-	gtNodes.addToLegend = function (opts, type) {
+	// fromEditor: added by the field of the editor, followed by Undo and Redo (gtNodes.syncLegend)
+	gtNodes.addToLegend = function (opts, type, fromEditor) {
 		if (opts.diseases.some(function (d) { return d.type === type; })) return false;
+		var added = editorDiseases();
 		var used = opts.diseases.map(function (d) { return String(d.colour).toLowerCase(); });
-		var colour = (window.gtNeurodev && gtNeurodev.colourOf(type)) ||
+		var colour = added[type] || (window.gtNeurodev && gtNeurodev.colourOf(type)) ||
 			PALETTE.filter(function (c) { return used.indexOf(c) < 0; })[0] ||
 			'#' + ('00000' + Math.floor(Math.random() * 16777215).toString(16)).slice(-6).toUpperCase();
 		opts.diseases = opts.diseases.concat([{type: type, colour: colour}]);
-		try { sessionStorage.setItem('diseases', JSON.stringify(opts.diseases)); } catch (e) { /* not kept for a reload */ }
+		if (fromEditor) { added[type] = colour; store(EDITOR_KEY, added); }
+		store('diseases', opts.diseases);
 		return true;
+	};
+
+	// the diseases the editor put in the legend, with their colours: {type: colour}, for the tab
+	var EDITOR_KEY = 'diseases_from_editor';
+	function editorDiseases() {
+		try { return JSON.parse(sessionStorage.getItem(EDITOR_KEY) || '{}') || {}; } catch (e) { return {}; }
+	}
+	function store(k, v) {
+		try { sessionStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* not kept for a reload */ }
+	}
+
+	// The legend follows the family drawn (Undo, Redo, the table): a disease the editor added leaves the legend once
+	// no one has it, and comes back, with its colour, when someone has it again. The others of the legend (the
+	// cancers, those added with "Modifier la légende") are left as they are. Called before each drawing.
+	gtNodes.syncLegend = function (opts) {
+		if (!opts || !opts.node_menu || !Array.isArray(opts.diseases) || !Array.isArray(opts.dataset)) return false;
+		var added = editorDiseases(), types = Object.keys(added);
+		if (!types.length) return false;
+		var has = function (t) { return opts.dataset.some(function (p) { return (t + '_diagnosis_age') in p; }); };
+		var changed = false, list = [];
+		opts.diseases.forEach(function (d) {
+			if (d.type in added && !has(d.type)) { added[d.type] = d.colour; changed = true; }   // its colour of now, for later
+			else list.push(d);
+		});
+		types.forEach(function (t) {
+			if (has(t) && !list.some(function (d) { return d.type === t; })) { list.push({type: t, colour: added[t]}); changed = true; }
+		});
+		if (!changed) return false;
+		opts.diseases = list;
+		store(EDITOR_KEY, added);
+		store('diseases', opts.diseases);
+		return true;
+	};
+	if (window.ptree && ptree.build) {
+		var build = ptree.build;
+		ptree.build = function (o) {
+			gtNodes.syncLegend(o);
+			return build.apply(this, arguments);
+		};
+	}
+
+	// ---------- HPO signs and Orphanet diseases of the catalogue ----------
+
+	function catalog() { return window.GeneTreePhenotype && GeneTreePhenotype.isLoaded() ? GeneTreePhenotype : null; }
+	function sameText(a, b) { var E = catalog(); return !!E && E.normalizeText(a) === E.normalizeText(b); }
+
+	// The term of the catalogue for a disease typed, when the catalogue is loaded: {kind, id, labelFr, labelEn}.
+	// known: the key of a disease already known by these words (gtNodes.knownDiseaseKey), or null. A cancer of the list
+	// is not a term; a NeuroDev diagnosis or a disease of the family written as the term ("Épilepsie") is.
+	gtNodes.catalogTerm = function (text, known) {
+		var E = catalog(), t = E && E.resolveByLabel(text);
+		if (!t || (t.kind !== 'hpo' && t.kind !== 'orpha')) return null;
+		if (known !== null && known !== undefined && !sameText(known, t.labelFr) && !sameText(known, t.labelEn)) return null;
+		return {kind: t.kind, id: t.id, labelFr: t.labelFr, labelEn: t.labelEn};
+	};
+
+	// the term in the person's record (phenotype), present and pinned, as the window "Phénotype HPO" records a sign
+	// added by hand: the table and the drawing show it under its name, the window finds it there
+	gtNodes.pinTerm = function (person, term, age) {
+		var E = catalog();
+		var ph = E ? E.ensurePhenotype(person.phenotype) : {diseases: [], hpo: []};
+		var list = term.kind === 'hpo' ? ph.hpo : ph.diseases;
+		var x = list.filter(function (y) { return y.id === term.id; })[0];
+		if (!x) { x = {id: term.id}; list.push(x); }
+		x.label = term.labelFr || term.labelEn;
+		x.labelEn = term.labelEn || term.labelFr;
+		x.status = term.kind === 'hpo' ? 'present' : (x.status === 'suspected' ? 'suspected' : 'confirmed');
+		x.pin = true;
+		if (age !== undefined && age !== '') x.age = age; else delete x.age;
+		person.phenotype = ph;
+	};
+
+	// a disease taken off: its sign or disease taken out of the record too (by its name)
+	gtNodes.unpinTerm = function (person, type) {
+		var ph = person.phenotype;
+		if (!ph || typeof ph !== 'object') return;
+		var E = catalog(), norm = function (v) { return E ? E.normalizeText(v) : plain(String(v || '').replace(/’/g, "'")); };
+		var name = norm(type);
+		var other = function (x) { return norm(x.label) !== name && norm(x.labelEn) !== name; };
+		var hpo = (ph.hpo || []).filter(other), diseases = (ph.diseases || []).filter(other);
+		if (hpo.length === (ph.hpo || []).length && diseases.length === (ph.diseases || []).length) return;
+		if (hpo.length || diseases.length) person.phenotype = $.extend({}, ph, {hpo: hpo, diseases: diseases});
+		else delete person.phenotype;
 	};
 
 	// the suggestions of the field: [{value, type (a key already known), hint}], those starting with the text first
