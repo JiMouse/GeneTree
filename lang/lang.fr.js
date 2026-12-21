@@ -38,6 +38,13 @@ var lang = {
     viewModeTitle:"Mode",
     viewDrawModeText:"Mode dessin",
     viewDrawModeHint:"L'arbre seul, sur toute la hauteur de la fenêtre ; la fiche de la personne cliquée s'ouvre à droite. Les exports restent sous l'arbre.",
+    viewDrawingTitle:"Dessin",
+    viewGenNumbers:"Numéros de génération (I, II, III)",
+    viewBirthOrder:"Trier la fratrie par ordre de naissance",
+    viewDrawTwice:"Dessiner une personne deux fois pour éviter un croisement",
+    viewLegend:"Légende sur le dessin",
+    viewSpacing:"Espacement",
+    legend_title:"Légende",
     // folder storage (js/folder-storage.js)
     folderMenuText:"Dossier",
     folder_choose:"Choisir un dossier",

@@ -200,6 +200,8 @@ var PedigreeArea = (function () {
         }
     };
 })();
+// the drawing as the menu Affichage sets it (js/view-settings.js): generation numbers, birth order, legend…
+if (window.gtView && gtView.drawing) $.extend(opts, gtView.drawing());
 if (PedigreeArea) {
     opts.width = PedigreeArea.width();
     opts.height = PedigreeArea.height();
