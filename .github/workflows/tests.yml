@@ -112,7 +112,7 @@ jobs:
           case "${{ matrix.group }}" in
             bugs)    run tool-page/bugs.js "$TOOL" ;;
             drawing) run tool-page/layout.js "$TOOL"; run tool-page/free_text.js "$TOOL"; run tool-page/move.js "$TOOL" ;;
-            tool)    for t in audit i18n view_settings consultand_carrier fhir merge neurodev person_form history family_edit genotree_link grid_features folder_csp phenotype icd10 voice free_text_hpo; do run tool-page/$t.js "$TOOL"; done; run tool-page/biometry.js "$SITE"biometrie.html; run genotree/csp.js "$SITE"genotree/ ;;
+            tool)    for t in audit i18n view_settings consultand_carrier fhir merge neurodev selection_keyboard person_form history family_edit genotree_link grid_features folder_csp phenotype icd10 voice free_text_hpo; do run tool-page/$t.js "$TOOL"; done; run tool-page/biometry.js "$SITE"biometrie.html; run genotree/csp.js "$SITE"genotree/ ;;
             patient) for t in bugs questionnaire live; do run patient-page/$t.js "$PATIENT"; done; run language/language.js "$SITE" ;;
           esac
           exit $failed
