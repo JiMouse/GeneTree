@@ -46,6 +46,7 @@
 	<link rel="preload" href="js/main_front.js" as="script">
 	<link rel="preload" href="js/hotTable.js" as="script">
 	<link rel="preload" href="js/neurodev.js" as="script">
+	<link rel="preload" href="js/disease-colour.js" as="script">
 	<link rel="preload" href="js/biometry-core.js" as="script">
 	<link rel="preload" href="js/indexWidgets.js" as="script">
 	<link rel="preload" href="js/user-interface.js" as="script">
@@ -131,6 +132,7 @@
 	<script type="text/javascript" src="js/main_front.js" defer></script>
 	<script type="text/javascript" src="js/hotTable.js" defer></script>
 	<script type="text/javascript" src="js/neurodev.js" defer></script>
+	<script type="text/javascript" src="js/disease-colour.js" defer></script>
 	<script type="text/javascript" src="js/biometry-core.js" defer></script>
 	<script type="text/javascript" src="js/indexWidgets.js" defer></script>
 	<script type="text/javascript" src="js/user-interface.js" defer></script>
@@ -264,6 +266,12 @@
 			<nav class="panel-heading gt-topbar">
 				<div class="container-fluid">
 					<ul class="nav navbar-nav form-inline">
+						<!-- drawing mode only: the bar of the site is hidden, its links are here (css/main.css, .gt-bar-only) -->
+						<li class="gt-bar-only">
+							<a id="barHome" class="btn btn-default lang" href="/GeneTree/"><i class="fa fa-home" aria-hidden="true"></i></a>
+							<a id="barGuide" class="btn btn-default lang" href="/GeneTree/docs/guide.html" target="_blank" rel="noopener"><i class="fa fa-info" aria-hidden="true"></i></a>
+							<button id="barLanguage" class="btn btn-default lang" type="button"><i class="fa fa-globe" aria-hidden="true"></i> <span id="barLanguageText" class="lang"></span></button>
+						</li>
 						<li>
 							<!-- new family: a standard structure, or a family in numbers -->
 							<div class="dropdown" id="dropdownFam">
@@ -321,7 +329,7 @@
 									style="opacity: 0.0; position: absolute; top: 0; left: 0; bottom: 0; right: 0; width: 100%; height:100;cursor:pointer;font-size:0;">
 								<p style="padding-top:6px ;"><i class="fa fa-folder-open" aria-hidden="true"></i>
 									<!-- <span id="dragAndDrop" class="lang"></span></p> -->
-									<span id="loadFile" class="lang"></span>
+									<span id="loadFile" class="lang"></span><span id="loadFileShort" class="lang"></span>
 							</div>	
 							<style>
 								#file-selector {
@@ -353,7 +361,7 @@
 								<span id="savePedigree" class="lang"></span>
 							</label>
 						</li>
-						<li>
+						<li class="gt-page-only">
 							<!-- the tree on screen opened in GenoTree, in a new tab (js/main_front.js, genotree-src/src/utils/geneTreeHandoff.js) -->
 							<button id="openGenoTree" class="btn btn-default" type="button" style="margin-right:5px;">
 								<i class="fa fa-external-link"></i>
@@ -406,9 +414,11 @@
 									<label class="gt-view-item"><input type="checkbox" data-gt-draw="draw_twice"><span id="viewDrawTwice" class="lang"></span></label>
 									<label class="gt-view-item"><input type="checkbox" data-gt-draw="show_legend"><span id="viewLegend" class="lang"></span></label>
 									<label class="gt-view-item"><input type="checkbox" data-gt-draw="hide_names"><span id="viewHideNames" class="lang"></span></label>
+									<label class="gt-view-item"><input type="checkbox" data-gt-draw="use_patterns"><span id="viewPatterns" class="lang"></span></label>
 									<label class="gt-view-item gt-view-range"><span id="viewSpacing" class="lang"></span>
 										<input type="range" min="60" max="200" step="10" data-gt-draw="spacing" aria-labelledby="viewSpacing">
 										<span id="viewSpacingValue"></span></label>
+									<button id="fh_edit_settings" type="button" class="nm-btn nm-full"><i class="fa fa-tint" aria-hidden="true"></i><span class="lang" id="legend"></span></button>
 									<div class="nm-section"><span id="viewTabsTitle" class="lang"></span></div>
 									<label class="gt-view-item"><input type="checkbox" data-gt-tab="canrisk"><span id="viewTabCanrisk" class="lang"></span></label>
 									<label class="gt-view-item"><input type="checkbox" data-gt-tab="neurodev"><span id="viewTabNeurodev" class="lang"></span></label>
@@ -419,6 +429,13 @@
 					<ul class="nav navbar-nav">
 						<!-- navbar-right -->
 						<li>
+							<!-- drawing mode only: the free text and the clinical history in a window (js/view-settings.js) -->
+							<span class="gt-pop-buttons">
+								<button id="popFreeText" class="btn btn-default" type="button" aria-pressed="false">
+									<i class="fa fa-file-text-o" aria-hidden="true"></i> <span id="popFreeTextText" class="lang"></span></button>
+								<button id="popStory" class="btn btn-default" type="button" aria-pressed="false" style="margin-right:5px;">
+									<i class="fa fa-align-left" aria-hidden="true"></i> <span id="popStoryText" class="lang"></span></button>
+							</span>
 							<button id="reset" class="btn btn-default lang">
 								<span><i class="fa fa-eraser" aria-hidden="true"></i></span>
 								<span id="resetText" class="lang"></span>
@@ -1174,15 +1191,8 @@
 			</div>
 		</div>
 
-		<div class="row text-center" data-gt-section="pedigree">
-			<div class="col-md-9 text-left">
-				<!-- drawing mode only: the free text and the clinical history in a window (js/view-settings.js) -->
-				<span class="gt-pop-buttons">
-					<button id="popFreeText" class="btn btn-default" type="button" aria-pressed="false">
-						<i class="fa fa-file-text-o" aria-hidden="true"></i> <span id="popFreeTextText" class="lang"></span></button>
-					<button id="popStory" class="btn btn-default" type="button" aria-pressed="false" style="margin-right:5px;">
-						<i class="fa fa-align-left" aria-hidden="true"></i> <span id="popStoryText" class="lang"></span></button>
-				</span>
+		<div class="row text-center gt-drawing-message" data-gt-section="pedigree">
+			<div class="col-md-12">
 				<!-- the table and the drawing follow each other (js/main_front.js, tableTreeSync):
 				     shown while the table cannot be drawn, the previous drawing being kept -->
 				<div id="syncProblem" class="alert alert-warning text-left" role="status" style="display:none; margin-bottom:0;">
@@ -1190,12 +1200,6 @@
 					<span id="syncProblemTitle" class="lang"></span>
 					<span id="syncProblemText"></span>
 				</div>
-			</div>
-			<div class="col-md-3">
-				<button id="fh_edit_settings" class='btn btn-primary'>
-					<i class="fa fa-cog" aria-hidden="true"></i>
-					<span class='lang' id='legend'></span>
-				</button>
 			</div>
 		</div>
 		<div class="row text-center" data-gt-section="pedigree">
