@@ -1,10 +1,10 @@
 // Home page (index.html): one box per tool, in French or English. Also the menu bar, the language
-// and the texts of phenotype.html.
+// and the texts of phenotype.html and biometrie.html.
 //
 // The tool used to be the home page (/GeneTree/). Old links that carry a query or an anchor
 // (/GeneTree/?debug, /GeneTree/#…) are forwarded to it, before anything is drawn.
 (function () {
-	if (/phenotype\.html$/.test(window.location.pathname)) return;
+	if (/(phenotype|biometrie)\.html$/.test(window.location.pathname)) return;
 	if (window.location.search || window.location.hash) {
 		window.location.replace('tool.html' + window.location.search + window.location.hash);
 	}
@@ -31,12 +31,15 @@ var HOME_TEXT = {
 		card_gtclin_badge: 'Clinicien · GenoTree',
 		card_gtclin_label: 'Éditeur d\'arbre GenoTree',
 		card_gtclin_desc: 'Construisez, annotez et exportez des arbres généalogiques médicaux directement sur le dessin. Formats BOADICEA, CanRisk, FHIR, GEDCOM.',
-		card_bio_badge: 'Auxologie · GenoTree',
+		card_bio_badge: 'Auxologie',
 		card_bio_label: 'Bilan auxologique',
 		card_bio_desc: 'Scores DS, courbes de croissance, taille cible, rapport bilingue. Références Sempé, Nellhaus, Rolland-Cachera.',
 		card_hpo_badge: 'Clinicien · HPO',
 		card_hpo_label: 'Extraction de signes HPO',
 		card_hpo_desc: 'Collez un courrier ou une observation : les signes HPO présents et exclus sont repérés, à valider un par un. Catalogue HPO et Orphanet, codes à copier, Phenopacket. Sans arbre.',
+		bio_title: 'Bilan auxologique',
+		bio_lead: 'Saisissez les mesures de l\'enfant : scores DS (taille, poids, IMC, périmètre crânien), courbe de croissance, taille cible, et le texte du compte rendu à copier.',
+		bio_privacy: 'Les mesures restent dans votre navigateur : elles ne sont ni envoyées, ni conservées. Fermer la page efface tout.',
 		pheno_title: 'Signes HPO et maladies Orphanet',
 		pheno_lead: 'Collez un texte ou cherchez dans le catalogue, vérifiez chaque signe, puis copiez les codes.',
 		pheno_privacy: 'Le texte est lu dans votre navigateur : il n\'est ni envoyé, ni conservé. Fermer la page efface tout.',
@@ -68,12 +71,15 @@ var HOME_TEXT = {
 		card_gtclin_badge: 'Clinician · GenoTree',
 		card_gtclin_label: 'GenoTree pedigree editor',
 		card_gtclin_desc: 'Build, annotate and export interactive medical pedigrees directly on the drawing. BOADICEA, CanRisk, FHIR, GEDCOM formats.',
-		card_bio_badge: 'Auxology · GenoTree',
+		card_bio_badge: 'Auxology',
 		card_bio_label: 'Growth assessment',
 		card_bio_desc: 'SD scores, growth curves, target height, bilingual report. Sempé, Nellhaus, Rolland-Cachera references.',
 		card_hpo_badge: 'Clinician · HPO',
 		card_hpo_label: 'HPO term extraction',
 		card_hpo_desc: 'Paste a letter or a clinical note: present and excluded HPO terms are found, for you to check one by one. HPO and Orphanet catalogue, codes to copy, Phenopacket. No pedigree needed.',
+		bio_title: 'Growth assessment',
+		bio_lead: 'Enter the child\'s measurements: SD scores (height, weight, BMI, head circumference), growth curve, target height, and the paragraph of the letter to copy.',
+		bio_privacy: 'The measurements stay in your browser: they are neither sent nor kept. Closing the page clears everything.',
 		pheno_title: 'HPO terms and Orphanet diseases',
 		pheno_lead: 'Paste a text or search the catalogue, check each term, then copy the codes.',
 		pheno_privacy: 'The text is read in your browser: it is neither sent nor kept. Closing the page erases everything.',

@@ -1,12 +1,11 @@
 # GenoTree (in GeneTree)
 
-GenoTree is a pedigree editor for clinical geneticists and genetic counsellors. It has a clinician interface and a growth-assessment tool. (Its patient questionnaire was removed in December 2026: GeneTree's patient interface, `../docs/patient.html`, is the one kept; `public/questionnaire.html` forwards the former address to it.) It came from the JiMouse/GenoTree repository, and is now developed here, inside GeneTree, as a static site with no server: https://jimouse.github.io/GeneTree/genotree/
+GenoTree is a pedigree editor for clinical geneticists and genetic counsellors. It has a clinician interface. (In December 2026 its patient questionnaire was removed, GeneTree's patient interface `../docs/patient.html` being the one kept, and its growth assessment moved to GeneTree, `../biometrie.html`; `public/questionnaire.html` and `public/biometrie.html` forward the former addresses. `src/components/BiometricTool.jsx` stays while the clinician interface opens it.) It came from the JiMouse/GenoTree repository, and is now developed here, inside GeneTree, as a static site with no server: https://jimouse.github.io/GeneTree/genotree/
 
 | Page | Role |
 |---|---|
 | `index.html` | Choice of tool |
 | `tool.html` | Clinician interface (`src/App.jsx`); `public/medecin.html` forwards the former address to it |
-| `biometrie.html` | Growth assessment (`src/BiometricPage.jsx`) |
 
 Each page loads `src/main.jsx`, which opens the tool named by `data-view` on `<div id="root">`.
 
@@ -20,7 +19,7 @@ Node 20 or later:
 
 ```bash
 npm install          # once
-npm run dev          # http://localhost:5173/tool.html, biometrie.html…; reloads on every change
+npm run dev          # http://localhost:5173/tool.html…; reloads on every change
 npm run build        # the compiled site in dist/ (what GitHub publishes)
 npm run preview      # serves dist/ to check the build
 npm run test:layout  # layout of the pedigree, without a browser: complex_example1 and GeneTree's 21 test families
