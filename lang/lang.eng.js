@@ -251,11 +251,15 @@ var lang = {
     guide_int0:"The pedigree follows the table: each change of the table redraws the pedigree, and each change made on the pedigree updates the table. " +
     "It is possible to undo or redo the last action, to reset the tree, to put the tree in full screen, and also to centre the tree (14)",
     guide_int1:"Once the tree is started, a click on an individual opens his/her menu (figure 3): add a partner, a brother, a sister, a son, a daughter, a twin, a pregnancy (ongoing, miscarriage, stillbirth, termination), link to an existing partner or delete the individual. " +
-    "His/her record opens at the same time on the right of the tree (a double-click opens it alone): name, date of birth, age, sex, status, adoption, ages at diagnosis, comment. Each change is saved at once, and can be undone. " +
+    "His/her record opens at the same time on the right of the tree (a double-click opens it alone): name, date of birth, age, sex, status, diseases and ages at diagnosis, adoption, comment. Each change is saved at once, and can be undone. " +
     "An individual is moved by dragging him/her; Ctrl+click selects several, who move together. The \"Rearrange\" button (grid icon, above the tree) puts everyone back in place.",
     guide_int2:"The colours of the pathologies are configurable thanks to the button on the right (15). "+ 
     "A specific button allows to transform the colours into patterns",
     guide_intFig3:"Figure 3: the menu of an individual",
+    guide_intDx:"To add a disease to an individual, type it in the field \"Add a disease…\" of his/her record, below the sex and the status (or click the \"+\" icon of the title bar of his/her menu, which puts the cursor there), with the age at diagnosis if known, then press Enter. " +
+    "The suggestions offer the cancers of the list, the diseases already in the family, the NeuroDev diagnoses, and the HPO signs and Orphanet diseases from the first letters typed; any other text is accepted as it is (\"Alzheimer's disease\"). " +
+    "The disease is added to the legend with its colour, to the table and to the text, and is undone in one step. An HPO sign or an Orphanet disease is also recorded in the individual's phenotype, as the \"HPO phenotype\" window does. " +
+    "The same disease with another age is a second diagnosis (\"56, 62\"). The cross on the right of a disease removes it. A disease added this way leaves the legend when no one has it any more (after \"Undo\" for example) and comes back with its colour.",
     guide_int3:"There are four additional buttons above the GUI:",
     guide_int4:"cancel the last action",
     guide_int5:"redo the last cancelled action",
