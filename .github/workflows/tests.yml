@@ -83,7 +83,9 @@ jobs:
           mkdir -p "$RUNNER_TEMP/pw" && cd "$RUNNER_TEMP/pw"
           npm init -y >/dev/null
           npm install --no-audit --no-fund playwright@1.63.0
-          npx playwright install --with-deps chromium
+          # the full Chromium in headless mode, as on the machines the tests were written on (the lighter
+          # "headless shell" closes the page when it is reloaded with a folder of the File System Access API)
+          npx playwright install --with-deps --no-shell chromium
           echo "NODE_PATH=$RUNNER_TEMP/pw/node_modules" >> "$GITHUB_ENV"
 
       - name: GenoTree, built as the site publishes it (genotree/)
@@ -112,7 +114,7 @@ jobs:
           case "${{ matrix.group }}" in
             bugs)    run tool-page/bugs.js "$TOOL" ;;
             drawing) run tool-page/layout.js "$TOOL"; run tool-page/free_text.js "$TOOL"; run tool-page/move.js "$TOOL" ;;
-            tool)    (DEBUG=pw:browser node tool-page/folder_csp.js "$TOOL" 2>&1 | tail -80) || true; for t in audit i18n person_form history family_edit genotree_link grid_features folder_csp phenotype icd10 voice free_text_hpo; do run tool-page/$t.js "$TOOL"; done ;;
+            tool)    for t in audit i18n person_form history family_edit genotree_link grid_features folder_csp phenotype icd10 voice free_text_hpo; do run tool-page/$t.js "$TOOL"; done ;;
             patient) for t in bugs questionnaire live; do run patient-page/$t.js "$PATIENT"; done; run language/language.js "$SITE" ;;
           esac
           exit $failed
