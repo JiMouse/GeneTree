@@ -190,6 +190,9 @@
 			});
 		}
 
+		// the ages, diseases and comment of each person in one block, moved with the mouse (as in GenoTree)
+		draw_label_blocks(opts, node);
+
 		// editing buttons around each person (none on a preview, e.g. the patient page)
 		if(!opts.preview) gtNodes.add(opts, node);
 		// "SansEnfant" (a couple with no children): no symbol, no label, no button; only the link drawn below
@@ -515,6 +518,54 @@
 	};
 	ptree.ghosts = {};
 	ptree.generation_rows = {};
+
+	// The texts under a symbol (age, year of birth, diseases, comment) in one block that can be moved with the
+	// mouse when they cover a line or another person (as GenoTree's condition labels and comment bubbles). Its place:
+	// "Labels" of the person, "dx,dy" in symbol sizes from where it is drawn, kept in the table and the file as the
+	// Position of a person; one step of Undo. A double-click on the block puts it back.
+	ptree.label_offset = function(p) {
+		var m = p && typeof p.Labels === 'string' && p.Labels.match(/^\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*$/);
+		if(!m) return null;
+		var dx = parseFloat(m[1]), dy = parseFloat(m[2]);
+		return (dx || dy) ? {dx: dx, dy: dy} : null;
+	};
+	function draw_label_blocks(opts, node) {
+		var S = opts.symbol_size;
+		node.filter(function(d) { return !d.data.hidden && !d.data.no_children; }).each(function(d) {
+			var g = d3.select(this), texts = g.selectAll('.indi_details');
+			if(texts.empty()) return;
+			var block = g.append('g').attr('class', 'gt-labels');
+			texts.each(function() { block.node().appendChild(this); });
+			var o = ptree.label_offset(d.data) || {dx: 0, dy: 0};
+			block.attr('transform', (o.dx || o.dy) ? 'translate(' + o.dx*S + ',' + o.dy*S + ')' : null);
+			if(!opts.edit || opts.preview || opts.measure_only) return;
+			block.style('cursor', 'move').attr('data-person', d.data.name);
+			var at = {x: o.dx*S, y: o.dy*S}, moved = false;
+			var save = function(dx, dy) {
+				var dataset = ptree.copy_dataset(gtHistory.current(opts));
+				var p = family.get(dataset, d.data.name);
+				if(!p) return;
+				var r = function(v) { return Math.round(v*100)/100; };
+				if(Math.abs(dx) < 0.01 && Math.abs(dy) < 0.01) delete p.Labels;
+				else p.Labels = r(dx) + ',' + r(dy);
+				opts.dataset = dataset;
+				ptree.rebuild(opts);
+			};
+			block.call(d3.drag()
+				.on('start', function() { moved = false; })
+				.on('drag', function() {
+					moved = true;
+					at.x += d3.event.dx; at.y += d3.event.dy;
+					block.attr('transform', 'translate(' + at.x + ',' + at.y + ')');
+				})
+				.on('end', function() { if(moved) save(at.x/S, at.y/S); }));
+			block.on('dblclick', function() {
+				d3.event.stopPropagation();
+				d3.event.preventDefault();
+				if(ptree.label_offset(d.data)) save(0, 0);
+			});
+		});
+	}
 
 	// a couple marked consanguineous in the editor of a person ("consanguineous": the name of the partner, or a list),
 	// or by GenoTree (a child of the couple marked "consanguineous")
