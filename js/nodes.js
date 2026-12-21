@@ -72,6 +72,9 @@
 			openEditDialog(opts, d);
 	};
 
+	// consultand and carriers (js/person-form.js saves them as the switches: true, or absent)
+	var MARKS = ['consultand', 'carrier', 'obligate'];
+
 	// the floating menu is used when the drawing can be edited, the page loads js/node-menu.js
 	// and opts.node_menu is set (the tool page); otherwise a click opens the editor
 	gtNodes.usesMenu = function(opts) {
@@ -221,11 +224,21 @@
 		}
 		h += "</div>";
 
+		// consultand (the person who consults, Bennett: an arrow on the right) and carriers (a dot; obligate: a ring),
+		// as in GenoTree. Carrier and obligate carrier: one or the other.
+		h += "<div class='nm-section'>" + esc(lang.ed_marks) + "</div><div class='nm-chips'>";
+		MARKS.forEach(function (attr) {
+			h += "<label class='nm-chip'><input type='checkbox' id='id_" + attr + "' name='" + attr + "' value='0'" +
+			     (p[attr] ? " checked" : "") + "><span>" + esc(lang['ed_' + attr]) + "</span></label>";
+		});
+		h += "</div>";
+
 		// age at diagnosis
 		var exclude = ["children", "name", "parent_node", "top_level", "id", "noparents",
 			           "level", "age", "sex", "status", "display_name", "mother", "father",
 			           "yob", "mztwin", "dztwin", "famid", "civil_name", "last_name", "first_name", "dbirth"];
 		$.merge(exclude, switches);
+		$.merge(exclude, MARKS);
 h += "<div class='nm-section'>" + esc(lang.diagnosticAge) + "</div><div class='nm-diseases'>";
 		// the diseases of the person first
 		var rows = {filled: '', empty: ''};
@@ -343,6 +356,10 @@ h += "<div class='nm-section'>" + esc(lang.diagnosticAge) + "</div><div class='n
 			$('#id_civil_last').val(parts.last); $('#id_civil_first').val(parts.first);
 		});
 		$('#id_civil_confirm').on('click', function() { $('#id_civil_last').trigger('change'); });
+		// a carrier or an obligate carrier, not both: the other box unticked before saving
+		$('#id_carrier, #id_obligate').on('change', function() {
+			if (this.checked) $(this.id === 'id_carrier' ? '#id_obligate' : '#id_carrier').prop('checked', false);
+		});
 		$('#node_properties input[type=radio], #node_properties input[type=checkbox], #node_properties input[type=text], #node_properties input[type=number]').change(function() {
 			readIdentity();
 			if (this.name === 'sex' && this.value !== p.sex && changeSex(this.value)) return;
