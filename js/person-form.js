@@ -22,6 +22,11 @@
 			if(box.is(':checked')) person[k] = true; else delete person[k];
 		});
 
+		// the lists: copy number, gender identity, ART role
+		$form.find('select[name=copy_number], select[name=gender_identity], select[name=donor_type]').each(function() {
+			if(this.value) person[this.name] = this.value; else delete person[this.name];
+		});
+
 		// the fields shown: names, dates, ages, comment and the other details; the ages at diagnosis "<disease>_diagnosis_age_0"
 		$form.find('input[type=text]:visible, input[type=number]:visible').not('.nm-name-part').each(function() {
 			var f = $(this);

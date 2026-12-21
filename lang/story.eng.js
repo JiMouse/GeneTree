@@ -159,7 +159,8 @@ function getPatho(obj, i,text_neg, text_pos) {
     }
   
     //patho
-    let text_neg = (result.civil!='' ? '. ' + dico.pronom[sex]:'')  + ' do not '+ dico.presenter[status] + ' any cancer pathology',
+    // "Her father does not have…", "Her grandfather did not have…"
+    let text_neg = (result.civil!='' ? '. ' + dico.pronom[sex]:'')  + (status === 'vie' ? ' does not have' : ' did not have') + ' any cancer pathology',
         text_pos = (diedOf(obj[i]) ? " of a "   // "Her mother died at the age of 60 of a breast cancer"
           : (result.civil!='' ? '. ' + dico.pronom[sex]:'')  + ' ' + dico.presenter[status] + " follow-up for a "); //" et" + 
     let other = getPatho(obj, i, '', '#').indexOf('#') >= 0, signs = hasSigns(obj[i]);

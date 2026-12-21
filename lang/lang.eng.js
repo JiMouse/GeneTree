@@ -301,7 +301,7 @@ var lang = {
     tests:"Genetic tests",
     menarche_txt:"Menarche",
     parity_txt: "Parity",
-    first_birth_txt: " Age at firth birth",
+    first_birth_txt: " Age at first birth",
     oc_use_label_txt: "Contraception",
     mht_use_txt: "hormone replacement therapy",
     bmi_txt:"BMI",
@@ -459,6 +459,8 @@ var lang = {
     updatePartnersAndChildren_dialog:'Would you like to update children and partners?',
     removePartnersAndChildren_title:'Update of children and partners',
     sexChange_dialog:"The sex of {name} has been changed. Partners and children concerned will be updated: {list}.\n\n'Cancel' restores the previous sex.",
+    removeMany_dialog:"Delete these {n} people: {list}?{more}\n\n'Cancel' deletes nobody.",
+    removeMany_more:"\nAlso deleted: {list}.",
     removeBranch_dialog:"{name} has children. Also deleted: {list}.\n\n'Cancel' deletes nobody.",
     removeIndexLine_alert:"{name} cannot be deleted: the index case and his/her ancestors (parents, grandparents…) are needed to draw the pedigree.\n\nYou can leave this row without information.",
 
@@ -466,6 +468,7 @@ var lang = {
     confirmReset:"Resetting will result in loss of data.",
     continue:"Continue",
     cancel:"Cancel",
+    save_btn:"Save",
 
     //widgets.js
     addMale:"Add man",
@@ -544,6 +547,11 @@ var lang = {
     neurodevTab:"NeuroDev",
     // consultand and carriers (Bennett): js/nodes.js, js/pedigree.js
     ed_marks:"Consultand and carrier",
+    // gender identity, ART role, copy number (as in GenoTree): js/nodes.js, js/pedigree.js
+    ed_copy_number:"Copy number", ed_gender_identity:"Gender identity", ed_donor_type:"ART / donor role",
+    ed_none:"—", ed_het:"Heterozygous (Het)", ed_hom:"Homozygous (Hom)", ed_compound_het:"Compound heterozygous (CH)",
+    ed_TM:"Trans male (TM)", ed_TF:"Trans female (TF)", ed_NB:"Non-binary (NB)", ed_GNC:"Gender non-conforming (GNC)",
+    ed_egg:"Egg donor (E)", ed_sperm:"Sperm donor (S)", ed_embryo:"Embryo donor (Em)", ed_surrogate:"Surrogate / gestational carrier (GC)",
     ed_consultand:"Consultand",
     ed_carrier:"Carrier",
     ed_obligate:"Obligate carrier",
