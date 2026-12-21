@@ -267,7 +267,7 @@ document.addEventListener("DOMContentLoaded", function() {
     hot.addHook('beforeRowMove',  //update dataset
         function(movedRows, finalIndex, dropIndex, movePossible, orderChanged, source) {
             if(dropIndex !== undefined && finalIndex=='0'){									
-                alert('Le cas index doit être dans la première ligne.')
+                alert(lang.index_first_row)
                 return false;
             }
         }

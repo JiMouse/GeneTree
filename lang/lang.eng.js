@@ -240,12 +240,12 @@ var lang = {
     guide_intTitle: "Getting to grips with the graphic interface of the family tree",
     guide_int0:"The pedigree follows the table: each change of the table redraws the pedigree, and each change made on the pedigree updates the table. " +
     "It is possible to undo or redo the last action, to reset the tree, to put the tree in full screen, and also to centre the tree (14)",
-    guide_int1:"Once you have started building your family tree, place the mouse pointer over an individual, to bring up the 'widgets' used for editing. "+
-    "You can use these 'widgets' to add partners, parents, brothers and sisters, children to your tree"+
-    "The wheel allows you to open a menu to modify the individual: age, sex, pathologies, etc.",
+    guide_int1:"Once the tree is started, a click on an individual opens his/her menu (figure 3): add a partner, a brother, a sister, a son, a daughter, a twin, a pregnancy (ongoing, miscarriage, stillbirth, termination), link to an existing partner or delete the individual. " +
+    "His/her record opens at the same time on the right of the tree (a double-click opens it alone): name, date of birth, age, sex, status, adoption, ages at diagnosis, comment. Each change is saved at once, and can be undone. " +
+    "An individual is moved by dragging him/her; Ctrl+click selects several, who move together. The \"Rearrange\" button (grid icon, above the tree) puts everyone back in place.",
     guide_int2:"The colours of the pathologies are configurable thanks to the button on the right (15). "+ 
     "A specific button allows to transform the colours into patterns",
-    guide_intFig3:"Figure 3: 'Widgets' around an individual",
+    guide_intFig3:"Figure 3: the menu of an individual",
     guide_int3:"There are four additional buttons above the GUI:",
     guide_int4:"cancel the last action",
     guide_int5:"redo the last cancelled action",
@@ -311,14 +311,14 @@ var lang = {
     select_all_gene_tests_txt:"Set for all genes",
     test_type:"Test type",
     result: "Resultat",
-    reset_txt:"Réinitialiser",
+    reset_txt:"Reset",
 
     // Alcohol
     alcohol_cons: "On average how many drinks do you have and how often?",
     wine_txt: "Wine glass",
     pint_txt:"Pint",
     beer_txt:"Beer bottle",
-    shots_txt:"Liqueur, spiritueux",
+    shots_txt:"Spirits, liqueur",
 
     //oc_use
     oc_use_txt:"Did you take contraction pilld ?",
@@ -619,6 +619,7 @@ var lang = {
     alert_no_children_parent:"{name} is marked as 'no children' in the Option column but has children in the table.\n\n'no children' is not a person: it is the barred line showing that a couple has no children. Remove this option, or delete the row of {name}.\n\nThe previous drawing is kept.",
     alert_no_children_parents:"{name} ('no children') must have a father and a mother: the couple with no children.\n\nFill in the Father / Mother columns of {name}.\n\nThe previous drawing is kept.",
     alert_father:"father", alert_mother:"mother",
+    index_first_row:"The index case must be in the first row.",
     alert_no_index:"The row of the index case (the person consulting) is no longer in the table: the pedigree cannot be drawn.\n\nLoad the family again from a saved file, or recreate the index case row (as the first row).\n\nThe previous drawing is kept.",
 };
 
@@ -628,7 +629,7 @@ var title = {
     comments_toggle:"Show or hide the comments under the symbols of the pedigree",
     a4_options:"Print options",
     a4_info:"Size of the text once the pedigree is printed on an A4 page in landscape (7 pt: the usual size of figures)",
-    loadFileTitle:"Accepted files : GeneTree (JSON), Boadicea, CanRisk, PedigreeJS (JSON), GEDCOM",
+    loadFile:"Accepted files: GeneTree (JSON), Boadicea, CanRisk, PedigreeJS (JSON), GEDCOM",
     submitLoad:"Accepted files : GeneTree (JSON), Boadicea, CanRisk, PedigreeJS (JSON), GEDCOM",
     loadFormPedigreeText:"Load from Family Tree",
     reload:"Loading from local backup",
@@ -704,10 +705,14 @@ function dicoD () {
         "colon_cancer":"colon cancer",
         "lung_cancer":"lung cancer",
         "stomach_cancer":"stomach cancer",
+        "uterus_cancer":"uterine cancer",
         "uterine_cancer":"uterine cancer",
         "kidney_cancer":"kidney cancer",
         "liver_cancer":"liver cancer",
-        "head_neck_cancer":"head and neck cancer"
+        "head_cancer":"head and neck cancer",
+        "head_neck_cancer":"head and neck cancer",
+        "melanoma":"melanoma",
+        "polypes":"polyps"
     };
 }
 
@@ -758,10 +763,10 @@ var DEFAULT_DISEASES = [
     {'type': 'colon_cancer', 'colour': '#3E5FB5'},
     {'type': 'lung_cancer', 'colour': '#808080'},
     {'type': 'stomach_cancer', 'colour': '#C9D6FF'},
-    {'type': 'uterine_cancer', 'colour': '#FFE5B4'},
+    {'type': 'uterus_cancer', 'colour': '#FFE5B4'},
     {'type': 'kidney_cancer', 'colour': '#FFA500'},
     {'type': 'liver_cancer', 'colour': '#01D758'},
-    {'type': 'head_neck_cancer', 'colour': '#808080'},
+    {'type': 'head_cancer', 'colour': '#808080'},
     {'type': 'melanoma', 'colour': '#808080'},
     {'type': 'polypes', 'colour': 'crosshatch'}
 ];

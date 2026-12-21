@@ -242,12 +242,12 @@ var lang = {
     guide_intTitle:"Prise en main de l'interface graphique de l'arbre généalogique",
     guide_int0:"L'arbre suit le tableau : chaque modification du tableau redessine l'arbre, et chaque modification faite sur l'arbre met à jour le tableau. " +
     "Il est possible de de défaire ou refaire la dernière action, de réinitialiser l'arbre, mettre l'arbre en plein écran, et également de centrer l'arbre (14). ",
-    guide_int1:"Une fois que vous avez commencé à construire votre arbre généalogique, placez le pointeur de la souris sur un individu, pour faire apparaître les 'widgets' utilisés pour l'édition. " +
-    "Vous pouvez utiliser ces 'widgets' pour ajouter des partenaires, des parents, des frères et sœurs, des enfants à votre arbre. " +
-    "La roulette permets, elle, d'ouvrir un menu afin de modifier l'individu : âge, sexe, pathologies, etc. ",
+    guide_int1:"Une fois l'arbre commencé, un clic sur un individu ouvre son menu (figure 3) : ajouter un conjoint, un frère, une sœur, un fils, une fille, un jumeau, une grossesse (en cours, fausse-couche, mort-né, IMG), lier à un conjoint existant ou supprimer l'individu. " +
+    "Sa fiche s'ouvre en même temps à droite de l'arbre (un double-clic l'ouvre seule) : nom, date de naissance, âge, sexe, statut, adoption, âges au diagnostic, commentaire. Chaque modification est enregistrée aussitôt, et peut être annulée. " +
+    "Un individu se déplace en le faisant glisser ; Ctrl+clic en sélectionne plusieurs, qui se déplacent ensemble. Le bouton « Réorganiser » (icône grille, au-dessus de l'arbre) remet chacun à sa place.",
     guide_int2:"Les couleurs des pathologies sont paramétrables grâce au bouton à droite (15). Chaque pathologie corresponds à une couleur (en HEX ou en toute lettre) ou à un motif."+"\n"+
     "Un bouton spécifique permets de transformer les couleurs en motifs.",
-    guide_intFig3:"Figure 3. 'Widgets' autour d'un individu",
+    guide_intFig3:"Figure 3. Menu d'un individu",
     guide_int3:"Il existe cinq boutons suplémentaires au dessus de l'interface graphique :",
     guide_int4:"annuler la dernière action",
     guide_int5:"refaire la dernière action annulée",
@@ -623,6 +623,7 @@ var lang = {
     alert_no_children_parent:"{name} est marqué(e) « SansEnfant » dans la colonne Option, mais a des enfants dans le tableau.\n\n« SansEnfant » n'est pas une personne : c'est le trait barré qui montre qu'un couple n'a pas d'enfant. Retirez cette option, ou supprimez la ligne de {name}.\n\nLe dessin précédent est conservé.",
     alert_no_children_parents:"{name} (« SansEnfant ») doit avoir un père et une mère : c'est le couple sans enfant.\n\nRenseignez les colonnes Père / Mère de {name}.\n\nLe dessin précédent est conservé.",
     alert_father:"père", alert_mother:"mère",
+    index_first_row:"Le cas index doit être dans la première ligne.",
     alert_no_index:"La ligne du cas index (la personne qui consulte) n'est plus dans le tableau : l'arbre ne peut pas être dessiné.\n\nRechargez la famille depuis un fichier enregistré, ou recréez la ligne du cas index (en première ligne).\n\nLe dessin précédent est conservé.",
 };
 
@@ -711,7 +712,9 @@ function dicoD () {
         "cancer_utérus":"cancer de l'utérus",
         "cancer_rein":"cancer du rein",
         "cancer_foie":"cancer du foie",
-        "cancer_orl":"cancer ORL"
+        "cancer_orl":"cancer ORL",
+        "mélanome":"mélanome",
+        "polypes":"polypes"
     };
 }
 
