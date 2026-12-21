@@ -105,6 +105,7 @@
 		apply(function (dataset, node) {
 			var c = family.addChild(dataset, node.name, 'U', 1)[0];
 			if (type === 'miscarriage') c.miscarriage = true;
+			if (type === 'ectopic') c.ectopic = true;
 			if (type === 'termination') { c.termination = true; c.status = 1; }
 			if (type === 'stillbirth') { c.stillbirth = true; c.status = 1; }
 			if (weeks) c.comment = weeks + ' ' + t('stillbirth_term');
@@ -338,7 +339,7 @@
 		var fetus = el('div', 'nm-sub');
 		var types = el('div', 'nm-choices');
 		var chosen = 'pregnancy';
-		[['pregnancy', 'nm_fetus_ongoing'], ['miscarriage', 'nm_fetus_fcs'], ['stillbirth', 'nm_fetus_mfiu'], ['termination', 'nm_fetus_img']]
+		[['pregnancy', 'nm_fetus_ongoing'], ['miscarriage', 'nm_fetus_fcs'], ['stillbirth', 'nm_fetus_mfiu'], ['termination', 'nm_fetus_img'], ['ectopic', 'nm_fetus_geu']]
 			.forEach(function (o) {
 				var b = button('nm-choice' + (o[0] === chosen ? ' nm-on' : ''), null, t(o[1]), function () {
 					chosen = o[0];

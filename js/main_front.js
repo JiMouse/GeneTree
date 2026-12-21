@@ -132,7 +132,7 @@ var opts = {
     'zoomIn': .8,
     'zoomOut': 3.,
     'font_size': '0.75em',
-    'labels': ['stillbirth', 'age', 'yob', 'comment', 'dbirth', 'civil_name'],
+    'labels': ['stillbirth', 'ectopic', 'age', 'yob', 'comment', 'dbirth', 'civil_name', 'gene_tests'],
     'diseases': $.extend(true, [], DEFAULT_DISEASES),
     'DEBUG': new URLSearchParams(window.location.search).has('debug')};
 

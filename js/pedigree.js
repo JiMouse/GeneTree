@@ -213,6 +213,7 @@
 		if(!opts.measure_only) {
 			gtZoom.init(opts,svg);
 			if(typeof ptree.onbuilt === 'function') ptree.onbuilt(opts);
+			if(window.gtChecks && !opts.preview) gtChecks.show(opts);	// what is impossible or unlikely (js/checks.js)
 		}
 
 		return opts;
@@ -265,10 +266,10 @@
 	// a square for a man, a circle for a woman, a diamond (a square turned by 45°) for an unknown sex, a triangle for
 	// a pregnancy that ended early (miscarriage, termination)
 	function shape_of(p) {
-		if(p.miscarriage || p.termination) return d3.symbolTriangle;
+		if(p.miscarriage || p.termination || p.ectopic) return d3.symbolTriangle;
 		return p.sex === 'F' ? d3.symbolCircle : d3.symbolSquare;
 	}
-	function turn_of(p) { return p.sex === 'U' && !(p.miscarriage || p.termination) ? 'rotate(45)' : ''; }
+	function turn_of(p) { return p.sex === 'U' && !(p.miscarriage || p.termination || p.ectopic) ? 'rotate(45)' : ''; }
 	// the outline: darker and thicker with both the age and the year of birth; dashed for a person excluded
 	function outline(p) { return p.age && p.yob && !p.exclude ? '#303030' : 'grey'; }
 
@@ -369,11 +370,17 @@
 	// the text of a label of opts.labels for a person, undefined when there is nothing to write
 	function detail_text(p, label) {
 		var v = p[label];
-		if(!v) return undefined;
+		if(!v && label !== 'gene_tests') return undefined;
 		if(label === 'yob' && p.dbirth) return undefined;		// the full date of birth is written instead
 		if(label === 'civil_name' && p.civil_name === p.display_name) return undefined;	// already the name
 		if(label === 'age') return v + ' ' + (((typeof lang !== 'undefined' && lang) || {}).age_unit || 'ans');
 		if(label === 'alleles') return String(v).split(';').filter(function(a) { return a !== ''; }).map(function(a) { return a + ';'; }).join('');
+		if(label === 'ectopic') {
+			// an ectopic pregnancy: "GEU" ("ECT" in English, Bennett), with its term
+			var Le = (typeof lang !== 'undefined' && lang) || {}, weeks = pregnancyTerm(p);
+			return (Le.ectopic_label || 'ECT') + (weeks ? ' ' + weeks + ' ' + (Le.stillbirth_term || 'wk') : '');
+		}
+		if(label === 'gene_tests') return geneTestsText(p);
 		if(label === 'stillbirth') {
 			// Bennett: "SB 26 wk"; in French "MFIU 26 SA" (the term is written in the comment)
 			var L = (typeof lang !== 'undefined' && lang) || {}, term = stillbirthTerm(p);
@@ -508,6 +515,20 @@
 	};
 	ptree.ghosts = {};
 	ptree.generation_rows = {};
+
+	// a couple marked consanguineous in the editor of a person ("consanguineous": the name of the partner, or a list),
+	// or by GenoTree (a child of the couple marked "consanguineous")
+	function marked_consanguineous(ds, a, b) {
+		var has = function(p, other) {
+			var v = p && p.consanguineous;
+			return v !== undefined && v !== null && v !== false && v !== true && [].concat(v).map(String).indexOf(String(other)) >= 0;
+		};
+		var A = family.get(ds, a), B = family.get(ds, b);
+		if(has(A, b) || has(B, a)) return true;
+		return (ds || []).some(function(c) {
+			return c.consanguineous === true && ((c.father === a && c.mother === b) || (c.father === b && c.mother === a));
+		});
+	}
 
 	// Bennett: the generations numbered in roman numerals, on the left of the drawing (menu Affichage, "Numéros de
 	// génération"); exported with the drawing
@@ -717,7 +738,7 @@
 			// partners related, or of two generations (as pedigreejs drew them: a double line)
 			consanguineous: function(a, b) {
 				if(byName[a].depth !== byName[b].depth) return true;
-				return family.consanguineous(opts.dataset, a, b);
+				return family.consanguineous(opts.dataset, a, b) || marked_consanguineous(opts.dataset, a, b);
 			}
 		});
 		var M = function(x, y) { return 'M' + x + ',' + y; }, L = function(x, y) { return 'L' + x + ',' + y; };
@@ -949,8 +970,26 @@
 
 	// The term of a stillbirth, written in its comment ("26 SA", "26 sem", "26 wk"): 26
 	function stillbirthTerm(data) {
-		var m = data && data.stillbirth && String(data.comment || '').match(/(\d{1,2})\s*(?:SA|sem\w*|wk|weeks?|w|GA)\b/i);
+		return data && (data.stillbirth || data.ectopic) ? pregnancyTerm(data) : '';
+	}
+	function pregnancyTerm(data) {
+		var m = data && String(data.comment || '').match(/(\d{1,2})\s*(?:SA|sem\w*|wk|weeks?|w|GA)\b/i);
 		return m ? m[1] : '';
+	}
+	// the genetic tests of a person under the symbol: "BRCA2+", the negative ones named when they are one or two,
+	// else counted ("Panel −, 8 gènes"); a test without result is not written
+	function geneTestsText(p) {
+		var pos = [], neg = [];
+		Object.keys(p).forEach(function(k) {
+			var m = /^(.+)_gene_test$/.exec(k), t = p[k];
+			if(!m || !t || typeof t !== 'object') return;
+			if(t.result === 'P') pos.push(m[1].toUpperCase() + '+');
+			else if(t.result === 'N') neg.push(m[1].toUpperCase() + '\u2212');
+		});
+		var L = (typeof lang !== 'undefined' && lang) || {};
+		if(neg.length > 2) neg = [(L.gene_panel_neg || 'Panel \u2212, {n} genes').replace('{n}', neg.length)];
+		var all = pos.concat(neg);
+		return all.length ? all.join(', ') : undefined;
 	}
 	// a comment that is only that term: not written twice
 	function stillbirthTermOnly(data) {
@@ -1124,11 +1163,11 @@
 	// what the A4 settings depend on: the people, their links and what is written under them
 	function a4_signature(options) {
 		var keep = ['name', 'display_name', 'mother', 'father', 'sex', 'noparents', 'mztwin', 'dztwin',
-					'age', 'yob', 'stillbirth', 'comment', 'dbirth', 'civil_name', 'alleles'];
+					'age', 'yob', 'stillbirth', 'ectopic', 'comment', 'dbirth', 'civil_name', 'alleles'];
 		var rows = (options.dataset || []).map(function(p) {
 			var r = {};
 			keep.forEach(function(k) { if(k in p) r[k] = p[k]; });
-			Object.keys(p).forEach(function(k) { if(/_diagnosis_age$/.test(k)) r[k] = p[k]; });
+			Object.keys(p).forEach(function(k) { if(/_diagnosis_age$|_gene_test$/.test(k)) r[k] = p[k]; });
 			return r;
 		});
 		return JSON.stringify([rows, options.name_mode, options.hide_default_names, options.print_legend, options.legend_diseases !== false, options.show_comments !== false, options.font_size, options.labels]);

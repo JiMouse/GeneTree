@@ -37,6 +37,15 @@ var lang = {
     viewModeTitle:"Mode",
     viewDrawModeText:"Drawing mode",
     viewDrawModeHint:"The pedigree alone, as tall as the window; the editor of the person clicked opens on the right. The exports stay under the pedigree.",
+    chk_title:"Checks",
+    chk_hint:"A click on a line opens the person. Nothing is changed.",
+    chk_dup:"Two people are called “{name}”: the same person entered twice? (“Merge with…” joins them)",
+    chk_child_older:"{child} (born in {cy}) is not younger than his/her parent {parent} (born in {py}).",
+    chk_parent_young:"{child} was born when his/her parent {parent} was {age}.",
+    chk_mother_old:"{child} was born when his/her mother {parent} was {age}.",
+    chk_after_death:"{child} (born in {cy}) was born after the death of his/her parent {parent} (in {dy}).",
+    chk_too_old:"{name} would be {age} years old.",
+    chk_dx_age:"{name}: {disease} at {dx}, above his/her age ({age}).",
     viewDrawingTitle:"Drawing",
     viewGenNumbers:"Generation numbers (I, II, III)",
     viewBirthOrder:"Sort siblings by birth order",
@@ -163,6 +172,9 @@ var lang = {
     termination:'termination',
     stillbirth:'stillbirth',            // stillbirth (Bennett: symbol of the sex, struck through, "SB")
     stillbirth_label:'SB',              // under the symbol, with the term: "SB 26 wk"
+    ectopic:'ectopic',            // ectopic pregnancy (Bennett: a triangle, "ECT" under it)
+    ectopic_label:'ECT',
+    gene_panel_neg:'Panel \u2212, {n} genes',
     stillbirth_term:'wk',
     hpo_sign:'HPO sign',                // under the symbol: "+ 1 HPO sign", "+ 11 HPO signs" (the comment's signs)
     hpo_signs:'HPO signs',
@@ -515,6 +527,7 @@ var lang = {
     nm_fetus_fcs:"Miscarriage",
     nm_fetus_mfiu:"Stillbirth",
     nm_fetus_img:"Termination",
+    nm_fetus_geu:"Ectopic",
     nm_weeks:"Term (weeks), optional",
     nm_fetus_add:"Add",
     nm_link:"Link to an existing partner",
@@ -566,6 +579,22 @@ var lang = {
     ed_consultand:"Consultand",
     ed_carrier:"Carrier",
     ed_obligate:"Obligate carrier",
+    ed_couples:"Couple",
+    ed_divorced:"Divorced / separated",
+    ed_consanguineous:"Consanguineous",
+    ed_consang_auto:"Related in the tree: drawn consanguineous",
+    ed_gene_tests:"Genetic tests",
+    ed_gene_new:"Gene (e.g. FMR1)…",
+    ed_gene_add:"Add the gene",
+    ed_gene_panel:"Negative panel (breast / ovary)",
+    ed_gene_type:"Test",
+    ed_gene_type_unknown:"Test ?",
+    ed_gene_type_S:"Targeted (S)",
+    ed_gene_type_T:"Whole gene (T)",
+    ed_gene_result:"Result",
+    ed_gene_result_unknown:"Result ?",
+    ed_gene_result_P:"Positive",
+    ed_gene_result_N:"Negative",
     ed_other:"Other details",
     ed_diseases:"Diseases (age at diagnosis)",
     ed_dx_new:"Add a disease…",
@@ -837,10 +866,10 @@ var dataset = [
     {"famid":"1","display_name":"Mother","name":"3","sex":"F","top_level":"true"}
 ];
 
-var switches_fr = ["Adopted (in)", "Adopted (out)", "Miscarriage", "Stillbirth", "Termination"];
+var switches_fr = ["Adopted (in)", "Adopted (out)", "Miscarriage", "Stillbirth", "Termination", "Ectopic"];
 
 var optionList = function(){
-    return ['miscarriage', 'termination', 'stillbirth', 'pregnancy','mztwin', 'dztwin', 'Adopted', 'no children'];
+    return ['miscarriage', 'termination', 'stillbirth', 'ectopic', 'pregnancy','mztwin', 'dztwin', 'Adopted', 'no children'];
 }
 
 var cols_header = ['Name', 'Id.', 'Father', 'Mother', 'Gender', 'Deceased', 'Age', 'Yob', 'Option', 'Disease1', 'Age1', 'Disease2', 'Age2', 'Disease3', 'Age3','Comment.'];

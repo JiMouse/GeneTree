@@ -114,10 +114,10 @@ function deathText(obj, k, civil) {
     return obj.filter(function (p) {
       if (!p.letter || p.name == self || p.hasOwnProperty('noparents')) return false;
       let parent = father === undefined ? (p.father == mother || p.mother == mother) : (p.father == father || p.mother == mother);
-      return parent && (p.miscarriage || p.termination || p.stillbirth || p.sex == 'U');
+      return parent && (p.miscarriage || p.termination || p.stillbirth || p.ectopic || p.sex == 'U');
     }).map(function (p) {
-      let kind = p.termination ? lang.termination : p.stillbirth ? lang.stillbirth : p.miscarriage ? lang.miscarriage : lang.pregnancy;
-      return phenoText(p, {subject: 'Un fœtus (' + kind + ')', past: !!(p.termination || p.stillbirth || p.miscarriage)}) + '.';
+      let kind = p.termination ? lang.termination : p.stillbirth ? lang.stillbirth : p.ectopic ? lang.ectopic : p.miscarriage ? lang.miscarriage : lang.pregnancy;
+      return phenoText(p, {subject: 'Un fœtus (' + kind + ')', past: !!(p.termination || p.stillbirth || p.miscarriage || p.ectopic)}) + '.';
     }).join(' ');
   }
 
@@ -384,10 +384,11 @@ function getChildList(obj,i,text_child_neg, suffixe='.') {
   var fcs1=0, fcs2=0; //miscarriage
   var img1=0, img2=0; //termination
   var mfiu1=0, mfiu2=0; //stillbirth (MFIU)
+  var geu1=0, geu2=0; //ectopic pregnancy (GEU)
   //grossesse : obj[k].sex == "U"
 
   for (var k = 0; k < obj.length; k++) {
-    if ((obj[k].sex == "U" && !obj[k].stillbirth && !obj[k].miscarriage && !obj[k].termination) || obj[k].hasOwnProperty('noparents')) continue
+    if ((obj[k].sex == "U" && !obj[k].stillbirth && !obj[k].miscarriage && !obj[k].termination && !obj[k].ectopic) || obj[k].hasOwnProperty('noparents')) continue
     if (obj[k]['father'] == obj[i]['name'] || obj[k]['mother'] == obj[i]['name']) {
       if (typeof fath === 'undefined') {
         fath = obj[k]['father']
@@ -395,23 +396,26 @@ function getChildList(obj,i,text_child_neg, suffixe='.') {
         if (checkOption(obj,k,'miscarriage')) {fcs1+=1
         } else if (checkOption(obj,k,'termination')) {img1+=1
         } else if (checkOption(obj,k,'stillbirth')) {mfiu1+=1
+        } else if (checkOption(obj,k,'ectopic')) {geu1+=1
         }else{child1.push(k)}
       } else if(fath != obj[k]['father'] || moth != obj[k]['mother']) { //si 2ième union
         if (checkOption(obj,k,'miscarriage')) {fcs2+=1
         }else if (checkOption(obj,k,'termination')) {img2+=1
         } else if (checkOption(obj,k,'stillbirth')) {mfiu2+=1
+        } else if (checkOption(obj,k,'ectopic')) {geu2+=1
         }else{child1.push(k)}
       } else {   // the same union: a pregnancy loss is not a child (miscarriage, termination, stillbirth)
         if (checkOption(obj,k,'miscarriage')) {fcs1+=1
         } else if (checkOption(obj,k,'termination')) {img1+=1
         } else if (checkOption(obj,k,'stillbirth')) {mfiu1+=1
+        } else if (checkOption(obj,k,'ectopic')) {geu1+=1
         } else child1.push(k)
       }
     };
   };
 
   //if no child and/or no miscariage
-  if(child1 =='' && fcs1 == 0 && img1 == 0 && mfiu1 == 0) return text_child_neg
+  if(child1 =='' && fcs1 == 0 && img1 == 0 && mfiu1 == 0 && geu1 == 0) return text_child_neg
 
   function childText(child) {
     let result = [];
@@ -433,15 +437,15 @@ function getChildList(obj,i,text_child_neg, suffixe='.') {
   if(child2!="") {
     child = (child1.length>0 ? inWords(child1.length) : 'aucun') + (child1.length>1 ? ' enfants' : ' enfant') + " d'une première union : ";
     child += childText(child1);
-    child += storyLosses(child, [[fcs1,'fausses-couches','fausse-couche'],[img1,'IMG','IMG'],[mfiu1,'MFIU','MFIU']]);   // "un fils (10 ans), 2 fausses-couches, 1 MFIU"
+    child += storyLosses(child, [[fcs1,'fausses-couches','fausse-couche'],[img1,'IMG','IMG'],[mfiu1,'MFIU','MFIU'],[geu1,'GEU','GEU']]);   // "un fils (10 ans), 2 fausses-couches, 1 MFIU"
     child += ' ; ' + (child2.length>0 ? inWords(child2.length):'aucun') + (child2.length>1 ? ' enfants' : ' enfant') + " d'une seconde union : ";
     child += childText(child2);
     //child += '.'; //suffixe
-    child += storyLosses(child, [[fcs2,'fausses-couches','fausse-couche'],[img2,'IMG','IMG'],[mfiu2,'MFIU','MFIU']]);   // "un fils (10 ans), 2 fausses-couches, 1 MFIU"
+    child += storyLosses(child, [[fcs2,'fausses-couches','fausse-couche'],[img2,'IMG','IMG'],[mfiu2,'MFIU','MFIU'],[geu2,'GEU','GEU']]);   // "un fils (10 ans), 2 fausses-couches, 1 MFIU"
   } else {
     child = (child1.length>0 ? inWords(child1.length):'aucun') + (child1.length>1 ? ' enfants' : ' enfant') + ' : ';
     child += childText(child1);
-    child += storyLosses(child, [[fcs1,'fausses-couches','fausse-couche'],[img1,'IMG','IMG'],[mfiu1,'MFIU','MFIU']]);   // "un fils (10 ans), 2 fausses-couches, 1 MFIU"
+    child += storyLosses(child, [[fcs1,'fausses-couches','fausse-couche'],[img1,'IMG','IMG'],[mfiu1,'MFIU','MFIU'],[geu1,'GEU','GEU']]);   // "un fils (10 ans), 2 fausses-couches, 1 MFIU"
   }
   if(obj[i].proband == true) child = dico.pronom[sex]+ " a " + child
 
@@ -478,29 +482,33 @@ function getFratList(obj,i,text_frat_neg) {
   var fcs1=0,fcs2=0,fcs3=0;
   var img1=0, img2=0,img3=0;
   var mfiu1=0, mfiu2=0, mfiu3=0, mfiu; // stillbirths (MFIU)
+  var geu1=0, geu2=0, geu3=0, geu; // ectopic pregnancies (GEU)
       
   //si pas de parents définis
   if (typeof(fath) === 'undefined' || obj[i].hasOwnProperty('noparents')) return ''
   
   //select siblings
   for (var k = 0; k < obj.length; k++) {
-    if (obj[k].sex == "U" && !obj[k].stillbirth && !obj[k].miscarriage && !obj[k].termination) continue   // a pregnancy loss of unknown sex is told
+    if (obj[k].sex == "U" && !obj[k].stillbirth && !obj[k].miscarriage && !obj[k].termination && !obj[k].ectopic) continue   // a pregnancy loss of unknown sex is told
     if (!obj[k].hasOwnProperty('noparents') && obj[k]['father'] == fath && obj[k]['mother'] == moth && k != i) {
       if (checkOption(obj,k,'miscarriage')) {fcs1+=1
       }else if (checkOption(obj,k,'termination')) {img1+=1
       } else if (checkOption(obj,k,'stillbirth')) {mfiu1+=1
+        } else if (checkOption(obj,k,'ectopic')) {geu1+=1
       }else{fratpm.push(k)}
     }
     if (!obj[k].hasOwnProperty('noparents') && obj[k]['father'] == fath && obj[k]['mother'] != moth && k != i) {
       if (checkOption(obj,k,'miscarriage')) {fcs1+=1
       }else if (checkOption(obj,k,'termination')) {img1+=1
       } else if (checkOption(obj,k,'stillbirth')) {mfiu1+=1
+        } else if (checkOption(obj,k,'ectopic')) {geu1+=1
       }else{fratp.push(k)}
     }
     if (!obj[k].hasOwnProperty('noparents') && obj[k]['father'] != fath && obj[k]['mother'] == moth && k != i) {
       if (checkOption(obj,k,'miscarriage')) {fcs1+=1
       }else if (checkOption(obj,k,'termination')) {img1+=1
       } else if (checkOption(obj,k,'stillbirth')) {mfiu1+=1
+        } else if (checkOption(obj,k,'ectopic')) {geu1+=1
       }else{fratm.push(k)}
     }
   };
@@ -508,9 +516,10 @@ function getFratList(obj,i,text_frat_neg) {
   fcs = Number(fcs1)+Number(fcs2)+Number(fcs3)
   img = Number(img1)+Number(img2)+Number(img3)
   mfiu = Number(mfiu1)+Number(mfiu2)+Number(mfiu3)
+  geu = Number(geu1)+Number(geu2)+Number(geu3)
 
   //if no siblings and no miscarriage
-  if(fratpm == '' && fratp == '' && fratm == '' && fcs == 0 && img == 0 && mfiu == 0) return text_frat_neg
+  if(fratpm == '' && fratp == '' && fratm == '' && fcs == 0 && img == 0 && mfiu == 0 && geu == 0) return text_frat_neg
   
   function fratText(frat, suf) {
     let result = [];
@@ -556,6 +565,8 @@ function getFratList(obj,i,text_frat_neg) {
   frat += textOption(img1,'IMG','IMG',' Ses parents ont fait ','.');
   frat += textOption(mfiu1,'MFIU','MFIU',' Ses parents ont eu ','.');
 
+  frat += textOption(geu1,'GEU','GEU',' Ses parents ont eu ','.');
+
   if(fratp != ''){
     frat += ' ' + dico.pronom[sex] + " a ";
     frat += fratText(fratp, ' de père');
@@ -563,6 +574,8 @@ function getFratList(obj,i,text_frat_neg) {
     frat += ' ' + textOption(fcs2,'fausses-couches','fausse-couche','Ses parents ont eu ','.');
     frat += ' ' + textOption(img2,'IMG','IMG','Ses parents ont fait ','.');
     frat += ' ' + textOption(mfiu2,'MFIU','MFIU','Ses parents ont eu ','.');
+
+    frat += ' ' + textOption(geu2,'GEU','GEU','Ses parents ont eu ','.');
   }
 
   if(fratm != ''){
@@ -572,6 +585,8 @@ function getFratList(obj,i,text_frat_neg) {
     frat += textOption(fcs3,'fausses-couches','fausse-couche','Ses parents ont eu ','.');
     frat += ' ' + textOption(img3,'IMG','IMG','Ses parents ont fait ','.');
     frat += ' ' + textOption(mfiu3,'MFIU','MFIU','Ses parents ont eu ','.');
+
+    frat += ' ' + textOption(geu3,'GEU','GEU','Ses parents ont eu ','.');
   }
   return frat;
 }

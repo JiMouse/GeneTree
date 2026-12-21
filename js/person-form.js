@@ -7,7 +7,7 @@
 (function(personForm, $) {
 
 	// pregnancy and adoption; consultand and carriers (one kind of carrier at a time)
-	var SWITCHES = ['adopted_in', 'adopted_out', 'miscarriage', 'stillbirth', 'termination', 'consultand', 'carrier', 'obligate'];
+	var SWITCHES = ['adopted_in', 'adopted_out', 'miscarriage', 'stillbirth', 'termination', 'ectopic', 'consultand', 'carrier', 'obligate'];
 
 	personForm.read = function(person, $form) {
 		var radio = function(group) { var r = $form.find('input[type=radio][name=' + group + ']:checked'); return r.length ? r.val() : null; };
