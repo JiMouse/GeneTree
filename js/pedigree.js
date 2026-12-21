@@ -320,6 +320,12 @@
 			.style('stroke-dasharray', function(d) { return d.data.exclude ? '3, 3' : null; })
 			.style('fill', 'none');
 
+		// carriers (Bennett, as GenoTree draws them): a dot in the middle; an obligate carrier, a ring
+		people.filter(function(d) { return d.data.carrier && !d.data.obligate; }).append('circle')
+			.attr('class', 'carrier').attr('r', S/5.5).style('fill', '#1f2937');
+		people.filter(function(d) { return d.data.obligate; }).append('circle')
+			.attr('class', 'obligate').attr('r', S/4).style('fill', 'none').style('stroke', '#1f2937').style('stroke-width', 2);
+
 		// deceased: a stroke across the symbol
 		node.filter(function(d) { return d.data.status == 1; }).append('line')
 			.style('stroke', 'black')
@@ -355,19 +361,25 @@
 		return v;
 	}
 
-	// the index case: an arrow pointing to the lower left of his/her symbol
+	// the index case: an arrow pointing to the lower left of his/her symbol; a consultand (the person who
+	// consults, when it is not the index case, as in GenoTree): an arrow pointing to the lower right
 	function draw_proband_arrow(opts, ped, flattenNodes) {
-		var at = family.probandIndex(opts.dataset);
-		if(at === undefined) return;
-		var name = opts.dataset[at].name, S = opts.symbol_size;
-		var d = flattenNodes.filter(function(n) { return n.data && n.data.name === name; })[0];
-		if(!d) return;
+		var S = opts.symbol_size;
 		ped.append('svg:defs').append('svg:marker')
 			.attr('id', 'triangle').attr('refX', 6).attr('refY', 6).attr('markerWidth', 20).attr('markerHeight', 20).attr('orient', 'auto')
 			.append('path').attr('d', 'M 0 0 12 6 0 12 3 6').style('fill', 'black');
-		ped.append('line')
+		var drawn = function(name) { return flattenNodes.filter(function(n) { return n.data && n.data.name === name && !n.data.hidden; })[0]; };
+		var at = family.probandIndex(opts.dataset);
+		var d = at !== undefined && drawn(opts.dataset[at].name);
+		if(d) ped.append('line').attr('class', 'proband-arrow')
 			.attr('x1', d.x - S).attr('y1', d.y + S).attr('x2', d.x - S/2).attr('y2', d.y + S/2)
 			.attr('stroke-width', 1).attr('stroke', 'black').attr('marker-end', 'url(#triangle)');
+		(opts.dataset || []).forEach(function(p) {
+			var c = p.consultand && drawn(p.name);
+			if(c) ped.append('line').attr('class', 'consultand-arrow')
+				.attr('x1', c.x + S).attr('y1', c.y + S).attr('x2', c.x + S/2).attr('y2', c.y + S/2)
+				.attr('stroke-width', 1).attr('stroke', 'black').attr('marker-end', 'url(#triangle)');
+		});
 	}
 
 	// The family must be drawable: both parents or none, present, a mother a woman and a father a man, a unique
