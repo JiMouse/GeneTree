@@ -1,0 +1,151 @@
+// FHIR R4 (js/fhir.js): the family written as a Bundle of FamilyMemberHistory and read back.
+// Without a browser: the relationships to the index case, the resources written, a round trip, a file written
+// by GenoTree. With a url: the Export … menu, and a FHIR file opened in the tool.
+//   node tests/tool-page/fhir.js [http://localhost:8000/GeneTree/tool.html]
+const assert = require('assert');
+const fs = require('fs');
+const path = require('path');
+const F = require('../../js/fhir.js');
+
+const url = process.argv.slice(2).find(a => /^https?:/.test(a));
+let pass = 0, fail = 0;
+async function test(name, fn) {
+  try { await fn(); pass++; console.log('ok   ' + name); }
+  catch (e) { fail++; console.log('FAIL ' + name + '\n     ' + (e.message || e).split('\n').slice(0, 4).join('\n     ')); }
+}
+
+// a family of the table: index 1 (F), parents 2-3, paternal grandparents 4-5, maternal 6-7, a brother 8, a half-sister 9
+// (mother 3, father 10), a paternal aunt 11, her son 12 with 13, the index's husband 14 and daughter 15, a niece 16 (of 8, with 17)
+const R = (id, name, sex, f, m, extra) => Object.assign({ FamID: '1', Name: name, IndivID: String(id), FathID: String(f), MothID: String(m), Sex: sex,
+  Affected: '1', Deceased: '0', Age: '', Yob: '', Option: '', Disease1: '', Age1: '', Disease2: '', Age2: '', Disease3: '', Age3: '' }, extra || {});
+const FAMILY = [
+  R(1, 'Index', 'F', 2, 3, { proband: true, Yob: '1980', dbirth: '21/11/1980', Age: '46', Disease1: 'cancer_sein', Age1: '40', Disease2: 'cancer_ovaire', Age2: '45',
+    comment: 'BRCA1+', consultand: true, phenotype: { hpo: [{ id: 'HP:0001250', label: 'Seizure', observed: true }, { id: 'HP:0000252', label: 'Microcephaly', observed: false }], diseases: [] } }),
+  R(2, 'Père', 'M', 4, 5, { Deceased: '1', Age: '70', Disease1: 'cancer_prostate', Age1: '65' }),
+  R(3, 'Mère', 'F', 6, 7, { obligate: true }),
+  R(4, 'Grand-Père pat', 'M', 0, 0), R(5, 'Grand-Mère pat', 'F', 0, 0, { Deceased: '1' }),
+  R(6, 'Grand-Père mat', 'M', 0, 0), R(7, 'Grand-Mère mat', 'F', 0, 0),
+  R(8, 'Frère', 'M', 2, 3, { Option: 'JumDZ' }), R(9, 'Demi-sœur', 'F', 10, 3), R(10, '', 'M', 0, 0),
+  R(11, 'Tante pat', 'F', 4, 5, { Disease1: 'cancer_colon', Age1: '50', Disease2: 'cancer_sein', Age2: '52', Disease3: 'mélanome', Age3: '60', cancer_rein_diagnosis_age: '61, 70' }),
+  R(12, 'Cousin pat', 'M', 13, 11), R(13, '', 'M', 0, 0),
+  R(14, 'Mari', 'M', 0, 0), R(15, 'Fille', 'F', 14, 1), R(16, 'Nièce', 'F', 8, 17), R(17, '', 'F', 0, 0),
+];
+const ENV = {
+  diseaseName: k => ({ cancer_sein: 'Cancer du sein', cancer_ovaire: "Cancer de l'ovaire", cancer_prostate: 'Cancer de la prostate', cancer_colon: 'Cancer du côlon', 'mélanome': 'Mélanome', cancer_rein: 'Cancer du rein' })[k] || null,
+  icd: k => ({ cancer_sein: { code: 'C50.9', en: 'Malignant neoplasm of breast, unspecified' }, cancer_ovaire: { code: 'C56', en: 'Malignant neoplasm of ovary' } })[k] || null,
+  diseaseKey: t => ({ 'breast cancer': 'cancer_sein', 'c50.9': 'cancer_sein', 'ovarian cancer': 'cancer_ovaire' })[String(t).toLowerCase()] || null,
+};
+const fmh = (b) => b.entry.map(e => e.resource).filter(r => r.resourceType === 'FamilyMemberHistory');
+
+(async () => {
+  await test('1. the relationship of each relative to the index case (v3-RoleCode)', async () => {
+    const got = FAMILY.map(r => r.Name + ':' + F.relationship(FAMILY, r.IndivID).code);
+    assert.deepStrictEqual(got, ['Index:ONESELF', 'Père:FTH', 'Mère:MTH', 'Grand-Père pat:PGRFTH', 'Grand-Mère pat:PGRMTH', 'Grand-Père mat:MGRFTH',
+      'Grand-Mère mat:MGRMTH', 'Frère:BRO', 'Demi-sœur:HSIS', ':FAMMEMB', 'Tante pat:PAUNT', 'Cousin pat:PCOUSN', ':FAMMEMB', 'Mari:HUSB', 'Fille:DAU',
+      'Nièce:NIECE', ':FAMMEMB']);
+  });
+
+  await test('2. the Bundle: a Patient and a FamilyMemberHistory each, parents, sex, ages, deaths, diseases with ICD-10, HPO, note', async () => {
+    const b = F.toBundle(FAMILY, ENV);
+    assert.strictEqual(b.resourceType, 'Bundle');
+    assert.strictEqual(b.type, 'collection');
+    const patient = b.entry[0].resource;
+    assert.deepStrictEqual([patient.resourceType, patient.id, patient.gender, patient.birthDate], ['Patient', '1', 'female', '1980-11-21']);
+    const all = fmh(b);
+    assert.strictEqual(all.length, FAMILY.length);
+    assert.ok(all.every(r => r.patient.reference === 'Patient/1' && r.status === 'completed'));
+    const index = all.find(r => r.id === '1'), father = all.find(r => r.id === '2'), aunt = all.find(r => r.id === '11');
+    assert.deepStrictEqual(index.relationship.coding[0], { system: 'http://terminology.hl7.org/CodeSystem/v3-RoleCode', code: 'ONESELF', display: 'self' });
+    assert.deepStrictEqual(index.ageAge, { value: 46, unit: 'a', system: 'http://unitsofmeasure.org', code: 'a' });
+    assert.deepStrictEqual(index.condition[0].code.coding, [{ system: 'http://hl7.org/fhir/sid/icd-10', code: 'C50.9', display: 'Malignant neoplasm of breast, unspecified' }]);
+    assert.strictEqual(index.condition[0].code.text, 'Cancer du sein');
+    assert.strictEqual(index.condition[0].onsetAge.value, 40);
+    assert.deepStrictEqual(index.condition.map(c => c.code.text), ['Cancer du sein', "Cancer de l'ovaire", 'Seizure'], 'the excluded HPO sign not written');
+    assert.deepStrictEqual(index.note, [{ text: 'BRCA1+' }]);
+    assert.deepStrictEqual(father.extension.map(e => e.url.replace(/^.*\//, '') + '=' + e.valueReference.reference), ['father=FamilyMemberHistory/4', 'mother=FamilyMemberHistory/5']);
+    assert.strictEqual(father.deceasedAge.value, 70);
+    assert.ok(!('ageAge' in father) && !('deceasedBoolean' in father));
+    assert.strictEqual(all.find(r => r.id === '5').deceasedBoolean, true);
+    assert.deepStrictEqual(aunt.condition.map(c => c.code.text + ':' + (c.onsetAge ? c.onsetAge.value : '')),
+      ['Cancer du côlon:50', 'Cancer du sein:52', 'Mélanome:60', 'Cancer du rein:61', 'Cancer du rein:70']);
+    assert.strictEqual(all.find(r => r.id === '10').name, '10', 'an unnamed person: his number');
+  });
+
+  await test('3. read back: the same table (numbers, parents, diseases, options, phenotype, consultand and carriers)', async () => {
+    const back = F.fromBundle(JSON.parse(JSON.stringify(F.toBundle(FAMILY, ENV))), ENV);
+    const strip = rows => rows.map(r => { const o = Object.assign({}, r); if (o.Name === o.IndivID) o.Name = ''; return o; });
+    const expected = FAMILY.map(r => {
+      const o = JSON.parse(JSON.stringify(r));
+      if (o.phenotype) o.phenotype = { hpo: o.phenotype.hpo.filter(t => t.observed !== false), diseases: [] };
+      return o;
+    });
+    assert.deepStrictEqual(strip(back), expected);
+  });
+
+  await test('4. a file written by GenoTree: relationships REL, the parents in its extensions, conditions by name', async () => {
+    const geno = { resourceType: 'Bundle', type: 'collection', id: 'fam', entry: [
+      { resource: { resourceType: 'FamilyMemberHistory', id: 'n_mum', status: 'completed', patient: { reference: 'Patient/n_me' }, name: 'Mum',
+        sex: { coding: [{ code: 'female' }] }, relationship: { coding: [{ code: 'REL' }] }, condition: [{ code: { text: 'Breast cancer' }, onsetAge: { value: 52, unit: 'a' } }] } },
+      { resource: { resourceType: 'FamilyMemberHistory', id: 'n_me', status: 'completed', patient: { reference: 'Patient/n_me' }, name: 'Me', bornDate: '1990',
+        sex: { coding: [{ code: 'female' }] }, relationship: { coding: [{ code: 'ONESELF' }] },
+        extension: [{ url: 'http://example.org/fhir/StructureDefinition/parent-relationship/father', valueReference: { reference: 'FamilyMemberHistory/n_dad' } },
+                    { url: 'http://example.org/fhir/StructureDefinition/parent-relationship/mother', valueReference: { reference: 'FamilyMemberHistory/n_mum' } }] } },
+      { resource: { resourceType: 'FamilyMemberHistory', id: 'n_dad', status: 'completed', patient: { reference: 'Patient/n_me' }, name: 'Dad', deceasedBoolean: true,
+        sex: { coding: [{ code: 'male' }] }, relationship: { coding: [{ code: 'REL' }] }, condition: [{ code: { text: 'Glaucoma' }, onsetAge: { value: 0, unit: 'a' } }] } },
+      { resource: { resourceType: 'FamilyMemberHistory', id: 'n_sis', status: 'completed', patient: { reference: 'Patient/n_me' }, name: 'Sis',
+        sex: { coding: [{ code: 'other' }] }, relationship: { coding: [{ code: 'REL' }] },
+        extension: [{ url: 'http://example.org/fhir/StructureDefinition/parent-relationship/mother', valueReference: { reference: 'FamilyMemberHistory/n_mum' } }] } },
+    ] };
+    const rows = F.fromBundle(geno, ENV);
+    const by = n => rows.find(r => r.Name === n);
+    assert.deepStrictEqual([by('Me').IndivID, by('Me').proband, by('Me').FathID, by('Me').MothID, by('Me').Yob], ['1', true, by('Dad').IndivID, by('Mum').IndivID, '1990']);
+    assert.strictEqual(rows[0].Name, 'Me', 'the index case first');
+    assert.deepStrictEqual([by('Mum').Disease1, by('Mum').Age1], ['cancer_sein', '52']);
+    assert.deepStrictEqual([by('Dad').Disease1, by('Dad').Deceased], ['Glaucoma', '1']);
+    // the sister had a mother only: the other parent is her father, the index case's father (Dad) is not assumed
+    const sis = by('Sis');
+    assert.strictEqual(sis.Sex, 'U');
+    const added = rows.find(r => r.IndivID === sis.FathID);
+    assert.ok(added && added.Sex === 'M' && added.Name === '', 'an unknown father added');
+    assert.throws(() => F.fromBundle({ resourceType: 'Patient' }), /not a FHIR Bundle/);
+  });
+
+  if (url) {
+    const { chromium, openTool } = require('./harness');
+    const browser = await chromium.launch();
+
+    await test('5. in the tool: Export … › FHIR (JSON), then the file opened again gives the same table and drawing', async () => {
+      const { ctx, page, errors, alerts } = await openTool(browser, url);
+      const fixture = require('./fixtures/courrier-oncogenetique.json');
+      await page.evaluate(r => { hot.loadData(r); tableTreeSync.toTree(); }, fixture);
+      await page.waitForTimeout(500);
+      const before = await page.evaluate(() => hot.getSourceData());
+      await page.click('#export');
+      const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#exportFHIR')]);
+      assert.match(dl.suggestedFilename(), /^GeneTree_fhir_.*\.json$/);
+      const bundle = JSON.parse(fs.readFileSync(await dl.path(), 'utf8'));
+      const all = fmh(bundle);
+      assert.strictEqual(all.length, before.filter(r => !/sans ?enfant/i.test(r.Option || '')).length);
+      // the ICD-10 code of a breast cancer, written by the tool's own list (js/icd10.js)
+      const codes = [].concat(...all.map(r => (r.condition || []).map(c => (c.code.coding || [])[0]).filter(Boolean).map(c => c.code)));
+      assert.ok(codes.length > 0, 'ICD-10 codes');
+      const texts = [].concat(...all.map(r => (r.condition || []).map(c => c.code.text)));
+      assert.ok(texts.includes('Mélanome'), texts.join(', '));
+      // opened again
+      await page.evaluate(() => { hot.loadData(JSON.parse(myDataSafe)); tableTreeSync.toTree(); });
+      await page.setInputFiles('#submitLoad', await dl.path());
+      await page.waitForTimeout(800);
+      const after = await page.evaluate(() => hot.getSourceData());
+      const key = r => [r.Name, r.Sex, r.Deceased, r.Age, r.Yob, r.Disease1, r.Age1, r.Disease2, r.Age2, r.Disease3, r.Age3, r.comment || ''].map(v => String(v == null ? '' : v)).join('|');
+      assert.deepStrictEqual(after.map(key).sort(), before.filter(r => !/sans ?enfant/i.test(r.Option || '')).map(key).sort());
+      assert.strictEqual(await page.locator('#pedigree .diagram > g').count() > 5, true, 'drawn');
+      assert.deepStrictEqual([errors, alerts], [[], []]);
+      await ctx.close();
+    });
+
+    await browser.close();
+  }
+
+  console.log(`\n${pass} passed, ${fail} failed`);
+  process.exit(fail ? 1 : 0);
+})();

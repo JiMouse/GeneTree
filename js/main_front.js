@@ -256,7 +256,9 @@ $(document).ready(function() {
                     data = gedCom_to_GeneTree(event.target.result);
                 } else {
                     data = JSON.parse(event.target.result);
-                    if (!data[0].hasOwnProperty('FathID')) {
+                    // FHIR R4: a Bundle of FamilyMemberHistory (GeneTree's or GenoTree's), js/fhir.js
+                    if (data && !Array.isArray(data) && data.resourceType === 'Bundle') data = gtFhir.fromBundle(data, fhirEnv());
+                    else if (!data[0].hasOwnProperty('FathID')) {
                         data = FormatToTable(data);
                     }
                 }
@@ -735,6 +737,10 @@ $(document).ready(function() {
         let myDeepClone = JSON.stringify(hot.getSourceData()),
             Tdata = withoutNoChildren(FormatToPedigreeJS(JSON.parse(myDeepClone)));
         ExportGEDCOM(Tdata);
+    });
+    $( "#exportFHIR" ).click(function() {
+        let rows = JSON.parse(JSON.stringify(hot.getSourceData()));
+        ExportFHIR(rows, familyIdentifier(rows));
     });
     $( "#savePed" ).click(function() {
         let toKeep = ['FamID','IndivID','FathID','MothID','Sex','Affected'];
