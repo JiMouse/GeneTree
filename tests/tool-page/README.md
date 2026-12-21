@@ -28,6 +28,8 @@ The free text is also read by the phenotype engine (`js/phenotype-core.js`) when
 
 ## 4. Folder storage and Content-Security-Policy (`folder_csp.js`)
 
+On GitHub (`CI` set) test 4 is skipped: Chromium there closes the page reloaded with the folder kept by the browser.
+
 8 tests: the tool works under its Content-Security-Policy with nothing blocked and no inline script left (table, drawing, text), a request to another site is blocked, the *Dossier* menu (choose a folder, save the family named after the index case, the question before replacing a file of the same name, reopen it from the list), the folder remembered on the next visit and the search box, the English texts and the language switch, and the read-only folder of browsers without the folder API (only the files at the top of the folder, in the formats the tool reads). Chrome's folder picker cannot be driven by a test: it is replaced by the browser's private folder (`navigator.storage.getDirectory()`), a real folder handle. Test 7 checks that every script and stylesheet of `tool.html` and `index.html` is preloaded before the policy (Chrome does not fetch ahead the files after a CSP `<meta>`, so without it they load one after the other) and that no library points to a source map (the developer tools fetch it, and `connect-src` blocks it). Test 8 delays some scripts of the page, one at a time: the table and the drawing must still be there, without an error (jQuery is loaded without `defer` for this).
 
 ## 4b. Dictation (`voice.js`)
