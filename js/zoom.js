@@ -40,6 +40,11 @@
 		return Math.max(min, 0.02);
 	}
 
+	// the wheel alone zooms where there is no page to scroll: the drawing mode (js/view-settings.js), the full screen
+	function freeWheel() {
+		return !!((window.gtView && gtView.drawMode && gtView.drawMode()) || (window.gtToolbar && gtToolbar.isFullscreen && gtToolbar.isFullscreen()));
+	}
+
 	// for a moment, how to zoom with the wheel (the page was scrolled over the drawing)
 	var hintTimer;
 	function wheelHint(svg) {
@@ -67,15 +72,15 @@
 	gtZoom.init = function(opts, svg) {
 		behavior = d3.zoom()
 			.scaleExtent([minScale(opts, svg), opts.zoomOut])
-			// the wheel alone scrolls the page; Ctrl (or Cmd) + wheel, and a pinch of the trackpad, zoom the drawing
+			// the wheel alone scrolls the page (it zooms in the drawing mode and in full screen); Ctrl (or Cmd) + wheel, and a pinch of the trackpad, zoom the drawing
 			.filter(function() {
 				var e = d3.event;
 				// Shift + drag: a box that selects people (js/nodes.js), not a move of the drawing
-				return e.type === 'wheel' ? (e.ctrlKey || e.metaKey) : (!e.ctrlKey && !e.shiftKey && !e.button);
+				return e.type === 'wheel' ? (e.ctrlKey || e.metaKey || freeWheel()) : (!e.ctrlKey && !e.shiftKey && !e.button);
 			})
 			.on('zoom', function() { moved(opts); });
 		svg.call(behavior);
-		svg.on('wheel.hint', function() { if(!d3.event.ctrlKey && !d3.event.metaKey) wheelHint(svg); });
+		svg.on('wheel.hint', function() { if(!d3.event.ctrlKey && !d3.event.metaKey && !freeWheel()) wheelHint(svg); });
 
 		// where it was left, or the default place of a new drawing
 		var v = gtHistory.view(opts), k = v[2] || 1;
@@ -114,7 +119,8 @@
 			if(k < behavior.scaleExtent()[0]) behavior.scaleExtent([k, opts.zoomOut]);
 		};
 		if(duration === 0) {	// at once (after each change of the patient's questionnaire...): room for the names and the texts
-			k = Math.min((s.w - S*8) / Math.max(b.width, 1), (s.h - S*4) / Math.max(b.height, 1));
+			var side = (opts.draw_mode && !opts.compact ? S*2.5 : S*8);		// the names are under the symbols there
+			k = Math.min((s.w - side) / Math.max(b.width, 1), (s.h - S*4) / Math.max(b.height, 1));
 			if(maxScale !== undefined && k > maxScale) k = maxScale;
 			room(k);
 			svg.call(behavior.transform, d3.zoomIdentity.translate(s.w/2, s.h/2).scale(k).translate(-b.cx, -b.cy));

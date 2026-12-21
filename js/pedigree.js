@@ -31,6 +31,7 @@
 		var ty = (view[0] === null || view[1] === null ? -opts.symbol_size*2.5 : view[1]);
 		var ped = svg.append('g').attr('class', 'diagram').attr('transform', 'translate(' + tx + ',' + ty + ') scale(' + k + ')');
 		var tree_dimensions = ptree.get_tree_dimensions(opts);
+		opts._fills = ptree.fills(opts);		// the colour, or the pattern, of each disease
 
 		// the places of the people: js/layout.js (shared with GenoTree). One node per person and one hidden node per
 		// couple with children (where the line to them leaves)
@@ -114,10 +115,11 @@
 		// key of the colours of the diseases present in the family (for the print)
 		ptree.disease_keys[opts.targetDiv] = opts.diseases.filter(function(dis) {
 			return opts.dataset.some(function(p) { return (dis.type+'_diagnosis_age') in p; });
-		}).map(function(dis) { return {label: dis.type.replace('_', ' ').replace('cancer', 'ca.'), colour: dis.colour}; });
+		}).map(function(dis) { return {label: dis.type.replace('_', ' ').replace('cancer', 'ca.'), colour: opts._fills[dis.type] || dis.colour}; });
 
 		var name_lines = {};	// lines of each name under its symbol (name_below)
 		var name_lh = parseFloat(text_px(opts.font_size))*1.1 + 1;	// height of a line of text under a symbol
+		var under = opts.symbol_size*0.5 + (roomy(opts) ? 5 : 0);	// where the texts under a symbol start
 		if(opts.name_below) {
 			node.filter(function (d) { return !d.data.hidden || opts.DEBUG; }).each(function(d) {
 				var lines = wrap_name(name_text(d), opts.name_wrap);
@@ -129,7 +131,7 @@
 					.attr("font-size", opts.font_size)
 					.attr("font-weight", opts.font_weight);
 				lines.forEach(function(l, i) {
-					t.append("tspan").attr("x", 0).attr("y", opts.symbol_size*0.5 + (i+1)*name_lh).text(l);
+					t.append("tspan").attr("x", 0).attr("y", under + (i+1)*name_lh).text(l);
 				});
 			});
 		} else {
@@ -142,7 +144,7 @@
 		// their ages ("ca. sein: 40"); a line, font_size high
 		var font_size = parseInt(text_px(opts.font_size)) + 4;
 		var first_line = function(d, f) {
-			return opts.name_below ? opts.symbol_size*0.5 + ((name_lines[d.data.name] || 0) + 1)*name_lh : font_size*f;
+			return opts.name_below ? under + ((name_lines[d.data.name] || 0) + 1)*name_lh : font_size*f;
 		};
 		var detail_x = (opts.name_below ? 0 : -0.7*opts.symbol_size);
 		node.filter(function(d) { return !d.data.hidden || opts.DEBUG; }).each(function(d) {
@@ -171,7 +173,7 @@
 			node.filter(function (d) { return (!d.data.hidden || opts.DEBUG) && comment_on_drawing(d.data); }).each(function(d) {
 				var parts = comment_parts(d.data), nmax = opts.comment_lines || 3;
 				var y = (d.y_offset ? d.y_offset+font_size :
-					(opts.name_below ? opts.symbol_size*0.5 + ((name_lines[d.data.name]||0)+1)*name_lh : font_size*2.2));
+					(opts.name_below ? under + ((name_lines[d.data.name]||0)+1)*name_lh : font_size*2.2));
 				if(!diseases_in_legend) opts.diseases.forEach(function(dis) {
 					if(has_disease(dis.type, d.data)) y += font_size-1;
 				});
@@ -288,6 +290,26 @@
 		return at >= 0 ? patternsId()[at] : colour;
 	}
 
+	// "Motifs" (menu Affichage, for a print in black and white): each disease of the family drawn with a pattern in
+	// place of its colour, the colours kept in opts.diseases. -> {type: colour, or the name of a pattern}
+	ptree.fills = function(opts) {
+		var out = {}, all = (typeof patterns === 'function' ? patterns() : []), n = 0;
+		var mine = (opts.diseases || []).filter(function(dis) {
+			out[dis.type] = dis.colour;
+			return (opts.dataset || []).some(function(p) { return !p.no_children && has_disease(dis.type, p); });
+		});
+		if(!opts.use_patterns || !all.length) return out;
+		// a pattern the user chose for a disease is kept; the others go first to the diseases without one
+		var taken = mine.map(function(dis) { return dis.colour; });
+		var free = all.filter(function(p) { return taken.indexOf(p) < 0; });
+		if(!free.length) free = all;
+		mine.forEach(function(dis) { if(all.indexOf(dis.colour) < 0) out[dis.type] = free[n++ % free.length]; });
+		return out;
+	};
+
+	// the drawing mode on the screen (js/view-settings.js): larger symbols, clearer lines, the partners closer
+	function roomy(opts) { return !!opts.draw_mode && !opts.compact; }
+
 	function draw_symbols(opts, node) {
 		var S = opts.symbol_size, people = node.filter(function(d) { return !d.data.hidden; });
 		var symbol = function(area) { return d3.symbol().size(area).type(function(d) { return shape_of(d.data); }); };
@@ -296,8 +318,11 @@
 			.attr('shape-rendering', 'geometricPrecision')
 			.attr('transform', function(d) { return turn_of(d.data); })
 			.attr('d', symbol(S*S + 2))
-			.style('stroke', function(d) { return outline(d.data); })
-			.style('stroke-width', function(d) { return d.data.age && d.data.yob && !d.data.exclude ? '.3em' : '.1em'; })
+			.style('stroke', function(d) { return roomy(opts) ? '#334155' : outline(d.data); })
+			.style('stroke-width', function(d) {
+				var known = d.data.age && d.data.yob && !d.data.exclude;
+				return roomy(opts) ? (known ? '5px' : '3.6px') : (known ? '.3em' : '.1em');		// half of it is under the symbol
+			})
 			.style('stroke-dasharray', function(d) { return d.data.exclude ? '3, 3' : null; })
 			.style('fill', 'none');
 
@@ -317,7 +342,7 @@
 				.style('fill', function(sl) {
 					if(p.exclude) return 'lightgrey';
 					if(!sl.data) return p.affected ? 'darkgrey' : opts.node_background;
-					return fill_of(sl.data.colour);
+					return fill_of((opts._fills || {})[sl.data.type] || sl.data.colour);
 				});
 		});
 
@@ -446,12 +471,12 @@
 	// chosen to avoid crossings (Bennett: twins side by side, the eldest on the left, the man on the left), each family
 	// under its parents. depth is the generation (1 = the top one).
 	ptree.layered_coords = function(opts, flattenNodes, dims) {
-		var couple = (opts.compact ? Math.max(opts.couple_gap, 0.85/opts.hgap) : 1.2);
+		var couple = (opts.compact ? Math.max(opts.couple_gap, 0.85/opts.hgap) : roomy(opts) ? 0.85 : 1.2);
 		// "Trier la fratrie par ordre de naissance" off (menu Affichage): the years of birth left out of the layout,
 		// the brothers and sisters in the order of the table; "Dessiner une personne deux fois" off: no copy
 		var people = (opts.sort_by_birth === false ?
 			opts.dataset.map(function(p) { var q = $.extend({}, p); delete q.yob; return q; }) : opts.dataset);
-		var L = pedigree_layout.compute(people, {partner: 2*couple, sibling: 1.2, family: (opts.compact ? opts.family_gap : 2.2),
+		var L = pedigree_layout.compute(people, {partner: 2*couple, sibling: 1.2, family: (opts.compact ? opts.family_gap : roomy(opts) ? 1.7 : 2.2),
 			duplicate: opts.draw_twice !== false});
 		ptree.layouts[opts.targetDiv] = L;
 		var unit, offset, vy;
@@ -459,6 +484,11 @@
 			unit = opts.symbol_size*opts.hgap;
 			offset = opts.symbol_size;
 			vy = function(g) { return (g+1)*opts.symbol_size*opts.vgap; };
+		} else if(roomy(opts)) {	// the drawing mode: the same distances whatever the window, the zoom fits the family in it
+			unit = opts.symbol_size*1.65*(opts.spacing > 0 ? opts.spacing : 1);
+			offset = opts.symbol_size;
+			var step = Math.max(3.5*opts.symbol_size, Math.min(4.4*opts.symbol_size, (dims.height - 1.5*opts.symbol_size)/L.ngen));
+			vy = function(g) { return (g+1)*step; };
 		} else {	// the screen: as wide as the drawing area allows, within readable limits
 			unit = Math.min(Math.max(dims.width/Math.max(L.span, 1), opts.symbol_size), opts.symbol_size*3);
 			unit *= (opts.spacing > 0 ? opts.spacing : 1);		// "Espacement" (menu Affichage): wider or tighter
@@ -608,12 +638,12 @@
 	// each disease someone of the family has. It stays where it is put on the screen (dragged with the mouse, the place
 	// kept in the browser), outside the zoom of the drawing; the picture and the SVG file have it under the family.
 	ptree.legend_entries = function(opts) {
-		var names = (typeof dicoD === 'function' ? dicoD() : {});
+		var names = (typeof dicoD === 'function' ? dicoD() : {}), fills = ptree.fills(opts);
 		return (opts.diseases || []).filter(function(dis) {
 			return (opts.dataset || []).some(function(p) { return !p.no_children && has_disease(dis.type, p); });
 		}).map(function(dis) {
 			var n = names[String(dis.type).toLowerCase()] || String(dis.type).replace(/_/g, ' ');
-			return {type: dis.type, label: n.charAt(0).toUpperCase() + n.slice(1), fill: fill_of(dis.colour)};
+			return {type: dis.type, label: n.charAt(0).toUpperCase() + n.slice(1), fill: fill_of(fills[dis.type])};
 		});
 	};
 	var LEGEND_POS = 'genetree_legend_pos';
@@ -624,15 +654,17 @@
 	// the legend drawn in an SVG group (lines of 18 px: the colour, the name); its size
 	ptree.draw_legend_box = function(g, entries, font_family) {
 		var line = 18, w = 0;
+		// a pattern needs more room than a colour to be told from another
+		var wide = entries.some(function(e) { return /^url\(/.test(e.fill); }) ? 26 : 12;
 		var title = (typeof lang !== 'undefined' && lang && lang.legend_title) || 'Légende';
 		g.append('text').attr('class', 'gt-legend-title').attr('x', 8).attr('y', 16)
 			.attr('font-family', font_family).attr('font-size', '12px').attr('font-weight', 700).text(title);
 		entries.forEach(function(e, i) {
 			var y = 24 + i*line;
-			g.append('rect').attr('x', 8).attr('y', y + 2).attr('width', 12).attr('height', 12).attr('rx', 2)
+			g.append('rect').attr('class', 'gt-legend-colour').attr('data-type', e.type).attr('x', 8).attr('y', y + 2).attr('width', wide).attr('height', wide > 12 ? 15 : 12).attr('rx', 2)
 				.style('fill', e.fill).style('stroke', '#555').style('stroke-width', 0.7);
-			g.append('text').attr('x', 26).attr('y', y + 12).attr('font-family', font_family).attr('font-size', '12px').text(e.label);
-			w = Math.max(w, e.label.length*6.6 + 34);
+			g.append('text').attr('x', 14 + wide).attr('y', y + 12).attr('font-family', font_family).attr('font-size', '12px').text(e.label);
+			w = Math.max(w, e.label.length*6.6 + 22 + wide);
 		});
 		var width = Math.max(w, title.length*7 + 16), height = 28 + entries.length*line;
 		g.insert('rect', ':first-child').attr('class', 'gt-legend-frame').attr('width', width).attr('height', height)
@@ -646,6 +678,18 @@
 		var pos = ptree.legend_position() || {x: 12, y: 12};
 		var g = svg.append('g').attr('class', 'gt-legend').style('cursor', 'move');
 		var size = ptree.draw_legend_box(g, entries, opts.font_family);
+		// a click on a colour changes it (js/disease-colour.js)
+		if(window.gtColours && opts.node_menu) {
+			g.selectAll('.gt-legend-colour').style('cursor', 'pointer').attr('tabindex', 0).attr('role', 'button')
+				.attr('aria-label', function() { return ((window.lang && lang.colour_of) || '') + ' ' + this.getAttribute('data-type').replace(/_/g, ' '); })
+				.on('click', function() { d3.event.stopPropagation(); gtColours.open(this.getAttribute('data-type'), this); })
+				.on('keydown', function() {
+					if(d3.event.key !== 'Enter' && d3.event.key !== ' ') return;
+					d3.event.preventDefault(); d3.event.stopPropagation();
+					gtColours.open(this.getAttribute('data-type'), this);
+				})
+				.append('title').text((window.lang && lang.colour_change) || '');
+		}
 		var W = +svg.attr('width') || 600, H = +svg.attr('height') || 400;
 		var clamp = function(p) { return {x: Math.max(0, Math.min(W - size.width, p.x)), y: Math.max(0, Math.min(H - size.height, p.y))}; };
 		pos = clamp(pos);
@@ -793,6 +837,7 @@
 				return family.consanguineous(opts.dataset, a, b) || marked_consanguineous(opts.dataset, a, b);
 			}
 		});
+		var ink = (roomy(opts) ? '#334155' : '#000'), thick = (roomy(opts) ? 1.8 : 1);
 		var M = function(x, y) { return 'M' + x + ',' + y; }, L = function(x, y) { return 'L' + x + ',' + y; };
 		var segPath = function(s) { return M(s.x1, s.y1) + L(s.x2, s.y2); };
 		fams.forEach(function(f) {
@@ -807,7 +852,7 @@
 				d += M(mx+4, my-6) + L(mx-8, my+6) + M(mx+8, my-6) + L(mx-4, my+6);
 			}
 			ped.insert("path", "g").datum({mother: mo, father: fa})
-				.attr("class", "partner").attr("fill", "none").attr("stroke", "#000").attr("shape-rendering", "auto").attr("d", d);
+				.attr("class", "partner").attr("fill", "none").attr("stroke", ink).attr("stroke-width", thick).attr("shape-rendering", "auto").attr("d", d);
 			if(!f.kids.length) return;
 			var source = couple[f.partners[0].id + '|' + f.partners[1].id] || {x: f.midX, y: f.midY, data: {father: fa.data, mother: mo.data}};
 			var down = (f.straight ? '' : M(f.midX, f.startY) + 'V' + f.railY);
@@ -833,7 +878,7 @@
 					path = (f.straight ? segPath(c) : down + 'H' + c.x1 + 'V' + c.y2);
 				}
 				ped.insert("path", "g").datum({source: source, target: t})
-					.attr("class", "link").attr("fill", "none").attr("stroke", "#000").attr("stroke-width", 1)
+					.attr("class", "link").attr("fill", "none").attr("stroke", ink).attr("stroke-width", thick)
 					.attr("stroke-dasharray", dashed ? "5,5" : null)
 					.attr("shape-rendering", g ? "geometricPrecision" : "auto")
 					.attr("d", path);

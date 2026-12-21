@@ -58,6 +58,13 @@ var lang = {
     viewTabsTitle:"Onglets de la fiche détaillée",
     viewTabCanrisk:"CanRisk",
     viewTabNeurodev:"NeuroDev",
+    loadFileShort:"Charger",
+    barLanguageText:"English",
+    viewPatterns:"Motifs au lieu des couleurs (impression noir et blanc)",
+    colour_of:"Couleur :",
+    colour_change:"Changer la couleur",
+    colour_other:"Autre couleur…",
+    colour_patterns_on:"Les motifs sont affichés (menu Affichage) : la couleur choisie se verra une fois les motifs désactivés.",
     viewSpacing:"Espacement",
     legend_title:"Légende",
     // folder storage (js/folder-storage.js)
@@ -145,7 +152,7 @@ var lang = {
     add_spouse_nochild:"conjoint sans enfant",
     title_pedigree:"Arbre généalogique",
     syncProblemTitle:"Le tableau ne peut pas être dessiné :",
-    legend:" Modifier la légende",
+    legend:"Maladies et couleurs…",
     print:"Imprimer",
     a4_toggle:"Format A4",
     a4_labels:"Étiquettes",
@@ -736,6 +743,9 @@ var lang = {
 };
 
 var title = {
+    barHome:"Accueil : les autres outils",
+    barGuide:"Guide",
+    barLanguage:"Changer de langue",
     a4_toggle:"Dessin compact, espacé pour remplir une page A4 en paysage",
     a4_legend:"Imprime sous l'arbre le nom et les maladies des seuls individus ayant une maladie ou un commentaire, et les commentaires masqués sur le dessin (bouton Commentaires)",
     comments_toggle:"Afficher ou masquer les commentaires sous les symboles de l'arbre",
@@ -777,7 +787,6 @@ var title = {
     loadStory:"Màj texte",
     pattern:"Motifs",
     colours:"Couleurs",
-    switchToPatterns:"Remplacer les couleurs par des motifs ?",
     help: "Les pathologies sont représentées sur le graphique par des couleurs ou des motifs. Les couleurs peuvent être renseignées par un code HEX ou en toute lettre anglais. Les motifs possibles sont : ",
     // first_birth_title: "âge lors de la naissance du premier-né",
 
