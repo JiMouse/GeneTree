@@ -126,6 +126,16 @@
 		if (g) gtNodes.editPerson(opts, g.__data__);
 	}
 
+	// "Ajouter une pathologie": the field of the person editor (js/nodes.js), opened if it is not, the cursor in it
+	function addDisease() {
+		var opts = state.opts, name = state.name, g = findNode(opts, name);
+		NodeMenu.close();
+		if (!g) return;
+		if (!$('#id_dx_new').is(':visible') || $('#id_name').val() !== String(name)) gtNodes.editPerson(opts, g.__data__);
+		var f = document.getElementById('id_dx_new');
+		if (f) { f.scrollIntoView({block: 'nearest'}); f.focus(); }
+	}
+
 	// "Lier à un conjoint existant": the next click on the drawing chooses the partner;
 	// "Fusionner avec…" (mode 'merge'): the person to merge with
 	function startLink(mode) {
@@ -278,6 +288,12 @@
 				NodeMenu.close();
 				GeneTreePhenotypeUI.openForIndivId(p.name);
 			}, window.GT_LANG === 'eng' ? 'HPO phenotype' : 'Phénotype HPO'));
+		// a disease, the first thing written about someone: one click, in the title bar too (the field of the editor)
+		if (typeof opts.edit !== 'function') {
+			var dx = button('nm-close nm-dx', 'fa-plus-square', '', addDisease, t('nm_disease'));
+			dx.setAttribute('aria-label', t('nm_disease'));
+			head.appendChild(dx);
+		}
 		var x = button('nm-close', 'fa-times', '', function () { NodeMenu.close(); }, t('nm_close'));
 		head.appendChild(x);
 		m.appendChild(head);
