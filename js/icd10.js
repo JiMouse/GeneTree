@@ -157,6 +157,7 @@
     }
 
     root.icd10List = icd10List;
+    root.icd10CodeOf = codeOf;      // js/fhir.js (via js/main_front.js): the code of one disease of the table
     root.icd10Text = icd10Text;
     root.icd10NoDots = icd10NoDots;
     if (typeof module !== 'undefined' && module.exports) { module.exports = { icd10List: icd10List, icd10Text: icd10Text, icd10NoDots: icd10NoDots, rareDiseases: rareDiseases, codeOf: codeOf }; return; }
