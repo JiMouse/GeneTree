@@ -11,7 +11,8 @@
 // exports keep working with the table out of sight. While the table is hidden, its "Export ..."
 // menu (TSV, PED, GEDCOM, Phenopacket...) moves under the drawing.
 //
-// The choice is kept in the browser (localStorage 'genetree_view').
+// The choice is kept in the browser (localStorage 'genetree_view'). The address tool.html?vue=dessin (the former
+// addresses of GenoTree, genotree/) opens the drawing mode, as if it were ticked.
 //
 // The drawing too (section "Dessin" of the menu, as GenoTree's "Paramètres globaux"): the generations numbered
 // I, II, III on the left; the brothers and sisters by year of birth (off: in the order of the table); a person drawn
@@ -40,6 +41,17 @@ var gtView = (function ($) {
 	var PARTS = ['freetext', 'table', 'pedigree', 'story'];
 	var DEFAULT = {freetext: true, table: true, pedigree: true, story: true, draw: false};
 	var state = read();
+	if (/[?&]vue=dessin(&|$)/.test(window.location.search)) {
+		state.draw = true;
+		PARTS.forEach(function (p) { state[p] = (p === 'pedigree'); });
+		save();
+		// asked once: a reload keeps what the user has chosen since
+		try {
+			var q = new URLSearchParams(window.location.search);
+			q.delete('vue');
+			history.replaceState(history.state, '', window.location.pathname + (q.toString() ? '?' + q : '') + window.location.hash);
+		} catch (e) {}
+	}
 
 	function read() {
 		var s = $.extend({}, DEFAULT);

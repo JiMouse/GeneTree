@@ -63,7 +63,7 @@ The institution that uses GeneTree remains responsible for the processing of the
 | `biometrie.html` | Growth assessment (moved from GenoTree): SD scores of height, weight, BMI and head circumference (Sempé, Nellhaus, Rolland-Cachera), growth curves, target height, growth velocity, bone age, and the paragraph of the letter, in French or English (`js/biometry-core.js`, `js/biometry-ui.js`) |
 | `docs/patient.html` | Patient interface |
 | `docs/guide.html`, `docs/about.html` | Guide and description |
-| `genotree/*.html` | Former addresses of GenoTree: they forward to the home page, `tool.html`, `docs/patient.html` and `biometrie.html` |
+| `genotree/*.html` | Former addresses of GenoTree: they forward to `tool.html` (`?vue=dessin`: in the *Mode dessin*), `docs/patient.html` and `biometrie.html` |
 | `docs/user-interface.html` | Former address: it forwards to the patient interface |
 
 Every page has the same menu bar: *Accueil* (home page) · *Interface médecin* (`tool.html`) · *Interface patient* · *Guide* · *À propos* (in English: *Home · Clinician interface · Patient interface · Guide · About*). The link of the page being shown is highlighted.
