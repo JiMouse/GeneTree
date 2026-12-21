@@ -626,7 +626,7 @@
 		// the couple: divorced, consanguineous (one Undo step each)
 		$('#node_properties .nm-couple-box').on('change', function () {
 			var dataset = ptree.copy_dataset(gtHistory.current(opts));
-			gtNodes.setCoupleFlag(dataset, p.name, $(this).closest('.nm-couple').data('partner'), $(this).data('field'), this.checked);
+			gtNodes.setCoupleFlag(dataset, p.name, $(this).closest('.nm-couple').attr('data-partner'), $(this).attr('data-field'), this.checked);
 			opts.dataset = dataset;
 			ptree.rebuild(opts);
 			gtNodes.refreshEditor(opts, p.name);
@@ -644,12 +644,12 @@
 			gtNodes.refreshEditor(opts, p.name);
 		}
 		$('#node_properties .nm-gene select').on('change', function () {
-			var row = $(this).closest('.nm-gene'), key = row.data('gene');
+			var row = $(this).closest('.nm-gene'), key = row.attr('data-gene');
 			var t = {type: row.find('.nm-gene-type').val(), result: row.find('.nm-gene-result').val()};
 			changeTests(function (person) { person[key] = t; });
 		});
 		$('#node_properties .nm-gene-del').on('click', function () {
-			var key = $(this).closest('.nm-gene').data('gene');
+			var key = $(this).closest('.nm-gene').attr('data-gene');
 			changeTests(function (person) { delete person[key]; });
 		});
 		function addGene() {
