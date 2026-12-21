@@ -95,6 +95,8 @@ npm run build      # optional: the compiled site, in genotree-src/dist/
 
 The tests drive the pages in a real browser (Playwright) with the mouse and keyboard, and check what the pages produce. See the README in each folder.
 
+They run on GitHub at every pull request and every push to master (`.github/workflows/tests.yml`): the tests that need no browser, then the Playwright suites in four groups side by side, on the site served as GitHub Pages serves it.
+
 - `tests/tool-page/`: the fixed bugs, the table's spreadsheet features, the free-text family history, its dictation, the folder storage and the Content-Security-Policy.
 - `tests/patient-page/`: the fixed bugs, the questionnaire and the live pedigree.
 - `tests/language/`: the language switch on every page.
