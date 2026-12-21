@@ -9,7 +9,7 @@ const ROOT = path.join(__dirname, '../..');
 let failed = 0;
 const check = (name, fn) => { try { fn(); console.log('PASS ' + name); } catch (e) { failed++; console.log('FAIL ' + name + '\n     ' + e.message); } };
 
-const pages = ['tool.html', 'index.html', 'phenotype.html', 'docs/patient.html', 'docs/about.html', 'docs/guide.html'];
+const pages = ['tool.html', 'index.html', 'phenotype.html', 'biometrie.html', 'docs/patient.html', 'docs/about.html', 'docs/guide.html'];
 check('every page: a Content-Security-Policy without inline script, no inline script nor handler', () => {
   pages.forEach(p => {
     const html = fs.readFileSync(path.join(ROOT, p), 'utf8');
