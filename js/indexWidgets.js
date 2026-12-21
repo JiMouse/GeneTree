@@ -110,9 +110,14 @@ $(document).ready(function(){
 	}
 	function showTabsFor(s) {
 		sex = s;
-		$('#tablist a[href="#canrisk"], #tablist a[href="#bc_pathology"]').closest('li').toggle(s === 'F');
-		showTab(s === 'F' ? '#canrisk' : '#gene_test');
+		// the tabs CanRisk and NeuroDev can be hidden (menu Affichage, js/view-settings.js); their values are kept
+		var shown = window.gtView ? gtView.tabs() : {canrisk: true, neurodev: true};
+		$('#tablist a[href="#canrisk"]').closest('li').toggle(s === 'F' && shown.canrisk);
+		$('#tablist a[href="#bc_pathology"]').closest('li').toggle(s === 'F');
+		$('#tablist a[href="#neurodev"]').closest('li').toggle(shown.neurodev);
+		showTab(s === 'F' && shown.canrisk ? '#canrisk' : '#gene_test');
 	}
+	$(document).on('gtTabsChanged', function() { if(before) showTabsFor(sex); });
 	sexRadios().on('change', function() { showTabsFor(this.value); });
 
 	// children of the person (pregnancies not carried to term left out)

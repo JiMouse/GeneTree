@@ -56,7 +56,7 @@
 		var name_text = function(d) {
 			if(opts.DEBUG)
 				return ('display_name' in d.data ? d.data.display_name : d.data.name) + '  ' + d.data.id;
-			if(name_mode === 'none') return '';
+			if(name_mode === 'none' || (name_mode === 'name' && opts.hide_names)) return '';
 			if(name_mode === 'number') return bennett_numbers[d.data.name] || '';
 			var n = 'display_name' in d.data ? d.data.display_name : '';
 			if(opts.hide_default_names && typeof isDefaultName === 'function' && isDefaultName(n, {IndivID: d.data.name}))
@@ -100,7 +100,7 @@
 					var note = comment_on_drawing(d.data);
 					if(!disease_text(d) && !note) return;
 					var name = '';
-					if(name_mode === 'number') {
+					if(name_mode === 'number' && !opts.hide_names) {
 						name = 'display_name' in d.data ? String(d.data.display_name || '') : '';
 						if(opts.hide_default_names && typeof isDefaultName === 'function' && isDefaultName(name, {IndivID: d.data.name}))
 							name = '';
@@ -149,7 +149,7 @@
 			var g = d3.select(this), y = undefined;
 			opts.labels.forEach(function(label, at) {
 				if(label === 'comment') return;		// last, below the diseases
-				var text = detail_text(d.data, label);
+				var text = (label === 'civil_name' && opts.hide_names ? undefined : detail_text(d.data, label));
 				if(text === undefined) return;
 				y = (at === 0 || !y ? first_line(d, 2.25) : y + font_size);
 				label_text(opts, g, 'indi_details ped_label', detail_x, y, text, true);
@@ -251,6 +251,7 @@
 			name_wrap: 10,        // characters per line for the names under the symbols
 			comment_wrap: 26,     // characters per line for the comment under the symbols
 			comment_lines: 3,     // at most so many lines of comment, the last one ending with "…"
+			hide_names: false,    // no name at all, on the screen, the picture and the print (menu Affichage)
 			hide_default_names: false, // hide the names GeneTree gave ("Oncle pat2", "Fils-Frère4"...)
 			// the drawing as the menu Affichage of the tool page sets it (js/view-settings.js)
 			generation_numbers: false, // generations numbered I, II, III on the left
@@ -1221,7 +1222,7 @@
 			Object.keys(p).forEach(function(k) { if(/_diagnosis_age$|_gene_test$/.test(k)) r[k] = p[k]; });
 			return r;
 		});
-		return JSON.stringify([rows, options.name_mode, options.hide_default_names, options.print_legend, options.legend_diseases !== false, options.show_comments !== false, options.font_size, options.labels]);
+		return JSON.stringify([rows, options.name_mode, options.hide_names, options.hide_default_names, options.print_legend, options.legend_diseases !== false, options.show_comments !== false, options.font_size, options.labels]);
 	}
 
 	// Put the A4 settings in options, measured again only when the family has changed.

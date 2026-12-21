@@ -38,6 +38,15 @@
 			else delete person[key];
 		});
 
+		// height, weight, head circumference: the BMI follows (written in the CanRisk file), and the day they were measured
+		if($form.find('#id_hgt:visible').length) {
+			var h = parseFloat(person.hgt)/100, w = parseFloat(person.wgt), had = $form.find('#id_wgt').data('was');
+			if(h > 0 && w > 0) person.bmi = (w/(h*h)).toFixed(2);
+			else if(had) delete person.bmi;		// a BMI read from a CanRisk file, without a weight, is kept
+			var day = $form.find('#id_measured_on').val();
+			if(day && (person.hgt || person.wgt || person.hc)) person.measured_on = day; else delete person.measured_on;
+		}
+
 		// "Nom" and "Prénom", once one of them has been changed
 		var civil = $form.find('#id_civil_name');
 		if(civil.data('edited') && $form.find('.nm-name-part:visible').length)
