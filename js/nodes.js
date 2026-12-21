@@ -324,6 +324,47 @@
 		     seg('status', 'id_status', [['0', lang.alive, '', String(p.status) !== '1'], ['1', lang.dead, 'nm-dead', String(p.status) === '1']]) +
 		     "</div>";
 
+		// diseases, just under the identity: any disease added here in one step (the field below), the person's
+		// diseases first, then the others of the legend
+		var exclude = ["children", "name", "parent_node", "top_level", "id", "noparents",
+			           "level", "age", "sex", "status", "display_name", "mother", "father",
+			           "yob", "mztwin", "dztwin", "famid", "civil_name", "last_name", "first_name", "dbirth"];
+		h += "<div class='nm-section'>" + esc(lang.ed_diseases) + "</div>";
+		// fields without a name: neither read by personForm.read nor saved by the change of a field (see below)
+		h += "<div class='nm-dx-add'>" +
+		     "<input class='nm-input nm-dx-new' type='text' id='id_dx_new' list='id_dx_list' autocomplete='off' maxlength='80'" +
+		     " placeholder='" + esc(lang.ed_dx_new) + "' title='" + esc(lang.ed_dx_hint) + "' aria-label='" + esc(lang.nm_disease) + "'>" +
+		     "<input class='nm-input nm-dx-new' type='number' id='id_dx_new_age' min='0' max='110' placeholder='" + esc(lang.ed_dx_age) + "'" +
+		     " aria-label='" + esc(lang.diagnosticAge) + "'>" +
+		     "<button type='button' class='nm-btn' id='id_dx_add' title='" + esc(lang.ed_dx_add) + "' aria-label='" + esc(lang.ed_dx_add) + "'>" +
+		     "<i class='fa fa-plus' aria-hidden='true'></i></button>" +
+		     "<datalist id='id_dx_list'></datalist></div>";
+		h += "<div class='nm-warn' id='id_dx_new_warn' role='alert' style='display:none'></div>";
+		h += "<div class='nm-diseases'>";
+		var rows = {filled: '', empty: ''};
+		$.each(opts.diseases, function(k, v) {
+			exclude.push(v.type+"_diagnosis_age");
+			var diagnosis_age = p[v.type + "_diagnosis_age"];
+			var filled = diagnosis_age !== undefined && diagnosis_age !== '';
+			// a disease without age ("" in the data): shown as the person's, kept when the editor saves
+			var noage = diagnosis_age === '';
+			var name = diseaseName(v.type), mine = filled || noage;
+			rows[mine ? 'filled' : 'empty'] += "<label class='nm-disease" + (mine ? " nm-filled" : "") + "'>" +
+			     "<i class='nm-dot' style='background:" + esc(v.colour) + "'></i>" +
+			     "<span>" + esc(name) + "</span>" +
+			     "<input class='nm-input' id='id_" + esc(v.type) + "_diagnosis_age_0' max='110' min='0' name='" + esc(v.type) + "_diagnosis_age_0' type='" +
+			     // the same disease twice ("56, 62") does not fit a number field
+			     (filled && String(diagnosis_age).indexOf(',') >= 0 ? "text" : "number") + "' value='" + esc(filled ? diagnosis_age : "") + "'" +
+			     (noage ? " data-noage='1' placeholder='?'" : "") + ">" +
+			     // a disease of the person, with or without an age: taken off in one click
+			     (mine ? "<button type='button' class='gt-icon-btn nm-dx-del' data-type='" + esc(v.type) + "'" +
+			             " title='" + esc(lang.ed_dx_remove + ' : ' + name) + "' aria-label='" + esc(lang.ed_dx_remove + ' : ' + name) + "'>" +
+			             "<i class='fa fa-times' aria-hidden='true'></i></button>" : "<i class='nm-dx-del-space'></i>") +
+			     "</label>";
+		});
+		h += rows.filled + rows.empty + "</div>";
+		h += "<div class='nm-warn' id='id_dx_warn' role='alert' style='display:none'></div>";
+
 		// pregnancy and adoption: chips
 		var switches = ["adopted_in", "adopted_out", "miscarriage", "stillbirth", "termination"];
 		h += "<div class='nm-section'>" + esc(lang.ed_pregnancy) + "</div><div class='nm-chips'>";
@@ -352,33 +393,9 @@
 		h += choice('copy_number', ['het', 'hom', 'compound_het'], 'nm-copy');
 		h += "<div class='nm-grid2'>" + choice('gender_identity', ['TM', 'TF', 'NB', 'GNC']) + choice('donor_type', ['egg', 'sperm', 'embryo', 'surrogate']) + "</div>";
 
-		// age at diagnosis
-		var exclude = ["children", "name", "parent_node", "top_level", "id", "noparents",
-			           "level", "age", "sex", "status", "display_name", "mother", "father",
-			           "yob", "mztwin", "dztwin", "famid", "civil_name", "last_name", "first_name", "dbirth"];
 		$.merge(exclude, switches);
 		$.merge(exclude, MARKS);
 		$.merge(exclude, CHOICES);
-h += "<div class='nm-section'>" + esc(lang.diagnosticAge) + "</div><div class='nm-diseases'>";
-		// the diseases of the person first
-		var rows = {filled: '', empty: ''};
-		$.each(opts.diseases, function(k, v) {
-			exclude.push(v.type+"_diagnosis_age");
-			var diagnosis_age = p[v.type + "_diagnosis_age"];
-			var filled = diagnosis_age !== undefined && diagnosis_age !== '';
-			// a disease without age ("" in the data): shown as the person's, kept when the editor saves
-			var noage = diagnosis_age === '';
-			rows[filled || noage ? 'filled' : 'empty'] += "<label class='nm-disease" + (filled || noage ? " nm-filled" : "") + "'>" +
-			     "<i class='nm-dot' style='background:" + esc(v.colour) + "'></i>" +
-			     "<span>" + esc(diseaseName(v.type)) + "</span>" +
-			     "<input class='nm-input' id='id_" + esc(v.type) + "_diagnosis_age_0' max='110' min='0' name='" + esc(v.type) + "_diagnosis_age_0' type='" +
-			     // the same disease twice ("56, 62") does not fit a number field
-			     (filled && String(diagnosis_age).indexOf(',') >= 0 ? "text" : "number") + "' value='" + esc(filled ? diagnosis_age : "") + "'" +
-			     (noage ? " data-noage='1' placeholder='?'" : "") + ">" +
-			     "</label>";
-		});
-		h += rows.filled + rows.empty + "</div>";
-		h += "<div class='nm-warn' id='id_dx_warn' role='alert' style='display:none'></div>";
 
 		// other details (comment, name, date of birth…)
 		var other = "";
@@ -485,7 +502,7 @@ h += "<div class='nm-section'>" + esc(lang.diagnosticAge) + "</div><div class='n
 		$('#id_carrier, #id_obligate').on('change', copyShown);
 		copyShown();
 		$('#node_properties select[name]').on('change', function() { personForm.save(opts); });
-		$('#node_properties input[type=radio], #node_properties input[type=checkbox], #node_properties input[type=text], #node_properties input[type=number]').change(function() {
+		$('#node_properties input[type=radio], #node_properties input[type=checkbox], #node_properties input[type=text], #node_properties input[type=number]').not('.nm-dx-new').change(function() {
 			readIdentity();
 			if (this.name === 'sex' && this.value !== p.sex && changeSex(this.value)) return;
 	    	personForm.save(opts);
@@ -527,7 +544,156 @@ h += "<div class='nm-section'>" + esc(lang.diagnosticAge) + "</div><div class='n
 		});
 		$('#id_age, #node_properties .nm-disease input').on('input change', checkDiagnosisAges);
 		checkDiagnosisAges();
+
+		// a disease added in one step: written in the person's data, in the legend if it is new (with a colour),
+		// then in the table and the clinical history by the drawing; one Undo step
+		function addDisease() {
+			var text = $.trim($('#id_dx_new').val()).replace(/\s+/g, ' ');
+			var $age = $('#id_dx_new_age'), age = $.trim($age.val());
+			if (!text) { $('#id_dx_new').focus(); return; }
+			// a number field gives "" for what is not a number
+			if ((age === '' && $age.get(0).validity && $age.get(0).validity.badInput) || (age !== '' && !(/^\d{1,3}$/.test(age) && +age <= 110))) {
+				$('#id_dx_new_warn').text(lang.ed_dx_age_bad).show();
+				$age.focus();
+				return;
+			}
+			var type = gtNodes.diseaseKey(text, opts);
+			var dataset = ptree.copy_dataset(gtHistory.current(opts));
+			var person = family.get(dataset, p.name);
+			if (!person) return;
+			var key = type + '_diagnosis_age', before = person[key];
+			// the same disease again with another age: a second diagnosis ("56, 62"), as in the table
+			if (before === undefined || before === '') person[key] = age;
+			else if (age !== '' && typeof splitDiagnosisAges === 'function' && splitDiagnosisAges(before).indexOf(age) < 0) person[key] = before + ', ' + age;
+			gtNodes.addToLegend(opts, type);
+			if (person[key] !== before) {
+				opts.dataset = dataset;
+				ptree.rebuild(opts);
+			}
+			gtNodes.refreshEditor(opts, p.name);
+			var $row = $('#node_properties [name="' + type.replace(/(["\\])/g, '\\$1') + '_diagnosis_age_0"]').closest('.nm-disease');
+			$row.addClass('nm-dx-just');
+			setTimeout(function () { $row.removeClass('nm-dx-just'); }, 1500);
+			$('#id_dx_new').focus();
+		}
+		$('#id_dx_add').on('click', addDisease);
+		$('#id_dx_new, #id_dx_new_age').on('keydown', function (e) {
+			if (e.key === 'Enter') { e.preventDefault(); addDisease(); }
+		}).on('input', function () { $('#id_dx_new_warn').hide(); });
+		// the suggestions: the cancers of the list, the diseases of the legend and of the family, the NeuroDev
+		// diagnoses, and the HPO and Orphanet terms once their catalogue is there (loaded at the first letters typed)
+		var asked = false;
+		$('#id_dx_new').on('focus input', function () {
+			var q = this.value;
+			if (!asked && $.trim(q).length >= 2 && window.GeneTreePhenotype && !GeneTreePhenotype.isLoaded() &&
+			    window.GeneTreePhenotypeUI && GeneTreePhenotypeUI.ensureCatalog) {
+				asked = true;
+				var field = this;
+				GeneTreePhenotypeUI.ensureCatalog().then(function () {
+					if (document.activeElement === field) fillSuggestions(field.value);
+				}, function () { /* no catalogue: the other suggestions */ });
+			}
+			fillSuggestions(q);
+		});
+		function fillSuggestions(q) {
+			var mine = {};
+			$.each(p, function (k) { var m = /^(.*)_diagnosis_age$/.exec(k); if (m) mine[m[1]] = 1; });
+			var list = gtNodes.diseaseSuggestions(q, opts).filter(function (s) { return !s.type || !mine[s.type]; });
+			$('#id_dx_list').html(list.map(function (s) {
+				return "<option value='" + esc(s.value) + "'" + (s.hint ? " label='" + esc(s.hint) + "'" : "") + "></option>";
+			}).join(''));
+		}
+		// a disease of the person taken off (with its age)
+		$('#node_properties .nm-dx-del').on('click', function (e) {
+			e.preventDefault();
+			var type = String($(this).data('type'));
+			var dataset = ptree.copy_dataset(gtHistory.current(opts));
+			var person = family.get(dataset, p.name);
+			if (!person || !((type + '_diagnosis_age') in person)) return;
+			delete person[type + '_diagnosis_age'];
+			opts.dataset = dataset;
+			ptree.rebuild(opts);
+			gtNodes.refreshEditor(opts, p.name);
+		});
 		return;
     }
+
+	// ---------- diseases typed in the editor ----------
+
+	function plain(s) {
+		return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+			.replace(/[_\s]+/g, ' ').replace(/[’]/g, "'").trim();
+	}
+
+	// the key of a disease typed ("Cancer du sein", "cancer sein", "épilepsie", "Maladie d'Alzheimer"): a disease
+	// of the list (dicoD), of the legend, of the family or of NeuroDev when it is the same words, else the text as the
+	// table writes a disease typed in a cell, its first letter in lower case ("épilepsie", but "TDAH")
+	gtNodes.diseaseKey = function (text, opts) {
+		var t = plain(text), names = (typeof dicoD === 'function' ? dicoD() : {});
+		var known = Object.keys(names).concat(
+			(opts && opts.diseases || []).map(function (d) { return d.type; }),
+			familyDiseases(opts),
+			// a NeuroDev diagnosis as its tab writes it ("Épilepsie"): the tab finds it ticked, with its colour
+			window.gtNeurodev ? [].concat.apply([], Object.keys(gtNeurodev.keyPairs()).map(function (f) { return gtNeurodev.keyPairs()[f]; })) : []);
+		for (var i = 0; i < known.length; i++)
+			if (plain(known[i]) === t || (names[known[i]] && plain(names[known[i]]) === t)) return known[i];
+		var s = String(text).trim().replace(/\s+/g, ' ');
+		return /^\S\S/.test(s) && s.charAt(1) === s.charAt(1).toLowerCase() ? s.charAt(0).toLowerCase() + s.slice(1) : s;
+	};
+
+	// the diseases written for someone of the family ("<key>_diagnosis_age")
+	function familyDiseases(opts) {
+		var out = [], ds = (opts && typeof gtHistory !== 'undefined' && gtHistory.current(opts)) || [];
+		ds.forEach(function (p) {
+			Object.keys(p).forEach(function (k) {
+				var m = /^(.*)_diagnosis_age$/.exec(k);
+				if (m && out.indexOf(m[1]) < 0) out.push(m[1]);
+			});
+		});
+		return out;
+	}
+
+	// a disease put in the legend (opts.diseases, kept for a reload) if it is not there: GenoTree's colour of a
+	// NeuroDev diagnosis, else a colour of the palette not yet used, else one at random as the table does
+	var PALETTE = ['#e6194b', '#3cb44b', '#4363d8', '#f58231', '#911eb4', '#42d4f4', '#f032e6', '#bfef45',
+	               '#469990', '#9a6324', '#800000', '#808000', '#000075', '#fabed4', '#dcbeff', '#aaffc3'];
+	gtNodes.addToLegend = function (opts, type) {
+		if (opts.diseases.some(function (d) { return d.type === type; })) return false;
+		var used = opts.diseases.map(function (d) { return String(d.colour).toLowerCase(); });
+		var colour = (window.gtNeurodev && gtNeurodev.colourOf(type)) ||
+			PALETTE.filter(function (c) { return used.indexOf(c) < 0; })[0] ||
+			'#' + ('00000' + Math.floor(Math.random() * 16777215).toString(16)).slice(-6).toUpperCase();
+		opts.diseases = opts.diseases.concat([{type: type, colour: colour}]);
+		try { sessionStorage.setItem('diseases', JSON.stringify(opts.diseases)); } catch (e) { /* not kept for a reload */ }
+		return true;
+	};
+
+	// the suggestions of the field: [{value, type (a key already known), hint}], those starting with the text first
+	gtNodes.diseaseSuggestions = function (q, opts) {
+		var names = (typeof dicoD === 'function' ? dicoD() : {}), out = [], seen = {}, t = plain(q);
+		function add(type, value, hint) {
+			var k = plain(value);
+			if (!k || seen[k]) return;
+			seen[k] = 1;
+			out.push({value: value, type: type, hint: hint || ''});
+		}
+		Object.keys(names).forEach(function (k) { add(k, diseaseName(k)); });
+		(opts.diseases || []).forEach(function (d) { add(d.type, diseaseName(d.type)); });
+		familyDiseases(opts).forEach(function (k) { add(k, diseaseName(k)); });
+		if (window.gtNeurodev) gtNeurodev.DIAGNOSES.forEach(function (d) {
+			var v = window.GT_LANG === 'eng' ? d.en : d.fr;
+			add(v, v, 'NeuroDev');
+		});
+		if (t.length >= 2) {
+			out = out.filter(function (s) { return plain(s.value).indexOf(t) >= 0; });
+			out.sort(function (a, b) { return (plain(a.value).indexOf(t) === 0 ? 0 : 1) - (plain(b.value).indexOf(t) === 0 ? 0 : 1); });
+			if (window.GeneTreePhenotype && GeneTreePhenotype.isLoaded()) {
+				GeneTreePhenotype.searchCatalog(q, {lang: window.GT_LANG === 'eng' ? 'en' : 'fr', limit: 25}).forEach(function (r) {
+					if (r.label) add(null, r.label, r.kind === 'orpha' ? 'Orphanet' : 'HPO');
+				});
+			}
+		}
+		return out.slice(0, 40);
+	};
 
 }(window.gtNodes = window.gtNodes || {}, jQuery));

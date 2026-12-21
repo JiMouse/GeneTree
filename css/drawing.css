@@ -108,6 +108,15 @@
 .nm-disease.nm-filled span { color: #1e293b; font-weight: 600; }
 .nm-disease.nm-dx-over-age { background: #fff7ed; }
 .nm-disease.nm-dx-over-age .nm-input { border-color: #ea580c; color: #9a3412; }
+.nm-disease.nm-dx-just { background: #ecfdf5; box-shadow: inset 0 0 0 1px #10b981; }
+/* the field of the person editor that adds any disease (js/nodes.js), and the button that takes one off */
+.nm-dx-add { display: flex; gap: 6px; align-items: center; margin: 2px 0 6px; }
+.nm-dx-add #id_dx_new { flex: 1; min-width: 0; }
+.nm-dx-add #id_dx_new_age { width: 64px; flex: none; text-align: right; }
+.nm-dx-add .nm-btn { flex: none; margin: 0; padding: 4px 9px; }
+.nm-disease .nm-dx-del, .nm-disease .nm-dx-del-space { flex: none; width: 24px; padding: 2px 4px; text-align: center; }
+.nm-disease .nm-dx-del { border: 0; background: none; color: #94a3b8; border-radius: 6px; cursor: pointer; }
+.nm-disease .nm-dx-del:hover, .nm-disease .nm-dx-del:focus-visible { background: #fef2f2; color: #dc2626; }
 .nm-warn { margin: 6px 0 2px; padding: 6px 8px; border-radius: 8px; background: #fff7ed; border: 1px solid #fdba74; color: #9a3412; font-size: 12px; }
 .nm-dot { width: 9px; height: 9px; border-radius: 50%; flex: none; box-shadow: 0 0 0 1px rgba(0, 0, 0, .08); }
 .nm-chip.nm-ro span { cursor: default; opacity: .8; }
