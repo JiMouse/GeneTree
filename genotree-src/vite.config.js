@@ -3,6 +3,17 @@ import { resolve, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
+
+// Content-Security-Policy, as GeneTree's tool.html: the built pages may only load GenoTree's own files and send
+// nothing to another site (connect-src 'self': the optional server under /api is on the same site); no inline
+// script. Added to the built pages only: `npm run dev` injects an inline script for React's hot reload.
+export const CSP = "default-src 'self'; script-src 'self'; connect-src 'self'; img-src 'self' data: blob:; "
+  + "style-src 'self' 'unsafe-inline'; font-src 'self'; object-src 'none'; form-action 'none'; base-uri 'self'";
+const csp = {
+  name: 'genotree-csp',
+  apply: 'build',
+  transformIndexHtml: () => [{ tag: 'meta', attrs: { 'http-equiv': 'Content-Security-Policy', content: CSP }, injectTo: 'head-prepend' }],
+}
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 
@@ -15,6 +26,7 @@ export default defineConfig({
   // src/utils/freeTextFamily.js reads GeneTree's ../js/text-family.js
   server: { fs: { allow: ['..'] } },
   plugins: [
+    csp,
     react(),
     tailwindcss(),
   ],

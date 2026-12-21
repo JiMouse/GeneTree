@@ -100,6 +100,7 @@ They run on GitHub at every pull request and every push to master (`.github/work
 - `tests/tool-page/`: the fixed bugs, the table's spreadsheet features, the free-text family history, its dictation, the folder storage and the Content-Security-Policy.
 - `tests/patient-page/`: the fixed bugs, the questionnaire and the live pedigree.
 - `tests/language/`: the language switch on every page.
+- `tests/genotree/csp.js`: GenoTree's built pages under their Content-Security-Policy (build `genotree-src` first).
 
 ```bash
 npm install playwright && npx playwright install chromium   # once
