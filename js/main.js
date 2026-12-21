@@ -1178,8 +1178,10 @@ function setLanguage(oldLang, newLang){
 // -> {rows, diseases}
 function familyInLanguage(rows, diseases, from, to, oldTexts) {
     var col = {fr: 0, eng: 1}, map = {};
-    Object.keys(window.cancerKeyPairs || {}).forEach(function (k) {
-        var pair = window.cancerKeyPairs[k];
+    // the NeuroDev diagnoses too (js/neurodev.js): "Épilepsie" <-> "Epilepsy"
+    var pairs = $.extend({}, window.cancerKeyPairs || {}, window.gtNeurodev ? gtNeurodev.keyPairs() : {});
+    Object.keys(pairs).forEach(function (k) {
+        var pair = pairs[k];
         if (col[from] !== undefined && col[to] !== undefined) map[pair[col[from]]] = pair[col[to]];
     });
     var name = {};
@@ -1402,6 +1404,7 @@ function cleanDiseaseText(patho) {
 }
 
 function lowerFirstLetter(string) {
+    if (/^[A-Z]{2}/.test(string)) return string;      // an acronym: "TDAH", "ADHD"
     return string.charAt(0).toLowerCase() + string.slice(1);
 }
 

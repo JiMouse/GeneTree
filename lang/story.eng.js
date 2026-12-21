@@ -94,7 +94,10 @@ function getPatho(obj, i,text_neg, text_pos) {
     if(mother !== undefined && !obj[mother].hasOwnProperty('noparents')) var gpm = getRowPedigreeJS(obj, obj[mother].father);
     if(mother !== undefined && !obj[mother].hasOwnProperty('noparents')) var gmm = getRowPedigreeJS(obj, obj[mother].mother);
     
-    text = textIndex(obj, 0) + '<br>';
+    text = textIndex(obj, 0);
+    // neurodevelopment of the index case (js/neurodev.js)
+    if (typeof gtNeurodev !== 'undefined' && obj[indexID].neurodev) text += ' ' + gtNeurodev.narrative(obj[indexID].neurodev, 'en');
+    text += '<br>';
     if (father !== undefined) text += '<br>' + dico.pronom2[sex] +" father" + textline(obj, father);
     if (mother !== undefined) text += '<br>' + dico.pronom2[sex] +" mother" + textline(obj, mother);
   

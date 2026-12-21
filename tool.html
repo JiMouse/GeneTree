@@ -45,6 +45,7 @@
 	<link rel="preload" href="js/main.js" as="script">
 	<link rel="preload" href="js/main_front.js" as="script">
 	<link rel="preload" href="js/hotTable.js" as="script">
+	<link rel="preload" href="js/neurodev.js" as="script">
 	<link rel="preload" href="js/indexWidgets.js" as="script">
 	<link rel="preload" href="js/user-interface.js" as="script">
 	<link rel="preload" href="js/gedcom_parser.js" as="script">
@@ -126,6 +127,7 @@
 	<script type="text/javascript" src="js/main.js" defer></script>
 	<script type="text/javascript" src="js/main_front.js" defer></script>
 	<script type="text/javascript" src="js/hotTable.js" defer></script>
+	<script type="text/javascript" src="js/neurodev.js" defer></script>
 	<script type="text/javascript" src="js/indexWidgets.js" defer></script>
 	<script type="text/javascript" src="js/user-interface.js" defer></script>
 	<script type="text/javascript" src="js/gedcom_parser.js" defer></script>
@@ -616,6 +618,9 @@
 												<span id="tests" class="lang"></span>
 											</a>
 										</li>
+										<li role="tab" tabindex="-1" class="ui-tabs-tab" aria-controls="neurodev" aria-labelledby="ui-id-4" aria-selected="false" aria-expanded="false">
+											<a href="#neurodev" class="btn btn-light" role="button" tabindex="-1" id="ui-id-4"><span id="neurodevTab" class="lang"></span></a>
+										</li>
 									</ul>
 									<div id="info" style="margin-top: 0.8em;">
 										<div id="canrisk" class="hideTab" aria-labelledby="ui-id-1" role="tabpanel"
@@ -874,6 +879,9 @@
 												</div>
 											</div>
 										</div>
+
+										<!-- milestones, diagnoses, assessments (js/neurodev.js, brought from GenoTree) -->
+										<div id="neurodev" class="hideTab" aria-labelledby="ui-id-4" role="tabpanel" aria-hidden="true" style="display: none;"></div>
 
 										<div id="gene_test" class="hideTab" aria-labelledby="ui-id-3" role="tabpanel"
 											class="ui-tabs-panel ui-corner-bottom ui-widget-content" aria-hidden="true"
