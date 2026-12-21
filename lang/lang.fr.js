@@ -548,6 +548,7 @@ var lang = {
     ed_sex:"Sexe",
     ed_status:"Statut",
     ed_pregnancy:"Grossesse et adoption",
+    neurodevTab:"NeuroDev",
     // consultant(e) and carriers (Bennett): js/nodes.js, js/pedigree.js
     ed_marks:"Consultant et porteur",
     // gender identity, ART role, copy number (as in GenoTree): js/nodes.js, js/pedigree.js

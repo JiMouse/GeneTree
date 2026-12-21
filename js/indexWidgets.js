@@ -244,6 +244,12 @@ $(document).ready(function(){
 		//mht_use
 		showMht();
 
+		//neurodevelopment (js/neurodev.js): the tab in the language of the page, the person's values
+		if(window.gtNeurodev && document.getElementById('neurodev')) {
+			gtNeurodev.render(document.getElementById('neurodev'), window.GT_LANG === 'eng' ? 'en' : 'fr');
+			gtNeurodev.fill(document.getElementById('neurodev'), me.neurodev);
+		}
+
 		//title, and the buttons in the language of the page
 		dialog.dialog({title: name})
 		dialog.dialog("widget").find('.ui-dialog-buttonset button').first().text(lang.save_btn || 'Sauvegarder')
@@ -297,6 +303,15 @@ $(document).ready(function(){
 			else
 				delete me[g+'_gene_test'];
 		});
+
+		//neurodevelopment: the tab, and its diagnoses as diseases of the person (drawn, in the legend, in the text)
+		if(window.gtNeurodev && document.getElementById('neurodev')) {
+			let nd = gtNeurodev.read(document.getElementById('neurodev'));
+			if(JSON.stringify(nd) !== JSON.stringify(before.neurodev)) {
+				if(nd) me.neurodev = nd; else delete me.neurodev;
+				gtNeurodev.syncDiseases(me, before.neurodev, nd, window.GT_LANG === 'eng' ? 'en' : 'fr');
+			}
+		}
 
 		//CanRisk fields
 		if(me['Sex'] == 'F') {
