@@ -435,7 +435,7 @@
 		$.merge(exclude, switches);
 		$.merge(exclude, MARKS);
 		$.merge(exclude, CHOICES);
-		$.merge(exclude, ['divorced', 'consanguineous']);
+		$.merge(exclude, ['divorced', 'consanguineous', 'Labels']);
 
 		// other details (comment, name, date of birth…)
 		var other = "";
