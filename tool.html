@@ -130,6 +130,7 @@
 	<script type="text/javascript" src="js/main_front.js" defer></script>
 	<script type="text/javascript" src="js/hotTable.js" defer></script>
 	<script type="text/javascript" src="js/neurodev.js" defer></script>
+	<script type="text/javascript" src="js/biometry-core.js" defer></script>
 	<script type="text/javascript" src="js/indexWidgets.js" defer></script>
 	<script type="text/javascript" src="js/user-interface.js" defer></script>
 	<script type="text/javascript" src="js/gedcom_parser.js" defer></script>
@@ -403,9 +404,13 @@
 									<label class="gt-view-item"><input type="checkbox" data-gt-draw="sort_by_birth"><span id="viewBirthOrder" class="lang"></span></label>
 									<label class="gt-view-item"><input type="checkbox" data-gt-draw="draw_twice"><span id="viewDrawTwice" class="lang"></span></label>
 									<label class="gt-view-item"><input type="checkbox" data-gt-draw="show_legend"><span id="viewLegend" class="lang"></span></label>
+									<label class="gt-view-item"><input type="checkbox" data-gt-draw="hide_names"><span id="viewHideNames" class="lang"></span></label>
 									<label class="gt-view-item gt-view-range"><span id="viewSpacing" class="lang"></span>
 										<input type="range" min="60" max="200" step="10" data-gt-draw="spacing" aria-labelledby="viewSpacing">
 										<span id="viewSpacingValue"></span></label>
+									<div class="nm-section"><span id="viewTabsTitle" class="lang"></span></div>
+									<label class="gt-view-item"><input type="checkbox" data-gt-tab="canrisk"><span id="viewTabCanrisk" class="lang"></span></label>
+									<label class="gt-view-item"><input type="checkbox" data-gt-tab="neurodev"><span id="viewTabNeurodev" class="lang"></span></label>
 								</div>
 							</div>
 						</li>
@@ -1169,7 +1174,14 @@
 		</div>
 
 		<div class="row text-center" data-gt-section="pedigree">
-			<div class="col-md-9">
+			<div class="col-md-9 text-left">
+				<!-- drawing mode only: the free text and the clinical history in a window (js/view-settings.js) -->
+				<span class="gt-pop-buttons">
+					<button id="popFreeText" class="btn btn-default" type="button" aria-pressed="false">
+						<i class="fa fa-file-text-o" aria-hidden="true"></i> <span id="popFreeTextText" class="lang"></span></button>
+					<button id="popStory" class="btn btn-default" type="button" aria-pressed="false" style="margin-right:5px;">
+						<i class="fa fa-align-left" aria-hidden="true"></i> <span id="popStoryText" class="lang"></span></button>
+				</span>
 				<!-- the table and the drawing follow each other (js/main_front.js, tableTreeSync):
 				     shown while the table cannot be drawn, the previous drawing being kept -->
 				<div id="syncProblem" class="alert alert-warning text-left" role="status" style="display:none; margin-bottom:0;">
@@ -1261,7 +1273,7 @@
 
 
 		<!-- Story -->
-		<div class='row' data-gt-section="story" style="padding-top: 20px;">
+		<div class='row' id="storyBlock" data-gt-section="story" style="padding-top: 20px;">
 			<div class="panel">
 				<div class="panel-heading" style="background-color: #dbe9f5;margin: 0;">
 					<h3 class="lang" id="title_story"

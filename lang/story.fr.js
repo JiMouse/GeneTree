@@ -245,6 +245,8 @@ function textIndex(obj, i){
     msg += " Sa taille est de "+hgt+" cm.";
   if(wgt !== undefined)
     msg += " Son poids est de "+wgt+" kg.";
+  if(obj[i]['hc'] !== undefined)
+    msg += " Son périmètre crânien est de "+String(obj[i]['hc']).replace('.',',')+" cm.";
   if(alcohol !== undefined)
     msg += " Sa consommation alcoolique quotidienne moyenne est de "+(isNaN(alcohol) ? alcohol : String(Math.round(alcohol*10)/10).replace('.',','))+" g/j.";
   if(menopause === 'N')   // a CanRisk file: not yet

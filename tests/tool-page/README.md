@@ -74,6 +74,14 @@ Without a browser: every page (tool, home, phenotype, the three pages of `docs/`
 
 8 tests of the field *Pathologies (âge au diagnostic)* of the editor (`js/nodes.js`): in the *Mode dessin*, a free disease with an age, one without, a cancer of the list by its name ("Cancer du côlon": `cancer_colon`, not added twice to the legend), one Undo step each, the new diseases in the legend with colours of their own, the person's diseases first, the field emptied with the cursor in it, the hidden table and the clinical history, one Undo taking off the last one only; the same disease again (an age given to one without, a second age "56, 62", no Undo step when nothing changes); an age above 110 refused with its reason, an empty field adding nothing; "épilepsie" written as NeuroDev writes it ("Épilepsie", GenoTree's colour), and the button that takes a disease off in one step; the suggestions (a disease of the family, "sein": the two breast cancers first, HPO and Orphanet terms once the catalogue is loaded at the first letters typed, a term chosen written as a disease); the button of the floating menu putting the cursor in the field, the English page (`breast_cancer`); a term of the catalogue added (an HPO sign with its age, an Orphanet disease, not a cancer of the list) in the person's phenotype, present and pinned, as the *Phénotype HPO* window records it, read back by the window with its pin, counted in the window, taken out of the phenotype with its disease; the legend following *Annuler* and *Rétablir* (a disease added by the editor out of it once no one has it, also in the session's copy, back with its colour and drawn in it, the colour changed since kept, back when the table gives it again).
 
+## 0l. What replaces GenoTree's page (`one_tool.js`)
+
+```bash
+node tests/tool-page/one_tool.js http://localhost:8000/GeneTree/tool.html
+```
+
+16 tests (the first 4 without a browser, when no address is given): GenoTree's CanRisk questionnaire read, not guessed when it cannot be said, and written back; the measurements; the windows of the *Mode dessin*; the SD of the editor; the end of a pregnancy; the names and the tabs hidden; English.
+
 ## 0c. What the page shows (`view_settings.js`)
 
 7 tests of the *Affichage* menu (`js/view-settings.js`): every part shown by default; one part hidden at a time, the menu kept open, the choice kept after reloading; the *Mode dessin* (the pedigree alone, no title nor footer, the drawing as tall as the window with nothing to scroll, also after reloading; the *Exporter …* menu under the drawing, a PED file saved from there); a click on a person opening the editor docked on the right, a son added from the floating menu reaching the hidden table and the clinical history; a part ticked ending the drawing mode, the *Exporter …* menu back under the table, the pedigree hidden then shown drawn and fitted again; the free text with the table hidden; the menu in English.

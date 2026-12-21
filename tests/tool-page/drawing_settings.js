@@ -41,7 +41,7 @@ const xs = (page) => page.evaluate(() => {
       spacing: document.querySelector('#viewPanel input[data-gt-draw=spacing]').value,
       title: document.getElementById('viewDrawingTitle').textContent, value: document.getElementById('viewSpacingValue').textContent
     }));
-    assert.deepStrictEqual(s, { boxes: 'generation_numbers- sort_by_birth+ draw_twice+ show_legend+', spacing: '100', title: 'Dessin', value: '100 %' });
+    assert.deepStrictEqual(s, { boxes: 'generation_numbers- sort_by_birth+ draw_twice+ show_legend+ hide_names-', spacing: '100', title: 'Dessin', value: '100 %' });
     assert.deepStrictEqual(errors, []);
     await ctx.close();
   });
