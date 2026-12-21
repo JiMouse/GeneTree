@@ -90,8 +90,11 @@ const { chromium, openTool } = require('./harness');
   const click = async (icon) => { await page.evaluate(i => $('#pedigree_history .' + i).click(), icon); await page.waitForTimeout(500); };
   await test('toolbar: Undo and Redo greyed out as they should, a new person undone and redone, then dropped by a new edit', async () => {
     const s0 = await state();
-    assert.strictEqual(await page.evaluate(() => $('#pedigree_history li > i.fa').map(function () { return this.className.split(' ').filter(c => c.indexOf('fa-') === 0 && c !== 'fa-lg')[0]; }).get().join(' ')),
+    assert.strictEqual(await page.evaluate(() => $('#pedigree_history .gt-history-btn > i.fa').map(function () { return this.className.split(' ').filter(c => c.indexOf('fa-') === 0 && c !== 'fa-lg')[0]; }).get().join(' ')),
       'fa-undo fa-repeat fa-refresh fa-arrows fa-arrows-alt fa-th');
+    // side by side, on one line (a list item each, before: one under the other)
+    const tops = await page.evaluate(() => $('#pedigree_history .gt-history-btn > i.fa:visible').map(function () { return Math.round(this.getBoundingClientRect().top); }).get());
+    assert.ok(tops.length >= 5 && tops.every(t => Math.abs(t - tops[0]) <= 2), 'not on one line: ' + tops);
     await page.evaluate(() => { const ds = ptree.copy_dataset(gtHistory.current(opts)); family.addSibling(ds, ds.find(p => p.proband).name, 'M'); opts.dataset = ds; ptree.rebuild(opts); });
     await page.waitForTimeout(400);
     const s1 = await state();

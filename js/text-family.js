@@ -2544,5 +2544,6 @@
     root.parseFamilyText = parseFamilyText;
     root.planFamilyText = planFamilyText;
     root.textFamilyUpdated = UPDATED;
+    root.cancerKeyPairs = CANCER_KEYS;     // {breast: ['cancer_sein', 'breast_cancer'], ...}: French, English
     if (typeof module !== 'undefined' && module.exports) module.exports = { parseFamilyText: parseFamilyText, planFamilyText: planFamilyText, updated: UPDATED };
 })(typeof window !== 'undefined' ? window : this);
