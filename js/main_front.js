@@ -148,6 +148,8 @@ var PedigreeArea = (function () {
         return Math.max(280, Math.floor(w || ($(window).width() - 30)));
     }
     function height() {
+        // the drawing mode (js/view-settings.js): the pedigree alone, down to the bottom of the window
+        if (window.gtView && gtView.drawMode()) return gtView.drawingHeight();
         // as tall as the window allows, the toolbar and the buttons below the drawing in view
         return Math.max(500, Math.min(1100, Math.floor(window.innerHeight - 150)));
     }

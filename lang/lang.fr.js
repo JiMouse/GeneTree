@@ -28,6 +28,16 @@ var lang = {
     savePedigree:" Enregistrer",
     openGenoTreeText:" Ouvrir dans GenoTree",
     openGenoTree_failed:"Le navigateur n'a pas pu transmettre l'arbre à GenoTree. Enregistrez-le, puis ouvrez le fichier dans GenoTree.",
+    // what the page shows (js/view-settings.js)
+    viewMenuText:"Affichage",
+    viewSections:"Parties de la page",
+    viewFreeText:"Texte libre",
+    viewTable:"Tableau",
+    viewPedigree:"Arbre",
+    viewStory:"Histoire clinique",
+    viewModeTitle:"Mode",
+    viewDrawModeText:"Mode dessin",
+    viewDrawModeHint:"L'arbre seul, sur toute la hauteur de la fenêtre ; la fiche de la personne cliquée s'ouvre à droite. Les exports restent sous l'arbre.",
     // folder storage (js/folder-storage.js)
     folderMenuText:"Dossier",
     folder_choose:"Choisir un dossier",
