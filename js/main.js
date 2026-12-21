@@ -542,6 +542,33 @@ function ExportFHIR(rows, identifier) {
     document.body.removeChild(a);
 }
 
+// GenoTree's JSON, read by pedigree-mcp 1.x too (js/genotree-json.js): the diseases named as the page names them
+function genoTreeEnv() {
+    var env = fhirEnv();
+    return {
+        diseaseKey: function (text) {
+            var k = env.diseaseKey(text);
+            if (k) return k;
+            return (window.gtNodes && gtNodes.knownDiseaseKey) ? gtNodes.knownDiseaseKey(text, window.opts) : null;
+        },
+        diseaseName: env.diseaseName,
+        lang: (typeof load_lang !== 'undefined' && load_lang === 'eng') ? 'en' : 'fr',
+        term: (lang && lang.stillbirth_term) || 'SA'
+    };
+}
+
+function ExportGenoTree(rows, identifier) {
+    var people = FormatToPedigreeJS(JSON.parse(JSON.stringify(rows)), false);
+    var data = gtGenoTree.toDataset(people, genoTreeEnv());
+    var a = document.createElement("a");
+    a.href = 'data:application/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(data, null, 1));
+    a.style = "visibility:hidden";
+    a.download = 'GenoTree_' + (identifier ? identifier + '_' : '') + getFormattedTime() + '.json';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+}
+
 function ExportJSON(obj, identifier) {
     var data = "text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(obj));
     var a = document.createElement("a");    
