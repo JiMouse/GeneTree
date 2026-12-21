@@ -111,6 +111,29 @@
 			if (weeks) c.comment = weeks + ' ' + t('stillbirth_term');
 		}, true);
 	}
+	// an ongoing pregnancy ("Grossesse"): a child of unknown sex who is not a loss
+	NodeMenu.isPregnancy = function (dataset, p) {
+		return !!p && p.sex === 'U' && !p.no_children && !p.hidden && !!family.realParents(dataset, p) &&
+			!p.miscarriage && !p.termination && !p.stillbirth && !p.ectopic;
+	};
+	// ... and what became of it (as in GenoTree): born, a boy or a girl (GeneTree's unknown sex is a pregnancy), the
+	// term taken off the comment; or a loss, the term kept
+	NodeMenu.endPregnancy = function (dataset, c, outcome) {
+		if (outcome === 'M' || outcome === 'F') {
+			c.sex = outcome;
+			var note = String(c.comment || '').replace(/(^|[\s,;]+)\d{1,2}\s*(?:SA|sem\w*|wk|weeks?|w|GA)(?=$|[\s,;.])/i, '').replace(/^[\s,;]+/, '').trim();
+			if (note) c.comment = note; else delete c.comment;
+			family.syncTwins(dataset, c);
+			return;
+		}
+		c[outcome] = true;
+		if (outcome !== 'miscarriage') c.status = 1;
+	};
+	function endPregnancy(outcome) {
+		apply(function (dataset, node) { NodeMenu.endPregnancy(dataset, node, outcome); }, true);
+		var opts = state.opts;		// the editor open on this person: its new sex and status
+		if (opts && window.gtNodes && gtNodes.refreshEditor) gtNodes.refreshEditor(opts, state.name);
+	}
 	function remove() {
 		var opts = state.opts, name = state.name;
 		var dataset = ptree.copy_dataset(current(opts));
@@ -305,7 +328,22 @@
 		if (!docked)
 			m.appendChild(button('nm-full nm-edit', 'fa-pencil', t('nm_edit'), edit));
 
-		var add = el('div', 'nm-section' + (docked ? ' nm-first' : ''), t('nm_add'));
+		// a pregnancy: what became of it, first
+		var pregnancy = NodeMenu.isPregnancy(dataset, p);
+		if (pregnancy) {
+			m.appendChild(el('div', 'nm-section' + (docked ? ' nm-first' : ''), t('nm_end')));
+			var born = el('div', 'nm-row nm-end'), lost = el('div', 'nm-row nm-end');
+			[[born, 'nm-m', 'nm_end_boy', 'M'], [born, 'nm-f', 'nm_end_girl', 'F'], [lost, '', 'nm_fetus_fcs', 'miscarriage'],
+			 [lost, '', 'nm_fetus_img', 'termination'], [lost, '', 'nm_fetus_mfiu', 'stillbirth']].forEach(function (o) {
+				var b = button(o[1], null, t(o[2]), function () { endPregnancy(o[3]); });
+				b.setAttribute('data-end', o[3]);
+				o[0].appendChild(b);
+			});
+			m.appendChild(born);
+			m.appendChild(lost);
+		}
+
+		var add = el('div', 'nm-section' + (docked && !pregnancy ? ' nm-first' : ''), t('nm_add'));
 		m.appendChild(add);
 		// (js/family.js: the parents given by pedigreejs to a partner, noparents, are not his/her parents)
 		if (!family.realParents(dataset, p))

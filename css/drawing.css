@@ -80,6 +80,12 @@
 	font: inherit; color: #1e293b; box-shadow: none; }
 .nm-input::placeholder { color: #64748b; opacity: 1; }
 .nm-input:focus { outline: none; border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59, 130, 246, .15); }
+.nm-grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+.nm-grid3 .nm-input { padding-left: 6px; padding-right: 4px; }
+.nm-ds { display: block; min-height: 16px; font-size: 11px; font-weight: 600; color: #475569; }
+.nm-ds.nm-ds-out { color: #b91c1c; }
+.nm-ds-note { font-size: 11px; color: #64748b; }
+.nm-row.nm-end .nm-btn { justify-content: center; }
 .nm-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 /* segmented buttons (sex, status) */
 .nm-seg { display: flex; gap: 4px; background: #f1f5f9; border-radius: 9px; padding: 3px; }
