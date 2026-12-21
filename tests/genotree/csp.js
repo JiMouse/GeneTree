@@ -37,12 +37,13 @@ async function clean(p, errors) {
 (async () => {
   const browser = await chromium.launch();
 
-  for (const page of ['index.html', 'tool.html', 'questionnaire.html', 'biometrie.html']) {
+  for (const page of ['index.html', 'tool.html']) {
     await test(`1. ${page}: the policy, as GeneTree's pages; nothing refused`, async () => {
       const { ctx, p, errors } = await open(browser, page);
       assert.strictEqual(await p.getAttribute('meta[http-equiv="Content-Security-Policy"]', 'content'), CSP);
       assert.strictEqual(await p.evaluate(() => document.querySelectorAll('script:not([src])').length), 0, 'inline script');
-      assert.ok(await p.locator('button').count() > 2, 'the page is drawn');
+      // the home page has one tool left (the clinician interface), with the language button
+      assert.ok(await p.locator('button').count() >= 2, 'the page is drawn');
       await clean(p, errors);
       await ctx.close();
     });
@@ -72,15 +73,15 @@ async function clean(p, errors) {
     await ctx.close();
   });
 
-  await test('4. questionnaire.html: the five steps, nothing refused', async () => {
-    const { ctx, p, errors } = await open(browser, 'questionnaire.html');
-    for (let i = 0; i < 4; i++) {
-      const next = p.getByRole('button', { name: /Suivant|Next/ });
-      if (!(await next.count())) break;
-      await next.first().click();
-      await p.waitForTimeout(400);
-    }
-    await clean(p, errors);
+  await test('5. biometrie.html (moved to GeneTree): forwards to GeneTree\'s growth assessment page', async () => {
+    const { ctx, p } = await open(browser, 'biometrie.html');
+    await p.waitForURL(/\/GeneTree\/biometrie\.html$/);
+    await ctx.close();
+  });
+
+  await test('4. questionnaire.html (removed): forwards to GeneTree\'s patient interface', async () => {
+    const { ctx, p } = await open(browser, 'questionnaire.html');
+    await p.waitForURL(/\/docs\/patient\.html$/);
     await ctx.close();
   });
 

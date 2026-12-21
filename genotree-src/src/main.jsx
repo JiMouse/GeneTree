@@ -19,8 +19,6 @@ import { STATIC, STATIC_PAGES } from './config/staticMode.js';
 import AccessGate           from './AccessGate.jsx';                     // Gate temporaire pré-lancement
 import HomePage             from './HomePage.jsx';
 import App                  from './App.jsx';                          // Interface clinicien
-import PatientQuestionnaire from './PatientQuestionnaire.jsx';         // Interface patient
-import BiometricPage        from './BiometricPage.jsx';                // Bilan auxologique
 import PrescriptionFormsPage from './PrescriptionFormsPage.jsx';
 
 // ─── Registre des vues ────────────────────────────────────────────────────────
@@ -34,8 +32,6 @@ import PrescriptionFormsPage from './PrescriptionFormsPage.jsx';
 //
 const VIEWS = {
   clinician:  App,
-  patient:    PatientQuestionnaire,
-  biometric:  BiometricPage,
   forms:      PrescriptionFormsPage,
 };
 

@@ -36,8 +36,6 @@ export default defineConfig({
       input: {
         index:         resolve(__dirname, 'index.html'),
         tool:          resolve(__dirname, 'tool.html'),
-        questionnaire: resolve(__dirname, 'questionnaire.html'),
-        biometrie:     resolve(__dirname, 'biometrie.html'),
       },
     },
   },
