@@ -70,7 +70,8 @@
 			// the wheel alone scrolls the page; Ctrl (or Cmd) + wheel, and a pinch of the trackpad, zoom the drawing
 			.filter(function() {
 				var e = d3.event;
-				return e.type === 'wheel' ? (e.ctrlKey || e.metaKey) : (!e.ctrlKey && !e.button);
+				// Shift + drag: a box that selects people (js/nodes.js), not a move of the drawing
+				return e.type === 'wheel' ? (e.ctrlKey || e.metaKey) : (!e.ctrlKey && !e.shiftKey && !e.button);
 			})
 			.on('zoom', function() { moved(opts); });
 		svg.call(behavior);

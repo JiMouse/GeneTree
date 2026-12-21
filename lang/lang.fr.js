@@ -463,6 +463,8 @@ var lang = {
     removePartnersAndChildren_title:'Mise à jour des conjoints et enfants',
     removePartnersAndChildren_dialog:"Un individu qui a des enfants vient d'être supprimé. Les conjoints et enfants concernés vont être supprimés.",
     sexChange_dialog:"Le genre de {name} a été modifié. Mise à jour des conjoints et des enfants concernés : {list}.\n\n« Annuler » rétablit le genre précédent.",
+    removeMany_dialog:"Supprimer ces {n} personnes : {list} ?{more}\n\n« Annuler » ne supprime personne.",
+    removeMany_more:"\nSeront aussi supprimés : {list}.",
     removeBranch_dialog:"{name} a des enfants. Seront aussi supprimés : {list}.\n\n« Annuler » ne supprime personne.",
     removeIndexLine_alert:"{name} ne peut pas être supprimé(e) : le cas index et ses ascendants (parents, grands-parents…) sont nécessaires pour dessiner l'arbre.\n\nVous pouvez laisser cette ligne sans informations.",
 
@@ -470,6 +472,7 @@ var lang = {
     confirmReset:"Si vous continuez, les données seront supprimées.",
     continue:"Continuer",
     cancel:"Annuler",
+    save_btn:"Sauvegarder",
 
     //widgets.js
     addMale:"Ajouter homme",
@@ -547,6 +550,11 @@ var lang = {
     ed_pregnancy:"Grossesse et adoption",
     // consultant(e) and carriers (Bennett): js/nodes.js, js/pedigree.js
     ed_marks:"Consultant et porteur",
+    // gender identity, ART role, copy number (as in GenoTree): js/nodes.js, js/pedigree.js
+    ed_copy_number:"Nombre de copies", ed_gender_identity:"Identité de genre", ed_donor_type:"AMP / rôle de donneur",
+    ed_none:"—", ed_het:"Hétérozygote (Het)", ed_hom:"Homozygote (Hom)", ed_compound_het:"Hétérozygote composite (CH)",
+    ed_TM:"Homme trans (TM)", ed_TF:"Femme trans (TF)", ed_NB:"Non-binaire (NB)", ed_GNC:"Genre non conforme (GNC)",
+    ed_egg:"Don d'ovocytes (E)", ed_sperm:"Don de sperme (S)", ed_embryo:"Don d'embryon (Em)", ed_surrogate:"Gestation pour autrui (GC)",
     ed_consultand:"Consultant(e)",
     ed_carrier:"Porteur(se)",
     ed_obligate:"Porteur(se) obligatoire",

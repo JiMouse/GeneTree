@@ -130,3 +130,5 @@
 .nm-row.nm-last { margin-top: 8px; border-top: 1px solid #eef1f5; padding-top: 4px; }
 .nm-row.nm-last .nm-delete { margin-top: 0; border-color: transparent; border-radius: 8px; }
 .nm-row.nm-last .nm-btn { font-size: 12px; white-space: nowrap; }
+/* Shift + drag on the drawing: the box that selects people (js/nodes.js, boxSelect) */
+.gt-select-box { position: fixed; z-index: 1002; border: 1px dashed #3b82f6; background: rgba(59, 130, 246, .08); pointer-events: none; }

@@ -244,8 +244,10 @@ $(document).ready(function(){
 		//mht_use
 		showMht();
 
-		//title
+		//title, and the buttons in the language of the page
 		dialog.dialog({title: name})
+		dialog.dialog("widget").find('.ui-dialog-buttonset button').first().text(lang.save_btn || 'Sauvegarder')
+			.end().last().text(lang.cancel || 'Annuler');
 		var size = dialogSize();
 		dialog.dialog("widget").toggleClass("gt-info-wide", size.wide);
 		dialog.dialog( "option", { width: size.width, maxHeight: size.maxHeight });
