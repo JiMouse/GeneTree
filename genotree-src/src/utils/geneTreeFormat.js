@@ -142,7 +142,9 @@ export function parseGeneTreeRows(rows) {
       mother: zero(motherId) ? undefined : motherId,
       mztwin: undefined,
       dztwin: undefined,
-      carrier: false,
+      carrier: item.carrier === true && item.obligate !== true,   // GeneTree's consultand and carriers (js/nodes.js)
+      obligate: item.obligate === true,
+      consultand: item.consultand === true,
       pregnant: false,
       terminated: option === 'miscarriage' || option === 'termination' || option === 'stillbirth',
       divorced: false,
@@ -243,6 +245,9 @@ export function toGeneTreeRows(data) {
       row.comment = (row.comment ? row.comment + ', ' : '') + ind.pregnancy_weeks + ' SA';
     if (ind.phenotype?.hpo?.length || ind.phenotype?.diseases?.length) row.phenotype = ind.phenotype;
     if (ind.proband) row.proband = true;
+    if (ind.consultand) row.consultand = true;
+    if (ind.obligate) row.obligate = true;
+    else if (ind.carrier) row.carrier = true;
     const moved = positionText(data._positions?.[ind.name]);   // moved by hand: GeneTree's Position
     if (moved) row.Position = moved;
     return row;

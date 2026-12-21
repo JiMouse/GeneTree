@@ -6,7 +6,8 @@
 //   personForm.save(opts)            the person of the editor (#id_name) updated in a copy of the family, drawn again
 (function(personForm, $) {
 
-	var SWITCHES = ['adopted_in', 'adopted_out', 'miscarriage', 'stillbirth', 'termination'];
+	// pregnancy and adoption; consultand and carriers (one kind of carrier at a time)
+	var SWITCHES = ['adopted_in', 'adopted_out', 'miscarriage', 'stillbirth', 'termination', 'consultand', 'carrier', 'obligate'];
 
 	personForm.read = function(person, $form) {
 		var radio = function(group) { var r = $form.find('input[type=radio][name=' + group + ']:checked'); return r.length ? r.val() : null; };
