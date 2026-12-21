@@ -1,5 +1,5 @@
 // Growth assessment page (biometrie.html): the fields, the growth curve and the paragraph of the letter.
-// Moved from GenoTree (genotree-src/src/components/BiometricTool.jsx and BiometricChart.jsx), written
+// Moved from GenoTree, written
 // without React; the calculations are in js/biometry-core.js (GTBio), the curve is drawn with d3.
 // Nothing is sent or kept: closing the page forgets everything.
 (function () {

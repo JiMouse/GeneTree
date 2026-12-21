@@ -3,7 +3,7 @@
  *
  * Zero-server, browser & Node-compatible clinical phenotyping engine shared by:
  *   - GeneTree Vanilla (tool.html)
- *   - GenoTree React (genotree-src/, imported via '../../../js/phenotype-core.js')
+ *   - GenoTree (until it was removed, December 2026)
  *
  * Exposes `globalThis.GeneTreePhenotype`.
  */

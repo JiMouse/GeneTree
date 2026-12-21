@@ -1,5 +1,5 @@
 // FHIR R4: the family as a Bundle of FamilyMemberHistory, written from the table and read back into it.
-// Brought from GenoTree (genotree-src/src/App.jsx, generateFHIR / parseFHIR), whose files it reads and writes
+// Brought from GenoTree, whose files it reads and writes
 // (the parents in the same extensions), with more of FHIR filled in:
 //   - each relative's relationship to the index case (v3-RoleCode: MTH, PGRFTH, MAUNT, NIECE, HSIS…),
 //     where GenoTree wrote REL for everyone;

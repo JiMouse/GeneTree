@@ -112,26 +112,5 @@ test('a sign erased from the table is no longer told; a name with a tag is writt
   hasNot(t, 'Marfan'); hasNot(t, '<img');
 });
 
-// ---------- GenoTree ----------
-const esbuild = new URL('genotree-src/node_modules/esbuild/lib/main.js', ROOT);
-if (!existsSync(esbuild)) console.log('SKIP GenoTree (npm ci in genotree-src/ first)');
-else {
-  const out = createRequire(import.meta.url)(fileURLToPath(esbuild)).buildSync({ entryPoints: [fileURLToPath(new URL('genotree-src/src/utils/storyGenerator.js', ROOT))], bundle: true, write: false, format: 'esm', define: { 'import.meta.env': '{}' } });
-  globalThis.window ??= globalThis;
-  const { buildClinicalNotes } = await import('data:text/javascript;base64,' + Buffer.from(out.outputFiles[0].text).toString('base64'));
-  const people = () => FAMILY().map((p) => {
-    const conditions = Object.keys(p).filter((k) => k.endsWith('_diagnosis_age')).map((k) => ({ name: k.slice(0, -14).replace('cancer_sein', 'Cancer du sein'), age: p[k] === '' ? undefined : Number(p[k]) }));
-    return { ...p, conditions, status: p.status === '1' ? 1 : 0, terminated: !!p.termination, terminated_type: p.termination ? 'TOP' : undefined };
-  });
-  test('GenoTree: the same sentences, the codes when asked', () => {
-    const t = buildClinicalNotes(people(), 'fr'), c = buildClinicalNotes(people(), 'fr', true), e = buildClinicalNotes(people(), 'en');
-    if (SHOW) console.log(t + '\n\n' + e);
-    has(t, 'Elle présente un syndrome de Marfan suspecté, associé à une arachnodactylie et une scoliose diagnostiquée à 12 ans, sans épilepsie.');
-    has(t, 'présentant une arachnodactylie, une scoliose et un nystagmus, sans microcéphalie'); has(t, 'Un fœtus (IMG) présentait un hygroma kystique.');
-    has(t, 'Son grand-père paternel présente une scoliose.'); has(t, 'Il présentait une scoliose.');
-    hasNot(t, '[HP:'); has(c, '[HP:0001166]'); has(c, '[ORPHA:558]'); has(e, 'She has suspected Marfan syndrome');
-    for (const x of [t, c, e]) { hasNot(x, 'undefined'); hasNot(x, '\u0001'); }
-  });
-}
 console.log(failed ? failed + ' failed' : 'all passed');
 process.exit(failed ? 1 : 0);

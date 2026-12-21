@@ -14,7 +14,7 @@
 (function (root) {
     'use strict';
 
-    // Shown beside the "beta" label in GeneTree and GenoTree: change it with the rules.
+    // Shown beside the "beta" label in GeneTree: change it with the rules.
     var UPDATED = '2026-12-20';
 
     // ------------------------------------------------------------------ text

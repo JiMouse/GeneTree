@@ -2,9 +2,9 @@
 /**
  * scripts/build-phenotype-data.mjs
  *
- * Builds data/phenotype-catalog.json, read by js/phenotype-core.js (GeneTree and GenoTree):
+ * Builds data/phenotype-catalog.json, read by js/phenotype-core.js:
  * the HPO terms (English, French, synonyms, hierarchy), the Orphanet diseases and their signs
- * with frequencies. GenoTree gets its copy from genotree-src/scripts/sync-phenotype.mjs.
+ * with frequencies.
  *
  *   node scripts/build-phenotype-data.mjs             # downloads once (kept in .cache/phenotype/)
  *   node scripts/build-phenotype-data.mjs --refresh   # downloads again
@@ -397,7 +397,7 @@ function cleanSystemLabel(label, lang) {
 }
 
 async function main() {
-  console.log('Building GeneTree / GenoTree unified phenotype catalog...');
+  console.log('Building GeneTree phenotype catalog...');
   const hpoMap = new Map();
   const replacedMap = {};
   const orphaMap = new Map();

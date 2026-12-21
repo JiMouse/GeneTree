@@ -3,7 +3,7 @@
  *
  * The phenotype of a person (js/phenotype-core.js) in words, for the consultation letter:
  *   "présente un syndrome de Marfan suspecté, associé à une arachnodactylie et une scoliose, sans épilepsie"
- * Shared by GeneTree (lang/story.fr.js, lang/story.eng.js) and GenoTree (storyGenerator.js).
+ * Used by lang/story.fr.js, lang/story.eng.js.
  *
  *   GeneTreePhenotype.letterRecord(phenotype, conditions)  what the letter may say, and which conditions it covers
  *   GeneTreePhenotype.letterText(record, options)          the words

@@ -1,7 +1,7 @@
 // The growth assessment page (biometrie.html), moved from GenoTree.
 //
 // Without a browser: js/biometry-core.js gives the same results and the same text as GenoTree's
-// genotree-src/src/config/biometricReferences.js, which it replaces (same tables, same formulas).
+// biometricReferences.js, which it replaces (same tables, same formulas).
 // With a url: the page under its Content-Security-Policy, the SD scores, the curve, the text, English.
 //   node tests/tool-page/biometry.js [http://localhost:8000/GeneTree/biometrie.html]
 const assert = require('assert');
@@ -28,52 +28,14 @@ const FORMS = [
 ];
 
 (async () => {
-  // GenoTree's module, the results computed as its BiometricTool.jsx computed them
-  // (absent once genotree-src/ is removed: the comparison then uses fixtures/biometry-genotree.json alone)
+  // what GenoTree gave for FORMS (results, French and English texts) before it was merged into GeneTree
   const fs = require('fs');
-  const original = path.join(__dirname, '../../genotree-src/src/config/biometricReferences.js');
-  const G = fs.existsSync(original) ? await import(pathToFileURL(original).href) : null;
-  const genoTree = (form) => {
-    const age = G.calcAge(form.dob, form.dateConsult);
-    const ageDecimal = age?.decimal ?? null;
-    const n = (v) => parseFloat(v) || null;
-    const h = n(form.height), w = n(form.weight), hcVal = n(form.hc);
-    const sd = (k, v) => ageDecimal != null && v ? G.computeSD(G.BIOMETRIC_REFS[k][form.sex], ageDecimal, v) : null;
-    const bmi = G.calcBMI(w, h);
-    const tmpResult = G.calcTMP(n(form.fatherHeight), n(form.motherHeight), form.sex);
-    const prevH = n(form.prevHeight);
-    return {
-      ageDecimal, ageYears: age?.years ?? null, ageMonths: age?.months ?? null,
-      heightSD: sd('height', h), weightSD: sd('weight', w), hcSD: sd('hc', hcVal), bmiSD: sd('bmi', bmi),
-      bmi, bsa: G.calcBSA(h, w), tmp: tmpResult?.tmp ?? null, tmpRange: tmpResult?.range ?? null,
-      segments: G.calcSegments(h, n(form.sittingHeight)),
-      wingspanRatio: n(form.wingspan) && h ? (n(form.wingspan) / h).toFixed(2) : null,
-      shoeSize: G.footLengthToShoeSize(n(form.footLength)),
-      velocity: G.calcVelocity(prevH, h, form.prevDate, form.dateConsult), velocitySD: null,
-      boneAgeDelta: form.boneAgeGP && ageDecimal ? (parseFloat(form.boneAgeGP) - ageDecimal).toFixed(1) : null,
-      prevAge: form.prevDate && form.dob ? G.calcAge(form.dob, form.prevDate)?.decimal : null, prevH,
-    };
-  };
-
-  // what GenoTree gives for FORMS (results, French and English texts), kept in fixtures/biometry-genotree.json:
-  // written with --write while GenoTree's code is there, checked against it as long as it is
   const FIXTURE = path.join(__dirname, 'fixtures/biometry-genotree.json');
   const plain = (o) => JSON.parse(JSON.stringify(o, (k, v) => v === undefined ? null : v));
-  const fromGenoTree = () => ({
-    refs: plain(G.BIOMETRIC_REFS),
-    forms: FORMS.map(f => {
-      const form = Object.assign({}, f), theirs = genoTree(form);
-      return { form: f, results: plain(theirs),
-        fr: theirs.ageDecimal == null ? '' : G.generateClinicalText(form, theirs, 'fr'),
-        en: theirs.ageDecimal == null ? '' : G.generateClinicalText(form, theirs, 'en') };
-    })
-  });
-  if (G && process.argv.includes('--write')) fs.writeFileSync(FIXTURE, JSON.stringify(fromGenoTree(), null, 1) + '\n');
   const saved = JSON.parse(fs.readFileSync(FIXTURE, 'utf8'));
 
   await test('1. the reference tables are GenoTree\'s, value for value', async () => {
     assert.deepStrictEqual(plain(B.REFS), saved.refs);
-    if (G) assert.deepStrictEqual(saved, fromGenoTree(), 'the fixture is what GenoTree gives');
   });
 
   await test('2. every result and the text of the letter as GenoTree gave them (French and English)', async () => {

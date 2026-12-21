@@ -7,7 +7,6 @@ var lang = {
     nav_tool:"Clinician interface",
     guide:"Guide",
     user_friendly:"Patient interface",
-    genotree:"Clinician interface (v2)",
     greeting : "Hello",
     title:"GeneTree",
     subtitle:"An integrated tool to build a family tree, downloadable as a BOADICEA file, and the clinical history of a family.",
@@ -25,8 +24,6 @@ var lang = {
     dragAndDrop:"Drag and drop a file here!",
     drop:"Drop a file here!",
     savePedigree:"Save",
-    openGenoTreeText:" Open in GenoTree",
-    openGenoTree_failed:"The browser could not pass the tree to GenoTree. Save it, then open the file in GenoTree.",
     // what the page shows (js/view-settings.js)
     viewMenuText:"View",
     viewSections:"Parts of the page",
