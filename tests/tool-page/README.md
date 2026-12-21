@@ -44,6 +44,10 @@ Without a browser: every page (tool, home, phenotype, the three pages of `docs/`
 
 3 tests: the boxes *Consultant(e)*, *Porteur(se)* and *Porteur(se) obligatoire* of the person editor (the arrow on the right of the consultand, the index case's arrow kept, a dot for a carrier, a ring for an obligate carrier, one kind of carrier at a time, in the table's row, one Undo step each, not listed again with the other details); kept in the GeneTree file and drawn again when it is opened; the labels in English.
 
+## 0f. Merging two people (`merge.js`)
+
+3 tests without a browser (`js/family.js`): what is refused (a man and a woman, an ancestor, a couple, two pairs of parents), the plan (the details that differ, the children that move, the index case always kept), the merge (details added, a conflict settled either way, HPO signs put together, parents taken by the one without, children moved, the dataset given unchanged). 2 tests in the tool: *Fusionner avec…* in the floating menu, a woman refused with the reason in the banner, the window (the conflicts, the children named), the name chosen from the other person, the table and one Undo step; in English, the index case kept whatever is chosen.
+
 ## 0c. What the page shows (`view_settings.js`)
 
 7 tests of the *Affichage* menu (`js/view-settings.js`): every part shown by default; one part hidden at a time, the menu kept open, the choice kept after reloading; the *Mode dessin* (the pedigree alone, no title nor footer, the drawing as tall as the window with nothing to scroll, also after reloading; the *Exporter …* menu under the drawing, a PED file saved from there); a click on a person opening the editor docked on the right, a son added from the floating menu reaching the hidden table and the clinical history; a part ticked ending the drawing mode, the *Exporter …* menu back under the table, the pedigree hidden then shown drawn and fitted again; the free text with the table hidden; the menu in English.
