@@ -112,3 +112,21 @@
 .nm-dot { width: 9px; height: 9px; border-radius: 50%; flex: none; box-shadow: 0 0 0 1px rgba(0, 0, 0, .08); }
 .nm-chip.nm-ro span { cursor: default; opacity: .8; }
 .nm-chip.nm-ro span:hover { background: inherit; }
+
+/* merging two people (js/node-menu.js, openMerge): the two people side by side, the details that differ */
+.nm-merge-intro, .nm-merge-note { font-size: 12px; color: #64748b; margin: 0 0 10px; }
+.nm-merge-cards { display: flex; gap: 10px; margin-bottom: 10px; }
+.nm-merge-card { flex: 1 1 0; display: flex; flex-direction: column; gap: 2px; border: 2px solid #e2e8f0; border-radius: 10px;
+  padding: 8px 10px; cursor: pointer; font-weight: normal; margin: 0; }
+.nm-merge-card input { display: none; }
+.nm-merge-card.nm-on { border-color: #3b82f6; background: #eff6ff; }
+.nm-merge-tag { font-size: 11px; color: #94a3b8; text-transform: uppercase; letter-spacing: .04em; }
+.nm-merge-name { font-size: 14px; color: #1e293b; }
+.nm-merge-meta { font-size: 12px; color: #64748b; }
+.nm-merge-conflict { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px 8px; margin-bottom: 6px;
+  background: #fffbeb; border-radius: 8px; }
+.nm-merge-key { flex: 1 1 100%; font-size: 12px; font-weight: 600; color: #475569; }
+/* the last row of the card: "Fusionner avec…" and "Supprimer" side by side */
+.nm-row.nm-last { margin-top: 8px; border-top: 1px solid #eef1f5; padding-top: 4px; }
+.nm-row.nm-last .nm-delete { margin-top: 0; border-color: transparent; border-radius: 8px; }
+.nm-row.nm-last .nm-btn { font-size: 12px; white-space: nowrap; }

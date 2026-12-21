@@ -126,17 +126,19 @@
 		if (g) gtNodes.editPerson(opts, g.__data__);
 	}
 
-	// "Lier à un conjoint existant": the next click on the drawing chooses the partner
-	function startLink() {
+	// "Lier à un conjoint existant": the next click on the drawing chooses the partner;
+	// "Fusionner avec…" (mode 'merge'): the person to merge with
+	function startLink(mode) {
 		var p = person(state.opts, state.name);
-		linking = {opts: state.opts, name: state.name, sex: p.sex};
+		linking = {opts: state.opts, name: state.name, sex: p.sex, mode: mode === 'merge' ? 'merge' : 'partner'};
 		NodeMenu.close();
 		// the docked editor narrows the drawing and may hide the partner: closed, the whole drawing to choose from
 		var $ed = $('#node_properties');
 		if ($ed.hasClass('ui-dialog-content') && $ed.dialog('isOpen')) $ed.dialog('close');
 		banner = el('div', 'nm-banner');
 		banner.id = 'node_menu_banner';
-		banner.appendChild(el('span', 'nm-banner-text', t('nm_link_hint')));
+		banner.appendChild(el('span', 'nm-banner-text', linking.mode === 'merge'
+			? t('nm_merge_hint').replace('{name}', p.display_name || p.name) : t('nm_link_hint')));
 		banner.appendChild(button('nm-banner-cancel', 'fa-times', t('cancel'), endLink));
 		document.body.appendChild(banner);
 		$('#' + linking.opts.targetDiv).addClass('nm-linking');
@@ -152,6 +154,13 @@
 		var from = linking, other = d.data;
 		var opts = from.opts;
 		var dataset = ptree.copy_dataset(current(opts));
+		if (from.mode === 'merge') {
+			var plan = family.mergePlan(dataset, from.name, other.name);
+			if (plan.error) { $(banner).find('.nm-banner-text').text(t('merge_err_' + plan.error)); return; }
+			endLink();
+			openMerge(opts, dataset, plan);
+			return;
+		}
 		// another person, of the other sex, who is neither an ancestor nor a descendant
 		if (other.name === from.name || other.sex === from.sex || other.sex === 'U' || from.sex === 'U' ||
 		    lineage(dataset, from.name)[other.name] || lineage(dataset, other.name)[from.name]) {
@@ -168,6 +177,89 @@
 		ptree.rebuild(opts);
 		$(document).trigger('fhChange', [opts]);
 	};
+
+	// ---------- merging two people: the window that asks which details to keep ----------
+	function detailLabel(key) {
+		var m = /^(.*)_diagnosis_age$/.exec(key);
+		if (m) {
+			var names = (typeof dicoD === 'function' ? dicoD() : {}), n = names[m[1]] || m[1].replace(/_/g, ' ');
+			return n.charAt(0).toUpperCase() + n.slice(1) + ' (' + t('merge_dx') + ')';
+		}
+		var known = {display_name: t('ed_tree_name'), age: t('merge_age'), yob: t('merge_yob'), status: t('merge_status'),
+		             comment: t('ui_f_comment'), civil_name: t('ui_name'), dbirth: t('ui_dbirth')};
+		return known[key] || (key.charAt(0).toUpperCase() + key.slice(1)).replace(/_/g, ' ');
+	}
+	function detailValue(key, v) {
+		if (key === 'status') return String(v) === '1' ? t('yes') : t('no');
+		return v === true ? t('yes') : String(v);
+	}
+	function openMerge(opts, dataset, plan) {
+		var keep = plan.keep, other = plan.remove, locked = family.isProband(family.get(dataset, keep));
+		var $d = $('<div id="merge_dialog" class="nm-form"></div>');
+		function card(name) {
+			var p = family.get(dataset, name);
+			var c = $('<label class="nm-merge-card"><input type="radio" name="merge_keep"><span class="nm-merge-tag"></span>' +
+			          '<b class="nm-merge-name"></b><span class="nm-merge-meta"></span></label>');
+			c.find('input').val(name).prop('checked', name === keep).prop('disabled', locked);
+			c.find('.nm-merge-name').text(p.display_name || p.name);
+			c.find('.nm-merge-meta').text([p.sex, p.yob, p.age].filter(function (x) { return x; }).join(' · '));
+			return c;
+		}
+		function draw() {
+			$d.empty();
+			$d.append($('<p class="nm-merge-intro"></p>').text(t('merge_intro')));
+			var cards = $('<div class="nm-merge-cards"></div>').append(card(plan.keep)).append(card(plan.remove));
+			$d.append(cards);
+			cards.find('.nm-merge-card').each(function () {
+				$(this).toggleClass('nm-on', $(this).find('input').val() === keep)
+					.find('.nm-merge-tag').text($(this).find('input').val() === keep ? t('merge_keep') : t('merge_remove'));
+			});
+			if (locked) $d.append($('<p class="nm-merge-note"></p>').text(t('merge_index')));
+			var now = family.mergePlan(dataset, keep, other);
+			if (now.conflicts.length) {
+				$d.append($('<div class="nm-section"></div>').text(t('merge_conflicts')));
+				now.conflicts.forEach(function (c) {
+					var row = $('<div class="nm-merge-conflict"><span class="nm-merge-key"></span></div>');
+					row.find('.nm-merge-key').text(detailLabel(c.key));
+					[['keep', c.keep], ['remove', c.remove]].forEach(function (o) {
+						var l = $('<label class="nm-chip"><input type="radio"><span></span></label>');
+						l.find('input').attr('name', 'merge_' + c.key).val(o[0]).prop('checked', o[0] === 'keep').attr('data-key', c.key);
+						l.find('span').text(detailValue(c.key, o[1]));
+						row.append(l);
+					});
+					$d.append(row);
+				});
+			}
+			if (now.children.length) {
+				var names = now.children.map(function (n) { var p = family.get(dataset, n); return p.display_name || p.name; });
+				$d.append($('<p class="nm-merge-note"></p>').text(t('merge_children') + ' ' + names.join(', ')));
+			}
+			$d.find('input[name=merge_keep]').on('change', function () {
+				if (this.value !== keep) { other = keep; keep = this.value; }
+				draw();
+			});
+		}
+		draw();
+		$d.dialog({
+			title: t('merge_title'), modal: true, width: Math.min(460, $(window).width() - 20), dialogClass: 'nm-editor nm-merge',
+			close: function () { $d.dialog('destroy').remove(); },
+			buttons: [
+				{text: t('cancel'), click: function () { $d.dialog('close'); }},
+				{text: t('merge_confirm'), 'class': 'nm-merge-ok', click: function () {
+					var choices = {};
+					$d.find('.nm-merge-conflict input:checked').each(function () { choices[$(this).attr('data-key')] = this.value; });
+					var merged = family.merge(dataset, keep, other, choices);
+					$d.dialog('close');
+					var $ed = $('#node_properties');
+					if ($ed.hasClass('ui-dialog-content') && $ed.dialog('isOpen')) $ed.dialog('close');
+					opts.dataset = merged;
+					ptree.rebuild(opts);
+					$(document).trigger('fhChange', [opts]);
+				}}
+			]
+		});
+	}
+	NodeMenu.openMerge = openMerge;		// for the tests
 
 	// ---------- the card ----------
 
@@ -250,13 +342,17 @@
 		}));
 		m.appendChild(toggle('fa-circle-o', t('nm_fetus'), fetus, 'nm-fetus'));
 
-		m.appendChild(button('nm-full', 'fa-link', t('nm_link'), startLink));
+		m.appendChild(button('nm-full', 'fa-link', t('nm_link'), function () { startLink('partner'); }));
 
+		// merge and delete on one row: the card no taller than before
+		var last = el('div', 'nm-row nm-last');
+		last.appendChild(button('nm-merge', 'fa-compress', t('nm_merge'), function () { startLink('merge'); }));
 		var locked = isLocked(dataset, p.name);
-		var del = button('nm-full nm-delete', 'fa-trash', t('nm_delete'), locked ? null : remove,
+		var del = button('nm-delete', 'fa-trash', t('nm_delete'), locked ? null : remove,
 			locked ? t('nm_delete_locked') : null);
 		if (locked) del.disabled = true;
-		m.appendChild(del);
+		last.appendChild(del);
+		m.appendChild(last);
 		return m;
 	}
 

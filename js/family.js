@@ -14,6 +14,8 @@
 //   family.deletePlan(ds, name)      {remove, extra, locked}: as the table deletes (js/hotTable.js)
 //   family.remove(ds, names)         the dataset without them, twins checked
 //   family.consanguineous(ds, a, b)  an ancestor in common
+//   family.mergePlan(ds, a, b)       two people who are one (entered twice): {error} or {keep, remove, conflicts, children}
+//   family.merge(ds, keep, remove, choices)  the dataset with one person: the other's details added (as in GenoTree)
 (function (root, factory) {
 	var api = factory();
 	if (typeof module === 'object' && module.exports) module.exports = api;
@@ -240,7 +242,73 @@
 		return out;
 	}
 
+	// ---------- merging two people who are one (as GenoTree does) ----------
+	// the keys that place a person, not details of him/her
+	var PLACE = ['name', 'father', 'mother', 'top_level', 'noparents', 'proband', 'id', 'parent_node', 'level', 'children', 'Position'];
+	function empty(v) { return v === undefined || v === null || v === '' || v === false; }
+
+	// errors: 'same', 'sex' (a man and a woman), 'lineage' (an ancestor of the other), 'couple' (they have a child
+	// together), 'parents' (each has parents, not the same ones). The index case is always the one kept.
+	// conflicts: the details both have, different: [{key, keep, remove}]; children: the remove's children (names)
+	function mergePlan(ds, a, b) {
+		var A = get(ds, a), B = get(ds, b);
+		if (!A || !B || a === b) return {error: 'same'};
+		if (A.sex !== B.sex && A.sex !== 'U' && B.sex !== 'U') return {error: 'sex'};
+		if (ancestors(ds, a)[b] || ancestors(ds, b)[a]) return {error: 'lineage'};
+		if (partnersOf(ds, a).indexOf(b) >= 0) return {error: 'couple'};
+		var pa = realParents(ds, A), pb = realParents(ds, B);
+		if (pa && pb && (pa[0] !== pb[0] || pa[1] !== pb[1])) return {error: 'parents'};
+		var keep = isProband(B) ? B : A, remove = keep === A ? B : A;
+		var conflicts = [];
+		Object.keys(remove).forEach(function (k) {
+			if (PLACE.indexOf(k) >= 0 || k === 'sex') return;
+			var x = keep[k], y = remove[k];
+			if (empty(x) || empty(y) || typeof x === 'object' || typeof y === 'object' || String(x) === String(y)) return;
+			conflicts.push({key: k, keep: x, remove: y});
+		});
+		return {keep: keep.name, remove: remove.name, conflicts: conflicts,
+		        children: childrenOf(ds, remove.name).map(function (c) { return c.name; })};
+	}
+
+	// choices: {key: 'remove'} for the conflicts settled the other way. The details of the removed person that the
+	// kept one lacks are added; HPO signs and Orphanet diseases put together; his/her parents if the kept one had
+	// none; his/her children (and the partners' links) go to the kept one.
+	function merge(ds, keepName, removeName, choices) {
+		choices = choices || {};
+		var plan = mergePlan(ds, keepName, removeName);
+		if (plan.error) throw new Error('merge: ' + plan.error);
+		var out = ds.map(function (p) { var q = {}; Object.keys(p).forEach(function (k) { q[k] = p[k]; }); return q; });
+		var k = get(out, plan.keep), r = get(out, plan.remove);
+		if (k.sex === 'U' && r.sex !== 'U') k.sex = r.sex;
+		Object.keys(r).forEach(function (key) {
+			if (PLACE.indexOf(key) >= 0 || key === 'sex') return;
+			var y = r[key];
+			if (key === 'phenotype' && y && typeof y === 'object') {
+				var x = k.phenotype || {}, union = function (a, b) {
+					var seen = {}, list = [];
+					(a || []).concat(b || []).forEach(function (t) { var id = t && (t.id || t.name); if (id && !seen[id]) { seen[id] = 1; list.push(t); } });
+					return list;
+				};
+				k.phenotype = Object.assign({}, y, x, {hpo: union(x.hpo, y.hpo), diseases: union(x.diseases, y.diseases)});
+				return;
+			}
+			if (choices[key] === 'remove' || empty(k[key])) { if (!empty(y)) k[key] = y; }
+		});
+		if (!realParents(out, k) && realParents(out, r)) {
+			k.father = r.father; k.mother = r.mother;
+			delete k.noparents; delete k.top_level;
+		}
+		out.forEach(function (p) {
+			if (p.father === r.name) p.father = k.name;
+			if (p.mother === r.name) p.mother = k.name;
+		});
+		out.splice(idx(out, r.name), 1);
+		checkTwins(out);
+		return out;
+	}
+
 	return {
+		mergePlan: mergePlan, merge: merge,
 		get: get, idx: idx, makeId: makeId, realParents: realParents, childrenOf: childrenOf, partnersOf: partnersOf,
 		siblingsOf: siblingsOf, ancestors: ancestors, consanguineous: consanguineous, indexLine: indexLine,
 		addSibling: addSibling, addChild: addChild, addParents: addParents, addPartner: addPartner,
