@@ -168,6 +168,82 @@ const legend = (page) => page.evaluate(() => opts.diseases.map(d => d.type + ' '
     await ctx.close();
   });
 
+  await test('7. a term of the catalogue added: in the record as the window "Phénotype HPO" records it (present, pinned, its age), shown by the window; taken off with the disease', async () => {
+    const { ctx, page, errors } = await openTool(browser, url);
+    await page.evaluate(() => GeneTreePhenotypeUI.ensureCatalog());
+    const t = await page.evaluate(() => GeneTreePhenotype.getTerm('HP:0000365', 'fr'));   // hearing impairment
+    await open(page, 'Index');
+    await add(page, t.labelFr.toLowerCase(), '4');
+    let p = await person(page, 'Index');
+    const key = Object.keys(p).find(k => /_diagnosis_age$/.test(k));
+    assert.ok(key && p[key] === '4', JSON.stringify(p));
+    const h = p.phenotype && p.phenotype.hpo.find(x => x.id === 'HP:0000365');
+    assert.ok(h && h.status === 'present' && h.pin === true && h.age === '4', JSON.stringify(p.phenotype));
+    // the table's row, and the window: the sign pinned, shown under the same name, no "(HPO)" added to the comment
+    const r = await row(page, 'Index');
+    assert.strictEqual(r.Disease1, key.slice(0, -14));
+    assert.ok(r.phenotype && r.phenotype.hpo.some(x => x.id === 'HP:0000365'));
+    const shown = await page.evaluate(r => GeneTreePhenotype.buildPinnedConditions(r.phenotype, [], 'fr').map(c => GeneTreePhenotype.normalizeText(c.name) + ':' + c.age), r);
+    assert.deepStrictEqual(shown, [await page.evaluate(k => GeneTreePhenotype.normalizeText(k), key.slice(0, -14)) + ':4']);
+    // nothing the window would take for a sign of before: its pin kept once the record is read back with the row
+    const back = await page.evaluate(r => GeneTreePhenotype.ensurePhenotype(r.phenotype, [{ name: r.Disease1, age: r.Age1 }]).hpo[0], r);
+    assert.ok(back.pin === true && back.age === '4', JSON.stringify(back));
+    assert.ok(!/\(HPO\)/.test(await page.evaluate(r => GeneTreePhenotype.commentWithHpo(r.comment, r.phenotype, 'fr'), r)));
+    // the window of the person: the sign in its record, nothing to save
+    await page.evaluate(() => GeneTreePhenotypeUI.openForIndivId('1'));
+    await page.waitForTimeout(500);
+    const win = (await page.textContent('#gtPhenotypeModal')).replace(/\s+/g, ' ');
+    assert.match(win, /0 Orphanet ?1 HPO/, win.slice(0, 120));   // the window's count of the record
+    await page.evaluate(() => GeneTreePhenotypeUI.close());
+    await page.waitForTimeout(300);
+    // an Orphanet disease: in the record's diseases, confirmed
+    const o = await page.evaluate(() => GeneTreePhenotype.getTerm('ORPHA:558', 'fr'));   // Marfan syndrome
+    await add(page, o.labelFr);
+    p = await person(page, 'Index');
+    assert.ok(p.phenotype.diseases.some(d => d.id === 'ORPHA:558' && d.status === 'confirmed' && d.pin === true), JSON.stringify(p.phenotype));
+    // a cancer of the list is not a term
+    await add(page, 'cancer du sein', '40');
+    p = await person(page, 'Index');
+    assert.strictEqual(p.phenotype.hpo.length + p.phenotype.diseases.length, 2);
+    // taken off: out of the record too
+    await page.click(`#node_properties .nm-dx-del[data-type="${key.slice(0, -14)}"]`);
+    await page.waitForTimeout(400);
+    p = await person(page, 'Index');
+    assert.ok(!p.phenotype.hpo.some(x => x.id === 'HP:0000365') && p.phenotype.diseases.length === 1, JSON.stringify(p.phenotype));
+    assert.deepStrictEqual(errors, []);
+    await ctx.close();
+  });
+
+  await test('8. the legend follows Undo and Redo: a disease added by the editor leaves it once no one has it, and comes back with its colour; the cancers stay', async () => {
+    const { ctx, page, errors } = await openTool(browser, url);
+    const undo = () => page.evaluate(() => $('#pedigree_history .fa-undo').click()).then(() => page.waitForTimeout(400));
+    const redo = () => page.evaluate(() => $('#pedigree_history .fa-repeat').click()).then(() => page.waitForTimeout(400));
+    const before = await legend(page);
+    await open(page, 'Père');
+    await add(page, 'insuffisance rénale', '70');
+    await add(page, 'cancer du poumon', '66');
+    assert.ok((await legend(page)).includes('insuffisance rénale #e6194b'));
+    await undo(); await undo();
+    assert.deepStrictEqual(await legend(page), before, 'the legend of before');
+    assert.deepStrictEqual(await page.evaluate(() => JSON.parse(sessionStorage.getItem('diseases')).map(d => d.type + ' ' + d.colour)), before, 'kept for a reload');
+    await redo();
+    assert.ok((await legend(page)).includes('insuffisance rénale #e6194b'), 'back with its colour');
+    assert.ok(await page.evaluate(() => [...document.querySelectorAll('#pedigree *')].some(e => e.style && e.style.fill === 'rgb(230, 25, 75)')), 'drawn in its colour');
+    // a colour changed with "Modifier la légende" is the one that comes back
+    await page.evaluate(() => { opts.diseases.find(d => d.type === 'insuffisance rénale').colour = '#123456'; });
+    await undo();
+    assert.ok(!(await legend(page)).some(x => x.startsWith('insuffisance rénale')));
+    await redo();
+    assert.ok((await legend(page)).includes('insuffisance rénale #123456'));
+    // a table that gives the disease again (Ctrl+Z of the drawing, then typed in the table): in the legend
+    await undo();
+    await page.evaluate(() => { tableTreeSync.toTable(); const i = hot.getSourceData().findIndex(r => r.Name === 'Mère'); hot.setDataAtRowProp(i, 'Disease1', 'insuffisance rénale'); tableTreeSync.toTree(); });
+    await page.waitForTimeout(400);
+    assert.ok((await legend(page)).some(x => x.startsWith('insuffisance rénale ')));
+    assert.deepStrictEqual(errors, []);
+    await ctx.close();
+  });
+
   await browser.close();
   console.log(`\n${pass} passed, ${fail} failed`);
   process.exit(fail ? 1 : 0);

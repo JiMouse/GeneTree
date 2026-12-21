@@ -253,11 +253,15 @@ var lang = {
     guide_int0:"L'arbre suit le tableau : chaque modification du tableau redessine l'arbre, et chaque modification faite sur l'arbre met à jour le tableau. " +
     "Il est possible de de défaire ou refaire la dernière action, de réinitialiser l'arbre, mettre l'arbre en plein écran, et également de centrer l'arbre (14). ",
     guide_int1:"Une fois l'arbre commencé, un clic sur un individu ouvre son menu (figure 3) : ajouter un conjoint, un frère, une sœur, un fils, une fille, un jumeau, une grossesse (en cours, fausse-couche, mort-né, IMG), lier à un conjoint existant ou supprimer l'individu. " +
-    "Sa fiche s'ouvre en même temps à droite de l'arbre (un double-clic l'ouvre seule) : nom, date de naissance, âge, sexe, statut, adoption, âges au diagnostic, commentaire. Chaque modification est enregistrée aussitôt, et peut être annulée. " +
+    "Sa fiche s'ouvre en même temps à droite de l'arbre (un double-clic l'ouvre seule) : nom, date de naissance, âge, sexe, statut, pathologies et âges au diagnostic, adoption, commentaire. Chaque modification est enregistrée aussitôt, et peut être annulée. " +
     "Un individu se déplace en le faisant glisser ; Ctrl+clic en sélectionne plusieurs, qui se déplacent ensemble. Le bouton « Réorganiser » (icône grille, au-dessus de l'arbre) remet chacun à sa place.",
     guide_int2:"Les couleurs des pathologies sont paramétrables grâce au bouton à droite (15). Chaque pathologie corresponds à une couleur (en HEX ou en toute lettre) ou à un motif."+"\n"+
     "Un bouton spécifique permets de transformer les couleurs en motifs.",
     guide_intFig3:"Figure 3. Menu d'un individu",
+    guide_intDx:"Pour ajouter une pathologie à un individu, tapez-la dans le champ « Ajouter une pathologie… » de sa fiche, sous le sexe et le statut (ou cliquez sur l'icône « + » de la barre de titre de son menu, qui y place le curseur), avec si besoin l'âge au diagnostic, puis Entrée. " +
+    "Les suggestions proposent les cancers de la liste, les pathologies déjà présentes dans la famille, les diagnostics NeuroDev, et les signes HPO et maladies Orphanet dès les premières lettres tapées ; tout autre texte est accepté tel quel (« maladie d'Alzheimer »). " +
+    "La pathologie est ajoutée à la légende avec sa couleur, au tableau et au texte, et s'annule en une fois. Un signe HPO ou une maladie Orphanet est aussi enregistré dans le phénotype de l'individu, comme le fait la fenêtre « Phénotype HPO ». " +
+    "La même pathologie avec un autre âge est un second diagnostic (« 56, 62 »). La croix à droite d'une pathologie la retire. Une pathologie ajoutée ainsi quitte la légende quand plus personne ne l'a (après « Annuler » par exemple) et y revient avec sa couleur.",
     guide_int3:"Il existe cinq boutons suplémentaires au dessus de l'interface graphique :",
     guide_int4:"annuler la dernière action",
     guide_int5:"refaire la dernière action annulée",
