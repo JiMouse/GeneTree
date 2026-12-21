@@ -40,6 +40,10 @@ On GitHub (`CI` set) test 4 is skipped: Chromium there closes the page reloaded 
 
 Without a browser: every page (tool, home, phenotype, the three pages of `docs/`) has a Content-Security-Policy whose `script-src` allows no inline script, and no inline `<script>` nor `on…=` handler; jQuery, jQuery UI and Bootstrap at least at the versions that fixed their known XSS. With the tool's url: a comment and a disease typed with `<`, `>` and `&` are written as text in the clinical history, no HTML made of them (`storyEscaped`, `js/main.js`). See `docs/audit-2026-12.md`.
 
+## 0c. What the page shows (`view_settings.js`)
+
+7 tests of the *Affichage* menu (`js/view-settings.js`): every part shown by default; one part hidden at a time, the menu kept open, the choice kept after reloading; the *Mode dessin* (the pedigree alone, no title nor footer, the drawing as tall as the window with nothing to scroll, also after reloading; the *Exporter …* menu under the drawing, a PED file saved from there); a click on a person opening the editor docked on the right, a son added from the floating menu reaching the hidden table and the clinical history; a part ticked ending the drawing mode, the *Exporter …* menu back under the table, the pedigree hidden then shown drawn and fitted again; the free text with the table hidden; the menu in English.
+
 ## 0b. The tool in English (`i18n.js`)
 
 3 tests in the tool, the person's editor and the floating menu open: loaded in English, then switched from French, no text of the French language file is left on the page (`lang`, `title`, `placeholder` texts that differ from the English ones), the buttons above the drawing on one line with English titles, the age under a symbol "40 y"; a change of language keeps the family (before, it was replaced by the default family, without warning): the diseases known in both languages (`cancer_sein` / `breast_cancer`…) and the names GeneTree gave ("Père" / "Father") translated, a disease typed freely kept, and back.
