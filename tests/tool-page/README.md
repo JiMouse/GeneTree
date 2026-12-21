@@ -40,6 +40,10 @@ On GitHub (`CI` set) test 4 is skipped: Chromium there closes the page reloaded 
 
 Without a browser: every page (tool, home, phenotype, the three pages of `docs/`) has a Content-Security-Policy whose `script-src` allows no inline script, and no inline `<script>` nor `on…=` handler; jQuery, jQuery UI and Bootstrap at least at the versions that fixed their known XSS. With the tool's url: a comment and a disease typed with `<`, `>` and `&` are written as text in the clinical history, no HTML made of them (`storyEscaped`, `js/main.js`). See `docs/audit-2026-12.md`.
 
+## 0e. FHIR (`fhir.js`)
+
+4 tests without a browser (`js/fhir.js`): the relationship of each relative to the index case (parents, grandparents on each side, brother, half-sister, paternal aunt and cousin, husband, daughter, niece, others `FAMMEMB`); the Bundle (the index case as a Patient, a FamilyMemberHistory each, parents, sex, age, age at death or deceased, diseases with ICD-10 and age at onset, more than three diseases, observed HPO signs only, the comment as a note); read back as the same table; a file written by GenoTree (`REL`, its parent extensions, a condition named in English, a person with one parent: the other added). 1 test in the tool: *Exporter … › FHIR (JSON)* on the oncogenetics letter, ICD-10 codes, and the file opened again giving the same table and a drawing.
+
 ## 0c. What the page shows (`view_settings.js`)
 
 7 tests of the *Affichage* menu (`js/view-settings.js`): every part shown by default; one part hidden at a time, the menu kept open, the choice kept after reloading; the *Mode dessin* (the pedigree alone, no title nor footer, the drawing as tall as the window with nothing to scroll, also after reloading; the *Exporter …* menu under the drawing, a PED file saved from there); a click on a person opening the editor docked on the right, a son added from the floating menu reaching the hidden table and the clinical history; a part ticked ending the drawing mode, the *Exporter …* menu back under the table, the pedigree hidden then shown drawn and fitted again; the free text with the table hidden; the menu in English.

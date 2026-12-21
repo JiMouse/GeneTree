@@ -512,6 +512,36 @@ function Formatboadicea(text) {
 }
 
 // identifier (optional): added to the file name, e.g. GeneTree_data_Dupont_Anne_<time>.json
+// FHIR R4 (js/fhir.js): what the table's diseases are called, their ICD-10 codes, and the table's disease of a
+// condition read from a file (its name in either language, or its ICD-10 code)
+function fhirEnv() {
+    var plain = function (s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim(); };
+    var names = (typeof dicoD === 'function' ? dicoD() : {});
+    var code = function (k) { return typeof icd10CodeOf === 'function' ? icd10CodeOf(k) : null; };
+    return {
+        diseaseName: function (k) { var n = names[k]; return n ? n.charAt(0).toUpperCase() + n.slice(1) : null; },
+        icd: code,
+        diseaseKey: function (text) {
+            var t = plain(text);
+            if (!t) return null;
+            var keys = Object.keys(names);
+            return keys.filter(function (k) { return plain(names[k]) === t || plain(k) === t; })[0] ||
+                   keys.filter(function (k) { var c = code(k); return c && plain(c.code) === t; })[0] || null;
+        }
+    };
+}
+
+function ExportFHIR(rows, identifier) {
+    var bundle = gtFhir.toBundle(rows, fhirEnv());
+    var a = document.createElement("a");
+    a.href = 'data:application/fhir+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(bundle, null, 1));
+    a.style = "visibility:hidden";
+    a.download = 'GeneTree_fhir_' + (identifier ? identifier + '_' : '') + getFormattedTime() + '.json';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+}
+
 function ExportJSON(obj, identifier) {
     var data = "text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(obj));
     var a = document.createElement("a");    
