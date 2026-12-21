@@ -37,7 +37,7 @@ async function clean(p, errors) {
 (async () => {
   const browser = await chromium.launch();
 
-  for (const page of ['index.html', 'tool.html', 'questionnaire.html', 'biometrie.html']) {
+  for (const page of ['index.html', 'tool.html', 'biometrie.html']) {
     await test(`1. ${page}: the policy, as GeneTree's pages; nothing refused`, async () => {
       const { ctx, p, errors } = await open(browser, page);
       assert.strictEqual(await p.getAttribute('meta[http-equiv="Content-Security-Policy"]', 'content'), CSP);
@@ -72,15 +72,9 @@ async function clean(p, errors) {
     await ctx.close();
   });
 
-  await test('4. questionnaire.html: the five steps, nothing refused', async () => {
-    const { ctx, p, errors } = await open(browser, 'questionnaire.html');
-    for (let i = 0; i < 4; i++) {
-      const next = p.getByRole('button', { name: /Suivant|Next/ });
-      if (!(await next.count())) break;
-      await next.first().click();
-      await p.waitForTimeout(400);
-    }
-    await clean(p, errors);
+  await test('4. questionnaire.html (removed): forwards to GeneTree\'s patient interface', async () => {
+    const { ctx, p } = await open(browser, 'questionnaire.html');
+    await p.waitForURL(/\/docs\/patient\.html$/);
     await ctx.close();
   });
 
