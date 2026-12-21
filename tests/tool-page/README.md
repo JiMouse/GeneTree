@@ -43,6 +43,9 @@ Without a browser: every page (tool, home, phenotype, the three pages of `docs/`
 ## 0d. Consultand and carriers (`consultand_carrier.js`)
 
 3 tests: the boxes *Consultant(e)*, *Porteur(se)* and *Porteur(se) obligatoire* of the person editor (the arrow on the right of the consultand, the index case's arrow kept, a dot for a carrier, a ring for an obligate carrier, one kind of carrier at a time, in the table's row, one Undo step each, not listed again with the other details); kept in the GeneTree file and drawn again when it is opened; the labels in English.
+## 0e. FHIR (`fhir.js`)
+
+4 tests without a browser (`js/fhir.js`): the relationship of each relative to the index case (parents, grandparents on each side, brother, half-sister, paternal aunt and cousin, husband, daughter, niece, others `FAMMEMB`); the Bundle (the index case as a Patient, a FamilyMemberHistory each, parents, sex, age, age at death or deceased, diseases with ICD-10 and age at onset, more than three diseases, observed HPO signs only, the comment as a note); read back as the same table; a file written by GenoTree (`REL`, its parent extensions, a condition named in English, a person with one parent: the other added). 1 test in the tool: *Exporter … › FHIR (JSON)* on the oncogenetics letter, ICD-10 codes, and the file opened again giving the same table and a drawing.
 
 ## 0c. What the page shows (`view_settings.js`)
 
