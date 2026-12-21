@@ -50,6 +50,13 @@ Without a browser: every page (tool, home, phenotype, the three pages of `docs/`
 ## 0f. Merging two people (`merge.js`)
 
 3 tests without a browser (`js/family.js`): what is refused (a man and a woman, an ancestor, a couple, two pairs of parents), the plan (the details that differ, the children that move, the index case always kept), the merge (details added, a conflict settled either way, HPO signs put together, parents taken by the one without, children moved, the dataset given unchanged). 2 tests in the tool: *Fusionner avec…* in the floating menu, a woman refused with the reason in the banner, the window (the conflicts, the children named), the name chosen from the other person, the table and one Undo step; in English, the index case kept whatever is chosen.
+## 0g. NeuroDev (`neurodev.js`)
+
+2 tests without a browser (`js/neurodev.js`): the diagnoses as diseases (the free columns, then the drawing's keys; removed when unticked; not twice, in either language; a diagnosis unchanged left alone), the sentence of the clinical history in French and English, the colours and the names in both languages. 2 tests in the tool: the tab (milestone, diagnoses, severity, an assessment, notes) saved in the row, the diagnoses in the table, in the legend with GenoTree's colours, drawn, in the clinical history; opened again with the values, one unticked and its disease removed; kept in the GeneTree file; the language switched: the diseases translated, the text and the tab in English.
+
+## 0h. Selection, keyboard and the person's lists (`selection_keyboard.js`)
+
+4 tests: the arrow keys (father, mother with Shift, the first child, all the children with Shift, brothers and sisters in their order on the drawing, nothing at the ends; the arrows of a field left to the field); Shift + drag (a box, the drawing not moved) and Shift+click selecting people, *Suppr* deleting them after one question (also the husband who had only them), one Undo step, the index case's line refused; the copy number (for a carrier), the gender identity and the ART role in the editor, drawn beside the symbol and in the table; the box *Ajouter des informations* in English (*Save*, *Cancel*, *Age at first birth*).
 
 ## 0c. What the page shows (`view_settings.js`)
 

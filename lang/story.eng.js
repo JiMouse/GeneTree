@@ -94,7 +94,10 @@ function getPatho(obj, i,text_neg, text_pos) {
     if(mother !== undefined && !obj[mother].hasOwnProperty('noparents')) var gpm = getRowPedigreeJS(obj, obj[mother].father);
     if(mother !== undefined && !obj[mother].hasOwnProperty('noparents')) var gmm = getRowPedigreeJS(obj, obj[mother].mother);
     
-    text = textIndex(obj, 0) + '<br>';
+    text = textIndex(obj, 0);
+    // neurodevelopment of the index case (js/neurodev.js)
+    if (typeof gtNeurodev !== 'undefined' && obj[indexID].neurodev) text += ' ' + gtNeurodev.narrative(obj[indexID].neurodev, 'en');
+    text += '<br>';
     if (father !== undefined) text += '<br>' + dico.pronom2[sex] +" father" + textline(obj, father);
     if (mother !== undefined) text += '<br>' + dico.pronom2[sex] +" mother" + textline(obj, mother);
   
@@ -156,7 +159,8 @@ function getPatho(obj, i,text_neg, text_pos) {
     }
   
     //patho
-    let text_neg = (result.civil!='' ? '. ' + dico.pronom[sex]:'')  + ' do not '+ dico.presenter[status] + ' any cancer pathology',
+    // "Her father does not have…", "Her grandfather did not have…"
+    let text_neg = (result.civil!='' ? '. ' + dico.pronom[sex]:'')  + (status === 'vie' ? ' does not have' : ' did not have') + ' any cancer pathology',
         text_pos = (diedOf(obj[i]) ? " of a "   // "Her mother died at the age of 60 of a breast cancer"
           : (result.civil!='' ? '. ' + dico.pronom[sex]:'')  + ' ' + dico.presenter[status] + " follow-up for a "); //" et" + 
     let other = getPatho(obj, i, '', '#').indexOf('#') >= 0, signs = hasSigns(obj[i]);

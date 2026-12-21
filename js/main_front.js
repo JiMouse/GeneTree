@@ -1149,7 +1149,8 @@ $(document).ready(function() {
                     const randomColor = Math.floor(Math.random()*16777215).toString(16);
                     return "#" + randomColor.toUpperCase();
                 }
-                new_diseases.push({'type': val, 'colour': setBg()});
+                // a NeuroDev diagnosis (js/neurodev.js): GenoTree's colour
+                new_diseases.push({'type': val, 'colour': (window.gtNeurodev && gtNeurodev.colourOf(val)) || setBg()});
             }
         }
 

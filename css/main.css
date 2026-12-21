@@ -536,3 +536,24 @@ body.gt-view-draw #pedigreeButtons { padding-top: 6px !important; padding-bottom
 .gt-icd-dots { float: left; margin: 8px 0 0 12px; font-size: 13px; font-weight: normal; cursor: pointer; }
 .gt-icd-uncoded { color: #9a3412; }
 #icdStatus { min-height: 18px; font-size: 12px; color: #166534; }
+
+/* NeuroDev tab of "Ajouter des informations à un individu" (js/neurodev.js) */
+#neurodev { text-align: left; padding: 0 6px 10px; font-size: 13px; color: #334155; }
+#neurodev .nd-section { font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: #64748b;
+  margin: 12px 0 6px; padding-bottom: 3px; border-bottom: 1px solid #eef1f5; }
+#neurodev .nd-section:first-child { margin-top: 0; }
+#neurodev .nd-section:empty { padding: 0; }
+#neurodev .nd-hint { font-size: 12px; color: #64748b; margin: 0 0 4px; }
+#neurodev .nd-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 6px 14px; }
+#neurodev .nd-field { display: flex; flex-direction: column; gap: 2px; font-weight: normal; margin: 0; }
+#neurodev .nd-field span { font-size: 12px; color: #475569; }
+#neurodev .nd-sub { margin: 2px 0 6px 24px; max-width: 260px; }
+#neurodev .nd-checks { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0 14px; }
+#neurodev .nd-check { display: flex; align-items: center; gap: 6px; font-weight: normal; margin: 3px 0; cursor: pointer; }
+#neurodev .nd-check input { margin: 0; }
+#neurodev .nd-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; }
+#neurodev .nd-assessment { display: flex; gap: 6px; align-items: center; margin-bottom: 4px; }
+#neurodev .nd-assessment select { flex: 1 1 auto; }
+#neurodev .nd-assessment input[type=number] { flex: 0 0 80px; }
+#neurodev .nd-assessment input[type=date] { flex: 0 0 150px; }
+#neurodev .nd-notes { margin-top: 8px; }

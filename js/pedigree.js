@@ -326,6 +326,19 @@
 		people.filter(function(d) { return d.data.obligate; }).append('circle')
 			.attr('class', 'obligate').attr('r', S/4).style('fill', 'none').style('stroke', '#1f2937').style('stroke-width', 2);
 
+		// as GenoTree draws them: the copy number above the symbol (Het, Hom, CH), the gender identity at its top left
+		// (TM, TF, NB, GNC), the ART role at its top right (E, S, Em, GC)
+		var BADGE = {copy_number: {het: 'Het', hom: 'Hom', compound_het: 'CH'}, donor_type: {egg: 'E', sperm: 'S', embryo: 'Em', surrogate: 'GC'}};
+		people.filter(function(d) { return BADGE.copy_number[d.data.copy_number]; }).append('text').attr('class', 'badge-copy')
+			.attr('text-anchor', 'middle').attr('y', -0.62*S).style('fill', '#16a34a').style('font-size', '9px').style('font-weight', 700)
+			.text(function(d) { return BADGE.copy_number[d.data.copy_number]; });
+		people.filter(function(d) { return /^(TM|TF|NB|GNC)$/.test(d.data.gender_identity || ''); }).append('text').attr('class', 'badge-gender')
+			.attr('x', -0.62*S).attr('y', -0.56*S).attr('text-anchor', 'end').style('fill', '#7c3aed').style('font-size', '8px').style('font-weight', 700)
+			.text(function(d) { return d.data.gender_identity; });
+		people.filter(function(d) { return BADGE.donor_type[d.data.donor_type]; }).append('text').attr('class', 'badge-donor')
+			.attr('x', 0.62*S).attr('y', -0.56*S).style('fill', '#3b82f6').style('font-size', '8px').style('font-weight', 700)
+			.text(function(d) { return BADGE.donor_type[d.data.donor_type]; });
+
 		// deceased: a stroke across the symbol
 		node.filter(function(d) { return d.data.status == 1; }).append('line')
 			.style('stroke', 'black')
@@ -1065,8 +1078,10 @@
 	// Delete a person from the drawing, as the table deletes a row (js/family.js, deletePlan): the index case and
 	// his/her ancestors refused; with the person, his/her descendants and the partners left with no child, after
 	// "Continue". onDone(opts, dataset) with the family without them.
+	// name: one person, or several (the people selected, deleted with the Delete key: js/nodes.js)
 	ptree.delete_person = function(opts, dataset, name, onDone) {
-		var plan = family.deletePlan(dataset, name);
+		var names = [].concat(name);
+		var plan = family.deletePlan(dataset, names);
 		var label = function(n) { var p = family.get(dataset, n); return (p && $.trim(p.display_name || '')) || 'Id. ' + n; };
 		var fill = function(text, v) { Object.keys(v).forEach(function(k) { text = String(text).split('{' + k + '}').join(v[k]); }); return text; };
 		var L = (typeof lang !== 'undefined' && lang) || {};
@@ -1075,8 +1090,11 @@
 			return null;
 		}
 		var go = function() { if(onDone) onDone(opts, family.remove(dataset, plan.remove)); };
-		if(!plan.extra.length) { go(); return plan; }
-		var msg = fill(L.removeBranch_dialog || '{name} has children. Also deleted: {list}.', {name: label(name), list: plan.extra.map(label).join(', ')});
+		if(!plan.extra.length && names.length === 1) { go(); return plan; }
+		var more = plan.extra.length ? fill(L.removeMany_more || '\nAlso deleted: {list}.', {list: plan.extra.map(label).join(', ')}) : '';
+		var msg = names.length === 1 ?
+			fill(L.removeBranch_dialog || '{name} has children. Also deleted: {list}.', {name: label(names[0]), list: plan.extra.map(label).join(', ')}) :
+			fill(L.removeMany_dialog || 'Delete these {n} people: {list}?{more}', {n: names.length, list: names.map(label).join(', '), more: more});
 		if(window.gtConfirm) window.gtConfirm(L.removePartnersAndChildren_title || '', msg, go);
 		else if(window.confirm(msg)) go();
 		return plan;
