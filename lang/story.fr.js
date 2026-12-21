@@ -140,7 +140,10 @@ function buildStoryText(obj) { //Meta function to build story
   if(mother !== undefined && !obj[mother].hasOwnProperty('noparents')) var gpm = getRowPedigreeJS(obj, obj[mother].father);
   if(mother !== undefined && !obj[mother].hasOwnProperty('noparents')) var gmm = getRowPedigreeJS(obj, obj[mother].mother);
   
-  text = textIndex(obj, indexRow) + '<br>';
+  text = textIndex(obj, indexRow);
+  // neurodevelopment of the index case (js/neurodev.js)
+  if (typeof gtNeurodev !== 'undefined' && obj[indexRow].neurodev) text += ' ' + gtNeurodev.narrative(obj[indexRow].neurodev, 'fr');
+  text += '<br>';
   if (father !== undefined) text += '<br>' + "Son père" + textline(obj, father);
   if (mother !== undefined) text += '<br>' + "Sa mère" + textline(obj, mother);
 
