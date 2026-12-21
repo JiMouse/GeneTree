@@ -40,6 +40,10 @@ On GitHub (`CI` set) test 4 is skipped: Chromium there closes the page reloaded 
 
 Without a browser: every page (tool, home, phenotype, the three pages of `docs/`) has a Content-Security-Policy whose `script-src` allows no inline script, and no inline `<script>` nor `on…=` handler; jQuery, jQuery UI and Bootstrap at least at the versions that fixed their known XSS. With the tool's url: a comment and a disease typed with `<`, `>` and `&` are written as text in the clinical history, no HTML made of them (`storyEscaped`, `js/main.js`). See `docs/audit-2026-12.md`.
 
+## 0d. Consultand and carriers (`consultand_carrier.js`)
+
+3 tests: the boxes *Consultant(e)*, *Porteur(se)* and *Porteur(se) obligatoire* of the person editor (the arrow on the right of the consultand, the index case's arrow kept, a dot for a carrier, a ring for an obligate carrier, one kind of carrier at a time, in the table's row, one Undo step each, not listed again with the other details); kept in the GeneTree file and drawn again when it is opened; the labels in English.
+
 ## 0c. What the page shows (`view_settings.js`)
 
 7 tests of the *Affichage* menu (`js/view-settings.js`): every part shown by default; one part hidden at a time, the menu kept open, the choice kept after reloading; the *Mode dessin* (the pedigree alone, no title nor footer, the drawing as tall as the window with nothing to scroll, also after reloading; the *Exporter …* menu under the drawing, a PED file saved from there); a click on a person opening the editor docked on the right, a son added from the floating menu reaching the hidden table and the clinical history; a part ticked ending the drawing mode, the *Exporter …* menu back under the table, the pedigree hidden then shown drawn and fitted again; the free text with the table hidden; the menu in English.
