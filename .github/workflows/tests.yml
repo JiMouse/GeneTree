@@ -83,9 +83,13 @@ jobs:
           mkdir -p "$RUNNER_TEMP/pw" && cd "$RUNNER_TEMP/pw"
           npm init -y >/dev/null
           npm install --no-audit --no-fund playwright@1.63.0
-          # the full Chromium in headless mode, as on the machines the tests were written on (the lighter
-          # "headless shell" closes the page when it is reloaded with a folder of the File System Access API)
-          npx playwright install --with-deps --no-shell chromium
+          npx playwright install --with-deps chromium
+          # Chromium as on the machines the tests were written on: without Playwright's --disable-dev-shm-usage (with it,
+          # the page of the folder test, reloaded with a folder of the File System Access API, is closed)
+          shell=$(ls -d ~/.cache/ms-playwright/chromium_headless_shell-*/chrome-headless-shell-linux64)
+          mv "$shell/chrome-headless-shell" "$shell/chrome-headless-shell.real"
+          printf '%s\n' '#!/bin/sh' 'for a do shift; [ "$a" = --disable-dev-shm-usage ] || set -- "$@" "$a"; done' "exec \"$shell/chrome-headless-shell.real\" \"\$@\"" > "$shell/chrome-headless-shell"
+          chmod +x "$shell/chrome-headless-shell"; cat "$shell/chrome-headless-shell"
           echo "NODE_PATH=$RUNNER_TEMP/pw/node_modules" >> "$GITHUB_ENV"
 
       - name: GenoTree, built as the site publishes it (genotree/)
