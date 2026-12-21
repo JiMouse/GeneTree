@@ -1,5 +1,6 @@
 // Pregnancy outcomes in the table and in the letter's text, without a browser:
-// the stillbirth (Option "MFIU" / "stillbirth", Bennett's "SB"), the miscarriage (FCS) and the termination (IMG).
+// the stillbirth (Option "MFIU" / "stillbirth", Bennett's "SB"), the miscarriage (FCS), the termination (IMG) and the
+// ectopic pregnancy (GEU / "ectopic", Bennett's "ECT").
 // usage: node pregnancy_outcomes.js
 const fs = require('fs');
 const path = require('path');
@@ -46,9 +47,29 @@ test('an ongoing pregnancy (unknown sex, no loss) is still "Grossesse"', () => {
     { name: '3', display_name: 'Grossesse', sex: 'U', father: '2', mother: '1' }]).find(r => r.Name === 'Grossesse');
   expect(back.Option === 'Grossesse', JSON.stringify(back));
 });
-test('the Option list has MFIU after IMG; the miscarriage button still uses the first one (FCS)', () => {
-  expect(JSON.stringify(fr.optionList().slice(0, 4)) === '["FCS","IMG","MFIU","Grossesse"]', fr.optionList().join());
-  expect(eng.optionList()[2] === 'stillbirth', eng.optionList().join());
+test('the Option list has MFIU after IMG, then GEU; the miscarriage button still uses the first one (FCS)', () => {
+  expect(JSON.stringify(fr.optionList().slice(0, 5)) === '["FCS","IMG","MFIU","GEU","Grossesse"]', fr.optionList().join());
+  expect(eng.optionList()[2] === 'stillbirth' && eng.optionList()[3] === 'ectopic', eng.optionList().join());
+});
+test('GEU: an ectopic pregnancy in the table and the drawing, both ways, not an ongoing pregnancy, not deceased', () => {
+  const o = [{ Option: 'GEU', Sex: 'U' }]; fr.UpdateOptions(o, 0);
+  expect(o[0].ectopic === true && !('status' in o[0]) && !('Option' in o[0]), JSON.stringify(o[0]));
+  const e = [{ Option: 'ectopic', Sex: 'U' }]; eng.UpdateOptions(e, 0);
+  expect(e[0].ectopic === true, JSON.stringify(e[0]));
+  const back = fr.FormatToTable([{ name: '1', display_name: 'Index', sex: 'F', proband: true, top_level: true }, { name: '2', display_name: 'Conjoint', sex: 'M', top_level: true },
+    { name: '3', display_name: 'GEU', sex: 'U', father: '2', mother: '1', ectopic: true, comment: '7 SA' }]).find(r => r.Name === 'GEU');
+  expect(back.Option === 'GEU' && back.Deceased === '0' && back.comment === '7 SA' && !('ectopic' in back), JSON.stringify(back));
+});
+test('GEU in the letter: "1 GEU" after the children; "Ses parents ont eu 1 GEU."; in English "1 ectopic pregnancy"', () => {
+  const f = family(); f.push({ name: '7', display_name: 'GEU', sex: 'U', father: '2', mother: '1', ectopic: true });
+  const t = fr.getChildList(f, 0, "Pas d'enfant.", '');
+  expect(t === 'Elle a un enfant : un fils (10 ans), 1 fausse-couche, 2 MFIU, 1 GEU', t);
+  const e = eng.getChildList(f, 0, 'No child.', '');
+  expect(/2 stillbirths, 1 ectopic pregnancy/.test(e), e);
+  const sib = [{ name: '1', display_name: 'Index', sex: 'F', proband: true, father: '2', mother: '3' }, { name: '2', sex: 'M', top_level: true }, { name: '3', sex: 'F', top_level: true },
+    { name: '4', display_name: 'GEU', sex: 'U', father: '2', mother: '3', ectopic: true }];
+  const s = fr.getFratList(sib, 0, "Pas de frère ni de sœur.");
+  expect(/Ses parents ont eu 1 GEU\./.test(s), s);
 });
 test('the letter: the children, then the pregnancy losses apart ("un fils (10 ans), 1 fausse-couche, 2 MFIU")', () => {
   const t = fr.getChildList(family(), 0, "Pas d'enfant.", '');

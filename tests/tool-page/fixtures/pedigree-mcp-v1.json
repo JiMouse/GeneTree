@@ -1,0 +1,14 @@
+{
+ "dataset": [
+  {"name": "gf", "display_name": "Grand-père", "sex": "M", "top_level": true, "yob": 1940, "yod": 2010, "status": 1, "conditions": [{"name": "Prostate cancer", "age": 66}]},
+  {"name": "gm", "display_name": "Grand-mère", "sex": "F", "top_level": true, "yob": 1943, "ashkenazi": 1},
+  {"name": "fa", "display_name": "Père", "sex": "M", "father": "gf", "mother": "gm", "age": 58, "gene_copy_number": "heterozygous", "carrier": true, "brca2_gene_test": {"type": "T", "result": "P"}},
+  {"name": "mo", "display_name": "Mère", "sex": "F", "age": 56, "conditions": [{"name": "Breast cancer", "age": 45}, {"name": "Breast cancer", "age": 52}, {"name": "Type 2 diabetes"}]},
+  {"name": "pb", "display_name": "Claire", "sex": "F", "father": "fa", "mother": "mo", "proband": true, "age": 32, "gender": "NB", "brca2_gene_test": {"type": "T", "result": "P"}},
+  {"name": "si", "display_name": "Sœur", "sex": "F", "father": "fa", "mother": "mo", "age": 30, "obligate_carrier": true, "art_type": "egg_donor", "divorced": true, "no_children_by_choice": true},
+  {"name": "sp", "display_name": "Conjoint", "sex": "M", "age": 31, "no_children_by_choice": true},
+  {"name": "si2", "display_name": "", "sex": "U", "father": "fa", "mother": "mo", "terminated": true, "terminated_age": 11, "pregnancy_outcome": "miscarriage"},
+  {"name": "si3", "display_name": "", "sex": "M", "father": "fa", "mother": "mo", "terminated": true, "terminated_age": 26, "status": 1},
+  {"name": "ad", "display_name": "Adopté", "sex": "M", "father": "fa", "mother": "mo", "age": 25, "adoption_type": "out", "anticipation": true}
+ ]
+}

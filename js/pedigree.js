@@ -190,6 +190,9 @@
 			});
 		}
 
+		// the ages, diseases and comment of each person in one block, moved with the mouse (as in GenoTree)
+		draw_label_blocks(opts, node);
+
 		// editing buttons around each person (none on a preview, e.g. the patient page)
 		if(!opts.preview) gtNodes.add(opts, node);
 		// "SansEnfant" (a couple with no children): no symbol, no label, no button; only the link drawn below
@@ -206,11 +209,14 @@
 		$('#' + (opts.btn_target || 'pedigree_history') + ' .fa-th').toggle(ptree.hasPositions(opts.dataset));
 
 		draw_proband_arrow(opts, ped, flattenNodes);
+		draw_generation_numbers(opts, ped);
+		draw_screen_legend(opts, svg);
 
 		// drag and zoom
 		if(!opts.measure_only) {
 			gtZoom.init(opts,svg);
 			if(typeof ptree.onbuilt === 'function') ptree.onbuilt(opts);
+			if(window.gtChecks && !opts.preview) gtChecks.show(opts);	// what is impossible or unlikely (js/checks.js)
 		}
 
 		return opts;
@@ -246,6 +252,12 @@
 			comment_wrap: 26,     // characters per line for the comment under the symbols
 			comment_lines: 3,     // at most so many lines of comment, the last one ending with "…"
 			hide_default_names: false, // hide the names GeneTree gave ("Oncle pat2", "Fils-Frère4"...)
+			// the drawing as the menu Affichage of the tool page sets it (js/view-settings.js)
+			generation_numbers: false, // generations numbered I, II, III on the left
+			sort_by_birth: true,  // brothers and sisters by year of birth, the eldest on the left
+			draw_twice: true,     // a person drawn twice (Bennett) when that removes a crossing
+			show_legend: false,   // the legend of the diseases on the drawing
+			spacing: 1,           // horizontal spacing of the screen drawing (1: fitted to the width)
 			print_legend: false,  // legend at the foot of the printed page: people with a disease or a comment
 			show_comments: true,  // comments written under the symbols (false: hidden, or in the legend)
 			validate: true,
@@ -257,10 +269,10 @@
 	// a square for a man, a circle for a woman, a diamond (a square turned by 45°) for an unknown sex, a triangle for
 	// a pregnancy that ended early (miscarriage, termination)
 	function shape_of(p) {
-		if(p.miscarriage || p.termination) return d3.symbolTriangle;
+		if(p.miscarriage || p.termination || p.ectopic) return d3.symbolTriangle;
 		return p.sex === 'F' ? d3.symbolCircle : d3.symbolSquare;
 	}
-	function turn_of(p) { return p.sex === 'U' && !(p.miscarriage || p.termination) ? 'rotate(45)' : ''; }
+	function turn_of(p) { return p.sex === 'U' && !(p.miscarriage || p.termination || p.ectopic) ? 'rotate(45)' : ''; }
 	// the outline: darker and thicker with both the age and the year of birth; dashed for a person excluded
 	function outline(p) { return p.age && p.yob && !p.exclude ? '#303030' : 'grey'; }
 
@@ -361,11 +373,17 @@
 	// the text of a label of opts.labels for a person, undefined when there is nothing to write
 	function detail_text(p, label) {
 		var v = p[label];
-		if(!v) return undefined;
+		if(!v && label !== 'gene_tests') return undefined;
 		if(label === 'yob' && p.dbirth) return undefined;		// the full date of birth is written instead
 		if(label === 'civil_name' && p.civil_name === p.display_name) return undefined;	// already the name
 		if(label === 'age') return v + ' ' + (((typeof lang !== 'undefined' && lang) || {}).age_unit || 'ans');
 		if(label === 'alleles') return String(v).split(';').filter(function(a) { return a !== ''; }).map(function(a) { return a + ';'; }).join('');
+		if(label === 'ectopic') {
+			// an ectopic pregnancy: "GEU" ("ECT" in English, Bennett), with its term
+			var Le = (typeof lang !== 'undefined' && lang) || {}, weeks = pregnancyTerm(p);
+			return (Le.ectopic_label || 'ECT') + (weeks ? ' ' + weeks + ' ' + (Le.stillbirth_term || 'wk') : '');
+		}
+		if(label === 'gene_tests') return geneTestsText(p);
 		if(label === 'stillbirth') {
 			// Bennett: "SB 26 wk"; in French "MFIU 26 SA" (the term is written in the comment)
 			var L = (typeof lang !== 'undefined' && lang) || {}, term = stillbirthTerm(p);
@@ -428,7 +446,12 @@
 	// under its parents. depth is the generation (1 = the top one).
 	ptree.layered_coords = function(opts, flattenNodes, dims) {
 		var couple = (opts.compact ? Math.max(opts.couple_gap, 0.85/opts.hgap) : 1.2);
-		var L = pedigree_layout.compute(opts.dataset, {partner: 2*couple, sibling: 1.2, family: (opts.compact ? opts.family_gap : 2.2)});
+		// "Trier la fratrie par ordre de naissance" off (menu Affichage): the years of birth left out of the layout,
+		// the brothers and sisters in the order of the table; "Dessiner une personne deux fois" off: no copy
+		var people = (opts.sort_by_birth === false ?
+			opts.dataset.map(function(p) { var q = $.extend({}, p); delete q.yob; return q; }) : opts.dataset);
+		var L = pedigree_layout.compute(people, {partner: 2*couple, sibling: 1.2, family: (opts.compact ? opts.family_gap : 2.2),
+			duplicate: opts.draw_twice !== false});
 		ptree.layouts[opts.targetDiv] = L;
 		var unit, offset, vy;
 		if(opts.compact) {
@@ -437,6 +460,7 @@
 			vy = function(g) { return (g+1)*opts.symbol_size*opts.vgap; };
 		} else {	// the screen: as wide as the drawing area allows, within readable limits
 			unit = Math.min(Math.max(dims.width/Math.max(L.span, 1), opts.symbol_size), opts.symbol_size*3);
+			unit *= (opts.spacing > 0 ? opts.spacing : 1);		// "Espacement" (menu Affichage): wider or tighter
 			offset = Math.max((dims.width - L.span*unit)/2, opts.symbol_size);	// the symbol furthest left not cut
 			vy = function(g) { return (g+1)/L.ngen*dims.height; };
 		}
@@ -481,8 +505,162 @@
 			if(byName[name] && g && g.x !== undefined) ghosts[name] = {x: offset + g.x*unit, y: vy(g.gen)};
 		});
 		ptree.ghosts[opts.targetDiv] = ghosts;
+		// the generations (numbers in roman numerals on the left, menu Affichage): their height, the left of the drawing
+		var rows = {}, left = Infinity;
+		Object.keys(byName).forEach(function(n) {
+			var d = byName[n];
+			if(d.data.no_children) return;
+			if(!(L.gen[n] in rows)) rows[L.gen[n]] = vy(L.gen[n]);
+			if(d.x < left) left = d.x;
+		});
+		Object.keys(ghosts).forEach(function(n) { if(ghosts[n].x < left) left = ghosts[n].x; });
+		ptree.generation_rows[opts.targetDiv] = {y: rows, left: left};
 	};
 	ptree.ghosts = {};
+	ptree.generation_rows = {};
+
+	// The texts under a symbol (age, year of birth, diseases, comment) in one block that can be moved with the
+	// mouse when they cover a line or another person (as GenoTree's condition labels and comment bubbles). Its place:
+	// "Labels" of the person, "dx,dy" in symbol sizes from where it is drawn, kept in the table and the file as the
+	// Position of a person; one step of Undo. A double-click on the block puts it back.
+	ptree.label_offset = function(p) {
+		var m = p && typeof p.Labels === 'string' && p.Labels.match(/^\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*$/);
+		if(!m) return null;
+		var dx = parseFloat(m[1]), dy = parseFloat(m[2]);
+		return (dx || dy) ? {dx: dx, dy: dy} : null;
+	};
+	function draw_label_blocks(opts, node) {
+		var S = opts.symbol_size;
+		node.filter(function(d) { return !d.data.hidden && !d.data.no_children; }).each(function(d) {
+			var g = d3.select(this), texts = g.selectAll('.indi_details');
+			if(texts.empty()) return;
+			var block = g.append('g').attr('class', 'gt-labels');
+			texts.each(function() { block.node().appendChild(this); });
+			var o = ptree.label_offset(d.data) || {dx: 0, dy: 0};
+			block.attr('transform', (o.dx || o.dy) ? 'translate(' + o.dx*S + ',' + o.dy*S + ')' : null);
+			if(!opts.edit || opts.preview || opts.measure_only) return;
+			block.style('cursor', 'move').attr('data-person', d.data.name);
+			var at = {x: o.dx*S, y: o.dy*S}, moved = false;
+			var save = function(dx, dy) {
+				var dataset = ptree.copy_dataset(gtHistory.current(opts));
+				var p = family.get(dataset, d.data.name);
+				if(!p) return;
+				var r = function(v) { return Math.round(v*100)/100; };
+				if(Math.abs(dx) < 0.01 && Math.abs(dy) < 0.01) delete p.Labels;
+				else p.Labels = r(dx) + ',' + r(dy);
+				opts.dataset = dataset;
+				ptree.rebuild(opts);
+			};
+			block.call(d3.drag()
+				.on('start', function() { moved = false; })
+				.on('drag', function() {
+					moved = true;
+					at.x += d3.event.dx; at.y += d3.event.dy;
+					block.attr('transform', 'translate(' + at.x + ',' + at.y + ')');
+				})
+				.on('end', function() { if(moved) save(at.x/S, at.y/S); }));
+			block.on('dblclick', function() {
+				d3.event.stopPropagation();
+				d3.event.preventDefault();
+				if(ptree.label_offset(d.data)) save(0, 0);
+			});
+		});
+	}
+
+	// a couple marked consanguineous in the editor of a person ("consanguineous": the name of the partner, or a list),
+	// or by GenoTree (a child of the couple marked "consanguineous")
+	function marked_consanguineous(ds, a, b) {
+		var has = function(p, other) {
+			var v = p && p.consanguineous;
+			return v !== undefined && v !== null && v !== false && v !== true && [].concat(v).map(String).indexOf(String(other)) >= 0;
+		};
+		var A = family.get(ds, a), B = family.get(ds, b);
+		if(has(A, b) || has(B, a)) return true;
+		return (ds || []).some(function(c) {
+			return c.consanguineous === true && ((c.father === a && c.mother === b) || (c.father === b && c.mother === a));
+		});
+	}
+
+	// Bennett: the generations numbered in roman numerals, on the left of the drawing (menu Affichage, "Numéros de
+	// génération"); exported with the drawing
+	function roman(n) {
+		var out = '', table = [[10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']];
+		table.forEach(function(t) { while(n >= t[0]) { out += t[1]; n -= t[0]; } });
+		return out;
+	}
+	ptree.roman = roman;
+	function draw_generation_numbers(opts, ped) {
+		var r = ptree.generation_rows[opts.targetDiv];
+		if(!opts.generation_numbers || !r || !isFinite(r.left)) return;
+		var gens = Object.keys(r.y).map(Number).sort(function(a, b) { return a - b; });
+		var x = r.left - 2.4*opts.symbol_size;
+		gens.forEach(function(g, i) {
+			ped.append('text').attr('class', 'gen-number')
+				.attr('x', x).attr('y', r.y[g]).attr('dy', '0.35em').attr('text-anchor', 'end')
+				.attr('font-family', opts.font_family).attr('font-weight', 700)
+				.attr('font-size', Math.round(opts.symbol_size*0.6) + 'px')
+				.text(roman(i + 1));
+		});
+	}
+
+	// The legend of the diseases on the drawing (menu Affichage, "Légende sur le dessin"): the colour and the name of
+	// each disease someone of the family has. It stays where it is put on the screen (dragged with the mouse, the place
+	// kept in the browser), outside the zoom of the drawing; the picture and the SVG file have it under the family.
+	ptree.legend_entries = function(opts) {
+		var names = (typeof dicoD === 'function' ? dicoD() : {});
+		return (opts.diseases || []).filter(function(dis) {
+			return (opts.dataset || []).some(function(p) { return !p.no_children && has_disease(dis.type, p); });
+		}).map(function(dis) {
+			var n = names[String(dis.type).toLowerCase()] || String(dis.type).replace(/_/g, ' ');
+			return {type: dis.type, label: n.charAt(0).toUpperCase() + n.slice(1), fill: fill_of(dis.colour)};
+		});
+	};
+	var LEGEND_POS = 'genetree_legend_pos';
+	ptree.legend_position = function() {
+		try { var p = JSON.parse(localStorage.getItem(LEGEND_POS) || 'null'); if(p && isFinite(p.x) && isFinite(p.y)) return p; } catch(e) {}
+		return null;
+	};
+	// the legend drawn in an SVG group (lines of 18 px: the colour, the name); its size
+	ptree.draw_legend_box = function(g, entries, font_family) {
+		var line = 18, w = 0;
+		var title = (typeof lang !== 'undefined' && lang && lang.legend_title) || 'Légende';
+		g.append('text').attr('class', 'gt-legend-title').attr('x', 8).attr('y', 16)
+			.attr('font-family', font_family).attr('font-size', '12px').attr('font-weight', 700).text(title);
+		entries.forEach(function(e, i) {
+			var y = 24 + i*line;
+			g.append('rect').attr('x', 8).attr('y', y + 2).attr('width', 12).attr('height', 12).attr('rx', 2)
+				.style('fill', e.fill).style('stroke', '#555').style('stroke-width', 0.7);
+			g.append('text').attr('x', 26).attr('y', y + 12).attr('font-family', font_family).attr('font-size', '12px').text(e.label);
+			w = Math.max(w, e.label.length*6.6 + 34);
+		});
+		var width = Math.max(w, title.length*7 + 16), height = 28 + entries.length*line;
+		g.insert('rect', ':first-child').attr('class', 'gt-legend-frame').attr('width', width).attr('height', height)
+			.attr('rx', 5).style('fill', '#fff').style('fill-opacity', 0.92).style('stroke', '#bbb');
+		return {width: width, height: height};
+	};
+	function draw_screen_legend(opts, svg) {
+		if(!opts.show_legend || opts.measure_only || opts.preview) return;
+		var entries = ptree.legend_entries(opts);
+		if(!entries.length) return;
+		var pos = ptree.legend_position() || {x: 12, y: 12};
+		var g = svg.append('g').attr('class', 'gt-legend').style('cursor', 'move');
+		var size = ptree.draw_legend_box(g, entries, opts.font_family);
+		var W = +svg.attr('width') || 600, H = +svg.attr('height') || 400;
+		var clamp = function(p) { return {x: Math.max(0, Math.min(W - size.width, p.x)), y: Math.max(0, Math.min(H - size.height, p.y))}; };
+		pos = clamp(pos);
+		g.attr('transform', 'translate(' + pos.x + ',' + pos.y + ')');
+		// moved with the mouse, not the drawing under it; the place kept for the next drawings
+		g.call(d3.drag()
+			.on('start', function() { d3.event.sourceEvent.stopPropagation(); })
+			.on('drag', function() {
+				pos = clamp({x: pos.x + d3.event.dx, y: pos.y + d3.event.dy});
+				g.attr('transform', 'translate(' + pos.x + ',' + pos.y + ')');
+			})
+			.on('end', function() {
+				try { localStorage.setItem(LEGEND_POS, JSON.stringify({x: Math.round(pos.x), y: Math.round(pos.y)})); } catch(e) {}
+			}));
+		g.on('mousedown.zoom', function() { d3.event.stopPropagation(); });
+	}
 
 	// A person moved by hand: Position "dx,dy" (in symbol sizes, from his/her place in the layout), as in the table
 	// and the file; GenoTree reads it as its offsets (_positions). null when not moved.
@@ -611,7 +789,7 @@
 			// partners related, or of two generations (as pedigreejs drew them: a double line)
 			consanguineous: function(a, b) {
 				if(byName[a].depth !== byName[b].depth) return true;
-				return family.consanguineous(opts.dataset, a, b);
+				return family.consanguineous(opts.dataset, a, b) || marked_consanguineous(opts.dataset, a, b);
 			}
 		});
 		var M = function(x, y) { return 'M' + x + ',' + y; }, L = function(x, y) { return 'L' + x + ',' + y; };
@@ -843,8 +1021,26 @@
 
 	// The term of a stillbirth, written in its comment ("26 SA", "26 sem", "26 wk"): 26
 	function stillbirthTerm(data) {
-		var m = data && data.stillbirth && String(data.comment || '').match(/(\d{1,2})\s*(?:SA|sem\w*|wk|weeks?|w|GA)\b/i);
+		return data && (data.stillbirth || data.ectopic) ? pregnancyTerm(data) : '';
+	}
+	function pregnancyTerm(data) {
+		var m = data && String(data.comment || '').match(/(\d{1,2})\s*(?:SA|sem\w*|wk|weeks?|w|GA)\b/i);
 		return m ? m[1] : '';
+	}
+	// the genetic tests of a person under the symbol: "BRCA2+", the negative ones named when they are one or two,
+	// else counted ("Panel −, 8 gènes"); a test without result is not written
+	function geneTestsText(p) {
+		var pos = [], neg = [];
+		Object.keys(p).forEach(function(k) {
+			var m = /^(.+)_gene_test$/.exec(k), t = p[k];
+			if(!m || !t || typeof t !== 'object') return;
+			if(t.result === 'P') pos.push(m[1].toUpperCase() + '+');
+			else if(t.result === 'N') neg.push(m[1].toUpperCase() + '\u2212');
+		});
+		var L = (typeof lang !== 'undefined' && lang) || {};
+		if(neg.length > 2) neg = [(L.gene_panel_neg || 'Panel \u2212, {n} genes').replace('{n}', neg.length)];
+		var all = pos.concat(neg);
+		return all.length ? all.join(', ') : undefined;
 	}
 	// a comment that is only that term: not written twice
 	function stillbirthTermOnly(data) {
@@ -1018,11 +1214,11 @@
 	// what the A4 settings depend on: the people, their links and what is written under them
 	function a4_signature(options) {
 		var keep = ['name', 'display_name', 'mother', 'father', 'sex', 'noparents', 'mztwin', 'dztwin',
-					'age', 'yob', 'stillbirth', 'comment', 'dbirth', 'civil_name', 'alleles'];
+					'age', 'yob', 'stillbirth', 'ectopic', 'comment', 'dbirth', 'civil_name', 'alleles'];
 		var rows = (options.dataset || []).map(function(p) {
 			var r = {};
 			keep.forEach(function(k) { if(k in p) r[k] = p[k]; });
-			Object.keys(p).forEach(function(k) { if(/_diagnosis_age$/.test(k)) r[k] = p[k]; });
+			Object.keys(p).forEach(function(k) { if(/_diagnosis_age$|_gene_test$/.test(k)) r[k] = p[k]; });
 			return r;
 		});
 		return JSON.stringify([rows, options.name_mode, options.hide_default_names, options.print_legend, options.legend_diseases !== false, options.show_comments !== false, options.font_size, options.labels]);

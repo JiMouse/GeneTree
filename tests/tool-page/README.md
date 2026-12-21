@@ -24,7 +24,7 @@ The free text is also read by the phenotype engine (`js/phenotype-core.js`) when
 
 ### Pregnancy outcomes (`pregnancy_outcomes.js`, no browser)
 
-8 tests of the Option column and the summary text, with `js/main.js` and `lang/story.*.js` read by Node: *MFIU* (stillbirth) in the table becomes a stillbirth in the drawing (deceased; Bennett: the symbol of the sex, struck through, "SB" under it) and back, also of unknown sex; an ongoing pregnancy stays *Grossesse*; the summary text tells the children, then the miscarriages, terminations and stillbirths apart ("un fils (10 ans), 1 fausse-couche, 2 MFIU"), also after the first child of a union, and the sibship ("Ses parents ont eu 1 MFIU.").
+10 tests of the Option column and the summary text, with `js/main.js` and `lang/story.*.js` read by Node: *MFIU* (stillbirth) in the table becomes a stillbirth in the drawing (deceased; Bennett: the symbol of the sex, struck through, "SB" under it) and back, also of unknown sex; an ongoing pregnancy stays *Grossesse*; the summary text tells the children, then the miscarriages, terminations and stillbirths apart ("un fils (10 ans), 1 fausse-couche, 2 MFIU"), also after the first child of a union, and the sibship ("Ses parents ont eu 1 MFIU."); the ectopic pregnancy (*GEU*, *ectopic*) both ways, not deceased, "1 GEU" after the children and in the sibship, "1 ectopic pregnancy" in English.
 
 ## 4. Folder storage and Content-Security-Policy (`folder_csp.js`)
 
@@ -57,6 +57,18 @@ Without a browser: every page (tool, home, phenotype, the three pages of `docs/`
 ## 0h. Selection, keyboard and the person's lists (`selection_keyboard.js`)
 
 4 tests: the arrow keys (father, mother with Shift, the first child, all the children with Shift, brothers and sisters in their order on the drawing, nothing at the ends; the arrows of a field left to the field); Shift + drag (a box, the drawing not moved) and Shift+click selecting people, *Suppr* deleting them after one question (also the husband who had only them), one Undo step, the index case's line refused; the copy number (for a carrier), the gender identity and the ART role in the editor, drawn beside the symbol and in the table; the box *Ajouter des informations* in English (*Save*, *Cancel*, *Age at first birth*).
+
+## 0i. GenoTree's JSON and pedigree-mcp 1.x (`genotree_json.js`)
+
+6 tests without a browser (`js/genotree-json.js`): the format recognised (`{individuals}`, `{dataset}`, a bare list with conditions; not GeneTree's rows, pedigreejs's list nor FHIR); GenoTree's examples (`genotree-src/examples/`): numbers for ids, the index case 1, the cancers to the table's keys in French or English, twins, divorce (the partner's id), carriers, gene tests, the pregnancy outcomes and their term, a missing parent added, a woman "pregnant" without a foetus; pedigree-mcp's names (`fixtures/pedigree-mcp-v1.json`: `gene_copy_number`, `art_type`, `gender`, `obligate_carrier`, `terminated_age`, adoption out, `no_children_by_choice`, `yod`, a field kept as it is); written back with both names and read again; every example of GenoTree read and written. 2 tests in the tool: a GenoTree file opened, exported (*Exporter … › GenoTree / pedigree-mcp (JSON)*) and opened again giving the same table; a pedigree-mcp dataset opened (FCS and MFIU with their term, *SansEnfant*, divorce drawn).
+
+## 0j. The section *Dessin* of the menu *Affichage* (`drawing_settings.js`)
+
+9 tests: the boxes and the spacing as the defaults; the generations numbered I to IV on the left, in the picture, kept after reloading, no Undo step; the sibship by year of birth, else in the order of the table (`fixtures/fratrie-annees.json`); a person drawn twice only while ticked (`10-familles-croisees`); the legend of the diseases (moved with the mouse, the drawing not moved, kept where it is put after a change; under the family in the picture, not where it is on the screen; hidden when unticked), none without a disease nor on the print's drawing; the spacing at 150 % and 70 %; the block of the ages, diseases and comment of a person moved with the mouse (one Undo step, `Labels` in the table, no editor opened), put back by a double-click; in English.
+
+## 0k. Couple, genetic tests, GEU and checks (`person_extras.js`)
+
+1 test without a browser (`js/checks.js`): each kind of check with the people concerned (same name, parent under 12, mother over 55, born after a parent's death, over 120, an age at diagnosis above the age; a father deceased the year before the birth accepted, a child born the year of a parent refused). 6 tests in the tool: *Divorcés / séparés* and *Consanguins* of a couple (in the table as the partner's id, drawn with two strokes and a double line, one Undo step each, seen from the other partner, not in *Autres informations*); a couple of first cousins ticked and greyed (`07-cousins-germains`); a gene added (FMR1), its result, *Panel négatif* (a positive gene kept), "BRCA2+, Panel −, 8 gènes" under the symbol, a gene removed; the GEU of the floating menu (a triangle, "GEU 7 SA", the *Option* of the table, "1 GEU" in the clinical history); the checks button (its count, the list, a click opening the person); in English.
 
 ## 0i. Diseases added from the person's editor (`disease_entry.js`)
 

@@ -38,6 +38,22 @@ var lang = {
     viewModeTitle:"Mode",
     viewDrawModeText:"Mode dessin",
     viewDrawModeHint:"L'arbre seul, sur toute la hauteur de la fenêtre ; la fiche de la personne cliquée s'ouvre à droite. Les exports restent sous l'arbre.",
+    chk_title:"Contrôles",
+    chk_hint:"Un clic sur une ligne ouvre la personne. Rien n'est modifié.",
+    chk_dup:"Deux personnes s'appellent « {name} » : la même personne saisie deux fois ? (« Fusionner avec… » les réunit)",
+    chk_child_older:"{child} (naissance en {cy}) n'est pas plus jeune que son parent {parent} (naissance en {py}).",
+    chk_parent_young:"{child} est né(e) quand son parent {parent} avait {age} ans.",
+    chk_mother_old:"{child} est né(e) quand sa mère {parent} avait {age} ans.",
+    chk_after_death:"{child} (naissance en {cy}) est né(e) après le décès de son parent {parent} (en {dy}).",
+    chk_too_old:"{name} aurait {age} ans.",
+    chk_dx_age:"{name} : {disease} à {dx} ans, au-delà de son âge ({age} ans).",
+    viewDrawingTitle:"Dessin",
+    viewGenNumbers:"Numéros de génération (I, II, III)",
+    viewBirthOrder:"Trier la fratrie par ordre de naissance",
+    viewDrawTwice:"Dessiner une personne deux fois pour éviter un croisement",
+    viewLegend:"Légende sur le dessin",
+    viewSpacing:"Espacement",
+    legend_title:"Légende",
     // folder storage (js/folder-storage.js)
     folderMenuText:"Dossier",
     folder_choose:"Choisir un dossier",
@@ -157,6 +173,9 @@ var lang = {
     termination:'IMG',
     stillbirth:'MFIU',            // mort fœtale in utero (Bennett: symbol of the sex, struck through, "SB")
     stillbirth_label:'MFIU',      // under the symbol, with the term: "MFIU 26 SA"
+    ectopic:'GEU',                // grossesse extra-utérine (Bennett: a triangle, "ECT" under it)
+    ectopic_label:'GEU',
+    gene_panel_neg:'Panel \u2212, {n} gènes',
     stillbirth_term:'SA',
     hpo_sign:'signe HPO',         // under the symbol: "+ 1 signe HPO", "+ 11 signes HPO" (the comment's signs)
     hpo_signs:'signes HPO',
@@ -512,6 +531,7 @@ var lang = {
     nm_fetus_fcs:"FCS",
     nm_fetus_mfiu:"MFIU",
     nm_fetus_img:"IMG",
+    nm_fetus_geu:"GEU",
     nm_weeks:"Terme (SA), facultatif",
     nm_fetus_add:"Ajouter",
     nm_link:"Lier à un conjoint existant",
@@ -563,6 +583,22 @@ var lang = {
     ed_consultand:"Consultant(e)",
     ed_carrier:"Porteur(se)",
     ed_obligate:"Porteur(se) obligatoire",
+    ed_couples:"Couple",
+    ed_divorced:"Divorcés / séparés",
+    ed_consanguineous:"Consanguins",
+    ed_consang_auto:"Apparentés dans l'arbre : dessinés consanguins",
+    ed_gene_tests:"Tests génétiques",
+    ed_gene_new:"Gène (ex. FMR1)…",
+    ed_gene_add:"Ajouter le gène",
+    ed_gene_panel:"Panel négatif (sein / ovaire)",
+    ed_gene_type:"Test",
+    ed_gene_type_unknown:"Test ?",
+    ed_gene_type_S:"Ciblé (S)",
+    ed_gene_type_T:"Complet (T)",
+    ed_gene_result:"Résultat",
+    ed_gene_result_unknown:"Résultat ?",
+    ed_gene_result_P:"Positif",
+    ed_gene_result_N:"Négatif",
     ed_other:"Autres informations",
     ed_diseases:"Pathologies (âge au diagnostic)",
     ed_dx_new:"Ajouter une pathologie…",
@@ -832,10 +868,10 @@ var dataset = [
     {"famid":"1","display_name":"Mère","name":"3","sex":"F","top_level":"true"}
 ];
 
-var switches_fr = ["Adopté (dans)", "Adopté (hors)", "Fausse-couche", "Mort-né", "IMG"];
+var switches_fr = ["Adopté (dans)", "Adopté (hors)", "Fausse-couche", "Mort-né", "IMG", "GEU"];
 
 var optionList = function(){
-    return ['FCS', 'IMG', 'MFIU', 'Grossesse','JumMZ', 'JumDZ', 'Adopté', 'SansEnfant'];
+    return ['FCS', 'IMG', 'MFIU', 'GEU', 'Grossesse','JumMZ', 'JumDZ', 'Adopté', 'SansEnfant'];
 }
 
 var cols_header = ['Nom', 'Id.', 'Père', 'Mère', 'Sexe', 'Décès', 'Âge', 'Ddn', 'Option', 'Maladie1', 'Âge1', 'Maladie2', 'Âge2', 'Maladie3', 'Âge3','Comment.'];

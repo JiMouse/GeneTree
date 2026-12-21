@@ -330,8 +330,8 @@ function UpdateOptions(o,i) {
         return;
     }
     var content = o[i][ "Option" ],
-        options1 = [lang.miscarriage, lang.termination, lang.adopted_in, lang.stillbirth],
-        output1 = ['miscarriage', 'termination', 'adopted_in', 'stillbirth'];
+        options1 = [lang.miscarriage, lang.termination, lang.adopted_in, lang.stillbirth, lang.ectopic],
+        output1 = ['miscarriage', 'termination', 'adopted_in', 'stillbirth', 'ectopic'];
 
     if (content != "" && content != null && typeof(content) !="undefined"){
         for (var j = 0; j < options1.length; j++) {
@@ -374,8 +374,9 @@ function FormatToTable(JSONData) {
             if(obj[i].hasOwnProperty('mztwin')) opt =  lang.mztwin;
             if(obj[i].hasOwnProperty('dztwin')) opt =  lang.dztwin;
             // an ongoing pregnancy: a person of unknown sex who is not a pregnancy loss (a miscarriage is of unknown sex too)
-            if(obj[i].sex == 'U' && !obj[i].miscarriage && !obj[i].termination && !obj[i].stillbirth) opt =  lang.pregnancy;
+            if(obj[i].sex == 'U' && !obj[i].miscarriage && !obj[i].termination && !obj[i].stillbirth && !obj[i].ectopic) opt =  lang.pregnancy;
             if(obj[i].stillbirth) opt = lang.stillbirth;
+            if(obj[i].ectopic) opt = lang.ectopic;   // ectopic pregnancy (GEU)
             if(obj[i].no_children) opt = lang.no_children;
             return opt;
         }
@@ -398,7 +399,7 @@ function FormatToTable(JSONData) {
 
         //save all other fields in other object
         const toRemove = new Set(['famid','display_name','name','father','mother','sex', 'affected', 'status','yob','age'
-                                    ,'proband','top_level','noparents','miscarriage','termination','adopted_in','mztwin','dztwin'
+                                    ,'proband','top_level','noparents','miscarriage','termination','adopted_in','mztwin','dztwin','ectopic'
                                     , 'Option', 'level', 'no_children']);
         let otherKeys = keys.filter( x => !toRemove.has(x) && !isDiagnosisKey(x) );
         let otherObj = {};
@@ -537,6 +538,33 @@ function ExportFHIR(rows, identifier) {
     a.href = 'data:application/fhir+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(bundle, null, 1));
     a.style = "visibility:hidden";
     a.download = 'GeneTree_fhir_' + (identifier ? identifier + '_' : '') + getFormattedTime() + '.json';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+}
+
+// GenoTree's JSON, read by pedigree-mcp 1.x too (js/genotree-json.js): the diseases named as the page names them
+function genoTreeEnv() {
+    var env = fhirEnv();
+    return {
+        diseaseKey: function (text) {
+            var k = env.diseaseKey(text);
+            if (k) return k;
+            return (window.gtNodes && gtNodes.knownDiseaseKey) ? gtNodes.knownDiseaseKey(text, window.opts) : null;
+        },
+        diseaseName: env.diseaseName,
+        lang: (typeof load_lang !== 'undefined' && load_lang === 'eng') ? 'en' : 'fr',
+        term: (lang && lang.stillbirth_term) || 'SA'
+    };
+}
+
+function ExportGenoTree(rows, identifier) {
+    var people = FormatToPedigreeJS(JSON.parse(JSON.stringify(rows)), false);
+    var data = gtGenoTree.toDataset(people, genoTreeEnv());
+    var a = document.createElement("a");
+    a.href = 'data:application/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(data, null, 1));
+    a.style = "visibility:hidden";
+    a.download = 'GenoTree_' + (identifier ? identifier + '_' : '') + getFormattedTime() + '.json';
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);

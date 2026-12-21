@@ -132,7 +132,7 @@ var opts = {
     'zoomIn': .8,
     'zoomOut': 3.,
     'font_size': '0.75em',
-    'labels': ['stillbirth', 'age', 'yob', 'comment', 'dbirth', 'civil_name'],
+    'labels': ['stillbirth', 'ectopic', 'age', 'yob', 'comment', 'dbirth', 'civil_name', 'gene_tests'],
     'diseases': $.extend(true, [], DEFAULT_DISEASES),
     'DEBUG': new URLSearchParams(window.location.search).has('debug')};
 
@@ -200,6 +200,8 @@ var PedigreeArea = (function () {
         }
     };
 })();
+// the drawing as the menu Affichage sets it (js/view-settings.js): generation numbers, birth order, legend…
+if (window.gtView && gtView.drawing) $.extend(opts, gtView.drawing());
 if (PedigreeArea) {
     opts.width = PedigreeArea.width();
     opts.height = PedigreeArea.height();
@@ -258,6 +260,8 @@ $(document).ready(function() {
                     data = JSON.parse(event.target.result);
                     // FHIR R4: a Bundle of FamilyMemberHistory (GeneTree's or GenoTree's), js/fhir.js
                     if (data && !Array.isArray(data) && data.resourceType === 'Bundle') data = gtFhir.fromBundle(data, fhirEnv());
+                    // GenoTree's JSON, pedigree-mcp 1.x's dataset ({individuals}, conditions as a list): js/genotree-json.js
+                    else if (window.gtGenoTree && gtGenoTree.isDataset(data)) data = FormatToTable(gtGenoTree.fromDataset(data, genoTreeEnv()));
                     else if (!data[0].hasOwnProperty('FathID')) {
                         data = FormatToTable(data);
                     }
@@ -737,6 +741,10 @@ $(document).ready(function() {
         let myDeepClone = JSON.stringify(hot.getSourceData()),
             Tdata = withoutNoChildren(FormatToPedigreeJS(JSON.parse(myDeepClone)));
         ExportGEDCOM(Tdata);
+    });
+    $( "#exportGenoTree" ).click(function() {
+        let rows = JSON.parse(JSON.stringify(hot.getSourceData()));
+        ExportGenoTree(rows, familyIdentifier(rows));
     });
     $( "#exportFHIR" ).click(function() {
         let rows = JSON.parse(JSON.stringify(hot.getSourceData()));

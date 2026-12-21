@@ -205,8 +205,8 @@ function relationshipGeometry(nodes, data, opts = {}) {
             return { ...c, n: n && n.ghost ? { ...n, x: n.ghost.x, y: n.ghost.y } : n, ind: individualMap.get(c.id) };
         }).filter(k => k.n);
         const midY = (p1.y + p2.y) / 2;
-        // divorced: true (GenoTree) or the name of the partner (GeneTree's tool.html)
-        const div = (a, b) => a && (a.divorced === true || (b && a.divorced === b.name));
+        // divorced: true (GenoTree) or the name of the partner, or a list of names (GeneTree's tool.html)
+        const div = (a, b) => a && (a.divorced === true || (b && [].concat(a.divorced ?? []).map(String).includes(String(b.name))));
         fams.push({
             id: rel.id, partners: [p1, p2], kids,
             midX: kids.length ? dropX(p1, p2) : (p1.x + p2.x) / 2, midY,

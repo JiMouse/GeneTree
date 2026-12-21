@@ -1,0 +1,8 @@
+[
+{"FamID":"1","Name":"Index","IndivID":"1","FathID":"2","MothID":"3","Sex":"F","Affected":"1","Deceased":"0","Age":"","Yob":"1980","Option":"","Disease1":"","Age1":"","Disease2":"","Age2":"","Disease3":"","Age3":"","proband":true},
+{"FamID":"1","Name":"Père","IndivID":"2","FathID":"0","MothID":"0","Sex":"M","Affected":"1","Deceased":"0","Age":"","Yob":"1950","Option":"","Disease1":"","Age1":"","Disease2":"","Age2":"","Disease3":"","Age3":""},
+{"FamID":"1","Name":"Mère","IndivID":"3","FathID":"0","MothID":"0","Sex":"F","Affected":"1","Deceased":"0","Age":"","Yob":"1952","Option":"","Disease1":"","Age1":"","Disease2":"","Age2":"","Disease3":"","Age3":""},
+{"FamID":"1","Name":"Cadet","IndivID":"4","FathID":"2","MothID":"3","Sex":"M","Affected":"1","Deceased":"0","Age":"","Yob":"1985","Option":"","Disease1":"","Age1":"","Disease2":"","Age2":"","Disease3":"","Age3":""},
+{"FamID":"1","Name":"Aînée","IndivID":"5","FathID":"2","MothID":"3","Sex":"F","Affected":"1","Deceased":"0","Age":"","Yob":"1975","Option":"","Disease1":"","Age1":"","Disease2":"","Age2":"","Disease3":"","Age3":""},
+{"FamID":"1","Name":"Benjamin","IndivID":"6","FathID":"2","MothID":"3","Sex":"M","Affected":"1","Deceased":"0","Age":"","Yob":"1990","Option":"","Disease1":"","Age1":"","Disease2":"","Age2":"","Disease3":"","Age3":""}
+]
