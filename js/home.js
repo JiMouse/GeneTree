@@ -15,7 +15,6 @@ var HOME_TEXT = {
 		home: 'Accueil',
 		nav_tool: 'Interface médecin',
 		user_friendly: 'Interface patient',
-		genotree: 'Interface médecin (v2)',
 		guide: 'Guide',
 		about: 'À propos',
 		home_lead: 'Outils de génétique clinique : arbre généalogique, histoire familiale du compte rendu, questionnaire patient, bilan auxologique et signes HPO.',
@@ -28,9 +27,6 @@ var HOME_TEXT = {
 		card_patient_badge: 'Patient · onco',
 		card_patient_label: 'Interface patient',
 		card_patient_desc: 'Le patient remplit ses antécédents familiaux avant la consultation, sur ordinateur ou téléphone, avec l\'arbre dessiné à côté. Il envoie le fichier obtenu au praticien.',
-		card_gtclin_badge: 'Clinicien · GenoTree',
-		card_gtclin_label: 'Éditeur d\'arbre GenoTree',
-		card_gtclin_desc: 'Construisez, annotez et exportez des arbres généalogiques médicaux directement sur le dessin. Formats BOADICEA, CanRisk, FHIR, GEDCOM.',
 		card_bio_badge: 'Auxologie',
 		card_bio_label: 'Bilan auxologique',
 		card_bio_desc: 'Scores DS, courbes de croissance, taille cible, rapport bilingue. Références Sempé, Nellhaus, Rolland-Cachera.',
@@ -55,7 +51,6 @@ var HOME_TEXT = {
 		home: 'Home',
 		nav_tool: 'Clinician interface',
 		user_friendly: 'Patient interface',
-		genotree: 'Clinician interface (v2)',
 		guide: 'Guide',
 		about: 'About',
 		home_lead: 'Clinical genetics tools: pedigree drawing, the family history of the consultation letter, patient questionnaire, growth assessment and HPO terms.',
@@ -68,9 +63,6 @@ var HOME_TEXT = {
 		card_patient_badge: 'Patient · onco',
 		card_patient_label: 'Patient interface',
 		card_patient_desc: 'The patient fills in their family history before the consultation, on a computer or a phone, with the pedigree drawn beside it, and sends the file to the practitioner.',
-		card_gtclin_badge: 'Clinician · GenoTree',
-		card_gtclin_label: 'GenoTree pedigree editor',
-		card_gtclin_desc: 'Build, annotate and export interactive medical pedigrees directly on the drawing. BOADICEA, CanRisk, FHIR, GEDCOM formats.',
 		card_bio_badge: 'Auxology',
 		card_bio_label: 'Growth assessment',
 		card_bio_desc: 'SD scores, growth curves, target height, bilingual report. Sempé, Nellhaus, Rolland-Cachera references.',
@@ -118,8 +110,6 @@ function setHomeLanguage(newLang) {
 
 	try {
 		localStorage.setItem('language', newLang);
-		// GenoTree keeps its own choice, which wins over GeneTree's: keep them in step
-		localStorage.setItem('genotree_lang', newLang === 'fr' ? 'fr' : 'en');
 	} catch (e) { /* storage blocked: the choice lasts for this page only */ }
 	if (typeof window.onLanguageChanged === 'function') window.onLanguageChanged();   // js/phenotype-ui.js
 }

@@ -11,7 +11,8 @@
 // exports keep working with the table out of sight. While the table is hidden, its "Export ..."
 // menu (TSV, PED, GEDCOM, Phenopacket...) moves under the drawing.
 //
-// The choice is kept in the browser (localStorage 'genetree_view').
+// The choice is kept in the browser (localStorage 'genetree_view'). An address with ?vue=dessin (the former
+// addresses of GenoTree, genotree/redirect.js) opens the drawing mode, ?vue=complet the whole page.
 //
 //   gtView.get()                 {freetext, table, pedigree, story, draw}
 //   gtView.set(changes)          some of these changed, the page shown again, the choice saved
@@ -24,6 +25,7 @@ var gtView = (function ($) {
 	var PARTS = ['freetext', 'table', 'pedigree', 'story'];
 	var DEFAULT = {freetext: true, table: true, pedigree: true, story: true, draw: false};
 	var state = read();
+	if (/[?&]vue=/.test(window.location.search)) save();
 
 	function read() {
 		var s = $.extend({}, DEFAULT);
@@ -31,6 +33,11 @@ var gtView = (function ($) {
 			var saved = JSON.parse(localStorage.getItem(KEY) || '{}');
 			Object.keys(DEFAULT).forEach(function (k) { if (typeof saved[k] === 'boolean') s[k] = saved[k]; });
 		} catch (e) { /* no storage, or a damaged record: the whole page */ }
+		try {
+			var asked = new URLSearchParams(window.location.search).get('vue');
+			if (asked === 'dessin' || asked === 'drawing') s.draw = true;
+			if (asked === 'complet' || asked === 'full') { s = $.extend({}, DEFAULT); }
+		} catch (e) {}
 		if (s.draw) PARTS.forEach(function (p) { s[p] = (p === 'pedigree'); });
 		return s;
 	}

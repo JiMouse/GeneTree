@@ -1,8 +1,8 @@
 # Runs GeneTree's tests on every pull request and on every push to master (and by hand: Actions → Tests → Run workflow).
 #
-#  - "Without a browser": the tests that need no page (about a minute), GenoTree's tests included.
+#  - "Without a browser": the tests that need no page (about a minute).
 #  - "In the browser": the Playwright suites of tests/ (see tests/tool-page/README.md), in four groups run side by side,
-#    on the site served as GitHub Pages serves it (http://localhost:8000/GeneTree/, GenoTree built into genotree/).
+#    on the site served as GitHub Pages serves it (http://localhost:8000/GeneTree/).
 #
 # A failed group keeps its log; the drawings of layout.js are kept as an artifact (layout-output).
 name: Tests
@@ -31,12 +31,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
-          cache-dependency-path: genotree-src/package-lock.json
-
-      - name: GenoTree's packages
-        working-directory: genotree-src
-        run: npm ci --no-audit --no-fund
 
       - name: GeneTree, without a browser
         run: |
@@ -46,15 +40,6 @@ jobs:
           done
           node tests/tool-page/phenotype_engine.mjs
           node tests/tool-page/phenotype_letter.mjs
-
-      - name: GenoTree
-        working-directory: genotree-src
-        run: |
-          set -e
-          npm run test:layout
-          npm run test:free-text
-          npm run test:pregnancy
-          npm run build
 
   browser:
     name: In the browser (${{ matrix.group }})
@@ -72,8 +57,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
-          cache-dependency-path: GeneTree/genotree-src/package-lock.json
 
       - name: Fonts of the drawing (as on the machines the tests were written on)
         run: sudo apt-get update -qq && sudo apt-get install -y -qq fonts-texgyre fonts-inter fonts-liberation >/dev/null
@@ -86,13 +69,6 @@ jobs:
           npx playwright install --with-deps chromium
           echo "NODE_PATH=$RUNNER_TEMP/pw/node_modules" >> "$GITHUB_ENV"
 
-      - name: GenoTree, built as the site publishes it (genotree/)
-        if: matrix.group == 'tool'
-        working-directory: GeneTree/genotree-src
-        run: |
-          npm ci --no-audit --no-fund
-          npm run build
-          cp -R dist ../genotree
 
       - name: Serve the site
         run: |
@@ -112,7 +88,7 @@ jobs:
           case "${{ matrix.group }}" in
             bugs)    run tool-page/bugs.js "$TOOL" ;;
             drawing) run tool-page/layout.js "$TOOL"; run tool-page/free_text.js "$TOOL"; run tool-page/move.js "$TOOL" ;;
-            tool)    for t in audit i18n view_settings consultand_carrier fhir merge person_form history family_edit genotree_link grid_features folder_csp phenotype icd10 voice free_text_hpo; do run tool-page/$t.js "$TOOL"; done; run tool-page/biometry.js "$SITE"biometrie.html; run genotree/csp.js "$SITE"genotree/ ;;
+            tool)    for t in audit i18n view_settings consultand_carrier fhir merge person_form history family_edit grid_features folder_csp phenotype icd10 voice free_text_hpo; do run tool-page/$t.js "$TOOL"; done; run tool-page/biometry.js "$SITE"biometrie.html; run tool-page/genotree_redirect.js "$SITE" ;;
             patient) for t in bugs questionnaire live; do run patient-page/$t.js "$PATIENT"; done; run language/language.js "$SITE" ;;
           esac
           exit $failed

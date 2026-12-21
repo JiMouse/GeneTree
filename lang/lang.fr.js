@@ -7,7 +7,6 @@ var lang = {
     nav_tool:"Interface médecin",
     guide:"Guide",
     user_friendly:"Interface patient",
-    genotree:"Interface médecin (v2)",
     greeting : "Bonjour",
     title:"GeneTree",
     subtitle:"Un outil intégré pour construire un arbre généalogique, téléchargeable en fichier BOADICEA, et l'histoire clinique d'une famille.",
@@ -26,8 +25,6 @@ var lang = {
     dragAndDrop:" Glisser-déposer un fichier ici !",
     drop:"Déposer le fichier !",
     savePedigree:" Enregistrer",
-    openGenoTreeText:" Ouvrir dans GenoTree",
-    openGenoTree_failed:"Le navigateur n'a pas pu transmettre l'arbre à GenoTree. Enregistrez-le, puis ouvrez le fichier dans GenoTree.",
     // what the page shows (js/view-settings.js)
     viewMenuText:"Affichage",
     viewSections:"Parties de la page",

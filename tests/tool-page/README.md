@@ -75,9 +75,9 @@ Without a browser: every page (tool, home, phenotype, the three pages of `docs/`
 
 8 tests of `add_move` (`js/pedigree.js`): a person dragged moves with his/her lines, the table's row gets `Position` ("dx,dy" in symbol sizes), one Undo step, Redo; a click without moving opens the menu; a partner dragged takes the couple's lines with him/her; two people selected with Ctrl+click move together; "Réorganiser" (shown only while someone is moved) puts everyone back, one Undo step; a file with `Position` drawn moved on the screen and in Format A4, written back; a drag on the background still moves the whole drawing; the English title. `genotree_link.js` test 5: a moved person opened in GenoTree and saved again from it keeps the same `Position`.
 
-## 4b'. Opening the tree in GenoTree (`genotree_link.js`)
+## 4b'. The former addresses of GenoTree (`genotree_redirect.js`)
 
-4 tests of the *Ouvrir dans GenoTree* button (`js/main_front.js`, `genotree-src/src/utils/geneTreeHandoff.js`). They need the site as GitHub Pages serves it, `tool.html` and `genotree/` side by side (commands at the top of the file). The oncogenetics letter's family (`fixtures/courrier-oncogenetique.json`) with an HPO sign on the index case opens in a new tab of GenoTree: every person drawn with his/her diseases and ages, the GeneTree file saved again from GenoTree the same (people, sex, deaths, diseases, ages, the HPO sign); the rows removed from the browser and `?from=genetree` from the address, so a reload opens GenoTree's default family; rows left more than two minutes ago neither read nor kept; the English label.
+4 tests (GenoTree removed in December 2026): `genotree/tool.html`, `medecin.html` and the home page open GeneTree's tool in the drawing mode, with the query and the anchor of the link; the questionnaire and the growth assessment go to GeneTree's pages; without scripts too, under the same Content-Security-Policy; no link, button or name of GenoTree left on GeneTree's pages. `node genotree_redirect.js http://localhost:8000/GeneTree/`.
 
 ## 4c. Phenotype (`phenotype_engine.mjs`, `phenotype.js`)
 
@@ -87,7 +87,7 @@ Without a browser: every page (tool, home, phenotype, the three pages of `docs/`
 
 `phenotype.js` drives the window (*Phénotype HPO*) in 10 tests: a sign saved in the table and on the drawing and undone by one Ctrl+Z, the signs of a disease consulted without adding it, the close diseases suggested only while none is recorded, a suspected disease drawn with "(?)" and removed for good, the other diseases and their ages kept, a free text applied twice, the phenotype kept after an edit on the drawing and in a saved file, the HPO mode and the menu of the drawing, the exports, the English window. Test 10 opens `phenotype.html`, the same window without a pedigree, from the home page.
 
-`phenotype_letter.mjs` (no browser) checks the phenotype in the clinical history (`js/phenotype-letter.js`), in GeneTree and GenoTree, in French and English: the sentence of each person, French articles and agreement, deceased people, brothers and sisters, a fetus, the codes; `--show` prints the texts. The box *Codes [HP] et [ORPHA]* is test 9 of `phenotype.js`.
+`phenotype_letter.mjs` (no browser) checks the phenotype in the clinical history (`js/phenotype-letter.js`), in French and English: the sentence of each person, French articles and agreement, deceased people, brothers and sisters, a fetus, the codes; `--show` prints the texts. The box *Codes [HP] et [ORPHA]* is test 9 of `phenotype.js`.
 
 The catalogue is built by `node scripts/build-phenotype-data.mjs` (from the folder of GeneTree).
 The ICD-10 codes of the Orphanet diseases (`data/orpha-icd10.json`) are built by `node scripts/build-orpha-icd10.mjs ORPHA_ICD10_mapping_fr_2025.xml`, once a year, from Orphanet's nomenclature pack (CC BY 4.0).
