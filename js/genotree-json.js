@@ -250,6 +250,23 @@
 				if (f && m && byId[f]) addTo(byId[f], 'consanguineous', m);
 			} else if (has(s.consanguineous) && ref(s.consanguineous)) addTo(byId[idOf[str(s.name)]], 'consanguineous', ref(s.consanguineous));
 		});
+		// a woman "pregnant" (GenoTree, pedigree-mcp) without a foetus in the file: GeneTree's "Grossesse", a child of
+		// unknown sex, the term in its comment; the father her partner, else the only man of the file without one
+		order.forEach(function (s) {
+			if (!s.pregnant || s.sex !== 'F') return;
+			var id = idOf[str(s.name)];
+			if (out.some(function (c) { return c.mother === id && c.sex === 'U' && !c.miscarriage && !c.termination && !c.stillbirth && !c.ectopic && !c.no_children; })) return;
+			var father = (partners[id] || [])[0];
+			if (!father) {
+				var single = out.filter(function (q) { return q.sex === 'M' && !(partners[q.name] || []).length && !q.father && !q.mother; });
+				if (single.length === 1) father = single[0].name;
+			}
+			var weeks = num(s.pregnancy_weeks || s.terminated_age);
+			var f = {famid: famid, name: String(out.length + 1), display_name: '', sex: 'U', mother: id};
+			if (father) f.father = father;
+			if (weeks) f.comment = weeks + ' ' + term;
+			out.push(f);
+		});
 		// a person with one parent only: the other parent added, unknown (GeneTree draws both parents or none),
 		// one for all the children of that parent who lack the other
 		out.slice().forEach(function (p) {
@@ -390,6 +407,12 @@
 					if ((c.father === str(p.name) && c.mother === str(other)) || (c.mother === str(p.name) && c.father === str(other))) c.consanguineous = true;
 				});
 			});
+		});
+		// an ongoing pregnancy: the mother "pregnant" too, as GenoTree's own "add a foetus" does
+		individuals.forEach(function (f) {
+			if (!f.foetus || !f.mother) return;
+			var m = individuals.filter(function (q) { return q.name === f.mother; })[0];
+			if (m) { m.pregnant = true; if (f.pregnancy_weeks) m.pregnancy_weeks = f.pregnancy_weeks; }
 		});
 		// no children: pedigree-mcp's mark on both partners
 		rows.forEach(function (p, i) { if (p.__nochild) { individuals[i].no_children_by_choice = true; delete p.__nochild; } });

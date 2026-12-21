@@ -174,7 +174,7 @@ const personBox = (page, name) => page.evaluate(n => {
     await openMenu(page);
     assert.match(await page.textContent('#viewMenu'), /View/);
     const labels = await page.$$eval('#viewPanel .gt-view-item', ls => ls.map(l => l.textContent.trim()));
-    assert.deepStrictEqual(labels, ['Free text', 'Table', 'Pedigree', 'Clinical history', 'Drawing mode']);
+    assert.deepStrictEqual(labels.slice(0, 5), ['Free text', 'Table', 'Pedigree', 'Clinical history', 'Drawing mode']);   // then the section Drawing (drawing_settings.js)
     assert.deepStrictEqual(errors, []);
     await ctx.close();
   });
