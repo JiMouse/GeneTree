@@ -206,6 +206,8 @@
 		$('#' + (opts.btn_target || 'pedigree_history') + ' .fa-th').toggle(ptree.hasPositions(opts.dataset));
 
 		draw_proband_arrow(opts, ped, flattenNodes);
+		draw_generation_numbers(opts, ped);
+		draw_screen_legend(opts, svg);
 
 		// drag and zoom
 		if(!opts.measure_only) {
@@ -246,6 +248,12 @@
 			comment_wrap: 26,     // characters per line for the comment under the symbols
 			comment_lines: 3,     // at most so many lines of comment, the last one ending with "…"
 			hide_default_names: false, // hide the names GeneTree gave ("Oncle pat2", "Fils-Frère4"...)
+			// the drawing as the menu Affichage of the tool page sets it (js/view-settings.js)
+			generation_numbers: false, // generations numbered I, II, III on the left
+			sort_by_birth: true,  // brothers and sisters by year of birth, the eldest on the left
+			draw_twice: true,     // a person drawn twice (Bennett) when that removes a crossing
+			show_legend: false,   // the legend of the diseases on the drawing
+			spacing: 1,           // horizontal spacing of the screen drawing (1: fitted to the width)
 			print_legend: false,  // legend at the foot of the printed page: people with a disease or a comment
 			show_comments: true,  // comments written under the symbols (false: hidden, or in the legend)
 			validate: true,
@@ -428,7 +436,12 @@
 	// under its parents. depth is the generation (1 = the top one).
 	ptree.layered_coords = function(opts, flattenNodes, dims) {
 		var couple = (opts.compact ? Math.max(opts.couple_gap, 0.85/opts.hgap) : 1.2);
-		var L = pedigree_layout.compute(opts.dataset, {partner: 2*couple, sibling: 1.2, family: (opts.compact ? opts.family_gap : 2.2)});
+		// "Trier la fratrie par ordre de naissance" off (menu Affichage): the years of birth left out of the layout,
+		// the brothers and sisters in the order of the table; "Dessiner une personne deux fois" off: no copy
+		var people = (opts.sort_by_birth === false ?
+			opts.dataset.map(function(p) { var q = $.extend({}, p); delete q.yob; return q; }) : opts.dataset);
+		var L = pedigree_layout.compute(people, {partner: 2*couple, sibling: 1.2, family: (opts.compact ? opts.family_gap : 2.2),
+			duplicate: opts.draw_twice !== false});
 		ptree.layouts[opts.targetDiv] = L;
 		var unit, offset, vy;
 		if(opts.compact) {
@@ -437,6 +450,7 @@
 			vy = function(g) { return (g+1)*opts.symbol_size*opts.vgap; };
 		} else {	// the screen: as wide as the drawing area allows, within readable limits
 			unit = Math.min(Math.max(dims.width/Math.max(L.span, 1), opts.symbol_size), opts.symbol_size*3);
+			unit *= (opts.spacing > 0 ? opts.spacing : 1);		// "Espacement" (menu Affichage): wider or tighter
 			offset = Math.max((dims.width - L.span*unit)/2, opts.symbol_size);	// the symbol furthest left not cut
 			vy = function(g) { return (g+1)/L.ngen*dims.height; };
 		}
@@ -481,8 +495,100 @@
 			if(byName[name] && g && g.x !== undefined) ghosts[name] = {x: offset + g.x*unit, y: vy(g.gen)};
 		});
 		ptree.ghosts[opts.targetDiv] = ghosts;
+		// the generations (numbers in roman numerals on the left, menu Affichage): their height, the left of the drawing
+		var rows = {}, left = Infinity;
+		Object.keys(byName).forEach(function(n) {
+			var d = byName[n];
+			if(d.data.no_children) return;
+			if(!(L.gen[n] in rows)) rows[L.gen[n]] = vy(L.gen[n]);
+			if(d.x < left) left = d.x;
+		});
+		Object.keys(ghosts).forEach(function(n) { if(ghosts[n].x < left) left = ghosts[n].x; });
+		ptree.generation_rows[opts.targetDiv] = {y: rows, left: left};
 	};
 	ptree.ghosts = {};
+	ptree.generation_rows = {};
+
+	// Bennett: the generations numbered in roman numerals, on the left of the drawing (menu Affichage, "Numéros de
+	// génération"); exported with the drawing
+	function roman(n) {
+		var out = '', table = [[10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']];
+		table.forEach(function(t) { while(n >= t[0]) { out += t[1]; n -= t[0]; } });
+		return out;
+	}
+	ptree.roman = roman;
+	function draw_generation_numbers(opts, ped) {
+		var r = ptree.generation_rows[opts.targetDiv];
+		if(!opts.generation_numbers || !r || !isFinite(r.left)) return;
+		var gens = Object.keys(r.y).map(Number).sort(function(a, b) { return a - b; });
+		var x = r.left - 2.4*opts.symbol_size;
+		gens.forEach(function(g, i) {
+			ped.append('text').attr('class', 'gen-number')
+				.attr('x', x).attr('y', r.y[g]).attr('dy', '0.35em').attr('text-anchor', 'end')
+				.attr('font-family', opts.font_family).attr('font-weight', 700)
+				.attr('font-size', Math.round(opts.symbol_size*0.6) + 'px')
+				.text(roman(i + 1));
+		});
+	}
+
+	// The legend of the diseases on the drawing (menu Affichage, "Légende sur le dessin"): the colour and the name of
+	// each disease someone of the family has. It stays where it is put on the screen (dragged with the mouse, the place
+	// kept in the browser), outside the zoom of the drawing; the picture and the SVG file have it under the family.
+	ptree.legend_entries = function(opts) {
+		var names = (typeof dicoD === 'function' ? dicoD() : {});
+		return (opts.diseases || []).filter(function(dis) {
+			return (opts.dataset || []).some(function(p) { return !p.no_children && has_disease(dis.type, p); });
+		}).map(function(dis) {
+			var n = names[String(dis.type).toLowerCase()] || String(dis.type).replace(/_/g, ' ');
+			return {type: dis.type, label: n.charAt(0).toUpperCase() + n.slice(1), fill: fill_of(dis.colour)};
+		});
+	};
+	var LEGEND_POS = 'genetree_legend_pos';
+	ptree.legend_position = function() {
+		try { var p = JSON.parse(localStorage.getItem(LEGEND_POS) || 'null'); if(p && isFinite(p.x) && isFinite(p.y)) return p; } catch(e) {}
+		return null;
+	};
+	// the legend drawn in an SVG group (lines of 18 px: the colour, the name); its size
+	ptree.draw_legend_box = function(g, entries, font_family) {
+		var line = 18, w = 0;
+		var title = (typeof lang !== 'undefined' && lang && lang.legend_title) || 'Légende';
+		g.append('text').attr('class', 'gt-legend-title').attr('x', 8).attr('y', 16)
+			.attr('font-family', font_family).attr('font-size', '12px').attr('font-weight', 700).text(title);
+		entries.forEach(function(e, i) {
+			var y = 24 + i*line;
+			g.append('rect').attr('x', 8).attr('y', y + 2).attr('width', 12).attr('height', 12).attr('rx', 2)
+				.style('fill', e.fill).style('stroke', '#555').style('stroke-width', 0.7);
+			g.append('text').attr('x', 26).attr('y', y + 12).attr('font-family', font_family).attr('font-size', '12px').text(e.label);
+			w = Math.max(w, e.label.length*6.6 + 34);
+		});
+		var width = Math.max(w, title.length*7 + 16), height = 28 + entries.length*line;
+		g.insert('rect', ':first-child').attr('class', 'gt-legend-frame').attr('width', width).attr('height', height)
+			.attr('rx', 5).style('fill', '#fff').style('fill-opacity', 0.92).style('stroke', '#bbb');
+		return {width: width, height: height};
+	};
+	function draw_screen_legend(opts, svg) {
+		if(!opts.show_legend || opts.measure_only || opts.preview) return;
+		var entries = ptree.legend_entries(opts);
+		if(!entries.length) return;
+		var pos = ptree.legend_position() || {x: 12, y: 12};
+		var g = svg.append('g').attr('class', 'gt-legend').style('cursor', 'move');
+		var size = ptree.draw_legend_box(g, entries, opts.font_family);
+		var W = +svg.attr('width') || 600, H = +svg.attr('height') || 400;
+		var clamp = function(p) { return {x: Math.max(0, Math.min(W - size.width, p.x)), y: Math.max(0, Math.min(H - size.height, p.y))}; };
+		pos = clamp(pos);
+		g.attr('transform', 'translate(' + pos.x + ',' + pos.y + ')');
+		// moved with the mouse, not the drawing under it; the place kept for the next drawings
+		g.call(d3.drag()
+			.on('start', function() { d3.event.sourceEvent.stopPropagation(); })
+			.on('drag', function() {
+				pos = clamp({x: pos.x + d3.event.dx, y: pos.y + d3.event.dy});
+				g.attr('transform', 'translate(' + pos.x + ',' + pos.y + ')');
+			})
+			.on('end', function() {
+				try { localStorage.setItem(LEGEND_POS, JSON.stringify({x: Math.round(pos.x), y: Math.round(pos.y)})); } catch(e) {}
+			}));
+		g.on('mousedown.zoom', function() { d3.event.stopPropagation(); });
+	}
 
 	// A person moved by hand: Position "dx,dy" (in symbol sizes, from his/her place in the layout), as in the table
 	// and the file; GenoTree reads it as its offsets (_positions). null when not moved.

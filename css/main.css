@@ -390,6 +390,10 @@ body.gt-view-draw #pedigreeButtons { padding-top: 6px !important; padding-bottom
   font-weight: normal; cursor: pointer; }
 #viewPanel .gt-view-item input { margin: 0; }
 #viewPanel .gt-view-hint { margin: 2px 0 0 22px; font-size: 12px; color: #64748b; white-space: normal; }
+#viewPanel .gt-view-range { cursor: default; }
+#viewPanel .gt-view-range input[type=range] { flex: 1 1 auto; min-width: 90px; }
+#viewPanel #viewSpacingValue { min-width: 40px; text-align: right; color: #64748b; }
+#pedigree .gt-legend text { user-select: none; }
 
 /* ---------- toolbar of the table (tool.html #gtToolbar), same look as the person menu and editor ---------- */
 .gt-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin: 0 15px;

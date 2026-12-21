@@ -37,6 +37,13 @@ var lang = {
     viewModeTitle:"Mode",
     viewDrawModeText:"Drawing mode",
     viewDrawModeHint:"The pedigree alone, as tall as the window; the editor of the person clicked opens on the right. The exports stay under the pedigree.",
+    viewDrawingTitle:"Drawing",
+    viewGenNumbers:"Generation numbers (I, II, III)",
+    viewBirthOrder:"Sort siblings by birth order",
+    viewDrawTwice:"Draw a person twice to avoid a crossing",
+    viewLegend:"Legend on the drawing",
+    viewSpacing:"Spacing",
+    legend_title:"Legend",
     // folder storage (js/folder-storage.js)
     folderMenuText:"Folder",
     folder_choose:"Choose a folder",

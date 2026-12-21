@@ -81,7 +81,21 @@
 		var white = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
 		$(white).attr({x: box.x, y: box.y, width: box.width, height: box.height, fill: '#fff'});
 		copy.prepend(white);
+		if(opts.show_legend) gtExport.addLegend(copy, ptree.legend_entries(opts), opts.font_family);
 		return copy;
+	};
+
+	// the legend of the diseases (menu Affichage) under the exported drawing, on its left (the picture made taller)
+	gtExport.addLegend = function(svg, entries, font_family) {
+		var box = svg.get(0).viewBox.baseVal;
+		if(!entries || !entries.length || !box || !box.width || !box.height) return;
+		var g = d3.select(svg.get(0)).append('g').attr('class', 'gt-legend-export');
+		var size = ptree.draw_legend_box(g, entries, font_family || 'Helvetica');
+		var x = box.x, y = box.y, w = Math.max(box.width, size.width + 20), h = box.height + size.height + 20;
+		g.attr('transform', 'translate(' + (x + 10) + ',' + (y + box.height + 10) + ')');
+		svg.get(0).setAttribute('viewBox', [x, y, w, h].join(' '));
+		svg.attr({width: Math.ceil(w), height: Math.ceil(h)});
+		svg.children('rect').first().attr({x: x, y: y, width: w, height: h});		// the white background
 	};
 
 	// name of the index case: "Nom Prénom", or the name typed for him/her ('' for "Index")
@@ -168,6 +182,7 @@
 		var copy = $(live.cloneNode(true));
 		copy.children('rect').first().remove();				// frame of the screen
 		copy.find(EDIT_WIDGETS).remove();
+		copy.find('.gt-legend').remove();				// the legend of the screen (exportSvg puts it under the family)
 		copy.find('.diagram').removeAttr('transform');		// zoom and drag of the screen
 		if(bb && bb.width > 0 && bb.height > 0) {
 			var pad = opts.symbol_size/2;
