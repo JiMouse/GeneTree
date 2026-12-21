@@ -41,6 +41,7 @@
 	<link rel="preload" href="js/node-menu.js" as="script">
 	<link rel="preload" href="js/zoom.js" as="script">
 	<link rel="preload" href="js/canrisk_file.js" as="script">
+	<link rel="preload" href="js/view-settings.js" as="script">
 	<link rel="preload" href="js/main.js" as="script">
 	<link rel="preload" href="js/main_front.js" as="script">
 	<link rel="preload" href="js/hotTable.js" as="script">
@@ -116,6 +117,9 @@
 	<script src="js/node-menu.js" defer></script>
 	<script src="js/zoom.js" defer></script>
 	<script src="js/canrisk_file.js" defer></script>
+
+	<!-- what the page shows: its parts, the drawing mode (before main_front.js: the height of the drawing depends on it) -->
+	<script src="js/view-settings.js" defer></script>
 
 	<!-- main scripts -->
 	<script type="text/javascript" src="js/main.js" defer></script>
@@ -369,6 +373,26 @@
 								</div>
 							</div>
 						</li>
+						<li>
+							<!-- what the page shows (js/view-settings.js): its parts, and the drawing mode -->
+							<div class="dropdown" id="dropdownView" style="display:inline;">
+								<button id="viewMenu" class="btn btn-default dropdown-toggle" type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" style="margin-right:5px;">
+									<i class="fa fa-eye" aria-hidden="true"></i>
+									<span id="viewMenuText" class="lang"></span>
+									<span class="caret"></span>
+								</button>
+								<div class="dropdown-menu gt-view-menu" id="viewPanel">
+									<div class="nm-section nm-first"><span id="viewSections" class="lang"></span></div>
+									<label class="gt-view-item"><input type="checkbox" data-gt-view="freetext"><span id="viewFreeText" class="lang"></span></label>
+									<label class="gt-view-item"><input type="checkbox" data-gt-view="table"><span id="viewTable" class="lang"></span></label>
+									<label class="gt-view-item"><input type="checkbox" data-gt-view="pedigree"><span id="viewPedigree" class="lang"></span></label>
+									<label class="gt-view-item"><input type="checkbox" data-gt-view="story"><span id="viewStory" class="lang"></span></label>
+									<div class="nm-section"><span id="viewModeTitle" class="lang"></span></div>
+									<label class="gt-view-item"><input type="checkbox" id="viewDrawMode"><span id="viewDrawModeText" class="lang"></span></label>
+									<p class="gt-view-hint"><span id="viewDrawModeHint" class="lang"></span></p>
+								</div>
+							</div>
+						</li>
 					</ul>
 					<ul class="nav navbar-nav">
 						<!-- navbar-right -->
@@ -384,7 +408,7 @@
 			</nav>
 		</div>
 		<!-- Free-text family history (beta): read in the browser by js/text-family.js, nothing is sent -->
-		<div class="panel" id="freeTextPanel">
+		<div class="panel" id="freeTextPanel" data-gt-section="freetext">
 			<div class="panel-heading" style="background-color: #dbe9f5;">
 				<h3>
 					<span id="freeTextTitle" class="lang"></span>
@@ -392,7 +416,7 @@
 				</h3>
 			</div>
 		</div>
-		<div class="row" id="freeTextBlock" style="padding:0px 20px 15px;">
+		<div class="row" id="freeTextBlock" data-gt-section="freetext" style="padding:0px 20px 15px;">
 			<div class="col-sm-12">
 				<p><span id="freeTextIntro" class="lang"></span></p>
 				<textarea id="freeText" name="freeText" aria-labelledby="freeTextTitle freeTextIntro" class="lang form-control" rows="4" style="resize: vertical;"></textarea>
@@ -412,12 +436,13 @@
 			</div>
 		</div>
 
-		<div class="panel">
+		<!-- data-gt-section: the parts of the page that the menu Affichage shows or hides (js/view-settings.js) -->
+		<div class="panel" data-gt-section="table">
 			<div class="panel-heading" style="background-color: #dbe9f5;">
 				<h3 id="title_table" class="lang"></h3>
 			</div>
 		</div>
-		<div  class="row" style="padding:0px 20px 15px;">
+		<div  class="row" data-gt-section="table" style="padding:0px 20px 15px;">
 			<p>
 				<span class="lang" id="introduction_txt"></span>
 			</p>
@@ -425,7 +450,7 @@
 
 
 		<!-- Toolbar of the table: edit a person, add a relative, disease mode -->
-		<div class="row" style="padding:0px 20px 15px;">
+		<div class="row" data-gt-section="table" style="padding:0px 20px 15px;">
 			<div id="gtToolbar" class="gt-toolbar">
 				<div class="gt-tb-group">
 					<button id="supp_edit_info" type="button" class="gt-tb-btn">
@@ -1046,7 +1071,7 @@
 
 		<!-- hot table and export buttons -->
 		<!-- To do : min-height:100px; max-height:400px -->
-		<div class="row" style="padding:0px 30px">
+		<div class="row" data-gt-section="table" style="padding:0px 30px">
 			<div class="text-center">
 				<!-- family table -->
 				<div class='hotContainer'>
@@ -1076,7 +1101,7 @@
 					<div class="btnDivider"></div>
 
 					<!-- create dropdown button to other export file -->
-					<div class="dropdown" style="display:inline;">
+					<span id="exportMenuHome"></span><div class="dropdown" id="exportMenu" style="display:inline;">
 						<button class="dropdown btn btn-primary" type='button' id="export" data-toggle="dropdown"
 							aria-haspopup="true" aria-expanded="false">
 							<span id="exportText" class="lang"></span>
@@ -1109,7 +1134,7 @@
 		</div>
 
 		<!-- Tree -->
-		<div class='row' style="padding-top: 20px;">
+		<div class='row gt-pedigree-heading' data-gt-section="pedigree" style="padding-top: 20px;">
 			<div class="panel">
 				<div class="panel-heading" style="background-color: #dbe9f5;">
 					<h3 id="title_pedigree" class="lang"></h3>
@@ -1117,7 +1142,7 @@
 			</div>
 		</div>
 
-		<div class="row text-center">
+		<div class="row text-center" data-gt-section="pedigree">
 			<div class="col-md-9">
 				<!-- the table and the drawing follow each other (js/main_front.js, tableTreeSync):
 				     shown while the table cannot be drawn, the previous drawing being kept -->
@@ -1134,7 +1159,7 @@
 				</button>
 			</div>
 		</div>
-		<div class="row text-center">
+		<div class="row text-center" data-gt-section="pedigree">
 			<!-- the drawing and, on its right, the editor of the person clicked (js/nodes.js, opts.editor_dock) -->
 			<div id="pedigree_area" class="gt-tree-area">
 				<div id="pedigrees"></div>
@@ -1146,7 +1171,7 @@
 			<div id="fh_settings"></div>
 			<div id="reset_dialog" class="lang"></div>
 		</div>
-		<div class='row' style="padding-top: 10px;">
+		<div class='row' id="pedigreeButtons" data-gt-section="pedigree" style="padding-top: 10px;">
 			<div class="text-center">
 				<button id="exportJson3" class='btn btn-primary exportJson'>
 					<i class="fa fa-download"></i>
@@ -1172,6 +1197,8 @@
 					<i class="fa fa-download"></i>
 					<span id="saveSVG" class="lang"></span>
 				</button>
+				<!-- the "Export ..." menu of the table comes here while the table is hidden (js/view-settings.js) -->
+				<span id="exportMenuDraw"></span>
 				<div class="btnDivider"></div>
 
 				<button id="comments_toggle" class='btn btn-default lang' type="button" aria-pressed="true"></button>
@@ -1208,7 +1235,7 @@
 
 
 		<!-- Story -->
-		<div class='row' style="padding-top: 20px;">
+		<div class='row' data-gt-section="story" style="padding-top: 20px;">
 			<div class="panel">
 				<div class="panel-heading" style="background-color: #dbe9f5;margin: 0;">
 					<h3 class="lang" id="title_story"

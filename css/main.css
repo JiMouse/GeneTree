@@ -372,6 +372,25 @@ p.big {
   .gt-side .nm-editor .ui-dialog-content { max-height: 70vh !important; }
 }
 
+/* ---------- what the page shows (menu Affichage, js/view-settings.js) ----------
+   a part unticked is hidden (data-gt-section in tool.html); the drawing mode keeps the pedigree alone,
+   without the title of the page nor the footer, the drawing down to the bottom of the window */
+body.gt-hide-freetext [data-gt-section="freetext"],
+body.gt-hide-table [data-gt-section="table"],
+body.gt-hide-pedigree [data-gt-section="pedigree"],
+body.gt-hide-story [data-gt-section="story"] { display: none !important; }
+body.gt-view-draw .jumbotron,
+body.gt-view-draw .footer,
+body.gt-view-draw .gt-pedigree-heading { display: none !important; }
+body.gt-view-draw .navbar.header { margin-bottom: 8px; }
+body.gt-view-draw .gt-topbar { margin-bottom: 0; }
+body.gt-view-draw #pedigreeButtons { padding-top: 6px !important; padding-bottom: 6px; }
+#viewPanel { padding: 4px 14px 10px; min-width: 260px; max-width: 320px; font-size: 13px; color: #334155; }
+#viewPanel .gt-view-item { display: flex; align-items: center; gap: 8px; margin: 0; padding: 5px 0;
+  font-weight: normal; cursor: pointer; }
+#viewPanel .gt-view-item input { margin: 0; }
+#viewPanel .gt-view-hint { margin: 2px 0 0 22px; font-size: 12px; color: #64748b; white-space: normal; }
+
 /* ---------- toolbar of the table (tool.html #gtToolbar), same look as the person menu and editor ---------- */
 .gt-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin: 0 15px;
   padding: 10px 12px; background: #fff; border: 1px solid #dfe3ea; border-radius: 12px;

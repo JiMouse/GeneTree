@@ -27,6 +27,16 @@ var lang = {
     savePedigree:"Save",
     openGenoTreeText:" Open in GenoTree",
     openGenoTree_failed:"The browser could not pass the tree to GenoTree. Save it, then open the file in GenoTree.",
+    // what the page shows (js/view-settings.js)
+    viewMenuText:"View",
+    viewSections:"Parts of the page",
+    viewFreeText:"Free text",
+    viewTable:"Table",
+    viewPedigree:"Pedigree",
+    viewStory:"Clinical history",
+    viewModeTitle:"Mode",
+    viewDrawModeText:"Drawing mode",
+    viewDrawModeHint:"The pedigree alone, as tall as the window; the editor of the person clicked opens on the right. The exports stay under the pedigree.",
     // folder storage (js/folder-storage.js)
     folderMenuText:"Folder",
     folder_choose:"Choose a folder",
