@@ -41,7 +41,7 @@ const xs = (page) => page.evaluate(() => {
       spacing: document.querySelector('#viewPanel input[data-gt-draw=spacing]').value,
       title: document.getElementById('viewDrawingTitle').textContent, value: document.getElementById('viewSpacingValue').textContent
     }));
-    assert.deepStrictEqual(s, { boxes: 'generation_numbers- sort_by_birth+ draw_twice+ show_legend+ hide_names-', spacing: '100', title: 'Dessin', value: '100 %' });
+    assert.deepStrictEqual(s, { boxes: 'generation_numbers- sort_by_birth+ draw_twice+ show_legend+ hide_names- use_patterns-', spacing: '100', title: 'Dessin', value: '100 %' });
     assert.deepStrictEqual(errors, []);
     await ctx.close();
   });
@@ -160,11 +160,11 @@ const xs = (page) => page.evaluate(() => {
     const b = await at();
     assert.deepStrictEqual(b.texts.slice(0, 2), ['56 ans', 'ca. sein: 45, 52']);
     const steps = await page.evaluate(() => gtHistory.size(opts));
-    await page.mouse.move(b.x, b.y); await page.mouse.down(); await page.mouse.move(b.x + 30, b.y + 30, { steps: 5 }); await page.mouse.up();
+    await page.mouse.move(b.x, b.y); await page.mouse.down(); const S = await page.evaluate(() => opts.symbol_size); await page.mouse.move(b.x + S, b.y + S, { steps: 5 }); await page.mouse.up();
     await page.waitForTimeout(700);
     assert.strictEqual(await page.evaluate(() => gtHistory.size(opts)), steps + 1);
     assert.strictEqual(await page.evaluate(() => hot.getSourceData().find(r => r.IndivID == '5').Labels), '1,1');
-    assert.match((await at()).t, /^translate\(30,30\)$/);
+    assert.match((await at()).t, new RegExp('^translate\\(' + S + ',' + S + '\\)$'));
     assert.strictEqual(await page.isVisible('#node_properties'), false, 'no editor opened by the move');
     const c = await at();
     await page.mouse.dblclick(c.x, c.y);
