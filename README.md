@@ -19,7 +19,8 @@ GeneTree is an integrated tool for clinical geneticists and genetic counsellors,
 - **Consultand and carriers** (*Consultant et porteur* in the editor of a person, as in GenoTree): the consultand has an arrow on the right of his/her symbol (the index case keeps the one on the left), a carrier a dot in the middle of the symbol, an obligate carrier a ring. Kept in the table's rows (`consultand`, `carrier`, `obligate`) and in the GeneTree file, and passed to GenoTree.
 - **Format A4** (beside *Imprimer*): a compact drawing whose spacing is chosen for an A4 page in landscape: the tightest spacing with no label overlapping, names under the symbols and cut into short lines, generations spread over the height the page leaves free. The size of the text once printed is shown beside the button, flagged under 7 pt. The menu of *Imprimer* chooses the labels: names, Bennett numbers (II-3: generation in roman numerals, people numbered from left to right) or none, and hides the names GeneTree gave ("Oncle pat2", "Fils2-Tante pat9") unless *Masquer les noms par défaut* is unticked (on the screen too). A legend at the foot of the printed page gives the name and the diseases of the people with a disease or a comment only (the others keep their number, without an entry), and the comments hidden from the drawing (ticked when the numbers are chosen). The *Commentaires* button (beside *Format A4*) shows or hides the comments under the symbols. These choices are kept in the browser.
 - **Patient interface** ([docs/patient.html](https://jimouse.github.io/GeneTree/docs/patient.html)): a form the patient fills in before the consultation, on a computer or a phone, with the pedigree drawn beside it as they answer. It produces a GeneTree file that the patient sends to the practitioner, who opens it in the tool (and can export CanRisk from there).
-- **GenoTree** ([genotree/](https://jimouse.github.io/GeneTree/genotree/)): a second, newer interface, with its own clinician page, a more general patient questionnaire and a growth-assessment page. See [GenoTree](#genotree) below.
+- **GenoTree** ([genotree/](https://jimouse.github.io/GeneTree/genotree/)): a second, newer interface, with its own clinician page (its patient questionnaire was removed and its growth assessment moved to GeneTree in December 2026: `genotree/questionnaire.html` and `genotree/biometrie.html` forward to GeneTree's pages). See [GenoTree](#genotree) below.
+- **Growth assessment** ([biometrie.html](https://jimouse.github.io/GeneTree/biometrie.html), moved from GenoTree): SD scores of height, weight, BMI and head circumference against the French references (Sempé, Nellhaus, Rolland-Cachera), the growth curve with the child's point, the previous visit and the target height, growth velocity, bone age, and the paragraph of the consultation letter to copy. Nothing is sent or kept.
 - **Guide** ([docs/guide.html](https://jimouse.github.io/GeneTree/docs/guide.html)) and **About** ([docs/about.html](https://jimouse.github.io/GeneTree/docs/about.html)) pages.
 
 ## Privacy
@@ -47,13 +48,14 @@ The institution that uses GeneTree remains responsible for the processing of the
 | `index.html` | Home page: one box per tool (GeneTree and GenoTree), documentation links |
 | `tool.html` | The tool: table, pedigree, text, exports (menu bar: *Interface médecin* / *Clinician interface*) |
 | `phenotype.html` | HPO terms and Orphanet diseases without a pedigree: read from a free text or chosen in the catalogue, codes to copy (the *Phénotype HPO* window of the tool, `js/phenotype-ui.js`, as a page) |
+| `biometrie.html` | Growth assessment (moved from GenoTree): SD scores of height, weight, BMI and head circumference (Sempé, Nellhaus, Rolland-Cachera), growth curves, target height, growth velocity, bone age, and the paragraph of the letter, in French or English (`js/biometry-core.js`, `js/biometry-ui.js`) |
 | `docs/patient.html` | Patient interface |
 | `docs/guide.html`, `docs/about.html` | Guide and description |
 | `genotree/index.html` | GenoTree, built from `genotree-src/`: choice of tool |
 | `genotree/tool.html` | GenoTree: clinician interface (menu bar: *Interface médecin (v2)* / *Clinician interface (v2)*) |
 | `genotree/medecin.html` | Former address: it forwards to `genotree/tool.html` |
-| `genotree/questionnaire.html` | GenoTree: patient questionnaire |
-| `genotree/biometrie.html` | GenoTree: growth assessment |
+| `genotree/questionnaire.html` | Former address (GenoTree's patient questionnaire, removed): it forwards to the patient interface |
+| `genotree/biometrie.html` | Former address (GenoTree's growth assessment, moved): it forwards to `biometrie.html` |
 | `docs/user-interface.html` | Former address: it forwards to the patient interface |
 
 Every page has the same menu bar: *Accueil* (home page) · *Interface médecin* (`tool.html`) · *Interface patient* · *Interface médecin (v2)* (`genotree/tool.html`) · *Guide* · *À propos* (in English: *Home · Clinician interface · Patient interface · Clinician interface (v2) · Guide · About*). The link of the page being shown is highlighted.
@@ -64,7 +66,7 @@ GenoTree is a second, newer interface, written in React. Its source code is in `
 
 GitHub compiles it: on every push to `master`, the GitHub Action `.github/workflows/pages.yml` builds `genotree-src/` and publishes the site, with GenoTree served as `genotree/`. On a pull request, the Action only builds, to check it. Once, in the repository settings: *Settings → Pages → Build and deployment → Source: GitHub Actions*.
 
-As in the rest of GeneTree, there is no server. The features of GenoTree's server version (accounts, pedigree library, clinical centres, sending the questionnaire to a centre) are hidden, and the patient questionnaire ends with a file to download (`genotree-src/src/config/staticMode.js`).
+As in the rest of GeneTree, there is no server. The features of GenoTree's server version (accounts, pedigree library, clinical centres) are hidden (`genotree-src/src/config/staticMode.js`).
 
 To work on it on your computer (Node 20 or later):
 
