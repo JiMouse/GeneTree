@@ -17,15 +17,22 @@ async function test(name, fn) {
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
-  for (const [from, to] of [['', ''], ['index.html', ''], ['tool.html', 'tool.html'], ['tool.html?from=genetree', 'tool.html'], ['medecin.html', 'tool.html'],
+  for (const [from, to] of [['', 'tool.html'], ['index.html', 'tool.html'], ['tool.html', 'tool.html'], ['tool.html?from=genetree', 'tool.html'], ['medecin.html', 'tool.html'],
     ['questionnaire.html', 'docs/patient.html'], ['biometrie.html', 'biometrie.html']])
-    await test('genotree/' + from + ' -> ' + (to || 'the home page'), async () => {
+    await test('genotree/' + from + ' -> ' + to, async () => {
       await page.goto(base + 'biometrie.html');
       await page.evaluate(() => localStorage.setItem('genetree_to_genotree', '{"at":1,"rows":[{"Name":"X"}]}'));
       errors.length = 0;
       await page.goto(base + 'genotree/' + from);
       await page.waitForURL(u => !u.pathname.includes('/genotree/'), { waitUntil: 'load', timeout: 15000 });
       assert.strictEqual(page.url(), base + to);
+      if (to === 'tool.html') {
+        await page.waitForFunction(() => window.gtView);
+        assert.ok(await page.evaluate(() => gtView.drawMode()), 'the drawing mode, the closest to GenoTree');
+        await page.evaluate(() => gtView.set({ draw: false }));
+        await page.reload({ waitUntil: 'load' });
+        assert.ok(!(await page.evaluate(() => gtView.drawMode())), 'turned off, it stays off after a reload');
+      }
       assert.strictEqual(await page.evaluate(() => localStorage.getItem('genetree_to_genotree')), null, 'nothing left in the browser');
       assert.deepStrictEqual(errors, []);
     });
