@@ -14,6 +14,34 @@
 		ptree.selected_names = function() { return selected.map(function(d) { return d.data.name; }); };
 		var people = node.filter(function(d) { return !d.data.hidden; });
 
+		// the people selected shown (their box); one person: his/her floating menu and editor, as a click
+		function show(many) {
+			d3.selectAll('.indi_rect').style('opacity', 0);
+			if(selected.length > 1 || many)
+				d3.selectAll('.indi_rect').filter(function(x) { return selected.indexOf(x) >= 0; }).style('opacity', 0.5);
+		}
+		function open(d, g) {
+			selected = [d];
+			show(false);
+			// the floating menu (and the editor docked beside the drawing), or the editor alone
+			if(opts.edit) {
+				if(useMenu) NodeMenu.open(opts, d, g);
+				if(!useMenu || gtNodes.isDocked(opts)) gtNodes.editPerson(opts, d);
+			}
+		}
+		// for the keyboard and the box (below): the drawing shown now
+		gtNodes.current = {
+			opts: opts,
+			selected: function() { return selected.slice(); },
+			select: function(list) { selected = list.slice(); show(true); },
+			open: function(d) {
+				var g = people.filter(function(x) { return x === d; }).node();
+				if(g) open(d, g);
+			},
+			people: function() { return people.data(); }
+		};
+		if(opts.edit && !opts.preview) boxSelect(opts, people);
+
 		// the box behind a person: shown under the mouse, and for the people selected
 		node.filter(function(d) { return !d.data.hidden || opts.DEBUG; }).append('rect')
 			.attr('class', 'indi_rect')
@@ -32,19 +60,12 @@
 					NodeMenu.link(d);
 					return;
 				}
-				var many = e.ctrlKey || e.metaKey;
-				if(e.ctrlKey) {
+				var many = e.ctrlKey || e.metaKey || e.shiftKey;
+				if(many) {
 					var at = selected.indexOf(d);
 					if(at < 0) selected.push(d); else selected.splice(at, 1);
-				} else selected = [d];
-				d3.selectAll('.indi_rect').style('opacity', 0);
-				if(selected.length > 1 || many)
-					d3.selectAll('.indi_rect').filter(function(x) { return selected.indexOf(x) >= 0; }).style('opacity', 0.5);
-				// the floating menu (and the editor docked beside the drawing), or the editor alone
-				if(opts.edit && !many) {
-					if(useMenu) NodeMenu.open(opts, d, this);
-					if(!useMenu || gtNodes.isDocked(opts)) gtNodes.editPerson(opts, d);
-				}
+					show(true);
+				} else open(d, this);
 			})
 			.on('dblclick', function(d) {		// the editor at once, without zooming the drawing
 				if(!opts.edit) return;
@@ -64,6 +85,94 @@
 			});
 	};
 
+	// Shift + drag on the drawing: a box; the people in it are added to the selection (as GenoTree does), to be moved
+	// together or deleted with the Delete key
+	function boxSelect(opts, people) {
+		var svg = document.querySelector('#' + opts.targetDiv + ' > svg');
+		if(!svg || svg.__gtBox) return;
+		svg.__gtBox = true;
+		var start = null, box = null;
+		svg.addEventListener('mousedown', function(e) {
+			if(!e.shiftKey || e.button || !gtNodes.current) return;
+			e.preventDefault();
+			start = {x: e.clientX, y: e.clientY};
+			box = document.createElement('div');
+			box.className = 'gt-select-box';
+			document.body.appendChild(box);
+		});
+		window.addEventListener('mousemove', function(e) {
+			if(!start) return;
+			var x = Math.min(start.x, e.clientX), y = Math.min(start.y, e.clientY);
+			box.style.left = x + 'px'; box.style.top = y + 'px';
+			box.style.width = Math.abs(e.clientX - start.x) + 'px'; box.style.height = Math.abs(e.clientY - start.y) + 'px';
+		});
+		window.addEventListener('mouseup', function(e) {
+			if(!start) return;
+			var r = {x0: Math.min(start.x, e.clientX), x1: Math.max(start.x, e.clientX), y0: Math.min(start.y, e.clientY), y1: Math.max(start.y, e.clientY)};
+			start = null;
+			box.remove();
+			if(r.x1 - r.x0 < 4 && r.y1 - r.y0 < 4) return;		// a click, not a box
+			var cur = gtNodes.current, list = cur.selected();
+			d3.selectAll('#' + cur.opts.targetDiv + ' .diagram > g').each(function(d) {
+				if(!d || !d.data || d.data.hidden || d.data.no_children || list.indexOf(d) >= 0) return;
+				var s = this.querySelector('path');
+				if(!s) return;
+				var b = s.getBoundingClientRect(), cx = b.x + b.width/2, cy = b.y + b.height/2;
+				if(cx >= r.x0 && cx <= r.x1 && cy >= r.y0 && cy <= r.y1) list.push(d);
+			});
+			if(typeof NodeMenu !== 'undefined' && NodeMenu.close) NodeMenu.close();
+			cur.select(list);
+		});
+	}
+
+	// The keyboard on the drawing (as in GenoTree), when no field has the focus:
+	//   Delete / Backspace   the people selected deleted (as the menu deletes: the index case and his/her ancestors kept)
+	//   ↑ the father, Shift+↑ the mother, ↓ the first child (Shift+↓: all the children selected), ← → the brothers
+	//   and sisters, in their order on the drawing: the person reached opens as by a click
+	//   Esc                  the selection emptied
+	$(document).on('keydown', function(e) {
+		var cur = gtNodes.current, t = e.target;
+		if(!cur || !cur.opts.edit || e.ctrlKey || e.metaKey || e.altKey) return;
+		if(t && (/^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(t.tagName) || t.isContentEditable)) return;
+		if($('.ui-dialog:visible').not('.nm-docked').length) return;		// a window open (only the docked editor allowed)
+		if(typeof NodeMenu !== 'undefined' && NodeMenu.isLinking && NodeMenu.isLinking()) return;
+		if(!document.getElementById(cur.opts.targetDiv) || !$('#' + cur.opts.targetDiv).is(':visible')) return;
+		var sel = cur.selected().filter(function(d) { return d.data && !d.data.hidden; });
+		if(e.key === 'Escape' && sel.length > 1) { cur.select([]); return; }
+		if(e.key === 'Delete' || e.key === 'Backspace') {
+			if(!sel.length) return;
+			e.preventDefault();
+			var opts = cur.opts, dataset = ptree.copy_dataset(gtHistory.current(opts));
+			if(typeof NodeMenu !== 'undefined' && NodeMenu.close) NodeMenu.close();
+			ptree.delete_person(opts, dataset, sel.map(function(d) { return d.data.name; }), function(o, ds) {
+				o.dataset = ds;
+				ptree.rebuild(o);
+				$(document).trigger('fhChange', [o]);
+			});
+			return;
+		}
+		if(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].indexOf(e.key) < 0 || sel.length !== 1) return;
+		var me = sel[0], ds = gtHistory.current(cur.opts), all = cur.people();
+		var drawn = function(name) { return all.filter(function(d) { return d.data.name === name; })[0]; };
+		var byX = function(list) { return list.map(function(p) { return drawn(p.name); }).filter(Boolean).sort(function(a, b) { return a.x - b.x; }); };
+		var target = null;
+		if(e.key === 'ArrowUp') {
+			var pr = family.realParents(ds, family.get(ds, me.data.name));
+			target = pr && drawn(pr[e.shiftKey ? 1 : 0]);
+		} else if(e.key === 'ArrowDown') {
+			var kids = byX(family.childrenOf(ds, me.data.name));
+			if(e.shiftKey && kids.length) { e.preventDefault(); if(NodeMenu.close) NodeMenu.close(); cur.select(kids); return; }
+			target = kids[0];
+		} else {
+			var p = family.get(ds, me.data.name), sibs = family.realParents(ds, p) ? byX(family.siblingsOf(ds, p).concat([p])) : [];
+			var at = sibs.indexOf(me);
+			target = at < 0 ? null : sibs[at + (e.key === 'ArrowLeft' ? -1 : 1)];
+		}
+		if(!target) return;
+		e.preventDefault();
+		cur.open(target);
+	});
+
 	// open the editor of a person (d: node of the drawing)
 	gtNodes.editPerson = function(opts, d) {
 		if(typeof opts.edit === 'function')
@@ -74,6 +183,7 @@
 
 	// consultand and carriers (js/person-form.js saves them as the switches: true, or absent)
 	var MARKS = ['consultand', 'carrier', 'obligate'];
+	var CHOICES = ['copy_number', 'gender_identity', 'donor_type'];	// lists of the editor (js/person-form.js)
 
 	// the floating menu is used when the drawing can be edited, the page loads js/node-menu.js
 	// and opts.node_menu is set (the tool page); otherwise a click opens the editor
@@ -232,6 +342,15 @@
 			     (p[attr] ? " checked" : "") + "><span>" + esc(lang['ed_' + attr]) + "</span></label>";
 		});
 		h += "</div>";
+		// the copy number of a carrier; gender identity and ART role (as in GenoTree), drawn beside the symbol
+		function choice(key, values, cls) {
+			var out = "<label class='nm-field " + (cls || '') + "'><span>" + esc(lang['ed_' + key]) + "</span><select class='nm-input' id='id_" + key + "' name='" + key + "'>" +
+			          "<option value=''>" + esc(lang.ed_none) + "</option>";
+			values.forEach(function (v) { out += "<option value='" + v + "'" + (p[key] === v ? " selected" : "") + ">" + esc(lang['ed_' + v]) + "</option>"; });
+			return out + "</select></label>";
+		}
+		h += choice('copy_number', ['het', 'hom', 'compound_het'], 'nm-copy');
+		h += "<div class='nm-grid2'>" + choice('gender_identity', ['TM', 'TF', 'NB', 'GNC']) + choice('donor_type', ['egg', 'sperm', 'embryo', 'surrogate']) + "</div>";
 
 		// age at diagnosis
 		var exclude = ["children", "name", "parent_node", "top_level", "id", "noparents",
@@ -239,6 +358,7 @@
 			           "yob", "mztwin", "dztwin", "famid", "civil_name", "last_name", "first_name", "dbirth"];
 		$.merge(exclude, switches);
 		$.merge(exclude, MARKS);
+		$.merge(exclude, CHOICES);
 h += "<div class='nm-section'>" + esc(lang.diagnosticAge) + "</div><div class='nm-diseases'>";
 		// the diseases of the person first
 		var rows = {filled: '', empty: ''};
@@ -360,6 +480,11 @@ h += "<div class='nm-section'>" + esc(lang.diagnosticAge) + "</div><div class='n
 		$('#id_carrier, #id_obligate').on('change', function() {
 			if (this.checked) $(this.id === 'id_carrier' ? '#id_obligate' : '#id_carrier').prop('checked', false);
 		});
+		// the copy number: for a carrier (or a value already given)
+		var copyShown = function () { $('#node_properties .nm-copy').toggle($('#id_carrier').is(':checked') || $('#id_obligate').is(':checked') || !!$('#id_copy_number').val()); };
+		$('#id_carrier, #id_obligate').on('change', copyShown);
+		copyShown();
+		$('#node_properties select[name]').on('change', function() { personForm.save(opts); });
 		$('#node_properties input[type=radio], #node_properties input[type=checkbox], #node_properties input[type=text], #node_properties input[type=number]').change(function() {
 			readIdentity();
 			if (this.name === 'sex' && this.value !== p.sex && changeSex(this.value)) return;
