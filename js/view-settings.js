@@ -18,12 +18,21 @@
 // twice when that removes a crossing; the legend of the diseases on the drawing; the horizontal spacing. Kept in
 // localStorage 'genetree_drawing', given to the drawing as options of js/pedigree.js (window.opts).
 //
+// In the drawing mode, the free text and the clinical history open each in a window over the drawing (the buttons
+// #popFreeText and #popStory above the drawing, shown in that mode only), without leaving it: the part itself is moved into
+// the window, and back to its place when the window closes.
+//
+// The tabs CanRisk and NeuroDev of "Ajouter des informations à un individu" (section "Fiche" of the menu): each shown
+// or hidden, kept in localStorage 'genetree_tabs'. A tab hidden keeps its values (js/indexWidgets.js).
+//
 //   gtView.get()                 {freetext, table, pedigree, story, draw}
 //   gtView.set(changes)          some of these changed, the page shown again, the choice saved
 //   gtView.drawMode()            true in the drawing mode
 //   gtView.drawingHeight()       the height of the drawing in the drawing mode (js/main_front.js, PedigreeArea)
-//   gtView.drawing()             {generation_numbers, sort_by_birth, draw_twice, show_legend, spacing}
+//   gtView.drawing()             {generation_numbers, sort_by_birth, draw_twice, show_legend, spacing, hide_names}
 //   gtView.setDrawing(changes)   some of these changed, the family drawn again (no Undo step), the choice saved
+//   gtView.pop(part)             'freetext' | 'story': its window opened (drawing mode), closed if it is open
+//   gtView.tabs()                {canrisk, neurodev}; gtView.setTabs(changes)
 var gtView = (function ($) {
 	'use strict';
 
@@ -48,7 +57,7 @@ var gtView = (function ($) {
 
 	// ---- the drawing ----
 	var DRAW_KEY = 'genetree_drawing';
-	var DRAW_DEFAULT = {generation_numbers: false, sort_by_birth: true, draw_twice: true, show_legend: true, spacing: 1};
+	var DRAW_DEFAULT = {generation_numbers: false, sort_by_birth: true, draw_twice: true, show_legend: true, spacing: 1, hide_names: false};
 	var drawing = (function () {
 		var d = $.extend({}, DRAW_DEFAULT);
 		try {
@@ -79,6 +88,55 @@ var gtView = (function ($) {
 			else this.value = Math.round(drawing[k] * 100);
 		});
 		$('#viewSpacingValue').text(Math.round(drawing.spacing * 100) + ' %');
+	}
+
+	// ---- the tabs of the person's box ----
+	var TABS_KEY = 'genetree_tabs';
+	var tabs = {canrisk: true, neurodev: true};
+	try {
+		var savedTabs = JSON.parse(localStorage.getItem(TABS_KEY) || '{}');
+		Object.keys(tabs).forEach(function (k) { if (typeof savedTabs[k] === 'boolean') tabs[k] = savedTabs[k]; });
+	} catch (e) {}
+	function setTabs(changes) {
+		$.extend(tabs, changes);
+		try { localStorage.setItem(TABS_KEY, JSON.stringify(tabs)); } catch (e) {}
+		showTabBoxes();
+		$(document).trigger('gtTabsChanged');
+		return tabs;
+	}
+	function showTabBoxes() {
+		$('#viewPanel input[data-gt-tab]').each(function () { this.checked = !!tabs[this.getAttribute('data-gt-tab')]; });
+	}
+
+	// ---- the windows of the drawing mode ----
+	var POPS = {
+		freetext: {part: '#freeTextBlock', title: 'viewFreeText', button: '#popFreeText', at: 'left+8 top+36', focus: '#freeText'},
+		story: {part: '#storyBlock', title: 'viewStory', button: '#popStory', at: 'left+8 bottom-8'}
+	};
+	function closePop(k) { if (POPS[k].win) POPS[k].win.dialog('close'); }
+	function pop(k) {
+		var o = POPS[k];
+		if (!o) return;
+		if (o.win) { closePop(k); return; }
+		if (!state.draw) return;
+		if (window.NodeMenu) NodeMenu.close();		// it would stay over the window
+		var part = $(o.part), place = $('<span hidden></span>').insertBefore(part);
+		o.win = $('<div class="gt-pop"></div>').append(part);
+		o.win.dialog({
+			title: (window.lang && lang[o.title]) || '',
+			dialogClass: 'nm-editor gt-pop-window',
+			width: Math.min(620, $(window).width() - 20),
+			height: Math.min(k === 'story' ? 280 : 330, $(window).height() - 40),
+			position: {my: k === 'story' ? 'left bottom' : 'left top', at: o.at, of: '#pedigrees', collision: 'fit'},
+			close: function () {
+				place.replaceWith(part);
+				o.win.dialog('destroy').remove();
+				o.win = null;
+				$(o.button).attr('aria-pressed', 'false').removeClass('active');
+			}
+		});
+		$(o.button).attr('aria-pressed', 'true').addClass('active');
+		if (o.focus) $(o.focus).trigger('focus');
 	}
 
 	// the classes of <body> (css/main.css hides the parts), the boxes of the menu, the "Export ..." menu
@@ -119,6 +177,7 @@ var gtView = (function ($) {
 			state.draw = false;		// another part ticked: no longer the pedigree alone
 		}
 		save();
+		if (!state.draw) Object.keys(POPS).forEach(closePop);		// the parts back in the page
 		showParts();
 		if (state.draw && !before.draw) window.scrollTo(0, 0);
 		if (state.pedigree && (!before.pedigree || state.draw !== before.draw || state.table !== before.table))
@@ -153,6 +212,14 @@ var gtView = (function ($) {
 			set(c);
 		});
 		$('#viewDrawMode').on('change', function () { set({draw: this.checked}); });
+		$('#popFreeText').on('click', function () { pop('freetext'); });
+		$('#popStory').on('click', function () { pop('story'); });
+		showTabBoxes();
+		$('#viewPanel input[data-gt-tab]').on('change', function () {
+			var c = {};
+			c[this.getAttribute('data-gt-tab')] = this.checked;
+			setTabs(c);
+		});
 		showDrawing();
 		$('#viewPanel input[data-gt-draw][type=checkbox]').on('change', function () {
 			var c = {};
@@ -182,6 +249,9 @@ var gtView = (function ($) {
 		drawMode: function () { return !!state.draw; },
 		drawing: function () { return $.extend({}, drawing); },
 		setDrawing: setDrawing,
+		pop: pop,
+		tabs: function () { return $.extend({}, tabs); },
+		setTabs: setTabs,
 		drawingHeight: drawingHeight
 	};
 })(jQuery);

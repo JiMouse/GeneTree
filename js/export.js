@@ -219,7 +219,7 @@
 		if(!svg) return;
 		var dataset = o.dataset || [], title = '';
 		var proband = $.grep(dataset, function(p){ return p.proband; })[0];
-		if(proband && proband.civil_name) title = String(proband.civil_name);
+		if(proband && proband.civil_name && !opts.hide_names) title = String(proband.civil_name);
 		var d = new Date(), pad2 = function(n){ return (n < 10 ? '0' : '') + n; };
 		var date = pad2(d.getDate()) + '/' + pad2(d.getMonth()+1) + '/' + d.getFullYear();
 		var header = $('<div class="print-header"></div>').text((title ? title + ' — ' : '') + date);

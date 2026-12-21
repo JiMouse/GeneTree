@@ -432,6 +432,19 @@
 		     "<i class='fa fa-plus' aria-hidden='true'></i></button></div>" +
 		     "<button type='button' class='nm-btn nm-full' id='id_gene_panel' title='" + esc(gtNodes.PANEL_GENES.join(', ')) + "'>" + esc(lang.ed_gene_panel) + "</button></div>";
 
+		// height, weight and head circumference, with their standard deviations (js/biometry-core.js) on the day they
+		// were measured. hgt and wgt are those of the CanRisk tab.
+		h += "<div class='nm-section'>" + esc(lang.ed_measures) + "</div><div class='nm-grid3' id='id_measures'>";
+		[['hgt', lang.ed_hgt, 30, 230], ['wgt', lang.ed_wgt, 0.3, 300], ['hc', lang.ed_hc, 20, 70]].forEach(function (m) {
+			h += "<label class='nm-field'><span>" + esc(m[1]) + "</span>" +
+			     "<input class='nm-input nm-measure' type='number' step='any' id='id_" + m[0] + "' name='" + m[0] + "' min='" + m[2] + "' max='" + m[3] + "' value='" + esc(p[m[0]]) + "'>" +
+			     "<b class='nm-ds' data-for='" + m[0] + "'></b></label>";
+		});
+		h += "</div><label class='nm-field' id='id_measured_row'><span>" + esc(lang.ed_measured_on) + "</span>" +
+		     "<input class='nm-input' type='date' id='id_measured_on' value='" + esc(p.measured_on) + "'></label>" +
+		     "<div class='nm-ds-note' id='id_ds_note'></div>";
+		$.merge(exclude, ['hgt', 'wgt', 'hc', 'bmi', 'measured_on']);
+
 		$.merge(exclude, switches);
 		$.merge(exclude, MARKS);
 		$.merge(exclude, CHOICES);
@@ -460,6 +473,32 @@
 
 		$('#node_properties').html(h);
 		$('#node_properties').dialog('open');
+
+		// the standard deviations shown, from what the fields say
+		$('#id_wgt').data('was', p.wgt);
+		function showSD() {
+			var r = gtNodes.measureSD({sex: $('#id_sex input:checked').val(), hgt: $('#id_hgt').val(), wgt: $('#id_wgt').val(), hc: $('#id_hc').val(),
+				dbirth: $('#id_dbirth').val(), yob: $('#id_yob').val(), age: $('#id_age').val(), status: $('#id_status input:checked').val(),
+				measured_on: $('#id_measured_on').val()});
+			$('#id_measures .nm-ds').each(function () {
+				var v = r.sd[$(this).attr('data-for')];
+				$(this).text(v === null || v === undefined ? '' : (r.approx ? '≈ ' : '') + sdText(v)).toggleClass('nm-ds-out', Math.abs(v) >= 2);
+			});
+			var any = $('#id_measures input').filter(function () { return this.value !== ''; }).length > 0;
+			$('#id_measured_row').toggle(any);
+			$('#id_ds_note').text(any ? [r.bmi ? lang.ed_bmi + ' ' + decimal(r.bmi.toFixed(1)) + (r.sd.bmi === null ? '' : ' (' + (r.approx ? '≈ ' : '') + sdText(r.sd.bmi) + ')') : '',
+				r.reason ? lang['ed_ds_' + r.reason] : r.approx ? lang.ed_ds_approx : ''].filter(Boolean).join(' · ') : '');
+		}
+		function decimal(t) { return window.GT_LANG === 'eng' ? t : t.replace('.', ','); }
+		function sdText(v) { return decimal(GTBio.formatSD(v, lang.ed_ds)); }
+		// a measurement typed: made today, unless another day is said
+		$('#id_measures input').on('input', function () {
+			if (!$('#id_measured_on').val()) $('#id_measured_on').val(gtNodes.today());
+			showSD();
+		});
+		$('#id_measured_on, #id_dbirth, #id_yob, #id_age').on('input change', showSD);
+		$('#id_measured_on').on('change', function () { personForm.save(opts); });
+		showSD();
 
 		$('#id_more_info').on('click', function () {
 			// added on the drawing a moment ago: the Id. of the person may have changed, the field has the one drawn
@@ -714,6 +753,44 @@
 		});
 		return;
     }
+
+	// ---------- height, weight, head circumference ----------
+
+	gtNodes.today = function () {
+		var d = new Date(), two = function (n) { return (n < 10 ? '0' : '') + n; };
+		return d.getFullYear() + '-' + two(d.getMonth() + 1) + '-' + two(d.getDate());
+	};
+	// Standard deviations (French references, js/biometry-core.js) at the age of the day of the measurements (today
+	// without a day). From the full date of birth; else from the year or the age, to about six months: approx. The
+	// weight and the BMI of an adult have none (the references stop at 18), the height and the head are compared with 18.
+	//   -> {sd: {hgt, wgt, hc, bmi}, bmi, approx, reason: 'sex' | 'age' | null}
+	gtNodes.measureSD = function (m) {
+		var out = {sd: {hgt: null, wgt: null, hc: null, bmi: null}, bmi: null, approx: false, reason: null};
+		var n = function (v) { v = parseFloat(String(v === undefined || v === null ? '' : v).replace(',', '.')); return v > 0 ? v : null; };
+		var hgt = n(m.hgt), wgt = n(m.wgt), hc = n(m.hc);
+		out.bmi = GTBio.calcBMI(wgt, hgt) || null;
+		if (!hgt && !wgt && !hc) return out;
+		if (m.sex !== 'M' && m.sex !== 'F') { out.reason = 'sex'; return out; }
+		var day = /^\d{4}-\d\d-\d\d$/.test(m.measured_on || '') ? m.measured_on : gtNodes.today();
+		var full = /^(\d\d)\/(\d\d)\/(\d{4})$/.exec($.trim(m.dbirth || '')), year = parseInt(m.yob, 10), years = null, age;
+		if (full) {
+			age = GTBio.calcAge(full[3] + '-' + full[2] + '-' + full[1], day);
+			years = age && age.decimal;
+		} else {
+			out.approx = true;
+			if (year > 1850) {
+				if (String(year) === day.slice(0, 4)) years = null;		// born that year: the month matters too much
+				else { age = GTBio.calcAge(year + '-07-01', day); years = age && age.decimal; }
+			} else if (String(m.status) !== '1' && n(m.age)) years = n(m.age) + 0.5;
+		}
+		if (years === null || years === undefined) { out.reason = 'age'; return out; }
+		if (years >= 18.5) out.approx = false;		// the same reference whatever the month
+		var sd = function (table, v) { return v ? GTBio.computeSD(GTBio.REFS[table][m.sex], years, v) : null; };
+		out.sd.hgt = sd('height', hgt);
+		out.sd.hc = sd('hc', hc);
+		if (years < 19) { out.sd.wgt = sd('weight', wgt); out.sd.bmi = sd('bmi', out.bmi); }
+		return out;
+	};
 
 	// ---------- diseases typed in the editor ----------
 

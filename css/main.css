@@ -385,7 +385,16 @@ body.gt-view-draw .gt-pedigree-heading { display: none !important; }
 body.gt-view-draw .navbar.header { margin-bottom: 8px; }
 body.gt-view-draw .gt-topbar { margin-bottom: 0; }
 body.gt-view-draw #pedigreeButtons { padding-top: 6px !important; padding-bottom: 6px; }
-#viewPanel { padding: 4px 14px 10px; min-width: 260px; max-width: 320px; font-size: 13px; color: #334155; }
+/* the drawing mode: the free text and the clinical history, each in a window (gtView.pop) */
+.gt-pop-buttons { display: none; }
+body.gt-view-draw .gt-pop-buttons { display: inline; }
+.gt-pop [data-gt-section] { margin: 0; padding: 6px 0 0 !important; }
+#freeTextBlock.row, #storyBlock.row { min-width: 0; }
+body .gt-pop #freeTextBlock, body .gt-pop #storyBlock { display: block !important; }
+.gt-pop #freeTextBlock > .col-sm-12 { padding: 0; }
+.gt-pop #title_story { display: none !important; }
+.gt-pop #story { padding: 0 4px !important; }
+#viewPanel { padding: 4px 14px 10px; min-width: 260px; max-width: 320px; max-height: calc(100vh - 110px); overflow-y: auto; font-size: 13px; color: #334155; }
 #viewPanel .gt-view-item { display: flex; align-items: center; gap: 8px; margin: 0; padding: 5px 0;
   font-weight: normal; cursor: pointer; }
 #viewPanel .gt-view-item input { margin: 0; }

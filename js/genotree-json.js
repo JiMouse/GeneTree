@@ -57,13 +57,104 @@
 		'carrier', 'obligate', 'obligate_carrier', 'consultand', 'copy_number', 'gene_copy_number', 'gender', 'gender_identity',
 		'sex_assigned_at_birth', 'donor_type', 'art_type', 'divorced', 'consanguineous', 'gene_tests', 'no_children',
 		'no_children_by_choice', 'comment', 'famid', 'affected', 'adopted_in', 'adopted_out', 'miscarriage', 'termination',
-		'stillbirth', 'canrisk'];
+		'stillbirth', 'canrisk', 'height', 'weight'];
 	var COPY = {heterozygous: 'het', homozygous: 'hom', compound_heterozygous: 'compound_het', het: 'het', hom: 'hom', compound_het: 'compound_het'};
 	var COPY_MCP = {het: 'heterozygous', hom: 'homozygous', compound_het: 'compound_heterozygous'};
 	var DONOR = {egg_donor: 'egg', sperm_donor: 'sperm', embryo_donor: 'embryo', surrogate: 'surrogate', egg: 'egg', sperm: 'sperm', embryo: 'embryo'};
 	var DONOR_MCP = {egg: 'egg_donor', sperm: 'sperm_donor', embryo: 'embryo_donor', surrogate: 'surrogate'};
-	// GenoTree's CanRisk questionnaire and the fields of GeneTree's CanRisk tab that hold the same number
-	var CANRISK = [['menarche_age', 'menarche'], ['menopause_age', 'menopause'], ['height_cm', 'hgt'], ['weight_kg', 'wgt']];
+	// GenoTree's CanRisk questionnaire (its "canrisk" object) and the fields of GeneTree's CanRisk and pathology tabs:
+	// a group of GeneTree's fields, those of GenoTree they come from, and the conversion each way. What cannot be
+	// said in the other (a pill taken, its duration unknown; alcohol "unknown") is left out, never guessed: it stays
+	// in the "canrisk" object, which is kept beside and written back.
+	var OC_YEARS = {'<1': '<1', '1-4': '2', '5-9': '7', '10-14': '12', '15+': '15'};		// the values of the pill's dialog
+	var MHT_TYPE = {estrogen: 'KnownEtype', combined: 'KnownCtype', other: 'KnownOthertype', unknown: 'Unknown'};
+	var BIRADS = {1: 'a', 2: 'b', 3: 'c', 4: 'd'};
+	function keyFor(map, v) { return Object.keys(map).filter(function (k) { return map[k] === v; })[0]; }
+	function numberPair(theirs, mine) {
+		return {mine: [mine], theirs: [theirs],
+			read: function (c) { var o = {}; if (has(c[theirs])) o[mine] = str(c[theirs]); return o; },
+			write: function (p) { var o = {}, n = parseFloat(str(p[mine]).replace(',', '.')); if (!isNaN(n)) o[theirs] = n; return o; }};
+	}
+	function yesNoPair(theirs, mine) {
+		return {mine: [mine], theirs: [theirs],
+			read: function (c) { var o = {}; if (c[theirs] === true) o[mine] = 'Y'; else if (c[theirs] === false) o[mine] = 'N'; return o; },
+			write: function (p) { var o = {}; if (p[mine] === 'Y') o[theirs] = true; else if (p[mine] === 'N') o[theirs] = false; return o; }};
+	}
+	var CANRISK = [
+		numberPair('menarche_age', 'menarche'), numberPair('menopause_age', 'menopause'),
+		numberPair('height_cm', 'hgt'), numberPair('weight_kg', 'wgt'),
+		{mine: ['oc_use'], theirs: ['ocp_ever', 'ocp_duration', 'ocp_recent'],
+			read: function (c) {
+				if (c.ocp_ever === false) return {oc_use: 'N'};
+				if (c.ocp_ever === true && OC_YEARS[c.ocp_duration]) return {oc_use: (c.ocp_recent === true ? 'C' : 'F') + ':' + OC_YEARS[c.ocp_duration]};
+				return {};
+			},
+			write: function (p) {
+				if (p.oc_use === 'N') return {ocp_ever: false};
+				var m = /^([CF])(?::(<?)(\d+))?/.exec(str(p.oc_use));
+				if (!m) return {};
+				var o = {ocp_ever: true, ocp_recent: m[1] === 'C'}, y = +m[3];		// the years of a CanRisk file too
+				if (m[3] !== undefined) o.ocp_duration = m[2] || y < 1 ? '<1' : y <= 4 ? '1-4' : y <= 9 ? '5-9' : y <= 14 ? '10-14' : '15+';
+				return o;
+			}},
+		{mine: ['mht_use', 'mht_use_yrs', 'mht_use_type'], theirs: ['ths_years', 'ths_recent', 'ths_type'],
+			read: function (c) {
+				if (!(+c.ths_years > 0)) return {};
+				if (c.ths_recent !== true) return {mht_use: 'F', mht_use_yrs: +c.ths_years};
+				return {mht_use: c.ths_type === 'estrogen' ? 'E' : 'C', mht_use_yrs: +c.ths_years, mht_use_type: MHT_TYPE[c.ths_type] || 'Unknown'};
+			},
+			write: function (p) {
+				if (!/^[FEC]/.test(str(p.mht_use))) return {};
+				var o = {ths_recent: str(p.mht_use).charAt(0) !== 'F'}, type = keyFor(MHT_TYPE, p.mht_use_type);
+				if (has(p.mht_use_yrs)) o.ths_years = +p.mht_use_yrs;
+				if (type) o.ths_type = type;
+				return o;
+			}},
+		{mine: ['alcohol'], theirs: ['alcohol_ever', 'alcohol_grams_day', 'alcohol_drinks'],
+			read: function (c) {
+				if (c.alcohol_ever === false) return {alcohol: 0};
+				return has(c.alcohol_grams_day) && !isNaN(+c.alcohol_grams_day) ? {alcohol: +c.alcohol_grams_day} : {};
+			},
+			write: function (p) {
+				if (!has(p.alcohol) || isNaN(+p.alcohol)) return {};
+				return +p.alcohol > 0 ? {alcohol_ever: true, alcohol_grams_day: +p.alcohol} : {alcohol_ever: false};
+			}},
+		{mine: ['mdensity'], theirs: ['birads'],
+			read: function (c) { var v = BIRADS[c.birads] || (/^[a-d]$/i.test(str(c.birads)) ? c.birads.toLowerCase() : ''); return v ? {mdensity: v} : {}; },
+			write: function (p) { var k = keyFor(BIRADS, p.mdensity); return k ? {birads: k} : {}; }},
+		yesNoPair('tubal_ligation', 'tl'), yesNoPair('endometriosis', 'endo'),
+		yesNoPair('oophorectomy', 'ovary2'), yesNoPair('mastectomy', 'mast2'),
+		{mine: ['er', 'pr', 'her2', 'ck14', 'ck56'].map(function (k) { return k + '_bc_pathology'; }), theirs: ['anapath'],
+			read: function (c) {
+				var o = {};
+				Object.keys(c.anapath || {}).forEach(function (k) { var v = {positif: 'P', negatif: 'N'}[c.anapath[k]]; if (v) o[k + '_bc_pathology'] = v; });
+				return o;
+			},
+			write: function (p) {
+				var a = {};
+				this.mine.forEach(function (k) { var v = {P: 'positif', N: 'negatif'}[p[k]]; if (v) a[k.replace('_bc_pathology', '')] = v; });
+				return Object.keys(a).length ? {anapath: a} : {};
+			}}
+	];
+	function canriskFields(c) {
+		var p = {};
+		CANRISK.forEach(function (g) { var o = g.read(c); Object.keys(o).forEach(function (k) { p[k] = o[k]; }); });
+		return p;
+	}
+	// the "canrisk" object as it was, the groups changed in GeneTree since written again (the others keep GenoTree's
+	// details: the drinks, a pill of unknown duration…)
+	function canriskOf(p) {
+		var c = (p.canrisk && typeof p.canrisk === 'object') ? JSON.parse(JSON.stringify(p.canrisk)) : {};
+		CANRISK.forEach(function (g) {
+			var was = g.read(c);
+			if (g.mine.every(function (k) { return str(was[k]) === str(p[k]); })) return;
+			g.theirs.forEach(function (k) { delete c[k]; });
+			var now = g.write(p);
+			Object.keys(now).forEach(function (k) { c[k] = now[k]; });
+		});
+		return c;
+	}
+	function bmiOf(hgt, wgt) { var h = parseFloat(hgt) / 100, w = parseFloat(wgt); return h > 0 && w > 0 ? (w / (h * h)).toFixed(2) : ''; }
 
 	// the cancers of the table: its key in French and in English, and their names (GeneTree's, GenoTree's, pedigree-mcp's)
 	var CANCERS = [
@@ -193,8 +284,15 @@
 			list(s.gene_tests).forEach(function (g) {
 				if (g && has(g.gene)) p[str(g.gene).toLowerCase().replace(/[^a-z0-9]+/g, '') + '_gene_test'] = {type: str(g.type || '-') || '-', result: str(g.result || '-') || '-'};
 			});
-			if (s.canrisk && typeof s.canrisk === 'object')
-				CANRISK.forEach(function (pair) { if (has(s.canrisk[pair[0]])) p[pair[1]] = str(s.canrisk[pair[0]]); });
+			if (s.canrisk && typeof s.canrisk === 'object') {
+				var cr = canriskFields(s.canrisk);
+				Object.keys(cr).forEach(function (k) { p[k] = cr[k]; });
+			}
+			// the measurements (GenoTree's NeuroDev tab: height, weight, and hc kept under its name): GeneTree has one
+			// height and one weight, those of the CanRisk questionnaire first
+			if (!has(p.hgt) && has(s.height)) p.hgt = str(s.height);
+			if (!has(p.wgt) && has(s.weight)) p.wgt = str(s.weight);
+			if (bmiOf(p.hgt, p.wgt)) p.bmi = bmiOf(p.hgt, p.wgt);		// written in the CanRisk file
 			if (s.no_children) { p.no_children = true; p.sex = 'U'; }
 			if (comment) p.comment = comment;
 			// the rest as it is (phenotype, neurodev, *_gene_test, canrisk, yod…)
@@ -296,7 +394,7 @@
 		'noparents', 'level', 'famid', 'affected', 'Option', 'miscarriage', 'termination', 'stillbirth', 'ectopic', 'mztwin',
 		'dztwin', 'adopted_in', 'adopted_out', 'adoption_type', 'consultand', 'obligate', 'carrier', 'copy_number',
 		'gender_identity', 'donor_type', 'ashkenazi', 'canrisk', 'divorced', 'consanguineous', 'comment', 'phenotype',
-		'neurodev', 'Position', 'yod', 'no_children', 'hidden', 'id', 'parent', 'parent_node', 'children'].concat(CANRISK.map(function (c) { return c[1]; }));
+		'neurodev', 'Position', 'yod', 'no_children', 'hidden', 'id', 'parent', 'parent_node', 'children', 'bmi'].concat([].concat.apply([], CANRISK.map(function (g) { return g.mine; })));
 
 	// "56, 62", "44, ?" -> [56, 62], [44, undefined]
 	function ages(v) { return str(v).split(',').map(function (a) { return num(a.trim()); }); }
@@ -379,10 +477,11 @@
 				o[k] = {type: t.type, result: t.result};
 			});
 			if (tests.length) o.gene_tests = tests;
-			// GenoTree's CanRisk questionnaire: what it was, with the numbers of GeneTree's CanRisk tab
-			var cr = (p.canrisk && typeof p.canrisk === 'object') ? JSON.parse(JSON.stringify(p.canrisk)) : {};
-			CANRISK.forEach(function (pair) { if (has(p[pair[1]]) && num(p[pair[1]]) !== undefined) cr[pair[0]] = num(p[pair[1]]); });
+			// GenoTree's CanRisk questionnaire: what it was, with what GeneTree's CanRisk and pathology tabs say now
+			var cr = canriskOf(p);
 			if (Object.keys(cr).length) o.canrisk = cr;
+			if (parseFloat(p.hgt) > 0) o.height = parseFloat(p.hgt);
+			if (parseFloat(p.wgt) > 0) o.weight = parseFloat(p.wgt);
 			// divorce, consanguinity: GenoTree's flags (on the person; on the children of the couple)
 			if (has(p.divorced) && p.divorced !== false) o.divorced = true;
 			if (p.comment) o.comment = str(p.comment);
