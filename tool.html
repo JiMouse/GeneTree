@@ -54,6 +54,8 @@
 <link rel="preload" href="js/voice-dictation.js" as="script">
 	<link rel="preload" href="js/icd10.js" as="script">
 	<link rel="preload" href="js/fhir.js" as="script">
+	<link rel="preload" href="js/genotree-json.js" as="script">
+	<link rel="preload" href="js/checks.js" as="script">
 	<link rel="preload" href="js/folder-storage.js" as="script">
 	<link rel="preload" href="js/phenotype-core.js" as="script">
 	<link rel="preload" href="js/phenotype-letter.js" as="script">
@@ -136,6 +138,8 @@
 <script type="text/javascript" src="js/voice-dictation.js" defer></script>
 	<script type="text/javascript" src="js/icd10.js" defer></script>
 	<script type="text/javascript" src="js/fhir.js" defer></script>
+	<script type="text/javascript" src="js/genotree-json.js" defer></script>
+	<script type="text/javascript" src="js/checks.js" defer></script>
 	<script type="text/javascript" src="js/folder-storage.js" defer></script>
 
 	<!-- HPO signs and Orphanet diseases of each person -->
@@ -394,6 +398,14 @@
 									<div class="nm-section"><span id="viewModeTitle" class="lang"></span></div>
 									<label class="gt-view-item"><input type="checkbox" id="viewDrawMode"><span id="viewDrawModeText" class="lang"></span></label>
 									<p class="gt-view-hint"><span id="viewDrawModeHint" class="lang"></span></p>
+									<div class="nm-section"><span id="viewDrawingTitle" class="lang"></span></div>
+									<label class="gt-view-item"><input type="checkbox" data-gt-draw="generation_numbers"><span id="viewGenNumbers" class="lang"></span></label>
+									<label class="gt-view-item"><input type="checkbox" data-gt-draw="sort_by_birth"><span id="viewBirthOrder" class="lang"></span></label>
+									<label class="gt-view-item"><input type="checkbox" data-gt-draw="draw_twice"><span id="viewDrawTwice" class="lang"></span></label>
+									<label class="gt-view-item"><input type="checkbox" data-gt-draw="show_legend"><span id="viewLegend" class="lang"></span></label>
+									<label class="gt-view-item gt-view-range"><span id="viewSpacing" class="lang"></span>
+										<input type="range" min="60" max="200" step="10" data-gt-draw="spacing" aria-labelledby="viewSpacing">
+										<span id="viewSpacingValue"></span></label>
 								</div>
 							</div>
 						</li>
@@ -1130,6 +1142,8 @@
 								style="color:#fff;background-color: #337ab7;">GEDCOM</button>
 							<button id="exportFHIR" class="btn btn-block" type="button"
 								style="color:#fff;background-color: #337ab7;">FHIR (JSON)</button>
+							<button id="exportGenoTree" class="btn btn-block" type="button" title="GenoTree, pedigree-mcp 1.x"
+								style="color:#fff;background-color: #337ab7;">GenoTree / pedigree-mcp (JSON)</button>
 							<button id="exportPhenopacket" class="btn btn-block" type="button"
 								style="color:#fff;background-color: #337ab7;">Phenopacket (JSON)</button>
 							<button id="exportPhenotypeTsv" class="btn btn-block" type="button"

@@ -13,10 +13,17 @@
 //
 // The choice is kept in the browser (localStorage 'genetree_view').
 //
+// The drawing too (section "Dessin" of the menu, as GenoTree's "Paramètres globaux"): the generations numbered
+// I, II, III on the left; the brothers and sisters by year of birth (off: in the order of the table); a person drawn
+// twice when that removes a crossing; the legend of the diseases on the drawing; the horizontal spacing. Kept in
+// localStorage 'genetree_drawing', given to the drawing as options of js/pedigree.js (window.opts).
+//
 //   gtView.get()                 {freetext, table, pedigree, story, draw}
 //   gtView.set(changes)          some of these changed, the page shown again, the choice saved
 //   gtView.drawMode()            true in the drawing mode
 //   gtView.drawingHeight()       the height of the drawing in the drawing mode (js/main_front.js, PedigreeArea)
+//   gtView.drawing()             {generation_numbers, sort_by_birth, draw_twice, show_legend, spacing}
+//   gtView.setDrawing(changes)   some of these changed, the family drawn again (no Undo step), the choice saved
 var gtView = (function ($) {
 	'use strict';
 
@@ -37,6 +44,41 @@ var gtView = (function ($) {
 
 	function save() {
 		try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+	}
+
+	// ---- the drawing ----
+	var DRAW_KEY = 'genetree_drawing';
+	var DRAW_DEFAULT = {generation_numbers: false, sort_by_birth: true, draw_twice: true, show_legend: true, spacing: 1};
+	var drawing = (function () {
+		var d = $.extend({}, DRAW_DEFAULT);
+		try {
+			var saved = JSON.parse(localStorage.getItem(DRAW_KEY) || '{}');
+			Object.keys(DRAW_DEFAULT).forEach(function (k) {
+				if (typeof saved[k] === typeof DRAW_DEFAULT[k] && (k !== 'spacing' || (saved[k] >= 0.5 && saved[k] <= 2.5))) d[k] = saved[k];
+			});
+		} catch (e) {}
+		return d;
+	})();
+	function setDrawing(changes) {
+		$.extend(drawing, changes);
+		try { localStorage.setItem(DRAW_KEY, JSON.stringify(drawing)); } catch (e) {}
+		showDrawing();
+		var o = window.opts;
+		if (!o) return drawing;
+		$.extend(o, drawing);
+		if (window.ptree && $('#' + o.targetDiv + ' > svg').length) {
+			$('#' + o.targetDiv).empty();
+			ptree.build(o);
+		}
+		return drawing;
+	}
+	function showDrawing() {
+		$('#viewPanel input[data-gt-draw]').each(function () {
+			var k = this.getAttribute('data-gt-draw');
+			if (this.type === 'checkbox') this.checked = !!drawing[k];
+			else this.value = Math.round(drawing[k] * 100);
+		});
+		$('#viewSpacingValue').text(Math.round(drawing.spacing * 100) + ' %');
 	}
 
 	// the classes of <body> (css/main.css hides the parts), the boxes of the menu, the "Export ..." menu
@@ -111,6 +153,16 @@ var gtView = (function ($) {
 			set(c);
 		});
 		$('#viewDrawMode').on('change', function () { set({draw: this.checked}); });
+		showDrawing();
+		$('#viewPanel input[data-gt-draw][type=checkbox]').on('change', function () {
+			var c = {};
+			c[this.getAttribute('data-gt-draw')] = this.checked;
+			setDrawing(c);
+		});
+		// the spacing: shown while the slider moves, the family drawn again when it is let go
+		$('#viewPanel input[data-gt-draw=spacing]').on('input', function () {
+			$('#viewSpacingValue').text(this.value + ' %');
+		}).on('change', function () { setDrawing({spacing: (+this.value || 100) / 100}); });
 		// the texts of the page (and the bar at the top) are in place: the drawing as tall as the window allows
 		$(window).on('load', function () { if (state.draw) redraw(false); });
 		// in the drawing mode, what is above or below the drawing may change (the bar at the top on two
@@ -128,6 +180,8 @@ var gtView = (function ($) {
 		get: function () { return $.extend({}, state); },
 		set: set,
 		drawMode: function () { return !!state.draw; },
+		drawing: function () { return $.extend({}, drawing); },
+		setDrawing: setDrawing,
 		drawingHeight: drawingHeight
 	};
 })(jQuery);
