@@ -18,7 +18,7 @@ GeneTree is an integrated tool for clinical geneticists and genetic counsellors,
 - **What the page shows** (*Affichage* menu of the bar at the top): the free text, the table, the pedigree and the clinical history are each shown or hidden, and the *Mode dessin* shows the pedigree alone, as tall as the window, without the title of the page, the editor of the person clicked docked on its right (as in GenoTree); the table's *Exporter …* menu then moves under the drawing. A hidden part is only hidden: the table, the drawing and the text stay in step. The choice is kept in the browser (`js/view-settings.js`).
 - **Format A4** (beside *Imprimer*): a compact drawing whose spacing is chosen for an A4 page in landscape: the tightest spacing with no label overlapping, names under the symbols and cut into short lines, generations spread over the height the page leaves free. The size of the text once printed is shown beside the button, flagged under 7 pt. The menu of *Imprimer* chooses the labels: names, Bennett numbers (II-3: generation in roman numerals, people numbered from left to right) or none, and hides the names GeneTree gave ("Oncle pat2", "Fils2-Tante pat9") unless *Masquer les noms par défaut* is unticked (on the screen too). A legend at the foot of the printed page gives the name and the diseases of the people with a disease or a comment only (the others keep their number, without an entry), and the comments hidden from the drawing (ticked when the numbers are chosen). The *Commentaires* button (beside *Format A4*) shows or hides the comments under the symbols. These choices are kept in the browser.
 - **Patient interface** ([docs/patient.html](https://jimouse.github.io/GeneTree/docs/patient.html)): a form the patient fills in before the consultation, on a computer or a phone, with the pedigree drawn beside it as they answer. It produces a GeneTree file that the patient sends to the practitioner, who opens it in the tool (and can export CanRisk from there).
-- **GenoTree** ([genotree/](https://jimouse.github.io/GeneTree/genotree/)): a second, newer interface, with its own clinician page, a more general patient questionnaire and a growth-assessment page. See [GenoTree](#genotree) below.
+- **GenoTree** ([genotree/](https://jimouse.github.io/GeneTree/genotree/)): a second, newer interface, with its own clinician page and a growth-assessment page (its patient questionnaire was removed in December 2026: `genotree/questionnaire.html` forwards to GeneTree's patient interface). See [GenoTree](#genotree) below.
 - **Guide** ([docs/guide.html](https://jimouse.github.io/GeneTree/docs/guide.html)) and **About** ([docs/about.html](https://jimouse.github.io/GeneTree/docs/about.html)) pages.
 
 ## Privacy
@@ -51,7 +51,7 @@ The institution that uses GeneTree remains responsible for the processing of the
 | `genotree/index.html` | GenoTree, built from `genotree-src/`: choice of tool |
 | `genotree/tool.html` | GenoTree: clinician interface (menu bar: *Interface médecin (v2)* / *Clinician interface (v2)*) |
 | `genotree/medecin.html` | Former address: it forwards to `genotree/tool.html` |
-| `genotree/questionnaire.html` | GenoTree: patient questionnaire |
+| `genotree/questionnaire.html` | Former address (GenoTree's patient questionnaire, removed): it forwards to the patient interface |
 | `genotree/biometrie.html` | GenoTree: growth assessment |
 | `docs/user-interface.html` | Former address: it forwards to the patient interface |
 
@@ -63,7 +63,7 @@ GenoTree is a second, newer interface, written in React. Its source code is in `
 
 GitHub compiles it: on every push to `master`, the GitHub Action `.github/workflows/pages.yml` builds `genotree-src/` and publishes the site, with GenoTree served as `genotree/`. On a pull request, the Action only builds, to check it. Once, in the repository settings: *Settings → Pages → Build and deployment → Source: GitHub Actions*.
 
-As in the rest of GeneTree, there is no server. The features of GenoTree's server version (accounts, pedigree library, clinical centres, sending the questionnaire to a centre) are hidden, and the patient questionnaire ends with a file to download (`genotree-src/src/config/staticMode.js`).
+As in the rest of GeneTree, there is no server. The features of GenoTree's server version (accounts, pedigree library, clinical centres) are hidden (`genotree-src/src/config/staticMode.js`).
 
 To work on it on your computer (Node 20 or later):
 

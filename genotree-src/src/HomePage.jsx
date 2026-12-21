@@ -50,17 +50,6 @@ const TOOLS = [
     available: true,
   },
   {
-    id: 'patient',
-    icon: (
-      <svg width="28" height="28" viewBox="0 0 32 32" fill="none">
-        <path d="M16 4C18.2 4 20 5.8 20 8C20 10.2 18.2 12 16 12C13.8 12 12 10.2 12 8C12 5.8 13.8 4 16 4Z" stroke="currentColor" strokeWidth="1.8"/>
-        <path d="M8 28C8 22.5 11.6 18 16 18C20.4 18 24 22.5 24 28" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/>
-        <path d="M4 14H10M7 11V17" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/>
-      </svg>
-    ),
-    available: true,
-  },
-  {
     id: 'biometric',
     icon: (
       <svg width="28" height="28" viewBox="0 0 32 32" fill="none">
