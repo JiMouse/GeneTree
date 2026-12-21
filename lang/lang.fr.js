@@ -528,6 +528,11 @@ var lang = {
     ed_sex:"Sexe",
     ed_status:"Statut",
     ed_pregnancy:"Grossesse et adoption",
+    // consultant(e) and carriers (Bennett): js/nodes.js, js/pedigree.js
+    ed_marks:"Consultant et porteur",
+    ed_consultand:"Consultant(e)",
+    ed_carrier:"Porteur(se)",
+    ed_obligate:"Porteur(se) obligatoire",
     ed_other:"Autres informations",
     name:"Nom",
     age:"Âge",
