@@ -1,5 +1,5 @@
 # Expressions cliniques reconnues dans un texte libre (signes HPO), par discipline.
-# Lu tel quel par GeneTree : une ligne modifiée ici suffit. GenoTree le copie à chaque compilation.
+# Lu tel quel par GeneTree : une ligne modifiée ici suffit.
 #
 #   HP:0001251 Ataxia = syndrome cérébelleux ; ataxie ; marche ataxique
 #   [code]     [libellé anglais de HPO, pour relire]  [expressions, séparées par « ; »]

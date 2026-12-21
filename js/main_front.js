@@ -712,21 +712,6 @@ $(document).ready(function() {
         ExportJSON(rows, familyIdentifier(rows));
     });
 
-    // The tree on screen opened in GenoTree (v2) in a new tab: the table's rows, as in the saved file, are
-    // left in the browser for GenoTree to read once, which removes them at once
-    // (genotree-src/src/utils/geneTreeHandoff.js). Nothing leaves the computer.
-    $( "#openGenoTree" ).click(function(event) {
-        event.stopPropagation();
-        let rows = JSON.parse(JSON.stringify(hot.getSourceData()));
-        try {
-            localStorage.setItem('genetree_to_genotree', JSON.stringify({ at: Date.now(), rows: rows }));
-        } catch (e) {
-            alert(lang.openGenoTree_failed);
-            return;
-        }
-        window.open('genotree/tool.html?from=genetree', '_blank');
-    });
-
     $( "#exportBOADICEA" ).click(function() {
         let myDeepClone = JSON.stringify(hot.getSourceData()),
             Tdata = withoutNoChildren(FormatToPedigreeJS(JSON.parse(myDeepClone)));

@@ -2,8 +2,7 @@
  * Geometry of the lines between people: partners, the line down to the children (the "rail"), each
  * child's line, twins, and Bennett's bar for a couple with no children ("SansEnfant" mark).
  *
- * Pure (no React, no DOM): shared by GeneTree's tool.html and GenoTree (genotree-src/src/renderer/
- * relationship-geometry.js re-exports it); relationship-renderer.jsx draws these segments, test-layout.mjs measures them.
+ * Pure (no React, no DOM): it came from GenoTree; js/pedigree.js draws these segments.
  *
  * A person drawn twice (Bennett, node.ghost): the line from the parents ends on the copy, which stands in
  * the sibship; ghostLinks() gives the dashed line joining the copy to the person.

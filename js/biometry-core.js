@@ -1,5 +1,5 @@
 // Growth assessment (biometrie.html): the French reference curves and the calculations.
-// Moved from GenoTree (genotree-src/src/config/biometricReferences.js), the values unchanged.
+// Moved from GenoTree, the values unchanged.
 //
 //   GTBio.REFS.height|weight|bmi|hc .M|.F   [{age, mean, sd}…] (years, cm / kg / kg/m²)
 //   GTBio.computeSD(table, age, value)       standard deviation score, the reference interpolated linearly

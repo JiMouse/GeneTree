@@ -8,7 +8,7 @@ const path = require('path');
 const { chromium, openTool } = require('./harness');
 
 const url = process.argv[2] || 'http://localhost:8000/GeneTree/tool.html';
-const EX = path.join(__dirname, '../../genotree-src/examples');
+const EX = path.join(__dirname, 'fixtures/genotree-examples');
 const MCP = path.join(__dirname, 'fixtures/pedigree-mcp-v1.json');
 let pass = 0, fail = 0;
 async function test(name, fn) {

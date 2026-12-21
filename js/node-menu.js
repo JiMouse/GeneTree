@@ -1,7 +1,7 @@
 // Floating menu of a person of the drawing (tool page).
 //
-// A click on a person opens a small card beside him/her, as in GenoTree
-// (genotree-src/src/components/FloatingNodeMenu.jsx): edit the details, add parents,
+// A click on a person opens a small card beside him/her, as in GenoTree:
+// edit the details, add parents,
 // a partner, a brother or sister, a son or daughter, a twin, a pregnancy (ongoing,
 // FCS, MFIU, IMG), link to an existing partner, delete. It replaced the small icons
 // pedigreejs showed on hover.
