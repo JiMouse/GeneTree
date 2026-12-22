@@ -307,8 +307,8 @@
 		return out;
 	};
 
-	// the drawing mode on the screen (js/view-settings.js): larger symbols, clearer lines, the partners closer
-	function roomy(opts) { return !!opts.draw_mode && !opts.compact; }
+	// the drawing of the tool page on the screen (js/view-settings.js, look): larger symbols, clearer lines, the partners closer
+	function roomy(opts) { return !!opts.roomy && !opts.compact; }
 
 	function draw_symbols(opts, node) {
 		var S = opts.symbol_size, people = node.filter(function(d) { return !d.data.hidden; });
@@ -484,7 +484,7 @@
 			unit = opts.symbol_size*opts.hgap;
 			offset = opts.symbol_size;
 			vy = function(g) { return (g+1)*opts.symbol_size*opts.vgap; };
-		} else if(roomy(opts)) {	// the drawing mode: the same distances whatever the window, the zoom fits the family in it
+		} else if(roomy(opts)) {	// the tool page: the same distances whatever the window, the zoom fits the family in it
 			unit = opts.symbol_size*1.65*(opts.spacing > 0 ? opts.spacing : 1);
 			offset = opts.symbol_size;
 			var step = Math.max(3.5*opts.symbol_size, Math.min(4.4*opts.symbol_size, (dims.height - 1.5*opts.symbol_size)/L.ngen));
