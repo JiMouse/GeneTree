@@ -1,0 +1,11 @@
+~Index: homme, Nolan Peter, memory problems, 63 ans
+~Mère: dementia (67 ans), décédé(e) (79 ans)
++Oncle mat: dementia|similarly affected
++Grand-Père mat
++Grand-Mère mat
+~Père: heart attack (55 ans), décédé(e) (55 ans)
++Frère: Alzheimer's disease (66 ans), 66 ans
++Frère
++Enfant
++Enfant
++Enfant

@@ -1,0 +1,14 @@
+~Index: homme, Price Owen, cancer colon (48 ans), cancer colon (57 ans), 60 ans
+~Père: cancer colon (52 ans), décédé(e) (54 ans)
++Oncle pat: cancer colon (40 ans), décédé(e) (40 ans)
++Oncle pat: cancer colon (40 ans), décédé(e) (40 ans)
++Tante pat: cancer utérus (49 ans)
++Tante pat: 85 ans
++Grand-Père pat
++Grand-Mère pat
+~Mère: 86 ans
++Oncle mat: décédé(e)
++Grand-Père mat
++Grand-Mère mat
++Fille: 30 ans
++Fils: 27 ans
