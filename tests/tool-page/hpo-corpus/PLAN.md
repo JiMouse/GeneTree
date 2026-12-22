@@ -57,3 +57,16 @@ Attendus corrigés après mesure : 05 (DI du cousin facultative), 06 et 07 (sign
 - « Crises » seul n'est pas lu (crise de migraine, de colère…).
 - Dysphasie, prééclampsie, diabète maternel, pharmacorésistance : pas de code HPO adapté dans le catalogue, non lus.
 - Fautes de frappe et textes anglais : seulement les termes de HPO.
+
+## 7. Textes anglais 30 à 39, mesurés avant correction (22/12/2026)
+Dix textes inventés dans `nouveaux/` (`node run.mjs --nouveaux -v`), lus comme sur la page anglaise (nom `NN-en-…`). Ils ne sont pas lancés par GitHub tant qu'ils ne sont pas corrigés ; les textes 01 à 29 le sont désormais (376/376). Attendus écrits avant la mesure ; six revus après elle (32, 35, 39 : lecture du moteur juste ; 33, 36, 38 : libellé HPO). À relire par un généticien anglophone.
+
+Mesure : **55/80 signes justes**, 3 statuts faux, 22 manquants, 2 en trop.
+
+| Gravité | Lecture |
+|---|---|
+| Statut faux | « has never had seizures » : présent ; « bilateral ventriculomegaly, absent corpus callosum » : ventriculomégalie exclue ; « cannot be excluded » : présent |
+| En trop | « tonic-clonic seizures » : Clonic seizure ; « epilepsy clinic » : Seizure |
+| Manquant | étapes du développement et mesures (« walked at 24 months », « OFC -3 SD », clarté nucale) ; abréviations (VSD, PDA, SNHL, ID, ASD, Sz) ; expressions courantes (« enlarged calves », « walks on his toes », « dilated aortic root », « high-arched feet », « extra digit ») |
+
+Cause principale : `data/hpo-expressions.txt` est écrit pour le français.

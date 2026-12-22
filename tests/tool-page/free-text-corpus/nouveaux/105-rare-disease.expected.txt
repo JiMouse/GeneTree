@@ -1,0 +1,10 @@
+~Index: homme, epilepsy|épilepsie, 6 ans
+~Mère: 34 ans
+~Père: 37 ans
++Sœur: epilepsy|épilepsie, 9 ans
++Grand-Père mat
++Grand-Mère mat
++Oncle mat: Duchenne muscular dystrophy (14 ans)|Duchenne muscular dystrophy, décédé(e) (14 ans)
++Grand-oncle mat: Duchenne muscular dystrophy
+?+Arrière-grand-père mat
+?+Arrière-grand-mère mat
