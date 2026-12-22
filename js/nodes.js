@@ -341,7 +341,14 @@
 		     "<datalist id='id_dx_list'></datalist></div>";
 		h += "<div class='nm-warn' id='id_dx_new_warn' role='alert' style='display:none'></div>";
 		h += "<div class='nm-diseases'>";
-		var rows = {filled: '', empty: ''};
+		var rows = {filled: '', empty: ''}, fills = ptree.fills(opts);
+		// the colour of the disease, or its pattern: a click changes it (js/disease-colour.js)
+		function dot(v, name) {
+			var at = patterns().indexOf(fills[v.type]), label = esc((lang.colour_of || '') + ' ' + name);
+			return "<button type='button' class='nm-dot nm-dot-btn' data-type='" + esc(v.type) + "' title='" + esc(lang.colour_change) + "' aria-label='" + label + "'" +
+			       (at < 0 ? " style='background:" + esc(v.colour) + "'></button>" :
+			                 "><svg aria-hidden='true'><rect width='100%' height='100%' fill='" + patternsId()[at] + "'></rect></svg></button>");
+		}
 		$.each(opts.diseases, function(k, v) {
 			exclude.push(v.type+"_diagnosis_age");
 			var diagnosis_age = p[v.type + "_diagnosis_age"];
@@ -350,7 +357,7 @@
 			var noage = diagnosis_age === '';
 			var name = diseaseName(v.type), mine = filled || noage;
 			rows[mine ? 'filled' : 'empty'] += "<label class='nm-disease" + (mine ? " nm-filled" : "") + "'>" +
-			     "<i class='nm-dot' style='background:" + esc(v.colour) + "'></i>" +
+			     dot(v, name) +
 			     "<span>" + esc(name) + "</span>" +
 			     "<input class='nm-input' id='id_" + esc(v.type) + "_diagnosis_age_0' max='110' min='0' name='" + esc(v.type) + "_diagnosis_age_0' type='" +
 			     // the same disease twice ("56, 62") does not fit a number field
@@ -738,6 +745,10 @@
 				return "<option value='" + esc(s.value) + "'" + (s.hint ? " label='" + esc(s.hint) + "'" : "") + "></option>";
 			}).join(''));
 		}
+		$('#node_properties .nm-dot-btn').on('click', function (e) {
+			e.preventDefault(); e.stopPropagation();
+			gtColours.open(String($(this).attr('data-type')), this);
+		});
 		// a disease of the person taken off (with its age)
 		$('#node_properties .nm-dx-del').on('click', function (e) {
 			e.preventDefault();
@@ -904,10 +915,17 @@
 			PALETTE.filter(function (c) { return used.indexOf(c) < 0; })[0] ||
 			'#' + ('00000' + Math.floor(Math.random() * 16777215).toString(16)).slice(-6).toUpperCase();
 		opts.diseases = opts.diseases.concat([{type: type, colour: colour}]);
+		shareDiseases(opts);
 		if (fromEditor) { added[type] = colour; store(EDITOR_KEY, added); }
 		store('diseases', opts.diseases);
 		return true;
 	};
+
+	// each drawing is built with a copy of the options (js/pedigree.js), which the editor opened on it holds: the
+	// legend changed there is the page's too (the table, the menu Affichage and the next drawing read window.opts)
+	function shareDiseases(o) {
+		if (window.opts && window.opts !== o && window.opts.targetDiv === o.targetDiv) window.opts.diseases = o.diseases;
+	}
 
 	// the diseases the editor put in the legend, with their colours: {type: colour}, for the tab
 	var EDITOR_KEY = 'diseases_from_editor';
@@ -920,7 +938,7 @@
 
 	// The legend follows the family drawn (Undo, Redo, the table): a disease the editor added leaves the legend once
 	// no one has it, and comes back, with its colour, when someone has it again. The others of the legend (the
-	// cancers, those added with "Modifier la légende") are left as they are. Called before each drawing.
+	// cancers, those added with "Maladies et couleurs…") are left as they are. Called before each drawing.
 	gtNodes.syncLegend = function (opts) {
 		if (!opts || !opts.node_menu || !Array.isArray(opts.diseases) || !Array.isArray(opts.dataset)) return false;
 		var added = editorDiseases(), types = Object.keys(added);
@@ -935,7 +953,7 @@
 			if (has(t) && !list.some(function (d) { return d.type === t; })) { list.push({type: t, colour: added[t]}); changed = true; }
 		});
 		if (!changed) return false;
-		opts.diseases = list;
+		opts.diseases = list; shareDiseases(opts);
 		store(EDITOR_KEY, added);
 		store('diseases', opts.diseases);
 		return true;

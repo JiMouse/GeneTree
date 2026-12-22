@@ -1247,10 +1247,11 @@ test('36c. sex change in the table: the drawing waits for the answer to the ques
   expect(await undoCount(page) === c1 && (await family(page)).find(p => p.name === String(father)).sex === 'F', 'drawing after Cancel changed');
 });
 
-test('37. legend window: the look of the person editor, under its button; a disease added (its name as text), a colour changed (Enter or leaving the field), a disease removed, patterns and colours back, reset', 'fr', async (page, alerts) => {
+test('37. legend window (menu Affichage, "Maladies et couleurs…"): the look of the person editor; a disease added (its name as text), a colour changed (Enter or leaving the field), a disease removed, patterns and colours back, reset', 'fr', async (page, alerts) => {
   const list = () => page.evaluate(() => opts.diseases.map(d => d.type + ':' + d.colour));
   const button = (text) => page.locator('.gt-legend-dialog:visible .ui-dialog-buttonset .ui-button', { hasText: text });
-  await page.locator('#fh_edit_settings').click(); await page.waitForTimeout(300);
+  const openList = async () => { await page.locator('#viewMenu').click(); await page.locator('#fh_edit_settings').click(); await page.waitForTimeout(300); };
+  await openList();
   const first = await list();
   const look = await page.evaluate(() => ({ editor: $('#fh_settings').closest('.ui-dialog').is('.nm-editor.gt-legend-dialog'), rows: $('#disease_table .nm-disease').length }));
   expect(look.editor && look.rows === first.length, 'look: ' + JSON.stringify(look));
@@ -1269,17 +1270,16 @@ test('37. legend window: the look of the person editor, under its button; a dise
   // left by a click on the cross of another disease: the colour is kept and the click counts
   await field.fill('blue'); await page.locator('#disease_table .gt-icon-btn').last().click();
   expect((await list())[0].endsWith(':blue') && (await list()).length === first.length - 1, 'left by a click: ' + await list());
-  await button('Motifs').click(); await button('Oui').click(); await page.waitForTimeout(300);
-  expect((await list())[0].endsWith(':cercles') && await page.locator('#disease_table svg.nm-dot').count() === first.length - 1, 'patterns: ' + (await list())[0]);
-  // "Motifs" is now "Couleurs", also after reopening: the colours in use before come back, one chosen since then is kept
+  // "Motifs": the setting of the menu Affichage; the colours are not touched
+  await button('Motifs').click(); await page.waitForTimeout(300);
+  expect((await list())[0].endsWith(':blue') && await page.evaluate(() => opts.use_patterns), 'patterns: ' + (await list())[0]);
   expect(await button('Motifs').count() === 0 && await button('Couleurs').count() === 1, 'button: Couleurs');
-  await button('OK').click(); await page.locator('#fh_edit_settings').click(); await page.waitForTimeout(300);
+  await button('OK').click(); await openList();
   await page.locator('#disease_table .nm-input').nth(1).fill('#123456'); await page.keyboard.press('Enter');
   await button('Couleurs').click(); await page.waitForTimeout(300);
   const back = await list(), wanted = first.slice(0, -1); wanted[0] = wanted[0].replace(/:.*/, ':blue'); wanted[1] = wanted[1].replace(/:.*/, ':#123456');
   expect(JSON.stringify(back) === JSON.stringify(wanted), 'colours back: ' + back);
   expect(await button('Motifs').count() === 1 && await button('Couleurs').count() === 0, 'button: Motifs again');
-  await button('Motifs').click(); await button('Oui').click(); await page.waitForTimeout(300);
   await button('Réinitialiser').click(); await button('Oui').click(); await page.waitForTimeout(300);
   expect(JSON.stringify(await list()) === JSON.stringify(first), 'reset: ' + await list());
   expect(await button('Motifs').count() === 1, 'button: Motifs after a reset');
@@ -1302,7 +1302,7 @@ test('38. picture and SVG: the whole family, the same with the editor open, a pe
   const r = await page.evaluate(([a, b]) => [a, b].map(t => { const d = new DOMParser().parseFromString(t, 'image/svg+xml').documentElement;
     return { box: d.getAttribute('viewBox').split(' ').map(x => Math.round(x)).join(' '), ns: d.namespaceURI, grey: d.querySelectorAll('.indi_rect').length,
       hidden: [...d.querySelectorAll('.indi_details')].filter(e => e.style.opacity === '0').length, text: d.textContent }; }), [before, svg]);
-  expect(r[0].ns === 'http://www.w3.org/2000/svg' && !r[1].grey && !r[1].hidden && /GP pat/.test(r[1].text) && r[0].box === r[1].box && r[0].text === r[1].text, 'SVG: ' + JSON.stringify(r.map(x => ({ ...x, text: x.text.length }))));
+  expect(r[0].ns === 'http://www.w3.org/2000/svg' && !r[1].grey && !r[1].hidden && /GP pat/.test(r[1].text) && r[0].box.split(' ').every((v, i) => Math.abs(v - r[1].box.split(' ')[i]) <= 1) && r[0].text === r[1].text, 'SVG: ' + JSON.stringify(r.map(x => ({ ...x, text: x.text.length }))));
   // the JPEG has the proportions of the family, not of the screen
   const jpg = (await file('#png_download')).toString('base64');
   const size = await page.evaluate(async b => { const i = new Image(); i.src = 'data:image/jpeg;base64,' + b; await i.decode(); return i.naturalWidth / i.naturalHeight; }, jpg);

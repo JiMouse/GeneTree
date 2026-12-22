@@ -46,6 +46,7 @@
 	<link rel="preload" href="js/main_front.js" as="script">
 	<link rel="preload" href="js/hotTable.js" as="script">
 	<link rel="preload" href="js/neurodev.js" as="script">
+	<link rel="preload" href="js/disease-colour.js" as="script">
 	<link rel="preload" href="js/biometry-core.js" as="script">
 	<link rel="preload" href="js/indexWidgets.js" as="script">
 	<link rel="preload" href="js/user-interface.js" as="script">
@@ -131,6 +132,7 @@
 	<script type="text/javascript" src="js/main_front.js" defer></script>
 	<script type="text/javascript" src="js/hotTable.js" defer></script>
 	<script type="text/javascript" src="js/neurodev.js" defer></script>
+	<script type="text/javascript" src="js/disease-colour.js" defer></script>
 	<script type="text/javascript" src="js/biometry-core.js" defer></script>
 	<script type="text/javascript" src="js/indexWidgets.js" defer></script>
 	<script type="text/javascript" src="js/user-interface.js" defer></script>
@@ -162,94 +164,17 @@
 	<script src="js/preloader.js" defer></script>
 </head>
 
-<body>
+<body class="gt-tool">
 	<div class="se-pre-con"></div>
 	<script src="js/leave-warning.js" defer></script>
 
 	<script src="js/populate-text.js" defer></script>
-	<nav class="navbar navbar-default header">		
-		<div class="container-fluid">
-			<!-- Brand and toggle get grouped for better mobile display -->
-			<div class="navbar-header">
-				<button type="button" class="navbar-toggle collapsed" style="background-color:#002e5d;"
-					data-toggle="collapse" data-target="#bs-example-navbar-collapse-1" aria-expanded="false">
-					<span class="sr-only" style="background-color: #dbe9f5">Navigation</span>
-					<span class="icon-bar" style="background-color: #dbe9f5"></span>
-					<span class="icon-bar" style="background-color: #dbe9f5"></span>
-					<span class="icon-bar" style="background-color: #dbe9f5"></span>
-				</button>
-			</div>
-
-			<!-- Collect the nav links, forms, and other content for toggling -->
-			<div class="navbar-collapse collapse" id="bs-example-navbar-collapse-1" aria-expanded="false" style="height: 1px;">
-				<ul class="nav navbar-nav navbar-left">
-					<li class="dropdown" style="display:inline;">
-						<button class="dropdown btn" type='button' id="LangSetter" data-toggle="dropdown"
-							aria-haspopup="true" aria-expanded="false"
-							style="margin-bottom:0px;margin-top:8px;background-color: #002e5d;color: #dbe9f5">
-							<img id="LangSetterImg" alt="Français" src="/GeneTree/data/images/fr.svg">
-							<span id="LangSetterText" class="lang"></span>
-							<span class="caret"></span>
-						</button>
-						<div class="dropdown-menu" aria-labelledby="export"
-							style="width: 100% !important; min-width: 100%; max-width: 100%;padding:5px;background-color: #002e5d">
-							<button class="btn btn-block" type='button' id="LangSetterFr"
-								style="background-color: #002e5d;color: #dbe9f5">
-								<img alt="Français" src="/GeneTree/data/images/fr.svg">
-								<span>Fr</span>
-							</button>
-							<button class="btn btn-block" type='button' id="LangSetterEng"
-								style="background-color: #002e5d;color: #dbe9f5">
-								<img alt="Anglais" src="/GeneTree/data/images/eng.svg">
-								<span>Eng</span>
-							</button>
-						</div>
-					</li>
-				</ul>
-				<ul class="nav navbar-nav navbar-right">
-					<li>
-						<a class="headerlink" href="/GeneTree/" style="color:#dbe9f5">
-							<i class="fa fa-home"></i>&nbsp;&nbsp;<span id="home" class="lang"></span>
-						</a>
-					</li>
-					<li class="active">
-						<a class="headerlink" id="toolLink" href="/GeneTree/tool.html" style="color:#dbe9f5">
-							<i class="fa fa-sitemap"></i>&nbsp;&nbsp;<span id="nav_tool" class="lang"></span>
-						</a>
-					</li>
-					<li>
-						<a class="headerlink" id="userLink" href="/GeneTree/docs/patient.html" style="color:#dbe9f5">
-							<span id="user_friendly" class="lang"></span>
-						</a>
-					</li>
-					<li>
-						<a class="headerlink" id="guideLink" href="/GeneTree/docs/guide.html" style="color:#dbe9f5">
-							<i class="fa fa-info" aria-hidden="true"></i>&nbsp;&nbsp;
-							<span id="guide" class="lang"></span>
-						</a>
-					</li>
-					<li>
-						<a class="headerlink" id="aboutLink" href="/GeneTree/docs/about.html" style="color:#dbe9f5">
-							<span id="about" class="lang"></span>
-						</a>
-					</li>
-				</ul>
-			</div>
-		</div>
-	</nav>
-	<div class="jumbotron">
-		<div class="container gt-wide">
-			<div class='row'>
-				<div class="col-lg-9">
-					<i>
-						<h1 id="title" class="lang" style="margin-bottom:0px;"></h1>
-					</i>
-				</div>
-			</div>
-			<div class='row'>
-				<h2 id="subtitle" class="lang" style="margin-left:20px;"></h2>
-			</div>
-		</div>
+	<!-- the site's bar is not on this page: home, guide and language are in the bar of the tool below. These hold the
+	     language in use and change it (js/main.js, js/main_front.js); #barLanguage clicks them -->
+	<div hidden>
+		<img id="LangSetterImg" alt="Français" src="/GeneTree/data/images/fr.svg"><span id="LangSetterText" class="lang"></span>
+		<button type="button" id="LangSetterFr">Fr</button>
+		<button type="button" id="LangSetterEng">Eng</button>
 	</div>
 
 	<!-- gt-wide: the page uses the width of the screen (css/main.css) -->
@@ -259,6 +184,12 @@
 			<nav class="panel-heading gt-topbar">
 				<div class="container-fluid">
 					<ul class="nav navbar-nav form-inline">
+						<!-- the links of the site's bar, which this page does not have -->
+						<li class="gt-bar-only">
+							<a id="barHome" class="btn btn-default lang" href="/GeneTree/"><i class="fa fa-home" aria-hidden="true"></i></a>
+							<a id="barGuide" class="btn btn-default lang" href="/GeneTree/docs/guide.html" target="_blank" rel="noopener"><i class="fa fa-info" aria-hidden="true"></i></a>
+							<button id="barLanguage" class="btn btn-default lang" type="button"><i class="fa fa-globe" aria-hidden="true"></i> <span id="barLanguageText" class="lang"></span></button>
+						</li>
 						<li>
 							<!-- new family: a standard structure, or a family in numbers -->
 							<div class="dropdown" id="dropdownFam">
@@ -316,7 +247,7 @@
 									style="opacity: 0.0; position: absolute; top: 0; left: 0; bottom: 0; right: 0; width: 100%; height:100;cursor:pointer;font-size:0;">
 								<p style="padding-top:6px ;"><i class="fa fa-folder-open" aria-hidden="true"></i>
 									<!-- <span id="dragAndDrop" class="lang"></span></p> -->
-									<span id="loadFile" class="lang"></span>
+									<span id="loadFile" class="lang"></span><span id="loadFileShort" class="lang"></span>
 							</div>	
 							<style>
 								#file-selector {
@@ -394,9 +325,11 @@
 									<label class="gt-view-item"><input type="checkbox" data-gt-draw="draw_twice"><span id="viewDrawTwice" class="lang"></span></label>
 									<label class="gt-view-item"><input type="checkbox" data-gt-draw="show_legend"><span id="viewLegend" class="lang"></span></label>
 									<label class="gt-view-item"><input type="checkbox" data-gt-draw="hide_names"><span id="viewHideNames" class="lang"></span></label>
+									<label class="gt-view-item"><input type="checkbox" data-gt-draw="use_patterns"><span id="viewPatterns" class="lang"></span></label>
 									<label class="gt-view-item gt-view-range"><span id="viewSpacing" class="lang"></span>
 										<input type="range" min="60" max="200" step="10" data-gt-draw="spacing" aria-labelledby="viewSpacing">
 										<span id="viewSpacingValue"></span></label>
+									<button id="fh_edit_settings" type="button" class="nm-btn nm-full"><i class="fa fa-tint" aria-hidden="true"></i><span class="lang" id="legend"></span></button>
 									<div class="nm-section"><span id="viewTabsTitle" class="lang"></span></div>
 									<label class="gt-view-item"><input type="checkbox" data-gt-tab="canrisk"><span id="viewTabCanrisk" class="lang"></span></label>
 									<label class="gt-view-item"><input type="checkbox" data-gt-tab="neurodev"><span id="viewTabNeurodev" class="lang"></span></label>
@@ -407,6 +340,13 @@
 					<ul class="nav navbar-nav">
 						<!-- navbar-right -->
 						<li>
+							<!-- drawing mode only: the free text and the clinical history in a window (js/view-settings.js) -->
+							<span class="gt-pop-buttons">
+								<button id="popFreeText" class="btn btn-default" type="button" aria-pressed="false">
+									<i class="fa fa-file-text-o" aria-hidden="true"></i> <span id="popFreeTextText" class="lang"></span></button>
+								<button id="popStory" class="btn btn-default" type="button" aria-pressed="false" style="margin-right:5px;">
+									<i class="fa fa-align-left" aria-hidden="true"></i> <span id="popStoryText" class="lang"></span></button>
+							</span>
 							<button id="reset" class="btn btn-default lang">
 								<span><i class="fa fa-eraser" aria-hidden="true"></i></span>
 								<span id="resetText" class="lang"></span>
@@ -1162,15 +1102,8 @@
 			</div>
 		</div>
 
-		<div class="row text-center" data-gt-section="pedigree">
-			<div class="col-md-9 text-left">
-				<!-- drawing mode only: the free text and the clinical history in a window (js/view-settings.js) -->
-				<span class="gt-pop-buttons">
-					<button id="popFreeText" class="btn btn-default" type="button" aria-pressed="false">
-						<i class="fa fa-file-text-o" aria-hidden="true"></i> <span id="popFreeTextText" class="lang"></span></button>
-					<button id="popStory" class="btn btn-default" type="button" aria-pressed="false" style="margin-right:5px;">
-						<i class="fa fa-align-left" aria-hidden="true"></i> <span id="popStoryText" class="lang"></span></button>
-				</span>
+		<div class="row text-center gt-drawing-message" data-gt-section="pedigree">
+			<div class="col-md-12">
 				<!-- the table and the drawing follow each other (js/main_front.js, tableTreeSync):
 				     shown while the table cannot be drawn, the previous drawing being kept -->
 				<div id="syncProblem" class="alert alert-warning text-left" role="status" style="display:none; margin-bottom:0;">
@@ -1178,12 +1111,6 @@
 					<span id="syncProblemTitle" class="lang"></span>
 					<span id="syncProblemText"></span>
 				</div>
-			</div>
-			<div class="col-md-3">
-				<button id="fh_edit_settings" class='btn btn-primary'>
-					<i class="fa fa-cog" aria-hidden="true"></i>
-					<span class='lang' id='legend'></span>
-				</button>
 			</div>
 		</div>
 		<div class="row text-center" data-gt-section="pedigree">

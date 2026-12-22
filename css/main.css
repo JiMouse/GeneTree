@@ -379,12 +379,65 @@ body.gt-hide-freetext [data-gt-section="freetext"],
 body.gt-hide-table [data-gt-section="table"],
 body.gt-hide-pedigree [data-gt-section="pedigree"],
 body.gt-hide-story [data-gt-section="story"] { display: none !important; }
-body.gt-view-draw .jumbotron,
 body.gt-view-draw .footer,
 body.gt-view-draw .gt-pedigree-heading { display: none !important; }
-body.gt-view-draw .navbar.header { margin-bottom: 8px; }
-body.gt-view-draw .gt-topbar { margin-bottom: 0; }
-body.gt-view-draw #pedigreeButtons { padding-top: 6px !important; padding-bottom: 6px; }
+/* the tool page has one bar at the top, with the links of the site's bar (home, guide, language) */
+body.gt-tool .panel:has(> .gt-topbar) { margin-bottom: 12px; }
+/* the drawing mode: the drawing from one side of the
+   window to the other, the buttons of the exports in one line under it */
+body.gt-tool #loadFile { display: none !important; }
+body.gt-tool { padding-top: 0; margin: 0; }
+/* the fills of the patterns, at the end of the page: no height to scroll to */
+body.gt-view-draw #patterns { position: absolute; top: 0; left: 0; width: 0; height: 0 !important; overflow: hidden; }
+body.gt-view-draw .container.gt-wide { max-width: none; padding: 0 8px; }
+body.gt-view-draw .container.gt-wide > .row { margin-left: 0; margin-right: 0; }
+body.gt-view-draw .container.gt-wide > .panel:first-child, body.gt-view-draw .panel:has(> .gt-topbar) { margin-bottom: 0; border: 0; box-shadow: none; }
+body.gt-tool .gt-topbar { margin: 0; padding: 6px 8px; min-height: 0; background: #fff; border: 0; }
+body.gt-tool .gt-topbar .container-fluid { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 0; padding: 0; }
+body.gt-tool .gt-topbar .container-fluid::before, body.gt-tool .gt-topbar .container-fluid::after { display: none; }
+body.gt-tool .gt-topbar .navbar-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 5px; margin: 0; }
+body.gt-tool .gt-topbar .navbar-nav > li { float: none; }
+body.gt-tool .gt-topbar .navbar-nav > li.gt-bar-only { display: flex; gap: 4px; }
+body.gt-tool .gt-topbar .btn, body.gt-tool .gt-topbar #file-selector { margin-right: 0 !important; }
+.gt-topbar .navbar-nav > li > a.btn { display: inline-block; padding: 6px 12px; line-height: 1.42857; }
+.gt-topbar .navbar-nav > li > a.btn-default, .gt-topbar .navbar-nav > li > a.btn-default:hover { color: #333; border: 1px solid #ccc; }
+body.gt-view-draw .gt-tree-area { padding: 0; gap: 8px; }
+body.gt-tool .gt-side { flex-basis: 360px; width: 360px; }
+body.gt-tool .gt-side .nm-editor { font-size: 14px; }
+body.gt-tool .gt-side .nm-field > span { font-size: 12px; }
+body.gt-tool .gt-side .nm-disease span { font-size: 13px; }
+/* a table that cannot be drawn: the message over the drawing, not above it */
+body.gt-view-draw .gt-drawing-message { position: relative; height: 0; min-height: 0; z-index: 6; }
+body.gt-view-draw .gt-drawing-message > div { position: absolute; top: 52px; left: 0; right: 0; pointer-events: none; }
+body.gt-view-draw #syncProblem { display: inline-block; max-width: 640px; pointer-events: auto; }
+body.gt-view-draw #syncProblem[style*="none"] { display: none !important; }
+/* Undo, Redo, Centre, Full screen, Rearrange: over the drawing */
+body.gt-view-draw #pedigree_history { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); z-index: 5; white-space: nowrap;
+  background: #fff; border: 1px solid #dfe3ea; border-radius: 10px; box-shadow: 0 2px 8px rgba(30, 41, 59, .12); padding: 2px 6px; }
+body.gt-view-draw #pedigree_history .gt-history-btn { font-size: 0; }
+body.gt-view-draw #pedigree_history .fa { font-size: 18px; line-height: 30px; width: 34px; text-align: center; color: #334155; cursor: pointer; border-radius: 7px; }
+body.gt-view-draw #pedigree_history .fa:hover { background: #f1f5f9; }
+body.gt-view-draw #pedigree_history .fa.disabled { color: #b6c0cd; }
+body.gt-view-draw #pedigree_history .fa-refresh { display: none; }		/* "Réinitialiser", in the bar */
+body.gt-view-draw .gt-checks-panel { top: 50px; }
+body.gt-view-draw #pedigreeButtons { padding: 5px 0 !important; }
+body.gt-view-draw #pedigreeButtons .btn { padding: 4px 10px; font-size: 13px; }
+body.gt-view-draw #pedigreeButtons #exportJson3, body.gt-view-draw #pedigreeButtons #exportJson3 + .btnDivider { display: none; }	/* "Enregistrer", in the bar */
+/* the colour of a disease (js/disease-colour.js) */
+.gt-colour-box { position: fixed; z-index: 2000; width: 232px; padding: 10px 12px; background: #fff; border: 1px solid #dfe3ea; border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(30, 41, 59, .2); font-size: 13px; color: #334155; text-align: left; }
+.gt-colour-title { font-weight: 600; margin-bottom: 8px; color: #1e293b; }
+.gt-colour-grid { display: grid; grid-template-columns: repeat(9, 1fr); gap: 4px; margin-bottom: 8px; }
+.gt-colour-grid.gt-colour-patterns { grid-template-columns: repeat(7, 1fr); padding-top: 8px; border-top: 1px solid #eef1f5; }
+.gt-colour-swatch { height: 19px; padding: 0; border: 1px solid rgba(0, 0, 0, .25); border-radius: 5px; overflow: hidden; background: #fff; cursor: pointer; }
+.gt-colour-patterns .gt-colour-swatch { height: 24px; }
+.gt-colour-swatch svg { width: 100%; height: 100%; display: block; }
+.gt-colour-swatch:hover, .gt-colour-swatch:focus-visible, .gt-colour-swatch.gt-on { outline: 2px solid #3b82f6; outline-offset: 1px; }
+.gt-colour-any { display: flex; align-items: center; gap: 8px; margin: 0; font-weight: normal; cursor: pointer; }
+.gt-colour-any input { width: 36px; height: 24px; padding: 0; border: 1px solid #8391a7; border-radius: 6px; background: #fff; cursor: pointer; }
+.gt-colour-note { margin: 8px 0 0; font-size: 12px; color: #64748b; }
+@media print { .gt-colour-box { display: none; } }
+#viewPanel #fh_edit_settings { margin-top: 6px; }
 /* the drawing mode: the free text and the clinical history, each in a window (gtView.pop) */
 .gt-pop-buttons { display: none; }
 body.gt-view-draw .gt-pop-buttons { display: inline; }
