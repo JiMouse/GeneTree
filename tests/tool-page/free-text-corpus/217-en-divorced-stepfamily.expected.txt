@@ -1,0 +1,6 @@
+~Index: homme, short stature, 14 ans
+~Mère: 41 ans
++Demi-sœur mat: 6 ans
++Demi-sœur mat: 4 ans
+~Père: 43 ans
++Sœur: 17 ans

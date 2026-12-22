@@ -1,0 +1,9 @@
+~Index: mélanome (41 ans), 44 ans
+~Mère: mélanome (65 ans), 70 ans
++Grand-Père mat: mélanome (60 ans), décédé(e) (60 ans)
++Grand-Mère mat
++Grand-oncle mat: mélanome
++Grand-tante mat: mélanome
+?+Arrière-grand-père mat
+?+Arrière-grand-mère mat
+~Père: 72 ans

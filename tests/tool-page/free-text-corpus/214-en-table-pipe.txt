@@ -1,0 +1,6 @@
+Family member | Sex | Current age | Vital status | Diagnosis | Age at diagnosis
+Father | M | 59 | Deceased | Pancreatic cancer | 58
+Mother | F | 62 | Alive | - | -
+Sister | F | 35 | Alive | Melanoma | 30
+Paternal aunt | F | 64 | Alive | Breast cancer | 47
+Paternal grandfather | M | 70 | Deceased | Melanoma | 66

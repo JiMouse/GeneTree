@@ -1,0 +1,9 @@
+~Index: homme, 66 ans
++Frère: cancer poumon (70 ans), décédé(e) (70 ans)
++Frère: 72 ans
++Sœur: cancer sein (50 ans), décédé(e) (50 ans)
++Sœur: 68 ans
++Sœur: diabetes, 60 ans
++Frère: 58 ans
+~Père: décédé(e) (80 ans)
+~Mère: décédé(e) (80 ans)

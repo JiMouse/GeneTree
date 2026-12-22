@@ -1,0 +1,6 @@
+~Index: homme, retinitis pigmentosa (20 ans), 44 ans
++Sœur: 40 ans|retinitis pigmentosa, 40 ans
++Frère: 37 ans
+~Mère: 69 ans
+~Père: stroke (58 ans), décédé(e) (58 ans)
++Fille: 12 ans

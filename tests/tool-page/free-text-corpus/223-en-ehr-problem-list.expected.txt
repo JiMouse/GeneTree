@@ -1,0 +1,6 @@
+~Index: homme, cancer pancréas (62 ans), 63 ans
+~Père: cancer colon (59 ans), décédé(e) (65 ans)
+~Mère: 88 ans
++Frère: 60 ans
++Frère: cancer prostate (55 ans), 57 ans
++Fille: 33 ans

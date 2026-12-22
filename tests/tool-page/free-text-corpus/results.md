@@ -1,6 +1,6 @@
 # Résultats du corpus texte libre
 
-`js/text-family.js` du 2026-12-22. 170/170 textes justes · personnes 1359/1359 (100 %) · détails 1661/1661 (100 %) · en trop 0 · signalés 47/47.
+`js/text-family.js` du 2026-12-22. 254/254 textes justes · personnes 1958/1958 (100 %) · détails 2439/2439 (100 %) · en trop 0 · signalés 58/58.
 
 | Texte | | Personnes | Détails | En trop | Signalés |
 |---|---|---|---|---|---|
@@ -92,14 +92,98 @@
 | 169-en-ctl2-dystrophy-large | OK | 8/8 | 11/11 | 0 | 1/1 |
 | 17-grands-oncles-cousins | OK | 10/10 | 4/4 | 0 |  |
 | 170-en-ctl2-us-initials | OK | 8/8 | 10/10 | 0 |  |
+| 171-en-uk-clinic-letter-long | OK | 11/11 | 12/12 | 0 |  |
+| 172-en-dictation-no-punctuation | OK | 7/7 | 7/7 | 0 |  |
+| 173-en-patient-questionnaire | OK | 8/8 | 10/10 | 0 |  |
+| 174-en-table-pasted | OK | 8/8 | 9/9 | 0 |  |
+| 175-en-genetic-results | OK | 8/8 | 12/12 | 0 |  |
+| 176-en-half-sibs-remarried | OK | 6/6 | 10/10 | 0 |  |
+| 177-en-great-relatives | OK | 10/10 | 7/7 | 0 |  |
+| 178-en-twins | OK | 7/7 | 12/12 | 0 |  |
+| 179-en-adoption-donor | OK | 3/3 | 6/6 | 0 |  |
 | 18-consanguinite-adoption | OK | 3/3 | 1/1 | 0 | 1/1 |
+| 180-en-typos-lowercase | OK | 8/8 | 8/8 | 0 |  |
+| 181-en-pdf-hyphenation | OK | 6/6 | 6/6 | 0 |  |
+| 182-en-neurology-prose | OK | 11/11 | 11/11 | 0 |  |
+| 183-en-neonate | OK | 6/6 | 7/7 | 0 | 1/1 |
+| 184-en-cardiac | OK | 9/9 | 12/12 | 0 | 1/1 |
+| 185-en-us-birth-years | OK | 7/7 | 9/9 | 0 |  |
+| 186-en-large-family-sides | OK | 14/14 | 17/17 | 0 |  |
+| 187-en-sma-carrier-couple | OK | 4/4 | 7/7 | 0 |  |
+| 188-en-email-colleague | OK | 4/4 | 7/7 | 0 |  |
+| 189-en-developmental-school | OK | 6/6 | 11/11 | 0 |  |
 | 19-histoire-longue-mixte | OK | 13/13 | 16/16 | 0 |  |
+| 190-en-negated-family | OK | 6/6 | 9/9 | 0 |  |
+| 191-en-uk-letter-first-names | OK | 8/8 | 12/12 | 0 |  |
+| 192-en-dictation-comma-less | OK | 6/6 | 9/9 | 0 |  |
+| 193-en-patient-message | OK | 9/9 | 11/11 | 0 |  |
+| 194-en-table-commas | OK | 7/7 | 9/9 | 0 |  |
+| 195-en-great-aunts | OK | 10/10 | 9/9 | 0 |  |
+| 196-en-mother-sibship | OK | 9/9 | 5/5 | 0 |  |
+| 197-en-year-only | OK | 6/6 | 10/10 | 0 |  |
+| 198-en-step-half-family | OK | 6/6 | 8/8 | 0 |  |
+| 199-en-typos-quick | OK | 8/8 | 8/8 | 0 |  |
 | 20-dates-et-annees | OK | 2/2 | 6/6 | 0 |  |
+| 200-en-negation-lists | OK | 5/5 | 8/8 | 0 |  |
+| 201-en-peds-neuro-letter | OK | 5/5 | 13/13 | 0 | 1/1 |
+| 202-en-segregation | OK | 6/6 | 12/12 | 0 |  |
+| 203-en-siblings-enumerated | OK | 9/9 | 13/13 | 0 |  |
+| 204-en-nephews-grandchildren | OK | 11/11 | 14/14 | 0 |  |
+| 205-en-pdf-broken-lines | OK | 6/6 | 7/7 | 0 |  |
+| 206-en-ophthalmology | OK | 6/6 | 10/10 | 0 |  |
+| 207-en-both-sides-same-cancer | OK | 8/8 | 6/6 | 0 |  |
+| 208-en-ehr-dump | OK | 8/8 | 8/8 | 0 |  |
+| 209-en-husband-history | OK | 5/5 | 6/6 | 0 | 1/1 |
 | 21-atcd-abreviations-2 | OK | 8/8 | 6/6 | 0 |  |
+| 210-en-lay-causes | OK | 7/7 | 8/8 | 0 |  |
+| 211-en-uk-letter-bowel | OK | 9/9 | 16/16 | 0 |  |
+| 212-en-dictation-paediatric | OK | 6/6 | 8/8 | 0 |  |
+| 213-en-patient-worried | OK | 10/10 | 6/6 | 0 | 2/2 |
+| 214-en-table-pipe | OK | 6/6 | 9/9 | 0 |  |
+| 215-en-father-sibship | OK | 9/9 | 10/10 | 0 |  |
+| 216-en-dates-dob | OK | 5/5 | 11/11 | 0 |  |
+| 217-en-divorced-stepfamily | OK | 6/6 | 8/8 | 0 |  |
+| 218-en-typos-phone | OK | 6/6 | 9/9 | 0 |  |
+| 219-en-negatives-mixed | OK | 6/6 | 10/10 | 0 |  |
 | 22-courrier-homme | OK | 5/5 | 10/10 | 0 |  |
+| 220-en-cardiology-letter | OK | 8/8 | 10/10 | 0 |  |
+| 221-en-great-uncle-named | OK | 7/7 | 9/9 | 0 |  |
+| 222-en-couple-cf | OK | 4/4 | 8/8 | 0 |  |
+| 223-en-ehr-problem-list | OK | 6/6 | 10/10 | 0 |  |
+| 224-en-grandchildren-neuro | OK | 6/6 | 8/8 | 0 | 1/1 |
+| 225-en-multiple-cancers | OK | 7/7 | 11/11 | 0 |  |
+| 226-en-letter-ovarian | OK | 8/8 | 13/13 | 0 |  |
+| 227-en-man-letter-pronouns | OK | 10/10 | 12/12 | 0 |  |
+| 228-en-dictated-with-errors | OK | 7/7 | 6/6 | 0 |  |
+| 229-en-self-report-form | OK | 8/8 | 9/9 | 0 |  |
 | 23-telegraphique-annees | OK | 8/8 | 8/8 | 0 |  |
+| 230-en-genetics-mdt | OK | 8/8 | 14/14 | 0 |  |
+| 231-en-deaf-family | OK | 7/7 | 11/11 | 0 |  |
+| 232-en-sibship-dates | OK | 6/6 | 14/14 | 0 |  |
+| 233-en-both-parents-cancer | OK | 6/6 | 6/6 | 0 |  |
+| 234-en-myotonic-family | OK | 6/6 | 15/15 | 0 |  |
+| 235-en-short-notes-mixed | OK | 11/11 | 6/6 | 0 |  |
+| 236-en-pregnant-prose | OK | 6/6 | 7/7 | 0 |  |
+| 237-en-adoptee-half | OK | 3/3 | 6/6 | 0 |  |
+| 238-en-long-lines-aunts | OK | 12/12 | 7/7 | 0 |  |
+| 239-en-epilepsy-uncertain | OK | 3/3 | 6/6 | 0 | 1/1 |
 | 24-dictee-sans-ponctuation | OK | 2/2 | 2/2 | 0 |  |
+| 240-en-melanoma-informal | OK | 6/6 | 9/9 | 0 |  |
+| 241-en-letter-pancreas | OK | 8/8 | 12/12 | 0 |  |
+| 242-en-gp-letter-man | OK | 9/9 | 8/8 | 0 |  |
+| 243-en-dictation-breast | OK | 8/8 | 8/8 | 0 |  |
+| 244-en-patient-email | OK | 8/8 | 10/10 | 0 |  |
+| 245-en-table-tabs-uk | OK | 6/6 | 9/9 | 0 |  |
+| 246-en-neuro-fshd | OK | 7/7 | 10/10 | 0 |  |
+| 247-en-prenatal-letter | OK | 5/5 | 5/5 | 0 | 1/1 |
+| 248-en-ehr-bullets | OK | 8/8 | 10/10 | 0 |  |
+| 249-en-sarcoma-family | OK | 7/7 | 13/13 | 0 |  |
 | 25-anglais-telegraphique | OK | 5/5 | 5/5 | 0 |  |
+| 250-en-typo-letter | OK | 6/6 | 7/7 | 0 |  |
+| 251-en-cousins-first | OK | 7/7 | 5/5 | 0 |  |
+| 252-en-retina-letter | OK | 5/5 | 8/8 | 0 | 1/1 |
+| 253-en-colon-us | OK | 7/7 | 9/9 | 0 |  |
+| 255-en-reassuring | OK | 6/6 | 5/5 | 0 | 1/1 |
 | 26-lynch-paternel-liste | OK | 5/5 | 3/3 | 0 |  |
 | 27-neveux-accident | OK | 4/4 | 6/6 | 0 |  |
 | 28-negations-cote | OK | 2/2 | 1/1 | 0 |  |

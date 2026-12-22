@@ -1,0 +1,11 @@
+~Index: cancer ovaire (70 ans), 71 ans
++Fille: cancer sein (44 ans), 48 ans
++Fille: 45 ans
++Fille: 40 ans
++Petit-enfant: 20 ans
++Petit-enfant: 17 ans
++Sœur: cancer sein (60 ans), décédé(e) (60 ans)
++Neveu: 45 ans
++Nièce: 42 ans
+~Père: décédé(e)
+~Mère: décédé(e)

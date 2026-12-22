@@ -1,0 +1,12 @@
+~Index: Doyle Janet, cancer ovaire (56 ans), 57 ans
+~Père: cancer prostate (72 ans), décédé(e) (72 ans)
++Tante pat: cancer sein (39 ans)
++Tante pat: cancer sein (44 ans)
++Tante pat: cancer sein (52 ans)
++Tante pat: cancer sein (58 ans)
+?+Oncle/tante pat
+?+Oncle/tante pat
+?+Oncle/tante pat
++Grand-Père pat
++Grand-Mère pat
+~Mère: 84 ans

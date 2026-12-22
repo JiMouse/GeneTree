@@ -1,0 +1,6 @@
+~Index: homme, Venn Paul, cancer colon (55 ans), né(e) en 1960
++Frère: cancer colon (50 ans), né(e) en 1958
++Sœur: polypes, né(e) en 1963
++Sœur: polypes, né(e) en 1966
+~Père: cancer colon (58 ans), né(e) en 1930, décédé(e) (58 ans)|décédé(e) (58 ans) en 1988
+~Mère: né(e) en 1933
