@@ -49,6 +49,7 @@ same('Ses deux fils ont une macrocéphalie.', 'Fils: Macrocéphalie / Fils2: Mac
 same('Possible ptosis. Son père est en bonne santé.', ' ! ptosis');   // a doubt: the clinician decides
 same("deux sœurs décédées à 63 ans d'un diabète pour l'une, sans raison connue pour l'autre", 'Sœur: Diabète sucré');
 same('Sa mère a une sclérose en plaques.', '');   // a disease, not a sign
+same('Elle a eu une IMG à 22 SA pour hydrocéphalie et fente palatine. Elle a une épilepsie.', 'Index: Épilepsie');   // the signs of the fetus: in the comment of the IMG, not the woman's
 same('Her brother has epilepsy. She has hypotonia.', 'Index: Hypotonia / Brother: Seizure', 'en');
 // the cancers stay the table's: no HPO term of the Neoplasm branch
 unit('cancers: no HPO term (Neoplasm), the table as without the engine', () => {

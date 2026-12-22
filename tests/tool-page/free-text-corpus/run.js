@@ -38,7 +38,7 @@ const isPartner = (name) => /^(conjoint|autre conjoint)/i.test(name);
 function parseLine(line) {
   const m = line.match(/^(\?)?([+~])(.+?)(?::\s*(.*))?$/);
   if (!m) return null;
-  return { optional: !!m[1], sign: m[2], name: m[3].trim(), details: m[4] ? m[4].split(/,\s+/).map(d => d.split('|').map(norm)) : [] };
+  return { optional: !!m[1], sign: m[2], name: m[3].trim(), details: m[4] ? m[4].split(/,\s+(?![^()]*\))/).map(d => d.split('|').map(norm)) : [] };
 }
 function readExpected(file) {
   const people = [], warnings = [];
