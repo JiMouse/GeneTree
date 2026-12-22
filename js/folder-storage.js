@@ -141,7 +141,7 @@ var folderStorage = (function () {
         try {
             var fh = await dir.getFileHandle(name, { create: true });
             var w = await fh.createWritable();
-            await w.write(JSON.stringify(hot.getSourceData()));
+            await w.write(JSON.stringify(withDiseaseColours(hot.getSourceData())));
             await w.close();
             $('#folderSaved').text(t('folder_saved') + name).show();
         } catch (err) {
