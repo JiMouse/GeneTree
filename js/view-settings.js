@@ -30,8 +30,10 @@
 //   gtView.set(changes)          some of these changed, the page shown again, the choice saved
 //   gtView.drawMode()            true in the drawing mode
 //   gtView.drawingHeight()       the height of the drawing in the drawing mode (js/main_front.js, PedigreeArea)
-//   gtView.drawing()             {generation_numbers, sort_by_birth, draw_twice, show_legend, spacing, hide_names}
+//   gtView.drawing()             {generation_numbers, sort_by_birth, draw_twice, show_legend, spacing, hide_names, use_patterns}
 //   gtView.setDrawing(changes)   some of these changed, the family drawn again (no Undo step), the choice saved
+//   gtView.look()                the options of js/pedigree.js for the screen: larger symbols, the names under them…
+//   gtView.redrawFamily()        the family drawn again as it is (no Undo step)
 //   gtView.pop(part)             'freetext' | 'story': its window opened (drawing mode), closed if it is open
 //   gtView.tabs()                {canrisk, neurodev}; gtView.setTabs(changes)
 var gtView = (function ($) {
@@ -69,7 +71,7 @@ var gtView = (function ($) {
 
 	// ---- the drawing ----
 	var DRAW_KEY = 'genetree_drawing';
-	var DRAW_DEFAULT = {generation_numbers: false, sort_by_birth: true, draw_twice: true, show_legend: true, spacing: 1, hide_names: false};
+	var DRAW_DEFAULT = {generation_numbers: false, sort_by_birth: true, draw_twice: true, show_legend: true, spacing: 1, hide_names: false, use_patterns: false};
 	var drawing = (function () {
 		var d = $.extend({}, DRAW_DEFAULT);
 		try {
@@ -87,12 +89,20 @@ var gtView = (function ($) {
 		var o = window.opts;
 		if (!o) return drawing;
 		$.extend(o, drawing);
-		if (window.ptree && $('#' + o.targetDiv + ' > svg').length) {
-			$('#' + o.targetDiv).empty();
-			ptree.build(o);
-		}
+		redrawFamily();
 		return drawing;
 	}
+	function redrawFamily() {
+		var o = window.opts;
+		if (!o || !window.ptree || !$('#' + o.targetDiv + ' > svg').length) return;
+		$('#' + o.targetDiv).empty();
+		ptree.build(o);
+		// the colours beside the diseases of the editor open
+		if (window.gtNodes && gtNodes.refreshEditor) gtNodes.refreshEditor(o, $('#id_name').val());
+	}
+	// the drawing on the screen, the same in the drawing mode and on the whole page. Format A4 has its own sizes
+	// (js/main_front.js, A4_SCREEN when it is turned off)
+	function look() { return {roomy: true, symbol_size: 40, name_below: true, name_wrap: 14}; }
 	function showDrawing() {
 		$('#viewPanel input[data-gt-draw]').each(function () {
 			var k = this.getAttribute('data-gt-draw');
@@ -193,7 +203,7 @@ var gtView = (function ($) {
 		showParts();
 		if (state.draw && !before.draw) window.scrollTo(0, 0);
 		if (state.pedigree && (!before.pedigree || state.draw !== before.draw || state.table !== before.table))
-			redraw(!before.pedigree);
+			redraw(!before.pedigree || state.draw !== before.draw);
 		return state;
 	}
 
@@ -206,7 +216,7 @@ var gtView = (function ($) {
 		var r = pedigrees.getBoundingClientRect();
 		var top = r.top + window.pageYOffset;
 		var buttons = document.getElementById('pedigreeButtons');
-		var below = (buttons ? buttons.getBoundingClientRect().bottom - r.bottom : 50) + 20;
+		var below = (buttons ? buttons.getBoundingClientRect().bottom - r.bottom : 50) + (state.draw ? 4 : 20);
 		// the buttons Undo, Redo... are in #pedigrees, above the SVG (in #pedigree, opts.targetDiv)
 		var svg = window.opts && document.querySelector('#' + opts.targetDiv + ' > svg');
 		var over = svg ? Math.max(0, r.height - svg.getBoundingClientRect().height) : 26;
@@ -224,6 +234,9 @@ var gtView = (function ($) {
 			set(c);
 		});
 		$('#viewDrawMode').on('change', function () { set({draw: this.checked}); });
+		// the bar: the other language, "Maladies et couleurs…"
+		$('#barLanguage').on('click', function () { $(window.GT_LANG === 'eng' ? '#LangSetterFr' : '#LangSetterEng').trigger('click'); });
+		$('#fh_edit_settings').on('click', function () { $('#dropdownView').removeClass('open'); $('#viewMenu').attr('aria-expanded', 'false'); });
 		$('#popFreeText').on('click', function () { pop('freetext'); });
 		$('#popStory').on('click', function () { pop('story'); });
 		showTabBoxes();
@@ -261,6 +274,8 @@ var gtView = (function ($) {
 		drawMode: function () { return !!state.draw; },
 		drawing: function () { return $.extend({}, drawing); },
 		setDrawing: setDrawing,
+		look: look,
+		redrawFamily: redrawFamily,
 		pop: pop,
 		tabs: function () { return $.extend({}, tabs); },
 		setTabs: setTabs,

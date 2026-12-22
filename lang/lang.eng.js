@@ -54,6 +54,13 @@ var lang = {
     viewTabsTitle:"Tabs of the detailed form",
     viewTabCanrisk:"CanRisk",
     viewTabNeurodev:"NeuroDev",
+    loadFileShort:"Open",
+    barLanguageText:"Français",
+    viewPatterns:"Patterns instead of colours (black and white print)",
+    colour_of:"Colour:",
+    colour_change:"Change the colour",
+    colour_other:"Another colour…",
+    colour_patterns_on:"The patterns are shown (View menu): the colour chosen will be seen once they are turned off.",
     viewSpacing:"Spacing",
     legend_title:"Legend",
     // folder storage (js/folder-storage.js)
@@ -141,7 +148,7 @@ var lang = {
     add_spouse_nochild:"spouse, no children",
     title_pedigree:"Pedigree",
     syncProblemTitle:"The table cannot be drawn:",
-    legend:" Update legend",
+    legend:"Diseases and colours…",
     print:"Print",
     a4_toggle:"A4 format",
     a4_labels:"Labels",
@@ -729,6 +736,9 @@ var lang = {
 };
 
 var title = {
+    barHome:"Home: the other tools",
+    barGuide:"Guide",
+    barLanguage:"Change the language",
     a4_toggle:"Compact drawing, spaced to fill an A4 page in landscape",
     a4_legend:"Prints under the pedigree the names and diseases of the people with a disease or a comment only, and the comments hidden from the drawing (Comments button)",
     comments_toggle:"Show or hide the comments under the symbols of the pedigree",
@@ -770,7 +780,6 @@ var title = {
     loadStory:'Updating text',
     pattern:"Patterns",
     colours:"Colours",
-    switchToPatterns:"Replace the colours with patterns?",
     help: "Pathologies are represented on the graph by colours or patterns. The colours can be filled in with a HEX code or in English. The possible patterns are: ",
     // first_birth_title: "âge lors de la naissance du premier-né",
 

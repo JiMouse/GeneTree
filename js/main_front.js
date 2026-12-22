@@ -196,12 +196,18 @@ var PedigreeArea = (function () {
         // the editor opened or closed in the panel
         dock: function (open) {
             $(area).toggleClass('gt-side-open', !!open);
+            var o = window.opts, was = o && o.width;
             resize();
+            // the drawing mode: the whole family in the room left, unless the user moved or zoomed the drawing
+            if (o && o.width !== was && window.gtView && gtView.drawMode() && !gtZoom.userMoved && $('#' + o.targetDiv + ' > svg').length) {
+                gtZoom.fit(o, 0, 1);
+                if (window.NodeMenu) NodeMenu.reposition();
+            }
         }
     };
 })();
 // the drawing as the menu Affichage sets it (js/view-settings.js): generation numbers, birth order, legend…
-if (window.gtView && gtView.drawing) $.extend(opts, gtView.drawing());
+if (window.gtView && gtView.drawing) $.extend(opts, gtView.drawing(), gtView.look());
 if (PedigreeArea) {
     opts.width = PedigreeArea.width();
     opts.height = PedigreeArea.height();
@@ -210,7 +216,7 @@ if (PedigreeArea) {
 
 // Format A4 and labels of the drawing (tool page): the user's last choice, kept in the browser
 var A4_PREFS_KEY = 'genetree_a4';
-var A4_SCREEN = {compact: false, name_below: false, symbol_size: opts.symbol_size, hgap: 1.0, vgap: 3.0,
+var A4_SCREEN = {compact: false, name_below: false, symbol_size: 30, hgap: 1.0, vgap: 3.0,
                  family_gap: 2.2, couple_gap: 1.2, name_wrap: 10};      // the usual drawing, restored when A4 is turned off
 if (document.getElementById('a4_toggle')) {
     try {
@@ -803,7 +809,10 @@ $(document).ready(function() {
         opts.diseases = $.extend(true, [], DEFAULT_DISEASES);
     }
     
+    var viewKept = gtHistory.view(opts)[0] !== null;     // where the drawing was left, before a reload
     opts= ptree.build(opts);
+    // a new visit: the family in the middle of the drawing (Format A4 does it once measured)
+    if (PedigreeArea && !viewKept && !opts.a4) gtZoom.fit(opts, 0, 1);
 
     // Windows of the legend (diseases and their colours): the look of the person editor (.nm-editor, css/drawing.css)
     var LEGEND_CLASSES = {"ui-dialog": "nm-editor gt-info-dialog gt-legend-dialog"};
@@ -818,8 +827,8 @@ $(document).ready(function() {
             autoOpen: false,
             title: lang.pathoTitle,
             classes: LEGEND_CLASSES,
-            // under its button, on the right: the drawing stays in view
-            position: {my: 'right top', at: 'right bottom+8', of: '#fh_edit_settings', collision: 'fit'},
+            // on the right: the drawing stays in view
+            position: {my: 'right top', at: 'right-8 top+8', of: '#pedigrees', collision: 'fit'},
             buttons: [
                 {
                     text: "?", //help on colours and patterns
@@ -833,45 +842,11 @@ $(document).ready(function() {
                         });
                     }
                 },{
-                    text: title.pattern, //switch colour to pattern, then back ("Couleurs", see update_pattern_button)
+                    text: title.pattern, // the setting "Motifs" of the menu Affichage, or back to the colours
                     'class': 'gt-tb-btn gt-legend-patterns',
-                      click: function() {
-                          if (patternMode()) { restoreColours(); return; }
-                          $("#reset_dialog").text(title.switchToPatterns).dialog({
-                            title: title.pattern,
-                            width: legendWidth(400),
-                            classes: LEGEND_CLASSES,
-                            modal: true,
-                            buttons: [{
-                                text: lang.yes,
-                                'class': 'gt-tb-btn gt-tb-primary',
-                                click: function () {
-                                    newdataset = ptree.copy_dataset(gtHistory.current(opts));
-                                    opts.dataset = newdataset;
-
-                                    // the colours in use, for the button "Couleurs"
-                                    sessionStorage.setItem('disease_colours', JSON.stringify(opts.diseases));
-
-                                    //update colour
-                                    let k;
-                                    for (let i = 0; i < opts.diseases.length; i++) {
-                                        k=i%(patternsId().length)
-                                        opts.diseases[i].colour = patterns()[k];
-                                    }
-
-                                    ptree.rebuild(opts);
-                                    update_diseases();
-                                    sessionStorage.setItem('diseases', JSON.stringify(opts.diseases));
-                                    $(this).dialog("close");
-                                },
-                            }, {
-                                text: lang.no,
-                                'class': 'gt-tb-btn',
-                                click: function () {
-                                    $(this).dialog("close");
-                                },
-                            }],
-                        });
+                    click: function() {
+                        gtView.setDrawing({use_patterns: !opts.use_patterns});
+                        update_diseases();
                     }
                 },
                 {
@@ -969,53 +944,21 @@ $(document).ready(function() {
             "<svg class='nm-dot' aria-hidden='true'><rect width='100%' height='100%' fill='" + patternsId()[pattern] + "'></rect></svg>";
     }
 
-    function isPattern(colour) { return patterns().includes(colour); }
-
-    // The colours to put back in place of the patterns, by disease: those in use before "Motifs", else the default ones.
-    // Only for the diseases still drawn with a pattern: a colour chosen since then is kept.
-    function coloursBack() {
-        var saved = JSON.parse(sessionStorage.getItem('disease_colours') || '[]'), back = {};
-        opts.diseases.forEach(function(d) {
-            if (!isPattern(d.colour)) return;
-            var same = function(el) { return el.type === d.type; };
-            var former = saved.find(same) || DEFAULT_DISEASES.find(same);
-            if (former && former.colour !== d.colour) back[d.type] = former.colour;
-        });
-        return back;
-    }
-
-    // patterns in use: chosen with "Motifs", or on every disease
-    function patternMode() {
-        var back = coloursBack();
-        return Object.keys(back).some(function(type) { return !isPattern(back[type]); }) &&
-            (sessionStorage.getItem('disease_colours') !== null || opts.diseases.every(function(d) { return isPattern(d.colour); }));
-    }
-
-    function restoreColours() {
-        var back = coloursBack();
-        opts.dataset = ptree.copy_dataset(gtHistory.current(opts));
-        opts.diseases = opts.diseases.map(function(d) {
-            return $.extend({}, d, d.type in back ? {colour: back[d.type]} : {});
-        });
-        sessionStorage.removeItem('disease_colours');
-        sessionStorage.setItem('diseases', JSON.stringify(opts.diseases));
-        ptree.rebuild(opts);
-        update_diseases();
-    }
-
     // "Motifs", or "Couleurs" while the patterns are in use
     function update_pattern_button() {
-        var on = patternMode();
-        if (!on) sessionStorage.removeItem('disease_colours');
-        $('.gt-legend-patterns').text(on ? title.colours : title.pattern);
+        $('.gt-legend-patterns').text(opts.use_patterns ? title.colours : title.pattern);
     }
+
+    // a colour changed by a click on it (js/disease-colour.js), while the window is open
+    $(document).on('gtColoursChanged', function() { if ($('#disease_table').length) update_diseases(); });
 
     function update_diseases() {
         var tab = "<div class='nm-section gt-legend-head'><span>" + lang.diseases + "</span><span>" + lang.color + "</span></div>" +
                   "<div class='nm-diseases'>";
+        var fills = ptree.fills(opts);
         $.each(opts.diseases, function(k, v) {
             var name = capitaliseFirstLetter(v.type.replace(/_/g , " ")), type = escapeText(v.type), colour = escapeText(v.colour);
-            tab += "<div class='nm-disease'>" + colourDot(v.colour) +
+            tab += "<div class='nm-disease'>" + colourDot(fills[v.type]) +
                         "<span title='" + escapeText(name) + "'>" + escapeText(name) + "</span>" +
                         "<input type='text' class='nm-input' id='disease_colour-" + type + "' value='" + colour + "'" +
                             " aria-label='" + escapeText(lang.color + ' : ' + name) + "'>" +
@@ -1222,7 +1165,7 @@ $(document).ready(function() {
         var redrawA4 = function (keepZoom) {
             var current = gtHistory.current(opts);
             if (!current) return;
-            if (!opts.a4) $.extend(opts, A4_SCREEN);
+            if (!opts.a4) $.extend(opts, A4_SCREEN, window.gtView ? gtView.look() : {});
             opts.dataset = current;                    // a clean copy, as Undo does
             $('#' + opts.targetDiv).empty();
             opts._a4_sync = true;

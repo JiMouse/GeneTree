@@ -4,7 +4,8 @@ const { chromium } = require('playwright');
 const base = process.argv[2], DELAY = 400;
 const expect = (c, m) => { if (!c) throw new Error(m); };
 const PAGES = ['', 'tool.html', 'docs/patient.html', 'docs/about.html', 'docs/guide.html'];
-const WORD = { fr: 'Accueil', eng: 'Home' }, LABEL = { fr: 'Fr', eng: 'Eng' };
+// the first text of the page: its menu bar, or the bar of the tool ("Nouvelle famille")
+const WORD = { fr: ['Accueil', 'Nouvelle'], eng: ['Home', 'New'] }, LABEL = { fr: 'Fr', eng: 'Eng' };
 
 (async () => {
   const b = await chromium.launch(); let failed = 0;
@@ -13,8 +14,8 @@ const WORD = { fr: 'Accueil', eng: 'Home' }, LABEL = { fr: 'Fr', eng: 'Eng' };
     p.on('pageerror', e => errs.push(e.message)); p.on('dialog', d => d.accept());
     await p.addInitScript(() => { if (!localStorage.getItem('__init')) { localStorage.setItem('language', 'fr'); localStorage.setItem('__init', '1'); } });
     await p.route(/lang\/(lang|story)\./, async r => { await new Promise(x => setTimeout(x, DELAY)); r.continue(); });
-    const state = () => p.evaluate(() => ({ flag: $('#LangSetterImg').attr('src').split('/').pop().replace('.svg', ''), label: $('#LangSetterText').text(), text: $('.lang').filter(function () { return $(this).text().trim().length > 3; }).first().text().trim(), stored: localStorage.getItem('language') }));
-    const check = async (lang, when) => { const s = await state(); expect(s.flag === lang && s.label === LABEL[lang] && s.text.startsWith(WORD[lang]) && s.stored === lang, `${when}: expected ${lang}, got ${JSON.stringify(s)}`); };
+    const state = () => p.evaluate(() => ({ flag: $('#LangSetterImg').attr('src').split('/').pop().replace('.svg', ''), label: $('#LangSetterText').text(), text: $('.lang').filter(function () { return !/^barLanguage/.test(this.id) && $(this).text().trim().length > 3; }).first().text().trim(), stored: localStorage.getItem('language') }));
+    const check = async (lang, when) => { const s = await state(); expect(s.flag === lang && s.label === LABEL[lang] && WORD[lang].some(w => s.text.startsWith(w)) && s.stored === lang, `${when}: expected ${lang}, got ${JSON.stringify(s)}`); };
     try {
       await p.goto(base + pg, { waitUntil: 'networkidle' }); await p.waitForTimeout(1500);
       await check('fr', 'at load');
