@@ -1,0 +1,10 @@
+~Index: moderate ID, microcephaly, epilepsy, 11 ans
++Frère: 14 ans
++Frère: mild ASD, 8 ans
+~Mère: 40 ans, borderline IQ
+~Père: 42 ans
++Tante mat: 37 ans
++Cousin: 10 ans
++Cousin: 8 ans
++Grand-Père mat
++Grand-Mère mat

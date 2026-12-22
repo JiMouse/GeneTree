@@ -1,0 +1,8 @@
+~Index: BRCA1+, 29 ans
++Frère: 31 ans
++Sœur: 26 ans
+~Mère: BRCA1+, 54 ans
++Tante mat: cancer sein (42 ans), décédé(e) (49 ans)
++Oncle mat: cancer prostate (55 ans), 58 ans
++Grand-Mère mat: cancer ovaire (61 ans), décédé(e) (61 ans)
++Grand-Père mat: cancer poumon (79 ans), décédé(e) (79 ans)

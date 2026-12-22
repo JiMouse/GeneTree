@@ -1,0 +1,10 @@
+~Index: homme, Parkinson's (58 ans), 65 ans
++Sœur: PD (56 ans), 62 ans
+~Mère: décédé(e) (82 ans)
+~Père: décédé(e) (70 ans)
++Oncle pat: PD, 75 ans
++Grand-Père pat
++Grand-Mère pat
++Fille: 38 ans
++Fils: 35 ans
++Fille: 32 ans

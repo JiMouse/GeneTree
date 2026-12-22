@@ -1,0 +1,7 @@
+~Index: osteosarcoma (16 ans), cancer sein (32 ans), 33 ans
+! Mat cousin [*]
+! Li-Fraumeni suspected [*]
++Tante mat: cancer sein (38 ans), 52 ans
+~Mère: glioblastoma (44 ans), décédé(e) (44 ans)
++Grand-Père mat
++Grand-Mère mat

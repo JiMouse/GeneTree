@@ -1,0 +1,9 @@
+~Index: homme, MSH2+, 38 ans
+~Père: cancer colon (48 ans), 66 ans
++Oncle pat: cancer colon (51 ans), décédé(e) (59 ans)
++Tante pat: cancer utérus (50 ans), 61 ans
++Grand-Père pat: cancer estomac (47 ans), décédé(e) (47 ans)
++Grand-Mère pat
+~Mère: 64 ans
++Fils: 12 ans
++Fils: 9 ans

@@ -1,0 +1,5 @@
+~Index: progressive gait ataxia, 54 ans
+~Père: bad balance|bad balance (50 ans), slurred speech (50 ans), décédé(e) (68 ans)
++Frère: ataxia|similar ataxia, 58 ans
++Sœur: 50 ans
+~Mère: 80 ans

@@ -693,6 +693,57 @@ same('Her sister was diagnosed with breast cancer when she was 38.', '+Sister: b
 same('Her mother had breast cancer at 48 and her maternal grandmother had it at 60.', '+GrandFather mat / +GrandMother mat: breast cancer (60 y) / ~Mother: breast cancer (48 y)', eng);
 same('MGF - d. 80 MI. Sis - 44, healthy.', '+GrandFather mat: MI (80 y), deceased (80 y) / +GrandMother mat / +Sister: 44 y', eng);
 
+// texts 106 to 170: English clinical shorthand (englishNotes), D29 to D32
+same('Pt 38yo M. Father had CRC at 50.',
+  '~Index: male, 38 y / ~Father: colon cancer (50 y)', eng);
+same('52F, TNBC dx 45. Mom (71, alive), OC dx 62.',
+  '~Index: breast cancer (45 y), 52 y / ~Mother: ovarian cancer (62 y), 71 y', eng);
+same('Mat GF dec. 66, prostate ca dx 60. PGM died in her 60s of breast cancer.',
+  '+GrandFather mat: prostate cancer (60 y), deceased (66 y) / +GrandMother mat / +GrandFather pat / +GrandMother pat: breast cancer (60 y), deceased (60 y)', eng);
+same('Aunt (paternal) had bilateral breast cancer (first at 45, second at 52).',
+  '+GrandFather pat / +GrandMother pat / +Aunt Pat: breast cancer (45 y), breast cancer2 (52 y)', eng);
+same('His brother (60) was just diagnosed with prostate cancer.',
+  '+Brother: prostate cancer (60 y), 60 y', eng);
+same('30yo F, Li-Fraumeni suspected. Mother 60, healthy.',
+  '~Index: 30 y / ~Mother: 60 y ! Li-Fraumeni suspected [suspected]', eng);
+same('The patient is a 40yo woman concerned about colon cancer risk. Mother tested for Huntington disease.',
+  '~Index: 40 y', eng);
+same('2 kids: girl 18, boy 15, both well. Mom 50.',
+  '+Partner / +Daughter: 18 y / +Son: 15 y / ~Mother: 50 y', eng);
+same('Patient has 3 healthy kids (38F, 35M, 32F).',
+  '+Partner / +Daughter: 38 y / +Son: 35 y / +Daughter2: 32 y', eng);
+same('Her father had two healthy children (boy 14, girl 11) with a previous partner.',
+  '+Father\'s other partner / +Half-brother pat: 14 y / +Half-sister pat: 11 y ! partner [relative]', eng);
+same('Maternal aunt (37) - healthy, 2 healthy sons (10, 8).',
+  '+GrandFather mat / +GrandMother mat / +Aunt mat: 37 y / +Partner of Aunt mat / +Cousin: 10 y / +Cousin2: 8 y', eng);
+same('The couple is referred at 14+2 weeks (G2P1). The mother is 31, healthy; the father is 33, healthy. Maternal sister (28) is healthy. Paternal family: 1 brother (39) with clubfoot.',
+  '+Sister: 28 y / +Partner / +Child / ~Index: 31 y / +pregnancy: 14 wk ! the father [relative] | Paternal family: 1 brother (39) with clubfoot [relative]', eng);
+same('28yo F, G1P0, 21w3d. Anatomy scan shows bilateral renal agenesis. Mother 60.',
+  '~Index: 28 y / ~Mother: 60 y / +Partner / +pregnancy: 21 wk, bilateral renal agenesis', eng);
+same('33yo F, G3P0. G1: 8w SAB. G2: 12w IUFD. Now 10w. Mother 60.',
+  '~Index: 33 y / ~Mother: 60 y / +Partner / +FCS / +stillbirth: 12 wk / +pregnancy: 10 wk', eng);
+same('39yo F, G2P1, 13w. New partner for this pregnancy (41yo M). Her son is 10 yo.',
+  '+Partner / +Son: 10 y / ~Index: 39 y / +Other partner of Index / +pregnancy: 13 wk ! New partner [relative]', eng);
+same('Her partner\'s mother (59) had breast cancer and 2 healthy sons. Her mother is 60.',
+  '~Mother: 60 y ! Her partner\'s mother (59) had breast cancer and 2 healthy sons [relative]', eng);
+same('30yo woman. Her husband is 35. His mother had BC at 50. Her mother had BC at 60.',
+  '~Index: 30 y / ~Mother: breast cancer (60 y) ! Her husband [relative] | His mother had BC at 50 [relative]', eng);
+same('38yo F. Parents (mother 65, father 67) are first cousins. One brother (41), healthy.',
+  '+Brother: 41 y / ~Index: 38 y / ~Father: 67 y / ~Mother: 65 y ! Parents (mother 65, father 67) are first cousins [relative]', eng);
+same('Parents are both deceased: father at 72 (gastric ca, dx 70) and mother at 81 (dementia).',
+  '~Father: stomach cancer (70 y), deceased (72 y) / ~Mother: dementia, deceased (81 y)', eng);
+same('4yo girl, severe hypotonia and absent speech. No family history of epilepsy. Mom 29, dad 31.',
+  '~Index: severe hypotonia, absent speech, 4 y / ~Mother: 29 y / ~Father: 31 y', eng);
+same('The proband is a 52-year-old woman. Her mother died at 60. She has two daughters.',
+  '+Partner / +Daughter / +Daughter2 / ~Index: 52 y / ~Mother: deceased (60 y)', eng);
+// the cancer that caused the death, said before: one cancer; "; son fils": the son of the relative just named
+same('Sa mère a eu un cancer du sein à 50 ans. Elle est décédée à 60 ans de son cancer du sein.', '~Mère: cancer sein (50 ans), décédé(e) (60 ans)');
+same('Mère : cancer du sein à 40 ans, cancer du sein à 60 ans, DCD à 62 ans.', '~Mère: cancer sein (40 ans), cancer sein2 (60 ans), décédé(e) (62 ans)');
+same('Sa tante paternelle a eu un cancer de l\'ovaire à 50 ans ; son fils a eu un mélanome à 28 ans.',
+  '+Grand-Père pat / +Grand-Mère pat / +Tante pat: cancer ovaire (50 ans) / +Conjoint(e) de Tante pat / +Cousin: mélanome (28 ans)');
+// "M." after a day or an hour is still Monsieur
+same('Je vois ce jour à 14h30 M. DUPONT Jean, 45 ans.', '~Index: homme, DUPONT Jean, 45 ans');
+
 // the corpus of invented histories (free-text-corpus/, plan in PLAN.md): every text read as a clinician expects
 unit('free-text corpus: every text read as expected (free-text-corpus/run.js)', () => {
   const bad = require('./free-text-corpus/run.js').all().filter(c => !c.result.pass).map(c => c.name);
