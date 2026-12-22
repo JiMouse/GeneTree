@@ -56,17 +56,25 @@ Attendus corrigés après mesure : 05 (DI du cousin facultative), 06 et 07 (sign
 ## 6. Limites connues
 - « Crises » seul n'est pas lu (crise de migraine, de colère…).
 - Dysphasie, prééclampsie, diabète maternel, pharmacorésistance : pas de code HPO adapté dans le catalogue, non lus.
-- Fautes de frappe et textes anglais : seulement les termes de HPO.
+- Fautes de frappe : non lues.
+- Anglais : « DD » et « LD » seuls, « 20/12 » (20 mois) ne sont pas lus.
 
-## 7. Textes anglais 30 à 39, mesurés avant correction (22/12/2026)
-Dix textes inventés dans `nouveaux/` (`node run.mjs --nouveaux -v`), lus comme sur la page anglaise (nom `NN-en-…`). Ils ne sont pas lancés par GitHub tant qu'ils ne sont pas corrigés ; les textes 01 à 29 le sont désormais (376/376). Attendus écrits avant la mesure ; six revus après elle (32, 35, 39 : lecture du moteur juste ; 33, 36, 38 : libellé HPO). À relire par un généticien anglophone.
+## 7. Textes anglais (22/12/2026)
+| Textes | Avant correction | Après correction |
+|---|---|---|
+| 30 à 39 | 55/80, 3 statuts faux, 2 en trop | 79/79 |
+| 40 à 43, écrits après les règles | 30/34 au premier passage (88 %), 2 statuts faux | 34/34 |
 
-Mesure : **55/80 signes justes**, 3 statuts faux, 22 manquants, 2 en trop.
+**Le chiffre à retenir pour un courrier anglais jamais vu est celui du premier passage des textes 40 à 43**, sur quatre textes seulement. À relire par un généticien anglophone.
 
-| Gravité | Lecture |
-|---|---|
-| Statut faux | « has never had seizures » : présent ; « bilateral ventriculomegaly, absent corpus callosum » : ventriculomégalie exclue ; « cannot be excluded » : présent |
-| En trop | « tonic-clonic seizures » : Clonic seizure ; « epilepsy clinic » : Seizure |
-| Manquant | étapes du développement et mesures (« walked at 24 months », « OFC -3 SD », clarté nucale) ; abréviations (VSD, PDA, SNHL, ID, ASD, Sz) ; expressions courantes (« enlarged calves », « walks on his toes », « dilated aortic root », « high-arched feet », « extra digit ») |
+Attendus revus après mesure : 32, 33, 35, 36, 38, 39 (libellé HPO ou lecture juste), 36 (Proximal muscle weakness facultatif : le signe de Gowers, plus précis, le remplace, règle du signe général), 40 et 42 (Glue ear, Hand tremor : lectures justes).
 
-Cause principale : `data/hpo-expressions.txt` est écrit pour le français.
+Règles ajoutées :
+- **Négation** : « never », « was not found », « Scoliosis - », « no A, B or C » (tout est exclu, en anglais seulement) ; « absent corpus callosum » n'exclut plus le signe d'avant ; « DI sévère, non verbal » n'exclut plus la DI.
+- **Doute** : « cannot be excluded », « ne peut être exclue », « ?diabetes », « query », « likely ».
+- **Apparentés** : « grandmother », « half-brother », « mum », « dad », « sibling ».
+- **Mesures** : OFC, height, weight, birth weight (SD et centiles) ; « walked at 24 months », « sat at », « first words at » ; nuchal translucency, CK, IQ : mêmes seuils que C6 à C10. Le point décimal (« 4.2 mm », « -2.5 DS ») est lu, en français aussi.
+- **C11, à valider : ASD** : communication interauriculaire si la phrase parle du cœur, sinon autisme ; « à vérifier » quand rien dans le texte ne parle de neurodéveloppement.
+- **C12, à valider : ID** : déficience intellectuelle, « à vérifier » sans contexte ; jamais « Patient ID » ni « ID: 48213 ».
+
+Expressions anglaises : à la fin de `data/hpo-expressions.txt`, sections « English », seulement ce que les termes et synonymes de HPO ne donnent pas.

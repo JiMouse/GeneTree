@@ -640,9 +640,17 @@
     var VUS_BEFORE = new RegExp('\\b' + VUS + '\\s*[,(:]?\\s*(?:(?:of|in|on|de|du|d|dans|sur)\\s+)?(?:(?:the|le|la|l)\\s+)?(?:genes?\\s+)?(' + GENES + ')\\b', 'g');
     // before a gene: "n'est pas porteuse de la", "does not carry the familial"; after it: "non retrouvé", "was not found", "absent"
     var NOT_CARRIED = /\b(?:pas|aucune?|jamais|sans|not|never|no|without|negati\w* (?:for|pour))(?:\s+(?:ete|been|porteu\w+|carr\w+|have|has|had|herit\w*|inherit\w*|retrouve\w*|trouve\w*|identifi\w*|detect\w*|found|presente?|mis|en evidence|any|a|an|the|de|d|du|des|la|le|l|une?|known|connue?|familial\w*|pathogen\w*))*\s*$/;
-    // (a benign variant is no result either: "mutation BRCA1 non pathogène", "variant BRCA2 bénin", D28)
-    var BENIGN_BEFORE = /\b(?:benign|(?:non|not)[- ]pathogenic)\s+$/;
-    var NOT_FOUND = /^\s*(?:mutations?\s+|variants?\s+)*(?:(?:probablement|likely)\s+)?(?:benigne?|benin|non[- ]pathogen\w*|(?:de\s+)?class(?:e)?\s*(?:1|2|i|ii)\b)|^\s*(?:familial\w*\s+|pathogen\w*\s+|connue?\s+|mutations?\s+|variants?\s+)*[,(:]?\s*(?:(?:n )?(?:a|est|was|is|were|has|have)\s+(?:ete\s+|been\s+)?)?(?:non|not|pas)\s+(?:ete\s+|been\s+)?(?:re?trouve\w*|identifi\w*|detect\w*|presente?|found|seen|herite\w*|inherited|porte\w*)\b|^\s*(?:familial\w*\s+|pathogen\w*\s+)*[,(:]?\s*(?:(?:est|was|is)\s+)?(?:absente?|excluded|exclue?|negati\w*)\b/;
+    // D28: a benign variant (classes 1 and 2) is no result: "BRCA1 variation bénigne" ("BRCA1 benign variant") in the comment
+    var BENIGN = '(?:(?:probablement|likely|probably)\\s+)?(?:benigne?s?|benins?|non[- ]pathogen\\w*|(?:de\\s+)?classe?\\s*(?:1|2|i|ii))(?![a-z0-9])';
+    var VARIANT = '(?:variants?|variations?|mutations?|polymorphismes?|polymorphisms?)';
+    var IN_GENE = '(?:(?:of|in|on|de|du|d|dans|sur)\\s+)?(?:(?:the|le|la|l)\\s+)?(?:genes?\\s+)?';
+    var BENIGN_RES = [
+        '\\b' + VARIANT + '\\s+' + IN_GENE + '(' + GENES + ')\\s*[,(:]?\\s*(?:(?:est|is|was)\\s+)?' + BENIGN,       // "mutation BRCA1 non pathogène"
+        '\\b' + VARIANT + '\\s+' + BENIGN + '\\s+' + IN_GENE + '(' + GENES + ')\\b',                               // "variant bénin du gène BRCA2"
+        '\\b' + BENIGN + '\\s+(?:' + VARIANT + '\\s+)?' + IN_GENE + '(' + GENES + ')\\b(?:\\s+' + VARIANT + '\\b)?',   // "benign BRCA2 variant", "benign variant in BRCA2"
+        '\\b(' + GENES + ')\\s*[,(:]?\\s*(?:' + VARIANT + '\\s*[,(:]?\\s*)?(?:(?:est|is|was)\\s+)?' + BENIGN      // "BRCA2 variant, likely benign"
+    ].map(function (x) { return new RegExp(x, 'g'); });
+    var NOT_FOUND = /^\s*(?:familial\w*\s+|pathogen\w*\s+|connue?\s+|mutations?\s+|variants?\s+)*[,(:]?\s*(?:(?:n )?(?:a|est|was|is|were|has|have)\s+(?:ete\s+|been\s+)?)?(?:non|not|pas)\s+(?:ete\s+|been\s+)?(?:re?trouve\w*|identifi\w*|detect\w*|presente?|found|seen|herite\w*|inherited|porte\w*)\b|^\s*(?:familial\w*\s+|pathogen\w*\s+)*[,(:]?\s*(?:(?:est|was|is)\s+)?(?:absente?|excluded|exclue?|negati\w*)\b/;
     function geneLabel(g) { return g.replace(/\s+/g, '').toUpperCase().replace(/^BRC(?=[12])/, 'BRCA'); }   // "BRC1": a typo
 
     // "né le 14/03/1960", "née le 3 mars 1955", "née VIGNAL le 12/09/1944"
@@ -826,7 +834,7 @@
         a.genes = [];
         function gene(name, positive, i, j) {
             if (!free(i, j)) return;
-            if (positive && (NOT_CARRIED.test(s.slice(Math.max(0, i - 90), i)) || BENIGN_BEFORE.test(s.slice(Math.max(0, i - 25), i)) || NOT_FOUND.test(s.slice(j)))) positive = false;
+            if (positive && (NOT_CARRIED.test(s.slice(Math.max(0, i - 90), i)) || NOT_FOUND.test(s.slice(j)))) positive = false;
             used.push([i, j]);
             // "mutation de BRCA1 au niveau tumoral", "mutation somatique BRCA2": found in the tumour, not a result of the person
             var som = positive && (s.slice(j).match(/^\s*,?\s*\(?\s*(?:(?:au niveau|en|sur|dans)\s+(?:la |le )?)?(tumoral\w*|tumeurs?|somatiques?|somatic|tumou?r)\b/) || s.slice(i, j).match(/\b(tumorale?s?|somatiques?|somatic)\b/));
@@ -841,6 +849,15 @@
                 if (NOT_CARRIED.test(s.slice(Math.max(0, m.index - 90), m.index))) continue;    // "no VUS"
                 var vl = geneLabel(m[1]) + ' VUS';
                 if (a.genes.indexOf(vl) < 0) a.genes.push(vl);
+            }
+        });
+        BENIGN_RES.forEach(function (re) {
+            re.lastIndex = 0;
+            while ((m = re.exec(s)) !== null) {
+                if (!free(m.index, m.index + m[0].length)) continue;
+                used.push([m.index, m.index + m[0].length]);
+                var bl = geneLabel(m[1]) + (/\b(?:benign|pathogenic|class)\b/.test(m[0]) ? ' benign variant' : ' variation bénigne');
+                if (a.genes.indexOf(bl) < 0) a.genes.push(bl);
             }
         });
         GENE_FOR.lastIndex = 0;
