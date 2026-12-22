@@ -1,0 +1,4 @@
+# un seul cancer pour la mère, pas de fils
+~Index: garrec odile, 44 ans
+~Mère: cancer colon (49 ans)
++Fille: 12 ans

@@ -1,0 +1,8 @@
+~Mère: cancer sein, BRCA1+
++Sœur: cancer sein
++Tante mat: cancer sein
++Grand-Père mat
++Grand-Mère mat
+~Père: pneumothorax
++Frère: pneumothorax
++Frère: pneumothorax

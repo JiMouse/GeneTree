@@ -1,0 +1,4 @@
+# « bilan normal » n'est pas une maladie ; le père n'a pas le diabète
+~Mère: diabète
++Sœur
+! tante [side]
