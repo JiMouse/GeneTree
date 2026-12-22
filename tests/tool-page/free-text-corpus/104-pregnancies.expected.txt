@@ -2,4 +2,4 @@
 +Fille: 4 ans
 +FCS
 +FCS
-+IMG
++IMG: trisomy 18
