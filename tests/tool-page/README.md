@@ -86,6 +86,10 @@ node tests/tool-page/one_tool.js http://localhost:8000/GeneTree/tool.html
 
 16 tests (the first 4 without a browser, when no address is given): GenoTree's CanRisk questionnaire read, not guessed when it cannot be said, and written back; the measurements; the windows of the *Mode dessin*; the SD of the editor; the end of a pregnancy; the names and the tabs hidden; English.
 
+## 0n. The last differences with GenoTree's page (`panel_gaps.js`)
+
+9 tests (the first 2 without a browser): the colours of a GenoTree file (only `#rrggbb`), read and written back; twins linked in the family, refused without changing anything (two sexes, two years of birth), each sibship its own; the year of a diagnosis typed for its age, converted or refused with the reason; the "P" of an ongoing pregnancy and the arrow of a person adopted out; twins from the editor and in the table; Esc closes the editor, what was typed saved; English; GeneTree's own file keeps the colours (a pattern, a disease beyond the columns of the table) and the people moved by hand, and a file without them opens as before.
+
 ## 0c. What the page shows (`view_settings.js`)
 
 7 tests of the *Affichage* menu (`js/view-settings.js`): every part shown by default; one part hidden at a time, the menu kept open, the choice kept after reloading; the *Mode dessin* (the pedigree alone, no title nor footer, the drawing as tall as the window with nothing to scroll, also after reloading; the *Exporter …* menu under the drawing, a PED file saved from there); a click on a person opening the editor docked on the right, a son added from the floating menu reaching the hidden table and the clinical history; a part ticked ending the drawing mode, the *Exporter …* menu back under the table, the pedigree hidden then shown drawn and fitted again; the free text with the table hidden; the menu in English.

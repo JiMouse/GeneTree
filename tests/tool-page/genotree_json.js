@@ -133,7 +133,7 @@ const by = (list, field, value) => list.find(p => p[field] === value);
     await dl.saveAs(file);
     const out = read(file);
     assert.strictEqual(out.individuals.length, 16);
-    assert.deepStrictEqual(by(out.individuals, 'display_name', 'Mother1').conditions, [{ name: 'Breast cancer', age: 45 }]);
+    assert.deepStrictEqual(by(out.individuals, 'display_name', 'Mother1').conditions, [{ name: 'Breast cancer', age: 45, color: await page.evaluate(() => opts.diseases.find(d => d.type === 'cancer_sein').colour) }]);
     assert.strictEqual(by(out.individuals, 'display_name', 'Mother1').divorced, true);
     await page.setInputFiles('#submitLoad', file);
     await page.waitForTimeout(1000);

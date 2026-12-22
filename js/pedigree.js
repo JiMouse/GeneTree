@@ -346,7 +346,22 @@
 				});
 		});
 
-		// adopted (in or out): brackets on both sides of the symbol
+		// an ongoing pregnancy (Bennett): a "P" in the symbol. A child of unknown sex who is alive, without an age, a past
+		// year of birth or children: someone else of unknown sex has none
+		var now = new Date().getFullYear();
+		people.filter(function(d) {
+			var p = d.data;
+			return !p.exclude && p.status != 1 && !(parseFloat(p.age) > 0) && !(parseInt(p.yob, 10) < now) &&
+				family.isPregnancy(opts.dataset, p) && !family.childrenOf(opts.dataset, p.name).length;
+		}).append('text').attr('class', 'pregnancy-mark')
+			.attr('text-anchor', 'middle')
+			.attr('y', function(d) { return (d.data.carrier || d.data.obligate ? -0.22 : 0.14)*S; })		// above the mark of a carrier
+			.attr('font-family', opts.font_family)
+			.style('font-size', function(d) { return (d.data.carrier || d.data.obligate ? 0.28 : 0.4)*S + 'px'; })
+			.style('font-weight', 600).style('fill', '#1f2937').style('pointer-events', 'none')
+			.text('P');
+
+		// adopted (in or out): brackets on both sides of the symbol (Bennett; the line to the parents who adopted is dashed)
 		var bracket = function(x, inward) {
 			var top = -0.64*S, bottom = top + 1.28*S;
 			return 'M' + (x + inward) + ',' + top + 'L' + x + ' ' + top + 'L' + x + ' ' + bottom + 'L' + (x + inward) + ',' + bottom;
@@ -357,6 +372,11 @@
 			.style('stroke-width', '.1em')
 			.style('stroke-dasharray', function(d) { return d.data.exclude ? '3, 3' : null; })
 			.style('fill', 'none');
+		// adopted out of the family: an arrow leaving the brackets on the right, as in GenoTree
+		people.filter(function(d) { return d.data.adopted_out; }).append('path').attr('class', 'adopted-out')
+			.attr('d', 'M' + 0.56*S + ',' + 0.36*S + 'H' + 0.92*S + 'M' + 0.81*S + ',' + 0.27*S + 'L' + 0.92*S + ',' + 0.36*S + 'L' + 0.81*S + ',' + 0.45*S)
+			.style('stroke', function(d) { return outline(d.data); })
+			.style('stroke-width', '.12em').style('fill', 'none');
 
 		// carriers (Bennett, as GenoTree draws them): a dot in the middle; an obligate carrier, a ring
 		people.filter(function(d) { return d.data.carrier && !d.data.obligate; }).append('circle')
