@@ -439,6 +439,10 @@ $(document).ready(function() {
                               {L: lang, cancerKeys: onco_full(), year: new Date().getFullYear(), lang: code});
     }
     function freeTextUnhandled($out, unhandled) {
+        // a date read as day/month that could be month/day: it is in the table, to check
+        var dates = unhandled.filter(function (u) { return u.reason === 'dateOrder'; });
+        if (dates.length) $out.append($('<div>').css({'color': '#a94442', 'padding-top': '3px'}).text(lang.freeTextDateOrder + dates.map(function (u) { return u.text; }).join(' ; ')));
+        unhandled = unhandled.filter(function (u) { return u.reason !== 'dateOrder'; });
         if (!unhandled.length) return;
         var reasons = {side: lang.ft_reason_side, sex: lang.ft_reason_sex, sibship: lang.ft_reason_sibship, hpo: lang.ft_reason_hpo};
         $out.append($('<div>').css({'color': '#a94442', 'padding-top': '3px'}).text(lang.freeTextUnhandled + unhandled.map(function (u) {
