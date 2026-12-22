@@ -117,6 +117,7 @@ var lang = {
     ft_hpo:"{label} (HPO)",
     ft_hpoNot:"pas de {label} (HPO)",
     freeTextLoadingHpo:"Chargement du catalogue HPO…",
+    freeTextDateOrder:"À vérifier (lu jour/mois/année) : ",
     freeTextUnhandled:"Non ajoutés (à saisir dans le tableau) : ",
     freeTextDictateText:"Dicter",
     dictStop:"Arrêter",

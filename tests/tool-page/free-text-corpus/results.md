@@ -1,6 +1,6 @@
 # Résultats du corpus texte libre
 
-`js/text-family.js` du 2026-12-20. 95/95 textes justes · personnes 833/833 (100 %) · détails 969/969 (100 %) · en trop 0 · signalés 19/19.
+`js/text-family.js` du 2026-12-22. 105/105 textes justes · personnes 899/899 (100 %) · détails 1034/1034 (100 %) · en trop 0 · signalés 23/23.
 
 | Texte | | Personnes | Détails | En trop | Signalés |
 |---|---|---|---|---|---|
@@ -14,10 +14,16 @@
 | 08-non-cancereux-chirurgies | OK | 4/4 | 8/8 | 0 |  |
 | 09-resultats-genetiques | OK | 5/5 | 4/4 | 0 |  |
 | 10-negations-incertitudes | OK | 6/6 | 3/3 | 0 |  |
+| 100-bullets-by-side | OK | 9/9 | 10/10 | 0 |  |
+| 101-negations-uncertain | OK | 4/4 | 3/3 | 0 |  |
+| 102-half-siblings | OK | 4/4 | 3/3 | 0 | 1/1 |
+| 103-descendants | OK | 5/5 | 7/7 | 0 |  |
+| 104-pregnancies | OK | 5/5 | 2/2 | 0 |  |
+| 105-rare-disease | OK | 7/7 | 9/9 | 0 | 1/1 |
 | 11-ambiguites-a-signaler | OK | 0/0 | 0/0 | 0 | 4/4 |
 | 12-liste-a-puces | OK | 6/6 | 7/7 | 0 |  |
 | 13-lynch-un-cote | OK | 4/4 | 5/5 | 0 |  |
-| 14-anglais | OK | 9/9 | 7/7 | 0 |  |
+| 14-anglais | OK | 9/9 | 7/7 | 0 | 1/1 |
 | 15-sans-accents-majuscules | OK | 4/4 | 4/4 | 0 |  |
 | 16-descendance | OK | 7/7 | 4/4 | 0 |  |
 | 17-grands-oncles-cousins | OK | 10/10 | 4/4 | 0 |  |
@@ -47,7 +53,7 @@
 | 41-recomposee-parents | OK | 3/3 | 1/1 | 0 |  |
 | 42-atcdf-dpi | OK | 8/8 | 4/4 | 0 |  |
 | 43-apparente-decede-consultante | OK | 3/3 | 6/6 | 0 |  |
-| 44-courrier-anglais | OK | 6/6 | 9/9 | 0 |  |
+| 44-courrier-anglais | OK | 6/6 | 9/9 | 0 | 1/1 |
 | 45-fautes-variees | OK | 6/6 | 3/3 | 0 |  |
 | 46-tres-grande-famille | OK | 59/59 | 27/27 | 0 |  |
 | 47-a-l-age-de-environ | OK | 3/3 | 4/4 | 0 |  |
@@ -99,3 +105,7 @@
 | 93-diagnostic-et-chirurgies | OK | 2/2 | 6/6 | 0 |  |
 | 94-interventions-sans-rapport | OK | 2/2 | 6/6 | 0 |  |
 | 95-homme-opere-hors-sujet | OK | 2/2 | 5/5 | 0 |  |
+| 96-us-letter-lynch | OK | 8/8 | 10/10 | 0 |  |
+| 97-us-abbreviated | OK | 8/8 | 11/11 | 0 |  |
+| 98-uk-clinic-letter | OK | 6/6 | 7/7 | 0 |  |
+| 99-aunts-uncles-counted | OK | 10/10 | 3/3 | 0 |  |
