@@ -88,7 +88,7 @@ node tests/tool-page/one_tool.js http://localhost:8000/GeneTree/tool.html
 
 ## 0n. The last differences with GenoTree's page (`panel_gaps.js`)
 
-8 tests (the first 2 without a browser): the colours of a GenoTree file (only `#rrggbb`), read and written back; twins linked in the family, refused without changing anything (two sexes, two years of birth), each sibship its own; the year of a diagnosis typed for its age, converted or refused with the reason; the "P" of an ongoing pregnancy and the arrow of a person adopted out; twins from the editor and in the table; Esc closes the editor, what was typed saved; English.
+9 tests (the first 2 without a browser): the colours of a GenoTree file (only `#rrggbb`), read and written back; twins linked in the family, refused without changing anything (two sexes, two years of birth), each sibship its own; the year of a diagnosis typed for its age, converted or refused with the reason; the "P" of an ongoing pregnancy and the arrow of a person adopted out; twins from the editor and in the table; Esc closes the editor, what was typed saved; English; GeneTree's own file keeps the colours (a pattern, a disease beyond the columns of the table) and the people moved by hand, and a file without them opens as before.
 
 ## 0c. What the page shows (`view_settings.js`)
 

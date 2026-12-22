@@ -574,6 +574,34 @@ function ExportGenoTree(rows, identifier) {
     document.body.removeChild(a);
 }
 
+// The GeneTree file is the list of the table's rows. The colours of the diseases are added to its first row
+// (DiseaseColours: {disease as in the table: colour, or the name of a pattern}): it is still a list of rows, which the
+// older versions of the page and GenoTree open too; a file without them opens as before.
+function withDiseaseColours(rows) {
+    let out = JSON.parse(JSON.stringify(rows)), mine = {}, colours = {};
+    getTablePatho(out).forEach(function(d) { mine[d] = true; });
+    out.forEach(function(r) { Object.keys(r).forEach(function(k) { if (isDiagnosisKey(k)) mine[k.replace(/_diagnosis_age$/, '')] = true; }); });
+    (window.opts && opts.diseases || []).forEach(function(d) { if (mine[d.type]) colours[d.type] = d.colour; });
+    if (out.length && Object.keys(colours).length) out[0].DiseaseColours = colours;
+    return out;
+}
+// ... taken off the rows of a file (null without any). Only what is a colour or a pattern: it is written in a style.
+function takeDiseaseColours(rows) {
+    let colours = null;
+    rows.forEach(function(r) {
+        let c = r && r.DiseaseColours;
+        if (c === undefined) return;
+        delete r.DiseaseColours;
+        if (!c || typeof c !== 'object') return;
+        Object.keys(c).forEach(function(k) {
+            if (typeof c[k] !== 'string' || !(/^(#[0-9a-f]{3}|#[0-9a-f]{6}|[a-z]+)$/i.test(c[k]) || patterns().indexOf(c[k]) >= 0)) return;
+            colours = colours || {};
+            colours[k] = c[k];
+        });
+    });
+    return colours;
+}
+
 function ExportJSON(obj, identifier) {
     var data = "text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(obj));
     var a = document.createElement("a");    
