@@ -1,0 +1,6 @@
+~Index: 35 ans
++Grossesse: 16 SA, fœtus féminin
++Grossesse: 16 SA, fœtus masculin, ventriculomegaly
++Fille: 3 ans
+! two healthy sisters [*]
+! one brother [*]

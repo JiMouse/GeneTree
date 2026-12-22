@@ -1,0 +1,9 @@
+~Index: homme, cancer colon (49 ans), MLH1+, 50 ans
+~Mère: cancer utérus (47 ans), 74 ans
++Grand-Père mat: cancer colon (55 ans), décédé(e) (58 ans)
++Grand-Mère mat
++Oncle mat: cancer colon (52 ans), 70 ans
++Frère: MLH1-, 48 ans
++Sœur: 45 ans
++Fils: 20 ans
++Fille: 17 ans

@@ -1,0 +1,6 @@
+~Index: homme, mild ID, tall stature, 15 ans
++Oncle mat: tall build, 42 ans
++Grand-Père mat
++Grand-Mère mat
+~Père: 46 ans
++Sœur: 17 ans

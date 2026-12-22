@@ -1,0 +1,10 @@
+~Index: cancer sein (50 ans), 52 ans
++Sœur: 55 ans
++Sœur: 48 ans
++Frère: cancer prostate (44 ans), 45 ans
+~Mère: cancer ovaire (68 ans), décédé(e) (70 ans)
++Grand-Mère mat: cancer sein (60 ans), décédé(e) (60 ans)
++Grand-Père mat
+~Père: type 2 diabetes, 80 ans
++Fille: 24 ans
++Fille: 20 ans

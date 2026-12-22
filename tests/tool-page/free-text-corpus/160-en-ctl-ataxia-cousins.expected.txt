@@ -1,0 +1,9 @@
+~Index: homme, progressive ataxia, 47 ans
+~Mère: 74 ans
+~Père: 76 ans
+! second cousins [*]
++Sœur: ataxia, 43 ans
++Fils: 15 ans
++Fille: 12 ans
++Fils: 9 ans
+! paternal cousin [*]

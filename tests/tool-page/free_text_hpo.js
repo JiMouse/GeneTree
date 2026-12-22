@@ -73,7 +73,7 @@ unit('in a free column (pinned), or already there as a disease; in the preview w
   expect(line.details.includes('Épilepsie (HPO)') && line.details.includes('Hypotonie musculaire (HPO)'), JSON.stringify(line));
   const en = plan('Her brother has epilepsy and hypotonia.', 'en');
   const enr = en.rows.find(x => x.Name === 'Brother');
-  expect(en.lines.find(l => l.name === 'Brother').details.includes('Hypotonia (HPO)') && enr.Disease2 === 'Hypotonia', JSON.stringify(enr));
+  expect(en.lines.find(l => l.name === 'Brother').details.includes('Hypotonia (HPO)') && enr.Disease2 === 'hypotonia' && enr.phenotype.hpo[1].pin, JSON.stringify(enr));
 });
 unit('the three columns taken (a cancer first): in the comment; an excluded sign: in the record only', () => {
   const p = plan("Elle présente une hypotonie, un strabisme et une scoliose. Pas de microcéphalie. Elle a eu un cancer du sein à 40 ans.");

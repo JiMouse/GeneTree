@@ -1,0 +1,8 @@
+Pedigree summary:
+Patient: 19yo M, >100 colonic adenomas on colonoscopy.
+Mother: 46yo, healthy, normal colonoscopy at 45.
+Father: 49yo, ~50 polyps, colectomy at 42.
+Paternal sister (aunt): 51yo, desmoid tumor and polyps.
+Paternal brother (uncle): 44yo, healthy, never scoped.
+PGM: died 53, colon cancer.
+PGF: alive 78, HTN only.
