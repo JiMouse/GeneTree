@@ -1,0 +1,7 @@
+~Index: homme, Leo, bilateral sensorineural hearing loss|sensorineural hearing loss, 2 ans
+~Mère: 30 ans|kate, 30 ans|kate
+~Père: 31 ans|dan, 31 ans|dan
++Oncle pat: deaf|deafness
++Grand-Père pat
++Grand-Mère pat
++Frère: Max, 5 ans

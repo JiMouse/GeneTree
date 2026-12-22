@@ -1,0 +1,13 @@
+~Index: cancer sein (48 ans), 49 ans
+~Mère: 74 ans
++Grand-Mère mat: cancer sein (70 ans)
++Grand-Père mat
++Grand-tante mat: cancer sein (55 ans)
++Grand-tante mat: cancer sein (61 ans)
+?+Arrière-grand-père mat
+?+Arrière-grand-mère mat
++Grand-Père pat
++Grand-Mère pat
++Arrière-grand-père pat: cancer estomac (65 ans), décédé(e) (65 ans)
+?+Arrière-grand-mère pat
+~Père: 76 ans

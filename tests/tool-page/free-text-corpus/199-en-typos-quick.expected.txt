@@ -1,0 +1,8 @@
+~Index: cancer sein (43 ans), 45 ans
+~Mère: cancer ovaire (60 ans), 71 ans
++Frère: 47 ans
++Oncle pat: cancer prostate (66 ans)
++Grand-Père pat
++Grand-Mère pat
+~Père: 73 ans
++Fille: 15 ans

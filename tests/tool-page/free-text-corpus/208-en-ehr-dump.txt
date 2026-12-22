@@ -1,0 +1,8 @@
+PATIENT: 58 y.o. female
+ONC HX: Breast CA (L) 2019, age 51
+FAMILY HX:
+ Mother - Breast CA (age 63), deceased age 71
+ Sister - Ovarian CA (age 49), living
+ Sister - no known problems
+ Father - MI, deceased age 66
+ Mat. Aunt - Breast CA (age 55)

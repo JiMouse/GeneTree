@@ -1,0 +1,7 @@
+~Index: Huntington's disease (60 ans), 74 ans
++Fils: 50 ans
++Fils: 47 ans
++Petit-enfant: 20 ans
++Petit-enfant: 16 ans
+! husband [*]
+~Mère: chorea, décédé(e) (66 ans)

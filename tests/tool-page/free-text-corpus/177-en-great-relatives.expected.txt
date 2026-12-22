@@ -1,0 +1,12 @@
+~Index: 55 ans
++Grand-Mère mat: cancer ovaire (62 ans)
++Grand-Père mat
++Grand-tante mat: cancer sein (50 ans)
++Arrière-grand-mère mat: abdominal cancer (50 ans), décédé(e) (50 ans)
++Arrière-grand-père mat
+~Mère: décédé(e) (80 ans)
++Grand-Père pat
++Grand-Mère pat
++Grand-oncle pat: cancer colon
+?+Arrière-grand-père pat
+?+Arrière-grand-mère pat

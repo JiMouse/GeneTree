@@ -1,0 +1,11 @@
+~Index: cancer ovaire (50 ans), 52 ans
+~Mère: cancer sein (48 ans), 75 ans
+~Père: 78 ans
++Frère/sœur
++Frère/sœur
++Frère/sœur
++Tante mat: cancer sein (55 ans)
++Grand-Père mat
++Grand-Mère mat
++Fils
++Fille

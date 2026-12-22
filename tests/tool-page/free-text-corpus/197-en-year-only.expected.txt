@@ -1,0 +1,6 @@
+~Index: cancer colon (46 ans), né(e) en 1972
+~Père: cancer colon (56 ans), né(e) en 1945, décédé(e) (56 ans) en 2001|décédé(e) (56 ans)
+~Mère: né(e) en 1948
++Frère: polypes (45 ans), né(e) en 1975
++Grand-Père pat: cancer colon, décédé(e) en 1980|décédé(e)
++Grand-Mère pat

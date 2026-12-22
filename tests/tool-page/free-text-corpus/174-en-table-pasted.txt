@@ -1,0 +1,6 @@
+Relative	Status	Age	Diagnosis	Age at dx
+Mother	Alive	70	Breast cancer	52
+Father	Deceased	66	Lung cancer	64
+Sister	Alive	44	None	
+Maternal grandmother	Deceased	71	Ovarian cancer	69
+Paternal uncle	Alive	68	Prostate cancer	63

@@ -1,0 +1,8 @@
+~Index: cancer sein (39 ans), 41 ans
+~Mère: 66 ans
+~Père: cancer pancréas (58 ans), décédé(e) (58 ans)
++Frère: 44 ans
++Grand-Mère mat: cancer sein (60 ans)
++Grand-Père mat: décédé(e)
++Grand-Père pat: cancer pancréas (65 ans)
++Grand-Mère pat

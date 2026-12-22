@@ -1,0 +1,6 @@
+~Index: homme, neurofibromatosis type 1, 19 ans
+~Mère: 45 ans
++Demi-sœur mat: 12 ans
++Demi-frère mat: 9 ans
+~Père: NF1, 48 ans
++Sœur: NF1, 22 ans
