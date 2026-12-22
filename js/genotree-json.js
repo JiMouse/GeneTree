@@ -18,10 +18,11 @@
 //
 //   gtGenoTree.isDataset(data)           an object (or list) in this format, not GeneTree's table nor pedigreejs's
 //   gtGenoTree.fromDataset(data, env)    -> people in the drawing's format (FormatToTable turns them into rows)
+//   gtGenoTree.coloursOf(data, env)      the colours of its diseases: {key of the table: "#rrggbb"}
 //   gtGenoTree.toDataset(people, env)    people in the drawing's format (FormatToPedigreeJS(rows, false)) ->
 //                                        {familyId, individuals, _positions?}
 // env: {lang: 'fr' | 'en' (the keys of the table), diseaseKey(name) -> key of the table | null,
-//      diseaseName(key) -> label | null, term: "SA" | "wk"}
+//      diseaseName(key) -> label | null, diseaseColour(key) -> "#rrggbb" | null, term: "SA" | "wk"}
 // Runs in the page (window.gtGenoTree) and in Node (module.exports), for tests/tool-page/genotree_json.js.
 (function (root, factory) {
 	if (typeof module === 'object' && module.exports) module.exports = factory();
@@ -204,18 +205,39 @@
 
 	// ---------- reading ----------
 
+	// the key of a disease in the table, from its name in the file
+	function keyWith(env) {
+		return function (name) {
+			var k = cancerKey(name, env.lang === 'en') || (env.diseaseKey ? env.diseaseKey(name) : null);
+			if (k) return k;
+			var s = str(name).trim().replace(/\s+/g, ' ');
+			return /^\S\S/.test(s) && s.charAt(1) === s.charAt(1).toLowerCase() ? s.charAt(0).toLowerCase() + s.slice(1) : s;
+		};
+	}
+	// "#rrggbb" ("#rgb" too), else null: nothing else of a file is written in a style
+	function hex(c) {
+		var m = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(str(c).trim());
+		return !m ? null : '#' + (m[1].length === 3 ? m[1].replace(/./g, '$&$&') : m[1]);
+	}
+	// the colours of the diseases of the file (the "color" of GenoTree's conditions): {key of the table: "#rrggbb"}
+	function coloursOf(data, env) {
+		var keyOf = keyWith(env || {}), out = {};
+		(people(data) || []).forEach(function (p) {
+			list(p && p.conditions).forEach(function (c) {
+				var colour = c && has(c.name) && hex(c.color);
+				if (colour && !out[keyOf(c.name)]) out[keyOf(c.name)] = colour;
+			});
+		});
+		return out;
+	}
+
 	function fromDataset(data, env) {
 		env = env || {};
 		var all = people(data);
 		if (!all) throw new Error('not a GenoTree / pedigree-mcp file');
 		var term = env.term || 'SA';
 		var famid = str(data.familyId || data.famid || (all[0] && all[0].famid) || '1');
-		var keyOf = function (name) {
-			var k = cancerKey(name, env.lang === 'en') || (env.diseaseKey ? env.diseaseKey(name) : null);
-			if (k) return k;
-			var s = str(name).trim().replace(/\s+/g, ' ');
-			return /^\S\S/.test(s) && s.charAt(1) === s.charAt(1).toLowerCase() ? s.charAt(0).toLowerCase() + s.slice(1) : s;
-		};
+		var keyOf = keyWith(env);
 
 		// the ids: numbers, the index case 1 (FormatToPedigreeJS finds his/her parents by it), then in the order of the file
 		var src = all.filter(function (p) { return p && has(p.name); });
@@ -256,6 +278,8 @@
 			list(s.conditions).forEach(function (c) {
 				if (!c || !has(c.name)) return;
 				var k = keyOf(c.name) + '_diagnosis_age', a = has(c.age) ? str(c.age) : '';
+				// GenoTree's year of the diagnosis, without an age
+				if (a === '' && num(c.year) && num(s.yob) && num(c.year) >= num(s.yob)) a = String(num(c.year) - num(s.yob));
 				p[k] = (k in p) ? [p[k] === '' ? '?' : p[k], a === '' ? '?' : a].join(', ') : a;
 			});
 			// pregnancies: the table's options; the term in the comment, as the floating menu writes it ("12 SA")
@@ -436,7 +460,8 @@
 				var m = /^(.*)_diagnosis_age$/.exec(k);
 				if (!m || k === 'approx_diagnosis_age') return;
 				ages(p[k]).forEach(function (a) {
-					var c = {name: nameOf(m[1])};
+					var c = {name: nameOf(m[1])}, colour = env.diseaseColour && hex(env.diseaseColour(m[1]));
+					if (colour) c.color = colour;
 					if (a !== undefined) c.age = a;
 					o.conditions.push(c);
 				});
@@ -520,5 +545,5 @@
 		return out;
 	}
 
-	return {isDataset: isDataset, fromDataset: fromDataset, toDataset: toDataset, outcomeOf: outcomeOf, cancerKey: cancerKey};
+	return {isDataset: isDataset, fromDataset: fromDataset, coloursOf: coloursOf, toDataset: toDataset, outcomeOf: outcomeOf, cancerKey: cancerKey};
 });
