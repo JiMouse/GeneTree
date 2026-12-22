@@ -1,0 +1,9 @@
+~Index: homme, limb-girdle muscular dystrophy (15 ans), 28 ans
++Sœur: limb-girdle muscular dystrophy, 32 ans
++Frère: 25 ans
++Sœur: 22 ans
+! second cousins [*]
+~Père: 60 ans
+~Mère: 57 ans
++Grand-Père pat: heart failure (80 ans), décédé(e) (80 ans)
++Grand-Mère pat

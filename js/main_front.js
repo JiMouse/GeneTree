@@ -444,7 +444,7 @@ $(document).ready(function() {
         if (dates.length) $out.append($('<div>').css({'color': '#a94442', 'padding-top': '3px'}).text(lang.freeTextDateOrder + dates.map(function (u) { return u.text; }).join(' ; ')));
         unhandled = unhandled.filter(function (u) { return u.reason !== 'dateOrder'; });
         if (!unhandled.length) return;
-        var reasons = {side: lang.ft_reason_side, sex: lang.ft_reason_sex, sibship: lang.ft_reason_sibship, hpo: lang.ft_reason_hpo};
+        var reasons = {side: lang.ft_reason_side, sex: lang.ft_reason_sex, sibship: lang.ft_reason_sibship, hpo: lang.ft_reason_hpo, suspected: lang.ft_reason_suspected};
         $out.append($('<div>').css({'color': '#a94442', 'padding-top': '3px'}).text(lang.freeTextUnhandled + unhandled.map(function (u) {
             return u.text + (reasons[u.reason] ? ' (' + reasons[u.reason] + ')' : '');
         }).join(' ; ')));

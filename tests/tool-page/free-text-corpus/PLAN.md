@@ -151,6 +151,11 @@ Les attendus du corpus suivent ces règles.
 - **D26. Variant de signification incertaine** (« variant BRCA2 de signification incertaine », « VUS », « VSI », « classe 3 ») : « BRCA2 VUS » en commentaire, jamais « BRCA2+ ». Décidé le 22/12/2026.
 - **D27. Dates américaines** (texte anglais : « born », « DOB ») : « 03/14/1975 » ne peut se lire que 14 mars, il est lu ainsi. « 03/04/1975 » est lu jour/mois, comme avant, et affiché « à vérifier ». Rien ne change pour « née le ». Décidé le 22/12/2026.
 - **D28. Variant bénin** (« mutation BRCA1 non pathogène », « variant bénin », classes 1 et 2) : « BRCA1 variation bénigne » en commentaire (« BRCA1 benign variant » en anglais), ni « + » ni « - ». Décidé le 22/12/2026.
+- **D29. Lettre prénatale d'un couple** (« The couple is referred… The mother is 31, the father is 33 ») : le cas index est la femme enceinte, « the father » son conjoint, « maternal sister » sa sœur ; la famille du conjoint est signalée. « Maternal grandfather » d'une patiente enceinte dont le texte décrit les deux côtés du fœtus : signalé (de la patiente ou du fœtus ?). Décidé le 22/12/2026.
+- **D30. « Just / newly / recently diagnosed »** : l'âge actuel est l'âge au diagnostic (« His brother (60) was just diagnosed with prostate cancer » : 60 ans). Décidé le 22/12/2026.
+- **D31. Diagnostic suspecté chez le cas index** (« Li-Fraumeni suspected », « Suspect Rett/Angelman », « ?diabetes », NIPT à haut risque) : signalé, non saisi. D6 reste la règle pour un apparenté. Décidé le 22/12/2026.
+- **D32. Anomalie du fœtus** (« anatomy scan shows bilateral renal agenesis ») : pathologie de la ligne Grossesse, jamais du cas index ; le sexe du fœtus en commentaire. Décidé le 22/12/2026. Reste à décider : le motif d'une IMG (« TOP for severe skeletal dysplasia »), non saisi aujourd'hui, en français comme en anglais.
+- **D9, précision** : « in his 50s » : 50 ans ; « mid 40s » : 45 ; « late 40s » : 47. À confirmer par l'utilisateur.
 - **D5. Facteurs de risque** (« fumeur », « (tabac) ») : pas encore décidé ; aucun attendu ne les compte.
 
 ## 8. Passages
@@ -528,3 +533,37 @@ Règles ajoutées :
 Non-régression : 1082 textes et extraits (corpus, fixtures, corpus HPO, textes des tests), en français et en anglais. Hors 96 à 105, seuls changent les quatre où une date anglaise ambiguë est maintenant signalée (14, 44 et deux extraits). Appliqués deux fois (D4) : aucun changement nouveau.
 
 Limites (textes anglais écrits après les règles) : « in his 60s » (âge non lu), « dec 50 », « my nan » sans côté, « Her mother does not carry the variant » (le gène n'est pas répété, rien n'est saisi).
+
+### 22/12/2026, textes 106 à 150 : 45 vignettes anglaises, mesurées avant correction
+
+Vignettes fournies par l'utilisateur (oncogénétique, prénatal, neurodéveloppement, neurologie ; compte rendu, note, appel, copie de PDF), inventées. Attendus écrits avant de lancer le parseur. Mesure (master `42de8d3`) : **0/45 justes** ; personnes 212/301 (70 %), détails 156/408 (38 %), **44 personnes en trop**, signalés 2/20.
+
+| Gravité CanRisk | Textes (exemples) | Lecture | Signalé |
+|---|---|---|---|
+| Mauvaise personne | 116, 118, 121, 124, 126 | « Father's two brothers both had prostate cancer » : deux frères du cas index ; famille du conjoint donnée au cas index ; « the mother », « the father » d'un couple : ses parents | non |
+| Personne ou maladie en trop | 106, 113, 119, 133, 141, 150 | « hereditary breast and ovarian cancer assessment » : un cancer de l'ovaire ; « Paternal sister (aunt) » : une sœur ; « 2 kids: girl 18, boy 15 » : quatre enfants | non |
+| Résultat génétique perdu | 109 | « c.5266dupC BRCA1 positive », « BRCA1 pos » | non |
+| Cancer perdu | 107, 114 à 117 | BC, OC, CRC, RCC, DCIS | non |
+| Âge perdu | presque tous | « (47, healthy) », « Dad 31 », « (22, 19) », « dec. 61 », « in his 50s » | non |
+| Cas index perdu | 107, 110, 111, 115, 125, 150 | « Pt Sarah M. (38yo F) », « 35yo F presenting with… » | en partie |
+
+Attendus corrigés après la mesure : 118 (année de naissance du fils en plus), 121 et 124 (sexe du fœtus en commentaire ; jumeaux non notés, la colonne Option ne prenant qu'une valeur), 127 (la grossesse est placée avec le nouveau conjoint, au lieu d'être signalée), 143 (« myotonia » accepté), et 97 (« mastectomy » en commentaire, comme en français).
+
+### 22/12/2026, après correction
+
+**170/170 justes** (textes 01 à 170), 1359/1359 personnes, 1656/1656 détails, aucune personne en trop, 47/47 signalés.
+
+Mesure sans biais : deux lots de dix textes de contrôle inventés, écrits avant d'être passés dans la version corrigée. Du premier coup : 151 à 160, 8/10 justes (détails 97/99 ; master 43/99) ; 161 à 170, 6/10 justes (détails 100/111 ; master 46/111) ; aucune personne en trop. Écarts corrigés ensuite, et textes ajoutés au corpus. Un seul détail d'attendu assoupli (168, l'âge de l'accident dans le commentaire).
+
+Règles ajoutées :
+1. **`englishNotes`** : un texte reconnu comme anglais est réécrit avant la lecture (positions du texte d'origine gardées, pour les libellés et les passages signalés). Un texte français n'y passe jamais.
+2. **Âges** : juste après un apparenté (« (71, alive) », « Dad 31 »), en liste (« (22, 19) », « 47 and 41 »), avec le sexe (« 38F, 35M, 32F ») ; décennies (D9) ; « first at 45, second at 52 » ; « 38yo M. Father… » : « M. » est le sexe, pas « Monsieur ».
+3. **Qui** : le cas index sans mot « patient » ; famille du conjoint signalée en entier ; « His mother » quand le cas index est une femme : signalé ; « Father's two brothers » ; enfants nommés entre parenthèses ; demi-fratrie « with a previous partner ».
+4. **Grossesses** : D29, D32 ; « G1: 8w SAB », « SA1 (2019): 7w », « First pregnancy (2021) resulted in… », nouveau conjoint.
+5. **Maladies** : sigles de cancers en majuscules, vocabulaire de neurologie, de neurodéveloppement et de prénatal sans verbe ; « testing for », « risk », « assessment » ne sont pas des maladies ; D30, D31.
+6. **Dans les deux langues** : « Elle est décédée à 60 ans de son cancer du sein » après « un cancer du sein à 50 ans » : un seul cancer (avant, un second cancer du sein) ; « sa tante a eu… ; son fils a eu… » : le fils de la tante (avant, celui du cas index) ; « c.5266dupC » et « t(13;14) » ne coupent plus la phrase.
+7. **Signes HPO** : ceux du fœtus et d'un apparenté non placé ne vont plus au cas index ; « mild cleft palate » et « Cleft palate » : une seule fois.
+
+Non-régression : sur tous les textes du dépôt et leurs phrases prises une à une, les textes français ne changent que pour les deux corrections du point 6. Appliqués deux fois (D4), aucun des 170 textes ne change une personne déjà présente.
+
+Limites : la famille du conjoint n'est pas dessinée ; les jumeaux d'une grossesse en cours ne sont pas notés ; « symptomatic », « tested positive » sans gène ne sont pas saisis ; l'ascendance ashkénaze n'est pas reprise dans CanRisk ; l'âge d'un nourrisson en mois n'est pas saisi.

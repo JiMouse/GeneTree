@@ -1,0 +1,8 @@
+~Index: homme, cancer estomac, 61 ans
++Frère: cancer estomac (59 ans), décédé(e) (61 ans)
++Sœur: cancer sein (49 ans), 56 ans
+~Père: cancer estomac (70 ans), décédé(e) (72 ans)
+~Mère: dementia, décédé(e) (81 ans)
++Enfant: 33 ans
++Enfant: 30 ans
++Enfant: 27 ans

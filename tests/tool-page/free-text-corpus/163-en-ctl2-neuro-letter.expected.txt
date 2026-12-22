@@ -1,0 +1,6 @@
+~Index: homme, Parkinson's disease (51 ans), 58 ans
++Frère: Parkinson's disease (57 ans), 63 ans
+~Père: tremor, décédé(e) (74 ans)
+~Mère: stroke (82 ans), décédé(e) (82 ans)
++Fils: 30 ans
++Fils: 27 ans

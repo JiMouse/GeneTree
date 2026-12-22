@@ -1,0 +1,9 @@
+~Index: homme, 57 ans
++Frère: cancer prostate (60 ans), 60 ans
++Frère: 54 ans
+~Père: cancer prostate (68 ans), heart failure (79 ans), décédé(e) (79 ans)
++Oncle pat: cancer prostate (60 ans)
++Oncle pat: cancer prostate (60 ans)
++Grand-Père pat
++Grand-Mère pat
+~Mère: cancer sein (74 ans), 82 ans

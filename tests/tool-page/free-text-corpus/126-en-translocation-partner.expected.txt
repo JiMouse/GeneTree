@@ -1,0 +1,5 @@
+~Index: 30 ans
++Grossesse: 22 SA
+! translocation [*]
+! Partner's mother [*]
+! Partner's brother [*]

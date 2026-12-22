@@ -1,0 +1,5 @@
+Patient: 18yo M, episodic ataxia and hemiplegic migraines.
+Mother: 45yo, hemiplegic migraines since teens.
+Maternal grandfather: 71yo, mild ataxia, migraines.
+Younger brother: 14yo, unaffected so far.
+Father: 47yo, healthy.
