@@ -1,6 +1,6 @@
 # Résultats du corpus texte libre
 
-`js/text-family.js` du 2026-12-22. 170/170 textes justes · personnes 1359/1359 (100 %) · détails 1656/1656 (100 %) · en trop 0 · signalés 47/47.
+`js/text-family.js` du 2026-12-22. 170/170 textes justes · personnes 1359/1359 (100 %) · détails 1659/1659 (100 %) · en trop 0 · signalés 47/47.
 
 | Texte | | Personnes | Détails | En trop | Signalés |
 |---|---|---|---|---|---|
@@ -18,7 +18,7 @@
 | 101-negations-uncertain | OK | 4/4 | 3/3 | 0 |  |
 | 102-half-siblings | OK | 4/4 | 3/3 | 0 | 1/1 |
 | 103-descendants | OK | 5/5 | 7/7 | 0 |  |
-| 104-pregnancies | OK | 5/5 | 2/2 | 0 |  |
+| 104-pregnancies | OK | 5/5 | 3/3 | 0 |  |
 | 105-rare-disease | OK | 7/7 | 9/9 | 0 | 1/1 |
 | 106-en-consultation-hboc | OK | 12/12 | 14/14 | 0 |  |
 | 107-en-phone-brca-abbrev | OK | 9/9 | 10/10 | 0 |  |
@@ -39,7 +39,7 @@
 | 120-en-couple-cousins | OK | 4/4 | 5/5 | 0 | 3/3 |
 | 121-en-pdf-obstetric | OK | 7/7 | 7/7 | 0 | 1/1 |
 | 122-en-carrier-duchenne | OK | 8/8 | 7/7 | 0 |  |
-| 123-en-phone-skeletal-dysplasia | OK | 3/3 | 2/2 | 0 |  |
+| 123-en-phone-skeletal-dysplasia | OK | 3/3 | 3/3 | 0 |  |
 | 124-en-twin-pregnancy | OK | 4/4 | 7/7 | 0 | 2/2 |
 | 125-en-pdf-pregnancy-loss | OK | 10/10 | 3/3 | 0 |  |
 | 126-en-translocation-partner | OK | 2/2 | 2/2 | 0 | 3/3 |
@@ -137,7 +137,7 @@
 | 60-dpi-branches-tirets | OK | 6/6 | 4/4 | 0 |  |
 | 61-oncogenetique-structure | OK | 16/16 | 20/20 | 0 |  |
 | 62-mail-confrere-telegraphique | OK | 13/13 | 18/18 | 0 |  |
-| 63-note-coordination-grossesses-jumeaux | OK | 11/11 | 14/14 | 0 | 1/1 |
+| 63-note-coordination-grossesses-jumeaux | OK | 11/11 | 15/15 | 0 | 1/1 |
 | 64-neurogenetique-dominante | OK | 13/13 | 16/16 | 0 |  |
 | 65-cas-limites-adoption-don | OK | 9/9 | 11/11 | 0 | 1/1 |
 | 66-pdf-deux-colonnes-cesures | OK | 9/9 | 18/18 | 0 |  |

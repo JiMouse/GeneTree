@@ -148,7 +148,7 @@
     var EN_KIN = /\b(?:mother|father|mom|mum|dad|parents|brothers?|sisters?|sibs?|siblings?|aunts?|uncles?|grand\w+|m[gm][mf]|pg[mf]|sons?|daughters?|children|kids?|cousins?|husband|wife|partner|nephews?|nieces?)\b/;
 
     function englishNotes(text, map, src) {
-        var extra = { fetus: { findings: [], sex: 'U', twins: 0, twinSex: {} }, listed: [], reasons: [], newPartner: false };
+        var extra = { fetus: { findings: [], sex: 'U', twins: 0, twinSex: {} }, listed: [], newPartner: false };
         // replaces a match by other words (rep: a string or a function returning one, null for no change); the place of
         // the new words is that of the words replaced. A blank keeps its length.
         function sub(re, rep, ok) {
@@ -283,7 +283,7 @@
             sub(new RegExp('\\bsa\\d\\s*(?:\\([^)]*\\))?\\s*:\\s*\\d{1,2} weeks\\b(?!\\s*(?:iufd|top))'), 'patient had one miscarriage');
             sub(new RegExp(ITEM + AT_W + EN_LOSS + '\\b(?:\\s+at \\d{1,2} weeks)?'), 'patient had one miscarriage');
             sub(new RegExp(ITEM + AT_W + EN_IUFD + '\\b(?:\\s+at (\\d{1,2}) weeks)?'), function (m) { var w = m[3] || m[5]; return 'patient had one stillbirth' + (w ? ' at ' + w + ' weeks' : ''); });
-            sub(new RegExp(ITEM + AT_W + EN_TOP + '\\b(?:\\s+at \\d{1,2} weeks)?(?:\\s+for [^.;\\n(]{2,60}(?:\\([^)]*\\))?)?'), function (m, a) { extra.reasons.push({ start: map[a], end: map[a + m[0].length - 1] + 1 }); return 'patient had one termination of pregnancy'; });
+            sub(new RegExp(ITEM + AT_W + EN_TOP + '\\b(?:\\s+at \\d{1,2} weeks)?'), 'patient had one termination of pregnancy');
             sub(new RegExp(ITEM + '(?:(?:full[- ])?term |preterm |healthy |live )*(male|female|boy|girl|son|daughter)\\b'), function (m) {
                 return 'patient has one ' + (/^(?:male|boy|son)$/.test(m[3]) ? 'son' : 'daughter') + (m[1] || m[2] ? ' born in ' + (m[1] || m[2]) : '') + ' ';
             });
@@ -334,6 +334,7 @@
                 finding(a + m[1].length, a + m[0].length); return m[1].replace(/(?:for|because of|due to) $/, '') + m[2].replace(/./g, ' ');
             });
             sub(new RegExp('\\bf(?:o)?etal (?!(?:medicine|movement|growth|heart rate|sex|dna|loss|demise|death)\\b)' + FIND), function (m, a) {
+                if (/\b(?:terminations?|top|tfmr)\b[^.;\n]*$/.test(text.slice(Math.max(0, a - 80), a))) return null;       // "termination for fetal hydrops": that pregnancy, not the one under way
                 finding(a, a + m[0].length); return blank(m);
             });
         }
@@ -1039,6 +1040,41 @@
             return end;
         }
 
+        // D33: after "IMG", "termination of pregnancy": "à 22 SA pour polymalformations (fœtus masculin)", "(trisomie 21)": the sex of the
+        // fetus and the reason, as written; the signs of the reason are the fetus's (norm.lossReasons), not the woman's
+        function terminationDetails(from) {
+            var d = { sex: 'U', reason: '', end: from }, m;
+            var SEX = /^\s*,?\s*\(?\s*(?:(?:foetus|fetus|de sexe)\s+)+(masculin|feminin|male|female|garcon|fille)\b\s*\)?|^\s*\(\s*(masculin|feminin|male|female|garcon|fille|boy|girl)\s*\)/;
+            var skipped = function (re) { m = s.slice(d.end).match(re); if (m) d.end += m[0].length; return m; };
+            var sexed = function () { if (skipped(SEX)) d.sex = /^(?:masculin|male|garcon|boy)$/.test(m[1] || m[2]) ? 'M' : 'F'; };
+            var take = function (i, j) {
+                j -= s.slice(i, j).match(/(?:[\s,:]|\b(?:et|and|puis|then|who|qui)(?=[\s,:]*$))*$/)[0].length;       // "for spina bifida and she …"
+                d.reason = view.original(i, j);
+                var at = view.norm.map[view.offs[i]];
+                (view.norm.lossReasons = view.norm.lossReasons || []).push({ start: at, end: view.norm.map[view.offs[j - 1]] + 1 });
+            };
+            skipped(/^\s*,?\s*\(?\s*(?:a|at|en|in)?\s*\d{1,2}\s*(?:\+\s*\d\s*)?(?:sa|semaines?(?: d amenorrhee)?|weeks?|wks?|w)\b\s*\)?/);
+            skipped(/^\s*,?\s*\(?\s*(?:en|in)?\s*(?:19|20)\d\d\b\s*\)?/);
+            sexed();
+            if (skipped(/^\s*,?\s*(?:pour|for|because of|due to|en raison d(?:e|u|es)?|suite a|devant)\s+(?:(?:une?|des|d une?|la|le|les|l|an?|the)\s+)?/)) {
+                var i = d.end, j = i;
+                // up to the end of the clause; "et une fausse couche", "et 2 enfants" is something else, "(fœtus masculin)" the sex
+                while (j < s.length && !/[,;.]/.test(s[j])) {
+                    var rest = s.slice(j);
+                    if (/^\s*(?:et|and|puis|then)\s+(?:\d|une?|deux|trois|quatre|an?|one|two|three|four|fcs|img|mfiu|fausses?|il|elle|he|she|son|sa|ses|his|her|a)\b/.test(rest) || /^\s+(?:en|in)\s+(?:19|20)\d\d\b/.test(rest) || /^\s*\)/.test(rest) || SEX.test(rest) && /^\s*\(/.test(rest)) break;
+                    var br = rest.match(/^\([^()]*\)/);              // "(lethal, probable OI type II)": part of the reason
+                    j += br ? br[0].length : 1;
+                }
+                if (/[a-z0-9]/.test(s.slice(i, j))) { take(i, j); d.end = j; }
+            } else {
+                // "IMG à 22 SA (trisomie 21)"
+                m = s.slice(d.end).match(/^\s*\(\s*([^()]*[a-z]{2}[^()]*|t\s?\d\d)\)/);
+                if (m && !/^(?:img|top|mfiu|fcs)\b|\d\s*(?:sa|semaines?|weeks?)\b/.test(m[1])) { var k = d.end + m[0].indexOf(m[1]); take(k, k + m[1].length); d.end += m[0].length; }
+            }
+            sexed();
+            return d;
+        }
+
         // n times the same disease: the ages and years that follow, one per occurrence
         //   "à 56 et 62 ans", "le premier en 2016 à l'âge de 56 ans … et le second en 2022"
         function occurrences(from, n) {
@@ -1185,9 +1221,10 @@
             if (inBr) { nmc = +inBr[1]; mEnd += inBr[0].length; }
             // "à 22 SA pour polymalformations (fœtus masculin)", "précoce à 8 SA": details of the pregnancy
             var mDet = s.slice(mEnd).match(/^\s*(?:a\s+\d{1,2}\s*(?:sa|semaines?)\b)?\s*(?:(?:pour|for)\s+[^,;()]{1,40}?)?\s*(?:\(\s*(?:foetus\s+)?(masculin|feminin|male|female|garcon|fille)\s*\))?(?=\s*(?:,|;|et\b|and\b|$))/);
-            if (mDet) mEnd += mDet[0].length;
+            var tDet = mc[2] ? null : terminationDetails(mEnd);
+            if (tDet) mEnd = tDet.end; else if (mDet) mEnd += mDet[0].length;
             if (mc[2]) a.miscarriages = (a.miscarriages || 0) + nmc;
-            else { a.terminations = (a.terminations || []); for (var ti = 0; ti < nmc; ti++) a.terminations.push(mDet && mDet[1] ? (/^(masculin|male|garcon)$/.test(mDet[1]) ? 'M' : 'F') : 'U'); }
+            else { a.terminations = (a.terminations || []); for (var ti = 0; ti < nmc; ti++) a.terminations.push({ sex: tDet.sex, reason: tDet.reason }); }
             used.push([mc.index, mEnd]);
         }
         // D11: "une mort fœtale in utero (MFIU) à 26 SA (fœtus féminin)", "stillbirth at 30 weeks": an MFIU row each, the term in its comment
@@ -2579,7 +2616,7 @@
                 more.forEach(function (x, i) { if (i >= have.length) have.push(x); else have[i] = same(have[i], x); });
                 return have;
             };
-            ia_.terminations = topUp(ia_.terminations, li.terminations, function (x, y) { return x === 'U' ? y : x; });
+            ia_.terminations = topUp(ia_.terminations, li.terminations, function (x, y) { return { sex: x.sex === 'U' ? y.sex : x.sex, reason: x.reason || y.reason }; });
             ia_.stillbirths = topUp(ia_.stillbirths, li.stillbirths, function (x, y) { return { sex: x.sex === 'U' ? y.sex : x.sex, term: x.term != null ? x.term : y.term }; });
             ['terminations', 'stillbirths'].forEach(function (k) { if (!ia_[k].length) delete ia_[k]; });
             if (!ia_.miscarriages) delete ia_.miscarriages;
@@ -2632,7 +2669,6 @@
             persons.forEach(function (p) { if (p.attrs.hpo) p.attrs.hpo = p.attrs.hpo.filter(function (sp) { return !out_(sp); }); });
             hpoSpans = hpoSpans.filter(function (sp) { return !out_(sp); });
         }
-        function elsewhere(sp) { sp.elsewhere = true; persons.forEach(function (p) { if (p.attrs.hpo) p.attrs.hpo = p.attrs.hpo.filter(function (x) { return x !== sp; }); }); }
         // D32: what is said of the fetus goes to the pregnancy, never to the woman
         var fx = norm.extra && norm.extra.fetus;
         if (fx && (fx.findings.length || fx.twins || fx.sex !== 'U')) {
@@ -2647,7 +2683,7 @@
             takeBack(fx.findings);
         }
         if (norm.extra) takeBack(norm.extra.listed);
-        if (norm.extra) hpoSpans.forEach(function (sp) { if (norm.extra.reasons.some(function (f) { return sp.start < f.end && sp.end > f.start; })) elsewhere(sp); });
+        if (norm.lossReasons) takeBack(norm.lossReasons);
         if (hpoSpans.length) placeHpo(hpoSpans, persons, function () { return role('index'); }, unhandled, norm.src);
         return { persons: persons, unhandled: unhandled, english: norm.english, newPartner: !!(norm.extra && norm.extra.newPartner), indexSex: indexSex, indexSexCivil: tableSex || civilSex || (id ? id.sex : ''), identity: id };
     }
@@ -3043,6 +3079,7 @@
                         f.comment = it.term + ' ' + t('stillbirth_term', 'SA');
                         note(f, f.comment);
                     }
+                    if (it && it.reason) { f.comment = it.reason; note(f, it.reason); }      // D33: the reason of a termination
                     if (it && it.fetusSex) {                  // the row stays of unknown sex, as the tool draws a pregnancy
                         var fs1 = t(it.fetusSex === 'M' ? 'ft_fetusM' : 'ft_fetusF', it.fetusSex === 'M' ? 'fœtus masculin' : 'fœtus féminin');
                         f.comment = (f.comment ? f.comment + ', ' : '') + fs1; note(f, fs1);
