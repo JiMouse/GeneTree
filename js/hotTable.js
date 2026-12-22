@@ -125,8 +125,8 @@ document.addEventListener("DOMContentLoaded", function() {
                         newValue = changes[0][3];
                         let y = this.getDataAtRowProp(row, 'Yob');
                         if (parseInt(newValue) > 150) {
-                            if(y!="") {
-                                let value = String(newValue-y);
+                            let value = (col == 'Age' ? (parseInt(y) ? String(newValue-y) : newValue) : diagnosisAge(newValue, y).value);
+                            if(!(parseInt(value) > 150)) {
                                 this.setDataAtRowProp(row, col, value);
                                 hot.setCellMeta(row, c, 'className', 'htCenter htMiddle helvetica white');
                                 hot.render()

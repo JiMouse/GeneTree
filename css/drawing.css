@@ -135,6 +135,9 @@
 .nm-couple { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-bottom: 4px; }
 .nm-couple-name { flex: 1 1 100%; font-size: 12px; font-weight: 600; color: #1e293b; }
 .nm-couple .nm-chip { margin: 0; }
+.nm-twin { display: flex; align-items: center; gap: 6px; margin: 0 0 4px; font-weight: normal; }
+.nm-twin span { flex: 1; min-width: 0; font-size: 12px; color: #1e293b; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nm-twin .nm-input { width: 130px; flex: none; height: 28px; padding: 2px 6px; }
 .nm-genes { display: flex; flex-direction: column; gap: 3px; }
 .nm-gene { display: flex; align-items: center; gap: 5px; padding: 2px 4px; border-radius: 8px; background: #f8fafc; }
 .nm-gene-name { flex: 1; min-width: 0; font-size: 12px; font-weight: 600; color: #1e293b; overflow: hidden; text-overflow: ellipsis; }

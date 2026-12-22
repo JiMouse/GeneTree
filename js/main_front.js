@@ -243,12 +243,15 @@ if (document.getElementById('a4_toggle')) {
     } catch (e) {}
 }
 
+// the colours of the diseases of the file being loaded ({type: colour}: GeneTree's or GenoTree's), used by loadFromObj
+var fileColours = null;
+
 //---Load table functions ---
 $(document).ready(function() {
     loadFile = function (file) {
         var reader = new FileReader();
         reader.onload = function(event) {
-            let data;
+            let data, colours = null;
             try {
                 if(event.target.result.startsWith("BOADICEA import pedigree file format 4.0")) {
                     data = Formatboadicea(event.target.result);
@@ -267,10 +270,14 @@ $(document).ready(function() {
                     // FHIR R4: a Bundle of FamilyMemberHistory (GeneTree's or GenoTree's), js/fhir.js
                     if (data && !Array.isArray(data) && data.resourceType === 'Bundle') data = gtFhir.fromBundle(data, fhirEnv());
                     // GenoTree's JSON, pedigree-mcp 1.x's dataset ({individuals}, conditions as a list): js/genotree-json.js
-                    else if (window.gtGenoTree && gtGenoTree.isDataset(data)) data = FormatToTable(gtGenoTree.fromDataset(data, genoTreeEnv()));
+                    else if (window.gtGenoTree && gtGenoTree.isDataset(data)) {
+                        colours = gtGenoTree.coloursOf(data, genoTreeEnv());     // the colours of its diseases
+                        data = FormatToTable(gtGenoTree.fromDataset(data, genoTreeEnv()));
+                    }
                     else if (!data[0].hasOwnProperty('FathID')) {
                         data = FormatToTable(data);
                     }
+                    else colours = takeDiseaseColours(data);        // GeneTree's own file
                 }
                 if (!data || !data.length) throw new Error('no family member found');
             } catch (e) {
@@ -281,7 +288,8 @@ $(document).ready(function() {
             }
             $(document).trigger('gtFamilyReplaced');
             hot.loadData(data);
-            loadFromHot(); //Load pedigreeJS
+            fileColours = colours;
+            try { loadFromHot(); } finally { fileColours = null; } //Load pedigreeJS
             loadStory(); //load text
         };
         reader.readAsText(file); //bug ?
@@ -715,7 +723,7 @@ $(document).ready(function() {
         event.stopImmediatePropagation();
         // named after the index case ("Nom" and "Prénom" of Ajouter des informations), if given
         let rows = JSON.parse(JSON.stringify(hot.getSourceData()));
-        ExportJSON(rows, familyIdentifier(rows));
+        ExportJSON(withDiseaseColours(rows), familyIdentifier(rows));
     });
 
     // The tree on screen opened in GenoTree (v2) in a new tab: the table's rows, as in the saved file, are
@@ -1113,12 +1121,20 @@ $(document).ready(function() {
             if(typeof(val) != 'undefined' && !new_diseaseList.includes(val) && val != '') {
                 const setBg = () => {
                     const randomColor = Math.floor(Math.random()*16777215).toString(16);
-                    return "#" + randomColor.toUpperCase();
+                    return "#" + ('00000' + randomColor).slice(-6).toUpperCase();
                 }
                 // a NeuroDev diagnosis (js/neurodev.js): GenoTree's colour
                 new_diseases.push({'type': val, 'colour': (window.gtNeurodev && gtNeurodev.colourOf(val)) || setBg()});
             }
         }
+
+        // a file with its colours: its diseases in them, also those beyond the columns of the table
+        if (fileColours) Object.keys(fileColours).forEach(function (type) {
+            if (!allDiseases.includes(type) && !obj.some(function (p) { return (type + '_diagnosis_age') in p; })) return;
+            const known = new_diseases.filter(function (d) { return d.type === type; })[0];
+            if (known) known.colour = fileColours[type];
+            else new_diseases.push({'type': type, 'colour': fileColours[type]});
+        });
 
         // a family that pedigreejs refuses (a mother not marked as a woman, a parent missing…) is
         // not drawn at all: neither an empty drawing nor an Undo step that could not be drawn again
