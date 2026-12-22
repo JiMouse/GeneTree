@@ -112,10 +112,7 @@
 		}, true);
 	}
 	// an ongoing pregnancy ("Grossesse"): a child of unknown sex who is not a loss
-	NodeMenu.isPregnancy = function (dataset, p) {
-		return !!p && p.sex === 'U' && !p.no_children && !p.hidden && !!family.realParents(dataset, p) &&
-			!p.miscarriage && !p.termination && !p.stillbirth && !p.ectopic;
-	};
+	NodeMenu.isPregnancy = family.isPregnancy;
 	// ... and what became of it (as in GenoTree): born, a boy or a girl (GeneTree's unknown sex is a pregnancy), the
 	// term taken off the comment; or a loss, the term kept
 	NodeMenu.endPregnancy = function (dataset, c, outcome) {

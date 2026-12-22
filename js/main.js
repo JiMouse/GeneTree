@@ -553,6 +553,10 @@ function genoTreeEnv() {
             return (window.gtNodes && gtNodes.knownDiseaseKey) ? gtNodes.knownDiseaseKey(text, window.opts) : null;
         },
         diseaseName: env.diseaseName,
+        diseaseColour: function (key) {
+            var d = (window.opts && opts.diseases || []).filter(function (x) { return x.type === key; })[0];
+            return d && d.colour;
+        },
         lang: (typeof load_lang !== 'undefined' && load_lang === 'eng') ? 'en' : 'fr',
         term: (lang && lang.stillbirth_term) || 'SA'
     };
@@ -568,6 +572,34 @@ function ExportGenoTree(rows, identifier) {
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
+}
+
+// The GeneTree file is the list of the table's rows. The colours of the diseases are added to its first row
+// (DiseaseColours: {disease as in the table: colour, or the name of a pattern}): it is still a list of rows, which the
+// older versions of the page and GenoTree open too; a file without them opens as before.
+function withDiseaseColours(rows) {
+    let out = JSON.parse(JSON.stringify(rows)), mine = {}, colours = {};
+    getTablePatho(out).forEach(function(d) { mine[d] = true; });
+    out.forEach(function(r) { Object.keys(r).forEach(function(k) { if (isDiagnosisKey(k)) mine[k.replace(/_diagnosis_age$/, '')] = true; }); });
+    (window.opts && opts.diseases || []).forEach(function(d) { if (mine[d.type]) colours[d.type] = d.colour; });
+    if (out.length && Object.keys(colours).length) out[0].DiseaseColours = colours;
+    return out;
+}
+// ... taken off the rows of a file (null without any). Only what is a colour or a pattern: it is written in a style.
+function takeDiseaseColours(rows) {
+    let colours = null;
+    rows.forEach(function(r) {
+        let c = r && r.DiseaseColours;
+        if (c === undefined) return;
+        delete r.DiseaseColours;
+        if (!c || typeof c !== 'object') return;
+        Object.keys(c).forEach(function(k) {
+            if (typeof c[k] !== 'string' || !(/^(#[0-9a-f]{3}|#[0-9a-f]{6}|[a-z]+)$/i.test(c[k]) || patterns().indexOf(c[k]) >= 0)) return;
+            colours = colours || {};
+            colours[k] = c[k];
+        });
+    });
+    return colours;
 }
 
 function ExportJSON(obj, identifier) {
@@ -680,6 +712,26 @@ function diagnosisAboveAge(diagnosis, age) {
     return String(diagnosis === undefined || diagnosis === null ? '' : diagnosis).split(',')
         .map(function(d) { return d.trim(); })
         .filter(function(d) { return /^\d+$/.test(d) && parseInt(d, 10) <= 150 && parseInt(d, 10) > a; });
+}
+
+// The age at diagnosis typed as a year: "2021" for someone born in 1980 is "41"; also in a list, "44, 2021".
+// -> {value: the age(s), error: null | 'yob' (no year of birth) | 'birth' (before it) | 'future' | 'age' (above 110)};
+// with an error, the value is left as typed. What is not a number ("?") is left as it is.
+function diagnosisAge(value, yob) {
+    let v = String(value === undefined || value === null ? '' : value), error = null;
+    let year = /\b(1[89]|20)\d\d\b/.exec(String(yob === undefined || yob === null ? '' : yob)), born = year ? +year[0] : NaN;
+    let ages = v.split(',').map(function(part) {
+        let t = part.trim(), n = parseInt(t, 10);
+        if (!/^\d+$/.test(t) || n <= 110) return part;
+        if (n < 1850) error = error || 'age';
+        else if (isNaN(born)) error = error || 'yob';
+        else if (n > new Date().getFullYear()) error = error || 'future';
+        else if (n < born) error = error || 'birth';
+        else if (n - born > 110) error = error || 'age';
+        else return part.replace(t, String(n - born));
+        return part;
+    });
+    return {value: error ? v : ages.join(','), error: error};
 }
 
 // A full date of birth typed or pasted: 07/07/1978, 7-7-1978, 07.07.1978, 07071978 or 1978-07-07 (Excel).
