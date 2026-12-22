@@ -150,7 +150,7 @@ Les attendus du corpus suivent ces règles.
 - **D25. Date de la chirurgie** (« Chirurgie le 18/01/2021 », « Intervention le 14/10/2021 », « opérée en mars 2020 ») : date de diagnostic du cancer du cas index quand aucune autre n'est écrite. Cas index seulement. Pas si deux de ses cancers sont sans âge, ni pour une intervention sans rapport (hernie, chirurgie bariatrique, geste prophylactique, organe différent) ou seulement prévue. S'il y a plusieurs dates, la première. Décidé le 17/12/2026.
 - **D26. Variant de signification incertaine** (« variant BRCA2 de signification incertaine », « VUS », « VSI », « classe 3 ») : « BRCA2 VUS » en commentaire, jamais « BRCA2+ ». Décidé le 22/12/2026.
 - **D27. Dates américaines** (texte anglais : « born », « DOB ») : « 03/14/1975 » ne peut se lire que 14 mars, il est lu ainsi. « 03/04/1975 » est lu jour/mois, comme avant, et affiché « à vérifier ». Rien ne change pour « née le ». Décidé le 22/12/2026.
-- **D28. Variant bénin** (« mutation BRCA1 non pathogène », « variant bénin », classes 1 et 2) : « BRCA1- ». À confirmer par l'utilisateur.
+- **D28. Variant bénin** (« mutation BRCA1 non pathogène », « variant bénin », classes 1 et 2) : « BRCA1 variation bénigne » en commentaire (« BRCA1 benign variant » en anglais), ni « + » ni « - ». Décidé le 22/12/2026.
 - **D5. Facteurs de risque** (« fumeur », « (tabac) ») : pas encore décidé ; aucun attendu ne les compte.
 
 ## 8. Passages

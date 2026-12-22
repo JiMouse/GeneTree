@@ -196,6 +196,31 @@ const SENTENCES = [
   ['Reins de petite taille. Communication non verbale de qualité.', ''],
   ["Absence d'épilepsie. EEG : absences.", '-0001250 +0002121'],
   ['No seizures. Her brother has scoliosis.', '-0001250 r0002650'],
+  ['Clarté nucale à 4.2 mm, taille à -2.5 DS.', '+0010880 +0004322'],                 // a point as the decimal mark
+  // English letters: negation, doubt, relatives
+  ['He has never had seizures.', '-0001250'],
+  ['Bilateral ventriculomegaly, absent corpus callosum.', '+0002119 +0001274'],
+  ['Microcephaly: absent. Cataract was not found.', '-0000252 -0000518'],
+  ['Scoliosis cannot be excluded. Possible hypotonia.', '?0002650 ?0001252'],
+  ['La scoliose ne peut être exclue.', '?0002650'],
+  ['Her maternal grandmother had scoliosis.', 'r0002650'],
+  ['Attends the epilepsy clinic.', ''],
+  ['There was no nystagmus, dysarthria or ataxia.', '-0000639 -0001260 -0001251'],
+  ['No scoliosis, hypotonia.', '-0002650 ?0001252'],
+  ['Severe ID, non verbal.', '+0010864 +0001344'],
+  ['DI sévère, non verbal.', '+0010864 +0001344'],
+  // abbreviations with two meanings
+  ['ID (mod), ASD, ADHD.', '+0002342 +0000717 +0007018'],
+  ['Echo: ASD, no VSD.', '+0001631 -0001629'],
+  ['Newborn with ASD.', '?0000717'],
+  ['Patient ID: 48213. The HPO ID is deprecated.', ''],
+  // figures
+  ['OFC -3 SD, height below the 3rd centile, birth weight on the 1st centile.', '+0000252 +0004322 +0001518'],
+  ['Head circumference 2.5 SD above the mean. Height on the 25th centile.', '+0000256'],
+  ['He sat at 11 months, did not walk until 24 months, first words at 3 years.', '+0025336 +0031936 +0000750'],
+  ['He sat at 7 months, walked at 13 months, first words at 12 months.', ''],
+  ['Nuchal translucency was 4.1 mm. CK is markedly elevated. FSIQ 62.', '+0010880 +0003236 ?0001256'],
+  ['Nuchal translucency was 1.8 mm. CK is not elevated.', ''],
 ];
 for (const [text, want] of SENTENCES) {
   const res = Engine.extractHpoFromText(text, { lang: 'fr' });
@@ -224,7 +249,7 @@ for (const [text, want] of SENTENCES) {
     assert.ok(!owner.has(p) , 'given twice: ' + p);
     owner.set(p, code);
     const got = Engine.extractHpoFromText(p.replace(/"/g, ''), { lang: 'fr' }).terms.map((t) => `${t.status} ${t.code}${t.uncertain || t.isRelative ? ' ?' : ''}`);
-    assert.deepEqual(got, code ? ['present ' + code] : [], p);
+    assert.deepEqual(got, code ? ['present ' + code + (p === 'ASD' || p === 'ID' ? ' ?' : '')] : [], p);   // "ASD", "ID" alone: to check
   }
   // without the file, the terms of HPO are still read
   Engine.setCatalog(cat);
