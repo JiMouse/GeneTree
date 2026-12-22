@@ -91,7 +91,7 @@ const row = () => ({ Name: 'Index', Disease1: 'cancer_sein', Age1: '40', Disease
       const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#exportJson0')]);
       const saved = JSON.parse(require('fs').readFileSync(await dl.path(), 'utf8'));
       assert.strictEqual(saved[0].neurodev.id_severity, 'moderate');
-      await page.click('#LangSetter'); await page.click('#LangSetterEng');
+      await page.click('#barLanguage');
       await page.waitForTimeout(1200);
       const r = await page.evaluate(() => hot.getSourceData()[0]);
       assert.deepStrictEqual([r.Disease1, r.Disease2], ['Autism spectrum disorder', 'Intellectual disability']);

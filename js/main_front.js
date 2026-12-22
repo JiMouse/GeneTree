@@ -824,7 +824,10 @@ $(document).ready(function() {
         opts.diseases = $.extend(true, [], DEFAULT_DISEASES);
     }
     
+    var viewKept = gtHistory.view(opts)[0] !== null;     // where the drawing was left, before a reload
     opts= ptree.build(opts);
+    // a new visit: the family in the middle of the drawing (Format A4 does it once measured)
+    if (PedigreeArea && !viewKept && !opts.a4) gtZoom.fit(opts, 0, 1);
 
     // Windows of the legend (diseases and their colours): the look of the person editor (.nm-editor, css/drawing.css)
     var LEGEND_CLASSES = {"ui-dialog": "nm-editor gt-info-dialog gt-legend-dialog"};
