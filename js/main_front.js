@@ -243,7 +243,7 @@ if (document.getElementById('a4_toggle')) {
     } catch (e) {}
 }
 
-// the colours of the diseases of the file being loaded ({type: colour}, GenoTree), used by loadFromObj
+// the colours of the diseases of the file being loaded ({type: colour}: GeneTree's or GenoTree's), used by loadFromObj
 var fileColours = null;
 
 //---Load table functions ---
@@ -277,6 +277,7 @@ $(document).ready(function() {
                     else if (!data[0].hasOwnProperty('FathID')) {
                         data = FormatToTable(data);
                     }
+                    else colours = takeDiseaseColours(data);        // GeneTree's own file
                 }
                 if (!data || !data.length) throw new Error('no family member found');
             } catch (e) {
@@ -722,7 +723,7 @@ $(document).ready(function() {
         event.stopImmediatePropagation();
         // named after the index case ("Nom" and "Prénom" of Ajouter des informations), if given
         let rows = JSON.parse(JSON.stringify(hot.getSourceData()));
-        ExportJSON(rows, familyIdentifier(rows));
+        ExportJSON(withDiseaseColours(rows), familyIdentifier(rows));
     });
 
     // The tree on screen opened in GenoTree (v2) in a new tab: the table's rows, as in the saved file, are
@@ -1127,9 +1128,12 @@ $(document).ready(function() {
             }
         }
 
-        // a GenoTree file: the diseases in the colours it was saved with
-        if (fileColours) new_diseases.forEach(function (d) {
-            if (allDiseases.includes(d.type) && fileColours[d.type]) d.colour = fileColours[d.type];
+        // a file with its colours: its diseases in them, also those beyond the columns of the table
+        if (fileColours) Object.keys(fileColours).forEach(function (type) {
+            if (!allDiseases.includes(type) && !obj.some(function (p) { return (type + '_diagnosis_age') in p; })) return;
+            const known = new_diseases.filter(function (d) { return d.type === type; })[0];
+            if (known) known.colour = fileColours[type];
+            else new_diseases.push({'type': type, 'colour': fileColours[type]});
         });
 
         // a family that pedigreejs refuses (a mother not marked as a woman, a parent missing…) is

@@ -4,7 +4,8 @@
 //   - "P" in the symbol of an ongoing pregnancy (Bennett); an arrow on someone adopted out;
 //   - two brothers or sisters of the family made twins from the editor;
 //   - Esc closes the editor, what was typed in it saved;
-//   - the diseases in the colours the file was saved with, written back.
+//   - the diseases in the colours the file was saved with, written back; also in GeneTree's own file, with the people
+//     moved by hand, older files opening as before.
 //   node tests/tool-page/panel_gaps.js [http://localhost:8000/GeneTree/tool.html]
 // Without the url, only the tests without a browser.
 const assert = require('assert');
@@ -182,6 +183,48 @@ const COLOURED = { conditions: [{ name: 'Breast cancer', age: 40, color: '#11223
     await page.fill('#id_dx_new', 'Migraine'); await page.fill('#id_dx_new_age', '2000'); await page.click('#id_dx_add');
     assert.match(await page.textContent('#id_dx_new_warn'), /year or date of birth/);
     await done(t);
+  });
+  await test("9. GeneTree's own file: colours, a pattern, a fourth disease and a person moved, kept in another session; older files", async () => {
+    const save = async page => {
+      const [dl] = await Promise.all([page.waitForEvent('download'), page.evaluate(() => $('#exportJson0').click())]);
+      const f = path.join(tmp, 'saved.json'); await dl.saveAs(f);
+      return JSON.parse(fs.readFileSync(f, 'utf8'));
+    };
+    const legend = page => page.evaluate(() => { const has = Object.keys(gtHistory.current(opts).find(p => p.proband)); return Object.fromEntries(opts.diseases.filter(d => has.includes(d.type + '_diagnosis_age')).map(d => [d.type, d.colour])); });
+    let t = await open(file({ conditions: ['Breast cancer', 'Migraine', 'Asthme'].map(name => ({ name, age: 20 })) }));
+    await click(t.page, 'Claire');
+    await t.page.fill('#id_dx_new', 'Vitiligo'); await t.page.click('#id_dx_add'); await t.page.waitForTimeout(400);
+    await t.page.evaluate(() => {
+      gtColours.set('cancer_sein', '#123456'); gtColours.set('migraine', patterns()[1]); gtColours.set('vitiligo', '#abcdef');
+      if (!opts.diseases.some(d => d.type === 'vitiligo')) throw new Error('the colour of a disease just added: drawn from an older family');
+      const ds = ptree.copy_dataset(gtHistory.current(opts)); ds.find(p => p.display_name === 'Marc').Position = '1.5,0.25';
+      opts.dataset = ds; ptree.rebuild(opts);
+    });
+    await t.page.waitForTimeout(400);
+    const colours = await legend(t.page), saved = await save(t.page);
+    assert.strictEqual(Object.keys(colours).length, 4);
+    assert.ok(Array.isArray(saved) && 'FathID' in saved[0], 'still a list of rows');
+    assert.deepStrictEqual(saved[0].DiseaseColours, colours);
+    assert.deepStrictEqual([colours.cancer_sein, colours.vitiligo], ['#123456', '#abcdef']);
+    assert.strictEqual(saved.find(r => r.Name === 'Marc').Position, '1.5,0.25');
+    await done(t);
+    t = await open(saved);
+    assert.deepStrictEqual(await legend(t.page), colours);
+    assert.strictEqual((await who(t.page, 'Marc')).Position, '1.5,0.25');
+    assert.ok(!(await t.page.evaluate(() => JSON.stringify(hot.getSourceData()).includes('DiseaseColours'))), 'not left in the table');
+    assert.deepStrictEqual(await save(t.page), saved, 'saved again: the same file');
+    await done(t);
+    // a file from before: no colours; and colours that are none
+    const old = JSON.parse(JSON.stringify(saved)); delete old[0].DiseaseColours;
+    t = await open(old);
+    assert.strictEqual((await legend(t.page)).cancer_sein, await t.page.evaluate(() => DEFAULT_DISEASES.find(d => d.type === 'cancer_sein').colour));
+    assert.strictEqual((await who(t.page, 'Marc')).Position, '1.5,0.25');
+    await done(t);
+    old[0].DiseaseColours = { cancer_sein: 'red;background:url(x)', migraine: 3 };
+    t = await open(old);
+    assert.ok(!/url/.test(JSON.stringify(await legend(t.page))));
+    await done(t);
+    if (process.env.SHOT) fs.copyFileSync(path.join(tmp, 'saved.json'), '/tmp/pw/saved.json');
   });
   await browser.close();
   console.log(`\n${pass} passed, ${fail} failed`);
