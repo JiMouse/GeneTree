@@ -8,7 +8,7 @@ const gt = require('../../js/genotree-json.js');
 
 const url = process.argv[2];
 const ROOT = path.join(__dirname, '../..');
-const EX = path.join(ROOT, 'genotree-src/examples');
+const EX = path.join(__dirname, 'fixtures/genotree-examples');
 const MCP = path.join(__dirname, 'fixtures/pedigree-mcp-v1.json');
 let pass = 0, fail = 0;
 async function test(name, fn) {

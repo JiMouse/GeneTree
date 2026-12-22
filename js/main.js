@@ -1228,8 +1228,6 @@ function setSetterLanguage(newLang, src=''){
     $( "#LangSetterText" ).text(shortLang);
 
     localStorage.setItem("language", newLang);
-    // GenoTree (genotree/) keeps its own choice, which wins over this one: keep them in step
-    localStorage.setItem("genotree_lang", newLang == "fr" ? "fr" : "en");
 }
 
 function setLanguage(oldLang, newLang){ 
