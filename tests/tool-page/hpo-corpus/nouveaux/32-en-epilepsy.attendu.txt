@@ -1,0 +1,9 @@
+~+ Seizure
+~+ Febrile seizure (within the age range of 3 months to 6 years)
++ Bilateral tonic-clonic seizure | Generalized-onset seizure | Bilateral tonic-clonic seizure with generalized onset
++ Typical absence seizure | Generalized non-motor (absence) seizure
++ Status epilepticus
+~+ EEG with generalized epileptiform discharges
++ Developmental regression
++ Gait disturbance | Unsteady gait | Gait ataxia
+~+ Fever
