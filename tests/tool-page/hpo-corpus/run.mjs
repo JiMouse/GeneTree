@@ -13,6 +13,7 @@ E.setCatalog(cat, existsSync(words) ? readFileSync(words, 'utf8') : '');
 const byName = new Map(Object.entries(cat.hpo).map(([k, e]) => [e.en.toLowerCase(), k]));
 const args = process.argv.slice(2), v = args.includes('-v'), only = args.find((a) => /^\d+$/.test(a));
 let T = { want: 0, ok: 0, status: 0, miss: 0, extra: 0 };
+if (!existsSync(HERE)) { console.log('no new text'); process.exit(0); }
 for (const f of readdirSync(HERE).filter((f) => /^\d+.*\.txt$/.test(f) && !/attendu/.test(f) && (!only || f.startsWith(only))).sort()) {
   const text = readFileSync(new URL(f, HERE), 'utf8');
   const want = readFileSync(new URL(f.replace('.txt', '.attendu.txt'), HERE), 'utf8').split('\n').filter((l) => l.trim()).map((l) => {
