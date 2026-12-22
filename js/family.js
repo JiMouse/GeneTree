@@ -93,16 +93,50 @@
 		return true;
 	}
 	// what twins share, from p to his/her twins: the sex of identical twins, the year of birth, the age while alive
+	// (the ids of twins are those of a sibship: the table writes 1 for all of them, js/main.js)
+	function twinOf(p, q, type) {
+		var same = function (k) { return (p.noparents ? '' : p[k] || '') === (q.noparents ? '' : q[k] || ''); };
+		return q !== p && q.name !== p.name && !!q[type] && q[type] == p[type] && same('father') && same('mother');
+	}
 	function syncTwins(ds, p) {
 		var type = p.mztwin ? 'mztwin' : (p.dztwin ? 'dztwin' : null);
 		if (!type) return;
 		ds.forEach(function (q) {
-			if (q === p || q.name === p.name || !q[type] || q[type] != p[type]) return;
+			if (!twinOf(p, q, type)) return;
 			if (type === 'mztwin') q.sex = p.sex;
 			if (p.yob) q.yob = p.yob;
-			if (p.age && (p.status == 0 || !p.status)) q.age = p.age;
+			if (p.age && alive(p) && alive(q)) q.age = p.age;		// the age at death of a twin is his/her own
 		});
 	}
+	function alive(p) { return p.status == 0 || !p.status; }
+	// two brothers or sisters already in the family made twins ('mztwin', 'dztwin'), or no longer (null). Nothing known
+	// is overwritten: why it cannot be done is returned ('sex': identical twins of two sexes; 'yob': two years of birth)
+	function linkTwins(ds, p, q, type) {
+		if (!type) {
+			delete q.mztwin; delete q.dztwin;
+			checkTwins(ds);
+			return null;
+		}
+		if (type === 'mztwin' && p.sex !== q.sex) return 'sex';
+		if (p.yob && q.yob && String(p.yob) !== String(q.yob)) return 'yob';
+		var other = type === 'mztwin' ? 'dztwin' : 'mztwin';
+		delete p[other]; delete q[other];
+		if (!p[type] && q[type]) p[type] = q[type];
+		if (!p.yob && q.yob) p.yob = q.yob;
+		if (!p.age && q.age && alive(p) && alive(q)) p.age = q.age;
+		if (!p[type]) p[type] = twinId(ds, type);
+		if (!p[type]) return 'full';
+		q[type] = p[type];
+		syncTwins(ds, p);
+		checkTwins(ds);
+		return null;
+	}
+	// an ongoing pregnancy ("Grossesse"): a child of unknown sex who is not a loss
+	function isPregnancy(ds, p) {
+		return !!p && p.sex === 'U' && !p.no_children && !p.hidden && !!realParents(ds, p) &&
+			!p.miscarriage && !p.termination && !p.stillbirth && !p.ectopic;
+	}
+
 	// the index case: proband set and not false
 	function isProband(p) { return !!p && p.proband !== undefined && p.proband !== false; }
 	// the place of the index case in the list, undefined without one
@@ -115,7 +149,7 @@
 	function checkTwins(ds) {
 		['mztwin', 'dztwin'].forEach(function (type) {
 			ds.forEach(function (p) {
-				if (p[type] && ds.filter(function (q) { return q[type] == p[type]; }).length < 2) delete p[type];
+				if (p[type] && !ds.some(function (q) { return twinOf(p, q, type); })) delete p[type];
 			});
 		});
 	}
@@ -313,6 +347,7 @@
 		siblingsOf: siblingsOf, ancestors: ancestors, consanguineous: consanguineous, indexLine: indexLine,
 		addSibling: addSibling, addChild: addChild, addParents: addParents, addPartner: addPartner,
 		deletePlan: deletePlan, remove: remove, checkTwins: checkTwins, makeTwins: makeTwins, syncTwins: syncTwins,
+		linkTwins: linkTwins, twinOf: twinOf, isPregnancy: isPregnancy,
 		isProband: isProband, probandIndex: probandIndex
 	};
 }));

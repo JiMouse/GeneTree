@@ -129,16 +129,17 @@
 	//   Delete / Backspace   the people selected deleted (as the menu deletes: the index case and his/her ancestors kept)
 	//   ↑ the father, Shift+↑ the mother, ↓ the first child (Shift+↓: all the children selected), ← → the brothers
 	//   and sisters, in their order on the drawing: the person reached opens as by a click
-	//   Esc                  the selection emptied
+	//   Esc                  the editor of the person and the floating menu closed, the selection emptied (also from a
+	//                        field of the editor: what is typed there is saved, js/person-form.js)
 	$(document).on('keydown', function(e) {
 		var cur = gtNodes.current, t = e.target;
 		if(!cur || !cur.opts.edit || e.ctrlKey || e.metaKey || e.altKey) return;
+		if(e.key === 'Escape') { escape(e, cur, t); return; }
 		if(t && (/^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(t.tagName) || t.isContentEditable)) return;
 		if($('.ui-dialog:visible').not('.nm-docked').length) return;		// a window open (only the docked editor allowed)
 		if(typeof NodeMenu !== 'undefined' && NodeMenu.isLinking && NodeMenu.isLinking()) return;
 		if(!document.getElementById(cur.opts.targetDiv) || !$('#' + cur.opts.targetDiv).is(':visible')) return;
 		var sel = cur.selected().filter(function(d) { return d.data && !d.data.hidden; });
-		if(e.key === 'Escape' && sel.length > 1) { cur.select([]); return; }
 		if(e.key === 'Delete' || e.key === 'Backspace') {
 			if(!sel.length) return;
 			e.preventDefault();
@@ -172,6 +173,23 @@
 		e.preventDefault();
 		cur.open(target);
 	});
+
+	function escape(e, cur, t) {
+		if(e.isDefaultPrevented() || $('.gt-colour-box').length) return;		// the box of a colour closes first
+		if($('.ui-dialog:visible').not('.nm-editor').length) return;		// a window above
+		if(typeof NodeMenu !== 'undefined' && NodeMenu.isLinking && NodeMenu.isLinking()) return;
+		var $ed = $('#node_properties'), open = $ed.hasClass('ui-dialog-content') && $ed.dialog('isOpen');
+		var typing = t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable);
+		if(typing) {
+			if(!open || !$.contains($ed.get(0), t)) return;		// another field of the page
+			// a disease or a gene typed, not added yet: the field emptied first
+			if($(t).is('.nm-dx-new, .nm-gene-new') && t.value) { t.value = ''; $(t).trigger('input'); return; }
+			t.blur();		// its change is saved before the editor closes
+			cur = gtNodes.current;
+		}
+		if(cur.selected().length) cur.select([]);
+		if(open) $ed.dialog('close');
+	}
 
 	// open the editor of a person (d: node of the drawing)
 	gtNodes.editPerson = function(opts, d) {
@@ -258,6 +276,7 @@
 		$ed.data('docked', docked);
 		$ed.dialog({
 		    autoOpen: false,
+		    closeOnEscape: false,		// Esc: the keyboard of the drawing, above
 		    title: p.display_name || p.name,      // as the floating menu: the Id. of a person without a name
 		    dialogClass: 'nm-editor' + (docked ? ' nm-docked' : ''),
 		    appendTo: docked ? opts.editor_dock : 'body',
@@ -334,7 +353,7 @@
 		h += "<div class='nm-dx-add'>" +
 		     "<input class='nm-input nm-dx-new' type='text' id='id_dx_new' list='id_dx_list' autocomplete='off' maxlength='80'" +
 		     " placeholder='" + esc(lang.ed_dx_new) + "' title='" + esc(lang.ed_dx_hint) + "' aria-label='" + esc(lang.nm_disease) + "'>" +
-		     "<input class='nm-input nm-dx-new' type='number' id='id_dx_new_age' min='0' max='110' placeholder='" + esc(lang.ed_dx_age) + "'" +
+		     "<input class='nm-input nm-dx-new' type='number' id='id_dx_new_age' min='0' max='2100' placeholder='" + esc(lang.ed_dx_age) + "'" +
 		     " aria-label='" + esc(lang.diagnosticAge) + "'>" +
 		     "<button type='button' class='nm-btn' id='id_dx_add' title='" + esc(lang.ed_dx_add) + "' aria-label='" + esc(lang.ed_dx_add) + "'>" +
 		     "<i class='fa fa-plus' aria-hidden='true'></i></button>" +
@@ -359,7 +378,7 @@
 			rows[mine ? 'filled' : 'empty'] += "<label class='nm-disease" + (mine ? " nm-filled" : "") + "'>" +
 			     dot(v, name) +
 			     "<span>" + esc(name) + "</span>" +
-			     "<input class='nm-input' id='id_" + esc(v.type) + "_diagnosis_age_0' max='110' min='0' name='" + esc(v.type) + "_diagnosis_age_0' type='" +
+			     "<input class='nm-input' id='id_" + esc(v.type) + "_diagnosis_age_0' max='2100' min='0' name='" + esc(v.type) + "_diagnosis_age_0' type='" +
 			     // the same disease twice ("56, 62") does not fit a number field
 			     (filled && String(diagnosis_age).indexOf(',') >= 0 ? "text" : "number") + "' value='" + esc(filled ? diagnosis_age : "") + "'" +
 			     (noage ? " data-noage='1' placeholder='?'" : "") + ">" +
@@ -416,6 +435,22 @@
 				     (auto || gtNodes.coupleFlag(ds, p.name, q.name, 'consanguineous') ? " checked" : "") + (auto ? " disabled" : "") +
 				     "><span>" + esc(lang.ed_consanguineous) + "</span></label></div>";
 			});
+		}
+
+		// twins: a brother or a sister of the family made a twin, or no longer (the Option column of the table)
+		var me = family.get(ds, p.name), sibs = me && !me.no_children ? family.siblingsOf(ds, me).filter(function (q) { return !q.no_children && !q.hidden; }) : [];
+		if (sibs.length) {
+			h += "<div class='nm-section'>" + esc(lang.ed_twins) + "</div>";
+			sibs.forEach(function (q) {
+				var now = ['mztwin', 'dztwin'].filter(function (k) { return family.twinOf(me, q, k); })[0] || '', who = q.display_name || q.name;
+				h += "<label class='nm-twin'><span>" + esc(who) + "</span><select class='nm-input nm-twin-type' data-sibling='" + esc(q.name) + "'" +
+				     " aria-label='" + esc(lang.ed_twins + ' : ' + who) + "'>";
+				['', 'mztwin', 'dztwin'].forEach(function (k) {
+					h += "<option value='" + k + "'" + (k === now ? " selected" : "") + ">" + esc(lang['ed_twin_' + (k || 'none')]) + "</option>";
+				});
+				h += "</select></label>";
+			});
+			h += "<div class='nm-warn' id='id_twin_warn' role='alert' style='display:none'></div>";
 		}
 
 		// genetic tests (as in GenoTree): any gene, its test (S: targeted, T: whole gene) and its result (P, N);
@@ -504,7 +539,7 @@
 			showSD();
 		});
 		$('#id_measured_on, #id_dbirth, #id_yob, #id_age').on('input change', showSD);
-		$('#id_measured_on').on('change', function () { personForm.save(opts); });
+		$('#id_measured_on').on('change', function () { readDiagnoses(); personForm.save(opts); });
 		showSD();
 
 		$('#id_more_info').on('click', function () {
@@ -571,6 +606,17 @@
 			$('#id_age').data('invalid', bad);
 			$('#id_identity_warn').text(warn.join(' ')).toggle(warn.length > 0);
 		}
+		// the year of a diagnosis ("2021"): the age is worked out from the year of birth, as in the table. When it cannot
+		// be, it stays in its field with the reason (checkDiagnosisAges) and is not saved.
+		var DX_ERROR = {yob: 'ed_dx_needs_yob', birth: 'ui_v_dx_birth', future: 'ui_v_dx_future', age: 'ed_dx_age_bad'};
+		function readDiagnoses() {
+			$('#node_properties .nm-disease input').each(function () {
+				var r = diagnosisAge(this.value, $('#id_yob').val());
+				if (r.value !== this.value) this.value = r.value;
+				$(this).data('invalid', !!r.error);
+			});
+			checkDiagnosisAges(true);
+		}
 		$('#node_properties .nm-name-part').on('input change', function() {
 			$('#id_civil_name').val(joinCivilName($('#id_civil_last').val(), $('#id_civil_first').val())).data('edited', true);
 			$('#id_civil_check').hide();
@@ -587,9 +633,10 @@
 		var copyShown = function () { $('#node_properties .nm-copy').toggle($('#id_carrier').is(':checked') || $('#id_obligate').is(':checked') || !!$('#id_copy_number').val()); };
 		$('#id_carrier, #id_obligate').on('change', copyShown);
 		copyShown();
-		$('#node_properties select[name]').on('change', function() { personForm.save(opts); });
+		$('#node_properties select[name]').on('change', function() { readDiagnoses(); personForm.save(opts); });
 		$('#node_properties input[type=radio], #node_properties input[type=checkbox], #node_properties input[type=text], #node_properties input[type=number]').not('.nm-dx-new').change(function() {
 			readIdentity();
+			readDiagnoses();
 			if (this.name === 'sex' && this.value !== p.sex && changeSex(this.value)) return;
 	    	personForm.save(opts);
 	    });
@@ -597,15 +644,19 @@
 			$(this).closest('.nm-disease').toggleClass('nm-filled', this.value !== '' || $(this).data('noage') === 1);
 		});
 		// warning: an age at diagnosis above the age (age at death if deceased); the values are kept
-		function checkDiagnosisAges() {
+		// (read: also what could not be used, once the field is left)
+		function checkDiagnosisAges(read) {
 			if (typeof diagnosisAboveAge !== 'function') return;
-			var age = $('#id_age').val(), names = [];
+			var age = $('#id_age').val(), names = [], bads = [];
 			$('#node_properties .nm-disease').each(function () {
 				var input = $(this).find('input'), bad = diagnosisAboveAge(input.val(), age).length > 0;
 				$(this).toggleClass('nm-dx-over-age', bad);
 				if (bad) names.push($(this).find('span').text() + ' (' + input.val() + ')');
+				var error = read === true && diagnosisAge(input.val(), $('#id_yob').val()).error;
+				if (error) bads.push($(this).find('span').text() + ' (' + input.val() + ') : ' + lang[DX_ERROR[error]]);
 			});
-			$('#id_dx_warn').text(names.length ? lang.ui_v_dx_age + ' ' + names.join(', ') : '').toggle(names.length > 0);
+			if (names.length) bads.push(lang.ui_v_dx_age + ' ' + names.join(', '));
+			$('#id_dx_warn').text(bads.join(' ')).toggle(bads.length > 0);
 		}
 		// a living person's age fills in the year of birth and the reverse (as the table); saved
 		// together on the change of the field typed in
@@ -628,7 +679,7 @@
 			if ($('#id_status input:checked').val() !== '1') $('#id_age').val(born.age);
 			checkDiagnosisAges();
 		});
-		$('#id_age, #node_properties .nm-disease input').on('input change', checkDiagnosisAges);
+		$('#id_age, #node_properties .nm-disease input').on('input', checkDiagnosisAges);		// (the change: readDiagnoses)
 		checkDiagnosisAges();
 
 		// a disease added in one step: written in the person's data, in the legend if it is new (with a colour),
@@ -638,11 +689,18 @@
 			var $age = $('#id_dx_new_age'), age = $.trim($age.val());
 			if (!text) { $('#id_dx_new').focus(); return; }
 			// a number field gives "" for what is not a number
-			if ((age === '' && $age.get(0).validity && $age.get(0).validity.badInput) || (age !== '' && !(/^\d{1,3}$/.test(age) && +age <= 110))) {
+			if ((age === '' && $age.get(0).validity && $age.get(0).validity.badInput) || (age !== '' && !/^\d{1,4}$/.test(age))) {
 				$('#id_dx_new_warn').text(lang.ed_dx_age_bad).show();
 				$age.focus();
 				return;
 			}
+			var read = diagnosisAge(age, $('#id_yob').val());		// "2021": the age that year
+			if (read.error) {
+				$('#id_dx_new_warn').text(lang[DX_ERROR[read.error]]).show();
+				$age.focus();
+				return;
+			}
+			age = read.value;
 			var type = gtNodes.diseaseKey(text, opts);
 			// an HPO sign or an Orphanet disease of the catalogue: also in the person's record, as the window
 			// "Phénotype HPO" records it (the window finds it under the name written, whatever its case or apostrophe)
@@ -673,6 +731,21 @@
 		$('#node_properties .nm-couple-box').on('change', function () {
 			var dataset = ptree.copy_dataset(gtHistory.current(opts));
 			gtNodes.setCoupleFlag(dataset, p.name, $(this).closest('.nm-couple').attr('data-partner'), $(this).attr('data-field'), this.checked);
+			opts.dataset = dataset;
+			ptree.rebuild(opts);
+			gtNodes.refreshEditor(opts, p.name);
+		});
+		// a twin among the brothers and sisters (one Undo step each); refused with the reason, the list put back
+		$('#node_properties .nm-twin-type').on('change', function () {
+			var dataset = ptree.copy_dataset(gtHistory.current(opts));
+			var person = family.get(dataset, p.name), sibling = family.get(dataset, $(this).attr('data-sibling'));
+			if (!person || !sibling) return;
+			var no = family.linkTwins(dataset, person, sibling, this.value || null);
+			if (no) {
+				$(this).find('option').each(function () { this.selected = this.defaultSelected; });
+				$('#id_twin_warn').text(lang['ed_twin_no_' + no]).show();
+				return;
+			}
 			opts.dataset = dataset;
 			ptree.rebuild(opts);
 			gtNodes.refreshEditor(opts, p.name);
