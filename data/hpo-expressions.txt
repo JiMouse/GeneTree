@@ -449,3 +449,168 @@ HP:0001188 Hand clenching = mains serrées ; poings serrés ; mains serrées en 
 
 # Pièges
 PAS UN SIGNE = sclérose en plaques ; communication non verbale ; langage non verbal ; photosensibilité ; compétences non verbales ; échelle non verbale ; fentes palpébrales ; perte de poids maternelle ; tête ; crâne ; lampe à fente
+
+# English: Neurology
+HP:0001251 Ataxia = cerebellar signs ; cerebellar syndrome ; ataxic gait ; ataxic ; wide-based gait ; broad-based gait
+HP:0002317 Unsteady gait = unsteady on his feet ; unsteady on her feet ; unsteadiness
+HP:0001288 Gait disturbance = walking difficulties
+HP:0007256 Abnormal pyramidal sign = upper motor neuron signs ; upper motor neurone signs ; long tract signs
+HP:0001347 Hyperreflexia = brisk DTRs ; DTRs brisk ; reflexes brisk ; brisk reflexes ; brisk tendon reflexes ; brisk deep tendon reflexes ; exaggerated reflexes ; hyperreflexic
+HP:0001284 Areflexia = absent DTRs ; DTRs absent ; absent reflexes ; areflexic
+HP:0001265 Hyporeflexia = reduced reflexes ; diminished reflexes
+HP:0003487 Babinski sign = extensor plantars ; upgoing plantars ; upgoing toes
+HP:0001260 Dysarthria = slurred speech ; slurring of speech ; dysarthric
+HP:0002015 Dysphagia = trouble swallowing
+HP:0001257 Spasticity = spastic
+HP:0002061 Lower limb spasticity = spastic legs ; leg spasticity
+HP:0001252 Hypotonia = low tone ; poor tone ; poor muscle tone ; hypotonic ; floppy ; floppiness ; floppy baby ; floppy infant ; decreased tone ; reduced tone
+HP:0008936 Axial hypotonia = central hypotonia
+HP:0001276 Hypertonia = increased tone ; high tone ; hypertonic
+HP:0001324 Muscle weakness = weakness ; weak muscles
+HP:0003701 Proximal muscle weakness = proximal weakness ; limb-girdle weakness ; weakness of the proximal muscles
+HP:0002460 Distal muscle weakness = distal weakness ; foot drop with distal weakness
+HP:0009027 Foot dorsiflexor weakness = drop foot
+HP:0003391 Gowers sign = positive Gowers ; Gowers manoeuvre ; Gowers maneuver
+HP:0002359 Frequent falls = falls frequently ; recurrent falls ; repeated falls
+HP:0008981 Calf muscle hypertrophy = enlarged calves ; large calves ; prominent calves ; bulky calves
+HP:0003707 Calf muscle pseudohypertrophy = calf pseudohypertrophy
+HP:0030051 Tip-toe gait = walks on his toes ; walks on her toes ; walking on his toes ; walking on her toes ; walks on tiptoes ; tiptoe walking
+HP:0003202 Skeletal muscle atrophy = wasting of the muscles
+HP:0009830 Peripheral neuropathy = polyneuropathy
+HP:0003477 Peripheral axonal neuropathy = axonal polyneuropathy
+HP:0011096 Peripheral demyelination = demyelinating neuropathy
+HP:0003474 Somatic sensory dysfunction = sensory loss ; sensory deficit ; sensory disturbance
+HP:0010628 Facial palsy = facial weakness
+HP:0001332 Dystonia = dystonic ; dystonic posturing
+HP:0001337 Tremor = tremulous ; shaky hands
+HP:0000726 Dementia = cognitive decline with dementia
+HP:0002421 Poor head control = no head control ; head lag
+HP:0000012 Urinary urgency = bladder urgency
+HP:0002495 Impaired vibratory sensation = reduced vibration sense ; impaired vibration sense ; absent vibration sense
+HP:0002307 Drooling = excessive salivation
+
+# English: Neurodevelopment
+HP:0001263 Global developmental delay = global delay ; developmentally delayed
+HP:0001249 Intellectual disability = ID ; learning disability ; learning disabilities ; intellectual impairment ; intellectually disabled
+HP:0001256 Mild intellectual disability = mild ID ; ID mild ; mild learning disability
+HP:0002342 Moderate intellectual disability = moderate ID ; mod ID ; ID mod ; ID moderate ; moderate learning disability
+HP:0010864 Severe intellectual disability = severe ID ; ID severe ; severe learning disability
+HP:0002187 Profound intellectual disability = profound ID ; profound learning disability
+HP:0001328 Specific learning disability = learning difficulties ; learning difficulty ; learning problems ; school difficulties
+HP:0000717 Autism = ASD ; autistic ; autism spectrum disorder ; autistic spectrum disorder
+HP:0000729 Autistic behavior = autistic features ; autistic traits ; autistic-like behaviour
+HP:0000750 Delayed speech and language development = delayed language ; late talker
+HP:0001344 Absent speech = absence of speech ; non-verbal ; no speech ; no words ; does not speak
+HP:0001270 Motor delay = gross motor delay
+HP:0031936 Delayed ability to walk = late walker ; walked late
+HP:0002540 Inability to walk = nonambulatory ; does not walk ; not walking ; unable to walk ; never walked
+HP:0025336 Delayed ability to sit = delayed sitting ; sat late
+HP:0002376 Developmental regression = followed by regression ; then regressed ; regressed ; regression in speech ; regression in language ; regression of skills ; loss of skills ; lost skills ; loss of acquired skills ; lost previously acquired skills
+HP:0002371 Loss of speech = lost her speech ; lost his speech ; loss of words
+HP:0007018 Attention deficit hyperactivity disorder = ADD
+HP:0000736 Short attention span = poor attention ; poor concentration ; attention difficulties ; inattentive ; inattention
+HP:0000708 Atypical behavior = behavioural difficulties ; behavioral difficulties ; challenging behaviour ; challenging behavior
+HP:0000718 Aggressive behavior = aggressive ; aggressive behaviour ; aggressive outbursts
+HP:0100716 Self-injurious behavior = self-injurious ; head banging
+HP:0000733 Motor stereotypy = hand flapping ; stereotypic movements
+HP:0000817 Reduced eye contact = avoids eye contact ; lack of eye contact
+HP:0002360 Sleep disturbance = sleep problems ; poor sleep ; poor sleeper ; sleep difficulties ; sleeps poorly ; disturbed sleep
+HP:0000739 Anxiety = anxious
+HP:0002312 Clumsiness = clumsy ; poor coordination ; dyspraxia ; developmental coordination disorder
+HP:0025160 Abnormal temper tantrums = temper tantrums ; tantrums
+HP:0011968 Feeding difficulties = feeds poorly ; difficulty feeding ; feeding difficulty ; poor feeder
+
+# English: Epilepsy
+HP:0001250 Seizure = epileptic ; Sz ; epileptic fits ; had fits ; has fits ; having fits
+HP:0002069 Bilateral tonic-clonic seizure = tonic-clonic seizures ; tonic-clonic seizure ; generalized tonic-clonic seizures ; generalised tonic-clonic seizures ; generalised tonic-clonic seizure ; generalized tonic-clonic seizure ; GTCS ; GTC seizures
+HP:0002197 Generalized-onset seizure = generalized epilepsy ; generalised epilepsy
+HP:0007359 Focal-onset seizure = focal epilepsy
+HP:0002121 Generalized non-motor (absence) seizure = absence epilepsy
+HP:0002373 Febrile seizure (within the age range of 3 months to 6 years) = seizures with fever ; seizure with fever
+HP:0012469 Infantile spasms = West syndrome
+HP:0011198 EEG with generalized epileptiform discharges = generalized spike-and-wave discharges ; generalised spike-and-wave discharges ; generalized spike and wave ; generalised spike and wave ; generalized epileptiform discharges ; generalised epileptiform discharges
+HP:0011185 EEG with focal epileptiform discharges = focal epileptiform discharges ; focal spikes
+
+# English: Brain imaging
+HP:0001274 Agenesis of corpus callosum = missing corpus callosum
+HP:0002079 Hypoplasia of the corpus callosum = small corpus callosum
+HP:0002119 Ventriculomegaly = enlarged lateral ventricles ; dilated lateral ventricles ; ventricular dilation
+HP:0001272 Cerebellar atrophy = atrophy of the cerebellum
+HP:0002059 Cerebral atrophy = brain atrophy
+HP:0002188 Delayed CNS myelination = delayed myelination
+HP:0030890 Hyperintensity of cerebral white matter on MRI = white matter hyperintensities ; white matter changes ; white matter abnormalities ; white matter lesions
+
+# English: Head and face
+HP:0000252 Microcephaly = microcephalic ; small head
+HP:0000256 Macrocephaly = macrocephalic ; big head
+HP:0001999 Abnormal facial shape = dysmorphic features ; dysmorphic ; dysmorphism ; unusual facial features
+HP:0011220 Prominent forehead = frontal bossing ; bossed forehead
+HP:0000316 Hypertelorism = widely set eyes ; wide-spaced eyes
+HP:0000601 Hypotelorism = close-set eyes
+HP:0000582 Upslanted palpebral fissure = upslanting eyes
+HP:0000494 Downslanted palpebral fissures = downslanting eyes
+HP:0000664 Synophrys = joined eyebrows
+HP:0000369 Low-set ears = ears are low set ; ears low set ; ears are low-set
+HP:0000400 Macrotia = big ears
+HP:0000347 Micrognathia = small chin
+HP:0000278 Retrognathia = retrognathic
+HP:0000202 Orofacial cleft = cleft lip and palate ; cleft lip and cleft palate
+HP:0001363 Craniosynostosis = premature fusion of the sutures
+HP:0000486 Strabismus = crossed eyes ; esotropia with squint
+HP:0000508 Ptosis = droopy eyelids ; drooping eyelids ; droopy eyelid ; drooping eyelid
+HP:0000545 Myopia = short-sighted ; short-sightedness ; nearsighted ; short sighted
+HP:0000540 Hypermetropia = long-sighted ; farsighted
+HP:0000505 Visual impairment = visually impaired
+HP:0000365 Hearing impairment = deaf ; hard of hearing ; hearing impaired
+HP:0000407 Sensorineural hearing impairment = SNHL
+
+# English: Heart
+HP:0001627 Abnormal heart morphology = congenital heart disease ; CHD ; cardiac defect
+HP:0001629 Ventricular septal defect = VSD
+HP:0001684 Secundum atrial septal defect = ASD secundum ; secundum ASD ; ostium secundum ASD
+HP:0001655 Patent foramen ovale = PFO
+HP:0001643 Patent ductus arteriosus = PDA ; patent ductus
+HP:0006695 Atrioventricular canal defect = AVSD
+HP:0002616 Aortic root aneurysm = dilated aortic root ; aortic root dilatation ; aortic root dilation
+HP:0001634 Mitral valve prolapse = MVP
+HP:0001639 Hypertrophic cardiomyopathy = HCM
+
+# English: Skeleton, growth, skin
+HP:0000098 Tall stature = excessive height
+HP:0004322 Short stature = small for her age ; small for his age
+HP:0001533 Slender build = slim build ; slender
+HP:0002650 Scoliosis = curvature of the spine
+HP:0000767 Pectus excavatum = sunken chest
+HP:0100807 Long fingers = long slender fingers
+HP:0001761 Pes cavus = high-arched feet ; high arched feet ; high arches ; highly arched feet
+HP:0001762 Talipes equinovarus = talipes
+HP:0010442 Polydactyly = extra digit ; extra digits ; extra finger ; extra toe ; supernumerary digit
+HP:0001161 Hand polydactyly = extra digit on the hand ; extra digit on the left hand ; extra digit on the right hand
+HP:0001159 Syndactyly = webbed fingers ; webbed toes ; fused fingers ; fused toes
+HP:0004209 Clinodactyly of the 5th finger = curved fifth finger ; curved little finger
+HP:0001382 Joint hypermobility = hypermobile joints ; hypermobile ; hypermobility ; hyperflexible joints
+HP:0001371 Flexion contracture = joint contractures ; elbow contractures ; ankle contractures ; knee contractures
+HP:0000957 Cafe-au-lait spot = cafe au lait patches ; CAL macules
+HP:0001508 Failure to thrive = FTT ; faltering growth
+HP:0001518 Small for gestational age = SGA
+HP:0001511 Fetal growth restriction = FGR
+HP:0001622 Premature birth = born prematurely ; prematurity
+
+# English: Abdomen, kidney, genitalia
+HP:0002020 Gastroesophageal reflux = GER
+HP:0002019 Constipation = constipated
+HP:0000028 Cryptorchidism = undescended testicles ; undescended testicle
+HP:0002240 Hepatomegaly = liver enlarged
+HP:0001744 Splenomegaly = spleen enlarged ; enlarged spleen
+HP:0000122 Unilateral renal agenesis = solitary kidney
+HP:0002032 Esophageal atresia = oesophageal atresia
+
+# English: Prenatal
+HP:0001789 Hydrops fetalis = hydropic fetus
+HP:0010880 Increased nuchal translucency = increased NT ; thickened nuchal translucency ; raised nuchal translucency ; raised NT
+HP:0001561 Polyhydramnios = excess amniotic fluid
+HP:0001562 Oligohydramnios = low amniotic fluid ; reduced amniotic fluid
+HP:0003236 Elevated circulating creatine kinase activity = raised CK ; high CK ; elevated CPK ; raised CPK
+HP:0003128 Lactic acidosis = raised lactate with acidosis
+HP:0001903 Anemia = anaemic ; anemic
+PAS UN SIGNE = epilepsy clinic ; epilepsy panel ; epilepsy gene panel ; epilepsy centre ; epilepsy center ; epilepsy surgery ; epilepsy nurse ; seizure clinic ; autism clinic ; autism assessment ; autism unit ; learning disability team ; learning disability nurse ; hearing test ; memory clinic ; headache clinic
