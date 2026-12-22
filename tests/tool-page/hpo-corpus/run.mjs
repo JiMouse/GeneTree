@@ -1,9 +1,11 @@
 // Corpus of clinical texts (invented) for the reading of HPO signs, js/phenotype-core.js.
 // NN-name.txt + NN-name.attendu.txt: one sign per line, by its English HPO label:
 //   "+" present, "-" excluded, "?" to check, "r" of a relative; "a | b" either; "~" in front: optional.
-// usage: node run.mjs [-v] [NN]
+// A text named NN-en-name.txt is read as on the English page, the others as on the French one.
+// usage: node run.mjs [-v] [--nouveaux] [NN]
+//   --nouveaux   the texts of nouveaux/: written before any correction, to measure (not run by GitHub)
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
-const ROOT = new URL('../../../', import.meta.url), HERE = new URL('./', import.meta.url);
+const ROOT = new URL('../../../', import.meta.url), HERE = new URL(process.argv.includes('--nouveaux') ? './nouveaux/' : './', import.meta.url);
 await import(new URL('js/phenotype-core.js', ROOT));
 const E = globalThis.GeneTreePhenotype, cat = JSON.parse(readFileSync(new URL('data/phenotype-catalog.json', ROOT)));
 const words = new URL('data/hpo-expressions.txt', ROOT);
@@ -17,7 +19,7 @@ for (const f of readdirSync(HERE).filter((f) => /^\d+.*\.txt$/.test(f) && !/atte
     const m = /^(~)?\s*([-+?r])?\s*(.+)$/.exec(l);
     return { opt: !!m[1], st: m[2], line: l, codes: m[3].split(' | ').map((n) => { const c = byName.get(n.trim().toLowerCase()); if (!c) { if (!m[1]) throw new Error(f + ': unknown label ' + n); } return c; }) };
   });
-  const got = E.extractHpoFromText(text, { lang: 'fr' }).terms.map((t) => ({ code: t.code, st: t.isRelative ? 'r' : t.uncertain ? '?' : t.status === 'excluded' ? '-' : '+', name: t.labelEn, ev: t.evidence }));
+  const got = E.extractHpoFromText(text, { lang: /^\d+-en-/.test(f) ? 'en' : 'fr' }).terms.map((t) => ({ code: t.code, st: t.isRelative ? 'r' : t.uncertain ? '?' : t.status === 'excluded' ? '-' : '+', name: t.labelEn, ev: t.evidence }));
   const out = [], used = new Set(), n = { ok: 0, status: 0, miss: 0, extra: 0 };
   for (const w of want) {
     const g = got.find((x) => w.codes.includes(x.code) && !used.has(x));

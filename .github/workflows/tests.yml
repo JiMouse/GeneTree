@@ -40,6 +40,7 @@ jobs:
           done
           node tests/tool-page/phenotype_engine.mjs
           node tests/tool-page/phenotype_letter.mjs
+          node tests/tool-page/hpo-corpus/run.mjs -v
 
   browser:
     name: In the browser (${{ matrix.group }})
