@@ -493,3 +493,20 @@ Après correction : **95/95 justes**. « Mastectomie le 04/03/2022. » juste apr
 Non-régression : 368 textes, en français et en anglais ; seuls 84, 85, 87 et 88 changent. Appliqués deux fois (D4), les 95 textes ne changent rien au cas index, à ses parents ni à ses grands-parents.
 
 Limite : après une chimiothérapie néoadjuvante, la chirurgie suit le diagnostic de quelques mois ; l'âge peut alors être trop élevé d'un an.
+
+### 22/12/2026, textes 96 à 105 : anglais, mesurés avant correction
+
+Le corpus n'avait que cinq textes anglais (14, 25, 34, 44, 58) et un franglais (73). Dix textes inventés dans `nouveaux/`, attendus écrits avant la mesure (un seul assoupli ensuite : le motif de l'IMG du texte 104 n'est pas lu en français non plus). À relire par un généticien anglophone.
+
+Mesure : **0/10 justes** ; personnes 58/68, détails 39/67, 5 lignes en trop, signalés 1/1.
+
+| Gravité CanRisk | Textes | Lecture | Signalé |
+|---|---|---|---|
+| Résultat génétique inversé | 101 | « negative for the familial BRCA1 variant » : BRCA1+. **Aussi en français** (« négatif pour le variant familial BRCA1 »). De même, « BRCA2 variant of uncertain significance » et « variant BRCA2 de signification incertaine » : BRCA2+ | non |
+| Mauvaise personne | 99 | « Her mother was one of four siblings… The brother died of lung cancer » : donné au frère du cas index. **Aussi en français** pour le frère | non |
+| Maladie en trop | 101, 102, 104 | « denies any cancer history » : « cancer history » ; « a full brother » : « full » ; « a healthy 4-year-old daughter » : maladie du cas index | non |
+| Décès ou âge perdu | 96, 97, 98, 100, 103, 104 | « passed away at 53 », « dx 47 », « ages 15 and 12 », « alive at 68 », « is now 84 », « a daughter, 45, » | non |
+| Personne perdue | 96, 97, 98, 104 | « alive and well at 72 », « Sis - 44 », « Bro - 41 », « this 39 year old lady », la fille de 4 ans | non |
+| Personne perdue | 102, 105 | « two paternal half-brothers », « maternal great-uncle », « This 6-year-old boy has epilepsy » | oui |
+
+À décider : les dates américaines. « born on 03/14/1975 » est ignoré sans être signalé ; « 03/04/1975 » est ambigu (3 avril ou 4 mars).

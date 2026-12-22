@@ -1,0 +1,11 @@
+Maternal side:
+- Mother: breast cancer at 52, alive at 68
+- Aunt: breast cancer at 49
+- Grandfather: died at 77 of stomach cancer
+Paternal side:
+- Father: 71, healthy
+- Uncle: melanoma at 40
+- Grandmother: pancreatic cancer at 69, deceased
+Siblings:
+- Sister, 38, healthy
+Children: none
