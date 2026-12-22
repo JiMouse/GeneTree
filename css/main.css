@@ -385,7 +385,7 @@ body.gt-view-draw .gt-pedigree-heading { display: none !important; }
 body.gt-tool .panel:has(> .gt-topbar) { margin-bottom: 12px; }
 /* the drawing mode: the drawing from one side of the
    window to the other, the buttons of the exports in one line under it */
-body.gt-view-draw .gt-page-only, body.gt-tool #loadFile { display: none !important; }
+body.gt-tool #loadFile { display: none !important; }
 body.gt-tool { padding-top: 0; margin: 0; }
 /* the fills of the patterns, at the end of the page: no height to scroll to */
 body.gt-view-draw #patterns { position: absolute; top: 0; left: 0; width: 0; height: 0 !important; overflow: hidden; }

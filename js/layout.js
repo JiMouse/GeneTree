@@ -15,7 +15,7 @@
 // 4. Coordinates: each block as close as possible to its parents and to its children, the order
 //    kept and a minimum gap between blocks (isotonic regression, pool adjacent violators).
 // Loaded as a plain script (tool.html: window.pedigree_layout), by require() (the tests) or as an ES module's
-// import (GenoTree, genotree-src/src/renderer/layoutEngine.js: globalThis.pedigree_layout).
+// import (globalThis.pedigree_layout).
 (function (root, factory) {
 	var api = factory();
 	if (typeof module === 'object' && module.exports) module.exports = api;

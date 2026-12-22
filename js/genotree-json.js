@@ -1,4 +1,4 @@
-// The JSON of GenoTree (genotree-src/, {familyId, individuals: [...]}) and of pedigree-mcp version 1
+// The JSON of GenoTree (merged into GeneTree in December 2026; {familyId, individuals: [...]}) and of pedigree-mcp version 1
 // (https://github.com/zzgael/pedigree-mcp, its "dataset": the same list of people, a few fields named otherwise),
 // read into GeneTree's table and written from it.
 //

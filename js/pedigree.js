@@ -33,7 +33,7 @@
 		var tree_dimensions = ptree.get_tree_dimensions(opts);
 		opts._fills = ptree.fills(opts);		// the colour, or the pattern, of each disease
 
-		// the places of the people: js/layout.js (shared with GenoTree). One node per person and one hidden node per
+		// the places of the people: js/layout.js. One node per person and one hidden node per
 		// couple with children (where the line to them leaves)
 		var flattenNodes = flat_nodes(opts.dataset);
 		ptree.layered_coords(opts, flattenNodes, tree_dimensions);
@@ -487,7 +487,7 @@
 		if(famids.length > 1) fail('More than one family found: ' + famids.join(', ') + '.');
 	};
 
-	// Positions from the layered layout (js/layout.js, shared with GenoTree): generations, order of each generation
+	// Positions from the layered layout (js/layout.js): generations, order of each generation
 	// chosen to avoid crossings (Bennett: twins side by side, the eldest on the left, the man on the left), each family
 	// under its parents. depth is the generation (1 = the top one).
 	ptree.layered_coords = function(opts, flattenNodes, dims) {
@@ -813,7 +813,7 @@
 		return out;
 	}
 
-	// The lines of the drawing from js/relationship-geometry.js (one geometry for tool.html and GenoTree).
+	// The lines of the drawing from js/relationship-geometry.js .
 	function draw_lines(opts, ped, flattenNodes) {
 		var G = (typeof pedigree_geometry !== 'undefined' ? pedigree_geometry : null);
 		if(!G) { console.error('js/relationship-geometry.js not loaded: no lines drawn'); return; }
