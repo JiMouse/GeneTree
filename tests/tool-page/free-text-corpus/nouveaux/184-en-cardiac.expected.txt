@@ -1,0 +1,10 @@
+~Index: homme, HCM, 34 ans
+~Père: HCM|HCM (41 ans), décédé(e) (41 ans)
++Tante pat: HCM, 58 ans
++Grand-Père pat
++Grand-Mère pat
+! cousins [*]
++Sœur: 31 ans
+~Mère: HTN, 60 ans
++Fils: 5 ans
++Fils: 3 ans

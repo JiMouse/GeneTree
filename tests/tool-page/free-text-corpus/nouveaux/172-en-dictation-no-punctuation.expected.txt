@@ -1,0 +1,7 @@
+~Index: cancer colon (40 ans), 42 ans
+~Père: cancer colon (55 ans), décédé(e) (60 ans)
++Tante pat: cancer utérus (50 ans)
++Grand-Père pat
++Grand-Mère pat
++Frère: 38 ans
+~Mère: 70 ans
