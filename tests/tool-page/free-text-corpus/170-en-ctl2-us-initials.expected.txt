@@ -1,0 +1,8 @@
+~Index: cancer pancréas (51 ans), 52 ans
+~Père: cancer pancréas (59 ans), décédé(e) (59 ans)
+~Mère: 78 ans
++Frère: 55 ans
++Frère: 49 ans
++Grand-Mère pat: mélanome (60 ans), décédé(e) (72 ans)
++Grand-Père pat
++Fille: 25 ans

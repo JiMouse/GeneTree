@@ -1,0 +1,8 @@
+~Index: 44 ans
+~Mère: cancer sein (70 ans)
+~Père: décédé(e) (50 ans), car accident|car accident (50)
++Frère: 46 ans
++Frère: 40 ans
++Tante mat: benign breast lump
++Grand-Père mat
++Grand-Mère mat

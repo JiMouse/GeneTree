@@ -1,0 +1,6 @@
+PEDIGREE DATA:
+- Proband: 5yo M, ASD, macrocephaly, café-au-lait macules (>6)
+- Mother: 33yo, healthy, 0 CALMs
+- Father: 35yo, healthy, 0 CALMs
+- Brother: 2yo, healthy
+- Half-sister (maternal): 12yo, healthy

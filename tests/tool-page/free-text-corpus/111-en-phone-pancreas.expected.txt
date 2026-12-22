@@ -1,0 +1,8 @@
+~Index: homme, Doe John, cancer pancréas (48 ans), 48 ans
+~Mère: cancer sein (51 ans), 75 ans
++Tante mat: mélanome (38 ans), 70 ans
++Grand-Père mat
++Grand-Mère mat
++Fille: 18 ans
++Fils: 15 ans
+~Père: décédé(e) (60 ans), car accident

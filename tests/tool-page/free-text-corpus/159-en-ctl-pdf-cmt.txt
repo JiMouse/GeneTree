@@ -1,0 +1,7 @@
+Patient: 30yo F, pes cavus and foot drop.
+Father: 58yo, pes cavus, wears orthotics.
+Mother: 57yo, healthy.
+Brother: 33yo, unaffected.
+Paternal uncle: 55yo, foot drop.
+PGM: dec. 81, stroke.
+Son: 5yo, healthy so far.

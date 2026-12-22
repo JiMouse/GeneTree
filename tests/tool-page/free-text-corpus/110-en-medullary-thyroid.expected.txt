@@ -1,0 +1,6 @@
+~Index: medullary thyroid carcinoma (35 ans), 35 ans
+~Mère: pheochromocytoma (40 ans), décédé(e) (48 ans)
++Grand-Père mat: thyroid tumor (50 ans), décédé(e) (50 ans)
++Grand-Mère mat
++Frère: hyperparathyroidism, 32 ans
+~Père: 62 ans

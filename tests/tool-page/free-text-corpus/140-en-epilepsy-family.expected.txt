@@ -1,0 +1,9 @@
+~Index: epilepsy, mild learning disability, 10 ans
++Frère: febrile seizures, 13 ans
+~Mère: childhood absence epilepsy, 39 ans
++Grand-Mère mat: 66 ans
++Grand-Père mat
+~Père: 41 ans
++Oncle pat: 44 ans
++Grand-Père pat
++Grand-Mère pat
