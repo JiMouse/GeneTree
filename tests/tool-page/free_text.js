@@ -458,7 +458,17 @@ same('Une cousine germaine du côté paternel (fille de l\'oncle paternel) prés
 same('Elle a une sœur aînée de 45 ans, indemne, qui a elle-même deux filles de 18 et 16 ans sans antécédent.', '+Sœur: 45 ans / +Conjoint(e) de Sœur / +Nièce: 18 ans / +Nièce2: 16 ans');
 same('Grands-parents paternels décédés à un âge avancé (85 et 89 ans) sans pathologie tumorale connue.', '+Grand-Père pat: décédé(e) (85 ans) / +Grand-Mère pat: décédé(e) (89 ans)');
 // D10: an IMG row (with the sex of the foetus), the FCS of a couple once; D3: a sentence on consanguinity listed whole
-same('Avant eux, le couple a eu une interruption médicale de grossesse (IMG) à 22 SA pour polymalformations (fœtus masculin) et une fausse couche spontanée précoce à 8 SA.', '+FCS / +IMG');
+same('Avant eux, le couple a eu une interruption médicale de grossesse (IMG) à 22 SA pour polymalformations (fœtus masculin) et une fausse couche spontanée précoce à 8 SA.', '+FCS / +IMG: polymalformations');
+// D33: the reason of the termination in the comment of its row; what follows is not part of it
+same('Elle a eu une IMG à 22 SA pour trisomie 21 et cardiopathie, et une fausse couche.', '+Conjoint(e) / +FCS / +IMG: trisomie 21 et cardiopathie');
+same('Elle a eu une IMG (trisomie 18) en 2019 et un fils de 3 ans.', '+Conjoint(e) / +Fils: 3 ans / +IMG: trisomie 18');
+same('Mme D., 37 ans, G3P1 (1 enfant vivant, 1 IMG). Antécédents obstétricaux :\n* 2019 : IMG à 23 SA pour anencéphalie.', '~Index: D., 37 ans / +Conjoint(e) / +Enfant / +IMG: anencéphalie');
+same('30yo F, G2P0. One TOP at 20w for fetal hydrops. Now 12w. Mother 60.', '~Index: 30 y / ~Mother: 60 y / +Partner / +IMG: fetal hydrops / +pregnancy: 12 wk', eng);
+same('She had a termination of pregnancy in 2019 for spina bifida and she has one son.', '+Partner / +Son / +IMG: spina bifida', eng);
+unit('the reason of an IMG: in its comment, not the woman\'s, not written twice (D4)', () => {
+  const T = 'Elle a eu une IMG à 22 SA pour hydrocéphalie.', p = plan(T), again = plan(T, fr, p.rows);
+  expect(row(p, 'IMG').comment === 'hydrocéphalie' && !row(p, 'Index').Disease1 && summary(again) === '' && JSON.stringify(again.rows) === JSON.stringify(p.rows), summary(p) + ' | ' + summary(again));
+});
 unit('IMG row: child of both parents, sex of the foetus, option IMG; not added again', () => {
   const T = 'Le couple a eu une IMG à 22 SA (fœtus masculin).', p = plan(T), r = row(p, 'IMG');
   expect(r.Sex === 'M' && r.Option === 'IMG' && r.FathID === row(p, 'Père').IndivID && r.MothID === row(p, 'Mère').IndivID, JSON.stringify(r));

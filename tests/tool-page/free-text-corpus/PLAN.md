@@ -154,8 +154,9 @@ Les attendus du corpus suivent ces règles.
 - **D29. Lettre prénatale d'un couple** (« The couple is referred… The mother is 31, the father is 33 ») : le cas index est la femme enceinte, « the father » son conjoint, « maternal sister » sa sœur ; la famille du conjoint est signalée. « Maternal grandfather » d'une patiente enceinte dont le texte décrit les deux côtés du fœtus : signalé (de la patiente ou du fœtus ?). Décidé le 22/12/2026.
 - **D30. « Just / newly / recently diagnosed »** : l'âge actuel est l'âge au diagnostic (« His brother (60) was just diagnosed with prostate cancer » : 60 ans). Décidé le 22/12/2026.
 - **D31. Diagnostic suspecté chez le cas index** (« Li-Fraumeni suspected », « Suspect Rett/Angelman », « ?diabetes », NIPT à haut risque) : signalé, non saisi. D6 reste la règle pour un apparenté. Décidé le 22/12/2026.
-- **D32. Anomalie du fœtus** (« anatomy scan shows bilateral renal agenesis ») : pathologie de la ligne Grossesse, jamais du cas index ; le sexe du fœtus en commentaire. Décidé le 22/12/2026. Reste à décider : le motif d'une IMG (« TOP for severe skeletal dysplasia »), non saisi aujourd'hui, en français comme en anglais.
-- **D9, précision** : « in his 50s » : 50 ans ; « mid 40s » : 45 ; « late 40s » : 47. À confirmer par l'utilisateur.
+- **D32. Anomalie du fœtus** (« anatomy scan shows bilateral renal agenesis ») : pathologie de la ligne Grossesse, jamais du cas index ; le sexe du fœtus en commentaire. Décidé le 22/12/2026.
+- **D33. Motif d'une IMG** (« IMG à 22 SA pour trisomie 21 et cardiopathie », « IMG (trisomie 18) », « TOP at 19w for severe skeletal dysplasia ») : en commentaire de la ligne IMG, tel qu'il est écrit, en français comme en anglais ; ses signes HPO ne vont pas à la femme. Décidé le 22/12/2026.
+- **D9, précision** : « in his 50s » : 50 ans ; « mid 40s » : 45 ; « late 40s » : 47. Confirmé le 22/12/2026.
 - **D5. Facteurs de risque** (« fumeur », « (tabac) ») : pas encore décidé ; aucun attendu ne les compte.
 
 ## 8. Passages
@@ -567,3 +568,7 @@ Règles ajoutées :
 Non-régression : sur tous les textes du dépôt et leurs phrases prises une à une, les textes français ne changent que pour les deux corrections du point 6. Appliqués deux fois (D4), aucun des 170 textes ne change une personne déjà présente.
 
 Limites : la famille du conjoint n'est pas dessinée ; les jumeaux d'une grossesse en cours ne sont pas notés ; « symptomatic », « tested positive » sans gène ne sont pas saisis ; l'ascendance ashkénaze n'est pas reprise dans CanRisk ; l'âge d'un nourrisson en mois n'est pas saisi.
+
+### 22/12/2026, motif d'une IMG (D33)
+
+Attendus des textes 63, 104 et 123 modifiés avant la correction (le motif en commentaire). « One TOP at 20w for fetal hydrops. Now 12w » : le motif va à l'IMG, et non à la grossesse en cours. `run.js` : une virgule entre parenthèses ne sépare plus deux détails dans un attendu.
