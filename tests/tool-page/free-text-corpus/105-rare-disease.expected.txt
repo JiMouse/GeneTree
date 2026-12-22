@@ -5,6 +5,4 @@
 +Grand-Père mat
 +Grand-Mère mat
 +Oncle mat: Duchenne muscular dystrophy (14 ans)|Duchenne muscular dystrophy, décédé(e) (14 ans)
-+Grand-oncle mat: Duchenne muscular dystrophy
-?+Arrière-grand-père mat
-?+Arrière-grand-mère mat
+! great-uncle [*]

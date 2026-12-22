@@ -148,6 +148,9 @@ Les attendus du corpus suivent ces règles.
 - **D23. « Diagnostic d'un cancer du sein peu de temps avant son décès vers 72 ans »** : 72 ans au diagnostic, comme D1. Confirmé le 17/12/2026.
 - **D24. Mutation trouvée dans la tumeur** (« mutation de BRCA1 au niveau tumoral ») : en commentaire « BRCA1+ (tumeur) », jamais « BRCA1+ », qui se lirait comme un résultat constitutionnel. Confirmé le 17/12/2026.
 - **D25. Date de la chirurgie** (« Chirurgie le 18/01/2021 », « Intervention le 14/10/2021 », « opérée en mars 2020 ») : date de diagnostic du cancer du cas index quand aucune autre n'est écrite. Cas index seulement. Pas si deux de ses cancers sont sans âge, ni pour une intervention sans rapport (hernie, chirurgie bariatrique, geste prophylactique, organe différent) ou seulement prévue. S'il y a plusieurs dates, la première. Décidé le 17/12/2026.
+- **D26. Variant de signification incertaine** (« variant BRCA2 de signification incertaine », « VUS », « VSI », « classe 3 ») : « BRCA2 VUS » en commentaire, jamais « BRCA2+ ». Décidé le 22/12/2026.
+- **D27. Dates américaines** (texte anglais : « born », « DOB ») : « 03/14/1975 » ne peut se lire que 14 mars, il est lu ainsi. « 03/04/1975 » est lu jour/mois, comme avant, et affiché « à vérifier ». Rien ne change pour « née le ». Décidé le 22/12/2026.
+- **D28. Variant bénin** (« mutation BRCA1 non pathogène », « variant bénin », classes 1 et 2) : « BRCA1- ». À confirmer par l'utilisateur.
 - **D5. Facteurs de risque** (« fumeur », « (tabac) ») : pas encore décidé ; aucun attendu ne les compte.
 
 ## 8. Passages
@@ -510,3 +513,18 @@ Mesure : **0/10 justes** ; personnes 58/68, détails 39/67, 5 lignes en trop, si
 | Personne perdue | 102, 105 | « two paternal half-brothers », « maternal great-uncle », « This 6-year-old boy has epilepsy » | oui |
 
 À décider : les dates américaines. « born on 03/14/1975 » est ignoré sans être signalé ; « 03/04/1975 » est ambigu (3 avril ou 4 mars).
+
+### 22/12/2026, correction des textes 96 à 105
+
+Les textes 96 à 105 ont rejoint le corpus : **105/105 justes**, 899/899 personnes, 1034/1034 détails, aucune personne en trop. Deux attendus corrigés : 103 (« Mrs Brown » seul : nom ou prénom, non saisi, comme « Madame Martin ») et 105 (grand-oncle sans branche : signalé, D2).
+
+Règles ajoutées :
+1. **Tests génétiques** : négation avant le gène (« négatif pour », « n'est pas porteuse du », « has not inherited ») ou après (« non retrouvé », « was not detected », « absente ») ; « testée négative pour BRCA1 et BRCA2 », « pas de mutation BRCA1 ni BRCA2 » : chaque gène ; D26, D28.
+2. **Fratrie d'un parent** : « une des sœurs », « le frère », « one of the sisters » après la fratrie de la mère ou du père : la tante ou l'oncle, plus le frère ou la sœur du cas index.
+3. **Dates** : D27 ; « DOB ».
+4. **Anglais** : « passed away », « dx 47 », « @ 45 », « when she was 38 », « ages 15 and 12 », « Her mother, 72, », « alive and well at 72 », « now 84 », « a healthy 4-year-old daughter », « a full brother », « two paternal half-brothers », « 2 maternal aunts », « her mother's mother », « Sis », « Bro », « This 6-year-old boy », « 12 weeks pregnant », « Ms. » (le point ne coupe plus la phrase), « had it at 60 ».
+5. **Négations** : « does not have breast cancer », « denies any cancer history », « no family history of cancer ».
+
+Non-régression : 1082 textes et extraits (corpus, fixtures, corpus HPO, textes des tests), en français et en anglais. Hors 96 à 105, seuls changent les quatre où une date anglaise ambiguë est maintenant signalée (14, 44 et deux extraits). Appliqués deux fois (D4) : aucun changement nouveau.
+
+Limites (textes anglais écrits après les règles) : « in his 60s » (âge non lu), « dec 50 », « my nan » sans côté, « Her mother does not carry the variant » (le gène n'est pas répété, rien n'est saisi).
