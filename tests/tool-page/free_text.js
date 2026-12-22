@@ -213,7 +213,7 @@ same('Je vois Madame DUPONT Marie (née le 21.11.1960) pour un cancer du sein à
 same('Mme DURAND, 42 ans, consulte.', '~Index: DURAND, 42 ans');
 same('Madame Martin consulte pour un cancer du sein.', '~Index: cancer sein');
 same('Son père, Monsieur DUPONT Jean, est décédé.', '~Père: DUPONT Jean, décédé(e)');
-same('Mrs Jane SMITH, born on 02/05/1970, has a brother.', '~Index: SMITH Jane, born 02/05/1970 (56 y) / +Brother', eng);
+same('Mrs Jane SMITH, born on 02/05/1970, has a brother.', '~Index: SMITH Jane, born 02/05/1970 (56 y) / +Brother ! born on 02/05/1970 [dateOrder]', eng);
 unit('identity: a "Nom Prénom" or a date of birth already in the table is kept', () => {
   const rows = JSON.parse(JSON.stringify(fr.D));
   Object.assign(rows[0], { civil_name: 'DUPONT Marie-Claire', dbirth: '01/02/1961', Yob: '1961', Age: '65' });
@@ -652,6 +652,45 @@ same('Mme Anne DURAND, née le 01/02/1960, a un cancer du sein et un cancer de l
   '~Index: DURAND Anne, né(e) le 01/02/1960 (66 ans), cancer sein, cancer ovaire');
 same('Mme Anne DURAND, née le 01/02/1960, a un cancer du sein. Sa mère a été opérée le 03/04/1999. Intervention le 05/06/2001.',
   '~Index: DURAND Anne, né(e) le 01/02/1960 (66 ans), cancer sein');
+// texts 96 to 105 (English) and D26 to D28: a negative or uncertain gene test never read as positive, American dates,
+// "one of the sisters" of the mother's sibship, ages and deaths as English letters write them
+same('Son frère est négatif pour le variant familial BRCA1.', '+Frère: BRCA1-');
+same('Sa sœur n\'est pas porteuse du variant BRCA2 familial.', '+Sœur: BRCA2-');
+same('Sa sœur : variant familial BRCA2 non retrouvé.', '+Sœur: BRCA2-');
+same('Le variant familial BRCA1 n\'a pas été retrouvé chez son frère.', '+Frère: BRCA1-');
+same('Sa sœur a été testée négative pour BRCA1 et BRCA2.', '+Sœur: BRCA1-, BRCA2-');
+same('Sa sœur n\'a pas de mutation BRCA1 ni BRCA2.', '+Sœur: BRCA1-, BRCA2-');
+same('Sa sœur est porteuse du variant familial BRCA2.', '+Sœur: BRCA2+');
+same('Sa mère n\'a pas eu de cancer mais est porteuse d\'une mutation BRCA1.', '~Mère: BRCA1+');
+same('Sa mère a un variant BRCA2 de signification incertaine.', '~Mère: BRCA2 VUS');
+same('Sa mère a un variant de signification inconnue du gène PALB2.', '~Mère: PALB2 VUS');
+same('Sa mère : mutation BRCA1 non pathogène.', '~Mère: BRCA1-');
+same('Her sister tested negative for the familial BRCA2 mutation.', '+Sister: BRCA2-', eng);
+same('Her mother tested positive for the BRCA2 mutation.', '~Mother: BRCA2+', eng);
+same('Her sister carries a CHEK2 VUS and a BRCA1 mutation.', '+Sister: CHEK2 VUS, BRCA1+', eng);
+same('Her sister has a variant of uncertain significance in ATM.', '+Sister: ATM VUS', eng);
+same('Her mother had triple-negative breast cancer at 40 and carries a BRCA1 mutation.', '~Mother: breast cancer (40 y), BRCA1+', eng);
+same('Mrs SMITH Jane, born on 03/14/1975, has breast cancer at 40.', '~Index: SMITH Jane, born 14/03/1975 (51 y), breast cancer (40 y)', eng);
+same('Mrs SMITH Jane, DOB 03/04/1975, has breast cancer at 40.', '~Index: SMITH Jane, born 03/04/1975 (51 y), breast cancer (40 y) ! DOB 03/04/1975 [dateOrder]', eng);
+same('Mrs SMITH Jane, born on 05/05/1975.', '~Index: SMITH Jane, born 05/05/1975 (51 y)', eng);
+same('Her mother, born on 07/22/1950, had breast cancer at 50.', '~Mother: breast cancer (50 y), born 22/07/1950 (76 y)', eng);
+same('Mme DUPONT Marie, née le 03/04/1975.', '~Index: DUPONT Marie, né(e) le 03/04/1975 (51 ans)');
+same('Sa mère a deux sœurs et un frère. Une des sœurs a eu un cancer du sein à 50 ans. Le frère est décédé d\'un cancer du poumon à 63 ans.', '+Grand-Père mat / +Grand-Mère mat / +Tante mat: cancer sein (50 ans) / +Tante mat2 / +Oncle mat: cancer poumon (63 ans), décédé(e) (63 ans)');
+same('Elle a deux sœurs. Une des sœurs a eu un cancer du sein à 50 ans.', '+Sœur: cancer sein (50 ans) / +Sœur2');
+same('Her mother has two sisters. One of the sisters had breast cancer at 50. Her sister is healthy.', '+GrandFather mat / +GrandMother mat / +Aunt mat: breast cancer (50 y) / +Aunt mat2 / +Sister', eng);
+same('Her father passed away at 53. Her mother passed on the BRCA1 mutation.', '~Father: deceased (53 y) / ~Mother: BRCA1+', eng);
+same('Her mother, 72, had breast cancer. Her father is alive and well at 75.', '~Mother: breast cancer, 72 y / ~Father: 75 y', eng);
+same('Her mother is alive and well, 3 sisters.', '+Sister / +Sister2 / +Sister3', eng);
+same('She has 2 maternal aunts and two paternal half-brothers.', '+GrandFather mat / +GrandMother mat / +Aunt mat / +Aunt mat2 / +Father\'s other partner / +Half-brother pat / +Half-brother pat2', eng);
+same('She has a healthy 4-year-old daughter and a full brother.', '+Partner / +Daughter: 4 y / +Brother', eng);
+same('Her sister does not have breast cancer. There is no family history of cancer.', '+Sister', eng);
+same('This 6-year-old boy has epilepsy.', '~Index: male, epilepsy, 6 y', eng);
+same('Her mother\'s mother had endometrial cancer at 70. Her father\'s father died of lung cancer at 66.', '+GrandFather mat / +GrandMother mat: uterus cancer (70 y) / +GrandFather pat: lung cancer (66 y), deceased (66 y) / +GrandMother pat', eng);
+same('Mother breast ca @ 45. Pat aunt ovarian ca @ 60.', '+GrandFather pat / +GrandMother pat / +Aunt Pat: ovarian cancer (60 y) / ~Mother: breast cancer (45 y)', eng);
+same('Her sister was diagnosed with breast cancer when she was 38.', '+Sister: breast cancer (38 y)', eng);
+same('Her mother had breast cancer at 48 and her maternal grandmother had it at 60.', '+GrandFather mat / +GrandMother mat: breast cancer (60 y) / ~Mother: breast cancer (48 y)', eng);
+same('MGF - d. 80 MI. Sis - 44, healthy.', '+GrandFather mat: MI (80 y), deceased (80 y) / +GrandMother mat / +Sister: 44 y', eng);
+
 // the corpus of invented histories (free-text-corpus/, plan in PLAN.md): every text read as a clinician expects
 unit('free-text corpus: every text read as expected (free-text-corpus/run.js)', () => {
   const bad = require('./free-text-corpus/run.js').all().filter(c => !c.result.pass).map(c => c.name);
@@ -798,6 +837,13 @@ test('English page: labels, English keys, Ctrl+Enter', 'eng', async (page) => {
   await page.waitForTimeout(500);
   const d = await data(page);
   expect(d.find(r => r.Name === 'Mother').Disease1 === 'breast_cancer' && d.some(r => r.Name === 'Brother'), JSON.stringify(d.map(r => [r.Name, r.Disease1])));
+});
+
+test('English page: an ambiguous date is in the table and listed to check, not among the ones not added', 'eng', async (page) => {
+  await page.fill('#freeText', 'Mrs SMITH Jane, born on 03/04/1975, has a brother.');
+  await page.click('#freeTextAnalyse');
+  const text = await page.textContent('#freeTextResult');
+  expect(/To check \(read as day\/month\/year\): born on 03\/04\/1975/.test(text) && !/Not added/.test(text), text);
 });
 
 (async () => {
