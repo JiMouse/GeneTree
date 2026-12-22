@@ -1,0 +1,8 @@
+~Index: cancer sein (43 ans), cancer sein2 (49 ans), PALB2+, 50 ans
+~Mère: cancer sein (52 ans), décédé(e) (55 ans)
++Sœur: PALB2-, 47 ans
++Tante mat: cancer sein (60 ans), 72 ans
++Grand-Mère mat: cancer sein (70 ans), décédé(e) (78 ans)
++Grand-Père mat
+~Père: 79 ans
++Fille: 22 ans

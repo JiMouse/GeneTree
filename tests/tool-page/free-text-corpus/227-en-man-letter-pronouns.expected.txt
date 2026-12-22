@@ -1,0 +1,10 @@
+~Index: homme, Finch Robert, cancer colon (62 ans)|cancer colon, 62 ans
+~Père: cancer colon (58 ans), décédé(e) (60 ans)
++Tante pat: cancer utérus (55 ans)
++Cousin: cancer colon (40 ans)
++Grand-Père pat
++Grand-Mère pat
+~Mère: 88 ans
++Fils: 35 ans
++Fils: 32 ans
++Fille: 30 ans

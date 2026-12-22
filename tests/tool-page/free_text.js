@@ -115,7 +115,7 @@ same('Un oncle a eu un cancer du poumon. Sa cousine a eu une leucémie. Antécé
 same('She has two brothers and a sister. Her mother had breast cancer at 45 and died at 60. Her father\'s brother had colon cancer at age 50.',
   '+Brother / +Brother2 / +Sister / +GrandFather pat / +GrandMother pat / +Uncle pat: colon cancer (50 y) / ~Mother: breast cancer (45 y), deceased (60 y)', eng);
 same('He has a paternal half-brother. His maternal grandmother died of ovarian cancer.',
-  '+Father\'s other partner / +Half-brother pat / +GrandFather mat / +GrandMother mat: ovarian cancer, deceased', eng);
+  '~Index: male / +Father\'s other partner / +Half-brother pat / +GrandFather mat / +GrandMother mat: ovarian cancer, deceased', eng);
 // the table
 unit('table: disease columns, death, age and year of birth', () => {
   const p = plan('Sa mère a eu un cancer du sein à 45 ans et un cancer de l\'ovaire à 50 ans, décédée à 60 ans. Il a 40 ans.');
@@ -759,6 +759,44 @@ same('Sa tante paternelle a eu un cancer de l\'ovaire à 50 ans ; son fils a eu 
   '+Grand-Père pat / +Grand-Mère pat / +Tante pat: cancer ovaire (50 ans) / +Conjoint(e) de Tante pat / +Cousin: mélanome (28 ans)');
 // "M." after a day or an hour is still Monsieur
 same('Je vois ce jour à 14h30 M. DUPONT Jean, 45 ans.', '~Index: homme, DUPONT Jean, 45 ans');
+
+// texts 171 to 255: letters, dictations, the patient's own words, tables, typos; whose "his" and "her" are
+same('Her mother had BC at 50. MGM\'s sister had BC at 50. PGF\'s mother died of stomach cancer at 65.',
+  '+GrandFather mat / +GrandMother mat / +Maternal great-grandfather / +Maternal great-grandmother / +Maternal great-aunt: breast cancer (50 y) / +GrandFather pat / +GrandMother pat / +Paternal great-grandfather / +Paternal great-grandmother: stomach cancer (65 y), deceased (65 y) / ~Mother: breast cancer (50 y)', eng);
+same('Mrs Lee, 50. Her father had CRC at 52. Four of his sisters had breast cancer, at 39, 44, 52 and 58.',
+  '+GrandFather pat / +GrandMother pat / +Aunt Pat: breast cancer (39 y) / +Aunt Pat2: breast cancer (44 y) / +Aunt Pat3: breast cancer (52 y) / +Aunt Pat4: breast cancer (58 y) / ~Index: 50 y / ~Father: colon cancer (52 y)', eng);
+same('Mr Lee, 50. His mother had CRC at 60. Her brother had CRC at 55. His sister is 48.',
+  '~Index: male, 50 y / +GrandFather mat / +GrandMother mat / +Uncle mat: colon cancer (55 y) / +Sister: 48 y / ~Mother: colon cancer (60 y)', eng);
+same('Mrs Lee is 50. Her mothers sister had ovarian cancer at 61. Her mother\'s only brother is 79.',
+  '+GrandFather mat / +GrandMother mat / +Aunt mat: ovarian cancer (61 y) / +Uncle mat: 79 y / ~Index: 50 y', eng);
+same('Mrs Lee, 50, was seen with her husband. His father had CRC at 60.',
+  '~Index: 50 y ! her husband [relative] | His father had CRC at 60 [relative]', eng);
+same('My mum is 65. My gran on my mum\'s side died of ovarian cancer at 58. I am 36.',
+  '+GrandFather mat / +GrandMother mat: ovarian cancer (58 y), deceased (58 y) / ~Mother: 65 y / ~Index: 36 y', eng);
+same('My sister (40) had breast cancer at 38. Her son is 10. I\'m Mark, I\'m 48.',
+  '~Index: male, Mark, 48 y / +Sister: breast cancer (38 y), 40 y / +Partner of Sister / +Nephew: 10 y', eng);
+same('Rose is 45. Her sister Lily (40) had breast cancer. Lily has two sons.',
+  '~Index: Rose, 45 y / +Sister: breast cancer, Lily, 40 y / +Partner of Sister / +Nephew / +Nephew2', eng);
+same('38M. No family history of thyroid disease, phaeochromocytoma or hyperparathyroidism. Mother has never had breast or ovarian cancer.',
+  '~Index: male, 38 y', eng);
+same('the patient is a forty two year old woman with colon cancer diagnosed at forty her father had colon cancer at fifty five and died at sixty her mother is well at seventy',
+  '~Index: colon cancer (40 y), 42 y / ~Father: colon cancer (55 y), deceased (60 y) / ~Mother: 70 y', eng);
+same('pt 47F, brest cancer 45. matenal aunt ovarain cancer 60. borther 44.',
+  '+GrandFather mat / +GrandMother mat / +Aunt mat: ovarian cancer (60 y) / +Brother: 44 y / ~Index: breast cancer (45 y), 47 y', eng);
+same('Proband b. 1985, breast cancer 2023. Mother b. 1957, ovarian cancer 2010, d. 2013.',
+  '~Index: breast cancer (38 y), born in 1985 / ~Mother: ovarian cancer (53 y), born in 1957, deceased (56 y) in 2013', eng);
+same('19yo M. His mother (45) remarried and has two more children, a girl of 12 and a boy of 9.',
+  '~Index: male, 19 y / +Mother\'s other partner / +Half-sister mat: 12 y / +Half-brother mat: 9 y / ~Mother: 45 y', eng);
+same('His father was one of five: two brothers died of bowel cancer in their 40s, one sister had womb cancer at 49.',
+  '+GrandFather pat / +GrandMother pat / +Uncle pat: colon cancer (40 y), deceased (40 y) / +Uncle pat2: colon cancer (40 y), deceased (40 y) / +Aunt Pat: uterus cancer (49 y) / +Uncle/aunt pat', eng);
+same('45yo M. Father (70) and his brother (66) both had prostate cancer.',
+  '~Index: male, 45 y / +GrandFather pat / +GrandMother pat / +Uncle pat: prostate cancer, 66 y / ~Father: prostate cancer, 70 y', eng);
+same('Her mother is 61 and was diagnosed at 57. Her father is 60.',
+  '~Mother: 61 y / ~Father: 60 y ! Her mother is 61 and was diagnosed at 57 [orphan]', eng);
+same('She has two sons aged 9 and 6 and had a miscarriage in 2022.',
+  '+Partner / +Son: 9 y / +Son2: 6 y / +FCS', eng);
+same('Relative, Status, Age, Diagnosis, Age at dx\nMother, Alive, 70, Breast cancer, 52\nFather, Deceased, 66, Lung cancer, 64\nSister, Alive, 44, None,',
+  '+Sister: 44 y / ~Mother: breast cancer (52 y), 70 y / ~Father: lung cancer (64 y), deceased (66 y)', eng);
 
 // the corpus of invented histories (free-text-corpus/, plan in PLAN.md): every text read as a clinician expects
 unit('free-text corpus: every text read as expected (free-text-corpus/run.js)', () => {

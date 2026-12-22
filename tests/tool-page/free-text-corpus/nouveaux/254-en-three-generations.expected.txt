@@ -1,0 +1,7 @@
+~Index: homme, Rowe Kit, polycystic kidney disease, 55 ans
+~Mère: polycystic kidney disease, décédé(e) (63 ans)
++Grand-Père mat: polycystic kidney disease, décédé(e) (52 ans)
++Grand-Mère mat
++Enfant: Jess, 27 ans|jess
++Enfant: Sam, 24 ans|sam
++Enfant: Ava, 21 ans|ava

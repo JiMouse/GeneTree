@@ -1,0 +1,4 @@
+~Index: Zara, absence seizures (6 ans), 12 ans, jumeau/jumelle dizygote
++Frère: jumeau/jumelle dizygote
+~Mère: seizures
+! nephew [*]

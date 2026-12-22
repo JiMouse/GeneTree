@@ -1,0 +1,6 @@
+Relationship	Current age	Alive/deceased	Condition	Age at onset
+Index	46	Alive	Bowel cancer	44
+Mother	72	Alive	Womb cancer	51
+Maternal grandfather	63	Deceased	Bowel cancer	60
+Maternal uncle	68	Alive	Bowel polyps	55
+Sister	43	Alive	None	

@@ -1,0 +1,6 @@
+~Index: homme, cancer prostate (54 ans), 56 ans
++Frère: cancer prostate (60 ans)
+~Père: cancer prostate (78 ans), décédé(e) (78 ans)
+~Mère: 80 ans
++Fille: 25 ans
++Fille: 22 ans
