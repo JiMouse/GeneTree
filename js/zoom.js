@@ -119,7 +119,7 @@
 			if(k < behavior.scaleExtent()[0]) behavior.scaleExtent([k, opts.zoomOut]);
 		};
 		if(duration === 0) {	// at once (after each change of the patient's questionnaire...): room for the names and the texts
-			var side = (opts.draw_mode && !opts.compact ? S*2.5 : S*8);		// the names are under the symbols there
+			var side = (opts.roomy && !opts.compact ? S*2.5 : S*8);		// the names are under the symbols there
 			k = Math.min((s.w - side) / Math.max(b.width, 1), (s.h - S*4) / Math.max(b.height, 1));
 			if(maxScale !== undefined && k > maxScale) k = maxScale;
 			room(k);

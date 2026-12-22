@@ -74,9 +74,9 @@ const selectedNames = (page) => page.evaluate(() => gtNodes.current.selected().m
     await draw(page);
     const a = await pos(page, 'Fils'), b = await pos(page, 'Fille');
     await page.keyboard.down('Shift');
-    await page.mouse.move(Math.min(a.x, b.x) - 30, Math.min(a.y, b.y) - 30);
+    await page.mouse.move(Math.min(a.x, b.x) - 46, Math.min(a.y, b.y) - 46);
     await page.mouse.down();
-    await page.mouse.move(Math.max(a.x, b.x) + 30, Math.max(a.y, b.y) + 30, { steps: 5 });
+    await page.mouse.move(Math.max(a.x, b.x) + 46, Math.max(a.y, b.y) + 46, { steps: 5 });
     await page.mouse.up();
     await page.keyboard.up('Shift');
     await page.waitForTimeout(200);

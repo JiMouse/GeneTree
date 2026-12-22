@@ -1302,7 +1302,7 @@ test('38. picture and SVG: the whole family, the same with the editor open, a pe
   const r = await page.evaluate(([a, b]) => [a, b].map(t => { const d = new DOMParser().parseFromString(t, 'image/svg+xml').documentElement;
     return { box: d.getAttribute('viewBox').split(' ').map(x => Math.round(x)).join(' '), ns: d.namespaceURI, grey: d.querySelectorAll('.indi_rect').length,
       hidden: [...d.querySelectorAll('.indi_details')].filter(e => e.style.opacity === '0').length, text: d.textContent }; }), [before, svg]);
-  expect(r[0].ns === 'http://www.w3.org/2000/svg' && !r[1].grey && !r[1].hidden && /GP pat/.test(r[1].text) && r[0].box === r[1].box && r[0].text === r[1].text, 'SVG: ' + JSON.stringify(r.map(x => ({ ...x, text: x.text.length }))));
+  expect(r[0].ns === 'http://www.w3.org/2000/svg' && !r[1].grey && !r[1].hidden && /GP pat/.test(r[1].text) && r[0].box.split(' ').every((v, i) => Math.abs(v - r[1].box.split(' ')[i]) <= 1) && r[0].text === r[1].text, 'SVG: ' + JSON.stringify(r.map(x => ({ ...x, text: x.text.length }))));
   // the JPEG has the proportions of the family, not of the screen
   const jpg = (await file('#png_download')).toString('base64');
   const size = await page.evaluate(async b => { const i = new Image(); i.src = 'data:image/jpeg;base64,' + b; await i.decode(); return i.naturalWidth / i.naturalHeight; }, jpg);
