@@ -1,0 +1,6 @@
+Relationship, Sex, Age, Status, Condition, Age of onset
+Proband, F, 41, alive, breast cancer, 40
+Mother, F, 67, alive, breast cancer, 50
+Maternal aunt, F, 60, deceased, ovarian cancer, 58
+Brother, M, 38, alive, none,
+Father, M, 70, alive, prostate cancer, 68

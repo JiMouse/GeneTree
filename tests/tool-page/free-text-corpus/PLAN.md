@@ -572,3 +572,31 @@ Limites : la famille du conjoint n'est pas dessinée ; les jumeaux d'une grosses
 ### 22/12/2026, motif d'une IMG (D33)
 
 Attendus des textes 63, 104 et 123 modifiés avant la correction (le terme et le motif en commentaire). « One TOP at 20w for fetal hydrops. Now 12w » : le motif va à l'IMG, et non à la grossesse en cours. `run.js` : une virgule entre parenthèses ne sépare plus deux détails dans un attendu. L'âge de la femme à l'IMG (« une IMG à 30 ans ») n'est pas repris : il n'est plus pris pour son âge actuel.
+
+### 22/12/2026, textes 171 à 255 : l'anglais hors note abrégée
+
+Question : la validation de l'anglais est-elle suffisante ? Mesurée avec des textes jamais vus (lettres britanniques, dictée sans ponctuation, récit de patient, tableau collé, fautes de frappe, années abrégées, demi-fratries racontées). Attendus écrits avant chaque passage. Chaque lot a été passé une fois, noté, puis corrigé, avant d'écrire ou d'ouvrir le suivant.
+
+| Lot (premier passage) | Master `640ad06` : justes, personnes, détails | Version du moment : justes, personnes, détails | Personnes en trop | Textes avec un cancer mal placé |
+|---|---|---|---|---|
+| 171 à 190 | 4/20, 74 %, 58 % | – | 15 | 3 |
+| 191 à 210 | 1/20, 74 %, 53 % | 5/20, 92 %, 85 % | 6 | 0 |
+| 211 à 225 | 0/15, 71 %, 50 % | 2/15, 81 %, 70 % | 7 | 3 |
+| 226 à 240 | 1/15, 67 %, 55 % | 4/15, 74 %, 79 % | 6 | 4 |
+| 241 à 255 | 0/15, 84 %, 54 % | **4/15, 91 %, 79 %** | 3 | 1 (et un « cancer » sans organe inventé, 255) |
+
+**La dernière ligne est l'estimation à retenir pour un texte anglais nouveau**, et non le score du corpus. L'anglais ne remplit pas les critères de sortie de bêta (§5 : 95 % des détails, aucune personne en trop).
+
+Après correction : 254/254 justes, 1958/1958 personnes, 2439/2439 détails, 58/58 signalés. Le texte 254 (« as were his late mother and his maternal grandfather », enfants nommés dans une liste) reste dans `nouveaux/`, non corrigé. Attendu assoupli après la mesure : 213 (« was diagnosed at 57 », « had it at 49 », sans dire de quoi : signalé, non déduit).
+
+Règles ajoutées, toutes pour un texte anglais :
+1. **À qui renvoient « his » et « her »** : quand le possessif ne peut pas être celui du cas index, il est celui du dernier parent nommé (« Her father… four of his sisters » : tantes paternelles) ; après le mari, ou sans parent possible, le passage est signalé. « Father and his brother », « her mothers sister », « her aunt's son ».
+2. **Grands-oncles et grandes-tantes** : « MGM's sister », « PGF's mother », « MGF's brother and sister ».
+3. **Prénoms** : « to see Joanna Reeves, who is 39 », puis « Joanna's mother » ; « her sister Lily », puis « Lily has two sons » ; un prénom courant donne le sexe.
+4. **Récit du patient** : « my mum », « my gran on my mum's side », « I'm 48 ».
+5. **Dictée** sans ponctuation, nombres en lettres, « in her early forties » ; **tableau** collé avec ses titres ; **fautes** à une lettre près ; « b. 1957 ».
+6. **Listes niées** : « No family history of X, Y or Z » ne donne aucune maladie.
+7. **Fratries** : « one of five », « the youngest of six », « one of whom », « remarried and has two more children ».
+8. « … two sons and had a miscarriage » : la fausse couche est celle de la mère (avant, celle des enfants ; aussi dans le texte 114).
+
+Reste à faire avant de sortir de la bêta en anglais : relecture des attendus par un généticien anglophone, et 10 courriers réels passés en local (§5).

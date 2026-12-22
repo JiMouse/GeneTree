@@ -1,0 +1,8 @@
+~Index: cancer sein (36 ans), 37 ans
+~Mère: cancer ovaire (58 ans), décédé(e) (58 ans)
++Oncle mat: cancer pancréas (64 ans)
++Grand-Père mat
++Grand-Mère mat
+~Père: 70 ans
++Sœur: 41 ans
++Sœur: 34 ans

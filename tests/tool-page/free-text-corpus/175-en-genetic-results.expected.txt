@@ -1,0 +1,8 @@
+~Index: Whitfield Dana, BRCA2+, 40 ans
+~Mère: cancer sein (60 ans), obligate carrier, 68 ans
++Frère: BRCA2-|43 ans, 43 ans
++Sœur: 37 ans
++Oncle mat: cancer prostate (58 ans), BRCA2+
++Grand-Père mat
++Grand-Mère mat
+~Père: CHEK2 VUS

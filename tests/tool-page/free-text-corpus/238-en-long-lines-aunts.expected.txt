@@ -1,0 +1,12 @@
+~Index: 43 ans
+~Mère: cancer ovaire (60 ans), décédé(e) (62 ans)
++Tante mat: cancer sein (45 ans)
++Tante mat
++Tante mat
++Oncle mat
++Grand-Père mat
++Grand-Mère mat
+~Père: 75 ans
++Tante pat: cancer sein (50 ans), décédé(e) (50 ans)
++Grand-Père pat
++Grand-Mère pat

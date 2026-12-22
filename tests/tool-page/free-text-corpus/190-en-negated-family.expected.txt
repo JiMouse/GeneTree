@@ -1,0 +1,6 @@
+~Index: homme, medullary thyroid cancer (37 ans), RET-, 38 ans
+~Père: 60 ans
+~Mère: 60 ans
++Frère: 41 ans
++Frère: 35 ans
++Sœur: 33 ans
