@@ -15,7 +15,7 @@
     'use strict';
 
     // Shown beside the "beta" label in GeneTree: change it with the rules.
-    var UPDATED = '2026-12-22';
+    var UPDATED = '2026-12-23';
 
     // ------------------------------------------------------------------ text
 
@@ -61,6 +61,7 @@
         out = out.replace(/\bpoumonn\b/g, 'poumon ');
         out = out.replace(/\b(nee?s?) ne ((?:19|20)\d\d)\b/g, '$1 en $2');                 // "née ne 1939" (a typo), same length
         out = out.replace(/\b(cancers?|k|ca|carcinome) du sien\b/g, function (m, w) { return w + ' du sein'; });
+        out = out.replace(/\b(brca|palb|mlh|msh|pms|chek) ([1-6])\b(?!\s*(?:ans?|fois|cas|patient|freres?|soeurs?|enfants?|x)\b)/g, '$1$2 ');   // "BRCA 1", same length
         // English: "passed away" -> "died", "dx 47", "dx at 47" -> "at 47", "ages 15 and 12" -> "aged", same length
         out = out.replace(/\bpassed(?: away\b|(?= (?:at|aged) (?:the age of |age )?\d))/g, function (m) { return new Array(m.length - 3).join(' ') + 'died'; });   // not "passed on the gene"
         out = out.replace(/\bdx(?:'?d)?(?: at| age| @)?(?= \d{1,3}\b(?!\s*\/))/g, function (m) { return new Array(m.length - 1).join(' ') + 'at'; });
@@ -904,6 +905,10 @@
         scan(NOT_IN_WORD + DET + '(father|dad|mother|mum|mom)\'s (brother|sister)\\b', function (m) {
             return { type: 'person', role: 'parentSibling', sex: m[2] === 'brother' ? 'M' : 'F', side: /father|dad/.test(m[1]) ? 'P' : 'M' };
         });
+        // "la mère de sa mère", "le père du père": a grandparent
+        scan(NOT_IN_WORD + DET + '(pere|mere) (?:de (?:son|sa|leur)|du|de la) (pere|mere)\\b(?! (?:du|de la|de sa|de son|d un|d une)\\b)', function (m) {
+            return { type: 'person', roles: [(m[1] === 'pere' ? 'gp' : 'gm') + (m[2] === 'pere' ? 'p' : 'm')] };
+        });
         // "her mother's mother", "his father's father": a grandparent
         scan(NOT_IN_WORD + DET + '(father|dad|mother|mum|mom)\'s (father|dad|mother|mum|mom)\\b', function (m) {
             return { type: 'person', roles: [(/father|dad/.test(m[2]) ? 'gp' : 'gm') + (/father|dad/.test(m[1]) ? 'p' : 'm')] };
@@ -1081,6 +1086,14 @@
             var at = t.type === 'named' ? t.start : t.nameAt, w = sentence.slice(at).match(/^[a-z-]+/)[0];
             return !(NOT_FIRST_NAME.test(w) || NOT_A_NAME.test(w) || (ctx && ctx.capital && !ctx.capital(at)));
         });
+        // "il y a 5 ans", "il s'agit de", "il faut": nobody
+        // "ablation des fils de suture", "fils résorbables": no son
+        out = out.filter(function (t) {
+            var said = sentence.slice(t.start, t.end), rest = sentence.slice(t.end);
+            if (t.type === 'pronoun' && /\bil$/.test(said) && /^\s+(?:(?:n )?y a(?:vait|ura)?|s agi\w*|faut|faudra|convient|(?:n )?est (?:prevu|convenu|decide|note|a noter|important|possible|propose|recommande|conseille)|(?:lui |vous |nous )?(?:est|a ete|sera) (?:propose|prescrit|demande|remis|conseille|recommande))\b/.test(rest)) return false;
+            if (/\bfils$/.test(said) && (/^\s+(?:de (?:suture|peau|soie|nylon)|(?:non )?resorbables?|a retirer|a enlever|cutanes?|metalliques?|electriques?|barbeles?)\b/.test(rest) || /\b(?:ablation|retrait|depose|enlever|retirer)(?: (?:des|du|de|les|ses|aux))?\s*$/.test(sentence.slice(0, t.start) + (said.match(/^(?:des|du|de|les|ses|aux) /) || [''])[0]))) return false;
+            return true;
+        });
         // "un demi-frère (d'une précédente union de la mère) qui a…": the mother only says whose union
         out = out.filter(function (t) {
             return !(t.type === 'person' && t.roles && t.roles.length === 1 && /^(father|mother)$/.test(t.roles[0]) && /^(?:de|d|du)\s/.test(sentence.slice(t.start, t.end))
@@ -1180,7 +1193,9 @@
     var ARTICLE = /^\s*(?:(?:un|une|des|d|de|du|la|le|l|les|a|an|the|aussi|egalement|deja|also|already)\s+)+/;
     // not "à cellules claires", "à petites cellules": part of the name of the disease
     var BOUNDARY = /\s+(?:peu (?:de temps )?(?:avant|apres)|juste avant|avant|apres|shortly|sans|a(?!\s+(?:petites? |grandes? )?cellules\b)|at|aged?|vers|entre|between|en|et|debutee?s?|commencee?s?|apparue?s?|and|dont|puis|depuis|diagnostiquee?s?|decedee?s?|dcd|morte?s?|died|chez|qui|mais|but|in|il|elle|ils|elles|donc|alors|euh|so)\b|[,;:()]|\s+\d+\s*(?:ans|an|a|years?|y|yo)\b|\s+\d{1,3}(?=\s*(?:ans\s*)?(?:,|et|and)\s*\d{1,3}\s*(?:ans|years?)\b)|\s+\d{2,3}\s*$/;
-    var NOT_A_DISEASE = /^(?:vieillesse|old age|old|ce jour|aujourd hui|(?:l )?objet\b.*|(?:suites? )?(?:(?:d |de |d une |une |des )*)blessures? de guerre|(?:un )?age (?:tres )?avance|(?:un |de |des )?faits? de guerre|(?:la )?guerre|developpement (?:psychomoteur )?normal|(?:la |cette |une )?mutation(?: familiale)?|(?:premier|premiere|second|seconde|deuxieme|autre)\s+(?:mariage|union)\b.*|paternal|maternal|paternel\w*|maternel\w*|good health|healthy|bonne sante|sante|rien|ras|neant|(?:une? |des )?(?:recidive|rechute|metastase|relapse|recurrence|suivi|surveillance|traitement|chimiotherapie)\w*\b.*|aucun\w*|pas|probleme\w*|antecedents?|(?:une? )?cause (?:non |in)\w+.*|(?:un )?age (?:inconnu|non connu|non precise|indetermine)\w*|enfants?|ans?|age|frere|soeur|fils|fille|oncle|tante|pere|mere|vie|ete|\d.*)$/;
+    var NOT_A_DISEASE = /^(?:vieillesse|old age|old|ce jour|aujourd hui|(?:l )?objet\b.*|(?:suites? )?(?:(?:d |de |d une |une |des )*)blessures? de guerre|(?:un )?age (?:tres )?avance|(?:un |de |des )?faits? de guerre|(?:la )?guerre|developpement (?:psychomoteur )?normal|(?:la |cette |une )?mutation(?: familiale)?|(?:premier|premiere|second|seconde|deuxieme|autre)\s+(?:mariage|union)\b.*|paternal|maternal|paternel\w*|maternel\w*|good health|healthy|bonne sante|sante|rien|ras|neant|(?:une? |des )?(?:recidive|rechute|metastase|relapse|recurrence|suivi|surveillance|traitement|chimiotherapie)\w*\b.*|aucun\w*|pas|probleme\w*|antecedents?|(?:une? )?cause (?:non |in)\w+.*|(?:un )?age (?:inconnu|non connu|non precise|indetermine)\w*|complications?(?: (?:liees?|dues?))?|enfants?|ans?|age|frere|soeur|fils|fille|oncle|tante|pere|mere|vie|ete|\d.*)$/;
+    // before "chez": a verb, a place, an examination, a treatment, not a disease ("vit chez sa mère", "bilan normal chez le père")
+    var NOT_DISEASE_WORDS = /\b(?:vi[ts]|vivai[ts]|vivent|vivante?s?|habit\w+|va|vont|est|sont|etai[ts]|etaient|a|ont|avai[ts]|sera|loge\w*|heberge\w*|gardee?|sejour\w*|retour\w*|rentr\w+|sortie?|domicile|maison|vacances|week-?end|dor[ts]|mange|place|placee|passee?|reste\w*|partie?|consult\w+|visite|rendez-vous|rdv|trait\w+|suivi\w*|prise|bilan|dosage|recherche\w*|depistage|test\w*|examen\w*|echographie|irm|scanner|coloscopie|enquete|prelevement\w*|analyse\w*|sequencage|resultats?|normale?s?|histoire|risques?|mutations?|variants?|genes?|porteu\w+|transmi\w+|retrouvee?s?|confirmee?s?|connue?s?|pas|aucun\w*|sans|ni|absence|ras|rien|identiques?|similaires?|memes?|idem|bonne sante|decedee?s?|dcd|mort|deces|nee?s?|agee?s?|ans|mois|qui|que|dont|mais|puis|elle|il|je|on|nous|chez|avec|pour|lors|comme|depuis|apres|avant|suspicion|suspectee?s?|symptomes?|signes?|cas|autres?|maladies?$|pathologies?$|probleme\w*$)\b/;
     var NEGATION = /\b(?:pas|aucun\w*|sans|ni|jamais|no|not|without|never|denies|denied)\b[^,;]{0,12}$/;
     // "There is no family history of cancer"
     var NO_EVIDENCE = /\b(?:no|without|neither) (?:(?:clinical|known|obvious|other|any|current) )*(?:evidence|signs?|features|symptoms|diagnosis|suggestion|suspicion) (?:of|suggesting) (?:any |an? )?(?:[a-z ]{1,30} (?:or|nor|and) )?$|\bneither (?:[a-z ]{1,30} nor )?$/;
@@ -1197,7 +1212,7 @@
         var t = /^quatre-vingt/.test(m[1]) ? 80 : TENS[m[1]] || 0;
         return t + (m[2] ? UNITS_[m[2]] || 0 : 0);
     }
-    var AGE_AFTER = new RegExp('^\\s*,?\\s*(\\()?\\s*(?:(a|at|vers|aged?|entre|between|depuis(?= l age)|since(?= (?:the )?age)|(?:diagnostiquee?s?|declaree?s?|survenue?s?|apparue?s?|debutee?s?|commencee?s?)\\s+(?:a|vers)|diagnosed\\s+(?:at|aged)|dx\\s+a)\\s+)?(?:environ\\s+|about\\s+|around\\s+|approximately\\s+)?(?:l age de\\s+|age\\s+|the age of\\s+)?'
+    var AGE_AFTER = new RegExp('^\\s*,?\\s*(\\()?\\s*(?:(a|at|vers|aged?|entre|between|depuis(?= l age)|a partir de|since(?= (?:the )?age)|(?:diagnostiquee?s?|declaree?s?|survenue?s?|apparue?s?|debutee?s?|commencee?s?)\\s+(?:a|vers)|diagnosed\\s+(?:at|aged)|dx\\s+a)\\s+)?(?:environ\\s+|about\\s+|around\\s+|approximately\\s+)?(?:l age de\\s+|age\\s+|the age of\\s+)?'
         + '(\\d{1,3}|' + WORD_AGE + ')(?:\\s*(?:-|–|a|et|and|to)\\s*\\d{1,3}(?=\\s*(?:ans|an|years?)\\b))?\\s*(ans|an|a|years?|y|yo)?\\b');
     var AGE_ALONE = /\b(?:(?:agee?s?|age|aged)\s+(?:de\s+|of\s+)?)?(\d{1,3})(?:\s*(?:ans|an|-?\s?years?(?:[- ]old)?|yo)|a)\b/g;   // "45a": notes
 
@@ -1246,7 +1261,7 @@
     var BORN_ON = /\b(?:nee?s?|born|dob\s*:?|date of birth\s*:?)\s*(?<=[\s:])(?:(?:[a-z'-]+\s+){0,2}?le\s+|on\s+(?:the\s+)?)?(\d{1,2})(?:er|st|nd|rd|th)?\s*(?:[\/-]\s*(\d{1,2})\s*[\/-]|\s+([a-z]+)\s+)\s*((?:19|20)\d\d)\b/;
 
     // diseases that are not cancers, named without a verb: "maladie d'Alzheimer (4 enfants)", "AVC"
-    var OTHER_DISEASE = /\b(?:maladie d alzheimer|alzheimer(?:'s)?(?: disease)?|maladie de parkinson|parkinson(?:'s)?(?: disease)?|avc|accident vasculaire cerebral|stroke|cirrhose(?: alcoolique| hepatique| biliaire)?|cirrhosis|diabete(?: de type (?:1|2|i|ii))?|diabetes|fibromyalgie|fibromyalgia|infarctus(?: du myocarde)?|heart attack|problemes? cardiaques?|insuffisance (?:cardiaque|renale)|cardiopathie\w*|heart (?:disease|problems?)|demence|dementia|sclerose en plaques|multiple sclerosis|sclerose laterale amyotrophique|epilepsie|epilepsy|hypothyroidie|hyperthyroidie|dysthyroidie|hypothyroidism|hyperthyroidism|hypertension(?: arterielle)?|hta|hypertendue?s?|retard (?:psychomoteur|mental|de developpement|du developpement|de langage|global(?: des acquisitions| du developpement)?|des acquisitions)|dysarthrie(?: discrete)?|endometriose|fibromes?(?: uterins?)?|mucoviscidose|hemochromatose|neurofibromatose(?: de type (?:1|2|i|ii))?|neurofibromes?(?: cutanes?| plexiformes?| sous-cutanes?)?|nodules de lisch|polypose(?: adenomateuse| colique| juvenile| hamartomateuse)?(?: familiale)?(?: attenuee)?|(?:familial |attenuated )?(?:adenomatous )?polyposis|surdite(?: de perception| de transmission| neurosensorielle| profonde| severe| congenitale)?|myopathie|bpco|leucodystrophie|(?:maladie de )?crohn(?:'s disease)?|crohn disease|emphyseme(?: pulmonaire)?|emphysema|deficience intellectuelle(?: (?:congenitale|legere|moderee|severe|profonde))?|pathologies? (?:cardiaques?|cardio-?vasculaires?|respiratoires?|pulmonaires?|renales?|hepatiques?|neurologiques?|digestives?|thyroidiennes?))\b/g;
+    var OTHER_DISEASE = /\b(?:maladie d alzheimer|alzheimer(?:'s)?(?: disease)?|maladie de parkinson|parkinson(?:'s)?(?: disease)?|avc(?: (?:ischemique|hemorragique|sylvien))?|accident vasculaire cerebral(?: (?:ischemique|hemorragique))?|stroke|cirrhose(?: alcoolique| hepatique| biliaire)?|cirrhosis|(?:diabete|diabetique)(?:s(?= ))?(?: (?:de )?type (?:1|2|i|ii)\b| insulino-?dependante?| gestationnel)?|diabetes|fibromyalgie|fibromyalgia|infarctus(?: du myocarde)?|heart attack|problemes? cardiaques?|insuffisance (?:cardiaque|renale|respiratoire|hepatique|surrenalienne)(?: (?:chronique|terminale|aigue|severe))*|cardiopathie\w*(?: (?:ischemiques?|rythmiques?|valvulaires?|hypertensives?|congenitales?|hypertrophiques?|dilatees?))*|cardiomyopathie\w*(?: (?:hypertrophiques?|dilatees?|restrictives?))?|heart (?:disease|problems?)|demence|dementia|sclerose en plaques|multiple sclerosis|sclerose laterale amyotrophique|epilepsie|epilepsy|hypothyroidie|hyperthyroidie|dysthyroidie|hypothyroidism|hyperthyroidism|hypertension(?: arterielle)?|hta|hypertendue?s?|retard (?:psychomoteur|mental|de developpement|du developpement|de langage|global(?: des acquisitions| du developpement)?|des acquisitions)|dysarthrie(?: discrete)?|endometriose|fibromes?(?: uterins?)?|mucoviscidose|hemochromatose|neurofibromatose(?: de type (?:1|2|i|ii))?|neurofibromes?(?: cutanes?| plexiformes?| sous-cutanes?)?|nodules de lisch|polypose(?: adenomateuse| colique| juvenile| hamartomateuse)?(?: familiale)?(?: attenuee)?|(?:familial |attenuated )?(?:adenomatous )?polyposis|surdite(?: de perception| de transmission| neurosensorielle| profonde| severe| congenitale)?|dt ?[12]|ep(?= (?:bilaterale|massive|a \d))(?: bilaterale| massive)?|myopathie|bpco|troubles? (?:de la marche|de l equilibre|du rythme(?: cardiaque)?|cognitifs?|bipolaires?|psychiatriques?|depressifs?|anxieux|auditifs?|visuels?|neurocognitifs?(?: majeurs?)?)(?: similaires?)?|covid(?:[- ]?19)?|asthme(?: allergique)?|asthmatiques?|polyarthrite(?: rhumatoide)?|spondylarthrite(?: ankylosante)?|rhumatisme psoriasique|psoriasis|lupus(?: erythemateux)?(?: systemique| dissemine)*|sclerodermie|vitiligo|maladie c[oe]*liaque|rectocolite(?: hemorragique)?|rch|obesite(?: morbide| severe)?|obeses?|migraines?|migraineu(?:x|ses?)|epileptiques?|parkinsonien(?:ne)?s?|schizophrenie|schizophrenes?|trouble bipolaire|depression|dyslipidemie|hypercholesterolemie(?: familiale)?|hemophilie(?: [ab]\b)?|hemophiles?|drepanocytose|thalassemie|beta-?thalassemie|embolies? pulmonaires?|phlebites?|thrombophilie|thromboses?(?: veineuses?)?(?: profondes?)?|pneumothorax|coronaropathie|coronariens?|coronarienne|rgo|(?:ruptures? d )?anevrismes?(?: (?:cerebral|cerebraux|aortiques?|de l aorte(?: abdominale)?))?|aomi|glaucome|dmla|(?:fractures? [a-z ]{0,20}sur )?osteoporose|goutte(?! (?:a|par) )|polykystose(?: (?:renale|hepato-?renale|hepatique))?(?: autosomique dominante)?|(?:rhinite|conjonctivite) allergique|dermatite atopique|eczema(?: atopique)?|sarcoidose|tuberculose|narcolepsie|leucodystrophie|(?:maladie de )?crohn(?:'s disease)?|crohn disease|emphyseme(?: pulmonaire)?|emphysema|deficience intellectuelle(?: (?:congenitale|legere|moderee|severe|profonde))?|pathologies? (?:cardiaques?|cardio-?vasculaires?|respiratoires?|pulmonaires?|renales?|hepatiques?|neurologiques?|digestives?|thyroidiennes?))\b/g;
     // said in the comment: a cause of death that is not a disease, an operation
     var NOTE_WORD = /\b(?:avp|accident de la (?:voie publique|route|circulation)|accident (?:de|d) (?:moto|voiture|velo|scooter|travail|ski|montagne|avion|chasse|plongee)|(?:car|road|motorcycle|bike|work) accident|tentatives? de suicide|suicide attempt|suicide|autolyse|(?:transplantation|greffe) (?:(?:de |du |d )(?:moelle(?: osseuse)?|rein|foie|coeur|poumon|cornee)|[a-z]+(?:que|ale|aire|euse))|instabilite (?:des |de )?(?:micro-?satellites?|microsatellitaire)|microsatellite instability|noyade|mort subite (?:inexpliquee )?du nourrisson|msn|[a-z]+ectom(?:ies|ie|y)(?:\s+(?:prophylactiques?|preventives?|bilaterales?|totales?|partielles?|droite|gauche|prophylactic|risk[- ]reducing|bilateral))*(?:\s+(?:pour|for)\s+(?:une?\s+|des\s+)?[a-z]+(?:\s+[a-z]+)?)?)\b/g;
     // "(espacé de 5 cm de la première tumeur)": the tumour already said
@@ -1290,7 +1305,8 @@
 
     // Diseases, death and age in a piece of text about one person (or a group).
     // afterKin: the text starts right after a relative ("Mother (71, alive)", "Dad 31")
-    function attributes(view, afterKin) {
+    // lead: the length of the words before "chez" ("maladie de Raynaud chez sa mère"), a disease even when it is not in the lists
+    function attributes(view, afterKin, lead, own) {
         var english = view.norm.english, s = view.text, used = [], a = { diseases: [], deceased: false, deathAge: null, age: null, yob: null };
         function free(i, j) { return !used.some(function (u) { return i < u[1] && j > u[0]; }); }
         function phraseEnd(from) {
@@ -1327,6 +1343,8 @@
                 return many.end;
             }
             var age = ageAfter(s, end);
+            // "frère diabétique, 34 ans": his age today
+            if (age && !english && /^(?:diabetique|asthmatique|epileptique|hypertendue?|obese|migraineu|parkinsonien|hemophile|schizophrene|coronarien)/.test(s.slice(start, end)) && /^\s*,\s*\d/.test(s.slice(end))) age = null;
             if (age && /^\s*(?:\(\s*(?:19|20)\d\d\s*\))?\s*:/.test(s.slice(age.end))) age = null;   // "…, à 52 ans (1991) : sigmoïdectomie"
             // "Mère <tab> Cancer du sein <tab> 46" (a table copied from the patient record), "Mère : cancer du sein 46":
             // a number alone at the end of the line, right after the disease
@@ -1334,7 +1352,7 @@
             if (english && !age && !lastNum) lastNum = s.slice(end).match(/^\s+(\d{2})(?=\s*[,;])/) || null;       // "ovarian ca 60, alive 71"
             if (lastNum && +lastNum[1] > 0 && +lastNum[1] < 110) age = { age: +lastNum[1], end: /^\s*\d{1,3}\s*$/.test(s.slice(end)) ? s.length : end + lastNum[0].length };
             // "Cousine à 50 ans néo sein", "Mère, à 50 ans, cancer du sein": the age said just before
-            var ahead = !age && !dateAfter(s.slice(end)) && s.slice(0, start).match(/(?:^|[\s,:(])(?:a|vers|at)\s+(?:l age de\s+)?(\d{1,3})\s*(?:ans|years?)\s*[,:]?\s*(?:(?:un|une|d un|a)\s+)?$/);
+            var ahead = !age && !dateAfter(s.slice(end)) && s.slice(0, start).match(/(?:^|[\s,:(])(?<!\by )(?:a|vers|at)\s+(?:l age de\s+)?(\d{1,3})\s*(?:ans|years?)\s*[,:]?\s*(?:(?:un|une|d un|a)\s+)?$/);
             if (ahead && +ahead[1] > 0 && +ahead[1] < 110 && free(ahead.index, start)) { d.age = +ahead[1]; used.push([ahead.index, start]); }
             if (age) { d.age = age.age; used.push([end, age.end]); end = age.end; }
             else if (d.age == null) {
@@ -1365,6 +1383,21 @@
                 a.diseases.push(d, d2);
             } else a.diseases.push(d);
             return end;
+        }
+
+        // the words before "chez", between commas and "et" ("troubles de la marche et de l'équilibre": one), unless they are something else
+        function unnamedDiseases(length) {
+            var head = s.slice(0, Math.min(length, s.length)), from = Math.max(head.lastIndexOf(':') + 1, head.lastIndexOf('(') + 1), re = /(?:(?!\s*[,;]|\s+et\s+(?!(?:de|d|du|des)\s)).)+/g, m;
+            head = head.slice(from);
+            while ((m = re.exec(head)) !== null) {
+                var piece = m[0], cut = piece.match(/^(?:[\s,;*•()-]|(?:et|un|une|des|du|de|d|la|le|l|les|notion|presence|antecedents?|atcd|familia(?:l|ux|les?)|aussi|egalement)\s)*/)[0].length;
+                var i = from + m.index + cut, words = piece.slice(cut).replace(/[\s,;:-]+$/, '');
+                if (!/[a-z]{4}|^[a-z]{2,3}$|^[a-z]{2,3}\s/.test(words) || words.split(/\s+/).length > 8 || NOT_DISEASE_WORDS.test(words.replace(/\ba (?=(?:type|petites?|grandes?|cellules?|predominance|forme)\b)/g, '')) || NOT_A_DISEASE.test(words)) continue;
+                // two letters ("PR", "SEP"): in capitals in the text
+                var first = view.original(i, i + words.split(/\s/)[0].length);
+                if (words.split(/\s/)[0].length < 4 && first !== first.toUpperCase()) continue;
+                addDisease(i, i + words.length, null);
+            }
         }
 
         // D33: after "IMG", "termination of pregnancy": "à 22 SA pour polymalformations (fœtus masculin)", "(trisomie 21)": the sex of the
@@ -1625,6 +1658,9 @@
         while ((m = CANCER_WORD.exec(s)) !== null) {
             var start = m.index, end = phraseEnd(m.index + m[0].length), phrase = s.slice(start, end);
             if (SAID_BEFORE.test(s.slice(Math.max(0, start - 25), start))) continue;
+            // "tumeur cérébrale (glioblastome ?)": the same one, more precisely
+            var same_ = !english && a.diseases[a.diseases.length - 1], closes = same_ && !same_.cancer && same_.end_ != null && /^\s*\(\s*$/.test(s.slice(same_.end_, start)) && s.slice(start).match(/^[^(),]{0,40}?(?=\s*\))/);
+            if (closes) { same_.label += ' (' + view.original(start, start + closes[0].length) + ')'; used.push([start, start + closes[0].length]); continue; }
             var organ = /^polyp/.test(m[1]) ? { id: 'polyps' } : organOf(phrase) || { id: null };
             // "carcinome canalaire infiltrant", no organ written: the breast; said after the breast cancer, its type and not one more
             if (!organ.id && /\b(?:canalaire|lobulaire|ductal|lobular)\b/.test(phrase) && !/\bcol\b|cervi/.test(phrase)) {
@@ -1632,6 +1668,7 @@
                 organ = { id: 'breast' };
             }
             var stop = addDisease(start, end, organ);
+            if (stop && a.diseases.length) a.diseases[a.diseases.length - 1].end_ = stop;
             // "néo sein BRCA1", "cancer du sein à 50 ans, BRCA1": the gene named with the cancer, no result written: as written in the comment
             if (stop) {
                 var withGene = s.slice(start, stop).match(new RegExp('\\b(' + GENES + ')\\s*$')) || s.slice(stop).match(new RegExp('^\\s*[,(]?\\s*(' + GENES + ')\\b(?=\\s*(?:[,)]|$))'));
@@ -1683,6 +1720,14 @@
         // other diseases named without a verb: "maladie d'Alzheimer", "AVC"
         OTHER_DISEASE.lastIndex = 0;
         while ((m = OTHER_DISEASE.exec(s)) !== null) addDisease(m.index, m.index + m[0].length, null);
+        // "maladie de Raynaud", "syndrome de Marfan": any name with a capital
+        if (!english) {
+            var NAMED = /\b(?:maladie|syndrome) (?:de |d |du )?([a-z][a-z-]{2,}(?: et [a-z]{4,}(?=\s*(?:$|[,.;)])))?)/g;
+            while ((m = NAMED.exec(s)) !== null) {
+                var nameAt_ = m.index + m[0].length - m[1].length;
+                if (new RegExp('^[' + UP + ']').test(view.original(nameAt_, nameAt_ + 1))) addDisease(m.index, m.index + m[0].length, null);
+            }
+        }
         // the comment: "(AVP, pas d'enfant)", "à 52 ans (1991) : sigmoïdectomie pour inflammation"
         a.notes = (a.analyses || []).slice();
         delete a.analyses;
@@ -1739,6 +1784,8 @@
                 dEnd = english && !free(ms, me) ? me : addDisease(ms, me, null);
             }
         }
+        // "Maladie de Raynaud chez sa mère", "PR séronégative chez la mère": as written, when nothing was read in those words
+        if (lead) unnamedDiseases(lead);
         // "Mother (71, alive)", "Dad 31, healthy", "Tante (52)": the number right after the relative, said without "ans"
         var kinAge = afterKin && a.age == null && s.match(/^\s*[,:(–-]?\s*(?:(?:now|aged?|alive|living|deceased|decedee?|dcd)\s*,?\s*)?(\d{1,3})\s*(?=$|[;)]|,(?!\s*(?:and\s+)?\d{1,3}\b)|[–-]\s|(?:and|et|with|is|has|had|ok|okay|healthy|well|fine|alive|unaffected|living|no)\b)/);
         // "mum 77 wel", "brother 48 polyps"
@@ -1754,11 +1801,21 @@
             var na = +(nameAge[2] || nameAge[3]);
             if (na > 0 && na < 111) { if (a.deceased) { if (a.deathAge == null) a.deathAge = na; } else a.age = na; used.push([nameAge.index, nameAge.index + nameAge[0].length]); }
         }
+        // "encore en vie âgé de 77, hypertendu": without "ans"
+        var bareAge = !english && a.age == null && s.match(/\bagee? de (\d{1,3})(?=\s*(?:[,;)]|$))/);
+        if (bareAge && +bareAge[1] < 111 && free(bareAge.index, bareAge.index + bareAge[0].length)) {
+            if (a.deceased) { if (a.deathAge == null) a.deathAge = +bareAge[1]; } else a.age = +bareAge[1];
+            used.push([bareAge.index, bareAge.index + bareAge[0].length]);
+        }
         // age: "45 ans", "âgée de 45 ans"
         AGE_ALONE.lastIndex = 0;
         while ((m = AGE_ALONE.exec(s)) !== null) {
             if (!free(m.index, m.index + m[0].length)) continue;
-            if (/\b(?:depuis|pendant|il y a|durant|since|for)\s+$/.test(s.slice(Math.max(0, m.index - 12), m.index))) continue;   // "dialysé depuis 2 ans"
+            if (/\b(?:depuis|pendant|il y a|durant|since|for)\s+(?:(?:environ|pres de|plus de|moins de|maintenant|au moins)\s+)*(?:l age de\s+)?$/.test(s.slice(Math.max(0, m.index - 36), m.index))) continue;   // "dialysé depuis 2 ans"
+            // "Mère réglée à 12 ans", "puberté vers 14 ans", "ménopausée à 50 ans"
+            if (!english && /\b(?:reglee?s?|regles|menarche|puberte|menopause\w*|marche acquise|marche)\s+(?:spontanement\s+)?(?:a|vers)\s+(?:l age de\s+)?$/.test(s.slice(Math.max(0, m.index - 45), m.index))) { used.push([m.index, m.index + m[0].length]); continue; }
+            // "chez ce patient de plus de 60 ans", "demi-dose si âge > 80 ans": not the age of the index case (of a relative: "décédé à plus de 80 ans", as before)
+            if (own && /(?:\b(?:plus de|moins de|superieur a|inferieur a|jusqu a|pres de)\s+|[<>]\s*)$/.test(s.slice(Math.max(0, m.index - 16), m.index))) continue;
             var n = parseInt(m[1], 10);
             if (!(n >= 0 && n < 120)) continue;
             if (a.deceased && a.deathAge == null) a.deathAge = n;
@@ -1808,7 +1865,7 @@
         delete a.causeAt; delete a.causeNext;
         // "cancer du sein à 50 ans, décédée à 60 ans de ce cancer du sein": one cancer
         a.diseases = a.diseases.filter(function (d, i) { return !(d.cause && sameCancerBefore(a.diseases.slice(0, i), d)); });
-        a.diseases.forEach(function (d) { delete d.at; });
+        a.diseases.forEach(function (d) { delete d.at; delete d.end_; });
         // the HPO signs read in this piece of text (parseFamilyText with a phenotype engine): this person's
         if (view.norm.hpo && view.norm.hpo.length) {
             var mine = view.sourceRanges();
@@ -1832,6 +1889,8 @@
     function merge(into, a) {
         if (a.diseases.some(function (d) { return d.cancer; }))
             into.diseases = into.diseases.filter(function (d) { return d.cancer || !/^(?:cancers?|k|tumeurs?|tumou?rs?|néo|neo)$/i.test(d.label); });
+        // "Cancer du côlon chez sa mère à 45 ans. … Antécédent de cancer colique chez sa mère à 45 ans": the same cancer, said again
+        a.diseases = a.diseases.filter(function (d) { return !(d.cancer && d.age != null && into.diseases.some(function (x) { return x.cancer === d.cancer && x.age === d.age; })); });
         // "30yo F with ataxia. … Ataxia since childhood.": said again, not one more
         var saidBefore = into.diseases.slice(), label_ = function (d) { return String(d.label || '').toLowerCase().trim(); };
         a.diseases = a.diseases.filter(function (d) { return d.cancer || d.age != null || d.year || !saidBefore.some(function (x) { return !x.cancer && label_(x) === label_(d); }); });
@@ -2733,6 +2792,8 @@
                     } else if ((GRANDPARENT.test(owner.role) || /^(parentSibling|siblingOf|parentOf)$/.test(owner.role)) && t.kind === 'sibling' && !t.half) {
                         spec = { role: 'siblingOf', ownerId: owner.id };            // great-uncles and great-aunts
                     }
+                    // "chez un cousin et ses deux enfants": the children of someone not placed
+                    if (!owner && t.kind === 'child' && prev && prev.skipped && (prev.type === 'absorb' || prev.kind === 'other') && !PARTNER.test(sentence.slice(prev.start, prev.end)) && /^\s*(?:,|et|and)?\s*(?:ses|leurs|her|his|their)\s*$/.test(gapBefore)) spec = null;
                     if (!spec) { skip(raw(t), why); t.skipped = unhandled[unhandled.length - 1]; prev = t; return; }
                     if (t.twinWithOwner) t.twinOwner = owner;
                     var members = [], counted = pool ? pool.members.filter(function (p) { return !p.pooled && !p.inSubset; }) : [];
@@ -2800,6 +2861,24 @@
 
             // The text after each relative describes it; "cancer du sein chez sa mère" describes the next one.
             var orphan = [];
+            // "diabète chez la mère et la sœur", "cancer du sein chez la mère, une sœur et une tante": said of each relative of the list;
+            // not "chez sa mère, son père est en bonne santé", "chez la mère et père : HTA"
+            toks.forEach(function (t, k) {
+                var p = toks[k - 1];
+                if (t.chez || !p || !p.chez || !/^(?:person|group|groupRef|absorb)$/.test(t.type)) return;
+                // "et la sœur": the "et" is in the words of the relative
+                var joined = function (x, y) { return sentence.slice(x.end, y.start) + (sentence.slice(y.start, y.end).match(/^(?:et|and) /) || [''])[0]; };
+                var gap = joined(p, t), after = sentence.slice(t.end, toks[k + 1] ? toks[k + 1].start : sentence.length);
+                var AGED = '^\\s*(?:(?:ainee?|cadet(?:te)?|germaine?)\\s+)?(?:\\(?\\s*(?:(?:a|vers|de)\\s+)?(?:l age de\\s+)?\\d{1,3}\\s*(?:ans|a)\\s*\\)?)?', THE = '(?:\\s*\\b(?:de|d|chez))?(?:\\s*\\b(?:le|la|les|l|ses|son|sa|leurs?|the|her|his))?\\s*$';
+                var isLast = new RegExp(AGED + '\\s*,?\\s*(?:et|ainsi que|and|as well as)\\b' + THE), isNext = new RegExp(AGED + '\\s*,' + THE);
+                var last = isLast.test(gap), listed = false;
+                // a comma only: when the list ends with "et"
+                for (var q = k; !last && !listed && isNext.test(q === k ? gap : joined(toks[q - 1], toks[q])) && toks[q + 1]; q++) listed = isLast.test(joined(toks[q], toks[q + 1]));
+                // "diabète chez la mère et père décédé d'un AVC": without "le", something else begins
+                var articled = function (x, before) { return /^(?:(?:et|and|de|d|chez|pour) )*(?:l|le|la|les|son|sa|ses|du|des|leurs?|une?|the|her|his|an?|\d+|deux|trois|quatre|cinq|six)\b/.test(sentence.slice(x.start, x.end)) || /\b(?:l|le|la|les|ses|leurs?|the|her|his)\s*$/.test(before); };
+                if (!articled(t, gap) && articled(p, sentence.slice(0, p.start)) && /[a-z]/.test(after)) return;
+                if ((last || listed) && !/^\s*(?::|(?:(?:qui|lui|elle|eux)\s+)?(?:a(?!\s+(?:l age de |environ )?\d)|ont|est|sont|avait|avaient|etait|etaient|has|had|is|was|are|were|en bonne|bien portante?s?|sans|indemnes?|ras|asymptomatiques?|vivante?s?|suivie?s?|traitee?s?|atteinte?s?|healthy|well|with|who)\b)/.test(after)) { t.chez = true; t.sameLead = true; }
+            });
             // "K du pancréas chez son père à 52 ans et chez sa GMP à 81 ans, K gastrique chez 2 oncles à 48 et 55 ans":
             // before a relative named after "chez", the age right after the one before is still that one's
             var tails = toks.map(function (t, k) {
@@ -2807,6 +2886,10 @@
                 if (!(next && next.chez)) return [t.end, next ? next.start : sentence.length];
                 // "à 52 ans", but also "M. Lucas D., 28 ans, … chez sa tante", "Madame Claire B. (31 ans) … chez son neveu"
                 var am = sentence.slice(t.end, next.start).match(/^\s*,?\s*(?:a|at|vers)\s+(?:l age de\s+)?\d{1,3}(?:\s*(?:ans?)?\s*(?:,|et|and)\s*\d{1,3})*\s*(?:ans|an|a|years?)?\b|^\s*,?\s*\(?\s*\d{1,3}\s*(?:ans|years?(?: old)?)\b\s*\)?/);
+                // "Père décédé d'un cancer du côlon à 81 ans, diabète chez la mère": up to the last comma, what is said is still the father's
+                var said_ = sentence.slice(t.end, next.start), comma_ = said_.replace(/\([^()]*\)/g, function (x) { return x.replace(/./g, ' '); }).lastIndexOf(',');
+                if ((!t.chez || (t.roles && t.roles[0] === 'index')) && !norm.english && comma_ > 0 && /^(?:person|group|subset|absorb)$/.test(t.type) && /[a-z]{3}/.test(said_.slice(0, comma_)) && /[a-z]{2}/.test(said_.slice(comma_).replace(/\bchez\b.*$/, '').replace(/\b(?:comme|aussi|egalement|ainsi que|et)\b/g, '')))
+                    return [t.end, t.end + Math.max(comma_, am ? am[0].length : 0)];
                 return am ? [t.end, t.end + am[0].length] : null;
             });
             var next0 = function (k) { return toks[k + 1] ? toks[k + 1].start : sentence.length; };
@@ -2814,13 +2897,24 @@
             toks.forEach(function (t, k) {
                 for (var q = 0; q < k && tails[k]; q++) (toks[q].segments || []).forEach(function (sg) { if (sg.start >= 0 && t.start >= sg.start && t.start < sg.end) tails[k] = [tails[k][0], Math.max(tails[k][0], Math.min(tails[k][1], sg.end))]; });
             });
+            // "décès d'un oncle paternel d'une insuffisance respiratoire", "TS (mort du frère)": the relative's death, nobody else's
+            toks.forEach(function (t, k) {
+                if (!/^(?:person|group)$/.test(t.type) || (t.roles && t.roles[0] === 'index')) return;
+                var from = k ? toks[k - 1].end : 0, before = sentence.slice(from, t.start);
+                // "décès du père et de la mère": both
+                if (k && toks[k - 1].deathAt && /^\s*(?:(?:a|vers) \d{1,3} ans )?(?:et\s+)?$/.test(before) && /^(?:et )?(?:de|d|du|des)\s/.test(sentence.slice(t.start, t.end))) { t.deathAt = toks[k - 1].deathAt; return; }
+                var dm = before.match(/\b(mort|deces)(?:\s+(?:subite?|brutale?|precoce|accidentel(?:le)?))?\s+(?:de\s+|d\s+)?$/);
+                if (!dm || (!/(?:de|d)\s+$/.test(before) && !/^(?:de|d|du|des)\s/.test(sentence.slice(t.start, t.end)))) return;
+                t.deathAt = [from + dm.index, from + dm.index + dm[1].length];
+                if (k && tails[k - 1]) tails[k - 1] = [tails[k - 1][0], Math.min(tails[k - 1][1], t.deathAt[0])];
+            });
             var leads = [];
             toks.forEach(function (t, k) {
                 if (!t.chez) return;
                 var from = k ? (tails[k - 1] ? tails[k - 1][1] : toks[k - 1].end) : 0;
                 // "… cancer du sein chez sa": the disease alone, so that the age after the relative follows it
                 var to = t.start - (sentence.slice(from, t.start).match(/\b(?:chez|in)\s+(?:(?:son|sa|ses|le|la|les|l|leur|leurs|his|her|their|the)\s+)?$/) || [''])[0].length;
-                if (k && toks[k - 1].chez && leads[k - 1] && /^\s*(?:,|et|and|ainsi que|as well as)?\s*$/.test(sentence.slice(from, to))) leads[k] = leads[k - 1];
+                if (k && toks[k - 1].chez && leads[k - 1] && (t.sameLead || /^\s*(?:,|et|and|ainsi que|as well as)?\s*$/.test(sentence.slice(from, to)))) leads[k] = leads[k - 1];
                 else leads[k] = [from, to];
             });
             // "deux sœurs décédées à 63 ans d'un diabète pour l'une, sans raison connue pour l'autre": said before "pour l'une", not after
@@ -2834,6 +2928,7 @@
             });
             toks.forEach(function (t, k) {
                 var ranges = [];
+                if (t.deathAt) ranges.push(t.deathAt);
                 if (t.chez) ranges.push(leads[k]);
                 if (tails[k]) ranges.push(tails[k]);
                 ranges = ranges.map(function (r) { return [base + r[0], base + r[1]]; });
@@ -2855,8 +2950,12 @@
                     if (yrs) { var sb = attributes(new View(norm, [[base + tails[k][0] + yrs[0].length, base + tails[k][1]]])); if (hasAttributes(sb)) t.targets.forEach(function (p) { merge(p.attrs, sb); }); }
                     return;
                 }
-                var a = attributes(new View(norm, ranges), !t.chez && tails[k] && tails[k][0] === t.end && /^(?:person|group|named|subset)$/.test(t.type) && !(t.type === 'group' && t.targets.length === 1 && t.counted));
+                var unnamed = t.chez && !norm.english && !t.deathAt && !t.targets.some(function (p) { return p.role === 'index'; });
+                var a = attributes(new View(norm, ranges), !t.chez && tails[k] && tails[k][0] === t.end && /^(?:person|group|named|subset)$/.test(t.type) && !(t.type === 'group' && t.targets.length === 1 && t.counted), unnamed ? leads[k][1] - leads[k][0] : 0, t.targets.length === 1 && t.targets[0].role === 'index');
                 if (t.ageSaid != null && a.age == null && !a.deceased) a.age = t.ageSaid;
+                // "cancer du sein en rémission chez la mère à 70 ans": her age at diagnosis, as in "cancer du sein chez la mère à 70 ans"
+                if (t.chez && !norm.english && tails[k] && a.age != null && !a.deceased && a.diseases.length && a.diseases.every(function (d) { return d.age == null && !d.year; })
+                    && new RegExp('^\\s*,?\\s*(?:a|vers)\\s+(?:l age de\\s+)?' + a.age + '\\s*ans\\b').test(sentence.slice(tails[k][0], tails[k][1]))) { a.diseases[a.diseases.length - 1].age = a.age; a.age = null; }
                 // "Parents are both deceased: father at 72 (gastric ca) and mother at 81"
                 var goneAt = t.targets.length === 1 && !a.deceased && t.targets[0].attrs.deceased && t.targets[0].attrs.deathAge == null && new View(norm, ranges).text.match(/^\s*(?:at|a)\s+(\d{1,3})\b/);
                 if (goneAt) { a.deceased = true; a.deathAge = +goneAt[1]; a.age = null; }
@@ -2902,6 +3001,11 @@
                     // the index case only by a first name alone, never a word of the letter
                     if (t.targets[0].role === 'index' && a.civil && /\s/.test(a.civil)) a.civil = '';
                 }
+                // "Madame D., 83 ans, … chez une patiente de 80 ans … ménopausée à 50 ans": the first age written with the name stays
+                if (t.targets.length === 1 && t.targets[0].role === 'index' && a.age != null && !norm.english) {
+                    if (t.targets[0].ageOfName && a.age !== t.targets[0].attrs.age) a.age = null;
+                    else if (t.civil) t.targets[0].ageOfName = true;
+                }
                 var n = t.targets.length, view = new View(norm, ranges), each = null;
                 if (n > 1) {
                     var al = view.text.match(/^\s*,?\s*(?:(?:de|d|agee?s? de|aged)\s+|\(\s*)((?:\d{1,3}\s*(?:ans)?\s*(?:,|et|and)\s*)+\d{1,3})\s*(?:ans|years?(?: old)?)\b/);
@@ -2912,6 +3016,8 @@
                               || view.text.match(/^\s*,\s*((?:\d{1,3}\s*(?:,|et|and|&)\s*)+\d{1,3})\s*(?:yo\s*)?(?:,|$)/)
                               // "her two sisters, now 48 and 45", "3 daughters: 48, 45 and 40", "her parents are 58 and 61"
                               || (norm.english && view.text.match(/^\s*(?:(?:,|:|who are|are|now|both|all|alive|well|healthy|and|aged|respectively)\s*)*((?:\d{1,3}\s*(?:yo\s*)?(?:,|and|&)\s*(?:and\s+)?)+\d{1,3})\s*(?:yo\s*)?(?=[,;:.)]|$|and\b|years?\b)/));
+                    // "deux parents 50 et 55 en bonne santé", "ses deux frères 45 et 48": without "ans"
+                    if (!al && !norm.english) al = view.text.match(/^\s*,?\s*\(?\s*((?:\d{2}\s*(?:,|et)\s*)+\d{2})\s*(?=$|[,;)]|en bonne|bien portants?|vivants?|sans|asymptomatiques?|indemnes?)/);
                     // "3 healthy kids (38F, 35M, 32F)": and their sex
                     var mf = norm.english && view.text.match(/^\s*\(\s*((?:\d{1,3} yo (?:male|female)\s*(?:,|and)?\s*)+)\)/);
                     var sexes = mf ? mf[1].match(/female|male/g) : null;
@@ -2977,7 +3083,7 @@
                 if (toks.length) stillIndex = toks[0].type === 'person' && !!toks[0].roles && toks[0].roles[0] === 'index' && toks.every(function (x) { return x.roles && /^(?:index|father|mother)$/.test(x.roles[0]); });
                 if (toks.some(function (x) { return !/^(?:pronoun|branch)$/.test(x.type) && !(x.roles && x.roles[0] === 'index'); })) kinSeen = true;
             }
-            var lead0 = [[base, base + (toks.length ? toks[0].start : sentence.length)]];
+            var lead0 = [[base, base + (toks.length ? (toks[0].deathAt || [toks[0].start])[0] : sentence.length)]];
             if (!toks.length && sm.index === norm.text.search(/\S/) && /^\s*(?:nee?|born|agee?\s+de|aged)\b/.test(sentence)) {
                 var ia = attributes(new View(norm, lead0));
                 if (hasAttributes(ia)) merge(role('index').attrs, ia);

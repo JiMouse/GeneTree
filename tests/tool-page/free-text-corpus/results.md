@@ -1,6 +1,6 @@
 # Résultats du corpus texte libre
 
-`js/text-family.js` du 2026-12-22. 254/254 textes justes · personnes 1958/1958 (100 %) · détails 2439/2439 (100 %) · en trop 0 · signalés 58/58.
+`js/text-family.js` du 2026-12-23. 265/265 textes justes · personnes 2005/2005 (100 %) · détails 2486/2486 (100 %) · en trop 0 · signalés 61/61.
 
 | Texte | | Personnes | Détails | En trop | Signalés |
 |---|---|---|---|---|---|
@@ -184,7 +184,18 @@
 | 252-en-retina-letter | OK | 5/5 | 8/8 | 0 | 1/1 |
 | 253-en-colon-us | OK | 7/7 | 9/9 | 0 |  |
 | 255-en-reassuring | OK | 6/6 | 5/5 | 0 | 1/1 |
+| 256-cr-depression-mort-du-frere | OK | 4/4 | 8/8 | 0 |  |
+| 257-cr-maladie-chez-liste | OK | 8/8 | 7/7 | 0 |  |
+| 258-cr-liste-avec-ages | OK | 6/6 | 5/5 | 0 |  |
+| 259-cr-pere-virgule-mere | OK | 4/4 | 4/4 | 0 |  |
 | 26-lynch-paternel-liste | OK | 5/5 | 3/3 | 0 |  |
+| 260-cr-maladies-nommees | OK | 4/4 | 6/6 | 0 |  |
+| 261-cr-deces-de | OK | 6/6 | 5/5 | 0 |  |
+| 262-cr-parents-deux-ages | OK | 4/4 | 2/2 | 0 |  |
+| 263-cr-hospitalisation-fils | OK | 3/3 | 4/4 | 0 |  |
+| 264-cr-polykystose-cousin | OK | 2/2 | 2/2 | 0 | 2/2 |
+| 265-cr-mere-de-sa-mere | OK | 4/4 | 3/3 | 0 |  |
+| 266-cr-pas-de-maladie | OK | 2/2 | 1/1 | 0 | 1/1 |
 | 27-neveux-accident | OK | 4/4 | 6/6 | 0 |  |
 | 28-negations-cote | OK | 2/2 | 1/1 | 0 |  |
 | 29-genetique-bilateral | OK | 5/5 | 5/5 | 0 |  |

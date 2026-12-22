@@ -157,6 +157,10 @@ Les attendus du corpus suivent ces règles.
 - **D32. Anomalie du fœtus** (« anatomy scan shows bilateral renal agenesis ») : pathologie de la ligne Grossesse, jamais du cas index ; le sexe du fœtus en commentaire. Décidé le 22/12/2026.
 - **D33. Motif d'une IMG** (« IMG à 22 SA pour trisomie 21 et cardiopathie », « IMG (trisomie 18) », « TOP at 19w for severe skeletal dysplasia ») : en commentaire de la ligne IMG, tel qu'il est écrit, après le terme (« 22 SA, trisomie 21 et cardiopathie »), comme pour une MFIU, en français comme en anglais ; ses signes HPO ne vont pas à la femme. Décidé le 22/12/2026.
 - **D9, précision** : « in his 50s » : 50 ans ; « mid 40s » : 45 ; « late 40s » : 47. Confirmé le 22/12/2026.
+- **D34. Liste après « chez »** (« diabète chez la mère et la sœur », « cancer du sein chez la mère, une sœur et une tante ») : la maladie est à chacun. Une virgule seule ne suffit pas : la liste doit finir par « et ». *À confirmer par l'utilisateur.*
+- **D35. Maladie hors des listes de l'outil, écrite avant « chez »** (« neuropathie sensitive chez le père ») : saisie telle qu'elle est écrite, sauf si les mots parlent d'autre chose (« vit chez sa mère », « bilan normal chez le père »). *À confirmer par l'utilisateur.*
+- **D36. « Deux parents 61 et 58 »** : le père, puis la mère, comme pour « parents (65 et 67 ans) ». *À confirmer par l'utilisateur.*
+- **D37. Âge du cas index dans un compte rendu** : celui qui est écrit avec son nom (« Mme G., 44 ans ») ; un autre âge écrit plus loin ne le remplace pas. *À confirmer par l'utilisateur.*
 - **D5. Facteurs de risque** (« fumeur », « (tabac) ») : pas encore décidé ; aucun attendu ne les compte.
 
 ## 8. Passages
@@ -600,3 +604,26 @@ Règles ajoutées, toutes pour un texte anglais :
 8. « … two sons and had a miscarriage » : la fausse couche est celle de la mère (avant, celle des enfants ; aussi dans le texte 114).
 
 Reste à faire avant de sortir de la bêta en anglais : relecture des attendus par un généticien anglophone, et 10 courriers réels passés en local (§5).
+
+### 23/12/2026, textes 256 à 266 : comptes rendus d'hôpital français
+
+Mesure sur un jeu que ni l'utilisateur ni l'auteur des règles n'ont écrit : [PARHAF](https://huggingface.co/datasets/HealthDataHub/PARHAF) (Health Data Hub, patients fictifs, comptes rendus rédigés par des internes, CC BY 4.0). 651 passages d'histoire familiale en ont été extraits. Chaque tirage prend au hasard une moitié d'histoires d'au moins trois mentions d'apparentés et une moitié de plus courtes ; les attendus sont écrits avant le premier passage. Les textes de PARHAF ne sont pas dans le dépôt ; 256 à 266 sont inventés dans le même style.
+
+| Tirage | Master `25f7b7a` : justes, détails | Version du moment, premier passage | Ensuite |
+|---|---|---|---|
+| 1 (30 histoires, a servi à écrire les règles) | 10/30, 74 % | – | 26/30, 95 % |
+| 2 (30, jamais lues) | 16/30, 67 % | 19/30, 78 % | 25/30, 95 % |
+| 3 (24, jamais lues) | 14/24, 76 % | **21/24, 91 %** | 22/24, 97 % |
+
+**Le chiffre à retenir est celui du premier passage du tirage 3.** Il vaut pour des histoires courtes de services hospitaliers, pas pour un courrier de génétique. Six textes du tirage 3 ont été écartés avant la mesure, car déjà vus. Dans le tirage 1, trois attendus ont été corrigés après la mesure (grands-parents créés avec une tante ou un oncle).
+
+Âge du cas index, compte rendu entier collé : sur 296 comptes rendus qui n'ont pas servi à écrire les règles et où l'outil donne un âge, 0 faux ; avec master, 18 faux sur 297.
+
+Règles ajoutées (français) :
+1. **À la bonne personne** : « Père décédé d'un cancer du côlon à 81 ans, diabète chez la mère » : le cancer reste au père (avant, il allait à la mère) ; de même pour le cas index (« Patiente ayant eu un cancer du sein à 40 ans, cancer de l'ovaire chez sa mère ») ; « la mère de sa mère » est la grand-mère ; les enfants d'un cousin ne sont pas ceux du cas index.
+2. **« il y a 8 ans »** : « il » n'est personne. Avant, 8 ans devenait l'âge du patient, ou son âge au décès avec « (mort du frère) ».
+3. **D34, D35** ; « maladie de Raynaud », « syndrome de Marfan » (nom à majuscule) ; adjectifs (« asthmatique », « diabétique de type 2 ») ; rhumatologie, allergies, thromboses.
+4. **« Décès d'un oncle paternel d'une insuffisance respiratoire »**, « mort du frère ».
+5. **« BRCA 1 »** avec une espace ; « fils de suture » ; le même cancer au même âge dit deux fois : un seul.
+
+Reste : l'âge en mois, les mutations hors des gènes de l'outil (« facteur V de Leiden »), « cancer colon 55 ans oncle » (l'apparenté écrit après), « une tante et le grand-père maternels », deux mentions du même frère (« le frère… le frère aîné »).
