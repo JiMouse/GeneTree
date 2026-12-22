@@ -31,7 +31,7 @@
 //   gtView.drawingHeight()       the height of the drawing in the drawing mode (js/main_front.js, PedigreeArea)
 //   gtView.drawing()             {generation_numbers, sort_by_birth, draw_twice, show_legend, spacing, hide_names, use_patterns}
 //   gtView.setDrawing(changes)   some of these changed, the family drawn again (no Undo step), the choice saved
-//   gtView.look()                the options of js/pedigree.js for the mode: larger symbols, the names under them…
+//   gtView.look()                the options of js/pedigree.js for the screen: larger symbols, the names under them…
 //   gtView.redrawFamily()        the family drawn again as it is (no Undo step)
 //   gtView.pop(part)             'freetext' | 'story': its window opened (drawing mode), closed if it is open
 //   gtView.tabs()                {canrisk, neurodev}; gtView.setTabs(changes)
@@ -88,11 +88,9 @@ var gtView = (function ($) {
 		// the colours beside the diseases of the editor open
 		if (window.gtNodes && gtNodes.refreshEditor) gtNodes.refreshEditor(o, $('#id_name').val());
 	}
-	// the drawing of each mode. Format A4 has its own sizes (js/main_front.js, A4_SCREEN when it is turned off)
-	function look() {
-		return state.draw ? {draw_mode: true, symbol_size: 40, name_below: true, name_wrap: 14}
-		                  : {draw_mode: false, symbol_size: 30, name_below: false, name_wrap: 10};
-	}
+	// the drawing on the screen, the same in the drawing mode and on the whole page. Format A4 has its own sizes
+	// (js/main_front.js, A4_SCREEN when it is turned off)
+	function look() { return {roomy: true, symbol_size: 40, name_below: true, name_wrap: 14}; }
 	function showDrawing() {
 		$('#viewPanel input[data-gt-draw]').each(function () {
 			var k = this.getAttribute('data-gt-draw');
@@ -171,7 +169,6 @@ var gtView = (function ($) {
 		var o = window.opts;
 		if (!o || !window.PedigreeArea || !state.pedigree) return;
 		PedigreeArea.resize(o);
-		if (wasHidden) $.extend(o, o.a4 ? {draw_mode: look().draw_mode} : look());
 		if (wasHidden && window.ptree && $('#' + o.targetDiv + ' > svg').length) {
 			$('#' + o.targetDiv).empty();
 			ptree.build(o);
@@ -225,7 +222,7 @@ var gtView = (function ($) {
 			set(c);
 		});
 		$('#viewDrawMode').on('change', function () { set({draw: this.checked}); });
-		// the bar of the drawing mode: the other language, "Maladies et couleurs…"
+		// the bar: the other language, "Maladies et couleurs…"
 		$('#barLanguage').on('click', function () { $(window.GT_LANG === 'eng' ? '#LangSetterFr' : '#LangSetterEng').trigger('click'); });
 		$('#fh_edit_settings').on('click', function () { $('#dropdownView').removeClass('open'); $('#viewMenu').attr('aria-expanded', 'false'); });
 		$('#popFreeText').on('click', function () { pop('freetext'); });

@@ -11,12 +11,12 @@ async function test(name, fn) {
   catch (e) { fail++; console.log('FAIL ' + name + '\n     ' + (e.message || e).split('\n').slice(0, 4).join('\n     ')); }
 }
 
-// what can be seen: the parts of the page, the title, the footer, where the "Export ..." menu is
+// what can be seen: the parts of the page, the footer, where the "Export ..." menu is
 const shown = (page) => page.evaluate(() => {
   const vis = s => { const e = document.querySelector(s); return !!(e && e.offsetParent !== null && e.getBoundingClientRect().height > 0); };
   return {
     freetext: vis('#freeText'), table: vis('#dataTable'), pedigree: vis('#pedigrees'), story: vis('#story'),
-    title: vis('.jumbotron'), footer: vis('.footer'),
+    footer: vis('.footer'),
     exportUnderDrawing: !!document.querySelector('#pedigreeButtons #exportMenu'),
     exportVisible: vis('#export'),
     boxes: [...document.querySelectorAll('#viewPanel input[data-gt-view]')].map(i => i.getAttribute('data-gt-view') + (i.checked ? '+' : '-')).join(' '),
@@ -41,7 +41,7 @@ const personBox = (page, name) => page.evaluate(n => {
     const { ctx, page, errors } = await openTool(browser, url);
     await openMenu(page);
     const s = await shown(page);
-    assert.deepStrictEqual([s.freetext, s.table, s.pedigree, s.story, s.title, s.footer], [true, true, true, true, true, true], JSON.stringify(s));
+    assert.deepStrictEqual([s.freetext, s.table, s.pedigree, s.story, s.footer], [true, true, true, true, true], JSON.stringify(s));
     assert.strictEqual(s.boxes, 'freetext+ table+ pedigree+ story+');
     assert.strictEqual(s.draw, false);
     assert.ok(!s.exportUnderDrawing, 'the Export menu under the table');
@@ -58,7 +58,7 @@ const personBox = (page, name) => page.evaluate(n => {
     await page.uncheck('#viewPanel input[data-gt-view="story"]');
     assert.ok(await page.isVisible('#viewPanel'), 'the menu stays open while boxes are ticked');
     let s = await shown(page);
-    assert.deepStrictEqual([s.freetext, s.table, s.pedigree, s.story, s.title], [false, true, true, false, true], JSON.stringify(s));
+    assert.deepStrictEqual([s.freetext, s.table, s.pedigree, s.story], [false, true, true, false], JSON.stringify(s));
     await page.reload({ waitUntil: 'networkidle' });
     await page.waitForTimeout(1000);
     s = await shown(page);
@@ -75,7 +75,7 @@ const personBox = (page, name) => page.evaluate(n => {
     await closeMenu(page);
     await page.waitForTimeout(300);
     const s = await shown(page);
-    assert.deepStrictEqual([s.freetext, s.table, s.pedigree, s.story, s.title, s.footer], [false, false, true, false, false, false], JSON.stringify(s));
+    assert.deepStrictEqual([s.freetext, s.table, s.pedigree, s.story, s.footer], [false, false, true, false, false], JSON.stringify(s));
     assert.strictEqual(s.boxes, 'freetext- table- pedigree+ story-');
     assert.ok(s.exportUnderDrawing && s.exportVisible, 'the Export menu under the drawing');
     const m = await page.evaluate(() => ({
@@ -95,7 +95,7 @@ const personBox = (page, name) => page.evaluate(n => {
     await page.reload({ waitUntil: 'networkidle' });
     await page.waitForTimeout(1000);
     const r = await shown(page);
-    assert.ok(r.draw && !r.title && !r.table && r.pedigree, 'after reloading: ' + JSON.stringify(r));
+    assert.ok(r.draw && !r.table && r.pedigree, 'after reloading: ' + JSON.stringify(r));
     const after = await page.evaluate(() => ({ page: document.documentElement.scrollHeight, inner: innerHeight, svg: $('#pedigree > svg').height(), dh: gtView.drawingHeight() }));
     assert.ok(after.page <= after.inner, 'nothing to scroll after reloading: ' + JSON.stringify(after));
     assert.deepStrictEqual(errors, []);
@@ -125,7 +125,7 @@ const personBox = (page, name) => page.evaluate(n => {
     await closeMenu(page);
     await page.waitForTimeout(300);
     const s = await shown(page);
-    assert.ok(s.table && s.story && s.freetext && s.title && !s.exportUnderDrawing, JSON.stringify(s));
+    assert.ok(s.table && s.story && s.freetext && s.footer && !s.exportUnderDrawing, JSON.stringify(s));
     assert.match(await page.textContent('#story'), /fils/i);
     assert.deepStrictEqual(errors, []);
     await ctx.close();
@@ -137,7 +137,7 @@ const personBox = (page, name) => page.evaluate(n => {
     await page.check('#viewDrawMode');
     await page.check('#viewPanel input[data-gt-view="table"]');
     let s = await shown(page);
-    assert.ok(!s.draw && s.table && s.pedigree && !s.story && !s.freetext && s.title, 'the drawing mode left: ' + JSON.stringify(s));
+    assert.ok(!s.draw && s.table && s.pedigree && !s.story && !s.freetext && s.footer, 'the drawing mode left: ' + JSON.stringify(s));
     assert.ok(!s.exportUnderDrawing, 'the Export menu back under the table');
     // the pedigree hidden, a family loaded meanwhile, the pedigree shown again
     await page.uncheck('#viewPanel input[data-gt-view="pedigree"]');

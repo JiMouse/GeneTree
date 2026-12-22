@@ -164,99 +164,17 @@
 	<script src="js/preloader.js" defer></script>
 </head>
 
-<body>
+<body class="gt-tool">
 	<div class="se-pre-con"></div>
 	<script src="js/leave-warning.js" defer></script>
 
 	<script src="js/populate-text.js" defer></script>
-	<nav class="navbar navbar-default header">		
-		<div class="container-fluid">
-			<!-- Brand and toggle get grouped for better mobile display -->
-			<div class="navbar-header">
-				<button type="button" class="navbar-toggle collapsed" style="background-color:#002e5d;"
-					data-toggle="collapse" data-target="#bs-example-navbar-collapse-1" aria-expanded="false">
-					<span class="sr-only" style="background-color: #dbe9f5">Navigation</span>
-					<span class="icon-bar" style="background-color: #dbe9f5"></span>
-					<span class="icon-bar" style="background-color: #dbe9f5"></span>
-					<span class="icon-bar" style="background-color: #dbe9f5"></span>
-				</button>
-			</div>
-
-			<!-- Collect the nav links, forms, and other content for toggling -->
-			<div class="navbar-collapse collapse" id="bs-example-navbar-collapse-1" aria-expanded="false" style="height: 1px;">
-				<ul class="nav navbar-nav navbar-left">
-					<li class="dropdown" style="display:inline;">
-						<button class="dropdown btn" type='button' id="LangSetter" data-toggle="dropdown"
-							aria-haspopup="true" aria-expanded="false"
-							style="margin-bottom:0px;margin-top:8px;background-color: #002e5d;color: #dbe9f5">
-							<img id="LangSetterImg" alt="Français" src="/GeneTree/data/images/fr.svg">
-							<span id="LangSetterText" class="lang"></span>
-							<span class="caret"></span>
-						</button>
-						<div class="dropdown-menu" aria-labelledby="export"
-							style="width: 100% !important; min-width: 100%; max-width: 100%;padding:5px;background-color: #002e5d">
-							<button class="btn btn-block" type='button' id="LangSetterFr"
-								style="background-color: #002e5d;color: #dbe9f5">
-								<img alt="Français" src="/GeneTree/data/images/fr.svg">
-								<span>Fr</span>
-							</button>
-							<button class="btn btn-block" type='button' id="LangSetterEng"
-								style="background-color: #002e5d;color: #dbe9f5">
-								<img alt="Anglais" src="/GeneTree/data/images/eng.svg">
-								<span>Eng</span>
-							</button>
-						</div>
-					</li>
-				</ul>
-				<ul class="nav navbar-nav navbar-right">
-					<li>
-						<a class="headerlink" href="/GeneTree/" style="color:#dbe9f5">
-							<i class="fa fa-home"></i>&nbsp;&nbsp;<span id="home" class="lang"></span>
-						</a>
-					</li>
-					<li class="active">
-						<a class="headerlink" id="toolLink" href="/GeneTree/tool.html" style="color:#dbe9f5">
-							<i class="fa fa-sitemap"></i>&nbsp;&nbsp;<span id="nav_tool" class="lang"></span>
-						</a>
-					</li>
-					<li>
-						<a class="headerlink" id="userLink" href="/GeneTree/docs/patient.html" style="color:#dbe9f5">
-							<span id="user_friendly" class="lang"></span>
-						</a>
-					</li>
-					<li>
-						<a class="headerlink" id="genotreeLink" href="/GeneTree/genotree/tool.html" style="color:#dbe9f5">
-							<span id="genotree" class="lang"></span>
-						</a>
-					</li>
-					<li>
-						<a class="headerlink" id="guideLink" href="/GeneTree/docs/guide.html" style="color:#dbe9f5">
-							<i class="fa fa-info" aria-hidden="true"></i>&nbsp;&nbsp;
-							<span id="guide" class="lang"></span>
-						</a>
-					</li>
-					<li>
-						<a class="headerlink" id="aboutLink" href="/GeneTree/docs/about.html" style="color:#dbe9f5">
-							<span id="about" class="lang"></span>
-						</a>
-					</li>
-				</ul>
-			</div>
-		</div>
-	</nav>
-	<div class="jumbotron">
-		<div class="container gt-wide">
-			<div class='row'>
-				<div class="col-lg-9">
-					<i>
-						<h1 id="title" class="lang" style="margin-bottom:0px;"></h1>
-					</i>
-				</div>
-			</div>
-			<div class='row'>
-				<h2 id="subtitle" class="lang" style="margin-left:20px;"></h2>
-			</div>
-		</div>
+	<!-- the site's bar is not on this page: home, guide and language are in the bar of the tool below. These hold the
+	     language in use and change it (js/main.js, js/main_front.js); #barLanguage clicks them -->
+	<div hidden>
+		<img id="LangSetterImg" alt="Français" src="/GeneTree/data/images/fr.svg"><span id="LangSetterText" class="lang"></span>
+		<button type="button" id="LangSetterFr">Fr</button>
+		<button type="button" id="LangSetterEng">Eng</button>
 	</div>
 
 	<!-- gt-wide: the page uses the width of the screen (css/main.css) -->
@@ -266,7 +184,7 @@
 			<nav class="panel-heading gt-topbar">
 				<div class="container-fluid">
 					<ul class="nav navbar-nav form-inline">
-						<!-- drawing mode only: the bar of the site is hidden, its links are here (css/main.css, .gt-bar-only) -->
+						<!-- the links of the site's bar, which this page does not have -->
 						<li class="gt-bar-only">
 							<a id="barHome" class="btn btn-default lang" href="/GeneTree/"><i class="fa fa-home" aria-hidden="true"></i></a>
 							<a id="barGuide" class="btn btn-default lang" href="/GeneTree/docs/guide.html" target="_blank" rel="noopener"><i class="fa fa-info" aria-hidden="true"></i></a>

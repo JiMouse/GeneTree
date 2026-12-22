@@ -379,34 +379,33 @@ body.gt-hide-freetext [data-gt-section="freetext"],
 body.gt-hide-table [data-gt-section="table"],
 body.gt-hide-pedigree [data-gt-section="pedigree"],
 body.gt-hide-story [data-gt-section="story"] { display: none !important; }
-body.gt-view-draw .jumbotron,
 body.gt-view-draw .footer,
 body.gt-view-draw .gt-pedigree-heading { display: none !important; }
-/* one bar at the top (the bar of the site is hidden, its links are in this one), the drawing from one side of the
+/* the tool page has one bar at the top, with the links of the site's bar (home, guide, language) */
+body.gt-tool .panel:has(> .gt-topbar) { margin-bottom: 12px; }
+/* the drawing mode: the drawing from one side of the
    window to the other, the buttons of the exports in one line under it */
-body:not(.gt-view-draw) .gt-bar-only, #loadFileShort { display: none; }
-body.gt-view-draw .navbar.header, body.gt-view-draw .gt-page-only, body.gt-view-draw #loadFile { display: none !important; }
-body.gt-view-draw #loadFileShort { display: inline; }
-body.gt-view-draw { padding-top: 0; margin: 0; }
+body.gt-view-draw .gt-page-only, body.gt-tool #loadFile { display: none !important; }
+body.gt-tool { padding-top: 0; margin: 0; }
 /* the fills of the patterns, at the end of the page: no height to scroll to */
 body.gt-view-draw #patterns { position: absolute; top: 0; left: 0; width: 0; height: 0 !important; overflow: hidden; }
 body.gt-view-draw .container.gt-wide { max-width: none; padding: 0 8px; }
 body.gt-view-draw .container.gt-wide > .row { margin-left: 0; margin-right: 0; }
 body.gt-view-draw .container.gt-wide > .panel:first-child, body.gt-view-draw .panel:has(> .gt-topbar) { margin-bottom: 0; border: 0; box-shadow: none; }
-body.gt-view-draw .gt-topbar { margin: 0; padding: 6px 8px; min-height: 0; background: #fff; border: 0; }
-body.gt-view-draw .gt-topbar .container-fluid { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 0; padding: 0; }
-body.gt-view-draw .gt-topbar .container-fluid::before, body.gt-view-draw .gt-topbar .container-fluid::after { display: none; }
-body.gt-view-draw .gt-topbar .navbar-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 5px; margin: 0; }
-body.gt-view-draw .gt-topbar .navbar-nav > li { float: none; }
-body.gt-view-draw .gt-topbar .navbar-nav > li.gt-bar-only { display: flex; gap: 4px; }
-body.gt-view-draw .gt-topbar .btn, body.gt-view-draw .gt-topbar #file-selector { margin-right: 0 !important; }
+body.gt-tool .gt-topbar { margin: 0; padding: 6px 8px; min-height: 0; background: #fff; border: 0; }
+body.gt-tool .gt-topbar .container-fluid { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 0; padding: 0; }
+body.gt-tool .gt-topbar .container-fluid::before, body.gt-tool .gt-topbar .container-fluid::after { display: none; }
+body.gt-tool .gt-topbar .navbar-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 5px; margin: 0; }
+body.gt-tool .gt-topbar .navbar-nav > li { float: none; }
+body.gt-tool .gt-topbar .navbar-nav > li.gt-bar-only { display: flex; gap: 4px; }
+body.gt-tool .gt-topbar .btn, body.gt-tool .gt-topbar #file-selector { margin-right: 0 !important; }
 .gt-topbar .navbar-nav > li > a.btn { display: inline-block; padding: 6px 12px; line-height: 1.42857; }
 .gt-topbar .navbar-nav > li > a.btn-default, .gt-topbar .navbar-nav > li > a.btn-default:hover { color: #333; border: 1px solid #ccc; }
 body.gt-view-draw .gt-tree-area { padding: 0; gap: 8px; }
-body.gt-view-draw .gt-side { flex-basis: 360px; width: 360px; }
-body.gt-view-draw .gt-side .nm-editor { font-size: 14px; }
-body.gt-view-draw .gt-side .nm-field > span { font-size: 12px; }
-body.gt-view-draw .gt-side .nm-disease span { font-size: 13px; }
+body.gt-tool .gt-side { flex-basis: 360px; width: 360px; }
+body.gt-tool .gt-side .nm-editor { font-size: 14px; }
+body.gt-tool .gt-side .nm-field > span { font-size: 12px; }
+body.gt-tool .gt-side .nm-disease span { font-size: 13px; }
 /* a table that cannot be drawn: the message over the drawing, not above it */
 body.gt-view-draw .gt-drawing-message { position: relative; height: 0; min-height: 0; z-index: 6; }
 body.gt-view-draw .gt-drawing-message > div { position: absolute; top: 52px; left: 0; right: 0; pointer-events: none; }

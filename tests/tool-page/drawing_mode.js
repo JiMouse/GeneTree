@@ -35,29 +35,38 @@ async function test(name, fn) {
 
   await test('1. one bar, the drawing from side to side and at least 80 % of a laptop window, nothing to scroll', async () => {
     const t = await open(), { page } = t;
-    assert.ok(!(await page.isVisible('.navbar.header')) && await page.isVisible('#barHome') && await page.isVisible('#barGuide'));
+    assert.ok(await page.isVisible('#barHome') && await page.isVisible('#barGuide'));
     const b = await box(page, '#pedigree > svg'), bar = await box(page, '.gt-topbar');
     assert.ok(b.h >= 0.8 * 671 && b.w >= 1260, JSON.stringify(b));
     assert.ok(bar.h < 60, 'one line: ' + bar.h);
     assert.ok(await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight && document.documentElement.scrollWidth <= innerWidth));
     assert.ok((await box(page, '#pedigreeButtons')).bottom <= 671);
     await page.evaluate(() => gtView.set({ draw: false }));
-    assert.ok(await page.isVisible('.navbar.header') && !(await page.isVisible('#barHome')), 'the whole page keeps the bar of the site');
+    // the whole page: the same bar in one line, the free text right under it
+    const whole = await box(page, '.gt-topbar'), text = await box(page, '#freeTextTitle');
+    assert.ok(await page.isVisible('#barHome') && whole.h < 60 && text.y < 110, JSON.stringify([whole, text]));
+    assert.strictEqual(await page.locator('.navbar.header, .jumbotron').count(), 0);
     await end(t);
   });
-  await test('2. the symbols larger than on the page, the partners closer, the names under the symbols; back as before', async () => {
+  await test('2. large symbols, the partners close, the names under the symbols: the same on the whole page and in the drawing mode', async () => {
     const t = await open({ draw: false }), { page } = t;
     const m = () => page.evaluate(() => { const g = n => [...document.querySelectorAll('#pedigree .diagram > g')].find(g => g.__data__ && g.__data__.data.display_name === n);
       const r = g('Père').querySelector('path').getBoundingClientRect(), q = g('Mère').querySelector('path').getBoundingClientRect(), n = g('Mère').querySelector('.ped_name').getBoundingClientRect();
       return { size: r.width, gap: ((q.x + q.width / 2) - (r.x + r.width / 2)) / r.width, below: n.top >= q.bottom - 2 }; });
-    const page0 = await m();
+    const whole = await m();
     await page.evaluate(() => gtView.set({ draw: true })); await page.waitForTimeout(300);
-    const d = await m();
-    assert.ok(d.size >= 38 && d.size > page0.size * 1.25 && d.gap < 3.2 && d.below, JSON.stringify([page0, d]));
-    await page.evaluate(() => gtView.set({ draw: false })); await page.waitForTimeout(300);
-    const b = await m();
-    assert.ok(b.size < 31 && Math.abs(b.gap - page0.gap) < 0.1 && !b.below, JSON.stringify([page0, b]));
+    for (const d of [whole, await m()]) assert.ok(d.size >= 38 && d.gap < 3.2 && d.below, JSON.stringify(d));
     await end(t);
+  });
+  await test('2b. the page opened, in either mode: the family in the middle of the drawing', async () => {
+    for (const draw of [true, false]) {
+      const t = await open({ draw }), { page } = t;
+      await page.reload({ waitUntil: 'networkidle' }); await page.waitForTimeout(800);
+      const r = await page.evaluate(() => { const s = document.querySelector('#pedigree > svg').getBoundingClientRect(), p = [...document.querySelectorAll('#pedigree .diagram > g')].find(g => g.__data__ && g.__data__.data.proband).querySelector('path').getBoundingClientRect();
+        return { draw: gtView.drawMode(), off: Math.abs((p.x + p.width / 2) - (s.x + s.width / 2)), fits: gtZoom.fitsInView(opts) }; });
+      assert.ok(r.draw === draw && r.off < 5 && r.fits, JSON.stringify(r));
+      await end(t);
+    }
   });
   await test('3. the wheel zooms alone in the drawing mode; on the page it still needs Ctrl', async () => {
     const t = await open(), { page } = t;
