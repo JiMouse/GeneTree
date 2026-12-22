@@ -1,6 +1,6 @@
 ~Index: homme, Léo, retard psychomoteur, épilepsie, 5 ans, jumeau/jumelle dizygote
 +Sœur: Chloé, jumeau/jumelle dizygote
-+IMG: polymalformations
++IMG: 22 SA, polymalformations
 +FCS
 +Frère: Mathis, 2 ans
 ~Mère: 34 ans

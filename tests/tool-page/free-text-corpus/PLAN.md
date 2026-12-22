@@ -155,7 +155,7 @@ Les attendus du corpus suivent ces règles.
 - **D30. « Just / newly / recently diagnosed »** : l'âge actuel est l'âge au diagnostic (« His brother (60) was just diagnosed with prostate cancer » : 60 ans). Décidé le 22/12/2026.
 - **D31. Diagnostic suspecté chez le cas index** (« Li-Fraumeni suspected », « Suspect Rett/Angelman », « ?diabetes », NIPT à haut risque) : signalé, non saisi. D6 reste la règle pour un apparenté. Décidé le 22/12/2026.
 - **D32. Anomalie du fœtus** (« anatomy scan shows bilateral renal agenesis ») : pathologie de la ligne Grossesse, jamais du cas index ; le sexe du fœtus en commentaire. Décidé le 22/12/2026.
-- **D33. Motif d'une IMG** (« IMG à 22 SA pour trisomie 21 et cardiopathie », « IMG (trisomie 18) », « TOP at 19w for severe skeletal dysplasia ») : en commentaire de la ligne IMG, tel qu'il est écrit, en français comme en anglais ; ses signes HPO ne vont pas à la femme. Décidé le 22/12/2026.
+- **D33. Motif d'une IMG** (« IMG à 22 SA pour trisomie 21 et cardiopathie », « IMG (trisomie 18) », « TOP at 19w for severe skeletal dysplasia ») : en commentaire de la ligne IMG, tel qu'il est écrit, après le terme (« 22 SA, trisomie 21 et cardiopathie »), comme pour une MFIU, en français comme en anglais ; ses signes HPO ne vont pas à la femme. Décidé le 22/12/2026.
 - **D9, précision** : « in his 50s » : 50 ans ; « mid 40s » : 45 ; « late 40s » : 47. Confirmé le 22/12/2026.
 - **D5. Facteurs de risque** (« fumeur », « (tabac) ») : pas encore décidé ; aucun attendu ne les compte.
 
@@ -571,4 +571,4 @@ Limites : la famille du conjoint n'est pas dessinée ; les jumeaux d'une grosses
 
 ### 22/12/2026, motif d'une IMG (D33)
 
-Attendus des textes 63, 104 et 123 modifiés avant la correction (le motif en commentaire). « One TOP at 20w for fetal hydrops. Now 12w » : le motif va à l'IMG, et non à la grossesse en cours. `run.js` : une virgule entre parenthèses ne sépare plus deux détails dans un attendu.
+Attendus des textes 63, 104 et 123 modifiés avant la correction (le terme et le motif en commentaire). « One TOP at 20w for fetal hydrops. Now 12w » : le motif va à l'IMG, et non à la grossesse en cours. `run.js` : une virgule entre parenthèses ne sépare plus deux détails dans un attendu. L'âge de la femme à l'IMG (« une IMG à 30 ans ») n'est pas repris : il n'est plus pris pour son âge actuel.
