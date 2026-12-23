@@ -265,6 +265,7 @@
       childrenMap: childrenMap,
       systemMap: systemMap,
       getTrie: getTrie,
+      expressions: expressions,
       aliasMap: aliasMap,
       labelToItem: labelToItem,
       getAncestors: getAncestors,
@@ -307,6 +308,18 @@
 
   function getCatalog() {
     return _state.catalog;
+  }
+
+  // every name of a sign: those of HPO, then the expressions of data/hpo-expressions.txt
+  // (code '' for what is not a sign): [[code, name], …]
+  function getNames() {
+    if (!_state.catalog) return [];
+    var out = [], hpo = _state.catalog.hpo;
+    Object.keys(hpo).forEach(function (c) {
+      [hpo[c].en, hpo[c].fr].concat(hpo[c].sEn || [], hpo[c].sFr || []).forEach(function (n) { if (n) out.push([c, n]); });
+    });
+    _state.index.expressions.forEach(function (x) { x.phrases.forEach(function (p) { out.push([x.code, p.replace(/["«»]/g, '').trim()]); }); });
+    return out;
   }
 
   function getSystems(lang) {
@@ -764,6 +777,32 @@
     return rel > pat;
   }
 
+  var HEAD_RE = new RegExp('^[\\s>*+(-]*(?:(?:sa|son|la|le|une?) )?(?:' + REL + '|(?:atcd|antecedents?) (?:familiaux|maternels|paternels)|famille)\\b[^:,]{0,25}:');
+  function relativeAtHead(text, clause) { return HEAD_RE.test(words(text.slice(text.lastIndexOf('\n', clause.start) + 1, clause.end))); }
+
+  // present or excluded, of the patient or of a relative, sure or not: written on `f` ({start, end, check});
+  // `found`: the signs of the clause
+  function setContext(text, clause, head, f, found) {
+    var before = words(text.slice(clause.start, f.start)), after = words(text.slice(f.end, clause.end));
+    // "corps calleux non vu, hypotonie": the "non" belongs to the first sign
+    var masked = text.slice(clause.start, f.start);
+    found.forEach(function (o) {
+      if (o !== f && o.start >= clause.start && o.end <= f.start) masked = masked.slice(0, o.start - clause.start) + 'x'.repeat(o.end - o.start) + masked.slice(o.end - clause.start);
+    });
+    var neg = readNegation(words(masked), after);
+    f.status = neg.status;
+    f.isRelative = readRelative(before, after, head);
+    f.uncertain = neg.uncertain || UNCERTAIN_RE.test(before.split(',').pop()) || UNCERTAIN_POST_RE.test(after) || NOT_EXCLUDED_RE.test(after) || f.check || text[f.start - 1] === '?' || /^\s*\(?\?/.test(text.slice(f.end, f.end + 3));
+    return f;
+  }
+
+  // the same for a passage found by other means (js/hpo-suggest.js): {status, isRelative, uncertain}
+  function readContext(text, start, end, spans) {
+    var clause = splitIntoClauses(text).find(function (c) { return start >= c.start && start < c.end; }) || { start: start, end: end };
+    var f = setContext(text, clause, relativeAtHead(text, clause), { start: start, end: end }, spans || []);
+    return { status: f.status, isRelative: f.isRelative, uncertain: !!f.uncertain };
+  }
+
   // the same in English: "OFC -3 SD", "height below the 3rd centile", "2.5 SD below the mean", "walked at 24 months"
   var EN_ROW = { head: ['0000252', '0000256'], height: ['0004322', '0000098'], weight: ['0004325', '0004324'], birth: ['0001518', '0001520'] };
   var EN_WHAT = '\\b(ofc|hc|head circumference|height|ht|length|stature|birth weight|bw|weight|wt)\\b';
@@ -876,11 +915,9 @@
 
     var trie = _state.index.getTrie();
     var icOf = function (code) { return (_state.catalog.hpo[code] && _state.catalog.hpo[code].ic) || 0; };
-    var headRe = new RegExp('^[\\s>*+(-]*(?:(?:sa|son|la|le|une?) )?(?:' + REL + '|(?:atcd|antecedents?) (?:familiaux|maternels|paternels)|famille)\\b[^:,]{0,25}:');
 
     splitIntoClauses(clean).forEach(function (clause) {
-      var lineStart = clean.lastIndexOf('\n', clause.start) + 1;
-      var head = headRe.test(words(clean.slice(lineStart, clause.end)));
+      var head = relativeAtHead(clean, clause);
       var found = measuresOf(clause);
       var tokens = tokenizeClauseWithOffsets(clause.text, clause.start).filter(function (t) { return !t.isStop; });
       // the longest expression read along `seq` (places in `tokens`)
@@ -958,18 +995,7 @@
         i = end;
       }
 
-      found.forEach(function (f) {
-        var before = words(clean.slice(clause.start, f.start)), after = words(clean.slice(f.end, clause.end));
-        // "corps calleux non vu, hypotonie": the "non" belongs to the first sign
-        var masked = clean.slice(clause.start, f.start);
-        found.forEach(function (o) {
-          if (o !== f && o.start >= clause.start && o.end <= f.start) masked = masked.slice(0, o.start - clause.start) + 'x'.repeat(o.end - o.start) + masked.slice(o.end - clause.start);
-        });
-        var neg = readNegation(words(masked), after);
-        f.status = neg.status;
-        f.isRelative = readRelative(before, after, head);
-        f.uncertain = neg.uncertain || UNCERTAIN_RE.test(before.split(',').pop()) || UNCERTAIN_POST_RE.test(after) || NOT_EXCLUDED_RE.test(after) || f.check || clean[f.start - 1] === '?' || /^\s*\(?\?/.test(clean.slice(f.end, f.end + 3));
-      });
+      found.forEach(function (f) { setContext(clean, clause, head, f, found); });
       // the general sign goes when a more specific one is in the same clause, for the same person
       found.forEach(function (f) {
         var redundant = f.status === 'present' && found.some(function (o) {
@@ -1386,6 +1412,8 @@
     getDiseaseChecklist: getDiseaseChecklist,
     suggestDiseases: suggestDiseases,
     extractHpoFromText: extractHpoFromText,
+    readContext: readContext,
+    getNames: getNames,
     ensurePhenotype: ensurePhenotype,
     defaultPin: defaultPin,
     hasFreeColumn: hasFreeColumn,
