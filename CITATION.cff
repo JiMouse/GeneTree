@@ -1,0 +1,14 @@
+cff-version: 1.2.0
+message: "If you use GeneTree, please cite it as below."
+title: "GeneTree"
+type: software
+authors:
+  - family-names: Ravel
+    given-names: Jean-Marie
+    affiliation: "Clinical genetics department, CHRU de Nancy, France"
+version: 0.6.0
+date-released: 2026-12-23
+license: GPL-3.0
+url: "https://jimouse.github.io/GeneTree/"
+repository-code: "https://github.com/JiMouse/GeneTree"
+abstract: "Browser-based, bilingual (French, English) pedigree and family-history tool for clinical genetics, with CanRisk, HL7 FHIR R4 and GA4GH Phenopacket exports."

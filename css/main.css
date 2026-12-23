@@ -641,3 +641,24 @@ body .gt-pop #freeTextBlock, body .gt-pop #storyBlock { display: block !importan
 .gt-checks-panel li.gt-check-error { background: #fef2f2; border-color: #fecaca; }
 .gt-checks-panel li:hover { filter: brightness(.97); }
 .gt-checks-hint { margin: 6px 0 0; color: #64748b; }
+
+/* ---------- the foot of every page (js/site-footer.js) and the note on the data in the bar ---------- */
+.gt-footer { padding: 16px 20px 18px; text-align: center; font-size: 13px; line-height: 1.5; }
+.gt-footer p { max-width: 1000px; margin: 0 auto 4px; }
+.gt-footer .gt-footer-line { margin-top: 6px; }
+.footer.gt-footer a { color: #fff; text-decoration: underline; }
+.footer.gt-footer a:hover, .footer.gt-footer a:focus { color: #dbe9f5; }
+.gt-privacy, .gt-privacy:visited { color: #2f5d3a; font-size: 13px; white-space: nowrap; padding: 6px 4px; }
+.gt-topbar .navbar-nav > li > a.gt-privacy { display: inline-block; padding: 6px 4px; line-height: 1.42857; }
+.gt-topbar .navbar-nav > li > a.gt-privacy:hover, .gt-topbar .navbar-nav > li > a.gt-privacy:focus { background: none; color: #1d4026; text-decoration: underline; }
+/* the drawing mode has two buttons more, on one line on a laptop: the icons alone (their titles say the rest) */
+body.gt-view-draw .gt-privacy > span, body.gt-view-draw #demoMenuText { display: none; }
+#demoPanel { width: 300px; }
+/* links inside a paragraph: told from the text by more than their colour */
+.container p > a[target="_blank"], .gt-formats main p a { text-decoration: underline; }
+/* on a laptop, the bar stays on one line */
+@media (max-width: 1350px) {
+	.gt-privacy > span { display: none; }
+	body.gt-view-draw .gt-topbar .btn { padding-left: 9px; padding-right: 9px; }
+	body.gt-view-draw .gt-topbar .navbar-nav { column-gap: 3px; }
+}

@@ -39,7 +39,7 @@ $(document).ready(function(){
 	// The person shown: obj is a working copy of the table, index his/her row in it, before the row as it was when
 	// the box opened. "Sauvegarder" writes in the table, as it is then, only what the box changed.
 	var before = null, probandChanged = false, fromEditor = false;
-	var GENE_TESTS = ['brca1', 'brca2', 'palb2', 'atm', 'chek2', 'rad51d', 'rad51c', 'brip1'];
+	var GENE_TESTS = ['brca1', 'brca2', 'palb2', 'atm', 'chek2', 'rad51d', 'rad51c', 'brip1', 'bard1', 'hoxb13'];
 	var NO_BY_DEFAULT = ['ovary2', 'mast2'];	// lists without "-": "Non" unless said otherwise
 	var $info = $( "#supp_info" );
 	function clone(o) { return JSON.parse(JSON.stringify(o)); }
@@ -104,8 +104,8 @@ $(document).ready(function(){
 	// one tab at a time; the CanRisk and pathology tabs are for women only
 	function showTab(href) {
 		$('#info .hideTab').hide();
-		$('#tablist .current').removeClass("current custom-btn-light");
-		$('#tablist a[href="' + href + '"]').addClass('current custom-btn-light');
+		$('#tablist .current').removeClass("current custom-btn-light").attr('aria-selected', 'false');
+		$('#tablist a[href="' + href + '"]').addClass('current custom-btn-light').attr('aria-selected', 'true');
 		$('#info ' + href).show();
 	}
 	function showTabsFor(s) {
@@ -304,7 +304,9 @@ $(document).ready(function(){
 		GENE_TESTS.forEach(function(g) {
 			let type = $( '#'+g+'_gene_test' ).val(), result = $( '#'+g+'_gene_test_result' ).val();
 			if((type === 'S' || type === 'T') && (result === 'P' || result === 'N'))
-				me[g+'_gene_test'] = {'type': type, 'result': result};
+				me[g+'_gene_test'] = $.extend({'type': type, 'result': result},
+					// a homozygous carrier (HOXB13 of a CanRisk file), as long as the result is not changed
+					result === 'P' && me[g+'_gene_test'] && me[g+'_gene_test'].hom ? {hom: true} : {});
 			else
 				delete me[g+'_gene_test'];
 		});
@@ -555,6 +557,8 @@ $(document).ready(function(){
 	// "All the genes": S (searched) or T (direct test), negative; N: every result negative; reset: nothing
 	$('#select_all_gene_tests').on('change', function () {
 		var tests = $('#gene_test').find("select[name$='_gene_test']"), results = $('#gene_test').find("select[name$='_gene_test_result']");
+		// BARD1 and HOXB13 are not in the usual panel: each is filled in by itself (emptied with the others)
+		if(this.value !== 'reset') { tests = tests.not('[data-gt-extra-gene]'); results = results.not('[data-gt-extra-gene]'); }
 		var set = {S: ['S', 'N'], T: ['T', 'N'], N: [null, 'N'], reset: ['-', '-']}[this.value];
 		if(!set) return;
 		if(set[0] !== null) tests.val(set[0]).change();

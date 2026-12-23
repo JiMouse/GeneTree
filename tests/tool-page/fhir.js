@@ -20,9 +20,10 @@ const R = (id, name, sex, f, m, extra) => Object.assign({ FamID: '1', Name: name
   Affected: '1', Deceased: '0', Age: '', Yob: '', Option: '', Disease1: '', Age1: '', Disease2: '', Age2: '', Disease3: '', Age3: '' }, extra || {});
 const FAMILY = [
   R(1, 'Index', 'F', 2, 3, { proband: true, Yob: '1980', dbirth: '21/11/1980', Age: '46', Disease1: 'cancer_sein', Age1: '40', Disease2: 'cancer_ovaire', Age2: '45',
-    comment: 'BRCA1+', consultand: true, phenotype: { hpo: [{ id: 'HP:0001250', label: 'Seizure', observed: true }, { id: 'HP:0000252', label: 'Microcephaly', observed: false }], diseases: [] } }),
+    comment: 'BRCA1+', consultand: true, phenotype: { hpo: [{ id: 'HP:0001250', label: "Crises d'épilepsie", labelEn: 'Seizure', status: 'present' }, { id: 'HP:0000252', label: 'Microcéphalie', labelEn: 'Microcephaly', status: 'excluded' }],
+      diseases: [{ id: 'ORPHA:145', label: 'Syndrome HBOC', labelEn: 'HBOC syndrome', status: 'confirmed' }, { id: 'ORPHA:558', label: 'Syndrome de Marfan', labelEn: 'Marfan syndrome', status: 'suspected' }] } }),
   R(2, 'Père', 'M', 4, 5, { Deceased: '1', Age: '70', Disease1: 'cancer_prostate', Age1: '65' }),
-  R(3, 'Mère', 'F', 6, 7, { obligate: true }),
+  R(3, 'Mère', 'F', 6, 7, { obligate: true, Age: '72' }),
   R(4, 'Grand-Père pat', 'M', 0, 0), R(5, 'Grand-Mère pat', 'F', 0, 0, { Deceased: '1' }),
   R(6, 'Grand-Père mat', 'M', 0, 0), R(7, 'Grand-Mère mat', 'F', 0, 0),
   R(8, 'Frère', 'M', 2, 3, { Option: 'JumDZ' }), R(9, 'Demi-sœur', 'F', 10, 3), R(10, '', 'M', 0, 0),
@@ -53,16 +54,26 @@ const fmh = (b) => b.entry.map(e => e.resource).filter(r => r.resourceType === '
     assert.deepStrictEqual([patient.resourceType, patient.id, patient.gender, patient.birthDate], ['Patient', '1', 'female', '1980-11-21']);
     const all = fmh(b);
     assert.strictEqual(all.length, FAMILY.length);
-    assert.ok(all.every(r => r.patient.reference === 'Patient/1' && r.status === 'completed'));
+    // rules of the HL7 validator (tests/formats/): true UUIDs, the references are those of the entries
+    const urls = b.entry.map(e => e.fullUrl);
+    assert.ok(urls.every(u => /^urn:uuid:[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(u)) && new Set(urls).size === urls.length, urls.join());
+    assert.ok(all.every(r => r.patient.reference === urls[0] && r.status === 'completed'));
+    // the date of birth or the age, not both (fhs-1); an age is above 0 (age-1)
+    assert.ok(all.every(r => !(('ageAge' in r || 'ageString' in r) && 'bornDate' in r)));
+    assert.ok(all.every(r => [r.ageAge, r.deceasedAge, ...(r.condition || []).map(c => c.onsetAge)].every(a => !a || a.value > 0)));
+    assert.ok(!/example\.org/.test(JSON.stringify(b)));
     const index = all.find(r => r.id === '1'), father = all.find(r => r.id === '2'), aunt = all.find(r => r.id === '11');
     assert.deepStrictEqual(index.relationship.coding[0], { system: 'http://terminology.hl7.org/CodeSystem/v3-RoleCode', code: 'ONESELF', display: 'self' });
-    assert.deepStrictEqual(index.ageAge, { value: 46, unit: 'a', system: 'http://unitsofmeasure.org', code: 'a' });
+    assert.deepStrictEqual([index.bornDate, index.extension.find(e => /GeneTree\/fhir\/age$/.test(e.url)).valueDecimal], ['1980-11-21', 46]);
+    assert.deepStrictEqual(all.find(r => r.id === '3').ageAge, { value: 72, unit: 'a', system: 'http://unitsofmeasure.org', code: 'a' });
     assert.deepStrictEqual(index.condition[0].code.coding, [{ system: 'http://hl7.org/fhir/sid/icd-10', code: 'C50.9', display: 'Malignant neoplasm of breast, unspecified' }]);
     assert.strictEqual(index.condition[0].code.text, 'Cancer du sein');
     assert.strictEqual(index.condition[0].onsetAge.value, 40);
-    assert.deepStrictEqual(index.condition.map(c => c.code.text), ['Cancer du sein', "Cancer de l'ovaire", 'Seizure'], 'the excluded HPO sign not written');
+    assert.deepStrictEqual(index.condition.map(c => c.code.text), ['Cancer du sein', "Cancer de l'ovaire", "Crises d'épilepsie", 'Syndrome HBOC'], 'the excluded sign and the suspected disease not written');
     assert.deepStrictEqual(index.note, [{ text: 'BRCA1+' }]);
-    assert.deepStrictEqual(father.extension.map(e => e.url.replace(/^.*\//, '') + '=' + e.valueReference.reference), ['father=FamilyMemberHistory/4', 'mother=FamilyMemberHistory/5']);
+    const parentOf = r => r.extension.filter(e => /family-member-history-genetics-parent$/.test(e.url)).map(e => e.extension[0].valueCodeableConcept.coding[0].code + '=' +
+      b.entry.find(x => x.fullUrl === e.extension[1].valueReference.reference).resource.id);
+    assert.deepStrictEqual(parentOf(father), ['FTH=4', 'MTH=5']);
     assert.strictEqual(father.deceasedAge.value, 70);
     assert.ok(!('ageAge' in father) && !('deceasedBoolean' in father));
     assert.strictEqual(all.find(r => r.id === '5').deceasedBoolean, true);
@@ -76,7 +87,7 @@ const fmh = (b) => b.entry.map(e => e.resource).filter(r => r.resourceType === '
     const strip = rows => rows.map(r => { const o = Object.assign({}, r); if (o.Name === o.IndivID) o.Name = ''; return o; });
     const expected = FAMILY.map(r => {
       const o = JSON.parse(JSON.stringify(r));
-      if (o.phenotype) o.phenotype = { hpo: o.phenotype.hpo.filter(t => t.observed !== false), diseases: [] };
+      if (o.phenotype) o.phenotype = { hpo: o.phenotype.hpo.filter(t => t.status === 'present'), diseases: o.phenotype.diseases.filter(t => t.status === 'confirmed') };
       return o;
     });
     assert.deepStrictEqual(strip(back), expected);

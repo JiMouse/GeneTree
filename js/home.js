@@ -1,10 +1,10 @@
 // Home page (index.html): one box per tool, in French or English. Also the menu bar, the language
-// and the texts of phenotype.html and biometrie.html.
+// and the texts of phenotype.html, biometrie.html and docs/formats.html (the bar).
 //
 // The tool used to be the home page (/GeneTree/). Old links that carry a query or an anchor
 // (/GeneTree/?debug, /GeneTree/#…) are forwarded to it, before anything is drawn.
 (function () {
-	if (/(phenotype|biometrie)\.html$/.test(window.location.pathname)) return;
+	if (/(phenotype|biometrie|formats)\.html$/.test(window.location.pathname)) return;
 	if (window.location.search || window.location.hash) {
 		window.location.replace('tool.html' + window.location.search + window.location.hash);
 	}
@@ -44,8 +44,7 @@ var HOME_TEXT = {
 		card_about_label: 'À propos',
 		card_about_desc: 'Le projet, l\'équipe, les posters.',
 		card_github_desc: 'Code source et suivi des évolutions.',
-		home_privacy: 'Tout fonctionne dans le navigateur : aucune donnée n\'est envoyée ni conservée sur un serveur.',
-		home_footer: 'Jean-Marie Ravel · Service de Génétique Clinique · CHRU Nancy'
+		home_privacy: 'Tout fonctionne dans le navigateur : aucune donnée n\'est envoyée ni conservée sur un serveur.'
 	},
 	eng: {
 		home: 'Home',
@@ -80,8 +79,7 @@ var HOME_TEXT = {
 		card_about_label: 'About',
 		card_about_desc: 'The project, the team, the posters.',
 		card_github_desc: 'Source code and changes.',
-		home_privacy: 'Everything runs in the browser: no data is sent to or stored on any server.',
-		home_footer: 'Jean-Marie Ravel · Clinical Genetics Department · CHRU Nancy'
+		home_privacy: 'Everything runs in the browser: no data is sent to or stored on any server.'
 	}
 };
 

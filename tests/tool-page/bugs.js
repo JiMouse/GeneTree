@@ -1573,10 +1573,10 @@ test('53. CanRisk 4 file: loaded, with the risk factors, and written back; HOXB1
   const story = await page.textContent('#story');
   expect(['est de 6,5 g/j.', "n'est pas ménopausée.", 'a eu une ligature des trompes.'].every(t => story.includes(t)) && !/##/.test(story), story);
   const text = await canriskFile(page);
-  expect(/^##CanRisk 2\.0\n/.test(text) && ['first_live_birth=28', 'BMI=19.48', 'birads=b', 'height=168', 'TL=Y'].every(l => text.includes('\n##' + l + '\n')), text);
+  expect(/^##CanRisk 4\.0\n/.test(text) && ['first_live_birth=28', 'BMI=19.48', 'birads=b', 'height=168', 'TL=Y'].every(l => text.includes('\n##' + l + '\n')), text);
   await loadText(page, canrisk4('T:HET'), 'canrisk4.txt');
   const v4 = await canriskFile(page);
-  expect(/^##CanRisk 4\n/.test(v4) && canriskRow(v4, '2').length === 28 && canriskRow(v4, '2')[26] === 'T:P', v4);
+  expect(/^##CanRisk 4\.0\n/.test(v4) && canriskRow(v4, '2').length === 28 && canriskRow(v4, '2')[26] === 'T:HET', v4);
   await loadText(page, v4, 'again.txt');
   expect((await data(page)).length === 5 && !alerts.length, 'read again: ' + JSON.stringify(alerts));
 });
