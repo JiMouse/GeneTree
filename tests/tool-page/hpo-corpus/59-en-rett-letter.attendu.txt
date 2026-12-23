@@ -1,6 +1,7 @@
 + Loss of speech | Developmental regression
 + Stereotypical hand wringing | Stereotypical body rocking
-+ Intermittent hyperventilation | Breath-holding spell | Hyperventilation
++ Breath-holding spell
++ Hyperventilation | Intermittent hyperventilation
 + Microcephaly | Cessation of head growth
 + Bruxism
 + Broad-based gait

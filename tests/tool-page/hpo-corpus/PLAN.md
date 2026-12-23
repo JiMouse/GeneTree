@@ -18,6 +18,7 @@ Objet : reconnaître les signes classiques (« syndrome pyramidal », « syndrom
 | `r Seizure` | chez un apparenté |
 | `A \| B` | l'un ou l'autre |
 | `~ + A` | facultatif |
+| `p + A` | faute de frappe : proposée « à vérifier » (§8), ou lue |
 
 `node run.mjs -v 07` : détail d'un texte.
 
@@ -54,7 +55,7 @@ Attendus corrigés après mesure : 05 (DI du cousin facultative), 06 et 07 (sign
 - C10 : poids de naissance ≤ -2 DS → Small for gestational age.
 
 ## 6. Limites connues
-- « Crises » seul n'est pas lu (crise de migraine, de colère…).
+- « Crises » seul n'est pas lu (crise de migraine, de colère…), sauf « dans un contexte fébrile ».
 - Dysphasie, prééclampsie, diabète maternel, pharmacorésistance : pas de code HPO adapté dans le catalogue, non lus.
 - Fautes de frappe : non lues par les règles, proposées « à vérifier » (§8).
 - Anglais : « DD » et « LD » seuls, « 20/12 » (20 mois) ne sont pas lus.
@@ -101,5 +102,30 @@ Une expression ajoutée au dictionnaire sert tout de suite. Refaire l'entraînem
 
 ### Limites
 - Une négation autour d'un signe déjà négatif (« does not make eye contact ») se lit mal : l'étiquette « Négation dans la phrase » le rappelle.
-- Formulations très descriptives (« un gros vaisseau unique à cheval », « il bat des mains ») : souvent non proposées. À ajouter au dictionnaire.
+- Formulations très descriptives : souvent non proposées. Voir §9 avant d'allonger le dictionnaire.
 - Textes et dictionnaire de la même main : de vrais courriers donneront sans doute moins.
+
+## 9. Textes 44 à 61 corrigés, et ce que la correction apporte vraiment (23/12/2026)
+Les textes 44 à 61 ont rejoint le corpus : **638/638**. Environ 350 expressions de tous les jours ajoutées (« fuit le regard », « loose joints »).
+
+Deux lots de contrôle, inventés, dans `nouveaux/` : 62 à 73 écrits avant ces ajouts, 74 à 83 écrits avant la règle ci-dessous. Signes lus par les règles, premier passage :
+
+| Lot | Master | + 350 expressions | + adjectif après le verbe | Version finale (textes vus) |
+|---|---|---|---|---|
+| 62 à 73 | 40/102 | 40/102 | 45/102 (lot qui a inspiré la règle) | 49/102 |
+| 74 à 83 | 25/84 | 26/84 | **36/84** | 38/84 |
+
+**Allonger le dictionnaire à partir de quelques textes ne fait presque rien gagner sur un texte nouveau (+1 sur 186) ; une règle générale, oui (+10 sur 84).** Les expressions reconnues comme présentes dans le lot 62 à 73 n'ont pas été ajoutées exprès : le gain réel peut être un peu plus grand. Elles servent aussi à entraîner le modèle.
+
+Lectures fausses (statut faux ou signe en trop) sur ces deux lots : 12 avec master, 5 maintenant, toutes un signe voisin du bon (Gliome pour gliome du nerf optique). Propositions sur ces deux lots : 31 justes et 6 fausses avec master ; 19 justes et 1 fausse maintenant, une partie étant désormais lue par les règles. Signes lus ou proposés justes : 96, puis 106 sur 186.
+
+Règles ajoutées :
+1. **L'adjectif après le verbe** : « her chest is narrow », « la bouche est grande » se lisent comme « narrow chest », « grande bouche ».
+2. **Négation** : « no hernia, normal palate, flat feet » n'exclut ni ne met en doute les pieds plats ; « ne transpire pas et fait des fièvres » n'exclut plus la fièvre.
+3. **Apparentés** : « maman », « papa ».
+4. **Contexte** : crise dans un contexte fébrile ; kystes quand le rein est nommé avant ; rhabdomyomes quand le texte parle du cœur ; poids de naissance « (below the 3rd centile) », « 1600 g (< 3e percentile) ».
+5. **Pièges** : le prénom Amelia, « fits with », le type A d'une maladie quand le texte ne le dit pas, la cavité du septum pellucidum (visible : normale ; non visible : absente), « petit doigt », « chutes banales ».
+
+Modèle entraîné à nouveau avec ces expressions et les textes 44 à 61 ; seuil du filtre à 0,65.
+
+Attendus corrigés : 57 (« Audition normale » : la surdité est celle de la mère), 59 (apnées et hyperventilation, deux signes), 13 (« raideur des jambes » de la mère : spasticité acceptée), 76 (« menton petit » : Short chin accepté), 81 (Hand clenching facultatif). Fautes de frappe des textes 45, 48, 51, 53, 57 et 60 notées `p`.

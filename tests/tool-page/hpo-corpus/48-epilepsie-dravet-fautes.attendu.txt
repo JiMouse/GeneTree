@@ -6,5 +6,5 @@
 + Global developmental delay | Developmental regression | Developmental stagnation
 + Crouch gait
 + EEG with generalized epileptiform discharges | EEG with spike-wave complexes
-+ Hyperactivity | Attention deficit hyperactivity disorder
-+ Sleep disturbance
+p + Hyperactivity | Attention deficit hyperactivity disorder
+p + Sleep disturbance
