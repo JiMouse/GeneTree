@@ -1,0 +1,6 @@
+~Index: severe hypotonia
+~Mère: mild myotonia|myotonia, DMPK 400 CTG, 29 ans
++Grand-Père mat: cataracts (52 ans)
++Grand-Mère mat
+?+Oncle mat: cataracts|myotonia
+! One individual [*]

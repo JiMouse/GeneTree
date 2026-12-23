@@ -1,0 +1,6 @@
+~Index: homme, polycystic kidney disease (28 ans), 36 ans
+~Mère: polycystic kidney disease (40 ans)|cerebral aneurysm (53 ans), cerebral aneurysm (53 ans)|cerebral aneurysm|aneurysm (53 ans), décédé(e) (53 ans)
++Oncle mat: kidney transplantation (55)|polycystic kidney disease|kidney transplantation à 55 ans
++Grand-Père mat: kidney failure (49 ans), décédé(e) (49 ans)
++Grand-Mère mat
++Fils: 6 ans

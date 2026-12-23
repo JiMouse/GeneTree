@@ -1,0 +1,6 @@
+~Index: homme
+~Père: cancer colon (58 ans), décédé(e) (61 ans)
++Frère: cancer colon (46 ans)
++Sœur: cancer colon
++Grand-Mère pat: cancer colon
++Grand-Père pat

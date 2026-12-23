@@ -1,0 +1,5 @@
+~Index: homme, bilateral retinoblastoma|retinoblastoma, 2 ans
+~Père: unilateral retinoblastoma (3 ans)|retinoblastoma (3 ans), osteosarcoma (17 ans)
++Grand-Mère pat: unspecified cancer (35 ans)|cancer (35 ans), décédé(e) (35 ans)
++Grand-Père pat
++Sœur: 6 ans

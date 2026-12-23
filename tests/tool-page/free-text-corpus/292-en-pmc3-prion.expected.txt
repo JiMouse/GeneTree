@@ -1,0 +1,8 @@
+~Index: rapidly progressive dementia (55 ans)|progressive dementia (55 ans)|dementia (55 ans), décédé(e)|décédé(e) (56 ans)
+~Mère: dementia (60 ans)|dementia, décédé(e) (60 ans)
++Oncle mat: similar illness
++Grand-Père mat
++Grand-Mère mat
++Enfant: 30 ans
++Enfant: 27 ans
+! Two other family members [*]

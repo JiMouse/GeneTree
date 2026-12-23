@@ -1,0 +1,12 @@
+~Index: homme, Adam, SMA, hypotonia
++Sœur: Rose
+~Mère: Hannah
+~Père: David
++Oncle mat: décédé(e)
++Grand-Mère mat
++Grand-Père mat
++Grand-Mère pat
++Grand-Père pat
++Grand-oncle pat: décédé(e)
+?+Arrière-grand-mère pat
+?+Arrière-grand-père pat

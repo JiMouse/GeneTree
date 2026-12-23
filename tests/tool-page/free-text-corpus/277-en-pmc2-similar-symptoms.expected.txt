@@ -1,0 +1,4 @@
+~Index: chorea, HTT 44 CAG, 52 ans
+~Mère: similar symptoms, décédé(e) (61 ans)
++Sœur: similar symptoms, décédé(e) (49 ans)
+! uncle [*]

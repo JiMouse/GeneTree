@@ -1,0 +1,5 @@
+~Index: homme, global developmental delay, autism spectrum disorder, 6 ans
++Oncle mat: moderate intellectual disability|intellectual disability
+~Mère: premature ovarian insufficiency (34 ans)
++Grand-Mère mat: premature ovarian insufficiency (38 ans)
++Grand-Père mat

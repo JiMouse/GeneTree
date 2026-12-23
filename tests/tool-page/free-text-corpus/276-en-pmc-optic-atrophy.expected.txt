@@ -1,0 +1,9 @@
+~Index: homme, bilateral optic atrophy|optic atrophy, 28 ans
++Sœur: subclinical visual impairment|visual impairment
++Sœur: subclinical visual impairment|visual impairment
+~Mère: subclinical visual impairment|visual impairment
++Oncle mat: lost vision (20 ans)|vision loss (20 ans)
++Grand-Mère mat
++Grand-Père mat
++Enfant
++Enfant

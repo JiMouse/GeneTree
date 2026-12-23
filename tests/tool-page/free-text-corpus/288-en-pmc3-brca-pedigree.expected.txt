@@ -1,0 +1,6 @@
+~Index: cancer sein (38 ans), cancer sein2 (41 ans), BRCA2+, 42 ans
+~Mère: cancer sein (47 ans)
++Tante mat: cancer sein (50 ans)
++Tante mat: cancer sein (55 ans)
++Grand-Père mat: cancer pancréas (68 ans), décédé(e) (68 ans)
++Grand-Mère mat
