@@ -39,10 +39,14 @@ test('the passage given is that of the text, also after a correction; three choi
   }
   assert.equal(list[0].evidence, 'Ptosys bilatéral');
 });
+test('a sign already read: the next ones of the list are not proposed instead', () => {
+  assert.deepEqual(read('Crise convulsive. Durée de la crise : 3 minutes.'), []);
+});
 test('ordinary sentences: nothing proposed', () => {
   for (const text of ['Le grand-père maternel est décédé à 80 ans.', 'Je propose de revoir l’enfant dans un an.', 'Clarté nucale à 1,4 mm.',
     'Les reins sont de taille normale, le cervelet est de taille normale, marche normale.', 'Her father died of ovarian cancer at 60.', 'Seen in the epilepsy clinic.',
-    'Conclusion : poursuite de la rééducation, autonomie conservée.', 'Reconsulter en cas de convulsions ou de céphalées.', ''])
+    'Conclusion : poursuite de la rééducation, autonomie conservée.', 'Reconsulter en cas de convulsions ou de céphalées.',
+    'Régression complète des symptômes en trois jours.', 'Œdème jusqu’à mi-mollet, sonde posée aux urgences.', 'Présentation céphalique, clarté nucale mesurée, col court.', 'Murmure vésiculaire diminué.', ''])
     assert.deepEqual(read(text), [], text);
   const lines = file('scripts/hpo-suggest-not-signs.txt').split('\n').filter((l) => l && l[0] !== '#');
   const wrong = lines.filter((l) => read(l).length);
