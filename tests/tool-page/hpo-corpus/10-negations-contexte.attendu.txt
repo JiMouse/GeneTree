@@ -13,4 +13,4 @@
 ? Cardiomyopathy
 r Dementia
 ? Peripheral neuropathy
-~ - Organomegaly
+- Hepatosplenomegaly

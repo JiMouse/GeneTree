@@ -266,14 +266,16 @@
     typos.forEach(function (x) { push('typo', x.start, x.end, [x.id.slice(3)], x, 1); });
 
     if (S.weights && S.filter) {
-      var cands = candidates(fixed.text, again.spans);
+      var cands = candidates(fixed.text, again.spans.concat(again.aside || []));
       cands.forEach(function (c) { c.score = judge(c.features); });
       cands = cands.filter(function (c) { return c.score >= S.filter.threshold; }).sort(function (a, b) { return b.score - a.score || (b.end - b.start) - (a.end - a.start); });
       var kept = [];
       cands.forEach(function (c) {
         if (overlaps(kept, c)) return;
         kept.push(c);
-        push('model', c.start, c.end, c.list.map(function (x) { return x.code; }), E.readContext(fixed.text, c.start, c.end, again.spans), c.score);
+        var context = E.readContext(fixed.text, c.start, c.end, again.spans);
+        if (context.onlyIf || (/^(?:si|en cas d|if) /.test(norm(fixed.text.slice(c.start, c.end)) + ' '))) return;   // "reconsulter en cas de convulsions"
+        push('model', c.start, c.end, c.list.map(function (x) { return x.code; }), context, c.score);
       });
     }
     return out.sort(function (a, b) { return a.start - b.start; });
