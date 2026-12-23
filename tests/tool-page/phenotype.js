@@ -192,12 +192,12 @@ test('12. proposals to check: a typing mistake and another wording, ignored unti
   const site = url.replace(/tool\.html.*/, '');
   await page.goto(site + 'phenotype.html', { waitUntil: 'networkidle' }); await page.waitForSelector('#gtpFreeTextarea', { timeout: 15000 });
   const actp = (a, id, val) => page.click(`#phenotypePage [data-gtp-action="${a}"]` + (id ? `[data-id="${id}"]` : '') + (val ? `[data-val="${val}"]` : ''));
-  await page.fill('#gtpFreeTextarea', 'Scoliose. Ptosys bilatéral. Hyperractivité. Il fuit le regard.');
+  await page.fill('#gtpFreeTextarea', 'Scoliose. Ptosys bilatéral. Hyperractivité. Kystes du foie.');
   await page.waitForSelector('#gtpSuggestions', { timeout: 30000 });
   const rows = await page.$$eval('#gtpSuggestions .gtp-row', l => l.map(e => e.textContent));
   expect(rows.length === 3 && /Faute de frappe/.test(rows[0]) && /Hyperactivité/.test(rows[1]) && !/Faute de frappe/.test(rows[2]), JSON.stringify(rows));
   expect(await page.$$eval('#gtpSuggestions .gtp-on', l => l.length === 3 && l.every(e => e.dataset.val === 'off')), 'a proposal is chosen by itself');
-  expect(await page.$$eval('.gtp-hl-sugg', l => l.map(e => e.textContent).join('|')) === 'Ptosys bilatéral|Hyperractivité|fuit le regard', 'highlight: ' + await page.$$eval('.gtp-hl-sugg', l => l.map(e => e.textContent).join('|')));
+  expect(await page.$$eval('.gtp-hl-sugg', l => l.map(e => e.textContent).join('|')) === 'Ptosys bilatéral|Hyperractivité|Kystes du foie', 'highlight: ' + await page.$$eval('.gtp-hl-sugg', l => l.map(e => e.textContent).join('|')));
   await shot(page, '12-propositions');
   // nothing chosen: only the sign that was read goes in the record
   await actp('ext-apply'); await actp('copy-codes');

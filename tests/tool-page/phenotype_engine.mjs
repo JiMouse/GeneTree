@@ -203,6 +203,23 @@ const SENTENCES = [
   ['Scanned at 12 weeks of amenorrhea.', ''],
   ['Aménorrhée depuis 6 mois.', '+0000141'],
   ["Pas d'aménorrhée. Suivie à 8 semaines d'aménorrhée.", '-0000141'],
+  // the adjective after the verb: "narrow chest", "grande bouche" are the names of HPO
+  ['Her chest is narrow, her head is large.', '+0000774 +0000256'],
+  ["La bouche est grande. La voix n'est pas nasale.", '+0000154'],
+  ['His chest is not narrow. The head is of normal size.', ''],
+  // plain words, the organ named first, fever, first name, a normal finding that ends the negation
+  ['Il fuit le regard, bat des mains et ne fait pas de phrases.', '+0000817 +0100023 +0000750'],
+  ['Kidney scan: small cysts on both sides. Echocardiogram: several rhabdomyomas.', '+0000107 +0009729'],
+  ['Reins normaux, kystes du plexus choroïde.', '+0002190'],
+  ['Première crise à 5 mois dans un contexte fébrile.', '+0002373'],
+  ['No fits. This fits with the diagnosis.', '-0001250'],
+  ['Thank you for sending Amelia, 6 years. She had an interrupted aortic arch.', '+0011611'],
+  ['No hernia, normal palate, flat feet.', '-0100790 +0001763'],
+  ["Il ne transpire pas et fait des fièvres.", '+0001945'],
+  ["La cavité du septum pellucidum n'est pas visible.", '+0001331'],
+  ['Cavité du septum pellucidum visible, estomac en place.', ''],
+  ['La maman a une dépression.', 'r0000716'],
+  ['Birth weight 1.6 kg (below the 3rd centile).', '+0001518'], ['PN 1600 g (< 3e percentile). Taille au 25e percentile.', '+0001518'],
   // English letters: negation, doubt, relatives
   ['He has never had seizures.', '-0001250'],
   ['Bilateral ventriculomegaly, absent corpus callosum.', '+0002119 +0001274'],

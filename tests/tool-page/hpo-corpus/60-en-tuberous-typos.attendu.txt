@@ -3,8 +3,8 @@
 + Shagreen patch
 + Cardiac rhabdomyoma
 + Cortical tubers
-+ Subependymal nodules
-+ Hypsarrhythmia
+p + Subependymal nodules
+p + Hypsarrhythmia
 + Renal cyst | Multiple renal cysts
 + Delayed ability to sit | Motor delay | Global developmental delay
 ~ - Abnormal facial shape

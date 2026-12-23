@@ -6,5 +6,5 @@
 + Delayed closure of the anterior fontanelle | Persistent open anterior fontanelle | Wide anterior fontanel | Large fontanelles
 + Wormian bones
 + Femoral bowing | Bowing of the long bones
-+ Vertebral compression fracture
-- Hearing impairment
+p + Vertebral compression fracture
+r Hearing impairment
