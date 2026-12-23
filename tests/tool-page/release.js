@@ -117,7 +117,7 @@ const PAGES = ['index.html', 'tool.html', 'phenotype.html', 'biometrie.html', 'd
       await page.setInputFiles('#submitLoad', path.join(__dirname, '../formats/families/cas-limites-canrisk.json')); await page.waitForTimeout(900);
       const text = await save(page, '#save_canrisk_fromHot'), ids = text.split('\n').filter(l => !l.startsWith('##')).map(l => l.split('\t')[3]);
       assert.deepStrictEqual(ids, ['1', '2', '3', '4', '5', '6', '7', '9', '13']);
-      assert.ok(alerts.length === 1 && /Personne \(sexe \?\)/.test(alerts[0]) && !/FCS|Grossesse|Conjoint/.test(alerts[0]), alerts.join());
+      assert.ok(alerts.length === 1 && /Personne \(sexe \?\)/.test(alerts[0]) && /Sœur adoptée/.test(alerts[0]) && !/FCS|Grossesse|Conjoint/.test(alerts[0]), alerts.join());
       await page.setInputFiles('#submitLoad', { name: 'prs.txt', mimeType: 'text/plain', buffer: Buffer.from(text) }); await page.waitForTimeout(900);
       const again = await save(page, '#save_canrisk_fromHot');
       assert.ok(['##PRS_BC=alpha=0.45,zscore=1.12', '##PRS_OC=alpha=0.22,zscore=-0.3', '##Volpara=7.5'].every(l => again.split('\n').includes(l)), again);
@@ -125,6 +125,38 @@ const PAGES = ['index.html', 'tool.html', 'phenotype.html', 'biometrie.html', 'd
       await page.evaluate(() => { const r = JSON.parse(JSON.stringify(hot.getSourceData())); Object.assign(r[7], { Disease1: 'cancer_sein', Age1: '38' }); hot.loadData(r); tableTreeSync.toTree(); });
       alerts.length = 0; await page.evaluate(() => $('#save_canrisk_fromHot').click()); await page.waitForTimeout(400);
       assert.ok(alerts.length === 1 && /non conforme/.test(alerts[0]) && /sexe inconnu/.test(alerts[0]), alerts.join());
+      await ctx.close();
+    });
+    await test('9. CanRisk, adoption: an adopted relative is left out, the children kept; an adopted index case without the adoptive family, and said so', async () => {
+      const { ctx, page, alerts } = await openTool(browser, url, 'fr');
+      const R = (id, name, sex, f, m, more) => ({ FamID: '1', Name: name, IndivID: String(id), FathID: String(f), MothID: String(m), Sex: sex, Affected: '1', Deceased: '0', Age: '40', Yob: '1986', Option: '',
+        Disease1: '', Age1: '', Disease2: '', Age2: '', Disease3: '', Age3: '', ...more });
+      const family = (index, father) => [R(1, 'Cas', 'F', 2, 3, { proband: true, Option: index }), R(2, 'Papa', 'M', 4, 5, { Age: '70', Yob: '1956', Option: father }), R(3, 'Maman', 'F', 0, 0, { Age: '69', Yob: '1957', Disease1: 'cancer_sein', Age1: '50' }),
+        R(4, 'Papi', 'M', 0, 0, { Age: '90', Yob: '1936' }), R(5, 'Mamie', 'F', 0, 0, { Age: '90', Yob: '1936', Disease1: 'cancer_ovaire', Age1: '60' }), R(6, 'Fille', 'F', 7, 1, { Age: '10', Yob: '2016' }), R(7, 'Mari', 'M', 0, 0)];
+      const ids = async rows => {
+        alerts.length = 0;
+        await page.evaluate(r => { hot.loadData(r); tableTreeSync.toTree(); }, rows); await page.waitForTimeout(400);
+        return (await save(page, '#save_canrisk_fromHot')).split('\n').filter(l => !l.startsWith('##')).map(l => l.split('\t')).map(c => c[3] + ':' + c[4] + ':' + c[5]).sort();
+      };
+      // an adopted father: he and his daughter stay, his adoptive parents go
+      assert.deepStrictEqual(await ids(family('', 'Adopté')), ['1:2:3', '2:0:0', '3:0:0', '6:7:1', '7:0:0']);
+      assert.ok(alerts.length === 1 && /Mamie/.test(alerts[0]) && !/Papa|est adopté :/.test(alerts[0]), alerts.join());
+      assert.deepStrictEqual(await ids(family('Adopté', '')), ['1:0:0', '6:7:1', '7:0:0']);
+      assert.ok(alerts.length === 1 && /cas index est adopté/.test(alerts[0]) && /Maman/.test(alerts[0]) && /Mamie/.test(alerts[0]), alerts.join());
+      assert.strictEqual((await ids(family('', ''))).length, 7);
+      assert.strictEqual(alerts.length, 0);
+      await ctx.close();
+    });
+
+    await test('10. PED: who is affected (2), only suspected (0), the others (1)', async () => {
+      const { ctx, page } = await openTool(browser, url, 'fr');
+      const status = async demo => {
+        await page.evaluate(d => $(d).click(), demo); await page.waitForTimeout(1200);
+        return (await save(page, '#savePed')).trim().split('\r\n').map(l => l.split('\t')).map(c => c.length + ':' + c[1] + ':' + c[5]).join(' ');
+      };
+      assert.strictEqual(await status('#demoOnco'), '6:1:1 6:2:2 6:3:2 6:4:1 6:5:1 6:6:1 6:7:2 6:8:1 6:9:2 6:10:1 6:11:1 6:12:1');
+      assert.strictEqual(await status('#demoHpo'), '6:1:2 6:2:1 6:3:1');
+      assert.deepStrictEqual(await page.evaluate(() => [{ Disease1: 'Syndrome Kabuki (?)' }, { cancer_rein_diagnosis_age: '' }, { phenotype: { hpo: [{ status: 'excluded' }], diseases: [] } }].map(pedStatus)), ['0', '2', '1']);
       await ctx.close();
     });
     await browser.close();
