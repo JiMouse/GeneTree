@@ -161,12 +161,12 @@ Les attendus du corpus suivent ces règles.
 - **D35. Maladie hors des listes de l'outil, écrite avant « chez »** (« neuropathie sensitive chez le père ») : saisie telle qu'elle est écrite, sauf si les mots parlent d'autre chose (« vit chez sa mère », « bilan normal chez le père »). Confirmé le 23/12/2026.
 - **D36. « Deux parents 61 et 58 »** : le père, puis la mère, comme pour « parents (65 et 67 ans) ». Confirmé le 23/12/2026.
 - **D37. Âge du cas index dans un compte rendu** : celui qui est écrit avec son nom (« Mme G., 44 ans ») ; un autre âge écrit plus loin ne le remplace pas. Confirmé le 23/12/2026.
-- **D38. « Similar diseases », « similar symptoms »** (« her mother, brother and sister suffered from similar diseases ») : saisi tel qu'il est écrit, sans en déduire la maladie du cas index. À confirmer.
-- **D39. Nombre de répétitions** (« HTT gene analysis… 45 CAG repeats », « 45 répétitions CAG ») : en commentaire, avec le gène nommé avant (« HTT 45 CAG »). Aucune maladie n'en est déduite. À confirmer.
-- **D40. Couple raconté par ses enfants** (« Clara and Simon's first child, Peter, died… Their second son, Martin, was diagnosed with… ») : l'enfant malade est le cas index, le couple ses parents. À confirmer.
-- **D41. Deux conjoints présentés ensemble, chacun avec sa famille** (« Peter's brother… Laura's uncle… Peter and Laura met… ») : le premier nommé est le cas index ; la famille de l'autre est signalée. D29 reste la règle quand une grossesse est racontée. À confirmer.
-- **D42. Personne de la famille sans lien écrit** (« One individual presented with… This individual died at 44 ») : signalée, jamais donnée au cas index. À confirmer.
-- **D43. Anomalies d'un enfant mort-né** (« stillbirth at 28 weeks with multiple congenital anomalies ») : en commentaire de la ligne MFIU, comme D33 pour une IMG. À confirmer.
+- **D38. « Similar diseases », « similar symptoms »** (« her mother, brother and sister suffered from similar diseases ») : saisi tel qu'il est écrit, sans en déduire la maladie du cas index. Confirmé le 23/12/2026.
+- **D39. Nombre de répétitions** (« HTT gene analysis… 45 CAG repeats », « 45 répétitions CAG ») : en commentaire, avec le gène nommé avant (« HTT 45 CAG »). Aucune maladie n'en est déduite. Confirmé le 23/12/2026.
+- **D40. Couple raconté par ses enfants** (« Clara and Simon's first child, Peter, died… Their second son, Martin, was diagnosed with… ») : l'enfant malade est le cas index, le couple ses parents. Confirmé le 23/12/2026.
+- **D41. Deux conjoints présentés ensemble, chacun avec sa famille** (« Peter's brother… Laura's uncle… Peter and Laura met… ») : le premier nommé est le cas index ; la famille de l'autre est signalée. D29 reste la règle quand une grossesse est racontée. Confirmé le 23/12/2026.
+- **D42. Personne de la famille sans lien écrit** (« One individual presented with… This individual died at 44 ») : signalée, jamais donnée au cas index. Confirmé le 23/12/2026.
+- **D43. Anomalies d'un enfant mort-né** (« stillbirth at 28 weeks with multiple congenital anomalies ») : en commentaire de la ligne MFIU, comme D33 pour une IMG. Confirmé le 23/12/2026.
 - **D5. Facteurs de risque** (« fumeur », « (tabac) ») : pas encore décidé ; aucun attendu ne les compte.
 
 ## 8. Passages
