@@ -148,7 +148,28 @@ const PAGES = ['index.html', 'tool.html', 'phenotype.html', 'biometrie.html', 'd
       await ctx.close();
     });
 
-    await test('10. PED: who is affected (2), only suspected (0), the others (1)', async () => {
+    await test('10. BOADICEA: the same people as CanRisk (adoption, unknown sex, pregnancies), Ashkenazi ancestry, from both buttons', async () => {
+      const { ctx, page, alerts } = await openTool(browser, url, 'fr');
+      await page.setInputFiles('#submitLoad', path.join(__dirname, '../formats/families/cas-limites-canrisk.json')); await page.waitForTimeout(900);
+      const people = t => t.split(/\r?\n/).slice(2).filter(Boolean).map(l => l.split('\t')), canrisk = (await save(page, '#save_canrisk_fromHot')).split('\n').filter(l => !l.startsWith('##')).map(l => l.split('\t'));
+      for (const button of ['#exportBOADICEA', '#boadicea_download']) {
+        alerts.length = 0;
+        const rows = people(await save(page, button));
+        assert.deepStrictEqual(rows.map(c => c.slice(3, 7).join()).sort(), canrisk.map(c => c.slice(3, 7).join()).sort());
+        assert.ok(rows.every(c => c.length === 32) && rows.find(c => c[3] === '1')[16] === '1', JSON.stringify(rows[0]));
+        assert.deepStrictEqual(rows.filter(c => c[7] !== '0').map(c => c[3] + c[7]).sort(), ['11', '61']);
+        assert.ok(alerts.length === 1 && /BOADICEA enregistré/.test(alerts[0]) && /Sœur adoptée/.test(alerts[0]) && !/CanRisk/.test(alerts[0]), alerts.join());
+      }
+      // two pairs of identical twins: a character each, in both files
+      await page.setInputFiles('#submitLoad', path.join(__dirname, 'fixtures/layout/13-jumeaux.json')); await page.waitForTimeout(900);
+      for (const button of ['#exportBOADICEA', '#save_canrisk_fromHot']) {
+        const pairs = {}; (await save(page, button)).split(/\r?\n/).map(l => l.split('\t')).filter(c => /^[1-9A]$/.test(c[7])).forEach(c => { (pairs[c[7]] = pairs[c[7]] || []).push(c[4] + '+' + c[5]); });
+        assert.ok(Object.keys(pairs).length >= 2 && Object.values(pairs).every(p => p.length === 2 && p[0] === p[1]), button + JSON.stringify(pairs));
+      }
+      await ctx.close();
+    });
+
+    await test('11. PED: who is affected (2), only suspected (0), the others (1)', async () => {
       const { ctx, page } = await openTool(browser, url, 'fr');
       const status = async demo => {
         await page.evaluate(d => $(d).click(), demo); await page.waitForTimeout(1200);

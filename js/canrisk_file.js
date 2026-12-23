@@ -131,14 +131,30 @@ $(document).ready(function(){
 		};
 		return {people: kept, left: out.filter(told)};
 	};
+	// Identical twins: {name: the character of the pair, "1" to "9" then "A"}. The table marks every twin alike ("JumMZ"):
+	// a pair is two of them with the same parents. A third one, or one alone, is not accepted by the file.
+	canriskTwins = function(people) {
+		let pairs = {}, twin = {};
+		people.forEach(function(p) {
+			if(!p.mztwin || p.adopted_in) return;
+			let key = [p.father, p.mother, p.mztwin].join('|');
+			(pairs[key] = pairs[key] || []).push(p.name);
+		});
+		// sorted: the same character whatever the order of the people (a file read back)
+		Object.keys(pairs).filter(function(k) { return pairs[k].length > 1; }).sort().slice(0, 10).forEach(function(k, n) {
+			pairs[k].slice(0, 2).forEach(function(name) { twin[name] = '123456789A'.charAt(n); });
+		});
+		return twin;
+	};
 	// said once the file is saved: the people left out, who count in no risk, and what CanRisk will ask for before it
 	// computes (bws/pedigree.py: the age and the year of birth of the index case)
-	const tellAfterSaving = function(dataset) {
+	// format: "CanRisk", or "BOADICEA" (ExportBOADICEv4, js/main.js), which has the same rules
+	tellAfterSaving = function(dataset, format) {
 		let members = canriskMembers(dataset), index = members.people.find(function(p) { return p.proband; }), notes = [];
 		if(index && (wholeNumber(index.age) === '0' || yearOnly(index.yob) === '0')) notes.push(lang.canrisk_index_missing);
 		if(index && index.adopted_in) notes.push(lang.canrisk_index_adopted);
 		if(members.left.length) notes.push(lang.canrisk_left_out + '\n   - ' + members.left.map(function(p) { return p.display_name || p.name; }).join('\n   - '));
-		if(notes.length) alert(lang.canrisk_saved + '\n\n' + notes.join('\n\n'));
+		if(notes.length) alert((lang.canrisk_saved + '\n\n' + notes.join('\n\n')).replace(/CanRisk/g, format || 'CanRisk'));
 	};
 
 	// The CanRisk file, after the checks. The years of birth missing for deceased members are asked for, with an
@@ -190,16 +206,21 @@ $(document).ready(function(){
 	// Tool: the CanRisk download is blocked while a member with a cancer used by CanRisk
 	// (breast, ovary, prostate, pancreas) has no valid age (see canriskAgeErrors, main.js)
 	canrisk_check = function(dataset) {
-		let members = canriskMembers(dataset || []), errors = canriskAgeErrors(members.people);
-		// a cancer in someone of unknown sex would be lost: the sex is asked for
-		members.left.forEach(function(p) {
-			if(p.sex !== 'M' && p.sex !== 'F' && canriskCancers(p).length) errors.push(boadicea.sex_missing.replace('{name}', p.display_name || p.name));
-		});
+		let errors = canriskErrors(dataset);
 		if(errors.length) {
 			alert(boadicea.title_canrisk + '\n' + canriskAgeMessage(errors));
 			return false;
 		}
 		return true;
+	};
+	// one line per person at fault (for the BOADICEA file too, js/main.js)
+	canriskErrors = function(dataset) {
+		let members = canriskMembers(dataset || []), errors = canriskAgeErrors(members.people);
+		// a cancer in someone of unknown sex would be lost: the sex is asked for
+		members.left.forEach(function(p) {
+			if(p.sex !== 'M' && p.sex !== 'F' && canriskCancers(p).length) errors.push(boadicea.sex_missing.replace('{name}', p.display_name || p.name));
+		});
+		return errors;
 	};
 
 	// added to the first line of the CanRisk file: the surgery of the index case (both ovaries, both breasts removed)
@@ -308,12 +329,7 @@ $(document).ready(function(){
 		}
 		if(index) Object.keys(CANRISK_KEPT).forEach(function(k) { if(index[k]) out.push('##' + CANRISK_KEPT[k] + '=' + index[k]); });
 
-		// identical twins come in pairs, one character per pair ("1" to "9", "A"); a third one is not accepted
-		let pairs = {}, twin = {};
-		dataset.forEach(function(p) { if(p.mztwin) (pairs[p.mztwin] = pairs[p.mztwin] || []).push(p.name); });
-		Object.keys(pairs).filter(function(k) { return pairs[k].length > 1; }).slice(0, 10).forEach(function(k, n) {
-			pairs[k].slice(0, 2).forEach(function(name) { twin[name] = '123456789A'.charAt(n); });
-		});
+		let twin = canriskTwins(dataset);
 
 		let genes = canriskGenes(version);
 		out.push(['##FamID', 'Name', 'Target', 'IndivID', 'FathID', 'MothID', 'Sex', 'MZtwin', 'Dead', 'Age', 'Yob',
