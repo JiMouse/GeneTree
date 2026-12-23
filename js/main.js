@@ -810,8 +810,12 @@ function canriskAgeMessage(errors) {
     return boadicea.disease + '\n   - ' + errors.join('\n   - ');
 }
 
+// The people are those of the CanRisk file (canriskMembers, js/canrisk_file.js): BOADICEA refuses a whole file for a
+// pregnancy or a person of unknown sex, and someone adopted into the family has no blood link with it.
 function ExportBOADICEv4(JSONData) {
-    var arrData = typeof JSONData != 'object' ? JSON.parse(JSONData) : JSONData,
+    var family = typeof JSONData != 'object' ? JSON.parse(JSONData) : JSONData,
+        arrData = canriskMembers(family).people,
+        twins = canriskTwins(arrData),
         CSV = '',   
         row = "BOADICEA import pedigree file format 4.0",
         mainHeader = ["FamID","Name","Target","IndivID","FathID","MothID","Sex","MZTwin","Dead","Age","Yob","1stBrCa","2ndBrCa","OvCa","ProCa","PanCa"].join('\t'),
@@ -833,8 +837,9 @@ function ExportBOADICEv4(JSONData) {
             return (arrData[i].hasOwnProperty(key) ? (arrData[i][ key ] != '0' ? output : '0') : '0');
         }
 
-        let father = (arrData[i].hasOwnProperty('father') && !arrData[i].hasOwnProperty('noparents') ? arrData[i][ 'father' ] : '0'),
-            mother = (arrData[i].hasOwnProperty('mother')&& !arrData[i].hasOwnProperty('noparents') ? arrData[i][ 'mother' ] : '0'),
+        let withParents = !arrData[i].hasOwnProperty('noparents') && !arrData[i].adopted_in,
+            father = (arrData[i].hasOwnProperty('father') && withParents ? arrData[i][ 'father' ] : '0'),
+            mother = (arrData[i].hasOwnProperty('mother') && withParents ? arrData[i][ 'mother' ] : '0'),
             age = (arrData[i].age =="" || typeof(arrData[i].age)=="undefined" ? '0' : arrData[i].age),
             yob = (arrData[i].yob =="" || typeof(arrData[i].yob)=="undefined" ? '0' : arrData[i].yob),
             name= arrData[i]['display_name'],
@@ -871,13 +876,13 @@ function ExportBOADICEv4(JSONData) {
             father,
             mother,
             arrData[i]['sex'],
-            KeyStatus(i,'mztwin','1'),
+            twins[arrData[i].name] || '0',
             KeyStatus(i,'status','1'),
             age,
             yob];
 
         let row = rowInit.concat(rowDiseases);
-        row.push(KeyStatus(i,'Ashkn',arrData[i]['Ashkn']));
+        row.push(/^(1|true)$/.test(String(arrData[i].ashkenazi)) ? '1' : '0');
         
         // gene tests (type and result, 0 0 when untested) and the receptors of a breast cancer
         let p = arrData[i], gt = BOADICEA_GENES, rowTest = [];
@@ -902,7 +907,7 @@ function ExportBOADICEv4(JSONData) {
     }
 
     //members with a cancer used by CanRisk (breast, ovary, prostate, pancreas): valid age needed
-    let ageErrors = canriskAgeErrors(arrData);
+    let ageErrors = canriskErrors(family);
     if(ageErrors.length) warning += '\n' + canriskAgeMessage(ageErrors);
 
     if(warning!='') {
@@ -927,6 +932,7 @@ function ExportBOADICEv4(JSONData) {
     link.click();
     document.body.removeChild(link);
     }
+    tellAfterSaving(family, 'BOADICEA');
 }
 
 function getRow(obj, id) {
