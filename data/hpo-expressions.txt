@@ -448,7 +448,7 @@ HP:0000474 Thickened nuchal skin fold = pli nucal épais ; pli nucal épaissi ; 
 HP:0001188 Hand clenching = mains serrées ; poings serrés ; mains serrées en permanence ; mains fermées en permanence
 
 # Pièges
-PAS UN SIGNE = sclérose en plaques ; communication non verbale ; langage non verbal ; photosensibilité ; compétences non verbales ; échelle non verbale ; fentes palpébrales ; perte de poids maternelle ; tête ; crâne ; lampe à fente
+PAS UN SIGNE = sclérose en plaques ; communication non verbale ; langage non verbal ; photosensibilité ; compétences non verbales ; échelle non verbale ; fentes palpébrales ; perte de poids maternelle ; tête ; crâne ; lampe à fente ; semaines d'aménorrhée ; sem d'aménorrhée ; jours d'aménorrhée
 
 # English: Neurology
 HP:0001251 Ataxia = cerebellar signs ; cerebellar syndrome ; ataxic gait ; ataxic ; wide-based gait ; broad-based gait
@@ -613,4 +613,4 @@ HP:0001562 Oligohydramnios = low amniotic fluid ; reduced amniotic fluid
 HP:0003236 Elevated circulating creatine kinase activity = raised CK ; high CK ; elevated CPK ; raised CPK
 HP:0003128 Lactic acidosis = raised lactate with acidosis
 HP:0001903 Anemia = anaemic ; anemic
-PAS UN SIGNE = epilepsy clinic ; epilepsy panel ; epilepsy gene panel ; epilepsy centre ; epilepsy center ; epilepsy surgery ; epilepsy nurse ; seizure clinic ; autism clinic ; autism assessment ; autism unit ; learning disability team ; learning disability nurse ; hearing test ; memory clinic ; headache clinic
+PAS UN SIGNE = epilepsy clinic ; epilepsy panel ; epilepsy gene panel ; epilepsy centre ; epilepsy center ; epilepsy surgery ; epilepsy nurse ; seizure clinic ; autism clinic ; autism assessment ; autism unit ; learning disability team ; learning disability nurse ; hearing test ; memory clinic ; headache clinic ; weeks of amenorrhea ; weeks of amenorrhoea ; weeks amenorrhea ; weeks amenorrhoea ; days of amenorrhea ; days of amenorrhoea

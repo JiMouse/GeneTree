@@ -197,6 +197,12 @@ const SENTENCES = [
   ["Absence d'épilepsie. EEG : absences.", '-0001250 +0002121'],
   ['No seizures. Her brother has scoliosis.', '-0001250 r0002650'],
   ['Clarté nucale à 4.2 mm, taille à -2.5 DS.', '+0010880 +0004322'],                 // a point as the decimal mark
+  // the term of a pregnancy is not an amenorrhea
+  ["Vue à vingt-six semaines d'aménorrhée, hydramnios.", '+0001561'],
+  ["À 26 semaines et 3 jours d’aménorrhée. Terme : 12 sem. d'aménorrhée.", ''],
+  ['Scanned at 12 weeks of amenorrhea.', ''],
+  ['Aménorrhée depuis 6 mois.', '+0000141'],
+  ["Pas d'aménorrhée. Suivie à 8 semaines d'aménorrhée.", '-0000141'],
   // English letters: negation, doubt, relatives
   ['He has never had seizures.', '-0001250'],
   ['Bilateral ventriculomegaly, absent corpus callosum.', '+0002119 +0001274'],
