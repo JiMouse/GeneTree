@@ -1,6 +1,6 @@
 # Résultats du corpus texte libre
 
-`js/text-family.js` du 2026-12-23. 265/265 textes justes · personnes 2005/2005 (100 %) · détails 2486/2486 (100 %) · en trop 0 · signalés 61/61.
+`js/text-family.js` du 2026-12-23. 295/295 textes justes · personnes 2168/2168 (100 %) · détails 2678/2678 (100 %) · en trop 0 · signalés 75/75.
 
 | Texte | | Personnes | Détails | En trop | Signalés |
 |---|---|---|---|---|---|
@@ -196,9 +196,39 @@
 | 264-cr-polykystose-cousin | OK | 2/2 | 2/2 | 0 | 2/2 |
 | 265-cr-mere-de-sa-mere | OK | 4/4 | 3/3 | 0 |  |
 | 266-cr-pas-de-maladie | OK | 2/2 | 1/1 | 0 | 1/1 |
+| 267-en-pmc-similar-diseases | OK | 4/4 | 6/6 | 0 |  |
+| 268-en-pmc-ehr-sections | OK | 8/8 | 10/10 | 0 |  |
+| 269-en-pmc-couple-first-child | OK | 11/11 | 11/11 | 0 |  |
 | 27-neveux-accident | OK | 4/4 | 6/6 | 0 |  |
+| 270-en-pmc-degrees | OK | 4/4 | 6/6 | 0 | 1/1 |
+| 271-en-pmc-two-partners-named | OK | 2/2 | 4/4 | 0 | 1/1 |
+| 272-en-pmc-one-individual | OK | 0/0 | 0/0 | 0 | 2/2 |
+| 273-en-pmc-lynch-numbers | OK | 5/5 | 6/6 | 0 |  |
+| 274-en-pmc-consultands | OK | 4/4 | 2/2 | 0 | 1/1 |
+| 275-en-pmc-poi-respectively | OK | 5/5 | 7/7 | 0 |  |
+| 276-en-pmc-optic-atrophy | OK | 9/9 | 7/7 | 0 |  |
+| 277-en-pmc2-similar-symptoms | OK | 3/3 | 7/7 | 0 | 1/1 |
+| 278-en-pmc2-ehr-by-system | OK | 8/8 | 10/10 | 0 |  |
+| 279-en-pmc2-parents-named | OK | 10/10 | 9/9 | 0 |  |
 | 28-negations-cote | OK | 2/2 | 1/1 | 0 |  |
+| 280-en-pmc2-degrees-breast | OK | 5/5 | 4/4 | 0 |  |
+| 281-en-pmc2-uncle-and-cousin-numbers | OK | 5/5 | 7/7 | 0 |  |
+| 282-en-pmc2-consultands-losses | OK | 2/2 | 2/2 | 0 | 1/1 |
+| 283-en-pmc2-x-linked-respectively | OK | 6/6 | 6/6 | 0 | 1/1 |
+| 284-en-pmc2-mito-children | OK | 7/7 | 8/8 | 0 |  |
+| 285-en-pmc2-one-member | OK | 2/2 | 4/4 | 0 | 2/2 |
+| 286-en-pmc2-family-of-five-affected | OK | 6/6 | 10/10 | 0 |  |
+| 287-en-pmc3-ataxia-family | OK | 4/4 | 8/8 | 0 |  |
+| 288-en-pmc3-brca-pedigree | OK | 6/6 | 9/9 | 0 |  |
+| 289-en-pmc3-consanguineous-siblings | OK | 4/4 | 5/5 | 0 | 1/1 |
 | 29-genetique-bilateral | OK | 5/5 | 5/5 | 0 |  |
+| 290-en-pmc3-relatives-by-degree | OK | 6/6 | 6/6 | 0 |  |
+| 291-en-pmc3-teaching-couple | OK | 9/9 | 7/7 | 0 |  |
+| 292-en-pmc3-prion | OK | 7/7 | 7/7 | 0 | 1/1 |
+| 293-en-pmc3-stillbirth-couple | OK | 6/6 | 6/6 | 0 | 1/1 |
+| 294-en-pmc3-hocm-list | OK | 6/6 | 5/5 | 0 |  |
+| 295-en-pmc3-retinoblastoma | OK | 5/5 | 8/8 | 0 |  |
+| 296-en-pmc3-myotonic-anticipation | OK | 4/4 | 5/5 | 0 | 1/1 |
 | 30-petits-enfants-ambigu | OK | 4/4 | 0/0 | 0 | 1/1 |
 | 31-unions-du-cas-index | OK | 5/5 | 6/6 | 0 |  |
 | 32-monsieur-en-milieu-de-texte | OK | 4/4 | 6/6 | 0 |  |
