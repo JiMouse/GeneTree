@@ -110,6 +110,8 @@ var lang = {
     freeTextPreview:"Vérifiez avant d'ajouter (rien n'est encore modifié) :",
     freeTextDone:"Ajouté à l'arbre.",
     freeTextNew:"nouveau",
+    freeTextSee:"Voir ces mots dans le texte",
+    freeTextSeeHint:"Cliquez sur un élément pour voir d'où il vient dans le texte.",
     ft_reason_side:"côté paternel ou maternel ?",
     ft_reason_sex:"sexe à préciser",
     ft_reason_sibship:"plus de frères et sœurs cités que comptés : la personne index est-elle l\'une d\'elles ?",
