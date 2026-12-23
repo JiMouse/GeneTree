@@ -2,14 +2,18 @@
 // NN-name.txt + NN-name.attendu.txt: one sign per line, by its English HPO label:
 //   "+" present, "-" excluded, "?" to check, "r" of a relative; "a | b" either; "~" in front: optional.
 // A text named NN-en-name.txt is read as on the English page, the others as on the French one.
-// usage: node run.mjs [-v] [--nouveaux] [NN]
+// usage: node run.mjs [-v] [--nouveaux] [--propositions] [NN]
 //   --nouveaux   the texts of nouveaux/: written before any correction, to measure (not run by GitHub)
+//   --propositions   also what js/hpo-suggest.js proposes "à vérifier": the missing signs it finds, the wrong ones
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 const ROOT = new URL('../../../', import.meta.url), HERE = new URL(process.argv.includes('--nouveaux') ? './nouveaux/' : './', import.meta.url);
 await import(new URL('js/phenotype-core.js', ROOT));
 const E = globalThis.GeneTreePhenotype, cat = JSON.parse(readFileSync(new URL('data/phenotype-catalog.json', ROOT)));
 const words = new URL('data/hpo-expressions.txt', ROOT);
 E.setCatalog(cat, existsSync(words) ? readFileSync(words, 'utf8') : '');
+const S = process.argv.includes('--propositions') && await import(new URL('js/hpo-suggest.js', ROOT)) && globalThis.GeneTreeHpoSuggest;
+if (S) S.init(E, new Int8Array(readFileSync(new URL('data/hpo-suggest.bin', ROOT))), JSON.parse(readFileSync(new URL('data/hpo-suggest.json', ROOT))));
+const P = { first: 0, among: 0, wrong: 0, status: 0 };
 const byName = new Map(Object.entries(cat.hpo).map(([k, e]) => [e.en.toLowerCase(), k]));
 const args = process.argv.slice(2), v = args.includes('-v'), only = args.find((a) => /^\d+$/.test(a));
 let T = { want: 0, ok: 0, status: 0, miss: 0, extra: 0 };
@@ -31,9 +35,16 @@ for (const f of readdirSync(HERE).filter((f) => /^\d+.*\.txt$/.test(f) && !/atte
     else n.ok++;
   }
   for (const g of got) if (!used.has(g)) { n.extra++; out.push(`  en trop  ${g.st} ${g.name}   (${g.ev})`); }
+  if (S) for (const x of S.suggest(text, { lang: /^\d+-en-/.test(f) ? 'en' : 'fr' })) {
+    const codes = x.options.map((o) => o.code), w = want.find((y) => y.codes.includes(codes[0])) || want.find((y) => y.codes.some((c) => codes.includes(c)));
+    const first = w && w.codes.includes(codes[0]), st = x.isRelative ? 'r' : x.status === 'excluded' ? '-' : '+';
+    if (!w || (w.opt && !first)) P.wrong++; else if (!w.opt) { P[first ? 'first' : 'among']++; if (w.st !== st) P.status++; }
+    out.push(`  proposé  ${w ? (first ? 'juste ' : 'parmi 3') : 'FAUX  '} ${st} ${x.options[0].labelEn}   (${x.evidence}, ${x.kind} ${x.score.toFixed(2)})`);
+  }
   const req = want.filter((w) => !w.opt).length; T.want += req; for (const k in n) T[k] += n[k];
   console.log(`${n.status + n.miss + n.extra ? '✗' : '✓'} ${f.padEnd(38)} ${n.ok}/${req}  statut faux ${n.status}  manque ${n.miss}  en trop ${n.extra}`);
   if (v && out.length) console.log(out.join('\n'));
 }
 console.log(`\nTotal : ${T.ok}/${T.want} justes, ${T.status} statut faux, ${T.miss} manquants, ${T.extra} en trop`);
+if (S) console.log(`Propositions : ${P.first} justes, ${P.among} justes parmi les trois choix, ${P.wrong} fausses ; ${P.status} avec un statut faux`);
 process.exitCode = T.status + T.miss + T.extra ? 1 : 0;

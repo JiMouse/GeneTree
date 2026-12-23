@@ -120,7 +120,9 @@ node tests/tool-page/one_tool.js http://localhost:8000/GeneTree/tool.html
 
 `hpo-corpus/` holds 43 invented clinical texts, 14 of them in English (`NN-en-…`) (neurology, neurodevelopment, epilepsy, malformations, prenatal) with the signs expected: `node hpo-corpus/run.mjs -v` (run by GitHub on every pull request). New texts, to measure before correcting, go in `hpo-corpus/nouveaux/` (`--nouveaux`), not run by GitHub. Method, results and choices to validate in `hpo-corpus/PLAN.md`.
 
-`phenotype.js` drives the window (*Phénotype HPO*) in 10 tests: a sign saved in the table and on the drawing and undone by one Ctrl+Z, the signs of a disease consulted without adding it, the close diseases suggested only while none is recorded, a suspected disease drawn with "(?)" and removed for good, the other diseases and their ages kept, a free text applied twice, the phenotype kept after an edit on the drawing and in a saved file, the HPO mode and the menu of the drawing, the exports, the English window. Test 10 opens `phenotype.html`, the same window without a pedigree, from the home page.
+`hpo_suggest.mjs` (no browser) checks the proposals "à vérifier" of `js/hpo-suggest.js` in 6 tests: typing mistakes read by the rules once corrected, other wordings found by the trained model, the passage given, ordinary sentences with nothing proposed, few wrong proposals on the corpus, the rules left alone. `node hpo-corpus/run.mjs --propositions` (with `--nouveaux`) measures them.
+
+`phenotype.js` drives the window (*Phénotype HPO*) in 13 tests: a sign saved in the table and on the drawing and undone by one Ctrl+Z, the signs of a disease consulted without adding it, the close diseases suggested only while none is recorded, a suspected disease drawn with "(?)" and removed for good, the other diseases and their ages kept, a free text applied twice, the phenotype kept after an edit on the drawing and in a saved file, the HPO mode and the menu of the drawing, the exports, the English window. Test 10 opens `phenotype.html`, the same window without a pedigree, from the home page. Test 12: the proposals, ignored until chosen.
 
 `phenotype_letter.mjs` (no browser) checks the phenotype in the clinical history (`js/phenotype-letter.js`), in French and English: the sentence of each person, French articles and agreement, deceased people, brothers and sisters, a fetus, the codes; `--show` prints the texts. The box *Codes [HP] et [ORPHA]* is test 9 of `phenotype.js`.
 
@@ -154,6 +156,7 @@ node folder_csp.js http://localhost:8000/GeneTree/tool.html
 node voice.js http://localhost:8000/GeneTree/tool.html
 node phenotype_letter.mjs                                          # no browser
 node phenotype_engine.mjs                                          # no browser
+node hpo_suggest.mjs                                               # no browser
 node phenotype.js http://localhost:8000/GeneTree/tool.html
 node pregnancy_outcomes.js                                        # no browser
 node layout.js http://localhost:8000/GeneTree/tool.html            # --update to write a new reference, --only 07,13, --mode a4
