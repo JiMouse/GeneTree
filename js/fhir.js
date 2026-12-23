@@ -1,18 +1,23 @@
 // FHIR R4: the family as a Bundle of FamilyMemberHistory, written from the table and read back into it.
-// Brought from GenoTree, whose files it reads and writes
-// (the parents in the same extensions), with more of FHIR filled in:
+// Brought from GenoTree, whose files it still reads, with more of FHIR filled in, and checked with the validator of HL7
+// (tests/formats/):
 //   - each relative's relationship to the index case (v3-RoleCode: MTH, PGRFTH, MAUNT, NIECE, HSIS…),
 //     where GenoTree wrote REL for everyone;
 //   - the diseases with their ICD-10 code when the table's disease has one (js/icd10.js), the HPO signs and
 //     Orphanet diseases of the phenotype, the age at onset; the age, the age at death; the comment as a note;
-//   - the index case also as a Patient (sex, year or date of birth), which the FamilyMemberHistory point to.
+//   - the index case also as a Patient (sex, year or date of birth), which the FamilyMemberHistory point to;
+//   - the parents of each person in HL7's extension family-member-history-genetics-parent (GenoTree's was at
+//     example.org, an address that no validator accepts); the resources refer to each other by a UUID;
+//   - FHIR takes the date of birth or the age, not both (rule fhs-1): with a year of birth, the age is in GeneTree's
+//     extension "age", as of the "date" of the resource.
 // The disease keys of the table, and GeneTree's options (twins, pregnancies, adoption…), are kept in GeneTree's
-// own extensions, so that a file written here is read back as it was.
+// own extensions (defined in fhir/), so that a file written here is read back as it was.
 //
 //   gtFhir.toBundle(rows, env)    rows of the table -> Bundle (object)
 //   gtFhir.fromBundle(bundle, env) Bundle (object or text) -> rows of the table; throws if it is not a family
 //   gtFhir.relationship(rows, id)  the v3-RoleCode of a person, relative to the index case: {code, display}
-// env: {diseaseName(key) -> label, icd(key) -> {code, en} | null, diseaseKey(text) -> key of the table | null}
+// env: {diseaseName(key) -> label, icd(key) -> {code, en} | null, diseaseKey(text) -> key of the table | null,
+//       uuid() -> a new UUID (tests)}
 // Runs in the page (window.gtFhir) and in Node (module.exports), for tests/tool-page/fhir.js.
 (function (root, factory) {
 	if (typeof module === 'object' && module.exports) module.exports = factory();
@@ -22,7 +27,8 @@
 
 	var ROLE = 'http://terminology.hl7.org/CodeSystem/v3-RoleCode';
 	var GENDER = 'http://hl7.org/fhir/administrative-gender';
-	var PARENT = 'http://example.org/fhir/StructureDefinition/parent-relationship';	// GenoTree's, read by it
+	var PARENT = 'http://hl7.org/fhir/StructureDefinition/family-member-history-genetics-parent';
+	var OLD_PARENT = 'http://example.org/fhir/StructureDefinition/parent-relationship';	// GenoTree's and GeneTree's until 2026: read
 	var GT = 'https://jimouse.github.io/GeneTree/fhir/';								// GeneTree's own extensions
 	var ICD10 = 'http://hl7.org/fhir/sid/icd-10';
 	var HPO = 'http://human-phenotype-ontology.org';
@@ -107,7 +113,8 @@
 		var out = [];
 		for (var i = 1; i <= COLUMNS; i++) {
 			var d = str(row['Disease' + i]).trim();
-			if (d) out.push({key: d, age: str(row['Age' + i]).trim()});
+			// the same disease twice: "56, 62"
+			if (d) str(row['Age' + i]).split(',').forEach(function (a) { out.push({key: d, age: a.trim()}); });
 		}
 		Object.keys(row).forEach(function (k) {
 			if (!/_diagnosis_age$/.test(k) || k === 'approx_diagnosis_age') return;
@@ -125,13 +132,33 @@
 		return y ? y[0] : null;
 	}
 	function gender(sex) { return sex === 'M' ? 'male' : sex === 'F' ? 'female' : 'unknown'; }
-	function age(value) { var n = parseFloat(value); return isFinite(n) ? {value: n, unit: 'a', system: UCUM, code: 'a'} : null; }
+	// an age: a quantity, which FHIR wants above 0 (rule age-1); 0 is written in words
+	function setAge(res, field, value) {
+		var n = parseFloat(value);
+		if (!isFinite(n) || n < 0) return false;
+		if (n > 0) res[field + 'Age'] = {value: n, unit: 'a', system: UCUM, code: 'a'};
+		else res[field + 'String'] = '0 a';
+		return true;
+	}
+	function getAge(res, field) {
+		var a = res[field + 'Age'], t = /^\s*(\d+(?:\.\d+)?)/.exec(str(res[field + 'String']));
+		return a && isFinite(a.value) ? String(a.value) : t ? t[1] : '';
+	}
+	// the characters of an id: letters, digits, "-" and "."
+	function fhirId(id) { return str(id).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9.-]+/g, '-').slice(0, 64) || 'x'; }
+	function newUuid() {
+		var c = typeof crypto !== 'undefined' ? crypto : null;
+		if (c && c.randomUUID) return c.randomUUID();
+		return 'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g, function () { return Math.floor(Math.random() * 16).toString(16); });
+	}
 
 	function toBundle(rows, env) {
 		env = env || {};
 		var people = rows.filter(function (r) { return !isNoChildren(r); });
 		var index = people.filter(function (r) { return r.proband === true; })[0] || people.filter(function (r) { return str(r.IndivID) === '1'; })[0];
-		var pid = index ? str(index.IndivID) : 'unknown';
+		var pid = index ? fhirId(index.IndivID) : 'unknown';
+		var uuid = env.uuid || newUuid, now = new Date().toISOString(), patientUrl = 'urn:uuid:' + uuid(), url = {};
+		people.forEach(function (r) { url[str(r.IndivID)] = 'urn:uuid:' + uuid(); });
 		var label = function (k) { return (env.diseaseName && env.diseaseName(k)) || k.replace(/_/g, ' '); };
 		var entries = [];
 		if (index) {
@@ -139,48 +166,57 @@
 			var born = fhirDate(index);
 			if (born) patient.birthDate = born;
 			if (str(index.Deceased) === '1') patient.deceasedBoolean = true;
-			entries.push({fullUrl: 'urn:uuid:patient-' + pid, resource: patient});
+			entries.push({fullUrl: patientUrl, resource: patient});
 		}
 		people.forEach(function (r) {
 			var id = str(r.IndivID), rel = relationship(people, id);
 			var res = {
-				resourceType: 'FamilyMemberHistory', id: id, status: 'completed',
-				patient: {reference: 'Patient/' + pid},
+				resourceType: 'FamilyMemberHistory', id: fhirId(id), status: 'completed',
+				patient: index ? {reference: patientUrl} : {display: 'unknown'},
+				date: now,
 				name: str(r.Name) || id,
 				relationship: {coding: [{system: ROLE, code: rel.code, display: rel.display}]},
 				sex: {coding: [{system: GENDER, code: gender(r.Sex)}]},
 				extension: []
 			};
-			if (!zero(r.FathID)) res.extension.push({url: PARENT + '/father', valueReference: {reference: 'FamilyMemberHistory/' + str(r.FathID)}});
-			if (!zero(r.MothID)) res.extension.push({url: PARENT + '/mother', valueReference: {reference: 'FamilyMemberHistory/' + str(r.MothID)}});
+			var adopted = /^adopt/i.test(str(r.Option).trim());
+			[['FathID', adopted ? 'ADOPTF' : 'FTH', adopted ? 'adoptive father' : 'father'],
+			 ['MothID', adopted ? 'ADOPTM' : 'MTH', adopted ? 'adoptive mother' : 'mother']].forEach(function (x) {
+				var to = url[str(r[x[0]])];
+				if (!zero(r[x[0]]) && to) res.extension.push({url: PARENT, extension: [
+					{url: 'type', valueCodeableConcept: {coding: [{system: ROLE, code: x[1], display: x[2]}]}},
+					{url: 'reference', valueReference: {reference: to}}]});
+			});
 			if (str(r.Option).trim()) res.extension.push({url: GT + 'option', valueString: str(r.Option).trim()});
 			['consultand', 'carrier', 'obligate'].forEach(function (k) { if (r[k] === true) res.extension.push({url: GT + k, valueBoolean: true}); });
 			var born = fhirDate(r);
 			if (born) res.bornDate = born;
-			var a = age(r.Age);
-			if (str(r.Deceased) === '1') { if (a) res.deceasedAge = a; else res.deceasedBoolean = true; }
-			else if (a) res.ageAge = a;
+			if (str(r.Deceased) === '1') { if (!setAge(res, 'deceased', r.Age)) res.deceasedBoolean = true; }
+			else if (!born) setAge(res, 'age', r.Age);
+			else if (isFinite(parseFloat(r.Age))) res.extension.push({url: GT + 'age', valueDecimal: parseFloat(r.Age)});
 			var conditions = diseasesOf(r).map(function (d) {
 				var c = {code: {text: label(d.key)}, extension: [{url: GT + 'disease', valueString: d.key}]};
 				var icd = env.icd && env.icd(d.key);
 				if (icd) c.code.coding = [{system: ICD10, code: icd.code, display: icd.en}];
-				var o = age(d.age);
-				if (o) c.onsetAge = o;
+				setAge(c, 'onset', d.age);
 				return c;
 			});
 			var ph = r.phenotype || {};
-			(ph.hpo || []).filter(function (t) { return t && t.id && t.observed !== false; }).forEach(function (t) {
-				conditions.push({code: {coding: [{system: HPO, code: t.id, display: t.label}], text: t.label || t.id}});
+			// a condition is something the person has: an excluded sign, a disease excluded or only suspected are not written
+			(ph.hpo || []).filter(function (t) { return t && t.id && t.observed !== false && (t.status || 'present') === 'present'; }).forEach(function (t) {
+				conditions.push({code: {coding: [{system: HPO, code: t.id, display: t.labelEn || t.label}], text: t.label || t.labelEn || t.id}});
 			});
-			(ph.diseases || []).filter(function (t) { return t && t.id; }).forEach(function (t) {
-				conditions.push({code: {coding: [{system: ORPHA, code: String(t.id).replace(/^(?!ORPHA:)/, 'ORPHA:'), display: t.label || t.name}], text: t.label || t.name || t.id}});
+			(ph.diseases || []).filter(function (t) { return t && t.id && (t.status || 'confirmed') === 'confirmed'; }).forEach(function (t) {
+				conditions.push({code: {coding: [{system: ORPHA, code: String(t.id).replace(/^ORPHA:/i, ''), display: t.labelEn || t.label || t.name}], text: t.label || t.name || t.id}});
 			});
 			if (conditions.length) res.condition = conditions;
 			if (str(r.comment).trim()) res.note = [{text: str(r.comment).trim()}];
 			if (!res.extension.length) delete res.extension;
-			entries.push({fullUrl: 'urn:uuid:fmh-' + id, resource: res});
+			entries.push({fullUrl: url[id], resource: res});
 		});
-		return {resourceType: 'Bundle', type: 'collection', id: str(index && index.FamID) || '1', timestamp: new Date().toISOString(), entry: entries};
+		var famid = str(index && index.FamID) || '1';
+		return {resourceType: 'Bundle', id: fhirId(famid), identifier: {system: GT + 'family', value: famid}, type: 'collection',
+		        timestamp: now, entry: entries};
 	}
 
 	// ---------- reading ----------
@@ -188,13 +224,27 @@
 	function ext(res, url) {
 		return (res.extension || []).filter(function (e) { return e.url === url || (url.slice(-1) === '/' ? false : e.url.slice(-url.length) === url); })[0];
 	}
-	function ref(e) { return e && e.valueReference && str(e.valueReference.reference).replace(/^.*\//, ''); }
+	// the parent of a person: {father, mother}, as references. HL7's extension, else GenoTree's
+	function parentRefs(res) {
+		var out = {}, old = {father: ext(res, '/father'), mother: ext(res, '/mother')};
+		(res.extension || []).filter(function (e) { return e.url === PARENT; }).forEach(function (e) {
+			var type = ext(e, 'type'), to = ext(e, 'reference');
+			var code = str((((type && type.valueCodeableConcept) || {}).coding || [{}])[0].code);
+			var which = /FTH$|^ADOPTF$/.test(code) ? 'father' : /MTH$|^ADOPTM$/.test(code) ? 'mother' : null;
+			if (which && to && to.valueReference) out[which] = str(to.valueReference.reference);
+		});
+		['father', 'mother'].forEach(function (k) {
+			if (!out[k] && old[k] && old[k].valueReference) out[k] = str(old[k].valueReference.reference);
+		});
+		return out;
+	}
 
 	function fromBundle(bundle, env) {
 		env = env || {};
 		if (typeof bundle === 'string') bundle = JSON.parse(bundle);
 		if (!bundle || bundle.resourceType !== 'Bundle' || !Array.isArray(bundle.entry)) throw new Error('not a FHIR Bundle');
-		var res = bundle.entry.map(function (e) { return e && e.resource; })
+		var byUrl = {};		// fullUrl -> resource
+		var res = bundle.entry.map(function (e) { if (e && e.resource && e.fullUrl) byUrl[e.fullUrl] = e.resource; return e && e.resource; })
 			.filter(function (r) { return r && r.resourceType === 'FamilyMemberHistory'; });
 		if (!res.length) throw new Error('no FamilyMemberHistory in the FHIR Bundle');
 
@@ -206,7 +256,12 @@
 		res.forEach(function (r, i) { var id = str(r.id) || ('n' + i); r.__id = id; });
 		num[indexRes.__id] = '1';
 		res.forEach(function (r) { if (!num[r.__id]) num[r.__id] = String(next++); });
-		var famid = str(bundle.id) && !/^FHIR/i.test(bundle.id) ? str(bundle.id).slice(0, 20) : '1';
+		var idOf = function (reference) {
+			if (!reference) return null;
+			return byUrl[reference] ? byUrl[reference].__id : reference.replace(/^.*\//, '');
+		};
+		var family = bundle.identifier && bundle.identifier.system === GT + 'family' && str(bundle.identifier.value);
+		var famid = family || str(bundle.id) && !/^FHIR/i.test(bundle.id) ? str(bundle.id).slice(0, 20) : '1';
 
 		var rows = res.map(function (r) {
 			var code = (((r.sex || {}).coding || [])[0] || {}).code;
@@ -214,15 +269,15 @@
 			var row = {FamID: famid, Name: str(r.name) === r.__id ? '' : str(r.name), IndivID: num[r.__id], FathID: '0', MothID: '0',
 			           Sex: code === 'male' ? 'M' : code === 'female' ? 'F' : 'U', Affected: '1', Deceased: '0',
 			           Age: '', Yob: '', Option: ''};
-			var f = ref(ext(r, '/father')), m = ref(ext(r, '/mother'));
+			var parents = parentRefs(r), f = idOf(parents.father), m = idOf(parents.mother);
 			if (f && num[f]) row.FathID = num[f];
 			if (m && num[m]) row.MothID = num[m];
 			var born = str(r.bornDate || (r.bornPeriod && r.bornPeriod.start) || r.bornString);
 			var y = born.match(/^(\d{4})(?:-(\d{2})-(\d{2}))?/);
 			if (y) { row.Yob = y[1]; if (y[2]) row.dbirth = y[3] + '/' + y[2] + '/' + y[1]; }
 			if (r.deceasedBoolean === true || r.deceasedAge || r.deceasedDate || r.deceasedString) row.Deceased = '1';
-			var a = r.deceasedAge || r.ageAge;
-			if (a && isFinite(a.value)) row.Age = String(a.value);
+			var gtAge = ext(r, GT + 'age');
+			row.Age = getAge(r, 'deceased') || getAge(r, 'age') || (gtAge && gtAge.valueDecimal !== undefined ? String(gtAge.valueDecimal) : '');
 			var opt = ext(r, GT + 'option');
 			if (opt && opt.valueString) row.Option = opt.valueString;
 			['consultand', 'carrier', 'obligate'].forEach(function (k) { var e = ext(r, GT + k); if (e && e.valueBoolean) row[k] = true; });
@@ -232,15 +287,14 @@
 			(r.condition || []).forEach(function (c) {
 				var coding = (c.code && c.code.coding) || [], text = str(c.code && c.code.text);
 				var h = coding.filter(function (x) { return x.system === HPO || /^HP:\d+$/.test(str(x.code)); })[0];
-				if (h) { hpo.push({id: h.code, label: h.display || text, observed: true}); return; }
+				if (h) { hpo.push({id: h.code, label: text || h.display, labelEn: h.display || text, status: 'present'}); return; }
 				var o = coding.filter(function (x) { return x.system === ORPHA || /^ORPHA:/i.test(str(x.code)); })[0];
-				if (o) { orpha.push({id: str(o.code).replace(/^ORPHA:/i, ''), label: o.display || text}); return; }
+				if (o) { orpha.push({id: 'ORPHA:' + str(o.code).replace(/^ORPHA:/i, ''), label: text || o.display, labelEn: o.display || text, status: 'confirmed'}); return; }
 				var key = ext(c, GT + 'disease');
 				key = key && key.valueString;
 				if (!key && env.diseaseKey) key = env.diseaseKey(text) || coding.map(function (x) { return env.diseaseKey(x.code); }).filter(Boolean)[0];
 				if (!key) key = text || (coding[0] && (coding[0].display || coding[0].code)) || 'condition';
-				var on = c.onsetAge && isFinite(c.onsetAge.value) ? String(c.onsetAge.value) : '';
-				diseases.push({key: key, age: on});
+				diseases.push({key: key, age: getAge(c, 'onset')});
 			});
 			diseases.forEach(function (d, i) {
 				if (i < COLUMNS) { row['Disease' + (i + 1)] = d.key; row['Age' + (i + 1)] = d.age; }

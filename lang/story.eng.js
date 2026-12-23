@@ -115,6 +115,41 @@ function getPatho(obj, i,text_neg, text_pos) {
     return text;
   }
   
+  // What the index case's own fields say, as in French (story.fr.js): the receptors of the tumour, the risk factors
+  // of CanRisk, the positive genetic tests. " Sentence. Sentence."
+  function indexDetails(p) {
+    let who = dico.pronom[p.sex], poss = ({M: 'His', F: 'Her'})[p.sex] || 'Their', out = [], known = function (k) { return p[k] !== undefined && p[k] !== null && p[k] !== ''; };
+    let receptors = [['er', 'oestrogen receptor'], ['pr', 'progesterone receptor'], ['her2', 'HER2'], ['ck14', 'CK14'], ['ck56', 'CK5/6']]
+      .filter(function (r) { return /^[PN]$/.test(p[r[0] + '_bc_pathology']); })
+      .map(function (r) { return r[1] + (p[r[0] + '_bc_pathology'] === 'P' ? ' positive' : ' negative'); });
+    if (receptors.length) out.push('Breast tumour: ' + receptors.join(', '));
+    if (known('menarche')) out.push(who + ' was ' + p.menarche + ' at menarche');
+    if (known('first_birth')) out.push(who + ' was ' + p.first_birth + ' at the birth of the first child');
+    if (p.oc_use === 'N') out.push(who + ' has never taken the combined contraceptive pill');
+    else if (known('oc_use')) {
+      let use = String(p.oc_use).replace('<', '').split(':');
+      let years = lang['OC_yrs_radio' + use[1] + '_txt'] || (use[1] ? use[1] + (use[1] > 1 ? ' years' : ' year') : '');
+      out.push(who + ' has taken the combined contraceptive pill' + (use[0] === 'C' ? ' (within the last two years)' : '') + (years ? ' for ' + years.trim() : ''));
+    }
+    if (p.mht_use === 'N') out.push(who + ' has not taken hormone replacement therapy');
+    else if (known('mht_use')) out.push(who + ' has taken hormone replacement therapy' + (p.mht_use === 'F' ? ' (stopped more than five years ago)'
+      : p.mht_use_type ? (p.mht_use === 'E' ? ', oestrogen only' : '') + ' (within the last five years)' : '') + (known('mht_use_yrs') ? ', for ' + p.mht_use_yrs + ' years in total' : ''));
+    if (known('bmi')) out.push(poss + ' BMI is ' + p.bmi + ' kg/m²');
+    if (known('hgt')) out.push(poss + ' height is ' + p.hgt + ' cm');
+    if (known('wgt')) out.push(poss + ' weight is ' + p.wgt + ' kg');
+    if (known('hc')) out.push(poss + ' head circumference is ' + p.hc + ' cm');
+    if (known('alcohol')) out.push(poss + ' mean daily alcohol intake is ' + (isNaN(p.alcohol) ? p.alcohol : Math.round(p.alcohol * 10) / 10) + ' g');
+    if (p.menopause === 'N') out.push(who + ' is not menopausal');
+    else if (known('menopause')) out.push(who + ' was ' + p.menopause + ' at menopause');
+    if (known('mdensity')) out.push(poss + ' BI-RADS score (breast density) is "' + p.mdensity + '" (' + lang.mdensity[p.mdensity] + ')');
+    if (known('tl')) out.push(who + (p.tl === 'N' ? ' has not had' : ' has had') + ' a tubal ligation');
+    if (known('endo')) out.push(who + (p.endo === 'N' ? ' does not have' : ' has') + ' endometriosis');
+    let tests = ['brca1', 'brca2', 'palb2', 'atm', 'chek2', 'bard1', 'rad51d', 'rad51c', 'brip1', 'hoxb13']
+      .filter(function (g) { return p[g + '_gene_test'] && p[g + '_gene_test'].result === 'P'; }).map(function (g) { return g.toUpperCase() + '+'; });
+    if (tests.length) out.push('Genetic test: ' + tests.join(', '));
+    return out.map(function (t) { return ' ' + t + '.'; }).join('');
+  }
+
   function textIndex(obj, i){
       let result = {'index':'', 'child':'', 'fratrie':''},
           sex = obj[i].sex,
@@ -129,7 +164,9 @@ function getPatho(obj, i,text_neg, text_pos) {
           text_pos = " in the context of a ";
       if (hasSigns(obj[i])) text_neg = '';   // told by the sentence of the phenotype
       result.index += getPatho(obj, i,text_neg, text_pos)+'.';
-      if (obj[i].letter) result.index += ' ' + phenoText(obj[i], {subject: dico.pronom[sex], past: status == 'décés', also: result.index.indexOf(text_pos) > 0}) + '.';
+      let inContext = result.index.indexOf(text_pos) > 0;
+      result.index += indexDetails(obj[i]);
+      if (obj[i].letter) result.index += ' ' + phenoText(obj[i], {subject: dico.pronom[sex], past: status == 'décés', also: inContext}) + '.';
   
       //enfant & conjoint
       let text_child_neg = " " + dico.pronom[sex] + " has no children.";

@@ -58,6 +58,9 @@
 	<link rel="preload" href="js/fhir.js" as="script">
 	<link rel="preload" href="js/genotree-json.js" as="script">
 	<link rel="preload" href="js/checks.js" as="script">
+	<link rel="preload" href="js/demo.js" as="script">
+	<link rel="preload" href="js/version.js" as="script">
+	<link rel="preload" href="js/site-footer.js" as="script">
 	<link rel="preload" href="js/folder-storage.js" as="script">
 	<link rel="preload" href="js/phenotype-core.js" as="script">
 	<link rel="preload" href="js/phenotype-letter.js" as="script">
@@ -144,6 +147,9 @@
 	<script type="text/javascript" src="js/fhir.js" defer></script>
 	<script type="text/javascript" src="js/genotree-json.js" defer></script>
 	<script type="text/javascript" src="js/checks.js" defer></script>
+	<script type="text/javascript" src="js/demo.js" defer></script>
+	<script type="text/javascript" src="js/version.js" defer></script>
+	<script type="text/javascript" src="js/site-footer.js" defer></script>
 	<script type="text/javascript" src="js/folder-storage.js" defer></script>
 
 	<!-- HPO signs and Orphanet diseases of each person -->
@@ -351,7 +357,23 @@
 								<span><i class="fa fa-eraser" aria-hidden="true"></i></span>
 								<span id="resetText" class="lang"></span>
 							</button>
-							&nbsp;
+						</li>
+						<li>
+							<!-- invented families, to try the tool and its exports (js/demo.js) -->
+							<div class="dropdown" id="dropdownDemo" style="display:inline;">
+								<button id="demoMenu" class="btn btn-default dropdown-toggle lang" type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+									<i class="fa fa-flask" aria-hidden="true"></i> <span id="demoMenuText" class="lang"></span> <span class="caret"></span>
+								</button>
+								<div class="dropdown-menu gt-view-menu" id="demoPanel">
+									<button id="demoOnco" type="button" class="nm-btn nm-full"><span id="demoOncoText" class="lang"></span></button>
+									<p class="gt-view-hint"><span id="demoOncoHint" class="lang"></span></p>
+									<button id="demoHpo" type="button" class="nm-btn nm-full"><span id="demoHpoText" class="lang"></span></button>
+									<p class="gt-view-hint"><span id="demoHpoHint" class="lang"></span></p>
+								</div>
+							</div>
+						</li>
+						<li>
+							<a id="barPrivacy" class="gt-privacy lang" href="/GeneTree/docs/formats.html#donnees" target="_blank" rel="noopener"><i class="fa fa-lock" aria-hidden="true"></i> <span id="barPrivacyText" class="lang"></span></a>
 						</li>
 					</ul>
 				</div>
@@ -362,7 +384,7 @@
 			<div class="panel-heading" style="background-color: #dbe9f5;">
 				<h3>
 					<span id="freeTextTitle" class="lang"></span>
-					<span id="freeTextBeta" class="label label-warning" style="font-size: 50%; vertical-align: middle; margin-left: 8px;"><span id="freeTextBetaText" class="lang"></span> <span id="freeTextUpdated"></span></span>
+					<span id="freeTextBeta" class="label label-warning" style="font-size: 50%; background-color: #8a5300; vertical-align: middle; margin-left: 8px;"><span id="freeTextBetaText" class="lang"></span> <span id="freeTextUpdated"></span></span>
 				</h3>
 			</div>
 		</div>
@@ -540,32 +562,27 @@
 							<br>
 							<div class="row" style="padding-left: 5px;padding-right: 5px;">
 								<div id="tabs" class="ui-tabs ui-widget ui-widget-content custom-background-white">
-									<ul id="tablist"
+									<ul id="tablist" role="tablist"
 										class="ui-tabs-nav ui-helper-reset ui-helper-clearfix ui-widget-header custom-background-white">
-										<li role="tab" tabindex="0" class="ui-tabs-tab" aria-controls="cancer"
-											aria-labelledby="ui-id-1" aria-selected="true" aria-expanded="true">
-											<a href="#canrisk" class="btn btn-light current custom-btn-light"
-												role="button" tabindex="-1" class="ui-tabs-anchor custom-btn"
-												id="ui-id-1">
+										<li role="presentation" class="ui-tabs-tab">
+											<a href="#canrisk" id="ui-id-1" role="tab" aria-controls="canrisk" aria-selected="true" class="btn btn-light current custom-btn-light">
 												<span id="canRiskInfo" class="lang"></span>
 											</a>
 										</li>
-										<li role="tab" tabindex="-1" class="ui-tabs-tab" aria-controls="bc_pathology"
-											aria-labelledby="ui-id-2" aria-selected="false" aria-expanded="false">
-											<a href="#bc_pathology" tabindex="-1" class="btn btn-light" role="button"
-												id="ui-id-2">
+										<li role="presentation" class="ui-tabs-tab">
+											<a href="#bc_pathology" id="ui-id-2" role="tab" aria-controls="bc_pathology" aria-selected="false" class="btn btn-light">
 												<span id="anapath" class="lang"></span>
 											</a>
 										</li>
-										<li role="tab" tabindex="-1" class="ui-tabs-tab" aria-controls="gene_test"
-											aria-labelledby="ui-id-3" aria-selected="false" aria-expanded="false">
-											<a href="#gene_test" class="btn btn-light" role="button" tabindex="-1"
-												id="ui-id-3">
+										<li role="presentation" class="ui-tabs-tab">
+											<a href="#gene_test" id="ui-id-3" role="tab" aria-controls="gene_test" aria-selected="false" class="btn btn-light">
 												<span id="tests" class="lang"></span>
 											</a>
 										</li>
-										<li role="tab" tabindex="-1" class="ui-tabs-tab" aria-controls="neurodev" aria-labelledby="ui-id-4" aria-selected="false" aria-expanded="false">
-											<a href="#neurodev" class="btn btn-light" role="button" tabindex="-1" id="ui-id-4"><span id="neurodevTab" class="lang"></span></a>
+										<li role="presentation" class="ui-tabs-tab">
+											<a href="#neurodev" id="ui-id-4" role="tab" aria-controls="neurodev" aria-selected="false" class="btn btn-light">
+												<span id="neurodevTab" class="lang"></span>
+											</a>
 										</li>
 									</ul>
 									<div id="info" style="margin-top: 0.8em;">
@@ -582,7 +599,7 @@
 											</div>
 											<div class="row row-std">
 												<div class="col-sm-8 text-right field_label">
-													<label for="menarche" title="âge des premières règles">
+													<label for="menarche" id="tip_menarche" class="lang">
 														<span id="menarche_txt" class="lang"></span>
 													</label>
 												</div>
@@ -595,7 +612,7 @@
 
 											<div class="row row-std">
 												<div class="col-sm-8 text-right field_label">
-													<label for="parity" title="nombre d'enfants">
+													<label for="parity" id="tip_parity" class="lang">
 														<span id="parity_txt" class="lang"></span>
 													</label>
 												</div>
@@ -621,7 +638,7 @@
 
 											<div class="row row-std">
 												<div class="col-sm-8 text-right field_label">
-													<label for="oc_use" title="usage de contraception orale">
+													<label for="oc_use" id="tip_oc_use" class="lang">
 														<span id="oc_use_label_txt" class="lang"></span>
 													</label>
 												</div>
@@ -635,7 +652,7 @@
 											</div>
 											<div class="row row-std">
 												<div class="col-sm-8 text-right field_label">
-													<label for="mht_use" title="traitement hormonal substitutif">
+													<label for="mht_use" id="tip_mht_use" class="lang">
 														<span id="mht_use_txt" class="lang"></span>
 													</label>
 												</div>
@@ -650,7 +667,7 @@
 											</div>
 											<div class="row row-std">
 												<div class="col-sm-8 text-right field_label">
-													<label for="alcohol" title="consomation alcolique (en g/j)">
+													<label for="alcohol" id="tip_alcohol" class="lang">
 														<span id="alcohol_txt" class="lang"></span>
 													</label>
 												</div>
@@ -664,7 +681,7 @@
 											</div>
 											<div class="row row-std">
 												<div class="col-sm-8 text-right field_label">
-													<label for="menopause" title="âge de la ménopause">
+													<label for="menopause" id="tip_menopause" class="lang">
 														<span id="menopause_txt" class="lang"></span>
 													</label>
 												</div>
@@ -676,7 +693,7 @@
 											</div>
 											<div class="row row-std">
 												<div class="col-sm-8 text-right field_label">
-													<label for="mdensity" title="densité mammaire">
+													<label for="mdensity" id="tip_mdensity" class="lang">
 														<span id="mdensity_txt" class="lang"></span>
 													</label>
 												</div>
@@ -692,7 +709,7 @@
 											</div>
 											<div class="row row-std">
 												<div class="col-sm-8 text-right field_label">
-													<label for="tl" title="âge de la ligature des trompes">
+													<label for="tl" id="tip_tl" class="lang">
 														<span id="tl_txt" class="lang"></span>
 													</label>
 												</div>
@@ -707,7 +724,7 @@
 											</div>
 											<div class="row row-std">
 												<div class="col-sm-8 text-right field_label">
-													<label for="endo" title="endométriose">
+													<label for="endo" id="tip_endo" class="lang">
 														<span id="endo_txt" class="lang"></span>
 													</label>
 												</div>
@@ -748,7 +765,7 @@
 											style="display: none;">
 											<div class="row  row-std">
 												<div class="field_label col-md-8 text-right field_label">
-													<label for="er_bc_pathology">
+													<label for="er_bc_pathology" id="tip_er" class="lang">
 														<span id="er_bc_pathology_txt" class="lang"></span>
 													</label>
 												</div>
@@ -764,7 +781,7 @@
 											</div>
 											<div class="row  row-std">
 												<div class="field_label col-md-8 text-right field_label">
-													<label for="pr_bc_pathology">
+													<label for="pr_bc_pathology" id="tip_pr" class="lang">
 														<span id="pr_bc_pathology_txt" class="lang"></span>
 													</label>
 												</div>
@@ -780,7 +797,7 @@
 											</div>
 											<div class="row  row-std">
 												<div class="field_label col-md-8 text-right field_label">
-													<label for="her2_bc_pathology">HER2</label>
+													<label for="her2_bc_pathology" id="tip_her2" class="lang">HER2</label>
 												</div>
 												<div class="field col-md-4">
 													<select name="her2_bc_pathology" class="form-control valid"
@@ -794,7 +811,7 @@
 											</div>
 											<div class="row  row-std">
 												<div class="field_label col-md-8 text-right field_label">
-													<label for="ck14_bc_pathology">
+													<label for="ck14_bc_pathology" id="tip_ck14" class="lang">
 														<span id="ck14_bc_pathology_txt" class="lang"></span>
 													</label>
 												</div>
@@ -810,7 +827,7 @@
 											</div>
 											<div class="row  row-std">
 												<div class="field_label col-md-8 text-right field_label">
-													<label for="ck56_bc_pathology">
+													<label for="ck56_bc_pathology" id="tip_ck56" class="lang">
 														<span id="ck56_bc_pathology_txt" class="lang"></span>
 													</label>
 												</div>
@@ -860,7 +877,7 @@
 												</div>
 											</div>
 											<div class="row row-std">
-												<div class="field_label col-lg-4 text-right"><label id="brca1_gene_lbl" for="brca1_gene_test"><i>BRCA1</i></label>
+												<div class="field_label col-lg-4 text-right"><label id="brca1_gene_lbl" class="lang" for="brca1_gene_test"><i>BRCA1</i></label>
 												</div>
 												<div class="field col-lg-4">
 													<select name="brca1_gene_test" class="form-control valid"
@@ -882,7 +899,7 @@
 												</div>
 											</div>
 											<div class="row row-std">
-												<div class="field_label col-lg-4 text-right"><label id="brca2_gene_lbl" for="brca2_gene_test"><i>BRCA2</i></label></div>
+												<div class="field_label col-lg-4 text-right"><label id="brca2_gene_lbl" class="lang" for="brca2_gene_test"><i>BRCA2</i></label></div>
 												<div class="field col-lg-4"><select name="brca2_gene_test"
 														class="form-control valid" id="brca2_gene_test"
 														aria-invalid="false">
@@ -901,7 +918,7 @@
 													</select></div>
 											</div>
 											<div class="row row-std">
-												<div class="field_label col-lg-4 text-right"><label id="palb2_gene_lbl" for="palb2_gene_test"><i>PALB2</i></label></div>
+												<div class="field_label col-lg-4 text-right"><label id="palb2_gene_lbl" class="lang" for="palb2_gene_test"><i>PALB2</i></label></div>
 												<div class="field col-lg-4"><select name="palb2_gene_test"
 														class="form-control valid" id="palb2_gene_test"
 														aria-invalid="false">
@@ -920,7 +937,7 @@
 													</select></div>
 											</div>
 											<div class="row row-std">
-												<div class="field_label col-lg-4 text-right"><label id="chek2_gene_lbl" for="chek2_gene_test"><i>CHEK2</i></label></div>
+												<div class="field_label col-lg-4 text-right"><label id="chek2_gene_lbl" class="lang" for="chek2_gene_test"><i>CHEK2</i></label></div>
 												<div class="field col-lg-4"><select name="chek2_gene_test"
 														class="form-control valid" id="chek2_gene_test"
 														aria-invalid="false">
@@ -939,7 +956,7 @@
 													</select></div>
 											</div>
 											<div class="row row-std">
-												<div class="field_label col-lg-4 text-right"><label id="atm_gene_lbl" for="atm_gene_test"><i>ATM</i></label></div>
+												<div class="field_label col-lg-4 text-right"><label id="atm_gene_lbl" class="lang" for="atm_gene_test"><i>ATM</i></label></div>
 												<div class="field col-lg-4"><select name="atm_gene_test"
 														class="form-control valid" id="atm_gene_test"
 														aria-invalid="false">
@@ -958,7 +975,7 @@
 													</select></div>
 											</div>
 											<div class="row row-std">
-												<div class="field_label col-lg-4 text-right"><label id="rad51d_gene_lbl" for="rad51d_gene_test"><i>RAD51D</i></label></div>
+												<div class="field_label col-lg-4 text-right"><label id="rad51d_gene_lbl" class="lang" for="rad51d_gene_test"><i>RAD51D</i></label></div>
 												<div class="field col-lg-4"><select name="rad51d_gene_test"
 														class="form-control valid" id="rad51d_gene_test"
 														aria-invalid="false">
@@ -977,7 +994,7 @@
 													</select></div>
 											</div>
 											<div class="row row-std">
-												<div class="field_label col-lg-4 text-right"><label id="rad51c_gene_lbl" for="rad51c_gene_test"><i>RAD51C</i></label></div>
+												<div class="field_label col-lg-4 text-right"><label id="rad51c_gene_lbl" class="lang" for="rad51c_gene_test"><i>RAD51C</i></label></div>
 												<div class="field col-lg-4"><select name="rad51c_gene_test"
 														class="form-control valid" id="rad51c_gene_test"
 														aria-invalid="false">
@@ -996,7 +1013,7 @@
 													</select></div>
 											</div>
 											<div class="row row-std">
-												<div class="field_label col-lg-4 text-right"><label id="brip1_gene_lbl" for="brip1_gene_test"><i>BRIP1</i></label></div>
+												<div class="field_label col-lg-4 text-right"><label id="brip1_gene_lbl" class="lang" for="brip1_gene_test"><i>BRIP1</i></label></div>
 												<div class="field col-lg-4"><select name="brip1_gene_test"
 														class="form-control valid" id="brip1_gene_test"
 														aria-invalid="false">
@@ -1007,6 +1024,45 @@
 													</select></div>
 												<div class="field col-lg-4"><select name="brip1_gene_test_result"
 														class="form-control valid" id="brip1_gene_test_result" aria-labelledby="brip1_gene_lbl result"
+														aria-invalid="false">
+														<option value="-">-</option>
+														<option value="0" class="lang lang-unknown"></option>
+														<option value="P" class="lang lang-pos"></option>
+														<option value="N" class="lang lang-neg"></option>
+													</select></div>
+											</div>
+											<!-- two more genes of the CanRisk file (version 4), out of "all the genes" above: not in the usual panel -->
+											<div class="row row-std">
+												<div class="field_label col-lg-4 text-right"><label id="bard1_gene_lbl" class="lang" for="bard1_gene_test"><i>BARD1</i></label></div>
+												<div class="field col-lg-4"><select name="bard1_gene_test" data-gt-extra-gene
+														class="form-control valid" id="bard1_gene_test"
+														aria-invalid="false">
+														<option value="-">-</option>
+														<option value="0" class="lang lang-untested"></option>
+														<option value="S" class="lang lang-full"></option>
+														<option value="T" class="lang lang-targeted"></option>
+													</select></div>
+												<div class="field col-lg-4"><select name="bard1_gene_test_result" data-gt-extra-gene
+														class="form-control valid" id="bard1_gene_test_result" aria-labelledby="bard1_gene_lbl result"
+														aria-invalid="false">
+														<option value="-">-</option>
+														<option value="0" class="lang lang-unknown"></option>
+														<option value="P" class="lang lang-pos"></option>
+														<option value="N" class="lang lang-neg"></option>
+													</select></div>
+											</div>
+											<div class="row row-std">
+												<div class="field_label col-lg-4 text-right"><label id="hoxb13_gene_lbl" class="lang" for="hoxb13_gene_test"><i>HOXB13</i></label></div>
+												<div class="field col-lg-4"><select name="hoxb13_gene_test" data-gt-extra-gene
+														class="form-control valid" id="hoxb13_gene_test"
+														aria-invalid="false">
+														<option value="-">-</option>
+														<option value="0" class="lang lang-untested"></option>
+														<option value="S" class="lang lang-full"></option>
+														<option value="T" class="lang lang-targeted"></option>
+													</select></div>
+												<div class="field col-lg-4"><select name="hoxb13_gene_test_result" data-gt-extra-gene
+														class="form-control valid" id="hoxb13_gene_test_result" aria-labelledby="hoxb13_gene_lbl result"
 														aria-invalid="false">
 														<option value="-">-</option>
 														<option value="0" class="lang lang-unknown"></option>
@@ -1213,27 +1269,8 @@
 	</div>
 
 	<!-- FOOTER -->
-	<footer class="footer">
-		<div class="container-fluid" >
-			<div class="row text-center" style="padding:15px 15px 15px 15px">
-				<div class="col-md-4">
-					<p>
-						<span id="Acknowledgment" class="lang"></span>
-					</p>
-				</div>
-				<div class="col-md-4">
-					<p>
-						Copyright Jean-Marie Ravel 2022
-					</p>
-				</div>
-				<div class="col-md-4">
-					<p>
-						<i class="fa fa-envelope"></i><a href="mailto:jmravel.dev@gmail.com?	subject=GeneTree"><span id="contact" class="lang"></span></a>
-					</p>
-				</div>
-			</div>
-		</div>
-	</footer>
+	<!-- written by js/site-footer.js: version, licence, purpose, data, citation -->
+	<footer class="footer gt-footer" data-gt-footer></footer>
 	<!-- FOOTER END -->
 
 	<!-- Alcohol dialog -->

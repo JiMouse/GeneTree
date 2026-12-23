@@ -111,3 +111,13 @@
 	.home-lead { font-size: 17px; margin-left: 15px; }
 	.jumbotron h1 { font-size: 40px; }
 }
+
+/* docs/formats.html: both languages are in the page, the one of <html lang> is shown */
+html[lang="fr"] .gt-formats main [lang="en"], html[lang="en"] .gt-formats main [lang="fr"] { display: none; }
+.gt-formats h1 { font-size: 30px; margin: 0 0 20px; }
+.gt-formats section { margin-bottom: 30px; }
+.gt-formats section > p, .gt-formats section > ul { max-width: 900px; }
+.gt-formats section li { margin-bottom: 4px; }
+.gt-table > thead > tr > th { background: #f2f6fa; }
+.gt-table > tbody > tr > th { font-weight: 600; }
+.gt-cite { font-size: 15px; }

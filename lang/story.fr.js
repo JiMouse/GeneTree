@@ -178,22 +178,11 @@ function textIndex(obj, i){
 
   //add anapath fields
   let msg="";
-  let er_bc_pathology = obj[i]['er_bc_pathology'];
-  let pr_bc_pathology = obj[i]['pr_bc_pathology'];
-  let her2_bc_pathology = obj[i]['her2_bc_pathology'];
-  let ck14_bc_pathology = obj[i]['ck14_bc_pathology'];
-  let ck56_bc_pathology = obj[i]['ck56_bc_pathology'];
-
-  if(er_bc_pathology !== undefined)
-    msg += 'sensible aux oestrogène.'
-  if(pr_bc_pathology !== undefined)
-    msg += 'sensible à la progestérone.'
-  if(her2_bc_pathology !== undefined)
-    msg += 'HER2-positif.'
-  if(ck14_bc_pathology !== undefined)
-    msg += 'CK14-positif.'
-  if(ck56_bc_pathology !== undefined)
-    msg += 'CK56-positif.'
+  // the receptors of the tumour, positive or negative ("P" or "N"); an unknown one ("0", "-") is not told
+  let receptors = [['er', 'récepteurs aux œstrogènes', 's'], ['pr', 'récepteurs à la progestérone', 's'], ['her2', 'HER2', ''], ['ck14', 'CK14', ''], ['ck56', 'CK5/6', '']]
+    .filter(function (r) { return /^[PN]$/.test(obj[i][r[0] + '_bc_pathology']); })
+    .map(function (r) { return r[1] + (obj[i][r[0] + '_bc_pathology'] === 'P' ? ' positif' : ' négatif') + r[2]; });
+  if(receptors.length) msg += '. Sur la tumeur du sein : ' + receptors.join(', ') + '.';
 
   //add canrisk infos
   let menarche    = obj[i]['menarche'];
@@ -211,7 +200,7 @@ function textIndex(obj, i){
   let endo        = obj[i]['endo'];
 
   if(menarche !== undefined) {
-    msg += '. ' + dico.pronom[sex] + " avait "+menarche+" ans à l'âge de la ménarche.";
+    msg += (msg ? ' ' : '. ') + dico.pronom[sex] + " avait "+menarche+" ans à l'âge de la ménarche.";
   } else {msg += '.'}
   // if(parity !== undefined)
   //   msg += dico.pronom[sex] + "\n##parity="+parity+".";
@@ -220,14 +209,16 @@ function textIndex(obj, i){
   if(oc_use !== undefined) {
     let oc_use_msg = ' ' + dico.pronom[sex];
     if(oc_use == 'N') {
-      oc_use_msg += " n'a pas pris de pillule contraceptive oestroprogestative."
+      oc_use_msg += " n'a pas pris de pilule contraceptive oestroprogestative."
     } else {
-      oc_use_msg += " a pris une pillule contraceptive oestroprogestative"
+      oc_use_msg += " a pris une pilule contraceptive oestroprogestative"
       let oc_use_yrs = oc_use.replace("<","").split(':');
       if(oc_use_yrs[0] == 'C') {
         oc_use_msg += " (au cours de ces deux derniers années)"
       }
-      oc_use_msg += " pendant " + lang["OC_yrs_radio"+oc_use_yrs[1]+"_txt"] + "."
+      // a class of the list of the tool, else the number of years of a CanRisk file ("F:5"), if any
+      let oc_years = lang["OC_yrs_radio"+oc_use_yrs[1]+"_txt"] || (oc_use_yrs[1] ? oc_use_yrs[1] + (oc_use_yrs[1] > 1 ? " ans" : " an") : '');
+      oc_use_msg += (oc_years ? " pendant " + oc_years.trim() : '') + "."
     }
     msg += oc_use_msg;
   }
@@ -254,7 +245,7 @@ function textIndex(obj, i){
   else if(menopause !== undefined)
     msg += ' ' + dico.pronom[sex] + " avait "+menopause+" ans à l'âge de la ménopause.";
   if(mdensity !== undefined)
-    msg += ' Son score BiRads (densité mamaire) est «'+mdensity+'» (' + lang.mdensity[mdensity] + ').';
+    msg += ' Son score BiRads (densité mammaire) est «'+mdensity+'» (' + lang.mdensity[mdensity] + ').';
   if(tl !== undefined)
     msg += ' ' + dico.pronom[sex] + (tl === 'N' ? " n'a pas eu de ligature des trompes." : " a eu une ligature des trompes.");
   if(endo !== undefined)
@@ -268,11 +259,11 @@ function textIndex(obj, i){
   let msg_test=''
   for (let j = 0; j < tests.length; j++) {
     if(obj[i].hasOwnProperty(tests[j]+'_gene_test') && obj[i][tests[j]+'_gene_test']['result'] == 'P') {
-      msg_test = (msg_test === '' ? tests[j].toUpperCase() + '+' : msg_test + ' ,'+tests[j].toUpperCase() + '+') ;	
+      msg_test = (msg_test === '' ? tests[j].toUpperCase() + '+' : msg_test + ', '+tests[j].toUpperCase() + '+') ;	
     }
   };
   if(msg_test != '')
-    msg = msg.slice(0, -1) + ' ('+msg_test+')'+'.'; //remove last char
+    msg += (msg === '' ? '.' : '') + ' Test génétique : ' + msg_test + '.';
 
   if(msg !== undefined && msg != '')
     result.index = result.index.slice(0, -1) + msg;

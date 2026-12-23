@@ -1,0 +1,134 @@
+// What a reader or a reviewer looks for first: the version, the purpose, the data and the citation at the foot of every
+// page, in both languages; the two examples of the bar and their exports; no French tooltip in English; the clinical
+// history told in both languages from the same fields; the genes of CanRisk.
+//   node release.js                 without a browser: the version, the examples, the pages
+//   node release.js <tool url>      in the browser too
+const assert = require('assert');
+const fs = require('fs');
+const path = require('path');
+const ROOT = path.join(__dirname, '../..');
+const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
+const url = process.argv.slice(2).find(a => /^https?:/.test(a));
+let pass = 0, fail = 0;
+async function test(name, fn) {
+  try { await fn(); pass++; console.log('ok   ' + name); }
+  catch (e) { fail++; console.log('FAIL ' + name + '\n     ' + String(e.message || e).split('\n').slice(0, 8).join('\n     ')); }
+}
+const PAGES = ['index.html', 'tool.html', 'phenotype.html', 'biometrie.html', 'docs/about.html', 'docs/guide.html', 'docs/patient.html', 'docs/formats.html'];
+
+(async () => {
+  await test('1. one version, the same in js/version.js, CITATION.cff and package.json; every page has the common foot', () => {
+    const [, number, date] = read('js/version.js').match(/number: '([\d.]+)', date: '([\d-]+)'/);
+    const cff = read('CITATION.cff');
+    assert.ok(cff.includes('\nversion: ' + number + '\n') && cff.includes('\ndate-released: ' + date + '\n'), 'CITATION.cff');
+    assert.strictEqual(JSON.parse(read('package.json')).version, number);
+    PAGES.forEach(p => {
+      const s = read(p);
+      assert.ok(/<footer [^>]*data-gt-footer/.test(s) && s.includes('js/version.js') && s.includes('js/site-footer.js'), p);
+      assert.ok(!/Copyright Jean-Marie Ravel 2022/.test(s), p + ': the old foot');
+    });
+  });
+
+  await test('2. docs/formats.html: each French text has its English one', () => {
+    const s = read('docs/formats.html'), main = s.slice(s.indexOf('<main'), s.indexOf('</main>'));
+    assert.strictEqual((main.match(/lang="fr"/g) || []).length, (main.match(/lang="en"/g) || []).length);
+  });
+
+  await test('3. the examples: ages and years of birth agree whatever the year, parents come in pairs, nobody has a real name', () => {
+    const { rows } = require('../../js/demo.js');
+    const L = new Proxy({}, { get: (_, k) => String(k) });
+    for (const which of ['onco', 'hpo']) for (const lang of ['fr', 'eng']) for (const year of [2026, 2041]) {
+      const family = rows(which, { lang, year, L }), ids = family.map(r => r.IndivID);
+      family.forEach(r => {
+        assert.ok(r.Deceased === '1' ? +r.Yob + +r.Age < year : +r.Yob + +r.Age === year, r.Name + ' ' + r.Yob + ' ' + r.Age);
+        assert.strictEqual(r.FathID === '0', r.MothID === '0');
+        [r.FathID, r.MothID].forEach(p => assert.ok(p === '0' || ids.includes(p)));
+        assert.ok(!r.civil_name);
+      });
+      assert.strictEqual(family[0].comment, 'demo_comment');
+    }
+  });
+
+  if (url) {
+    const { chromium, openTool } = require('./harness');
+    const site = url.replace(/tool\.html.*$/, ''), browser = await chromium.launch();
+
+    await test('4. the foot of every page: version, purpose, data, citation, in French and in English', async () => {
+      for (const p of PAGES) for (const lang of ['fr', 'eng']) {
+        const { ctx, page, errors } = await openTool(browser, site + p, lang);
+        const foot = await page.innerText('[data-gt-footer]');
+        const wanted = lang === 'fr' ? ['ne calcule aucun risque', 'dispositif médical', "rien n'est envoyé", 'version 0.', 'GPL-3.0', 'Citer GeneTree'] : ['computes no risk', 'medical device', 'nothing is sent', 'version 0.', 'GPL-3.0', 'Cite GeneTree'];
+        wanted.forEach(w => assert.ok(foot.includes(w), p + ' ' + lang + ': "' + w + '" missing: ' + foot));
+        assert.strictEqual(await page.evaluate(() => document.documentElement.lang), lang === 'fr' ? 'fr' : 'en', p);
+        assert.ok(!errors.length, p + ': ' + errors.join());
+        await ctx.close();
+      }
+    });
+
+    await test('5. a change of language changes the foot and the tooltips; no French tooltip in English', async () => {
+      const { ctx, page } = await openTool(browser, url, 'fr');
+      await page.click('#barLanguage'); await page.waitForTimeout(1800);
+      assert.ok(/computes no risk/.test(await page.innerText('[data-gt-footer]')));
+      const tips = await page.evaluate(() => [...document.querySelectorAll('#supp_info [title]')].map(e => e.title));
+      assert.ok(tips.length >= 24 && !tips.some(t => /[éèàœ]|âge|usage|nombre/.test(t)), tips.join(' | '));
+      assert.ok(tips.some(t => /BI-RADS breast density/.test(t)) && tips.some(t => /^HER2/.test(t)) && tips.some(t => t === 'HOXB13: used by CanRisk for prostate'));
+      await ctx.close();
+    });
+
+    const save = async (page, button) => { const d = page.waitForEvent('download', { timeout: 20000 }); await page.evaluate(b => $(b).click(), button); return fs.readFileSync(await (await d).path(), 'utf8'); };
+    for (const lang of ['fr', 'eng']) await test('6. the examples (' + lang + '): opened from the bar, the right mode, CanRisk and Phenopacket without a message; a question before replacing a family', async () => {
+      const { ctx, page, alerts, errors } = await openTool(browser, url, lang);
+      await page.click('#demoMenu'); await page.click('#demoOnco'); await page.waitForTimeout(1200);
+      assert.strictEqual(await page.evaluate(() => hot.countRows()), 12);
+      const canrisk = await save(page, '#save_canrisk_fromHot');
+      assert.ok(canrisk.startsWith('##CanRisk 4.0\n') && /\n##menarche=12\n/.test(canrisk) && canrisk.includes('\tN:N:N:0:0') && canrisk.includes('\tS:P\t') && !alerts.length, canrisk + alerts);
+      const cancers = JSON.parse(await save(page, '#exportPhenopacket'));
+      assert.deepStrictEqual(cancers.relatives.map(r => r.diseases.map(d => d.term.id).join()).filter(Boolean).sort(), ['ICD10:C50.9', 'ICD10:C50.9', 'ICD10:C56', 'ICD10:C61']);
+      await page.click('#demoMenu'); await page.click('#demoHpo'); await page.waitForTimeout(1200);   // the question is accepted (harness)
+      assert.ok(alerts.length === 1 && await page.isChecked('#myCheckHPO') && await page.evaluate(() => hot.countRows()) === 3, alerts.join());
+      const p = JSON.parse(await save(page, '#exportPhenopacket')).proband;
+      assert.deepStrictEqual([p.phenotypicFeatures.length, p.phenotypicFeatures.filter(f => f.excluded).length, p.interpretations[0].diagnosis.disease.id], [7, 2, 'ORPHA:2322']);
+      const fhir = JSON.parse(await save(page, '#exportFHIR')), codes = JSON.stringify(fhir);
+      assert.ok(codes.includes('HP:0001263') && !codes.includes('HP:0001250') && !codes.includes('HP:0001627'), 'an excluded sign in the FHIR file');
+      assert.ok(!errors.length, errors.join());
+      await ctx.close();
+    });
+
+    await test('7. clinical history: receptors told as they are, the pill of a CanRisk file, risk factors and positive tests, in both languages', async () => {
+      for (const [lang, wanted, never] of [
+        ['fr', ['récepteurs aux œstrogènes négatifs', 'HER2 négatif', 'CK14 positif', 'pendant 5 ans', '«b» (densités fibroglandulaires dispersées)', 'Test génétique : BRCA1+, HOXB13+.'], /undefined|HER2 positif|CK5/],
+        ['eng', ['oestrogen receptor negative', 'HER2 negative', 'CK14 positive', 'pill for 5 years', '"b" (scattered fibroglandular densities)', 'Genetic test: BRCA1+, HOXB13+.'], /undefined|HER2 positive|CK5/]]) {
+        const { ctx, page } = await openTool(browser, url, lang);
+        await page.evaluate(() => {
+          const r = JSON.parse(JSON.stringify(hot.getSourceData()));
+          Object.assign(r[0], { Age: '42', Yob: '1984', Disease1: onco()[0], Age1: '39', er_bc_pathology: 'N', her2_bc_pathology: 'N', ck14_bc_pathology: 'P', ck56_bc_pathology: '0', oc_use: 'F:5', mdensity: 'b',
+            brca1_gene_test: { type: 'S', result: 'P' }, brca2_gene_test: { type: 'S', result: 'N' }, hoxb13_gene_test: { type: 'T', result: 'P' } });
+          hot.loadData(r); tableTreeSync.toTree(); loadStory();
+        });
+        const story = await page.textContent('#story');
+        wanted.forEach(w => assert.ok(story.includes(w), lang + ': "' + w + '" missing: ' + story));
+        assert.ok(!never.test(story), story);
+        await ctx.close();
+      }
+    });
+
+    await test('8. CanRisk: people of unknown sex named and left out, a cancer among them blocks; polygenic scores of a file kept', async () => {
+      const { ctx, page, alerts } = await openTool(browser, url, 'fr');
+      await page.setInputFiles('#submitLoad', path.join(__dirname, '../formats/families/cas-limites-canrisk.json')); await page.waitForTimeout(900);
+      const text = await save(page, '#save_canrisk_fromHot'), ids = text.split('\n').filter(l => !l.startsWith('##')).map(l => l.split('\t')[3]);
+      assert.deepStrictEqual(ids, ['1', '2', '3', '4', '5', '6', '7', '9', '13']);
+      assert.ok(alerts.length === 1 && /Personne \(sexe \?\)/.test(alerts[0]) && !/FCS|Grossesse|Conjoint/.test(alerts[0]), alerts.join());
+      await page.setInputFiles('#submitLoad', { name: 'prs.txt', mimeType: 'text/plain', buffer: Buffer.from(text) }); await page.waitForTimeout(900);
+      const again = await save(page, '#save_canrisk_fromHot');
+      assert.ok(['##PRS_BC=alpha=0.45,zscore=1.12', '##PRS_OC=alpha=0.22,zscore=-0.3', '##Volpara=7.5'].every(l => again.split('\n').includes(l)), again);
+      await page.setInputFiles('#submitLoad', path.join(__dirname, '../formats/families/cas-limites-canrisk.json')); await page.waitForTimeout(900);
+      await page.evaluate(() => { const r = JSON.parse(JSON.stringify(hot.getSourceData())); Object.assign(r[7], { Disease1: 'cancer_sein', Age1: '38' }); hot.loadData(r); tableTreeSync.toTree(); });
+      alerts.length = 0; await page.evaluate(() => $('#save_canrisk_fromHot').click()); await page.waitForTimeout(400);
+      assert.ok(alerts.length === 1 && /non conforme/.test(alerts[0]) && /sexe inconnu/.test(alerts[0]), alerts.join());
+      await ctx.close();
+    });
+    await browser.close();
+  }
+  console.log('\n' + pass + ' passed, ' + fail + ' failed');
+  process.exit(fail ? 1 : 0);
+})();

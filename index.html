@@ -17,6 +17,8 @@
 	<link rel="preload" href="css/main.css" as="style">
 	<link rel="preload" href="css/home.css" as="style">
 	<link rel="preload" href="js/home.js" as="script">
+	<link rel="preload" href="js/version.js" as="script">
+	<link rel="preload" href="js/site-footer.js" as="script">
 	<link rel="preload" href="package/vendor/jquery/jquery.min.js" as="script">
 	<link rel="preload" href="package/bootstrap.min.js" as="script">
 	<link rel="preload" href="package/font-awesome-4.7.0/fonts/fontawesome-webfont.woff2?v=4.7.0" as="font" type="font/woff2" crossorigin>
@@ -31,6 +33,8 @@
 
 	<!-- home.js first: it forwards old links to the tool (/GeneTree/?…, /GeneTree/#…) before the page draws -->
 	<script src="js/home.js"></script>
+	<script src="js/version.js"></script>
+	<script src="js/site-footer.js"></script>
 	<script src="package/vendor/jquery/jquery.min.js"></script>
 	<script src="package/bootstrap.min.js"></script>
 </head>
@@ -48,7 +52,7 @@
 				</button>
 			</div>
 
-			<div class="navbar-collapse collapse" id="home-navbar-collapse" aria-expanded="false">
+			<div class="navbar-collapse collapse" id="home-navbar-collapse">
 				<ul class="nav navbar-nav navbar-left">
 					<li class="dropdown" style="display:inline;">
 						<button class="dropdown btn" type='button' id="LangSetter" data-toggle="dropdown"
@@ -221,9 +225,7 @@
 		<p class="home-privacy"><i class="fa fa-lock" aria-hidden="true"></i>&nbsp; <span id="home_privacy" class="lang"></span></p>
 	</main>
 
-	<footer class="home-footer">
-		<span id="home_footer" class="lang"></span>
-	</footer>
+	<footer class="home-footer gt-footer" data-gt-footer></footer>
 </body>
 
 </html>

@@ -1228,6 +1228,7 @@ function setSetterLanguage(newLang, src=''){
     $( "#LangSetterText" ).text(shortLang);
 
     localStorage.setItem("language", newLang);
+    document.documentElement.lang = (newLang=="fr" ? "fr" : "en");   // the voice of a screen reader; js/site-footer.js
 }
 
 function setLanguage(oldLang, newLang){ 

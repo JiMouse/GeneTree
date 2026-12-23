@@ -6,7 +6,15 @@ GeneTree is an integrated tool for clinical geneticists and genetic counsellors,
 
 *GeneTree est un outil intégré pour les généticiens cliniciens et les conseillers en génétique, en français et en anglais. Il permet de construire rapidement un arbre généalogique, de l'exporter dans les formats usuels et de générer le texte de l'histoire familiale du compte rendu. Il dispose d'un mode dédié à l'oncogénétique et d'un mode basé sur HPO.*
 
+## Purpose and limits
+
+GeneTree helps a professional to draw a pedigree, to write the family history and to pass the pedigree on to other software. It computes no risk and is not a CE-marked medical device: the drawing, the text and the files must be checked before any clinical use. The versions of the formats, what each one carries, the validation of the exports and the genes covered are on [docs/formats.html](https://jimouse.github.io/GeneTree/docs/formats.html).
+
+To cite GeneTree: see [CITATION.cff](CITATION.cff). The version is written in `js/version.js` only (with `CITATION.cff` and `package.json`, checked by `tests/tool-page/release.js`).
+
 ## Features
+
+- **Examples** (*Exemples* menu of the bar, `js/demo.js`): two invented families open in one click, a BRCA1 breast and ovarian cancer family complete for CanRisk, and a child with HPO signs and his parents for the Phenopacket.
 
 - **Family table and pedigree drawing, interconnected.** A family is loaded from a file (JSON, BOADICEA, CanRisk, PED), created from a standard or custom structure, then completed in a spreadsheet-like table or directly on the drawing.
 - **A table that works like a spreadsheet:** keyboard editing, copy and paste with Excel, undo and redo, rows moved by dragging, lists for sex and options, a cancer or HPO picker for diseases.
@@ -31,7 +39,8 @@ GeneTree is an integrated tool for clinical geneticists and genetic counsellors,
 - **Height, weight, head circumference** (*Mensurations*, in the editor of a person): with their SD (French references of `js/biometry-core.js`) at the age of the day they were measured (*Mesuré le*). Without the full date of birth the SD are marked approximate (≈); an adult has no SD for the weight and the BMI. The height and the weight are those of the CanRisk tab.
 - **End of a pregnancy** (*Fin de grossesse*, in the floating menu of an ongoing pregnancy): born (boy or girl), FCS, IMG or MFIU in one click, one Undo step; the term is kept for a loss, taken off for a birth.
 - **Consultand and carriers** (*Consultant et porteur* in the editor of a person, as in GenoTree): the consultand has an arrow on the right of his/her symbol (the index case keeps the one on the left), a carrier a dot in the middle of the symbol, an obligate carrier a ring. Kept in the table's rows (`consultand`, `carrier`, `obligate`) and in the GeneTree file, and passed to GenoTree.
-- **FHIR R4** (*Exporter … › FHIR (JSON)*, and read by *Charger un fichier*; brought from GenoTree, `js/fhir.js`): a Bundle with the index case as a Patient and a FamilyMemberHistory for each person: the relationship to the index case (v3-RoleCode: MTH, PGRFTH, MAUNT, HSIS…), sex, date or year of birth, age or age at death, the diseases with their age at onset and their ICD-10 code when the tool has one (`js/icd10.js`), the HPO signs and Orphanet diseases of the phenotype, the comment as a note. The parents are in the extensions GenoTree uses, so GenoTree's FHIR files open too; GeneTree's own extensions keep the table's disease keys and options, so a file is read back as it was written.
+- **FHIR R4** (*Exporter … › FHIR (JSON)*, and read by *Charger un fichier*; `js/fhir.js`): a Bundle with the index case as a Patient and a FamilyMemberHistory for each person: the relationship to the index case (v3-RoleCode: MTH, PGRFTH, MAUNT, HSIS…), the parents (HL7's extension `family-member-history-genetics-parent`), sex, date or year of birth, age or age at death, the diseases with their age at onset and their ICD-10 code when the tool has one (`js/icd10.js`), the HPO signs present and the confirmed Orphanet diseases, the comment as a note. An excluded sign and a suspected disease are not written, since a FHIR condition is something the person has. GeneTree's own extensions, defined in `fhir/`, keep the table's disease keys and options, so a file is read back as it was written. The files of GenoTree and of earlier versions are still read.
+- **CanRisk 4.0** (`js/canrisk_file.js`): pregnancies, people of unknown sex and people unrelated to the index case are left out, since CanRisk refuses a whole file for one of them; those with an age or a cancer are named in a message. HOXB13 is written T:HET, T:HOM or T:N. The polygenic scores, the Stratus or Volpara density and the ethnicity of a CanRisk file are kept and written back.
 - **Merging two people** (*Fusionner avec…* in the floating menu of a person, as in GenoTree): a person entered twice (once by the free text, once by hand…) becomes one. A click on the other person opens a window: which one is kept (the index case always), and, for the details both have with different values, which value to keep; the details only one has are kept, the HPO signs put together, the children (and the partner) of the merged person go to the kept one, his/her parents too if the kept one had none. A man and a woman, an ancestor, the other parent of a child, or two people each with other parents are refused, with the reason. One Undo step (`family.mergePlan`, `family.merge` in `js/family.js`).
 - **NeuroDev** (a tab of *Ajouter des informations à un individu*, brought from GenoTree, `js/neurodev.js`): developmental milestones (walking, first words, first sentences, toilet training, in months), diagnoses (autism spectrum disorder, ADHD, intellectual disability with its severity, global developmental delay, epilepsy, language disorder, DCD, learning disability, behavioural disorder), assessments (Bayley, WISC, WAIS, Vineland: score and date), developmental regression and its age, schooling, functional level, notes. The diagnoses ticked are also diseases of the person: drawn in GenoTree's colours, in the legend, translated with the language; the index case's are told in the clinical history ("Sur le plan neurodéveloppemental : …").
 - **Selecting, deleting and travelling on the drawing** (as in GenoTree): Shift+click or Ctrl+click adds a person to the selection, Shift + drag draws a box that selects the people in it; the people selected are moved together, and the *Suppr* (Delete) key deletes them, after a question (the index case and his/her ancestors are kept, as by the menu). With one person selected, the arrow keys travel in the family: ↑ the father (Shift+↑ the mother), ↓ the first child (Shift+↓ selects all the children), ← → the brothers and sisters as drawn; the person reached opens as by a click. In the editor of a person, as in GenoTree: the copy number of a carrier (Het, Hom, CH, drawn above the symbol), the gender identity (TM, TF, NB, GNC, at its top left) and the ART role (E, S, Em, GC, at its top right).
@@ -69,6 +78,7 @@ The institution that uses GeneTree remains responsible for the processing of the
 | `biometrie.html` | Growth assessment (moved from GenoTree): SD scores of height, weight, BMI and head circumference (Sempé, Nellhaus, Rolland-Cachera), growth curves, target height, growth velocity, bone age, and the paragraph of the letter, in French or English (`js/biometry-core.js`, `js/biometry-ui.js`) |
 | `docs/patient.html` | Patient interface |
 | `docs/guide.html`, `docs/about.html` | Guide and description |
+| `docs/formats.html` | Purpose, data, versions of the formats, validation of the exports, genes, citation |
 | `genotree/*.html` | Former addresses of GenoTree: they forward to `tool.html` (`?vue=dessin`: in the *Mode dessin*), `docs/patient.html` and `biometrie.html` |
 | `docs/user-interface.html` | Former address: it forwards to the patient interface |
 
@@ -87,6 +97,7 @@ GenoTree was a second pedigree editor, written in React (`genotree-src/`). Its f
 - `js/text-family.js`: reads a free-text family history (French or English): `parseFamilyText()` finds the relatives and what is said of them, `planFamilyText()` gives the new table and the preview. Its `UPDATED` date is shown beside the *beta* label: change it with the rules.
 - `js/hpo-suggest.js`, `js/hpo-suggest-worker.js`: the HPO signs proposed "à vérifier" (typing mistakes, other wordings), in a Web Worker; `data/hpo-suggest.bin` (the model) and `data/hpo-suggest.json` (its filter) are made by `scripts/train-hpo-suggest.py` and `scripts/train-hpo-suggest-filter.mjs`. An expression added to `data/hpo-expressions.txt` is used at once, without training again.
 - `js/folder-storage.js`: the *Dossier* menu (saved trees read and written in a chosen folder).
+- `js/version.js`, `js/site-footer.js`: the version, and the foot of every page.
 - `js/home.js`, `css/home.css`: the home page (its texts in French and English are in `js/home.js`; it forwards old links of the tool, `/GeneTree/?…` or `/GeneTree/#…`, to `tool.html`).
 - `js/lang-loader.js`, `js/populate-text.js`, `js/grid-init.js`…: the tool page's start-up scripts (kept out of `index.html` for the Content-Security-Policy).
 - `js/user-interface.js`: the patient interface's logic.
@@ -105,6 +116,7 @@ They run on GitHub at every pull request and every push to master (`.github/work
 - `tests/tool-page/`: the fixed bugs, the table's spreadsheet features, the free-text family history, its dictation, the folder storage and the Content-Security-Policy.
 - `tests/patient-page/`: the fixed bugs, the questionnaire and the live pedigree.
 - `tests/language/`: the language switch on every page.
+- `tests/formats/`: the exported files read by the official validators of CanRisk, GA4GH and HL7.
 - `tests/former_addresses.js`: the former addresses of GenoTree forward to GeneTree's pages.
 
 ```bash

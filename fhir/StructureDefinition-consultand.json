@@ -1,0 +1,56 @@
+{
+ "resourceType": "StructureDefinition",
+ "id": "genetree-consultand",
+ "url": "https://jimouse.github.io/GeneTree/fhir/consultand",
+ "version": "1.0.0",
+ "name": "GeneTreeConsultand",
+ "title": "GeneTree: consultand",
+ "status": "active",
+ "date": "2026-12-23",
+ "publisher": "GeneTree",
+ "description": "The person who came to the consultation (arrow on the drawing).",
+ "fhirVersion": "4.0.1",
+ "kind": "complex-type",
+ "abstract": false,
+ "context": [
+  {
+   "type": "element",
+   "expression": "FamilyMemberHistory"
+  }
+ ],
+ "type": "Extension",
+ "baseDefinition": "http://hl7.org/fhir/StructureDefinition/Extension",
+ "derivation": "constraint",
+ "differential": {
+  "element": [
+   {
+    "id": "Extension",
+    "path": "Extension",
+    "short": "The person who came to the consultation (arrow on the drawing).",
+    "definition": "The person who came to the consultation (arrow on the drawing).",
+    "min": 0,
+    "max": "1"
+   },
+   {
+    "id": "Extension.extension",
+    "path": "Extension.extension",
+    "max": "0"
+   },
+   {
+    "id": "Extension.url",
+    "path": "Extension.url",
+    "fixedUri": "https://jimouse.github.io/GeneTree/fhir/consultand"
+   },
+   {
+    "id": "Extension.value[x]",
+    "path": "Extension.value[x]",
+    "min": 1,
+    "type": [
+     {
+      "code": "boolean"
+     }
+    ]
+   }
+  ]
+ }
+}

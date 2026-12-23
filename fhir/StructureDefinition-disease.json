@@ -1,0 +1,56 @@
+{
+ "resourceType": "StructureDefinition",
+ "id": "genetree-disease",
+ "url": "https://jimouse.github.io/GeneTree/fhir/disease",
+ "version": "1.0.0",
+ "name": "GeneTreeDisease",
+ "title": "GeneTree: disease",
+ "status": "active",
+ "date": "2026-12-23",
+ "publisher": "GeneTree",
+ "description": "The disease as it is written in GeneTree's table (for example cancer_sein), so that a file is read back as it was.",
+ "fhirVersion": "4.0.1",
+ "kind": "complex-type",
+ "abstract": false,
+ "context": [
+  {
+   "type": "element",
+   "expression": "FamilyMemberHistory.condition"
+  }
+ ],
+ "type": "Extension",
+ "baseDefinition": "http://hl7.org/fhir/StructureDefinition/Extension",
+ "derivation": "constraint",
+ "differential": {
+  "element": [
+   {
+    "id": "Extension",
+    "path": "Extension",
+    "short": "The disease as it is written in GeneTree's table (for example cancer_sein), so that a file is read back as it was.",
+    "definition": "The disease as it is written in GeneTree's table (for example cancer_sein), so that a file is read back as it was.",
+    "min": 0,
+    "max": "1"
+   },
+   {
+    "id": "Extension.extension",
+    "path": "Extension.extension",
+    "max": "0"
+   },
+   {
+    "id": "Extension.url",
+    "path": "Extension.url",
+    "fixedUri": "https://jimouse.github.io/GeneTree/fhir/disease"
+   },
+   {
+    "id": "Extension.value[x]",
+    "path": "Extension.value[x]",
+    "min": 1,
+    "type": [
+     {
+      "code": "string"
+     }
+    ]
+   }
+  ]
+ }
+}
