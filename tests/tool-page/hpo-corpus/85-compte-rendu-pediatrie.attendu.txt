@@ -1,0 +1,21 @@
++ Premature birth
++ Asthma
++ Allergy
+r Hypertension
++ Cough
++ Fever
++ Dyspnea
++ Vomiting
++ Fatigue
++ Tachycardia
++ Tachypnea
++ Respiratory distress
++ Crackles
++ Wheezing
++ Pharyngitis
+- Skin rash
+- Lymphadenopathy
+- Heart murmur
++ Pneumonia
++ Increased total leukocyte count
++ Decreased circulating ferritin concentration

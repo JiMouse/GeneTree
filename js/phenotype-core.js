@@ -144,6 +144,7 @@
         // "DI" is an abbreviation, "di" a word; "absences" between quotes is not "absence"
         if (rawTokens.length === 1 && /^[A-Z0-9/]*[A-Z][A-Z0-9/]*$/.test(phrase)) hit.caps = true;
         if (/^["«].*["»]$/.test(phrase)) hit.exact = rawTokens.join(' ');
+        if (/^LA /.test(phrase)) hit.lead = /\bLA\s+$/;   // "LA diminué", the amniotic fluid: not "diminué" alone
       }
       if (known && known.weight >= weight) { known.and = known.and || hit.and; return; }
       if (known) node.$hits.splice(node.$hits.indexOf(known), 1);
@@ -702,13 +703,15 @@
   // The rules read the text around a sign, normalised (no accent, lower case) but with its commas
   // and colons. When the text is ambiguous the sign is marked `uncertain`: the interfaces then
   // leave it for the clinician to decide.
-  var NEG_RE = /\b(pas(?! seulement| que )|sans|absence|aucune?|ni|jamais|non|no|not|never|nor|neither|without|denies|denied|negative for|ruled out|free of|elimine|exclu[ts]?)\b/;
+  var NEG_RE = /\b(pas(?! seulement| que )|sans|absence|aucune?|ni|jamais|non(?! teste| atteint)|no|not|never|nor|neither|without|denies|denied|negative for|ruled out|free of|elimine|exclu[ts]?)\b/;
   var NEG_BREAK_RE = /\b(mais|cependant|toutefois|en revanche|par contre|presente(?:nt)?|retrouve|objective|montre|showed|revealed|associee?s? a|avec|but|however|presents?|shows|with|et (?:fait|font|ont|souffre|se plaint|a (?:une?|des|eu|fait))|and (?:has|had))\b/;
-  var NEG_POST_RE = /^\s*[:,(]?\s*(?:(?:est|sont|a ete|ont ete|was|were|is|are|has been|have been)\s+)?(?:absente?s?\b(?! (?!in |on |at |from |and |but |chez |a |au |aux |et |mais )[a-z])|not (?:present|found|seen|observed|noted|detected|identified|reported)|exclu|elimine|ecarte|infirme|ruled out|excluded|non retrouve|non\b(?! \w*(?:opere|traite|explore|syndromique|progressi|severe|verba|parla|speaking|ambula|marchant|voyant|communic|walking))|negati|-\s*(?:\)|,|$))/;
-  var UNCERTAIN_RE = /\b(suspicion|suspecte?e?s?|possibles?|probables?|eventuel(?:le)?s?|doute|douteu(?:x|se)|recherche(?:r)?|risque|depistage|discute[re]?|a verifier|suspected|possible|possibly|probably|likely|questionable|query|concerns? (?:for|about)|rule out|to exclude|screening|risk (?:of|for))\b/;
+  var NEG_POST_RE = /^\s*[:,(]?\s*(?:(?:est|sont|a ete|ont ete|was|were|is|are|has been|have been)\s+)?(?:absente?s?\b(?! (?!in |on |at |from |and |but |chez |a |au |aux |et |mais )[a-z])|not (?:present|found|seen|observed|noted|detected|identified|reported)|exclu|elimine|ecarte|infirme|ruled out|excluded|non retrouve|non\b(?! \w*(?:opere|teste|atteint|traite|explore|syndromique|progressi|severe|verba|parla|speaking|ambula|marchant|voyant|communic|walking|febrile|pulsatile|douloureu|sanglant|productive|hemorragique|compliquee?|equilibre|controle|significati|specifique|insulin|obstructi|dependant|suivie?|alcoolique|epileptique|habituel|ischemique|coronarien|infectieu))|negati|-\s*(?:\)|,|\/\/|$))/;
+  var UNCERTAIN_RE = /\b(suspicion|suspecte?e?s?|possibles?|eventuel(?:le)?s?|doute|douteu(?:x|se)|recherche(?:r)?|risque|depistage|discute[re]?|a verifier|suspected|possible|possibly|probably|likely|questionable|query|concerns? (?:for|about)|rule out|to exclude|screening|risk (?:of|for))\b/;
   // "cannot be excluded", "ne peut être exclue"
+  // "HTA : 0", "Fièvre : aucune"
+  var NONE_AFTER_RE = /^\s*:\s*(?:0(?![\d.,/])|aucune?s?\b|neant|nil\b|none\b)\s*(?=$|[,)])/;
   var NOT_EXCLUDED_RE = /^[^,:]{0,30}?\b(?:(?:cannot|can not|could not|not) (?:yet )?(?:be |been )?(?:entirely |completely )?(?:excluded|ruled out|confirmed)|ne peu(?:t|vent) (?:pas )?etre (?:exclue?s?|eliminee?s?|ecartee?s?)|(?:n est|ne sont) pas (?:exclue?s?|eliminee?s?))\b/;
-  var UNCERTAIN_POST_RE = /^[^,:]{0,30}?\b(?:est|reste|semble|parait|a|sont)? ?(?:possibles?|probables?|suspecte?e?s?|douteux|douteuse|(?:a )?(?:confirmer|eliminer|verifier|rechercher|discuter))\b/;
+  var UNCERTAIN_POST_RE = /^[^,:]{0,30}?\b(?:est|reste|semble|parait|a|sont)? ?(?:possibles?|suspecte?e?s?|douteux|douteuse|(?:a )?(?:confirmer|eliminer|verifier|rechercher|discuter))\b/;
   var REL = '(?:arriere )?(?:grand(?:s|e)? )?(?:meres?|peres?|freres?|soeurs?|tantes?|oncles?|cousine?s?|neveux?|nieces?|demi (?:frere|soeur)s?|jumeau|jumelle|(?:great )?(?:grand)?(?:mothers?|fathers?|parents)|mom|mum|dad|mamans?|papas?|(?:half )?(?:brothers?|sisters?)|siblings?|nephews?|nieces?|aunts?|uncles?|cousins?)';
   var REL_RE = new RegExp('\\b(?:' + REL + '|(?:son|sa|ses|leur|his|her) (?:fils|filles?|son|daughter)|(?:atcd|antecedents?) (?:familiaux|familial|maternels?|paternels?)|family history|famille)\\b', 'g');
   var PATIENT_RE = /\b(?:(?:le|la|l|ce|cette|the|this) (?:patiente?|enfant|nourrisson|bebe|garcon|fillette|child|proband|boy|girl|baby|infant|man|woman|lady|gentleman)|proband|propositus|cas index|elle|il|he|she|il\/elle|chez (?:lui|elle)|examen|examination)\b/g;
@@ -755,7 +758,7 @@
   var NEURODEV_RE = /\b(gdd|id|asd|adhd|autis\w*|developmental|delay\w*|speech|language|behaviou?r\w*|learning|social|disability|neurodevelopmental|regression|epilepsy|seizures?|hypotonia|microcephaly|dysmorphi\w*)\b/;
   function readNegation(before, after) {
     if (NOT_EXCLUDED_RE.test(after)) return { status: 'present', uncertain: true };
-    if (NEG_POST_RE.test(after)) return { status: 'excluded', uncertain: false };
+    if (NEG_POST_RE.test(after) || NONE_AFTER_RE.test(after)) return { status: 'excluded', uncertain: false };
     var parts = before.split(NEG_BREAK_RE), seg = parts[parts.length - 1];
     var m = NEG_RE.exec(seg);
     if (!m) return { status: 'present', uncertain: false };
@@ -764,7 +767,7 @@
     var pieces = seg.slice(m.index).split(/[,:]/).slice(1), open = true, ended = false;
     pieces.forEach(function (p) {
       if (/^\s*(?:normal|normaux)/.test(p) || /\b(?:normale?s?|normaux)\s*$/.test(p)) ended = true;   // "no hernia, normal palate, flat feet"
-      if (/^\s*(de|d|des|du|ni|ou|aucune?|pas|sans|non|or|nor|no)\b/.test(p)) open = true; else open = false;
+      if (/^\s*(de|d|des|du|ni|ou|aucune?|pas|sans|non|or|nor|no)\b/.test(p) || NEG_RE.test(p)) open = true; else open = false;
     });
     // "no nystagmus, dysarthria or ataxia": in English the "or" closes the list, all of it is denied
     if (!open && !ended && /^(?:no|not|without|denies|denied|never)$/.test(m[0]) && pieces.every(function (p) { return p.trim().split(' ').length <= 5 && !/\b(?:he|she|has|had|is|was)\b/.test(p); }) &&
@@ -773,11 +776,15 @@
     return open ? { status: 'excluded', uncertain: false } : { status: 'present', uncertain: true };
   }
 
+  // "la famille rapporte des troubles du sommeil": the one who tells
+  var TELLS_RE = /^(?: (?:nous|qui|ne|n|lui|le|l|a|ont|avait|\w+ment))* (?:rapport|signal|decri|constat|not[ea]|observ|indiqu|expliqu|evoqu|mention|remarqu|s inquiet|report|describ|notic|says|said|noted|observ|mention)\w*/;
+  var SELF_RE = /^[^,:]{0,40}?\b(?:qu(?:e|')? ?(?:elle|il) (?:meme|a|avait)|(?:avoir|souffrir|presenter)|(?:chez|pour) (?:elle|lui) meme)\b/;
   // is the sign that of a relative? `head`: relative named at the head of the line ("Mère : …")
   function readRelative(before, after, head) {
     if (PATIENT_AFTER_RE.test(after)) return false;
     if (REL_AFTER_RE.test(after)) return true;
-    var last = function (re) { var m, i = -1; re.lastIndex = 0; while ((m = re.exec(before)) !== null) i = m.index; return i; };
+    var last = function (re) { var m, i = -1; re.lastIndex = 0; while ((m = re.exec(before)) !== null) if (re !== REL_RE || !tells(m)) i = m.index; return i; };
+    var tells = function (m) { var rest = before.slice(m.index + m[0].length), t = TELLS_RE.exec(rest); return !!t && !SELF_RE.test(rest.slice(t[0].length)); };
     var rel = last(REL_RE), pat = last(PATIENT_RE);
     if (rel < 0 && pat < 0) return head;
     // "Sa mère rapporte qu'il présente…": the last one named
@@ -786,6 +793,10 @@
 
   var HEAD_RE = new RegExp('^[\\s>*+(-]*(?:(?:sa|son|la|le|une?) )?(?:' + REL + '|(?:atcd|antecedents?) (?:familiaux|maternels|paternels)|famille)\\b[^:,]{0,25}:');
   function relativeAtHead(text, clause) { return HEAD_RE.test(words(text.slice(text.lastIndexOf('\n', clause.start) + 1, clause.end))); }
+
+  // "Doliprane si fièvre ou douleurs", "reconsulter en cas de saignements": not said of the patient
+  var IF_RE = /(?:^|[^a-z])(?:(meme |comme )?si|en cas (?:de|d)|if|in case of|a la recherche (?:de|d|du|des)) (?!(?:besoin|le |la |l |les |il |elle |on |the |he |she |it ))((?:(?!\b(?:avec|presente|retrouve|objective|mais|et (?:une|un|des)|but|with|has|had)\b)[^:]){0,60})$/;
+  function onlyIf(before) { var m = IF_RE.exec(before); return !!m && !m[1]; }
 
   // present or excluded, of the patient or of a relative, sure or not: written on `f` ({start, end, check});
   // `found`: the signs of the clause
@@ -799,7 +810,12 @@
     var neg = readNegation(words(masked), after);
     f.status = neg.status;
     f.isRelative = readRelative(before, after, head);
-    f.uncertain = neg.uncertain || UNCERTAIN_RE.test(before.split(',').pop()) || UNCERTAIN_POST_RE.test(after) || NOT_EXCLUDED_RE.test(after) || f.check || text[f.start - 1] === '?' || /^\s*\(?\?/.test(text.slice(f.end, f.end + 3));
+    // "facteurs de risque : pas de prématurité": what is denied is sure
+    var lastPart = before.split(',').pop(), doubt = UNCERTAIN_RE.exec(lastPart);
+    if (doubt && neg.status === 'excluded' && NEG_RE.test(lastPart.slice(doubt.index + doubt[0].length))) doubt = null;
+    f.uncertain = neg.uncertain || !!doubt || (UNCERTAIN_POST_RE.test(after) && !(neg.status === 'excluded' && /^[^,:]{0,30}?suspect/.test(after))) ||
+      /\b(?:risques?|complications?)\b[^()]*\([^()]*$/.test(before) ||   // "les risques (infection, phlébite, hématome)"
+      NOT_EXCLUDED_RE.test(after) || f.check || text[f.start - 1] === '?' || /^\s*\(?\?/.test(text.slice(f.end, f.end + 3));
     return f;
   }
 
@@ -807,7 +823,7 @@
   function readContext(text, start, end, spans) {
     var clause = splitIntoClauses(text).find(function (c) { return start >= c.start && start < c.end; }) || { start: start, end: end };
     var f = setContext(text, clause, relativeAtHead(text, clause), { start: start, end: end }, spans || []);
-    return { status: f.status, isRelative: f.isRelative, uncertain: !!f.uncertain };
+    return { status: f.status, isRelative: f.isRelative, uncertain: !!f.uncertain, onlyIf: onlyIf(words(text.slice(clause.start, start))) };
   }
 
   // the same in English: "OFC -3 SD", "height below the 3rd centile", "2.5 SD below the mean", "walked at 24 months"
@@ -886,6 +902,9 @@
       else if (/assis/.test(m[1]) && months > 9) add('0025336');
       else if (m[1] === 'premiers mots' ? months >= 24 : /phrases/.test(m[1]) && months > 36) add('0000750');
     }
+    // "né à 35 SA", "naissance à 36+2 SA": before 37 weeks
+    re = /\b(?:nee?s?|naissance|terme de naissance)\b(?: \(?(?:\w+ ){0,2}?)?(?: ?a| :| au terme de| au terme d)? ?(\d{2})(?: ?\+ ?\d)? ?(?:sa|semaines?(?! (?:de vie|d age)))\b/g;
+    while ((m = re.exec(txt)) !== null) if (num(m[1]) >= 22 && num(m[1]) < 37 && !/salle de $/.test(txt.slice(0, m.index))) add('0001622');
     englishMeasures(txt, add0);
     // prenatal: nuchal translucency from 3.5 mm, lateral ventricles from 10 mm
     re = /\b(clarte nucale|cn|nuque|nuchal translucency|nt|carrefours?|atriums?|atria|ventricules? later(?:al|aux)|lateral ventricles?|vl)\b[^,0-9]{0,40}?(\d+(?:\.\d+)?)\s*mm\b/g;
@@ -904,8 +923,52 @@
     return out.filter(function (x) { return _state.catalog.hpo[x.code]; });
   }
 
+  var BOTH = [[/^\W*(?:\w+ )?anxio.?depressi/, '0000739'], [/^(?:phono.?photo|photo.?phono)phobie/, '0002183']];
+  var OBSTETRIC_RE = /\b(?:\d+ ?\+? ?\d* ?(?:sa|semaines?)|membranes?|liquide|amniotique|grossesse|terme|gbs|accouchement|travail|poche)\b/;
+  // the report of a pregnant woman: how the child lies and how it was born are not signs of hers
+  var MOTHER_RE = /\b(?:g ?\d+ ?p ?\d+|\d ?geste|primipare|multipare|nullipare|gyneco obst\w*|gyneco obstetricaux|grossesse actuelle|resume de la grossesse|suites? de couches?|compte rendu d accouchement|tocometrie)\b/;
+  var OF_BIRTH = new Set(['0011410', '0030363', '0030364', '0030365', '0001623', '0010859', '0010860', '0010861']);
+  var DEVELOPMENT_RE = /\b(?:developpement\w*|psychomot\w*|acquisitions?|autis\w*|langage|parole|stereotyp\w*|interactions? sociales?|comportement\w*|scolar\w*|hypotoni\w*|dysmorphi\w*|syndrome de down)\b/;
+  // abbreviations and words that are a sign in one text and something else in another
+  function otherSense(clean, near, said, code, start, end) {
+    var before = flat(clean.slice(Math.max(0, start - 45), start)), after = flat(clean.slice(end, end + 45));
+    if (/^gouttes?$/i.test(said)) return /^gouttes$/i.test(said) || /\d\s*$/.test(before) || /^\s*(?:\/|par |x|le |matin|soir|a goutte|epaisse|de |d )/.test(after);   // "2 gouttes/j"
+    // "angioscanner des TSA": the arteries of the neck
+    if (said === 'TSA') return /\b(?:angio\w*|doppler|edtsa|supra|carotid\w*|atherom\w*|willis|stenos\w*|occlusion|thrombo\w*|permeables?|aorte|crosse)\b/.test(near) || /(?:scanner|tdm|irm|echo\w*|cerebral\w*|polygone|imagerie)(?: (?:des|et|du|de|les|cerebral\w*|avec)|\s|\+|\/)*$/.test(before) ||
+      (/\b(?:avc|angio\w*|edtsa|carotid\w*|sylvien\w*|aorte)\b/.test(flat(clean)) && !DEVELOPMENT_RE.test(flat(clean)));
+    if (said === 'RPM') return /^\s*(?:\+|presents?|symetri|normaux)/.test(after) || /\b(?:debi\w*|miction\w*|urolog\w*|pupill\w*)\b/.test(near);   // pupil reflex, volume left after voiding
+    if (said === 'DI') return /\b(?:du|au)\s+$/.test(before) || /^\s+[A-Z]{3,}/.test(clean.slice(end)) || /^\s*\(droit/.test(after);   // "droit interne", a tendon; "M. DI BELLO"
+    if (/^premature/.test(flat(said))) return /\b(?:sortie|rupture|menace d.accouchement|travail|menopause|fermeture|mort|deces|arret|usure|puberte|contractions?)\s+$/.test(before);
+    if (said === 'SGA') return /\b(?:angine|strepto\w*|tdr|amoxicilline|pharyng\w*)\b/.test(near);   // group A streptococcus
+    if (code === '0001500') return /\b(?:col|dilat\w*|toucher|tv|ouvert)\b/.test(near);                 // "col ouvert à un doigt large"
+    if (code === '0001371') return /\b(?:defense|abdom\w*|abdo)\b/.test(near);                         // "sans défense ni contracture"
+    if (code === '0012115') return /\b(?:serolog\w*|vaccin\w*|depistage|antigenes?)\b/.test(flat(clean.slice(clean.lastIndexOf('\n', start) + 1, start))) || /^(?: ?(?:virales?|a|b|c|d|e|et|ou|\/|,))*\s*[:(]?\s*(?:ag ?\w* ?)?(?:negati|non |immuni|vaccin|-\s*(?:,|\/|\)|$))/.test(after);   // "sérologies VIH, hépatites B et C"
+    // the complication, not said again as a disease: "rétinopathie diabétique", "pas de neuropathie diabétique"
+    if (/^diabetique/.test(flat(said))) return /\b(?:\w+pathie|\w+cetose|pieds?|regime|coma|equilibre|mal perforant)(?: \w+)?\s*$/.test(before);
+    if (/^febriles?$/.test(flat(said))) return /\bnon\s+$/.test(before) || /\b(?:crises?|convuls\w*|epilep\w*|etat de mal)\b/.test(near);   // "céphalées non fébriles", "crise dans un contexte fébrile"
+    if (OF_BIRTH.has(code)) return MOTHER_RE.test(words(clean)) && !/\b(?:nee?|naissance)\b[^,:]*$/.test(before);
+    if (said === 'PCA') return /\b(?:col|tv|doigts?|presentation|appliquee|ercf|rcf|tocometrie)\b/.test(near);     // "présentation céphalique appliquée"
+    if (code === '0000819' && /^ gestationnels? ?:? ?(?:gaj|hgpo|0|non|neg)/.test(after.replace(/\s+/g, ' '))) return true;     // a heading
+    if (code === '0012393') return noAllergy(clean, start, end);
+    return false;
+  }
+  // "Allergies : aucune", "Antécédents médicaux, familiaux, allergies": a heading, nothing to record
+  var NONE = '(?:aucune?s?|pas|sans|non|0|nc|neant|nulle?s?|ras|rien|none|nil|no|nkda|n ?\\/ ?a|unknown|not known|-+|\\/)(?![a-z0-9])';
+  function noAllergy(clean, start, end) {
+    var bol = clean.lastIndexOf('\n', start) + 1, eol = clean.indexOf('\n', end);
+    if (eol < 0) eol = clean.length;
+    var before = flat(clean.slice(bol, start)), after = flat(clean.slice(end, eol)).replace(/^\s*(?:connue?s?|medicamenteuse?s?|alimentaires?|known|\(s\))(?=[\s:]|$)/, '');
+    if (new RegExp('^\\s*:?\\s*' + NONE).test(after)) return true;
+    if (/(?:\bpas d ? ?|\baucune |\bsans |\bno (?:known |drug )*|\bni )$/.test(before)) return true;
+    if (!/^\s*:?\s*$/.test(after)) return false;                    // something is written after
+    if (/\b(?:antecedents?|atcd|chirurgicaux|familiaux|medicaux)\b/.test(before)) return true;
+    if (/[a-z]/.test(before)) return false;
+    var next = (/\n\s*([^\n]*\S)/.exec(clean.slice(eol)) || [])[1] || '';     // a heading alone on its line
+    return !next || new RegExp('^\\W*' + NONE).test(flat(next)) || /^\W*(?:mode de vie|traitements?|antecedents?|histoire|habitus|vaccin\w*|toxiques?|familiaux|social)\b/.test(flat(next));
+  }
+
   function extractHpoFromText(text, options) {
-    if (!_state.index || !_state.catalog || !text) return { terms: [], diseases: [], spans: [] };
+    if (!_state.index || !_state.catalog || !text) return { terms: [], diseases: [], spans: [], aside: [] };
     var lang = (options || {}).lang || 'fr';
     var source = String(text);
     // a word cut at the end of a line is read whole; the positions stay those of the text given
@@ -916,7 +979,7 @@
     take(from, source.length);
     var at = function (i) { return map[i]; };
 
-    var mentions = [], foundDiseases = new Map(), m;
+    var mentions = [], aside = [], foundDiseases = new Map(), m;   // aside: read, and not a sign here (js/hpo-suggest.js leaves them)
     var explicitHpoRe = /\b(NOT\s+)?HP[_:](\d{7})\b/gi;
     while ((m = explicitHpoRe.exec(clean)) !== null) {
       var eCode = toHpoCode(m[2]);
@@ -954,7 +1017,7 @@
           node = node[t.stem];
           if (!node.$hits) continue;
           var hits = node.$hits.filter(function (h) {
-            return (!h.caps || t.raw === t.raw.toUpperCase()) && (!h.exact || h.exact === t.norm) && (!and || h.and);
+            return (!h.caps || t.raw === t.raw.toUpperCase()) && (!h.exact || h.exact === t.norm) && (!and || h.and) && (!h.lead || h.lead.test(clean.slice(0, tokens[seq[0]].start)));
           });
           if (hits.length) best = { last: n, hits: hits, words: n + 1 - skipped };
         }
@@ -986,7 +1049,12 @@
         else if (said === 'ID') check = !NEURODEV_RE.test(flat(clean).replace(/\bid\b/g, ''));
         // "was not walking until 26 months": late, not unable
         if (chosen.code === '0002540' && found.some(function (o) { return o.code === '0031936' && o.start < end && o.end > start; })) return;
+        if (chosen.code && otherSense(clean, near, said, chosen.code, start, end)) { aside.push({ start: start, end: end }); return; }
+        if (said === 'RPM' && (OBSTETRIC_RE.test(near) || (OBSTETRIC_RE.test(flat(clean)) && !DEVELOPMENT_RE.test(flat(clean))))) chosen = { code: '0001788' };
         if (chosen.code) found.push({ code: chosen.code, start: start, end: end, check: check });   // no code: "PAS UN SIGNE"
+        // one word for two signs: "syndrome anxio-dépressif", "sans phonophotophobie"
+        var second = BOTH.find(function (x) { return x[0].test(flat(said)); });
+        if (second) found.push({ code: second[1], start: start, end: end, check: check });
       };
       for (var i = 0; i < tokens.length; i++) {
         var seq = range(i), best = read(seq);
@@ -999,7 +1067,7 @@
           again = false;
           var nx = end + 1;
           while (nx < tokens.length && nx < end + 4 && (isQualifier(tokens[nx].norm) || tokens[nx].norm === 'ni')) nx++;
-          if (nx >= tokens.length || /[:()]/.test(clean.slice(tokens[end].end, tokens[nx].start))) break;
+          if (nx >= tokens.length || /^(?:pas|sans|aucune?|absence)$/.test(tokens[nx].norm) || /[:()]/.test(clean.slice(tokens[end].end, tokens[nx].start))) break;   // "marche à petits pas, pas de chute"
           var link = /,|\s(?:et|ou|ni|and|or|nor)\s/i.test(clean.slice(tokens[end].end, tokens[nx].start));
           var alone = read(range(nx)), shared = null;
           for (var a = link ? i : i + 1; a <= end && !shared; a++) for (var p = end - a + 1; p >= 1 && !shared; p--) {
@@ -1043,6 +1111,11 @@
         }
       });
 
+      found = found.filter(function (f) {
+        if (f.code === '0002373' || !onlyIf(words(clean.slice(clause.start, f.start)))) return true;
+        aside.push({ start: f.start, end: f.end });
+        return false;
+      });
       found.forEach(function (f) { setContext(clean, clause, head, f, found); });
       // the general sign goes when a more specific one is in the same clause, for the same person
       found.forEach(function (f) {
@@ -1077,6 +1150,7 @@
     return {
       terms: terms,
       diseases: Array.from(foundDiseases.values()),
+      aside: aside.map(function (x) { return { start: at(x.start), end: at(x.end - 1) + 1 }; }),
       spans: mentions.map(function (x) {
         return { start: at(x.start), end: at(x.end - 1) + 1, id: 'HP:' + x.code, status: x.status, isRelative: x.isRelative, uncertain: x.uncertain };
       }).sort(function (a, b) { return a.start - b.start; }),
