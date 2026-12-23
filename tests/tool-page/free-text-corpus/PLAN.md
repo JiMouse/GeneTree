@@ -157,10 +157,10 @@ Les attendus du corpus suivent ces règles.
 - **D32. Anomalie du fœtus** (« anatomy scan shows bilateral renal agenesis ») : pathologie de la ligne Grossesse, jamais du cas index ; le sexe du fœtus en commentaire. Décidé le 22/12/2026.
 - **D33. Motif d'une IMG** (« IMG à 22 SA pour trisomie 21 et cardiopathie », « IMG (trisomie 18) », « TOP at 19w for severe skeletal dysplasia ») : en commentaire de la ligne IMG, tel qu'il est écrit, après le terme (« 22 SA, trisomie 21 et cardiopathie »), comme pour une MFIU, en français comme en anglais ; ses signes HPO ne vont pas à la femme. Décidé le 22/12/2026.
 - **D9, précision** : « in his 50s » : 50 ans ; « mid 40s » : 45 ; « late 40s » : 47. Confirmé le 22/12/2026.
-- **D34. Liste après « chez »** (« diabète chez la mère et la sœur », « cancer du sein chez la mère, une sœur et une tante ») : la maladie est à chacun. Une virgule seule ne suffit pas : la liste doit finir par « et ». *À confirmer par l'utilisateur.*
-- **D35. Maladie hors des listes de l'outil, écrite avant « chez »** (« neuropathie sensitive chez le père ») : saisie telle qu'elle est écrite, sauf si les mots parlent d'autre chose (« vit chez sa mère », « bilan normal chez le père »). *À confirmer par l'utilisateur.*
-- **D36. « Deux parents 61 et 58 »** : le père, puis la mère, comme pour « parents (65 et 67 ans) ». *À confirmer par l'utilisateur.*
-- **D37. Âge du cas index dans un compte rendu** : celui qui est écrit avec son nom (« Mme G., 44 ans ») ; un autre âge écrit plus loin ne le remplace pas. *À confirmer par l'utilisateur.*
+- **D34. Liste après « chez »** (« diabète chez la mère et la sœur », « cancer du sein chez la mère, une sœur et une tante ») : la maladie est à chacun. Une virgule seule ne suffit pas : la liste doit finir par « et ». Confirmé le 23/12/2026.
+- **D35. Maladie hors des listes de l'outil, écrite avant « chez »** (« neuropathie sensitive chez le père ») : saisie telle qu'elle est écrite, sauf si les mots parlent d'autre chose (« vit chez sa mère », « bilan normal chez le père »). Confirmé le 23/12/2026.
+- **D36. « Deux parents 61 et 58 »** : le père, puis la mère, comme pour « parents (65 et 67 ans) ». Confirmé le 23/12/2026.
+- **D37. Âge du cas index dans un compte rendu** : celui qui est écrit avec son nom (« Mme G., 44 ans ») ; un autre âge écrit plus loin ne le remplace pas. Confirmé le 23/12/2026.
 - **D5. Facteurs de risque** (« fumeur », « (tabac) ») : pas encore décidé ; aucun attendu ne les compte.
 
 ## 8. Passages
