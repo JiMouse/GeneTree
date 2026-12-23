@@ -438,16 +438,54 @@ $(document).ready(function() {
         return planFamilyText(hot.getSourceData(), parseFamilyText($('#freeText').val(), {phenotype: E, lang: code}),
                               {L: lang, cancerKeys: onco_full(), year: new Date().getFullYear(), lang: code});
     }
+    // What the preview says, as a button that selects the words it was read from in the text box: ready to check or to
+    // correct. places: [[start, end], …]; words close to each other are selected together, those further away one after
+    // the other at each click. Without a place (worked out, not read), plain text.
+    function freeTextSource(text, places) {
+        var parts = [];
+        (places || []).slice().sort(function (a, b) { return a[0] - b[0]; }).forEach(function (q) {
+            var last = parts[parts.length - 1];
+            if (last && q[0] - last[1] <= 60) last[1] = Math.max(last[1], q[1]); else parts.push([q[0], q[1]]);
+        });
+        if (!parts.length) return document.createTextNode(text);
+        var next = 0;
+        return $('<button type="button" class="ft-source">').attr('title', lang.freeTextSee).text(text).click(function () {
+            var q = parts[next++ % parts.length], box = $('#freeText')[0];
+            box.focus({ preventScroll: true });
+            box.setSelectionRange(q[0], q[1]);
+            freeTextScroll(box, q[0]);
+            $('#freeTextResult .ft-source').removeClass('ft-seen');
+            $(this).addClass('ft-seen');
+        });
+    }
+    // brings a place of the text into view: its height is measured in a copy of the box
+    function freeTextScroll(box, at) {
+        var css = window.getComputedStyle(box), $copy = $('<div>').css({position: 'absolute', visibility: 'hidden', top: 0, left: '-9999px', whiteSpace: 'pre-wrap', overflowWrap: 'break-word', height: 'auto'});
+        ['boxSizing', 'fontFamily', 'fontSize', 'fontWeight', 'letterSpacing', 'lineHeight', 'paddingLeft', 'paddingRight', 'paddingTop', 'tabSize'].forEach(function (k) { $copy[0].style[k] = css[k]; });
+        $copy[0].style.width = box.clientWidth + 'px';
+        var $mark = $('<span>').text('.');
+        $copy.text(box.value.slice(0, at)).append($mark).appendTo(document.body);
+        var top = $mark[0].offsetTop;
+        $copy.remove();
+        if (top < box.scrollTop + 4 || top > box.scrollTop + box.clientHeight - 30) box.scrollTop = Math.max(0, top - box.clientHeight / 3);
+        var r = box.getBoundingClientRect();
+        if (r.top < 0 || r.bottom > window.innerHeight) box.scrollIntoView({ block: 'nearest' });
+    }
+    // "a ; b ; c", each one a button
+    function freeTextJoin($to, list, between) {
+        list.forEach(function (x, i) { if (i) $to.append(document.createTextNode(between)); $to.append(freeTextSource(x.text, x.places)); });
+        return $to;
+    }
     function freeTextUnhandled($out, unhandled) {
         // a date read as day/month that could be month/day: it is in the table, to check
         var dates = unhandled.filter(function (u) { return u.reason === 'dateOrder'; });
-        if (dates.length) $out.append($('<div>').css({'color': '#a94442', 'padding-top': '3px'}).text(lang.freeTextDateOrder + dates.map(function (u) { return u.text; }).join(' ; ')));
+        if (dates.length) freeTextJoin($('<div>').css({'color': '#a94442', 'padding-top': '3px'}).text(lang.freeTextDateOrder).appendTo($out), dates, ' ; ');
         unhandled = unhandled.filter(function (u) { return u.reason !== 'dateOrder'; });
         if (!unhandled.length) return;
         var reasons = {side: lang.ft_reason_side, sex: lang.ft_reason_sex, sibship: lang.ft_reason_sibship, hpo: lang.ft_reason_hpo, suspected: lang.ft_reason_suspected};
-        $out.append($('<div>').css({'color': '#a94442', 'padding-top': '3px'}).text(lang.freeTextUnhandled + unhandled.map(function (u) {
-            return u.text + (reasons[u.reason] ? ' (' + reasons[u.reason] + ')' : '');
-        }).join(' ; ')));
+        freeTextJoin($('<div>').css({'color': '#a94442', 'padding-top': '3px'}).text(lang.freeTextUnhandled).appendTo($out), unhandled.map(function (u) {
+            return { text: u.text + (reasons[u.reason] ? ' (' + reasons[u.reason] + ')' : ''), places: u.places };
+        }), ' ; ');
     }
     $( "#freeTextAnalyse" ).click(function() {
         freeTextShow(freeTextPlan());
@@ -465,13 +503,13 @@ $(document).ready(function() {
         var $out = $('#freeTextResult').empty();
         $('#freeTextApply').toggle(plan.lines.length > 0);
         if (plan.lines.length) {
-            $out.append($('<div>').css('font-weight', 'bold').text(lang.freeTextPreview));
+            $out.append($('<div>').css('font-weight', 'bold').text(lang.freeTextPreview).append($('<span>').css({'font-weight': 'normal', 'color': 'grey'}).text(' ' + lang.freeTextSeeHint)));
             var $list = $('<ul>').css({'padding-left': '18px', 'margin': '2px 0'});
             plan.lines.forEach(function (l) {
                 var $li = $('<li>').addClass('freeTextLine');
-                $li.append($('<span>').css('font-weight', l.isNew ? 'bold' : 'normal').text(l.name));
+                $li.append($('<span>').css('font-weight', l.isNew ? 'bold' : 'normal').append(freeTextSource(l.name, l.at)));
                 if (l.isNew) $li.append($('<span>').css('color', 'green').text(' (' + lang.freeTextNew + ')'));
-                if (l.details.length) $li.append(document.createTextNode(' : ' + l.details.join(', ')));
+                if (l.details.length) freeTextJoin($li.append(document.createTextNode(' : ')), l.details.map(function (d, i) { return { text: String(d), places: l.sources[i] }; }), ', ');
                 $list.append($li);
             });
             $out.append($list);
