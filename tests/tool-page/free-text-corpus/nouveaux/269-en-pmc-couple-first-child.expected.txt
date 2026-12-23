@@ -1,0 +1,15 @@
+~Index: homme, Martin, MSUD, seizures
++Frère: Peter, décédé(e)
+~Mère: Clara
+~Père: Simon
++Grand-Mère mat
++Grand-Père mat
++Grand-tante mat: décédé(e)
++Grand-tante mat: décédé(e)
+?+Arrière-grand-mère mat
+?+Arrière-grand-père mat
++Grand-Père pat
++Grand-Mère pat
++Grand-tante pat: décédé(e)
+?+Arrière-grand-mère pat
+?+Arrière-grand-père pat
