@@ -272,12 +272,33 @@ for (const [text, want] of SENTENCES) {
     assert.ok(!owner.has(p) , 'given twice: ' + p);
     owner.set(p, code);
     const got = Engine.extractHpoFromText(p.replace(/"/g, ''), { lang: 'fr' }).terms.map((t) => `${t.status} ${t.code}${t.uncertain || t.isRelative ? ' ?' : ''}`);
-    assert.deepEqual(got, code ? ['present ' + code + (p === 'ASD' || p === 'ID' ? ' ?' : '')] : [], p);   // "ASD", "ID" alone: to check
+    const second = /anxio-/.test(p) ? ['present 0000739'] : /^phot\S*phono\S*phobie|^phono\S*photo\S*phobie/.test(p) ? ['present 0002183'] : [];   // one word for two signs
+    assert.deepEqual(got, code ? ['present ' + code + (p === 'ASD' || p === 'ID' ? ' ?' : '')].concat(second) : [], p);   // "ASD", "ID" alone: to check
   }
   // without the file, the terms of HPO are still read
   Engine.setCatalog(cat);
   assert.equal(Engine.extractHpoFromText('Scoliose.', { lang: 'fr' }).terms[0].code, '0002650');
   Engine.setCatalog(cat, EXPRESSIONS);
+}
+{ // hospital reports (PLAN.md §10): headings, instructions, words with two senses, who tells
+  const read = (t, lang = 'fr') => Engine.extractHpoFromText(t, { lang }).terms.map((x) => (x.isRelative ? 'r' : '') + (x.uncertain ? '?' : '') + (x.status === 'excluded' ? '-' : '+') + ' ' + x.labelEn).join(', ');
+  for (const [t, want, lang] of [
+    ['Allergies : aucune', ''], ['Allergies : 0', ''], ['Allergies\n\nNC', ''], ['Pas d’allergie connue.', ''], ['Allergies: none', '', 'en'], ['No known allergies', '', 'en'],
+    ['Antécédents médicaux, chirurgicaux, familiaux, allergies', ''], ['Allergies : pénicilline', '+ Allergy'], ['Allergies: penicillin', '+ Allergy', 'en'], ['Allergie aux protéines du lait de vache', '+ Allergy'],
+    ['Murmure vésiculaire diminué à droite', ''], ['LA diminué', '+ Oligohydramnios'], ['Utérus augmenté de volume', ''], ['LA augmenté', '+ Polyhydramnios'],
+    ['Zyma D 2 gouttes/j', ''], ['Crise de goutte', '+ Gout'], ['Angioscanner des TSA', ''], ['TSA sans déficience intellectuelle', '+ Autism, - Intellectual disability'],
+    ['RPM à 36 SA', '+ Premature rupture of membranes'], ['RPM et hypotonie', '+ Global developmental delay, + Hypotonia'], ['Paires crâniennes normales, RPM +/+', ''],
+    ['Angine à SGA', '+ Pharyngitis'], ['Col ouvert à un doigt large', ''], ['Sans défense ni contracture', ''], ['Contracture des genoux', '+ Flexion contracture'],
+    ['Sérologies VIH, hépatites B, C négatives', ''], ['Hépatite C : négative', ''], ['Prélèvement du DI et du DT', ''], ['Cataracte bilatérale opérée', '+ Cataract'],
+    ['Crises tonico-cloniques généralisées non fébriles', '+ Bilateral tonic-clonic seizure'], ['Céphalées non fébriles', '+ Headache'], ['Surdité : non', '- Hearing impairment'], ['HTA : 0', '- Hypertension'],
+    ['Doliprane si fièvre ou douleurs', ''], ['Reconsulter en cas de vomissements, céphalées', ''], ['Même si hypotonie', '+ Hypotonia'],
+    ['La famille rapporte des troubles du sommeil et une impulsivité', '+ Sleep disturbance, + Impulsivity'], ['Sa mère a une épilepsie', 'r+ Seizure'], ['Père : HTA', 'r+ Hypertension'],
+    ["Maladie d'Alzheimer probable", '+ Alzheimer disease'], ["Suspicion d'épilepsie", '?+ Seizure'], ['Épilepsie possible', '?+ Seizure'],
+    ['Né à 35 SA', '+ Premature birth'], ['Née à 39 SA', ''], ['Syndrome anxio-dépressif', '+ Depression, + Anxiety'], ['Sans phonophotophobie', '- Photophobia, - Phonophobia'],
+    ["Pas de souffle, pas d'organomégalie", '- Heart murmur, - Hepatosplenomegaly'], ['Souffle court', ''], ['Marche à petits pas, pas de syndrome pyramidal', '+ Short stepped shuffling gait, - Abnormal pyramidal sign'],
+    ['Hypertension intracrânienne', '+ Increased intracranial pressure'], ['Pas de neuropathie diabétique', '- Peripheral neuropathy'],
+    ['G2P1. Une césarienne en 2015. Grossesse actuelle : présentation du siège', ''], ['Né par césarienne, présentation du siège', '+ Caesarean section, + Breech presentation'],
+  ]) assert.equal(read(t, lang), want, t);
 }
 
 console.log('✓ All phenotype-engine tests passed!');

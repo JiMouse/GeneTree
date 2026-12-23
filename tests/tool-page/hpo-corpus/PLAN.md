@@ -53,6 +53,10 @@ Attendus corrigés après mesure : 05 (DI du cousin facultative), 06 et 07 (sign
 - C8 : clarté nucale ≥ 3,5 mm ; carrefours ≥ 10 mm → ventriculomégalie.
 - C9 : biométries ou estimation de poids < 3e percentile → Fetal growth restriction.
 - C10 : poids de naissance ≤ -2 DS → Small for gestational age.
+- C13 (validé le 23/12/2026) : « Allergies : aucune » → rien n'est enregistré, ni présent ni exclu ; « pas d'allergie » de même.
+- C14 (validé) : « pas d'organomégalie » → Hepatosplenomegaly exclue.
+- C15 (validé) : « probable » → présent (« maladie d'Alzheimer probable ») ; « possible » et « suspicion » restent à vérifier.
+- C16 (validé) : compte rendu d'une femme enceinte → présentation du siège et césarienne ne sont pas ses signes ; « né par césarienne » reste lu.
 
 ## 6. Limites connues
 - « Crises » seul n'est pas lu (crise de migraine, de colère…), sauf « dans un contexte fébrile ».
@@ -129,3 +133,39 @@ Règles ajoutées :
 Modèle entraîné à nouveau avec ces expressions et les textes 44 à 61 ; seuil du filtre à 0,65.
 
 Attendus corrigés : 57 (« Audition normale » : la surdité est celle de la mère), 59 (apnées et hyperventilation, deux signes), 13 (« raideur des jambes » de la mère : spasticité acceptée), 76 (« menton petit » : Short chin accepté), 81 (Hand clenching facultatif). Fautes de frappe des textes 45, 48, 51, 53, 57 et 60 notées `p`.
+
+## 10. Comptes rendus d'hospitalisation : mesure sur PARHAF (23/12/2026)
+[PARHAF](https://huggingface.co/datasets/HealthDataHub/PARHAF) (Health Data Hub, CC BY 4.0) : 6 185 comptes rendus français de patients fictifs, écrits par des médecins. **Premier jeu que ni l'auteur des règles ni celui du dictionnaire n'ont écrit.** Les textes ne sont pas dans le dépôt.
+
+Deux lots de 30 comptes rendus tirés au sort (12 de neurologie, 10 de pédiatrie, 8 d'obstétrique). Attendus écrits avant tout passage, par une lecture non relue par un clinicien. Lot B : tiré avant la correction, ouvert seulement une fois le code figé.
+
+| Lot | Version précédente | Version figée avant ouverture du lot | Version finale (textes vus) |
+|---|---|---|---|
+| A | 176/313 (56 %) | sans objet : lot qui a servi à corriger | 288/313 |
+| B | 149/250 (60 %) | **214/250 (86 %)** | 227/250 |
+
+**Le chiffre à retenir est 86 %, pour des comptes rendus de ces trois spécialités.** Signes ajoutés à tort dans le lot B : 46, puis 15. Des courriers de génétique, plus descriptifs, donneront sans doute moins (§9).
+
+Un attendu a été reconnu faux après mesure et laissé dans les chiffres : « hyperleucocytose » est Increased total leukocyte count, non Hyperleukocytosis (4 cas du lot A).
+
+Erreurs les plus fréquentes, comptées sur les 6 185 documents :
+
+| Écrit | Lu | Avant | Après |
+|---|---|---|---|
+| « Allergies : aucune » (1 221 documents) | Allergie présente | 749 | 2 |
+| « diminué », « augmenté » seuls | Oligoamnios, hydramnios | 197, 193 | 0 |
+| « cataracte bilatérale » | Cataracte congénitale | 86 | 0 |
+| « TSA » (troncs supra-aortiques) | Autisme | 65 | 2 |
+| « gouttes » d'un traitement | Goutte | 63 | 0 |
+| « RPM » (rupture des membranes, réflexe photomoteur) | Retard global | 28 | 0 |
+
+Règles ajoutées :
+1. **Rubriques** : « Allergies », « Allergies : 0 / NC / aucune », « HTA : 0 ».
+2. **Consignes et hypothèses** : « Doliprane si fièvre », « reconsulter en cas de vomissements ».
+3. **Mots à deux sens** selon le contexte : TSA, RPM, SGA, PCA, DI, gouttes, contracture, doigt large, hépatite d'une sérologie.
+4. **Celui qui raconte** : « la famille rapporte des troubles du sommeil » : le signe est celui du patient.
+5. **« non » suivi d'un adjectif** : « crises non fébriles » n'exclut plus les crises.
+6. **Terme de naissance** : « né à 35 SA » → Premature birth (avant 37 SA).
+7. **Vocabulaire** : une centaine de mots choisis par leur fréquence dans PARHAF, lot B exclu ; puis une dizaine vus dans le lot B, après la mesure (sibilants, ictus amnésique, HRP…).
+
+Propositions « à vérifier » : 805 mots courants ne sont plus « corrigés » (`scripts/hpo-suggest-everyday.txt` ; « Conclusion » devenait « Confusion » dans un compte rendu sur deux). **Elles restent mauvaises sur ces textes : une vingtaine de justes et plus de 100 fausses sur les 60 comptes rendus.** Le filtre a appris sur des textes inventés, sans phrases d'hôpital : il est à entraîner de nouveau.
