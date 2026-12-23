@@ -651,6 +651,6 @@ Erreurs silencieuses corrigées (gravité CanRisk) :
 2. **Âge faux** : « died 14 months later » donnait 14 ans au décès ; « a 33-year-old woman and her 35-year-old husband », 35 ans à la patiente ; « at ages 34 and 38, respectively », le second âge pris pour l'âge actuel.
 3. **Perdu** : numéros « (III-2, III-3) » ; « His two sisters and mother have… » ; « Neither of the proband's two children » ; « diagnosed at 40 » dans une famille dont la maladie est dite au début ; « terminated at 21 weeks for… » ; « two stillbirths at 30 and 32 weeks » ; « hemophilia A » lu « hemophilia ».
 
-Non-régression : 2050 textes et phrases du dépôt comparés à master ; aucun texte français ne change. Deux textes anglais entiers changent (231 : prénoms des parents ; 246 : « similar symptoms » saisi, D38), et 9 phrases isolées (le prénom du cas index, en plus). D4 : aucun des 306 textes appliqués deux fois ne change une personne déjà présente.
+Non-régression : 2050 textes et phrases du dépôt comparés à master ; aucun texte français ne change. Deux textes anglais entiers changent (231 : prénoms des parents ; 246 : « similar symptoms » saisi, D38), et 10 phrases isolées (surtout le prénom du cas index, en plus). D4 : aucun des 326 textes appliqués deux fois ne change une personne déjà présente.
 
 Reste : le mode de transmission n'est ni déduit ni saisi ; l'âge en jours ou en mois au décès n'est pas saisi ; un cousin sans branche est signalé (D2) ; le texte 254 reste dans `nouveaux/`.
