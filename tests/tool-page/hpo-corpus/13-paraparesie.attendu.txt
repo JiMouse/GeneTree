@@ -8,4 +8,4 @@
 - Skeletal muscle atrophy
 + Thin corpus callosum | Hypoplasia of the corpus callosum
 + Hyperintensity of cerebral white matter on MRI | Abnormal cerebral white matter morphology | Focal white matter lesions
-~ r Rigidity
+~ r Rigidity | Lower limb spasticity

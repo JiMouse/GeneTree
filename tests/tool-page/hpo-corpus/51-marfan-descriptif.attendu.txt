@@ -7,6 +7,6 @@
 + Myopia
 + Ectopia lentis
 + Aortic root aneurysm
-+ Pneumothorax | Spontaneous pneumothorax
+p + Pneumothorax | Spontaneous pneumothorax
 + High palate
 r Sudden death | Sudden cardiac death

@@ -1,11 +1,11 @@
 + Difficulty climbing stairs
 + Frequent falls | Falls
 + Exercise-induced myalgia | Myalgia
-+ Proximal muscle weakness | Limb muscle weakness
-+ Skeletal muscle atrophy | Proximal amyotrophy | Lower limb amyotrophy
+p + Proximal muscle weakness | Limb muscle weakness
+p + Skeletal muscle atrophy | Proximal amyotrophy | Lower limb amyotrophy
 + Hyporeflexia | Areflexia | Areflexia of lower limbs
-+ Ptosis | Bilateral ptosis
+p + Ptosis | Bilateral ptosis
 - Somatic sensory dysfunction | Sensory neuropathy
 ~ + Highly elevated creatine kinase | Mildly elevated creatine kinase | Extremely elevated creatine kinase | Elevated circulating creatine kinase activity
 + EMG: myopathic abnormalities | Myopathy
-+ Dilated cardiomyopathy
+p + Dilated cardiomyopathy
