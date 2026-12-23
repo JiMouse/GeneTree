@@ -66,6 +66,8 @@
 <body>
 	<div class="se-pre-con"></div>
 	<script src="../js/populate-text.js"></script>
+	<script src="../js/version.js"></script>
+	<script src="../js/site-footer.js"></script>
 	<nav class="navbar navbar-default header" style="margin-bottom:0px;margin-top:0px;background-color: #002e5d;">
 		<div class="container-fluid">
 			<!-- Brand and toggle get grouped for better mobile display -->
@@ -79,7 +81,7 @@
 			</div>
 	
 			<!-- Collect the nav links, forms, and other content for toggling -->
-			<div class="navbar-collapse collapse" id="bs-example-navbar-collapse-1" aria-expanded="false" style="height: 1px;">
+			<div class="navbar-collapse collapse" id="bs-example-navbar-collapse-1" style="height: 1px;">
 				<ul class="nav navbar-nav navbar-left">
 					<li class="dropdown" style="display:inline;">
 						<button class="dropdown btn" type='button' id="LangSetter" data-toggle="dropdown"
@@ -212,14 +214,14 @@
 				<p>
 					<strong>CanRisk Tool—A Web Interface for the Prediction of Breast and Ovarian Cancer Risk
 					and the Likelihood of Carrying Genetic Pathogenic Variants.</strong> Carver, T. et al. 
-					<i>Cancer Epidemiol Biomarkers Prev (2020). <a href="https://cebp.aacrjournals.org/content/30/3/469" target="_blank" rel="noopener noreferrer">
-						doi:10.1093/bioinformatics/btx705</a></i>
+					<i>Cancer Epidemiol Biomarkers Prev 30, 469–473 (2021). <a href="https://doi.org/10.1158/1055-9965.EPI-20-1319" target="_blank" rel="noopener noreferrer">
+						doi:10.1158/1055-9965.EPI-20-1319</a></i>
 				</p>
 				<p>
 					<strong>BOADICEA: a comprehensive breast cancer risk prediction
 					model incorporating genetic and nongenetic risk factors.</strong> Lee, A. et al. 
-					<i>Genet Med 21, 1708–1718 (2019). <a href="https://www.nature.com/articles/s41436-018-0406-9" target="_blank" rel="noopener noreferrer">
-					doi:10.1093/bioinformatics/btx705</a></i>
+					<i>Genet Med 21, 1708–1718 (2019). <a href="https://doi.org/10.1038/s41436-018-0406-9" target="_blank" rel="noopener noreferrer">
+					doi:10.1038/s41436-018-0406-9</a></i>
 				</p>
 				<p><strong>pedigreejs: a web-based graphical pedigree editor</strong><br>
 					Carver T, Cunningham AP, Babb de Villiers C, Lee A, Hartley S, Tischkowitz M, et al. 
@@ -229,6 +231,10 @@
 				<p><strong>HPO-translations</strong><br>
 					<a href="https://github.com/drseb/HPO-translations" target="_blank" rel="noopener noreferrer">drseb/HPO-translations</a>
 				</p>
+				<p><strong>Orphadata: Free access data from Orphanet</strong><br>
+					© INSERM 1999, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>.
+					<a href="https://www.orphadata.com" target="_blank" rel="noopener noreferrer">orphadata.com</a>
+				</p>
 				<p><strong>The Human Phenotype Ontology (HPO)</strong><br>
 					<a href="https://hpo.jax.org/app/download/annotation" target="_blank" rel="noopener noreferrer">Annotations</a>
 				</p>
@@ -237,24 +243,8 @@
 	</div>
 
 	<!-- FOOTER -->
-	<footer class="footer">
-		<div class="container-fluid" >
-			<div class="row text-center" style="padding:15px 15px 15px 15px">
-				<div class="col-md-4">
-				</div>
-				<div class="col-md-4">
-					<p>
-						Copyright Jean-Marie Ravel 2022
-					</p>
-				</div>
-				<div class="col-md-4">
-					<p>
-						<i class="fa fa-envelope"></i><a href="mailto:jmravel.dev@gmail.com?	subject=GeneTree">&nbsp;Contact</a>
-					</p>
-				</div>
-			</div>
-		</div>
-	</footer>
+	<!-- written by js/site-footer.js: version, licence, purpose, data, citation -->
+	<footer class="footer gt-footer" data-gt-footer></footer>
 	<!-- FOOTER END -->
 
 </body>

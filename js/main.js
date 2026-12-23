@@ -1,6 +1,20 @@
 //set global variables
 var i;
 
+// The status column of a PED file: 2 affected, 0 unknown, 1 otherwise (the table's own "Affected" is always 1). Affected:
+// a disease of the table, a sign present or a confirmed disease of the phenotype. Unknown: suspected diseases only
+// ("Syndrome Kabuki (?)").
+function pedStatus(row) {
+    var filled = function (v) { return v !== undefined && v !== null && String(v).trim() !== ''; };
+    var names = [1, 2, 3].map(function (i) { return row['Disease' + i]; }).filter(filled);
+    Object.keys(row).forEach(function (k) { if (/_diagnosis_age$/.test(k) && k !== 'approx_diagnosis_age' && row[k] !== null && row[k] !== undefined) names.push(k.replace(/_diagnosis_age$/, '')); });
+    var ph = row.phenotype || {}, hpo = ph.hpo || [], diseases = ph.diseases || [];
+    var suspected = function (n) { return /\(\?\)\s*$/.test(n); };
+    if (names.some(function (n) { return !suspected(n); }) || hpo.some(function (h) { return h.status === 'present'; }) ||
+        diseases.some(function (d) { return d.status === 'confirmed'; })) return '2';
+    return names.length || diseases.some(function (d) { return d.status === 'suspected'; }) ? '0' : '1';
+}
+
 function JSONToPEDConvertor(JSONData, toKeep) {
     var arrData = typeof JSONData != 'object' ? JSON.parse(JSONData) : JSONData,
         CSV = '',   
@@ -11,6 +25,7 @@ function JSONToPEDConvertor(JSONData, toKeep) {
     var subsets = arrData.map(function(elm) {
         var o = {};
         toKeep.forEach(function(k) { if (k in elm) o[k] = elm[k]; });
+        if (toKeep.indexOf('Affected') >= 0) o.Affected = pedStatus(elm);
         return o;
     });
     var arrData = subsets
@@ -1228,6 +1243,7 @@ function setSetterLanguage(newLang, src=''){
     $( "#LangSetterText" ).text(shortLang);
 
     localStorage.setItem("language", newLang);
+    document.documentElement.lang = (newLang=="fr" ? "fr" : "en");   // the voice of a screen reader; js/site-footer.js
 }
 
 function setLanguage(oldLang, newLang){ 

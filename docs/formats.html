@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+	<title>GeneTree - Formats, validation</title>
+	<link rel="icon" type="image/x-icon" href="/GeneTree/data/images/logo.png">
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width,maximum-scale=2">
+	<meta name="author" content="Jean-Marie Ravel">
+	<meta name="description" content="GeneTree: purpose, data, versions of the formats (CanRisk, FHIR R4, Phenopacket 2.0), validation of the exports, genes, citation.">
+	<!-- Both languages are in the page (lang="fr" / lang="en"): css/home.css shows the one of <html lang>, set by js/home.js.
+	     The results of the validation are those of tests/formats/: change them with it. -->
+	<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; connect-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self'; object-src 'none'; form-action 'none'; base-uri 'self'">
+
+	<link href="../package/bootstrap.min.css" rel="stylesheet" type="text/css" media="all" />
+	<link href="../package/font-awesome-4.7.0/css/font-awesome.min.css" rel="stylesheet" type="text/css" media="all" />
+	<link rel="stylesheet" type="text/css" href="../css/main.css">
+	<link rel="stylesheet" type="text/css" href="../css/home.css">
+
+	<!-- home.js: menu bar and language -->
+	<script src="../js/home.js"></script>
+	<script src="../js/version.js"></script>
+	<script src="../js/site-footer.js"></script>
+	<script src="../package/vendor/jquery/jquery.min.js"></script>
+	<script src="../package/bootstrap.min.js"></script>
+</head>
+
+<body class="gt-formats">
+	<nav class="navbar navbar-default header">
+		<div class="container-fluid">
+			<div class="navbar-header">
+				<button type="button" class="navbar-toggle collapsed" style="background-color:#002e5d;"
+					data-toggle="collapse" data-target="#home-navbar-collapse" aria-expanded="false">
+					<span class="sr-only">Navigation</span>
+					<span class="icon-bar" style="background-color: #dbe9f5"></span>
+					<span class="icon-bar" style="background-color: #dbe9f5"></span>
+					<span class="icon-bar" style="background-color: #dbe9f5"></span>
+				</button>
+			</div>
+
+			<div class="navbar-collapse collapse" id="home-navbar-collapse">
+				<ul class="nav navbar-nav navbar-left">
+					<li class="dropdown" style="display:inline;">
+						<button class="dropdown btn" type='button' id="LangSetter" data-toggle="dropdown"
+							aria-haspopup="true" aria-expanded="false"
+							style="margin-bottom:0px;margin-top:8px;background-color: #002e5d;color: #dbe9f5">
+							<img id="LangSetterImg" alt="Français" src="/GeneTree/data/images/fr.svg">
+							<span id="LangSetterText"></span>
+							<span class="caret"></span>
+						</button>
+						<div class="dropdown-menu" aria-labelledby="LangSetter"
+							style="width: 100% !important; min-width: 100%; max-width: 100%;padding:5px;background-color: #002e5d">
+							<button class="btn btn-block" type='button' id="LangSetterFr"
+								style="background-color: #002e5d;color: #dbe9f5">
+								<img alt="Français" src="/GeneTree/data/images/fr.svg">
+								<span>Fr</span>
+							</button>
+							<button class="btn btn-block" type='button' id="LangSetterEng"
+								style="background-color: #002e5d;color: #dbe9f5">
+								<img alt="Anglais" src="/GeneTree/data/images/eng.svg">
+								<span>Eng</span>
+							</button>
+						</div>
+					</li>
+				</ul>
+				<ul class="nav navbar-nav navbar-right">
+					<li>
+						<a class="headerlink" href="/GeneTree/" style="color:#dbe9f5">
+							<i class="fa fa-home"></i>&nbsp;&nbsp;<span id="home" class="lang"></span>
+						</a>
+					</li>
+					<li>
+						<a class="headerlink" id="toolLink" href="/GeneTree/tool.html" style="color:#dbe9f5">
+							<i class="fa fa-sitemap"></i>&nbsp;&nbsp;<span id="nav_tool" class="lang"></span>
+						</a>
+					</li>
+					<li>
+						<a class="headerlink" id="userLink" href="/GeneTree/docs/patient.html" style="color:#dbe9f5">
+							<span id="user_friendly" class="lang"></span>
+						</a>
+					</li>
+					<li>
+						<a class="headerlink" id="guideLink" href="/GeneTree/docs/guide.html" style="color:#dbe9f5">
+							<i class="fa fa-info" aria-hidden="true"></i>&nbsp;&nbsp;
+							<span id="guide" class="lang"></span>
+						</a>
+					</li>
+					<li class="active">
+						<a class="headerlink" id="aboutLink" href="/GeneTree/docs/about.html" style="color:#dbe9f5">
+							<span id="about" class="lang"></span>
+						</a>
+					</li>
+				</ul>
+			</div>
+		</div>
+	</nav>
+	<main class="container home-main">
+		<h1><span lang="fr">Formats, validation et données</span><span lang="en">Formats, validation and data</span></h1>
+		<section id="usage">
+		<h2 class="home-section"><span lang="fr">Ce que GeneTree est, et n'est pas</span><span lang="en">What GeneTree is, and is not</span></h2>
+		<p lang="fr">GeneTree aide un professionnel à dessiner un arbre généalogique, à rédiger l'histoire familiale et à transmettre l'arbre à d'autres logiciels. Il ne calcule aucun risque de cancer et ne pose aucun diagnostic : les risques sont calculés par CanRisk, sur son propre site.</p>
+		<p lang="en">GeneTree helps a professional to draw a pedigree, to write the family history and to pass the pedigree on to other software. It computes no cancer risk and makes no diagnosis: risks are computed by CanRisk, on its own website.</p>
+		<p lang="fr">Ce n'est pas un dispositif médical marqué CE. Le dessin, le texte et les fichiers sont à relire avant tout usage clinique, en particulier ce qui vient du texte libre.</p>
+		<p lang="en">It is not a CE-marked medical device. The drawing, the text and the files must be read again before any clinical use, above all what comes from the free text.</p>
+		</section>
+		<section id="donnees">
+		<h2 class="home-section"><span lang="fr">Où vont les données</span><span lang="en">Where the data go</span></h2>
+		<ul lang="fr"><li>Tout est calculé dans le navigateur. La règle de sécurité de chaque page (<code>Content-Security-Policy</code>) bloque tout envoi vers un autre site.</li><li>Il n'y a ni compte, ni cookie, ni mesure d'audience. GitHub, qui héberge les pages, reçoit l'adresse IP du visiteur comme tout hébergeur, jamais la famille.</li><li>La famille en cours est gardée dans l'onglet (<code>sessionStorage</code>) et effacée quand il est fermé, ou par « Réinitialiser ». Seuls les réglages (langue, affichage, impression, dossier choisi) restent dans le navigateur.</li><li>Les fichiers enregistrés ne sont pas chiffrés : leur protection est celle du dossier où ils sont rangés. L'établissement qui utilise GeneTree reste responsable du traitement (RGPD).</li></ul>
+		<ul lang="en"><li>Everything is computed in the browser. The security rule of each page (<code>Content-Security-Policy</code>) blocks any request to another site.</li><li>There is no account, no cookie and no audience tracking. GitHub, which hosts the pages, receives the visitor's IP address as any host does, never the family.</li><li>The current family is kept in the tab (<code>sessionStorage</code>) and erased when it is closed, or by "Reset". Only the settings (language, view, print, folder chosen) stay in the browser.</li><li>The files saved are not encrypted: they are as safe as the folder that holds them. The institution that uses GeneTree remains responsible for the processing (GDPR).</li></ul>
+		</section>
+		<section id="formats">
+		<h2 class="home-section"><span lang="fr">Formats et versions</span><span lang="en">Formats and versions</span></h2>
+		<div class="table-responsive" lang="fr"><table class="table table-bordered gt-table">
+			<thead><tr><th scope="col">Format</th><th scope="col">Version</th><th scope="col">GeneTree</th><th scope="col">Ce qui est transmis</th><th scope="col">Ce qui ne l'est pas</th></tr></thead>
+			<tbody>
+				<tr><th scope="row">GeneTree (JSON)</th><td>-</td><td>lu et écrit</td><td>Tout. C'est le fichier à garder.</td><td>Rien</td></tr>
+				<tr><th scope="row">CanRisk</th><td>4.0</td><td>versions 1 à 4 lues, 4.0 écrite</td><td>Structure, âges, cinq cancers (sein, sein controlatéral, ovaire, prostate, pancréas), récepteurs, dix gènes, ascendance ashkénaze, facteurs de risque du cas index. Les scores polygéniques, la densité Stratus ou Volpara et l'ethnicité d'un fichier CanRisk ouvert sont gardés et réécrits.</td><td>Autres maladies, commentaires, signes HPO, grossesses, personnes de sexe inconnu, adoptées ou sans lien biologique avec le cas index</td></tr>
+				<tr><th scope="row">BOADICEA</th><td>4.0</td><td>lu et écrit</td><td>Structure, âges, mêmes cancers, récepteurs, BRCA1, BRCA2, PALB2, ATM et CHEK2. Format ancien : préférer CanRisk.</td><td>Facteurs de risque, autres gènes</td></tr>
+				<tr><th scope="row">HL7 FHIR (JSON)</th><td>R4 (4.0.1)</td><td>lu et écrit</td><td>Un <code>Patient</code> (le cas index) et une <code>FamilyMemberHistory</code> par personne : lien de parenté, parents, sexe, naissance, âges, décès, maladies (CIM-10 quand elle existe), signes HPO présents, maladies Orphanet confirmées, commentaire.</td><td>Signes exclus, hypothèses diagnostiques, tests génétiques, facteurs de risque</td></tr>
+				<tr><th scope="row">GA4GH Phenopacket (JSON)</th><td>2.0</td><td>écrit</td><td>Une <code>Family</code> : signes HPO présents et exclus, maladies Orphanet, cancers du tableau en CIM-10, hypothèses (<code>interpretations</code>), arbre.</td><td>Maladies en texte libre sans code, tests génétiques, commentaires</td></tr>
+				<tr><th scope="row">PED</th><td>-</td><td>écrit</td><td>Structure, sexe, statut : 2 atteint (au moins une maladie ou un signe HPO), 0 si la maladie est seulement suspectée, 1 sinon</td><td>Les maladies elles-mêmes, les âges, tout le reste</td></tr>
+				<tr><th scope="row">GEDCOM</th><td>5.5.5</td><td>lu et écrit</td><td>Structure, noms, naissances</td><td>Données médicales</td></tr>
+				<tr><th scope="row">pedigreejs (JSON)</th><td>-</td><td>lu et écrit</td><td>Structure, maladies, âges</td><td>-</td></tr>
+				<tr><th scope="row">GenoTree / pedigree-mcp (JSON)</th><td>1.x</td><td>lu et écrit</td><td>Presque tout</td><td>-</td></tr>
+				<tr><th scope="row">TSV</th><td>-</td><td>écrit</td><td>Le tableau ; ou les signes HPO et les maladies Orphanet de chacun</td><td>-</td></tr>
+			</tbody></table></div>
+		<div class="table-responsive" lang="en"><table class="table table-bordered gt-table">
+			<thead><tr><th scope="col">Format</th><th scope="col">Version</th><th scope="col">GeneTree</th><th scope="col">What is carried</th><th scope="col">What is not</th></tr></thead>
+			<tbody>
+				<tr><th scope="row">GeneTree (JSON)</th><td>-</td><td>read and written</td><td>Everything. This is the file to keep.</td><td>Nothing</td></tr>
+				<tr><th scope="row">CanRisk</th><td>4.0</td><td>versions 1 to 4 read, 4.0 written</td><td>Structure, ages, five cancers (breast, contralateral breast, ovary, prostate, pancreas), receptors, ten genes, Ashkenazi ancestry, risk factors of the index case. The polygenic scores, the Stratus or Volpara density and the ethnicity of a CanRisk file that was opened are kept and written back.</td><td>Other diseases, comments, HPO signs, pregnancies, people of unknown sex, adopted or not biologically related to the index case</td></tr>
+				<tr><th scope="row">BOADICEA</th><td>4.0</td><td>read and written</td><td>Structure, ages, the same cancers, receptors, BRCA1, BRCA2, PALB2, ATM and CHEK2. An older format: prefer CanRisk.</td><td>Risk factors, other genes</td></tr>
+				<tr><th scope="row">HL7 FHIR (JSON)</th><td>R4 (4.0.1)</td><td>read and written</td><td>A <code>Patient</code> (the index case) and a <code>FamilyMemberHistory</code> per person: relationship, parents, sex, birth, ages, death, diseases (ICD-10 when there is a code), HPO signs present, confirmed Orphanet diseases, comment.</td><td>Excluded signs, suspected diagnoses, genetic tests, risk factors</td></tr>
+				<tr><th scope="row">GA4GH Phenopacket (JSON)</th><td>2.0</td><td>written</td><td>A <code>Family</code>: HPO signs present and excluded, Orphanet diseases, the cancers of the table in ICD-10, suspected diagnoses (<code>interpretations</code>), pedigree.</td><td>Free-text diseases without a code, genetic tests, comments</td></tr>
+				<tr><th scope="row">PED</th><td>-</td><td>written</td><td>Structure, sex, status: 2 affected (at least one disease or HPO sign), 0 if the disease is only suspected, 1 otherwise</td><td>The diseases themselves, the ages, everything else</td></tr>
+				<tr><th scope="row">GEDCOM</th><td>5.5.5</td><td>read and written</td><td>Structure, names, births</td><td>Medical data</td></tr>
+				<tr><th scope="row">pedigreejs (JSON)</th><td>-</td><td>read and written</td><td>Structure, diseases, ages</td><td>-</td></tr>
+				<tr><th scope="row">GenoTree / pedigree-mcp (JSON)</th><td>1.x</td><td>read and written</td><td>Nearly everything</td><td>-</td></tr>
+				<tr><th scope="row">TSV</th><td>-</td><td>written</td><td>The table; or the HPO signs and Orphanet diseases of each person</td><td>-</td></tr>
+			</tbody></table></div>
+		<p lang="fr">Les extensions FHIR propres à GeneTree sont définies dans le dossier <a href="https://github.com/JiMouse/GeneTree/tree/master/fhir" target="_blank" rel="noopener"><code>fhir/</code></a> du dépôt. Spécification de CanRisk : <a href="https://canrisk.atlassian.net/wiki/spaces/FAQS/pages/2749661185" target="_blank" rel="noopener">format 4</a>.</p>
+		<p lang="en">GeneTree's own FHIR extensions are defined in the <a href="https://github.com/JiMouse/GeneTree/tree/master/fhir" target="_blank" rel="noopener"><code>fhir/</code></a> folder of the repository. CanRisk's specification: <a href="https://canrisk.atlassian.net/wiki/spaces/FAQS/pages/2749661185" target="_blank" rel="noopener">format 4</a>.</p>
+		</section>
+		<section id="validation">
+		<h2 class="home-section"><span lang="fr">Validation des exports</span><span lang="en">Validation of the exports</span></h2>
+		<p lang="fr">69 familles de test (fictives, dont les exemples publiés de pedigree-mcp) (1 à 77 personnes : remariages, jumeaux, consanguinité, grossesses, cas limites) sont ouvertes dans l'outil et exportées par ses boutons. Résultat du 23/12/2026, version 0.6.0 :</p>
+		<p lang="en">69 test families (fictional, the published examples of pedigree-mcp among them) (1 to 77 people: remarriages, twins, consanguinity, pregnancies, edge cases) are opened in the tool and exported with its buttons. Result of 2026-12-23, version 0.6.0:</p>
+		<div class="table-responsive" lang="fr"><table class="table table-bordered gt-table">
+			<thead><tr><th scope="col">Format</th><th scope="col">Validateur</th><th scope="col">Résultat</th><th scope="col">Aller-retour</th></tr></thead>
+			<tbody>
+				<tr><th scope="row">CanRisk 4.0</th><td>Lecteur et contrôles du service web de CanRisk (CCGE-BOADICEA/bws 4.1.2)</td><td>27 sur 27 familles complètes acceptées. 35 autres sont incomplètes (cas index sans âge ou sans année de naissance) : GeneTree le signale. Pour 7, il refuse d'écrire le fichier et dit pourquoi.</td><td>62 / 62</td></tr>
+				<tr><th scope="row">FHIR R4</th><td>Validateur officiel de HL7 (7.0.10)</td><td>69 sur 69 sans erreur</td><td>69 / 69</td></tr>
+				<tr><th scope="row">Phenopacket 2.0</th><td>Schéma officiel de GA4GH (phenopackets 2.0.2), codes et références</td><td>69 sur 69 valides</td><td>non lu par GeneTree</td></tr>
+			</tbody></table></div>
+		<div class="table-responsive" lang="en"><table class="table table-bordered gt-table">
+			<thead><tr><th scope="col">Format</th><th scope="col">Validator</th><th scope="col">Result</th><th scope="col">Round trip</th></tr></thead>
+			<tbody>
+				<tr><th scope="row">CanRisk 4.0</th><td>Reader and checks of the CanRisk web service (CCGE-BOADICEA/bws 4.1.2)</td><td>27 of 27 complete families accepted. 35 others are incomplete (index case without an age or a year of birth): GeneTree says so. For 7, it refuses to write the file and says why.</td><td>62 / 62</td></tr>
+				<tr><th scope="row">FHIR R4</th><td>Official HL7 validator (7.0.10)</td><td>69 of 69 without an error</td><td>69 / 69</td></tr>
+				<tr><th scope="row">Phenopacket 2.0</th><td>Official GA4GH schema (phenopackets 2.0.2), codes and references</td><td>69 of 69 valid</td><td>not read by GeneTree</td></tr>
+			</tbody></table></div>
+		<p lang="fr">Aller-retour : le fichier est rouvert dans GeneTree et donne les mêmes personnes et les mêmes données que le format peut porter. Ces contrôles sont relancés à chaque modification du code (<a href="https://github.com/JiMouse/GeneTree/tree/master/tests/formats" target="_blank" rel="noopener"><code>tests/formats/</code></a>).</p>
+		<p lang="en">Round trip: the file is opened again in GeneTree and gives the same people and the same data that the format can carry. These checks run again at every change of the code (<a href="https://github.com/JiMouse/GeneTree/tree/master/tests/formats" target="_blank" rel="noopener"><code>tests/formats/</code></a>).</p>
+		<p lang="fr">Ce qui n'est pas validé : l'envoi sur le site canrisk.org lui-même, le calcul des risques, l'import dans un dossier patient FHIR, et l'usage par des cliniciens (temps de saisie, erreurs).</p>
+		<p lang="en">What is not validated: the upload to the canrisk.org website itself, the computation of risks, the import into a FHIR patient record, and use by clinicians (entry time, errors).</p>
+		</section>
+		<section id="genes">
+		<h2 class="home-section"><span lang="fr">Quels gènes, et pourquoi</span><span lang="en">Which genes, and why</span></h2>
+		<p lang="fr">L'onglet « Tests génétiques » propose les dix gènes du fichier CanRisk, c'est-à-dire ceux de ses trois modèles de risque. Ce n'est pas un panel d'oncogénétique générale.</p>
+		<p lang="en">The "Genetic tests" tab has the ten genes of the CanRisk file, that is those of its three risk models. It is not a general cancer genetics panel.</p>
+		<div class="table-responsive" lang="fr"><table class="table table-bordered gt-table">
+			<thead><tr><th scope="col">Gènes</th><th scope="col">Modèles de CanRisk</th></tr></thead>
+			<tbody>
+				<tr><th scope="row">BRCA1, BRCA2</th><td>sein, ovaire, prostate</td></tr>
+				<tr><th scope="row">PALB2, RAD51C, RAD51D</th><td>sein, ovaire</td></tr>
+				<tr><th scope="row">ATM, CHEK2, BARD1</th><td>sein</td></tr>
+				<tr><th scope="row">BRIP1</th><td>ovaire</td></tr>
+				<tr><th scope="row">HOXB13</th><td>prostate</td></tr>
+			</tbody></table></div>
+		<div class="table-responsive" lang="en"><table class="table table-bordered gt-table">
+			<thead><tr><th scope="col">Genes</th><th scope="col">CanRisk models</th></tr></thead>
+			<tbody>
+				<tr><th scope="row">BRCA1, BRCA2</th><td>breast, ovary, prostate</td></tr>
+				<tr><th scope="row">PALB2, RAD51C, RAD51D</th><td>breast, ovary</td></tr>
+				<tr><th scope="row">ATM, CHEK2, BARD1</th><td>breast</td></tr>
+				<tr><th scope="row">BRIP1</th><td>ovary</td></tr>
+				<tr><th scope="row">HOXB13</th><td>prostate</td></tr>
+			</tbody></table></div>
+		<p lang="fr">Tout autre gène (TP53, PTEN, CDH1, STK11, NF1, gènes du syndrome de Lynch, FMR1…) se saisit dans la fiche de la personne, sur l'arbre. Il est dessiné et gardé dans le fichier GeneTree, mais CanRisk ne le lit pas. Le bouton « Panel négatif » concerne huit gènes : BARD1 et HOXB13 se renseignent à part.</p>
+		<p lang="en">Any other gene (TP53, PTEN, CDH1, STK11, NF1, the Lynch syndrome genes, FMR1…) is entered in the editor of the person, on the pedigree. It is drawn and kept in the GeneTree file, but CanRisk does not read it. The "Negative panel" button covers eight genes: BARD1 and HOXB13 are filled in separately.</p>
+		</section>
+		<section id="vocabulaires">
+		<h2 class="home-section"><span lang="fr">Vocabulaires</span><span lang="en">Vocabularies</span></h2>
+		<p lang="fr">HPO, version du 09/12/2026 ; maladies Orphanet (Orphadata, extraites le 15/12/2026, CC BY 4.0) ; correspondances Orphanet vers CIM-10 du 24/06/2025. Les libellés CIM-10 français viennent de la CIM-10 FR à usage PMSI (ATIH).</p>
+		<p lang="en">HPO, release 2026-12-09; Orphanet diseases (Orphadata, extracted on 2026-12-15, CC BY 4.0); Orphanet to ICD-10 mappings of 2025-06-24.</p>
+		</section>
+		<section id="citer">
+		<h2 class="home-section"><span lang="fr">Citer GeneTree</span><span lang="en">Cite GeneTree</span></h2>
+		<p lang="fr">Aucun article n'est encore publié. D'ici là, citez le logiciel et sa version :</p>
+		<p lang="en">No article has been published yet. Until then, cite the software and its version:</p>
+		<blockquote class="gt-cite">Ravel J-M. GeneTree (version <span data-gt-version></span>). CHRU de Nancy, <span data-gt-year></span>. https://github.com/JiMouse/GeneTree</blockquote>
+		</section>
+	</main>
+
+	<footer class="home-footer gt-footer" data-gt-footer></footer>
+</body>
+
+</html>

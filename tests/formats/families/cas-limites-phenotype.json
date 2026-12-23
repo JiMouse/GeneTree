@@ -1,0 +1,142 @@
+[
+ {
+  "FamID": "Fam_é 7",
+  "Name": "Enfant",
+  "IndivID": "1",
+  "FathID": "2",
+  "MothID": "3",
+  "Sex": "M",
+  "Affected": "1",
+  "Deceased": "0",
+  "Age": "7",
+  "Yob": "2019",
+  "Option": "",
+  "Disease1": "Épilepsie",
+  "Age1": "0",
+  "Disease2": "",
+  "Age2": "",
+  "Disease3": "",
+  "Age3": "",
+  "comment": "<note> & \"texte\"",
+  "proband": true,
+  "phenotype": {
+   "hpo": [
+    {
+     "id": "HP:0001250",
+     "label": "Épilepsie",
+     "labelEn": "Seizure",
+     "status": "present",
+     "pin": true,
+     "age": 0
+    },
+    {
+     "id": "HP:0000252",
+     "label": "Microcéphalie",
+     "labelEn": "Microcephaly",
+     "status": "excluded"
+    }
+   ],
+   "diseases": [
+    {
+     "id": "ORPHA:558",
+     "label": "Syndrome de Marfan",
+     "labelEn": "Marfan syndrome",
+     "status": "confirmed",
+     "age": 5
+    },
+    {
+     "id": "ORPHA:2322",
+     "label": "Syndrome Kabuki",
+     "labelEn": "Kabuki syndrome",
+     "status": "suspected"
+    },
+    {
+     "id": "ORPHA:199",
+     "label": "Syndrome de Cornelia de Lange",
+     "labelEn": "Cornelia de Lange syndrome",
+     "status": "excluded"
+    }
+   ]
+  }
+ },
+ {
+  "FamID": "Fam_é 7",
+  "Name": "Père",
+  "IndivID": "2",
+  "FathID": "0",
+  "MothID": "0",
+  "Sex": "M",
+  "Affected": "1",
+  "Deceased": "0",
+  "Age": "",
+  "Yob": "",
+  "Option": "",
+  "Disease1": "",
+  "Age1": "",
+  "Disease2": "",
+  "Age2": "",
+  "Disease3": "",
+  "Age3": "",
+  "comment": ""
+ },
+ {
+  "FamID": "Fam_é 7",
+  "Name": "Mère",
+  "IndivID": "3",
+  "FathID": "0",
+  "MothID": "0",
+  "Sex": "F",
+  "Affected": "1",
+  "Deceased": "0",
+  "Age": "37",
+  "Yob": "",
+  "Option": "",
+  "Disease1": "",
+  "Age1": "",
+  "Disease2": "",
+  "Age2": "",
+  "Disease3": "",
+  "Age3": "",
+  "comment": ""
+ },
+ {
+  "FamID": "Fam_é 7",
+  "Name": "Sœur adoptée",
+  "IndivID": "4",
+  "FathID": "2",
+  "MothID": "3",
+  "Sex": "F",
+  "Affected": "1",
+  "Deceased": "0",
+  "Age": "0.5",
+  "Yob": "2026",
+  "Option": "Adopté",
+  "Disease1": "",
+  "Age1": "",
+  "Disease2": "",
+  "Age2": "",
+  "Disease3": "",
+  "Age3": "",
+  "comment": ""
+ },
+ {
+  "FamID": "Fam_é 7",
+  "Name": "Mort-né",
+  "IndivID": "5",
+  "FathID": "2",
+  "MothID": "3",
+  "Sex": "M",
+  "Affected": "1",
+  "Deceased": "0",
+  "Age": "",
+  "Yob": "",
+  "Option": "MFIU",
+  "Disease1": "",
+  "Age1": "",
+  "Disease2": "",
+  "Age2": "",
+  "Disease3": "",
+  "Age3": "",
+  "comment": ""
+ }
+]

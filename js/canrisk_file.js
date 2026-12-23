@@ -88,15 +88,68 @@ $(document).ready(function(){
 		return null;
 	};
 
+	// The people of the family that go in the CanRisk file -> {people, left: [people left out who had something to tell:
+	// an unknown sex with an age, a year of birth or a cancer; someone adopted; someone unrelated with a cancer]}.
+	// The file knows only men and women related to the index case (format specification: sex "M or F"; bws/pedigree.py
+	// refuses the whole file for anyone else, or for someone "not physically connected"):
+	//   - a pregnancy, ongoing or lost, is not a member of the family;
+	//   - a person of unknown sex is left out, but a parent has the sex of a father or of a mother;
+	//   - a person adopted into the family (Option "Adopté") is not a child of the parents who adopted him/her: the file
+	//     has no field for it, and the cancers of one side would count for the other. An adopted index case is written
+	//     with his/her own descendants only;
+	//   - so a person with no blood link to the index case is left out (adopted, a partner without a child).
+	canriskMembers = function(dataset) {
+		let people = (typeof withoutNoChildren === 'function' ? withoutNoChildren(dataset) : dataset).filter(function(p) { return !p.exclude; });
+		let hasParents = function(p) { return p.father !== undefined && p.mother !== undefined && !('noparents' in p) && !p.adopted_in; };
+		let sexOfParent = {};
+		people.forEach(function(p) { if(hasParents(p)) { sexOfParent[p.father] = 'M'; sexOfParent[p.mother] = 'F'; } });
+		let isPregnancy = function(p) { return p.miscarriage || p.termination || p.stillbirth || p.ectopic; };
+		let out = [], kept = people.filter(function(p) {
+			if(sexOfParent[p.name] || p.proband || (!isPregnancy(p) && (p.sex === 'M' || p.sex === 'F'))) return true;
+			if(!isPregnancy(p)) out.push(p);
+			return false;
+		}).map(function(p) { return p.sex !== 'M' && p.sex !== 'F' && sexOfParent[p.name] ? $.extend({}, p, {sex: sexOfParent[p.name]}) : p; });
+
+		// the people linked to the index case, up by the parents and down by the children
+		let index = kept.find(function(p) { return p.proband; });
+		if(index) {
+			let linked = {}, found = true;
+			linked[index.name] = true;
+			while(found) {
+				found = false;
+				kept.forEach(function(p) {
+					if(!hasParents(p)) return;
+					if(linked[p.name]) [p.father, p.mother].forEach(function(n) { if(!linked[n]) found = linked[n] = true; });
+					else if(linked[p.father] || linked[p.mother]) found = linked[p.name] = true;
+				});
+			}
+			kept = kept.filter(function(p) { if(!linked[p.name]) out.push(p); return linked[p.name]; });
+		}
+		let told = function(p) {
+			let sexed = p.sex === 'M' || p.sex === 'F';
+			return canriskCancers(p).length > 0 || p.adopted_in || (!sexed && (/[1-9]/.test(String(p.age || '')) || /[1-9]/.test(String(p.yob || ''))));
+		};
+		return {people: kept, left: out.filter(told)};
+	};
+	// said once the file is saved: the people left out, who count in no risk, and what CanRisk will ask for before it
+	// computes (bws/pedigree.py: the age and the year of birth of the index case)
+	const tellAfterSaving = function(dataset) {
+		let members = canriskMembers(dataset), index = members.people.find(function(p) { return p.proband; }), notes = [];
+		if(index && (wholeNumber(index.age) === '0' || yearOnly(index.yob) === '0')) notes.push(lang.canrisk_index_missing);
+		if(index && index.adopted_in) notes.push(lang.canrisk_index_adopted);
+		if(members.left.length) notes.push(lang.canrisk_left_out + '\n   - ' + members.left.map(function(p) { return p.display_name || p.name; }).join('\n   - '));
+		if(notes.length) alert(lang.canrisk_saved + '\n\n' + notes.join('\n\n'));
+	};
+
 	// The CanRisk file, after the checks. The years of birth missing for deceased members are asked for, with an
 	// estimate: they go in the file only, not in the table.
 	downloadCanRisk = function(dataset) {
 		dataset = withBirthDates(dataset);
-		let missing = deceasedWithoutYob(dataset);
+		let missing = deceasedWithoutYob(canriskMembers(dataset).people);
 		// everything else first: no estimate is asked for a file that is blocked anyway
 		let names = missing.map(function(p) { return p.name; });
 		if(!canrisk_check(dataset.filter(function(p) { return names.indexOf(p.name) < 0; }))) return;
-		if(!missing.length) { saveCanRisk(dataset); return; }
+		if(!missing.length) { saveCanRisk(dataset); tellAfterSaving(dataset); return; }
 
 		let thisYear = new Date().getFullYear(), $box = $('<div class="nm-form" id="canrisk_yob"></div>');
 		$box.append($('<p>').text(lang.canrisk_yob_text));
@@ -127,6 +180,7 @@ $(document).ready(function(){
 					if(!canrisk_check(dataset)) return;
 					$(this).dialog('close');
 					saveCanRisk(dataset);
+					tellAfterSaving(dataset);
 				}
 			}, {text: lang.cancel, 'class': 'gt-tb-btn', click: function() { $(this).dialog('close'); }}],
 			close: function() { $(this).dialog('destroy').remove(); }
@@ -136,7 +190,11 @@ $(document).ready(function(){
 	// Tool: the CanRisk download is blocked while a member with a cancer used by CanRisk
 	// (breast, ovary, prostate, pancreas) has no valid age (see canriskAgeErrors, main.js)
 	canrisk_check = function(dataset) {
-		let errors = canriskAgeErrors(dataset || []);
+		let members = canriskMembers(dataset || []), errors = canriskAgeErrors(members.people);
+		// a cancer in someone of unknown sex would be lost: the sex is asked for
+		members.left.forEach(function(p) {
+			if(p.sex !== 'M' && p.sex !== 'F' && canriskCancers(p).length) errors.push(boadicea.sex_missing.replace('{name}', p.display_name || p.name));
+		});
 		if(errors.length) {
 			alert(boadicea.title_canrisk + '\n' + canriskAgeMessage(errors));
 			return false;
@@ -165,6 +223,18 @@ $(document).ready(function(){
 	// of the breast cancer "ER:PR:HER2:CK14:CK56" (P, N or 0).
 	const CANRISK_COLUMNS = {1: 26, 2: 27, 3: 27, 4: 28};
 
+	// Header lines that GeneTree has no field for, kept as they are for the index case: the polygenic scores
+	// ("PRS_BC=alpha=0.45,zscore=0.12"), the density measured by Stratus or Volpara, the ethnicity
+	const CANRISK_KEPT = {prs_bc: 'PRS_BC', prs_oc: 'PRS_OC', prs_pc: 'PRS_PC', stratus: 'Stratus', volpara: 'Volpara', ethnicity: 'Ethnicity'};
+
+	// a name in the file: letters, digits, "-" and "_" ("Tante pat2" -> "Tante_pat2"). The CanRisk web service splits
+	// the columns at any space (bws/pedigree_file.py) and refuses other characters (bws/person.py).
+	const canriskName = function(name) {
+		return String(name || '').normalize('NFC').trim().replace(/\s+/g, '_').replace(/[^\p{L}\p{N}_-]/gu, '') || 'NA';
+	};
+	const wholeNumber = function(v) { let m = /^\s*(\d+)/.exec(String(v === undefined || v === null ? '' : v)); return m ? String(+m[1]) : '0'; };
+	const yearOnly = function(v) { let m = /\b(1[89]|20)\d\d\b/.exec(String(v === undefined || v === null ? '' : v)); return m ? m[0] : '0'; };
+
 	// The text of a CanRisk file -> [the header lines (risk factors, "OVARY2=y"...), the people]. The people come
 	// in the reverse order of the rows. An error for a version not handled or a row of the wrong length.
 	readCanRisk = function(text) {
@@ -184,7 +254,7 @@ $(document).ready(function(){
 			if(cells.length < 2) return;
 			if(cells.length !== CANRISK_COLUMNS[version])
 				throw new Error('Line ' + (at+1) + ': found number of columns ' + cells.length + '; expected ' + CANRISK_COLUMNS[version] + ' for CanRisk version ' + version);
-			let p = {famid: cells[0], display_name: cells[1], name: cells[3], sex: cells[6], status: cells[8]};
+			let p = {famid: cells[0], display_name: cells[1].replace(/_/g, ' '), name: cells[3], sex: cells[6], status: cells[8]};
 			if(cells[2] == 1) p.proband = true;
 			[['father', 4], ['mother', 5], ['mztwin', 7], ['age', 9], ['yob', 10]].forEach(function(f) {
 				if(cells[f[1]] !== '0') p[f[0]] = cells[f[1]];
@@ -197,9 +267,10 @@ $(document).ready(function(){
 			if(cells[col++] !== '0') p.ashkenazi = 1;
 			canriskGenes(version).forEach(function(gene) {
 				let t = cells[col++].split(':'), type = t[0], result = t[1];
-				if(result === 'HET' || result === 'HOM') result = 'P';	// version 4: a carrier, homozygous or not
+				let hom = result === 'HOM';
+				if(result === 'HET' || result === 'HOM') result = 'P';	// HOXB13: a carrier, homozygous or not
 				if(type === '0') return;
-				if((type === 'S' || type === 'T') && (result === 'P' || result === 'N')) p[gene + '_gene_test'] = {type: type, result: result};
+				if((type === 'S' || type === 'T') && (result === 'P' || result === 'N')) p[gene + '_gene_test'] = $.extend({type: type, result: result}, hom ? {hom: true} : {});
 				else console.warn('UNRECOGNISED GENE TEST ON LINE ' + (at+1) + ': ' + type + ' ' + result);
 			});
 			cells[col].split(':').forEach(function(v, k) {
@@ -213,16 +284,17 @@ $(document).ready(function(){
 	};
 
 	// The family -> the text of a CanRisk file. famid: the first column ("XXXX" if none); meta: added to the first
-	// line (";OVARY2=y"); isanon: the names replaced by numbers (default); version: 2, or 4 when HOXB13 was tested.
-	// The risk factors of a woman index case in "##" lines. People excluded (exclude) are left out, and their
-	// children written without parents.
+	// line (";OVARY2=y"); isanon: the names replaced by numbers (default); version: 4, the current one.
+	// The risk factors of a woman index case in "##" lines. The people who cannot be in the file (canriskMembers) are
+	// left out, and the children of someone left out written without parents.
 	get_pedigree = function(dataset, famid, meta, isanon, version) {
-		if(!version) version = (dataset || []).some(function(p) { return p.hoxb13_gene_test; }) ? 4 : 2;
-		if(typeof withoutNoChildren === 'function') dataset = withoutNoChildren(dataset);	// "SansEnfant": not a person
+		version = version || 4;
+		dataset = canriskMembers(dataset).people;
 		famid = famid || 'XXXX';
 		if(isanon === undefined) isanon = true;
-		let excluded = dataset.filter(function(p) { return p.exclude; }).map(function(p) { return p.name; });
-		let out = ['##CanRisk ' + (version === 4 ? '4' : version + '.0') + (meta || '')];
+		let members = {};
+		dataset.forEach(function(p) { members[p.name] = true; });
+		let out = ['##CanRisk ' + version + '.0' + (meta || '')];
 
 		let at = family.probandIndex(dataset), index = (at === undefined ? null : dataset[at]);
 		if(index && index.sex !== 'M') {
@@ -234,30 +306,38 @@ $(document).ready(function(){
 			if(index.tl !== undefined) out.push('##TL=' + (index.tl === 'n' || index.tl === 'N' ? 'N' : 'Y'));
 			if(index.endo !== undefined) out.push('##endo=' + index.endo);
 		}
+		if(index) Object.keys(CANRISK_KEPT).forEach(function(k) { if(index[k]) out.push('##' + CANRISK_KEPT[k] + '=' + index[k]); });
+
+		// identical twins come in pairs, one character per pair ("1" to "9", "A"); a third one is not accepted
+		let pairs = {}, twin = {};
+		dataset.forEach(function(p) { if(p.mztwin) (pairs[p.mztwin] = pairs[p.mztwin] || []).push(p.name); });
+		Object.keys(pairs).filter(function(k) { return pairs[k].length > 1; }).slice(0, 10).forEach(function(k, n) {
+			pairs[k].slice(0, 2).forEach(function(name) { twin[name] = '123456789A'.charAt(n); });
+		});
 
 		let genes = canriskGenes(version);
 		out.push(['##FamID', 'Name', 'Target', 'IndivID', 'FathID', 'MothID', 'Sex', 'MZtwin', 'Dead', 'Age', 'Yob',
 			'BC1', 'BC2', 'OC', 'PRO', 'PAN', 'Ashkn'].concat(genes.map(function(g) { return g.toUpperCase(); }), 'ER:PR:HER2:CK14:CK56').join('\t'));
 
-		let given = function(v) { return v !== undefined && v !== '' ? v : 0; };
 		dataset.forEach(function(p, i) {
-			if(excluded.indexOf(p.name) >= 0) return;
-			let parents = ('mother' in p && 'father' in p && !('noparents' in p) &&
-				excluded.indexOf(p.mother) < 0 && excluded.indexOf(p.father) < 0);
-			let row = [famid, isanon ? i : (p.display_name || 'NA'), 'proband' in p ? '1' : 0, p.name,
+			let parents = ('mother' in p && 'father' in p && !('noparents' in p) && !p.adopted_in && members[p.mother] && members[p.father]);
+			let row = [famid, isanon ? i : canriskName(p.display_name), 'proband' in p ? '1' : 0, p.name,
 				parents ? p.father : 0, parents ? p.mother : 0, p.sex,
-				'mztwin' in p ? p.mztwin : 0, 'status' in p ? p.status : 0, given(p.age), given(p.yob)];
+				twin[p.name] || 0, String(p.status) === '1' ? 1 : 0, wholeNumber(p.age), yearOnly(p.yob)];
 			Object.keys(cancers_canrisk).forEach(function(c) {
 				let key = cancers_canrisk[c];
 				if(!(key in p)) { row.push('0'); return; }
 				// the same cancer twice ("56, 62"): the first; no age: AU
 				let a = (typeof firstDiagnosisAge === 'function' ? firstDiagnosisAge(p[key]) : p[key]);
-				row.push(a !== '' && a != null ? a : 'AU');
+				row.push(/^\d+$/.test(String(a).trim()) ? String(a).trim() : 'AU');
 			});
-			row.push('ashkenazi' in p ? p.ashkenazi : 0);
+			row.push(/^(1|true|y(es)?)$/i.test(String(p.ashkenazi)) ? 1 : 0);
 			genes.forEach(function(g) {
 				let t = p[g + '_gene_test'];
-				row.push(t && t.type !== '-' && t.result !== '-' ? t.type + ':' + t.result : '0:0');
+				if(!t || !/^[ST]$/.test(t.type) || !/^[PN]$/.test(t.result)) row.push('0:0');
+				// HOXB13 (version 4): a direct test, its result HET, HOM or N
+				else if(g === 'hoxb13') row.push('T:' + (t.result === 'N' ? 'N' : t.hom ? 'HOM' : 'HET'));
+				else row.push(t.type + ':' + t.result);
 			});
 			row.push(PATHOLOGY_TESTS.map(function(k) { return (k + '_bc_pathology') in p ? p[k + '_bc_pathology'] : '0'; }).join(':'));
 			out.push(row.join('\t'));
@@ -273,13 +353,16 @@ $(document).ready(function(){
 		// names of the CanRisk file -> fields of GeneTree
 		const FIELDS = {first_live_birth: 'first_birth', BMI: 'bmi', birads: 'mdensity', height: 'hgt', TL: 'tl', OVARY2: 'ovary2', MAST2: 'mast2'};
 		let indexRow = getIndexRow(obj),
-			risk_factors_keys = String(risk_factors).split(',');
+			// a line at a time: a polygenic score has a comma and "=" in its value (PRS_BC=alpha=0.45,zscore=0.12)
+			risk_factors_keys = Array.isArray(risk_factors) ? risk_factors : String(risk_factors).split(',');
 
 		// loop through risk_factors and append it
 		for (let j = 0; j < risk_factors_keys.length; j++) {
-			let key=risk_factors_keys[j].split('=')[0],
-				val=risk_factors_keys[j].split('=')[1];
-			if (key!= "") {
+			let at=risk_factors_keys[j].indexOf('='),
+				key=risk_factors_keys[j].slice(0, at).trim(),
+				val=risk_factors_keys[j].slice(at + 1).trim();
+			if (at > 0) {
+				if(CANRISK_KEPT[key.toLowerCase()]) { obj[indexRow][key.toLowerCase()] = val; continue; }
 				key = FIELDS[key] || key;
 				if(key === 'mdensity') val = ({1: 'a', 2: 'b', 3: 'c', 4: 'd'})[val] || String(val).toLowerCase();
 				if(/^(tl|endo|ovary2|mast2)$/.test(key)) val = String(val).toUpperCase();
