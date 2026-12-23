@@ -328,5 +328,25 @@
   "Disease3": "",
   "Age3": "",
   "comment": ""
+ },
+ {
+  "FamID": "Fam_é 7",
+  "Name": "Sœur adoptée",
+  "IndivID": "16",
+  "FathID": "2",
+  "MothID": "3",
+  "Sex": "F",
+  "Affected": "1",
+  "Deceased": "0",
+  "Age": "44",
+  "Yob": "1982",
+  "Option": "Adopté",
+  "Disease1": "cancer_sein",
+  "Age1": "40",
+  "Disease2": "",
+  "Age2": "",
+  "Disease3": "",
+  "Age3": "",
+  "comment": ""
  }
 ]

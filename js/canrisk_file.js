@@ -89,14 +89,18 @@ $(document).ready(function(){
 	};
 
 	// The people of the family that go in the CanRisk file -> {people, left: [people left out who had something to tell:
-	// an unknown sex with an age, a year of birth or a cancer; someone unrelated with a cancer]}. The file knows only men and women related to the index case (format specification: sex "M or
-	// F"; bws/pedigree.py refuses the whole file for anyone else, or for someone "not physically connected"):
+	// an unknown sex with an age, a year of birth or a cancer; someone adopted; someone unrelated with a cancer]}.
+	// The file knows only men and women related to the index case (format specification: sex "M or F"; bws/pedigree.py
+	// refuses the whole file for anyone else, or for someone "not physically connected"):
 	//   - a pregnancy, ongoing or lost, is not a member of the family;
 	//   - a person of unknown sex is left out, but a parent has the sex of a father or of a mother;
-	//   - so is a person with no blood link to the index case (a partner without a child).
+	//   - a person adopted into the family (Option "Adopté") is not a child of the parents who adopted him/her: the file
+	//     has no field for it, and the cancers of one side would count for the other. An adopted index case is written
+	//     with his/her own descendants only;
+	//   - so a person with no blood link to the index case is left out (adopted, a partner without a child).
 	canriskMembers = function(dataset) {
 		let people = (typeof withoutNoChildren === 'function' ? withoutNoChildren(dataset) : dataset).filter(function(p) { return !p.exclude; });
-		let hasParents = function(p) { return p.father !== undefined && p.mother !== undefined && !('noparents' in p); };
+		let hasParents = function(p) { return p.father !== undefined && p.mother !== undefined && !('noparents' in p) && !p.adopted_in; };
 		let sexOfParent = {};
 		people.forEach(function(p) { if(hasParents(p)) { sexOfParent[p.father] = 'M'; sexOfParent[p.mother] = 'F'; } });
 		let isPregnancy = function(p) { return p.miscarriage || p.termination || p.stillbirth || p.ectopic; };
@@ -123,7 +127,7 @@ $(document).ready(function(){
 		}
 		let told = function(p) {
 			let sexed = p.sex === 'M' || p.sex === 'F';
-			return canriskCancers(p).length > 0 || (!sexed && (/[1-9]/.test(String(p.age || '')) || /[1-9]/.test(String(p.yob || ''))));
+			return canriskCancers(p).length > 0 || p.adopted_in || (!sexed && (/[1-9]/.test(String(p.age || '')) || /[1-9]/.test(String(p.yob || ''))));
 		};
 		return {people: kept, left: out.filter(told)};
 	};
@@ -132,6 +136,7 @@ $(document).ready(function(){
 	const tellAfterSaving = function(dataset) {
 		let members = canriskMembers(dataset), index = members.people.find(function(p) { return p.proband; }), notes = [];
 		if(index && (wholeNumber(index.age) === '0' || yearOnly(index.yob) === '0')) notes.push(lang.canrisk_index_missing);
+		if(index && index.adopted_in) notes.push(lang.canrisk_index_adopted);
 		if(members.left.length) notes.push(lang.canrisk_left_out + '\n   - ' + members.left.map(function(p) { return p.display_name || p.name; }).join('\n   - '));
 		if(notes.length) alert(lang.canrisk_saved + '\n\n' + notes.join('\n\n'));
 	};
@@ -315,7 +320,7 @@ $(document).ready(function(){
 			'BC1', 'BC2', 'OC', 'PRO', 'PAN', 'Ashkn'].concat(genes.map(function(g) { return g.toUpperCase(); }), 'ER:PR:HER2:CK14:CK56').join('\t'));
 
 		dataset.forEach(function(p, i) {
-			let parents = ('mother' in p && 'father' in p && !('noparents' in p) && members[p.mother] && members[p.father]);
+			let parents = ('mother' in p && 'father' in p && !('noparents' in p) && !p.adopted_in && members[p.mother] && members[p.father]);
 			let row = [famid, isanon ? i : canriskName(p.display_name), 'proband' in p ? '1' : 0, p.name,
 				parents ? p.father : 0, parents ? p.mother : 0, p.sex,
 				twin[p.name] || 0, String(p.status) === '1' ? 1 : 0, wholeNumber(p.age), yearOnly(p.yob)];
