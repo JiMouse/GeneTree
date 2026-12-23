@@ -1,0 +1,4 @@
+~Index: HTT 45 CAG
+~Mère: similar diseases, décédé(e) (54 ans)
++Frère: similar diseases, décédé(e) (46 ans)
++Sœur: similar diseases

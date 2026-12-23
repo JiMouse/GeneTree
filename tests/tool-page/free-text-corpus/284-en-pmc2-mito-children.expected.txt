@@ -1,0 +1,7 @@
+~Index: sensorineural hearing loss|hearing loss, diabetes, 41 ans
++Frère: hearing loss
+~Mère: hearing loss
++Sœur
++Enfant: mild hearing loss|hearing loss
++Enfant: mild hearing loss|hearing loss
++Enfant: mild hearing loss|hearing loss

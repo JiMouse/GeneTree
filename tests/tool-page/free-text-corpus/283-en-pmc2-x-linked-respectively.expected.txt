@@ -1,0 +1,7 @@
+~Index: homme, progressive muscle weakness|muscle weakness, 9 ans
++Frère: similar weakness|weakness
+~Mère: elevated CK levels (35 ans)|elevated CK (35 ans)
++Tante mat: elevated CK levels (33 ans)|elevated CK (33 ans)
++Grand-Mère mat
++Grand-Père mat
+! maternal great-uncles [*]

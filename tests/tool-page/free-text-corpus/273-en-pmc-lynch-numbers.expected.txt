@@ -1,0 +1,5 @@
+~Index: cancer utérus, 44 ans
+~Mère: cancer colon (49 ans), décédé(e) (49 ans)
++Oncle mat: cancer colon (52 ans)
++Grand-Mère mat: cancer estomac (61 ans)
++Grand-Père mat

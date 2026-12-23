@@ -161,6 +161,12 @@ Les attendus du corpus suivent ces règles.
 - **D35. Maladie hors des listes de l'outil, écrite avant « chez »** (« neuropathie sensitive chez le père ») : saisie telle qu'elle est écrite, sauf si les mots parlent d'autre chose (« vit chez sa mère », « bilan normal chez le père »). Confirmé le 23/12/2026.
 - **D36. « Deux parents 61 et 58 »** : le père, puis la mère, comme pour « parents (65 et 67 ans) ». Confirmé le 23/12/2026.
 - **D37. Âge du cas index dans un compte rendu** : celui qui est écrit avec son nom (« Mme G., 44 ans ») ; un autre âge écrit plus loin ne le remplace pas. Confirmé le 23/12/2026.
+- **D38. « Similar diseases », « similar symptoms »** (« her mother, brother and sister suffered from similar diseases ») : saisi tel qu'il est écrit, sans en déduire la maladie du cas index. À confirmer.
+- **D39. Nombre de répétitions** (« HTT gene analysis… 45 CAG repeats », « 45 répétitions CAG ») : en commentaire, avec le gène nommé avant (« HTT 45 CAG »). Aucune maladie n'en est déduite. À confirmer.
+- **D40. Couple raconté par ses enfants** (« Clara and Simon's first child, Peter, died… Their second son, Martin, was diagnosed with… ») : l'enfant malade est le cas index, le couple ses parents. À confirmer.
+- **D41. Deux conjoints présentés ensemble, chacun avec sa famille** (« Peter's brother… Laura's uncle… Peter and Laura met… ») : le premier nommé est le cas index ; la famille de l'autre est signalée. D29 reste la règle quand une grossesse est racontée. À confirmer.
+- **D42. Personne de la famille sans lien écrit** (« One individual presented with… This individual died at 44 ») : signalée, jamais donnée au cas index. À confirmer.
+- **D43. Anomalies d'un enfant mort-né** (« stillbirth at 28 weeks with multiple congenital anomalies ») : en commentaire de la ligne MFIU, comme D33 pour une IMG. À confirmer.
 - **D5. Facteurs de risque** (« fumeur », « (tabac) ») : pas encore décidé ; aucun attendu ne les compte.
 
 ## 8. Passages
@@ -627,3 +633,24 @@ Règles ajoutées (français) :
 5. **« BRCA 1 »** avec une espace ; « fils de suture » ; le même cancer au même âge dit deux fois : un seul.
 
 Reste : l'âge en mois, les mutations hors des gènes de l'outil (« facteur V de Leiden »), « cancer colon 55 ans oncle » (l'apparenté écrit après), « une tante et le grand-père maternels », deux mentions du même frère (« le frère… le frère aîné »).
+
+### 23/12/2026, textes 267 à 296 : cas publiés (anglais des articles)
+
+Départ : dix extraits fournis par l'utilisateur avec leur arbre attendu en JSON (un article de PMC, cinq extraits de cas ou de supports publiés, quatre textes de synthèse). Dans le dépôt, 267 à 272 en sont des versions réécrites (noms et âges changés, structure gardée) ; 273 à 276 sont les textes de synthèse, tels quels. Les dix textes d'origine, passés en local, donnent les mêmes scores. Puis deux lots de contrôle inventés dans ce style, attendus écrits avant le premier passage ; le second a été écrit avant de corriger le premier, et ouvert après.
+
+| Lot (premier passage) | Master `99371ed` : justes, personnes, détails, en trop | Version du moment |
+|---|---|---|
+| 267 à 276 (ont servi à écrire les règles) | 1/10, 38/52, 32/59, 7 | – |
+| 277 à 286 (contrôle 1) | 2/10, 45/54, 45/67, 3 | 4/10, 51/54, 53/67, 1 |
+| 287 à 296 (contrôle 2) | 2/10, 43/57 (75 %), 38/66 (58 %), 5 | **4/10, 53/57 (93 %), 53/66 (80 %), 1** |
+
+**La dernière ligne est l'estimation à retenir pour un cas publié nouveau.** Après correction : 295/295 justes. Attendus corrigés après la mesure, pour un libellé seulement : 270 (« cousin » et non « first cousin »), 286 (« (55) » et non « (55 ans) »).
+
+Erreurs silencieuses corrigées (gravité CanRisk) :
+1. **Mauvaise personne** : « Her mother and her sister had breast cancer » donnait le cancer à une tante maternelle, et non à la sœur (de même « His father and his brother ») ; la maladie des apparentés comptés par degré allait au cas index ; une sœur nommée deux fois comptait pour deux ; « Clara's mother had two sisters » donnait des tantes au lieu de grands-tantes ; « One individual… died at 44 » et les anomalies d'un enfant mort-né allaient au cas index.
+2. **Âge faux** : « died 14 months later » donnait 14 ans au décès ; « a 33-year-old woman and her 35-year-old husband », 35 ans à la patiente ; « at ages 34 and 38, respectively », le second âge pris pour l'âge actuel.
+3. **Perdu** : numéros « (III-2, III-3) » ; « His two sisters and mother have… » ; « Neither of the proband's two children » ; « diagnosed at 40 » dans une famille dont la maladie est dite au début ; « terminated at 21 weeks for… » ; « two stillbirths at 30 and 32 weeks » ; « hemophilia A » lu « hemophilia ».
+
+Non-régression : 2050 textes et phrases du dépôt comparés à master ; aucun texte français ne change. Deux textes anglais entiers changent (231 : prénoms des parents ; 246 : « similar symptoms » saisi, D38), et 10 phrases isolées (surtout le prénom du cas index, en plus). D4 : aucun des 326 textes appliqués deux fois ne change une personne déjà présente.
+
+Reste : le mode de transmission n'est ni déduit ni saisi ; l'âge en jours ou en mois au décès n'est pas saisi ; un cousin sans branche est signalé (D2) ; le texte 254 reste dans `nouveaux/`.
