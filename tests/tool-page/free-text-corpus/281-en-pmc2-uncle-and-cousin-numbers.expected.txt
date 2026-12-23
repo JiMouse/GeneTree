@@ -1,0 +1,5 @@
+~Index: homme, hypertrophic cardiomyopathy, 31 ans
+~Père: décédé(e) (45 ans)
++Oncle pat: hypertrophic cardiomyopathy (50 ans)
++Grand-Mère pat: heart failure (70 ans), décédé(e) (70 ans)
++Grand-Père pat

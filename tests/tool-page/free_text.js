@@ -846,6 +846,48 @@ same('Cancer du sein en rémission chez la mère à 70 ans. Mère réglée à 12
 same('Cancer du côlon chez sa mère à 49 ans. Coloscopie proposée devant le cancer du côlon chez sa mère à 49 ans.',
   '~Mère: cancer colon (49 ans)');
 
+// published case reports (texts 267 to 296)
+same('Her mother, brother and sister suffered from similar diseases, but her mother died at 54 and her brother died at 46.',
+  '+Frère: similar diseases, décédé(e) (46 ans) / +Sœur: similar diseases / ~Mère: similar diseases, décédé(e) (54 ans)');
+same('Her sister (40) is healthy. Her sister (37) had breast cancer at 35.',
+  '+Sœur: 40 ans / +Sœur2: cancer sein (35 ans), 37 ans');
+same('HTT gene analysis showed that the proband had 45 CAG repeats. Her mother is healthy.',
+  '~Index: HTT 45 CAG');
+same('Analyse du gène HTT : la patiente a 45 répétitions CAG. Son père a eu un cancer du côlon à 60 ans.',
+  '~Index: HTT 45 CAG / ~Père: cancer colon (60 ans)');
+same('The following relatives have asthma: 1 first-degree relative (patient\'s mother) and 2 second-degree relatives (maternal aunt and maternal grandfather).',
+  '+Grand-Père mat: asthma / +Grand-Mère mat / +Tante mat: asthma / ~Mère: asthma');
+same('The proband is a 40-year-old woman who reported a strong family history of cancer. Her mother had breast cancer at 50.',
+  '~Index: 40 ans / ~Mère: cancer sein (50 ans)');
+same('One individual died of a stroke at 47. He was a smoker. The proband\'s mother had a stroke at 60. She is 70.',
+  '~Mère: stroke (60 ans), 70 ans ! One individual died of a stroke at 47 [relative] | He was a smoker [relative]');
+same('She has two sons. Neither of her two sons is affected.',
+  '+Conjoint(e) / +Fils / +Fils2');
+same('Her mother and her sister had breast cancer at ages 50 and 41, respectively.',
+  '+Sœur: cancer sein (41 ans) / ~Mère: cancer sein (50 ans)');
+same('Mother (60) and her sister (55) both had breast cancer.',
+  '+Grand-Père mat / +Grand-Mère mat / +Tante mat: cancer sein, 55 ans / ~Mère: cancer sein, 60 ans');
+same('Laura and Tom\'s first daughter, Alice, is healthy. Their second child, Jack, was diagnosed with cystic fibrosis at 2. Laura\'s sister had one miscarriage.',
+  '~Index: homme, Jack, cystic fibrosis (2 ans) / +Sœur: Alice / +Grand-Père mat / +Grand-Mère mat / +Tante mat / ~Mère: Laura / ~Père: Tom / +Conjoint(e) de Tante mat / +FCS');
+same('Peter\'s father has gout. Peter and Anna are expecting. Anna\'s brother has epilepsy.',
+  '~Index: homme, Peter / ~Père: gout ! Anna [relative] | Anna\'s brother has epilepsy [relative]');
+same('Her mother died 14 months later. Her father died with dementia at 70.',
+  '~Mère: décédé(e) / ~Père: dementia (70 ans), décédé(e) (70 ans)');
+same('Her father (sudden death at 42) and her brother had cardiomyopathy.',
+  '+Frère: cardiomyopathy / ~Père: cardiomyopathy, décédé(e) (42 ans)');
+same('Their first pregnancy was terminated at 21 weeks for anencephaly. The patient is 30.',
+  '~Index: 30 ans / +Conjoint(e) / +IMG: 21 SA, anencephaly');
+same('She had two stillbirths at 30 and 32 weeks with hydrops.',
+  '+Conjoint(e) / +MFIU: 30 SA, hydrops / +MFIU2: 32 SA, hydrops');
+same('A family with polycystic kidney disease was studied. His father was diagnosed at 40 and died at 60.',
+  '~Père: polycystic kidney disease (40 ans), décédé(e) (60 ans)');
+same('Her brother has severe hemophilia A due to a mutation. Her son has hemophilia B.',
+  '+Frère: severe hemophilia A / +Conjoint(e) / +Fils: hemophilia B');
+same('A 33-year-old woman and her 35-year-old husband were seen. Her mother had breast cancer at 50.',
+  '~Index: 33 ans / ~Mère: cancer sein (50 ans)');
+same('Her father died of a stroke at 60. Her brother died of the same disease at 41.',
+  '+Frère: stroke (41 ans), décédé(e) (41 ans) / ~Père: stroke (60 ans), décédé(e) (60 ans)');
+
 // the corpus of invented histories (free-text-corpus/, plan in PLAN.md): every text read as a clinician expects
 unit('free-text corpus: every text read as expected (free-text-corpus/run.js)', () => {
   const bad = require('./free-text-corpus/run.js').all().filter(c => !c.result.pass).map(c => c.name);
