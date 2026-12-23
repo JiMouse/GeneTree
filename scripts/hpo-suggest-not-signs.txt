@@ -1,0 +1,118 @@
+# Invented sentences that hold no clinical sign: the filter of js/hpo-suggest.js learns from them what is not to
+# be proposed (scripts/train-hpo-suggest-filter.mjs). One sentence per line; a wrong proposal seen in use can be
+# added here, reworded (never copied from a real letter), and the filter trained again.
+Je vous remercie de m'adresser ce patient en consultation de génétique médicale.
+Il est venu accompagné de ses deux parents et de sa petite sœur.
+L'enfant est scolarisé en moyenne section avec une aide humaine douze heures par semaine.
+Les parents sont non apparentés, originaires de la même région.
+La mère est âgée de trente-deux ans et travaille comme aide-soignante.
+Le père est chauffeur routier, souvent absent en semaine.
+Une prise en charge en orthophonie et en psychomotricité est en place depuis septembre.
+Le suivi est assuré au CAMSP une fois par mois.
+Une prise de sang a été réalisée ce jour après signature du consentement.
+Un caryotype et une puce à ADN sont en cours au laboratoire.
+Le séquençage du génome en trio a été proposé à la famille.
+Les résultats seront rendus en consultation dans un délai de six mois.
+Le bilan métabolique et l'ionogramme sont sans anomalie.
+L'échographie abdominale et l'échographie cardiaque sont normales.
+L'IRM réalisée en mars n'a pas montré de lésion.
+Le fond d'œil et le potentiel évoqué visuel sont normaux.
+L'audiogramme de contrôle est normal.
+La grossesse a été marquée par un déménagement et un changement de maternité.
+Les trois échographies de dépistage étaient conformes au terme.
+L'accouchement a eu lieu par césarienne programmée à trente-neuf semaines.
+Le poids de naissance était dans la moyenne, le périmètre crânien aussi.
+L'adaptation à la vie extra-utérine a été bonne.
+Il a été allaité pendant quatre mois.
+Les vaccinations sont à jour.
+Le développement psychomoteur s'est fait dans les temps.
+La marche a été acquise à douze mois et le langage à dix-huit mois.
+L'examen neurologique de ce jour est normal, les réflexes sont présents et symétriques.
+La force musculaire est normale aux quatre membres.
+Les mains, les pieds et les ongles sont sans particularité.
+Le visage est harmonieux, les oreilles sont bien ourlées et bien placées.
+La peau, les cheveux et les dents sont normaux.
+La taille et le poids sont sur la moyenne pour l'âge.
+La colonne vertébrale est droite, les articulations sont souples.
+Il n'y a pas d'antécédent médical notable.
+Le traitement actuel comporte du valproate et de la mélatonine.
+La mélatonine a été arrêtée, le méthylphénidate est poursuivi.
+Une consultation avec la psychologue a été proposée.
+La patiente souhaite connaître son risque avant d'envisager une grossesse.
+Nous avons expliqué la transmission autosomique dominante et le risque de un sur deux.
+Le diagnostic prénatal et le diagnostic préimplantatoire ont été évoqués.
+Une ordonnance pour le bilan biologique lui a été remise.
+Le dossier sera présenté en réunion de concertation pluridisciplinaire.
+Un courrier sera adressé au médecin traitant et au pédiatre.
+Elle est suivie depuis l'enfance dans le service de neurologie.
+Le début remonte à l'adolescence, l'évolution est lente depuis dix ans.
+L'atteinte est modérée et stable depuis la dernière consultation.
+La prise de contact avec l'association de patients est conseillée.
+Le premier rendez-vous avait été annulé.
+Le contrôle échographique est prévu à trente-deux semaines.
+Fœtus de sexe féminin, placenta postérieur, liquide en quantité normale.
+La vitalité et la morphologie fœtales sont satisfaisantes.
+Le cœur, les reins et le cerveau fœtal sont de morphologie normale.
+L'interruption de grossesse n'est pas envisagée par le couple.
+Âge gestationnel : vingt-six semaines d'aménorrhée.
+Motif : conseil génétique. Orientation : centre de référence.
+Compte rendu dicté et relu, copie au patient.
+Il pratique la natation et le judo en club.
+Elle vit seule avec ses deux enfants dans un appartement.
+Le fauteuil roulant et le corset ont été renouvelés par la médecine physique.
+L'électromyogramme et la biopsie musculaire ont été demandés.
+Les pointes du scanner et les coupes sagittales sont de bonne qualité.
+La communication avec l'équipe soignante est bonne.
+Le comportement en classe est adapté, les relations avec les autres enfants sont bonnes.
+Les membres supérieurs et inférieurs sont symétriques.
+L'enquête familiale sera complétée par un arbre sur trois générations.
+Many thanks for asking me to see this young man in the genetics clinic.
+He attended with both parents and his younger sister.
+She lives with her husband and works part time in a library.
+The parents are not related to each other.
+He is in year three at a mainstream school with some extra support.
+Pregnancy and delivery were uneventful.
+He was born at term by normal delivery and went home the next day.
+Birth weight was average and there were no concerns in the newborn period.
+His early milestones were met on time.
+She walked at twelve months and spoke in sentences by two years.
+Growth is following the fiftieth centile for height and weight.
+Neurological examination today was normal, with symmetrical reflexes.
+Muscle bulk, tone and power were normal in all four limbs.
+His hands, feet, skin and hair looked normal.
+The heart sounds were normal and the chest was clear.
+Vision and hearing have been checked and are normal.
+The brain scan and the echocardiogram were normal.
+The renal ultrasound scan was normal.
+Blood was taken today for a microarray and an exome sequencing test.
+We discussed the possible outcomes of testing, including uncertain results.
+I explained autosomal recessive inheritance and the one in four chance.
+Consent was signed for testing and for storage of the sample.
+Results are expected in about four months.
+I have arranged to see the family again once the report is available.
+A copy of this letter goes to the family doctor and the paediatrician.
+He takes sodium valproate twice a day and melatonin at night.
+She has regular reviews with the physiotherapist and the speech therapist.
+The onset was in childhood and the course has been slow.
+The changes are mild and have been stable since the last visit.
+She is keen to know her own chance before starting a family.
+Prenatal testing and other options were outlined.
+The family tree was drawn over three generations.
+There is no relevant past medical history.
+The anomaly scan at twenty weeks was normal.
+The placenta was posterior and the fluid volume was normal.
+He enjoys swimming, music and playing with his cousins.
+They moved to the area last summer and have a new general practitioner.
+He uses a wheelchair for long distances and wears splints at night.
+Nerve conduction studies and a muscle biopsy have been requested.
+The team meeting will review the case next month.
+Le grand-père maternel et la grand-mère paternelle sont en bonne santé.
+Ses grands-parents vivent en Bretagne, son grand-oncle au Canada.
+Son frère aîné et sa demi-sœur n'ont pas de problème de santé.
+Il se rend au travail à pied et fait de la marche le dimanche.
+La clarté nucale et le tri-test étaient dans les limites habituelles.
+Nous proposons de compléter l'exploration par un scanner.
+Je propose de revoir l'enfant dans un an avec les parents.
+Her grandfather is well and her grandmother lives in a care home.
+His older brother and his half-sister have no health problems.
+She walks to work and goes hiking at weekends.

@@ -337,6 +337,12 @@
       renderFreeTextResults();
     });
 
+    $backdrop.on('change', '[data-gtp-suggest]', function () {
+      var key = $(this).attr('data-gtp-suggest'), id = $(this).val();
+      suggestions.forEach(function (x) { if (suggestKey(x) === key) x.pick = id; });
+      renderBodyKeepScroll();
+    });
+
     $backdrop.on('change', '#gtpInclExclCheck', function () {
       state.includeExcludedInCopy = $(this).prop('checked');
     });
@@ -683,6 +689,37 @@
     $body.html((known ? '' : sugHtml) + chkHtml);
   }
 
+  // Signs that the rules did not read (typing mistakes, other wordings), proposed by js/hpo-suggest.js in a
+  // Web Worker started at the first text. Always "Ignorer" until the clinician chooses.
+  var suggestions = [], suggestState = '', suggestWorker = null, suggestTimer = null;
+  function suggestKey(x) { return 'sug-' + x.start + '-' + x.end; }
+  function askSuggestions() {
+    suggestions = []; suggestState = 'wait';
+    clearTimeout(suggestTimer);
+    var key = lastKey, text = state.freeText, lang = langCode();
+    suggestTimer = setTimeout(function () {
+      try {
+        if (!suggestWorker) {
+          suggestWorker = new Worker(new URL('js/hpo-suggest-worker.js', document.baseURI).href);
+          suggestWorker.onmessage = function (e) { onSuggestions(e.data.id, e.data.list, e.data.error); };
+          suggestWorker.onerror = function (e) { suggestWorker = null; onSuggestions(lastKey, null, e.message); };
+        }
+        suggestWorker.postMessage({ id: key, text: text, lang: lang });
+      } catch (e) { onSuggestions(key, null, e.message); }
+    }, 400);
+  }
+  function onSuggestions(key, list, error) {
+    if (key !== lastKey) return;                      // the text changed meanwhile
+    if (error) console.warn('hpo-suggest: ' + error);
+    suggestState = error ? 'failed' : 'done';
+    suggestions = list || [];
+    suggestions.forEach(function (x) {
+      x.pick = x.options[0].id;
+      state.extractedSelection[suggestKey(x)] = 'off';
+    });
+    if (state.activeTab === 'freetext' && $('#gtpFreeTextResults').length) renderFreeTextResults();
+  }
+
   var lastKey = '';
   var lastExtraction = { terms: [], diseases: [], spans: [] };
   function recomputeFreeTextExtraction() {
@@ -690,6 +727,7 @@
       lastExtraction = { terms: [], diseases: [], spans: [] };
       state.extractedSelection = {};
       lastKey = '';
+      suggestions = [];
       return;
     }
     // back on this tab with the same text: the choices made are kept
@@ -705,6 +743,7 @@
       sel[d.id] = 'suspected';
     });
     state.extractedSelection = sel;
+    askSuggestions();
   }
 
   function renderFreeTextResults() {
@@ -717,13 +756,15 @@
     }
 
     // Build highlighted preview safely
-    var spans = (lastExtraction.spans || []).slice().sort(function (a, b) { return a.start - b.start; });
+    var spans = (lastExtraction.spans || []).concat(suggestions.map(function (x) {
+      return { start: x.start, end: x.end, id: x.pick, suggested: true };
+    })).sort(function (a, b) { return a.start - b.start; });
     var cursor = 0;
     var hlHtml = '';
     spans.forEach(function (sp) {
       if (sp.start < cursor) return;
       if (sp.start > cursor) hlHtml += esc(text.slice(cursor, sp.start));
-      var cls = sp.isRelative || sp.uncertain ? 'gtp-hl-check' : sp.status === 'excluded' ? 'gtp-hl-excl' : 'gtp-hl-pres';
+      var cls = sp.suggested ? 'gtp-hl-sugg' : sp.isRelative || sp.uncertain ? 'gtp-hl-check' : sp.status === 'excluded' ? 'gtp-hl-excl' : 'gtp-hl-pres';
       hlHtml += '<span class="' + cls + '" title="' + esc(sp.id) + '">' + esc(text.slice(sp.start, sp.end)) + '</span>';
       cursor = sp.end;
     });
@@ -733,7 +774,7 @@
     var resHtml = '<div class="gtp-card">' +
       '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">' +
         '<h4 class="gtp-card-title" style="margin:0;">' + (fr ? 'Signes détectés (' : 'Detected signs (') + lastExtraction.terms.length + ')</h4>' +
-        (lastExtraction.terms.length || lastExtraction.diseases.length ? '<button type="button" class="gtp-btn gtp-btn-primary" data-gtp-action="ext-apply">' + (fr ? 'Ajouter la sélection au dossier' : 'Import selected terms') + '</button>' : '') +
+        (lastExtraction.terms.length || lastExtraction.diseases.length || suggestions.length ? '<button type="button" class="gtp-btn gtp-btn-primary" data-gtp-action="ext-apply">' + (fr ? 'Ajouter la sélection au dossier' : 'Import selected terms') + '</button>' : '') +
       '</div>';
 
     if (!lastExtraction.terms.length) {
@@ -764,8 +805,39 @@
           '<button type="button" class="gtp-btn' + (on ? '' : ' gtp-on') + '" data-gtp-action="ext-sel" data-id="' + esc(d.id) + '" data-val="off">' + (fr ? 'Ignorer' : 'Ignore') + '</button>' +
         '</div></div>';
     });
-    resHtml += '</div>';
+    resHtml += '</div>' + suggestionsHtml(fr);
     $('#gtpFreeTextResults').html(resHtml);
+  }
+
+  function suggestionsHtml(fr) {
+    if (!suggestions.length) {
+      return suggestState === 'wait' ? '<p class="text-muted small" id="gtpSuggestWait">' + (fr ? 'Recherche d’autres formulations…' : 'Looking for other wordings…') + '</p>'
+        : suggestState === 'failed' ? '<p class="text-muted small">' + (fr ? 'Les propositions n’ont pas pu être chargées ; les signes détectés ci-dessus restent valables.' : 'The proposals could not be loaded; the signs detected above are not affected.') + '</p>' : '';
+    }
+    var name = function (o) { return fr ? (o.label || o.labelEn) : (o.labelEn || o.label); };
+    return '<div class="gtp-card" id="gtpSuggestions">' +
+      '<h4 class="gtp-card-title" style="margin:0 0 4px;">' + (fr ? 'Propositions à vérifier (' : 'Proposals to check (') + suggestions.length + ') <span class="gtp-pill-en">' + (fr ? 'bêta' : 'beta') + '</span></h4>' +
+      '<p class="text-muted small" style="margin:0 0 4px;">' + (fr ? 'Fautes de frappe et formulations absentes du dictionnaire, souvent justes mais pas toujours. Rien n’est ajouté sans votre choix.' : 'Typing mistakes and wordings the dictionary does not have, often right but not always. Nothing is added unless you choose it.') + '</p>' +
+      suggestions.map(function (x) {
+        var key = suggestKey(x), cur = state.extractedSelection[key] || 'off';
+        var button = function (val, cls, text) {
+          return '<button type="button" class="gtp-btn' + cls + (cur === val ? ' gtp-on' : '') + '" data-gtp-action="ext-sel" data-id="' + esc(key) + '" data-val="' + val + '">' + text + '</button>';
+        };
+        return '<div class="gtp-row" style="padding:6px 0;"><div class="gtp-row-main">' +
+            (x.options.length > 1
+              ? '<select class="form-control input-sm gtp-suggest-select" data-gtp-suggest="' + esc(key) + '" aria-label="' + (fr ? 'Signe proposé' : 'Proposed sign') + '">' +
+                x.options.map(function (o) { return '<option value="' + esc(o.id) + '"' + (o.id === x.pick ? ' selected' : '') + '>' + esc(name(o)) + ' (' + esc(o.id) + ')</option>'; }).join('') + '</select> '
+              : '<span class="gtp-code">' + esc(x.options[0].id) + '</span><strong>' + esc(name(x.options[0])) + '</strong> ') +
+            '<span class="text-muted small">« ' + esc(x.evidence) + ' »</span>' +
+            (x.kind === 'typo' ? ' <span class="gtp-pill-en">' + (fr ? 'Faute de frappe ?' : 'Typing mistake?') + '</span>' : '') +
+            (x.isRelative ? ' <span class="gtp-pill-en">' + (fr ? 'Apparenté' : 'Relative') + '</span>' : '') +
+            (x.status === 'excluded' ? ' <span class="gtp-pill-en">' + (fr ? 'Négation dans la phrase' : 'Negation in the sentence') + '</span>' : '') +
+          '</div><div class="gtp-actions">' +
+            button('present', ' gtp-btn-pres', fr ? 'Présent' : 'Present') +
+            button('excluded', ' gtp-btn-excl', fr ? 'Exclu (NOT)' : 'Excluded') +
+            button('off', '', fr ? 'Ignorer' : 'Ignore') +
+          '</div></div>';
+      }).join('') + '</div>';
   }
 
   function applyFreeTextExtraction() {
@@ -777,6 +849,11 @@
     lastExtraction.diseases.forEach(function (d) {
       var st = state.extractedSelection[d.id];
       if (st && st !== 'off' && !state.draft.diseases.some(function (x) { return x.id === d.id; })) setOrphaStatus(d.id, st);
+    });
+    suggestions.forEach(function (x) {
+      var st = state.extractedSelection[suggestKey(x)];
+      var known = state.draft.hpo.find(function (h) { return h.id === x.pick; });
+      if ((st === 'present' || st === 'excluded') && !(known && known.status === st)) setHpoStatus(x.pick, st);
     });
   }
 

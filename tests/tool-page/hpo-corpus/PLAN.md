@@ -56,7 +56,7 @@ Attendus corrigés après mesure : 05 (DI du cousin facultative), 06 et 07 (sign
 ## 6. Limites connues
 - « Crises » seul n'est pas lu (crise de migraine, de colère…).
 - Dysphasie, prééclampsie, diabète maternel, pharmacorésistance : pas de code HPO adapté dans le catalogue, non lus.
-- Fautes de frappe : non lues.
+- Fautes de frappe : non lues par les règles, proposées « à vérifier » (§8).
 - Anglais : « DD » et « LD » seuls, « 20/12 » (20 mois) ne sont pas lus.
 
 ## 7. Textes anglais (22/12/2026)
@@ -78,3 +78,28 @@ Règles ajoutées :
 - **C12, à valider : ID** : déficience intellectuelle, « à vérifier » sans contexte ; jamais « Patient ID » ni « ID: 48213 ».
 
 Expressions anglaises : à la fin de `data/hpo-expressions.txt`, sections « English », seulement ce que les termes et synonymes de HPO ne donnent pas.
+
+## 8. Propositions « à vérifier » (23/12/2026)
+`js/hpo-suggest.js`, sous les signes détectés de la fenêtre *Phénotype HPO*. **Rien n'est ajouté sans un choix du clinicien**, et le texte libre familial ne s'en sert pas. Les règles du §4 ne changent pas.
+- **Fautes de frappe** : un mot inconnu à une lettre près d'un mot de HPO (deux au-delà de neuf lettres) est corrigé, puis le texte est relu par les règles.
+- **Autres formulations** : un modèle entraîné sur les libellés de HPO et sur `data/hpo-expressions.txt` donne les signes les plus proches ; un filtre dit si le passage est un signe.
+
+### Mesure
+Textes 44 à 61, inventés, dans `nouveaux/`, attendus écrits avant tout passage. Style volontairement descriptif (« fuit le regard », « grinds her teeth ») : les règles y lisent 55 signes sur 148, moins que sur les lots précédents.
+
+| Lot | Signes manqués par les règles | Premier passage : justes (premier choix) | parmi les trois choix | fausses |
+|---|---|---|---|---|
+| 44 à 55 | 64 | 21 | 0 | 4 |
+| 56 à 61 | 27 | 9 | 1 | 6 |
+
+**Le chiffre à retenir est celui du premier passage : un tiers des signes manqués est proposé (30 sur 91), et trois propositions sur quatre sont justes (31 sur 41).** Le signe est compté juste même si son statut ne l'est pas (2 cas). La version a été corrigée entre les deux lots. Version finale sur les deux lots, déjà vus : 23 justes, 2 parmi les trois choix, 3 fausses. Sur les textes 01 à 43, où les règles lisent tout : 7 propositions, dont 6 fausses. Un attendu précisé avant la mesure : 59 (libellés absents de HPO remplacés).
+
+Corrections générales après la mesure : passage suivi de « normal » ou d'un chiffre (lu par les règles), mots de liaison au bord, mots courants proches d'un mot de HPO (« propose », « father »), cancers (lus par l'histoire familiale), seuil du filtre relevé à 0,6.
+
+### Entraîner à nouveau
+Une expression ajoutée au dictionnaire sert tout de suite. Refaire l'entraînement après quelques centaines d'ajouts : commandes en tête de `scripts/train-hpo-suggest.py` et de `scripts/train-hpo-suggest-filter.mjs`. Une fausse proposition vue à l'usage : ajouter une phrase inventée du même type à `scripts/hpo-suggest-not-signs.txt`. Le filtre n'utilise jamais les textes de `nouveaux/`.
+
+### Limites
+- Une négation autour d'un signe déjà négatif (« does not make eye contact ») se lit mal : l'étiquette « Négation dans la phrase » le rappelle.
+- Formulations très descriptives (« un gros vaisseau unique à cheval », « il bat des mains ») : souvent non proposées. À ajouter au dictionnaire.
+- Textes et dictionnaire de la même main : de vrais courriers donneront sans doute moins.
