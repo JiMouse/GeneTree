@@ -1233,6 +1233,9 @@
       fallbackConditions.forEach(function (cond) {
         var name = typeof cond === 'string' ? cond : (cond && cond.name);
         if (!name) return;
+        // already in the record under this name: a name shared by two terms ("Microcéphalie") does not add the other one
+        var shown = normalizeText(shownName(name));
+        if (p.hpo.concat(p.diseases).some(function (x) { return normalizeText(x.label) === shown || normalizeText(x.labelEn) === shown; })) return;
         var resolved = resolveByLabel(name);
         if (!resolved) return;
         if (resolved.kind === 'orpha' && !knownDis.has(resolved.id)) {
@@ -1362,6 +1365,18 @@
     return lines.join('\n');
   }
 
+  // the diseases of the table with an ICD-10 code of their own (js/icd10.js): [{code, en, age}]
+  function codedConditions(ind) {
+    if (!Array.isArray(ind.conditions) || typeof root.icd10CodeOf !== 'function') return [];
+    var out = [];
+    ind.conditions.forEach(function (c) {
+      var name = typeof c === 'string' ? c : c && c.name, icd = name && root.icd10CodeOf(name);
+      // the same disease twice ("56, 62"): two diagnoses
+      if (icd) String(c.age == null ? '' : c.age).split(',').forEach(function (a) { out.push({ code: icd.code, en: icd.en, age: a.trim() }); });
+    });
+    return out;
+  }
+
   // GA4GH Phenopacket v2 JSON builder (individual or full family)
   function buildPhenopacket(subject, familyIndividuals) {
     var mapSex = function (s) {
@@ -1411,6 +1426,15 @@
         return dis;
       });
 
+      // the diseases of the table that are neither HPO signs nor Orphanet diseases (the cancers of the Onco mode):
+      // with their ICD-10 code (js/icd10.js). One without a code has no place in a phenopacket: a term is a code.
+      var coded = codedConditions(ind);
+      coded.forEach(function (c) {
+        var dis = { term: { id: 'ICD10:' + c.code, label: c.en } };
+        if (!isNaN(parseInt(c.age, 10))) dis.onset = { age: { iso8601duration: 'P' + parseInt(c.age, 10) + 'Y' } };
+        diseases.push(dis);
+      });
+
       var packet = {
         id: 'phenopacket-' + id,
         subject: subj,
@@ -1418,7 +1442,7 @@
         diseases: diseases,
         metaData: {
           created: new Date().toISOString(),
-          createdBy: 'GeneTree (client-side)',
+          createdBy: 'GeneTree' + (root.GT_VERSION ? ' ' + root.GT_VERSION.number : ''),
           phenopacketSchemaVersion: '2.0',
           resources: [
             {
@@ -1433,13 +1457,21 @@
               id: 'ordo',
               name: 'Orphanet Rare Disease Ontology',
               url: 'http://www.orpha.net/ORDO/',
-              version: (_state.catalog && _state.catalog.version) || 'unknown',
+              version: (_state.catalog && _state.catalog.generatedAt) || 'unknown',   // Orphadata, downloaded that day
               namespacePrefix: 'ORPHA',
               iriPrefix: 'http://www.orpha.net/ORDO/Orphanet_',
             },
           ],
         },
       };
+      if (coded.length) packet.metaData.resources.push({
+        id: 'icd10',
+        name: 'International Statistical Classification of Diseases and Related Health Problems 10th Revision',
+        url: 'https://icd.who.int/browse10/2019/en',
+        version: '2019',
+        namespacePrefix: 'ICD10',
+        iriPrefix: 'https://icd.who.int/browse10/2019/en#/',
+      });
       if (suspected.length) packet.interpretations = suspected.map(function (d, n) {
         return { id: 'hypothesis-' + (n + 1), progressStatus: 'IN_PROGRESS',
           diagnosis: { disease: { id: d.id, label: d.labelEn || d.label } } };
@@ -1459,7 +1491,7 @@
       var mId = String(ind.MothID || ind.mother || '0');
       var p = ensurePhenotype(ind.phenotype, ind.conditions);
       var hasActive = p.hpo.some(function (h) { return h.status === 'present'; }) ||
-        p.diseases.some(function (d) { return d.status !== 'excluded'; });
+        p.diseases.some(function (d) { return d.status !== 'excluded'; }) || codedConditions(ind).length > 0;
       return {
         familyId: String(ind.FamID || ind.famid || 'FAM1'),
         individualId: id,
