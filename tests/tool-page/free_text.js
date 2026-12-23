@@ -1018,6 +1018,22 @@ test('editing the text hides the old preview', 'fr', async (page) => {
   expect(!(await page.isVisible('#freeTextApply')) && (await page.textContent('#freeTextResult')) === '', 'old preview still shown');
 });
 
+test('a click on a detail or a name of the preview selects its words in the text, scrolled into view', 'fr', async (page) => {
+  const text = 'Texte sans rapport.\n'.repeat(12) + "Sa mère a eu un cancer du sein à 48 ans.\n" + 'Autre texte.\n'.repeat(12) + 'Sa tante maternelle est décédée à 60 ans. La cousine germaine a un diabète.';
+  await page.fill('#freeText', text); await page.click('#freeTextAnalyse');
+  const selected = () => page.evaluate(() => { const b = document.getElementById('freeText'); return b.value.slice(b.selectionStart, b.selectionEnd); });
+  const click = async (t) => { await page.locator('#freeTextResult .ft-source', { hasText: t }).first().click(); return selected(); };
+  expect(await click('cancer sein (48 ans)') === 'cancer du sein à 48 ans', 'disease: ' + await selected());
+  const seen = await page.evaluate(() => { const b = document.getElementById('freeText'); return [b.scrollTop, b.clientHeight, b.scrollHeight, document.activeElement === b]; });
+  expect(seen[0] > 40 && seen[0] < seen[2] - seen[1] && seen[3], 'not scrolled to the middle: ' + seen);
+  expect(await click('décédé(e) (60 ans)') === 'décédée à 60 ans', 'death: ' + await selected());
+  expect(await click('Tante mat') === 'Sa tante maternelle', 'name: ' + await selected());
+  expect(await click('La cousine germaine') === 'La cousine germaine a un diabète', 'not added: ' + await selected());
+  expect(await page.isVisible('#freeTextApply') && await page.$$eval('#freeTextResult li', l => l.length) > 1, 'the preview is gone');
+  await page.click('#freeTextApply');
+  expect(await page.inputValue('#freeText') === text, 'the text has changed');
+});
+
 test('nothing recognised: a hint, no button', 'fr', async (page) => {
   await page.fill('#freeText', 'Consultation pour conseil génétique.');
   await page.click('#freeTextAnalyse');
