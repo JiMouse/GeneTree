@@ -92,7 +92,7 @@ Textes 44 à 61, inventés, dans `nouveaux/`, attendus écrits avant tout passag
 | 44 à 55 | 64 | 21 | 0 | 4 |
 | 56 à 61 | 27 | 9 | 1 | 6 |
 
-**Le chiffre à retenir est celui du premier passage : un tiers des signes manqués est proposé (30 sur 91), et trois propositions sur quatre sont justes (31 sur 41).** La version a été corrigée entre les deux lots. Version finale sur les deux lots, déjà vus : 23 justes, 2 parmi les trois choix, 3 fausses. Sur les textes 01 à 43, où les règles lisent tout : 7 propositions, dont 6 fausses. Un attendu précisé avant la mesure : 59 (libellés absents de HPO remplacés).
+**Le chiffre à retenir est celui du premier passage : un tiers des signes manqués est proposé (30 sur 91), et trois propositions sur quatre sont justes (31 sur 41).** Le signe est compté juste même si son statut ne l'est pas (2 cas). La version a été corrigée entre les deux lots. Version finale sur les deux lots, déjà vus : 23 justes, 2 parmi les trois choix, 3 fausses. Sur les textes 01 à 43, où les règles lisent tout : 7 propositions, dont 6 fausses. Un attendu précisé avant la mesure : 59 (libellés absents de HPO remplacés).
 
 Corrections générales après la mesure : passage suivi de « normal » ou d'un chiffre (lu par les règles), mots de liaison au bord, mots courants proches d'un mot de HPO (« propose », « father »), cancers (lus par l'histoire familiale), seuil du filtre relevé à 0,6.
 
@@ -101,5 +101,5 @@ Une expression ajoutée au dictionnaire sert tout de suite. Refaire l'entraînem
 
 ### Limites
 - Une négation autour d'un signe déjà négatif (« does not make eye contact ») se lit mal : l'étiquette « Négation dans la phrase » le rappelle.
-- Formulations très imagées (« la tête est grosse », « thorax en entonnoir » dans une autre tournure) : souvent non proposées. À ajouter au dictionnaire.
+- Formulations très descriptives (« un gros vaisseau unique à cheval », « il bat des mains ») : souvent non proposées. À ajouter au dictionnaire.
 - Textes et dictionnaire de la même main : de vrais courriers donneront sans doute moins.
