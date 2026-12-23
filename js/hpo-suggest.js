@@ -79,6 +79,8 @@
     S.notSigns = new Set(names.filter(function (x) { return !x.code; }).map(function (x) { return x.name; }));
     // everyday words close to a word of HPO ("propose", "father"): not typing mistakes
     S.everyday = new Set(((filter && filter.words) || []).map(stem));
+    // passages of hospital reports seen to be no sign ("régression", "jusqu'à mi-cuisse", "clarté nucale")
+    S.not = new Set((filter && filter.not) || []);
     S.stems = new Set(); df.forEach(function (n, w) { S.stems.add(stem(w)); });
     if (weights) {
       S.matrix = new Float32Array(names.length * DIM);
@@ -140,6 +142,22 @@
       words.filter(function (w) { return S.df.has(w); }).length / words.length];
   }
 
+  // one passage, already in words: its nearest signs and what the filter sees (for scripts/train-hpo-suggest-filter.mjs)
+  function look(words) { var near = nearest(words); return near && { list: near.list, features: features(words, near) }; }
+
+  // "nette régression": the sign proposed comes from the words that are none
+  function isNot(words, code) {
+    if (!S.not.size) return false;
+    for (var i = 0; i < words.length; i++) for (var n = 1; i + n <= words.length; n++) {
+      var part = words.slice(i, i + n);
+      if (!S.not.has(part.join(' '))) continue;
+      if (n === words.length) return true;
+      var near = nearest(part);
+      if (near && near.list[0].code === code) return true;
+    }
+    return false;
+  }
+
   // passages of one to six words, outside `taken`: [{start, end, list, features}]
   function candidates(text, taken) {
     var out = [], part = /[^.;:!?\n,()]+/g, m;
@@ -163,7 +181,7 @@
         var words = [];
         for (var k = i; k < i + n; k++) tokens[k].w.split(' ').forEach(function (x) { if (!STOP.has(x)) words.push(x); });
         var near = nearest(words);
-        if (!near || near.list[0].score < 0.55 || !isSign(near.list[0].code) || isTumour(near.list[0].code)) continue;
+        if (!near || near.list[0].score < 0.55 || !isSign(near.list[0].code) || isTumour(near.list[0].code) || isNot(words, near.list[0].code)) continue;
         out.push({ start: a.start, end: z.end, list: near.list, features: features(words, near) });
       }
     }
@@ -253,6 +271,7 @@
     // already read, or a general sign when a more specific one is read
     var said = function (code) { return known.has(code) || Array.from(known).some(function (k) { return ancestors(k).has(code); }); };
     var push = function (kind, s, e, codes, context, score) {
+      if (kind === 'model' && said(codes[0])) return;      // the nearest is known already: the next ones are not it
       codes = codes.filter(function (c) { return isSign(c) && !said(c); });
       if (!codes.length) return;
       var start = fixed.at(s), end = fixed.at(e - 1) + 1;
@@ -281,5 +300,5 @@
     return out.sort(function (a, b) { return a.start - b.start; });
   }
 
-  root.GeneTreeHpoSuggest = { init: init, suggest: suggest, candidates: candidates, correctText: correctText, corrected: corrected, crc32: crc32, norm: norm };
+  root.GeneTreeHpoSuggest = { init: init, suggest: suggest, candidates: candidates, look: look, correctText: correctText, corrected: corrected, crc32: crc32, norm: norm };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

@@ -713,7 +713,7 @@
   var NOT_EXCLUDED_RE = /^[^,:]{0,30}?\b(?:(?:cannot|can not|could not|not) (?:yet )?(?:be |been )?(?:entirely |completely )?(?:excluded|ruled out|confirmed)|ne peu(?:t|vent) (?:pas )?etre (?:exclue?s?|eliminee?s?|ecartee?s?)|(?:n est|ne sont) pas (?:exclue?s?|eliminee?s?))\b/;
   var UNCERTAIN_POST_RE = /^[^,:]{0,30}?\b(?:est|reste|semble|parait|a|sont)? ?(?:possibles?|suspecte?e?s?|douteux|douteuse|(?:a )?(?:confirmer|eliminer|verifier|rechercher|discuter))\b/;
   var REL = '(?:arriere )?(?:grand(?:s|e)? )?(?:meres?|peres?|freres?|soeurs?|tantes?|oncles?|cousine?s?|neveux?|nieces?|demi (?:frere|soeur)s?|jumeau|jumelle|(?:great )?(?:grand)?(?:mothers?|fathers?|parents)|mom|mum|dad|mamans?|papas?|(?:half )?(?:brothers?|sisters?)|siblings?|nephews?|nieces?|aunts?|uncles?|cousins?)';
-  var REL_RE = new RegExp('\\b(?:' + REL + '|(?:son|sa|ses|leur|his|her) (?:fils|filles?|son|daughter)|(?:atcd|antecedents?) (?:familiaux|familial|maternels?|paternels?)|family history|famille)\\b', 'g');
+  var REL_RE = new RegExp('\\b(?:' + REL + '|(?:son|sa|ses|leur|his|her) (?:fils|filles?|son|daughter)|(?:atcd|antecedents?) (?:familiaux|familial|maternels?|paternels?)|family history|famille|(?:epouse|epoux|mari|femme|conjointe?|compagne|compagnon) (?:est |qui est )?(?:atteinte?|malade|porteuse?|souffra\\w*|decedee?))\\b', 'g');
   var PATIENT_RE = /\b(?:(?:le|la|l|ce|cette|the|this) (?:patiente?|enfant|nourrisson|bebe|garcon|fillette|child|proband|boy|girl|baby|infant|man|woman|lady|gentleman)|proband|propositus|cas index|elle|il|he|she|il\/elle|chez (?:lui|elle)|examen|examination)\b/g;
   var REL_AFTER_RE = new RegExp('^[^,:]{0,40}?\\b(?:(?:chez|de|du|in) (?:la |le |l |les |sa |son |ses |une? |the |his |her |a )?(?:maternal |paternal )?' + REL + '|maternel(?:le)?s?|paternel(?:le)?s?|(?:maternal|paternal) (?:side|family)|familial(?:e|es)?)\\b');
   var PATIENT_AFTER_RE = /^[^,:]{0,20}?\bchez (?:le|la|l|ce|cette) ?(?:patiente?|enfant|nourrisson|garcon|fillette|cas index)\b/;
@@ -777,7 +777,7 @@
   }
 
   // "la famille rapporte des troubles du sommeil": the one who tells
-  var TELLS_RE = /^(?: (?:nous|qui|ne|n|lui|le|l|a|ont|avait|\w+ment))* (?:rapport|signal|decri|constat|not[ea]|observ|indiqu|expliqu|evoqu|mention|remarqu|s inquiet|report|describ|notic|says|said|noted|observ|mention)\w*/;
+  var TELLS_RE = /^(?: (?:nous|qui|ne|n|lui|le|la|l|a|ont|avait|\w+ment))* (?:rapport|signal|decri|constat|not[ea]|observ|indiqu|expliqu|evoqu|mention|remarqu|s inquiet|retrouv|trouv|report|describ|notic|says|said|noted|observ|mention)\w*/;
   var SELF_RE = /^[^,:]{0,40}?\b(?:qu(?:e|')? ?(?:elle|il) (?:meme|a|avait)|(?:avoir|souffrir|presenter)|(?:chez|pour) (?:elle|lui) meme)\b/;
   // is the sign that of a relative? `head`: relative named at the head of the line ("Mère : …")
   function readRelative(before, after, head) {
@@ -923,7 +923,7 @@
     return out.filter(function (x) { return _state.catalog.hpo[x.code]; });
   }
 
-  var BOTH = [[/^\W*(?:\w+ )?anxio.?depressi/, '0000739'], [/^(?:phono.?photo|photo.?phono)phobie/, '0002183']];
+  var BOTH = [[/^\W*(?:\w+ )?anxio.?depressi/, '0000739'], [/^(?:phono.?photo|photo.?phono)phobie/, '0002183'], [/^deficits? sensitivo.?moteur/, '0003474']];
   var OBSTETRIC_RE = /\b(?:\d+ ?\+? ?\d* ?(?:sa|semaines?)|membranes?|liquide|amniotique|grossesse|terme|gbs|accouchement|travail|poche)\b/;
   // the report of a pregnant woman: how the child lies and how it was born are not signs of hers
   var MOTHER_RE = /\b(?:g ?\d+ ?p ?\d+|\d ?geste|primipare|multipare|nullipare|gyneco obst\w*|gyneco obstetricaux|grossesse actuelle|resume de la grossesse|suites? de couches?|compte rendu d accouchement|tocometrie)\b/;
@@ -1033,7 +1033,7 @@
         // "ID: 12345", "patient ID": a number, not an intellectual disability
         if (said === 'ID' && (/^\s*(?:[:#=]|no\b|number\b|\d)/i.test(clean.slice(end)) || /\b(?:patient|sample|family|hospital|study|record|lab|case|photo|hpo|user|login|unique|reference|gene|variant|this|the|your|an?)\s+$/i.test(clean.slice(0, start)))) return;
         // the first name Amelia
-        if (said === 'Amelia' && !/(?:^|[.:;\n(-])\s*$/.test(clean.slice(0, start))) return;
+        if (said === 'Amelia' && !/(?:^|[.:;\n(-])\s*$/.test(clean.slice(0, start))) { aside.push({ start: start, end: end }); return; }
         // "it fits with", "fits the criteria": the verb, not a seizure
         if (/^fits$/i.test(said) && /^ (?:with|the|well|in|into|all|both|criteria|a|an|his|her|this|that|better|best)\b/i.test(clean.slice(end))) return;
         // "Echocardiogram: several rhabdomyomas"

@@ -3,7 +3,8 @@
 // It must learn from signs that the dictionary does NOT know, as in use. So half of data/hpo-expressions.txt is
 // hidden from the dictionary and from the model, the texts of tests/tool-page/hpo-corpus/ are read, and what is
 // proposed is compared with what is expected; then the other half. scripts/hpo-suggest-not-signs.txt adds
-// sentences without any sign. The texts of hpo-corpus/nouveaux/ are never used: they are there to measure.
+// sentences without any sign, scripts/hpo-suggest-passages.txt passages of hospital reports judged one by one
+// ("+" the sign is right, "-" it is not; the shortest "-" are never proposed: `not` in the file written). The texts of hpo-corpus/nouveaux/ are never used: they are there to measure.
 //
 //   python3 scripts/train-hpo-suggest.py --half 0 --out DIR
 //   python3 scripts/train-hpo-suggest.py --half 1 --out DIR
@@ -16,7 +17,7 @@ await import(new URL('js/phenotype-core.js', ROOT)); await import(new URL('js/hp
 const E = globalThis.GeneTreePhenotype, S = globalThis.GeneTreeHpoSuggest;
 const file = (p) => readFileSync(new URL(p, ROOT), 'utf8');
 const cat = JSON.parse(file('data/phenotype-catalog.json')), expressions = file('data/hpo-expressions.txt');
-const TREES = 120, DEPTH = 3, RATE = 0.08, LEAF = 10, THRESHOLD = 0.65;
+const TREES = 120, DEPTH = 3, RATE = 0.08, LEAF = 10, THRESHOLD = 0.6;
 
 // ---- 1. the examples
 const byName = new Map(Object.entries(cat.hpo).map(([k, e]) => [e.en.toLowerCase(), k]));
@@ -34,7 +35,9 @@ const without = (half) => expressions.split('\n').map((l) => {
   const kept = m[2].split(';').map((p) => p.trim()).filter((p) => p && (S.crc32(S.norm(p)) & 1) !== half);
   return kept.length ? m[1] + kept.join(' ; ') : '';
 }).join('\n');
-const docs = [], rows = [];
+const passages = file('scripts/hpo-suggest-passages.txt').split('\n').map((l) => /^([+-]) (?:HP:(\d{7}) )?(.+)$/.exec(l)).filter(Boolean)
+  .map((m, i) => ({ good: m[1] === '+', code: m[2], words: m[3].split(' '), text: texts.length + i }));
+const docs = [], rows = [], judged = [];
 for (const half of [0, 1]) {
   E.setCatalog(cat, without(half));
   S.init(E, new Int8Array(readFileSync(join(DIR, `hpo-suggest-${half}.bin`))), null);
@@ -47,8 +50,12 @@ for (const half of [0, 1]) {
     }
     docs.push(doc);
   });
+  for (const p of passages) {
+    const near = S.look(p.words);
+    if (near && (!p.good || near.list[0].code === p.code)) judged.push({ x: near.features, y: p.good ? 1 : 0, doc: { text: p.text } });
+  }
 }
-console.log(texts.length, 'texts,', rows.length, 'passages, of which', rows.filter((r) => r.y).length, 'signs');
+console.log(texts.length, 'texts,', rows.length, 'passages, of which', rows.filter((r) => r.y).length, 'signs;', judged.length, 'judged passages');
 
 // ---- 2. boosted decision trees (logistic loss)
 function grow(list, depth) {
@@ -85,10 +92,10 @@ function train(list) {
 const judge = (f, x) => sigmoid(f.trees.reduce((a, t) => a + value(t, x), f.start));
 
 // ---- 3. measured on texts the filter has not seen (five parts)
-const usable = rows.filter((r) => !r.skip);
+const usable = rows.filter((r) => !r.skip).concat(judged);
 for (let k = 0; k < 5; k++) {
   const f = train(usable.filter((r) => r.doc.text % 5 !== k));
-  rows.filter((r) => r.doc.text % 5 === k).forEach((r) => { r.score = judge(f, r.x); });
+  rows.concat(judged).filter((r) => r.doc.text % 5 === k).forEach((r) => { r.score = judge(f, r.x); });
 }
 for (const th of [0.7, 0.65, 0.6, 0.5, 0.4, 0.3]) {
   let missed = 0, first = 0, among = 0, wrong = 0;
@@ -103,13 +110,23 @@ for (const th of [0.7, 0.65, 0.6, 0.5, 0.4, 0.3]) {
     }
     wrong += kept.filter((r) => !d.got.has(r.c.list[0].code) && !d.want.some((w) => r.c.list.slice(0, 3).some((x) => w.codes.includes(x.code)))).length;
   }
-  console.log(`threshold ${th}: of ${missed} signs the dictionary missed, ${first} proposed first, ${among} among the three; ${wrong} wrong proposals in ${docs.length} readings`);
+  const j = judged.filter((r) => r.score >= th), right = j.filter((r) => r.y).length;
+  console.log(`threshold ${th}: judged passages kept: ${right}/${judged.filter((r) => r.y).length} right, ${j.length - right}/${judged.filter((r) => !r.y).length} wrong; of ${missed} signs the dictionary missed, ${first} proposed first, ${among} among the three; ${wrong} wrong proposals in ${docs.length} readings`);
 }
 const out = train(usable);
 
 // ---- 4. everyday words that look like a mistyped word of HPO ("propose", "father"), from texts without signs
 // and from the family histories (a word of three texts at least: a typing mistake is not repeated)
-E.setCatalog(cat, expressions); S.init(E, null, null);
+E.setCatalog(cat, expressions); S.init(E, new Int8Array(readFileSync(new URL('data/hpo-suggest.bin', ROOT))), null);
+const top = (words) => { const n = S.look(words); return n ? n.list[0].code : ''; }, holds = (a, b) => (' ' + a.join(' ') + ' ').includes(' ' + b.join(' ') + ' ');
+out.not = [];
+for (const p of passages.filter((x) => !x.good).sort((a, b) => a.words.length - b.words.length)) {
+  const code = top(p.words);
+  if (!code || out.not.some((q) => holds(p.words, q.split(' ')) && top(q.split(' ')) === code)) continue;      // a shorter one says it
+  if (passages.some((x) => x.good && x.words.length > p.words.length && holds(x.words, p.words) && x.code === code)) continue;
+  out.not.push(p.words.join(' '));
+}
+out.not.sort(); console.log(out.not.length, 'passages never proposed');
 const family = new URL('tests/tool-page/free-text-corpus/', ROOT), count = new Map();
 const wordsOf = (t) => new Set(S.norm(t).split(' ').filter((w) => w.length >= 6));
 for (const f of readdirSync(family).filter((f) => /^\d+.*\.txt$/.test(f) && !/expected/.test(f)))
