@@ -1,0 +1,57 @@
+# Everyday words of French hospital reports close to a word of HPO ("conclusion" is not a mistyped "confusion"):
+# js/hpo-suggest.js does not correct them. Read by scripts/train-hpo-suggest-filter.mjs. Words only, without accents, from a count of
+# frequency in PARHAF (Health Data Hub, CC BY 4.0).
+abouti abstention acceptation acneiforme acquis acromiale acutisation adaptee adenofibrome adrenalinee aerobilie aggravation agissait agitee agrafee
+agressive alcolo alcoolise alcoolisee alcoolo alimente alveoles alveolo amende americain amplie amplifie analyses anastomoses anatomie ancillaire
+anoplastie antalgie antidiabetique antrale aphagie aphasique appart apyretique architecturale areolo arrachement arrive arrivee arrivera arthrolyse
+articulee articuler assistante assiste associer assourdissement atherosclereuse augmenter aupres automate automedique automesure autonomie auxiliaire
+avancer avions bacterien bacterio berges bicarbonatemie bilirubinemie bilobaires biopsiee bisphosphonate blastose boites bombee bordee bordees boucher
+brachiale bradycarde breche breches broches bullage caecal cafeine caisse caloriques campagne cannes cantine canulation capsulo caracterises carcinose
+cardia cardinaux carnet castration causee cavitaires cedent cellularite cellulo centrage centree centrees centro cerebro cernes cervicalgies chaise
+champage changee changer chenal chirurgien cholecysto choses chuter cicatrise ciment circonference circulatoire ciseau citrin classee classees classer
+classiques claviculo cliche clinico cloture coaptation coherente coitales colica collage collective collerettes colles colocation colonise comblement
+compare comparee compartiment compense competition completement complexite compliante compliques comportent composee compressives conclusion
+concordant confection confort congelation conges congruence conisation consciente conservant conservation conserve conserver conserves consistant
+constat constatation constate constatent constituee consultant contention contentions contient continente continuer contraception contrainte
+contraintes contro controlaterale controlee controlees controler contus convalescence convenu conversion cooper corona corporeal corporeale corporeo
+correcte correctes correction corrige corriger corriges cortisolemie cotees couchee coucher couvrir coxalgie creatinemie creatininurie cremes croire
+cumule cyclee cystico cytopenie danger davier decale decele decelee decide decidee declaration declive decolores decroissance dediee defense deformant
+degout delivre delivres demain depens deplacer derives deroulement descellement dessin diabeto diagonale dialytique dietetique differenciees
+differentiel diluee dilution diminuer dissocies distorsion distraction diuretique dosimetrie douche driver durable durent dysgueusie ecartee ecartees
+ecarter echarde ecrasement edentation efficace efficacement effraction elastosique electronique elevage elimination embole embols empatement encree
+endometriale endometriome engagement engouement engourdissement enleve enlevee entendu entendus entierement entouree entretient environnemental envoie
+epidemie epoque epuisement equilibrer equitation espacement espacer estimee estimer etagee eutociques evacuation evidement evidemment evidente eviter
+evolue evolues evoquee evoquer exclusivement expert expiration explication expliques exploratoire expose exposer exposes expriment extracapsulaire
+extubation facilement faciliter faisabilite fasciale fatiguee favorisee favorisees favoriser fecalome femoro fenetree feries feront fiable fibrino
+fibroadenome finalement flaccida flexibilite foraminal forcee formant formee formees formel formol fractionnement fragilise fraiche france frustre
+gangrenee garder gastrectomie gastrectomy gastroduodenale gastrojejunale gastroscopie genant genante genantes generale generaliste gerant glisse
+goutelettes gouter grasping greffe guerie habituel hematique hematiques hematologie hematologue hemibloc hemithorax hemoglobinemie hepatico
+hepatologique herpetique holter homocysteinemie hormonale hydrocortisone hyperglycemique hyperhemique hyperlipemie hypertherme hypodenses hypodermite
+hypoechogene hypoechogenes hypophosphoremie hypotendue hypoxie iatrogenie ideale immobilise immobilisee immunise immuno immunologie impactee
+importance imputabilite incidente incitation inclus incubation incurie indetermine indication indifferencie individuel induree infectes infiltrees
+ingenieure injectes inondation insert insistance inspection installe instaurees instaures intensive interdiction intermittence interrompre intramurale
+intrarenale invalidant inversee ipsilaterale irrigation isoler lacher laisse laisses largage latero legale legionelle lepidique levees levers libere
+liberes licite limiter lingula litres locale localiser lombes luminale lunette lutter lympho macrocytose macrolithiase macrovasculaire maculo
+majoration malade malades manger manifestee manuel martial master mediastino medicalement medico menage menees menopausee mensuelles mesenterico
+mesocolique mesorectum metallique metaphyso metaplasie metastases meteorise mettait mettent mettra microangiopathie microg micromoles microscope
+microscopie microvasculaire militaire minima mitoses mobilise modale modifie modifies module monopolaire montee montrait montrent morphinique motive
+mouchete multimodal multimodale multiplexe mycologique mycologiques necrosee necrotique negativee nephretique nephrologique nephrotoxique neurologue
+neurovasculaire niveaux normalise normalisee normaliser normalises nouveaux nouvel nucleo nucleole nucleolees nucleoles objets oiseaux ombilico operer
+operes ophtalmologie optimal oreillers organisee organiser orienter osmolalite osmolarite osteonecrose osteotomie ostias otalgie oxygenee oxygeno
+palier papuleux paravertebrale parenterale parites parler partant passee passer pediculaire pediculee peigne penetration penser perceptible perfore
+peridurale perirenale perivesiculaire personnalise personnel personnels pertinence perturbee phasique phosphocalcique phosphoremie pinces piriforme
+placer plages plaies plaint plainte plastiques platre podologique polyioniques ponctuel ponctuelles ponctuels portable portage portee porter
+posologique posteriori poursuivies pousser pouvait pouvons precede precisement prednisolone preparation presentee presenter preservation prevention
+proche profession profit profite progresse prolongeant promenant proposition prostato protection protections proteino prothetique protidique prouvant
+provoquee psychiatrie puisse purulence pyelon quadricipital quotidien radicale radiculaire radiculaires ralentir raphie realite recois recoit
+recurrence redaction reduire reeducation refoulement reglee regressant regresse regressent reinduction relever reliefs rempli remplis renferment
+rentrant rentree repartition reperees reperes repeter repond repose resections residuel resine respectees restee rester retentissement retire retracte
+retractee retrogradee retrouvees retrovision revelation ringer rosees rythmees sanitaires satiete sauvage schizocytes scintigraphie sclero secher
+secretaire sedation sedentaire seminale separe separer separes sequelle sequelles sequentiel serons serrage serveuse sevree sevres signent simplifie
+sommes sondee sortir souffler souffre source souvient spacer spiculee spirometrie sports stabilise stadification stagging staging statut stenosee
+stercorale stereotaxie stereotaxique sterilet stomato stoppe stoppee stopper stricte striction subocclusion suintement supero surelevee suturee
+switchee switcher sylvien systematique systematiques tamponnade taries tarissement temporelle tendre tenons tenter testee thrombolyse thrombophilie
+thymie tissees topique topiques topographie totalite toxicite trabeculee traduction tranche transferee transportee transversalis traumatise travers
+trimestre triplex trophoblaste ulceree ulcerees uracilemie uremie ureterite uretero urotheliale vaccinale vaccinee vacciner vacuolaire validation
+valide valium variee varisation vascularise vascularises vehicule verrouillee vigilante visant vissage visualisee visualisees visualiser vitamino
+vivait

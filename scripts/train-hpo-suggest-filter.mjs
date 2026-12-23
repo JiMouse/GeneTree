@@ -115,6 +115,7 @@ const wordsOf = (t) => new Set(S.norm(t).split(' ').filter((w) => w.length >= 6)
 for (const f of readdirSync(family).filter((f) => /^\d+.*\.txt$/.test(f) && !/expected/.test(f)))
   for (const w of wordsOf(readFileSync(new URL(f, family), 'utf8'))) count.set(w, (count.get(w) || 0) + 1);
 for (const t of texts) if (!t.want.length) for (const w of wordsOf(t.text)) count.set(w, 3);
+for (const l of readFileSync(new URL('scripts/hpo-suggest-everyday.txt', ROOT), 'utf8').split('\n')) if (l && l[0] !== '#') for (const w of l.split(' ')) count.set(w, 3);
 out.words = [...count].filter(([w, n]) => n >= 3 && S.corrected(w)).map(([w]) => w).sort();
 console.log(out.words.length, 'everyday words:', out.words.join(' '));
 writeFileSync(new URL('data/hpo-suggest.json', ROOT), JSON.stringify(out) + '\n');
