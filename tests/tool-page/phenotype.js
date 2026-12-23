@@ -188,6 +188,34 @@ test('10. phenotype.html, without a pedigree: from the home page, text read, cho
   expect(t.alerts.some(a => /Clear the text/.test(a)) && await page.inputValue('#gtpFreeTextarea') === '' && /0 HPO \+/.test(await page.textContent('#gtpHeader')), 'not cleared');
 });
 
+test('12. proposals to check: a typing mistake and another wording, ignored until chosen, another choice in the list, English', async (page, t) => {
+  const site = url.replace(/tool\.html.*/, '');
+  await page.goto(site + 'phenotype.html', { waitUntil: 'networkidle' }); await page.waitForSelector('#gtpFreeTextarea', { timeout: 15000 });
+  const actp = (a, id, val) => page.click(`#phenotypePage [data-gtp-action="${a}"]` + (id ? `[data-id="${id}"]` : '') + (val ? `[data-val="${val}"]` : ''));
+  await page.fill('#gtpFreeTextarea', 'Scoliose. Ptosys bilatéral. Hyperractivité. Il fuit le regard.');
+  await page.waitForSelector('#gtpSuggestions', { timeout: 30000 });
+  const rows = await page.$$eval('#gtpSuggestions .gtp-row', l => l.map(e => e.textContent));
+  expect(rows.length === 3 && /Faute de frappe/.test(rows[0]) && /Hyperactivité/.test(rows[1]) && !/Faute de frappe/.test(rows[2]), JSON.stringify(rows));
+  expect(await page.$$eval('#gtpSuggestions .gtp-on', l => l.length === 3 && l.every(e => e.dataset.val === 'off')), 'a proposal is chosen by itself');
+  expect(await page.$$eval('.gtp-hl-sugg', l => l.map(e => e.textContent).join('|')) === 'Ptosys bilatéral|Hyperractivité|fuit le regard', 'highlight: ' + await page.$$eval('.gtp-hl-sugg', l => l.map(e => e.textContent).join('|')));
+  await shot(page, '12-propositions');
+  // nothing chosen: only the sign that was read goes in the record
+  await actp('ext-apply'); await actp('copy-codes');
+  expect(await page.evaluate(() => navigator.clipboard.readText()) === 'HP:0002650', await page.evaluate(() => navigator.clipboard.readText()));
+  await actp('tab', null, 'freetext');
+  await page.click('#gtpSuggestions .gtp-row:nth-of-type(1) [data-val="present"]');
+  const select = page.locator('#gtpSuggestions select').first();
+  const other = await select.locator('option').nth(1).getAttribute('value');
+  await select.selectOption(other); await page.waitForTimeout(100);
+  await page.locator('#gtpSuggestions .gtp-row').filter({ has: page.locator('select') }).first().locator('[data-val="present"]').click();
+  await actp('ext-apply'); await actp('copy-codes');
+  const codes = await page.evaluate(() => navigator.clipboard.readText());
+  expect(/HP:0002650/.test(codes) && /HP:0001488/.test(codes) && codes.includes(other) && !/HP:0000752/.test(codes), codes + ' / ' + other);
+  await page.evaluate(() => document.getElementById('LangSetterEng').click()); await page.waitForTimeout(200);
+  await actp('tab', null, 'freetext'); await page.fill('#gtpFreeTextarea', 'Subependymal nodues.');
+  await page.waitForFunction(() => /Typing mistake/.test($('#gtpSuggestions').text()), null, { timeout: 30000 });
+});
+
 test('11. signs added by hand: in the free columns Pathologie 1..3, then in the comment; drawn as "+ N signes HPO"; removed, gone from the comment', async (page) => {
   await page.evaluate(() => hot.setDataAtRowProp([[0, 'Disease1', 'cancer_sein'], [0, 'Age1', '45'], [0, 'comment', 'suivie']]));
   await page.waitForTimeout(500);
