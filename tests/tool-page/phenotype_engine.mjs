@@ -272,7 +272,7 @@ for (const [text, want] of SENTENCES) {
     assert.ok(!owner.has(p) , 'given twice: ' + p);
     owner.set(p, code);
     const got = Engine.extractHpoFromText(p.replace(/"/g, ''), { lang: 'fr' }).terms.map((t) => `${t.status} ${t.code}${t.uncertain || t.isRelative ? ' ?' : ''}`);
-    const second = /anxio-/.test(p) ? ['present 0000739'] : /^phot\S*phono\S*phobie|^phono\S*photo\S*phobie/.test(p) ? ['present 0002183'] : [];   // one word for two signs
+    const second = /anxio-?d/.test(p) ? ['present 0000739'] : /^phot\S*phono\S*phobie|^phono\S*photo\S*phobie/.test(p) ? ['present 0002183'] : /^déficit sensitivo-?moteur/.test(p) ? ['present 0003474'] : [];   // one word for two signs
     assert.deepEqual(got, code ? ['present ' + code + (p === 'ASD' || p === 'ID' ? ' ?' : '')].concat(second) : [], p);   // "ASD", "ID" alone: to check
   }
   // without the file, the terms of HPO are still read
@@ -296,6 +296,8 @@ for (const [text, want] of SENTENCES) {
     ["Maladie d'Alzheimer probable", '+ Alzheimer disease'], ["Suspicion d'épilepsie", '?+ Seizure'], ['Épilepsie possible', '?+ Seizure'],
     ['Né à 35 SA', '+ Premature birth'], ['Née à 39 SA', ''], ['Syndrome anxio-dépressif', '+ Depression, + Anxiety'], ['Sans phonophotophobie', '- Photophobia, - Phonophobia'],
     ["Pas de souffle, pas d'organomégalie", '- Heart murmur, - Hepatosplenomegaly'], ['Souffle court', ''], ['Marche à petits pas, pas de syndrome pyramidal', '+ Short stepped shuffling gait, - Abnormal pyramidal sign'],
+    ['Pas de déficit sensitivo-moteur', '- Muscle weakness, - Somatic sensory dysfunction'], ['Impotence fonctionnelle du genou', ''], ['Bilan de thrombophilie en attente', ''],
+    ['Insuffisance rénale chronique', '+ Chronic kidney disease'], ['Insuffisance mitrale minime', '+ Mitral regurgitation'], ['Vit avec son épouse atteinte de la maladie de Parkinson', 'r+ Parkinsonism'],
     ['Hypertension intracrânienne', '+ Increased intracranial pressure'], ['Pas de neuropathie diabétique', '- Peripheral neuropathy'],
     ['G2P1. Une césarienne en 2015. Grossesse actuelle : présentation du siège', ''], ['Né par césarienne, présentation du siège', '+ Caesarean section, + Breech presentation'],
   ]) assert.equal(read(t, lang), want, t);

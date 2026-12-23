@@ -168,4 +168,25 @@ Règles ajoutées :
 6. **Terme de naissance** : « né à 35 SA » → Premature birth (avant 37 SA).
 7. **Vocabulaire** : une centaine de mots choisis par leur fréquence dans PARHAF, lot B exclu ; puis une dizaine vus dans le lot B, après la mesure (sibilants, ictus amnésique, HRP…).
 
-Propositions « à vérifier » : 805 mots courants ne sont plus « corrigés » (`scripts/hpo-suggest-everyday.txt` ; « Conclusion » devenait « Confusion » dans un compte rendu sur deux). **Elles restent mauvaises sur ces textes : une vingtaine de justes et plus de 100 fausses sur les 60 comptes rendus.** Le filtre a appris sur des textes inventés, sans phrases d'hôpital : il est à entraîner de nouveau.
+Propositions « à vérifier » : 805 mots courants ne sont plus « corrigés » (`scripts/hpo-suggest-everyday.txt` ; « Conclusion » devenait « Confusion » dans un compte rendu sur deux). **Elles restent mauvaises sur ces textes : une vingtaine de justes et plus de 100 fausses sur les 60 comptes rendus.** Le filtre avait appris sur des textes inventés, sans phrases d'hôpital : voir §11.
+
+## 11. Propositions dans les comptes rendus : filtre entraîné sur PARHAF (23/12/2026)
+**Mesure à l'aveugle** : lot C, 30 comptes rendus tirés avant le travail (mêmes spécialités), ouverts une fois le code figé. Les propositions des deux versions ont été mêlées, puis jugées sans savoir de quelle version elles venaient. Juste = le premier choix est juste.
+
+| | Propositions | Justes | Fausses |
+|---|---|---|---|
+| Version précédente | 85 | 21 | 64 |
+| Version figée | 23 | **13** | **10** |
+
+Des 17 justes que la nouvelle version ne propose plus, 9 sont « pas de déficit sensitivo-moteur » (lu par les règles depuis) et 5 autres sont lues directement par les règles. Jugement non relu par un clinicien.
+
+Lots A et B, déjà vus : 116 fausses avant, 16 maintenant. Textes inventés 62 à 83 (style courrier de génétique) : 20 justes et 1 fausse avant, 19 justes et 3 fausses maintenant. Seuil du filtre : 0,6.
+
+Trois causes, trois corrections :
+1. **Le deuxième choix prenait la place du premier** : « crise », déjà lue Seizure, donnait Panic attack puis Myocardial infarction. Quand le signe le plus proche est déjà lu, rien n'est proposé.
+2. **Des mots qui ne sont pas un signe** : « régression », « mi- », « céphalique », « urgences ». `scripts/hpo-suggest-passages.txt` donne 1 591 passages courts jugés un à un (« + » le signe est juste, « - » il ne l'est pas). Le filtre s'entraîne dessus ; les plus courts des « - » ne sont jamais proposés (`not` dans `data/hpo-suggest.json`).
+3. **Des termes courants absents du dictionnaire** : insuffisance mitrale, ostéonécrose, perte d'appétit, nodule pulmonaire… environ 170 expressions, lues maintenant par les règles. Modèle entraîné de nouveau avec elles.
+
+Une fausse proposition vue à l'usage : ajouter le passage avec « - » (sans accent ni petit mot), puis relancer `scripts/train-hpo-suggest-filter.mjs`.
+
+Limite : environ 3 secondes par compte rendu, dans le Worker (la page ne se fige pas), comme avant.
