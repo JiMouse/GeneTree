@@ -1,0 +1,1593 @@
+# Passages of French hospital reports judged one by one: "+" the sign proposed is right, "-" it is no sign, or not this one.
+# Groups of words alone, without accents nor small words, frequent in PARHAF (Health Data Hub, CC BY 4.0). Read by scripts/train-hpo-suggest-filter.mjs.
++ HP:0000016 05 pour retention aigue urines
++ HP:0012418 19 hypoxemiante
++ HP:0030873 1997 avec positivite anticorps anticentromeres
+- 1ui alcool
++ HP:0001081 2 lithiases voie biliaire
+- 20 ganglions lymphatiques
++ HP:0033608 2024 nodule pulmonaire
+- 25 leucocytes champ
+- 25 leucocytes mm3
+- 3cm regard
+- 3h dilatation
+- 3sc absence
+- 40sa pour contractions
+- 4mg cp
+- 53 mm absence
++ HP:0032620 abces renale
++ HP:0033587 abces vulvaire
++ HP:0031500 abdominale montre masse
++ HP:0040288 ablation sonde naso gastrique
++ HP:0001284 abolition reflexes
+- absence atteinte mamelon
+- absence ci
+- absence dsm
+- absence ecbc
+- absence enraidissement
+- absence envahissement
++ HP:0001541 absence epanchement intra peritoneal
+- absence globe
+- absence pci
+- absence regression
+- absence sfu
++ HP:0001397 absence steatose
++ HP:6000142 absence stercolithe
++ HP:0010469 absence testicule
++ HP:0011410 accouche par cesarienneen code
++ HP:0011412 accouche par extraction par ventouse
++ HP:0011412 accouche par ventouse
++ HP:0002919 acetonurie
++ HP:0002919 acetonurie positive
++ HP:0100507 acide folique devant carence
++ HP:0100507 acide folique devant carence bilan
+- activite fond
+- activites quotidiennes
+- activites vie quotidienne
+- activities daily living
++ HP:0008711 adenome prostatique
++ HP:0034326 adenomyose
+- aeriennes superieures
++ HP:0030976 ag activite facteur viii
++ HP:0000718 aggressivite
+- aide ciseaux
++ HP:0100543 aigu sur trouble neurocognitif
+- ainsi que quelques
++ HP:0003073 albumine basse
++ HP:0003073 albumine diminuee
++ HP:0003073 albumine prealbumine basses
++ HP:0003073 albuminemie basse
++ HP:0003073 albuminemie diminuee
++ HP:0003073 albuminemie reste basse 26 g
+- alcoolo
+- alimentation desequilibree
++ HP:0001657 allongement qt
+- alpha foetoproteine
++ HP:0001123 alteration champ visuel
++ HP:0004372 alteration conscience
++ HP:0100543 alteration fonctions cognitives
++ HP:0012664 alteration fraction ejection
++ HP:0002354 alteration memoire
++ HP:0007017 alteration progressive memoire
+- ambiant frequence respiratoire
++ HP:0002094 amelioration progressive dyspnee
++ HP:0002354 amnesie
++ HP:0002354 amnesie faits
++ HP:0033690 amnesie retrograde
++ HP:0002354 amnesique
+- amplitude onde u
++ HP:0030843 amylose cardiaque
++ HP:0031327 amylose cardiaque transthyretine
++ HP:0003202 amyotrophique
++ HP:0002025 anale evocateur stenose
++ HP:0001903 anemique
++ HP:0002617 anevrysmale
+- angineuse
++ HP:0000739 angoissee
++ HP:0004942 anneau aortique dilate
++ HP:0001928 anomalie bilan coagulation
++ HP:0003115 anomalie ecg
++ HP:0012211 anomalie fonction renale
+- anomalie haut
+- anomalie hepato
+- anomalie inflammatoire
+- anomalie intra vesicale hormis
++ HP:0003111 anomalie ionique
+- anomalie lit ungueal
+- anomalie majeure
+- anomalie muqueuse vesicale
++ HP:0005135 anomalie onde t
+- anomalie parenchyme pulmonaire
+- anomalie parietale
+- anomalie pelvienne
+- anomalie pouvant
+- anomalie pupillaire
+- anomalie sediment
++ HP:0012249 anomalie segment st
++ HP:0001928 anomalie sur bilan coagulation
++ HP:0000035 anomalie testiculaire
+- anomalie tracheale
++ HP:0001654 anomalie valvulaire
++ HP:0012143 anomalies cytologiques sur lignee megacaryocytaire
++ HP:0003115 anomalies ecg
++ HP:0003115 anomalies ecg faisant
+- anomalies precisees leucocytes
++ HP:0000757 anosognosie
++ HP:0100543 ans porteur troubles neurocognitfs
++ HP:0100639 ans presentant dysfonction erectile
+- anse bipolaire
++ HP:0001907 antecedent connu maladie thromboembolique veineuse
+- anterieur haut
+- anti arythmique
+- anti depresseur
+- anti diarrheique
+- anti diarrheiques
+- anti hypertenseur
+- anti hypertenseurs
+- anti hypertensive
+- anti lkm1
+- anti nauseeux
+- anti nucleaire
+- anti nucleaires
+- anti parkinsonien
+- anti pneumocoque
+- anti proteinurique
+- anti reflux
+- anti tpo
+- anticorps anti ccp
+- anticorps anti facteur intrinseque
+- anticorps anti nucleaire
+- anticorps anti nucleaires
+- anticorps antinucleaires
+- anticorps antiphospholipides
++ HP:0000739 anxio
++ HP:0000716 anxio depressives
++ HP:0000716 anxiode pressif
++ HP:0000716 anxiodepressif
++ HP:0004970 aorte ascendante dilatee
++ HP:0004963 aorte calcifiee
++ HP:0001650 aortique avec retrecissement valvualire
++ HP:0004380 aortique calcifie sur valve
++ HP:0004942 aortique dilate
++ HP:0002647 aortique dissequee
+- aortique droite
+- aortique droite remplacant aorte
+- aortique serre sur valve bicuspide
+- apgar 0 1 minute
++ HP:0002104 apnees
++ HP:0004396 appetit diminue
+- apprentissage
+- apprentissage gestes
+- apprentissage lever
+- apprentissage marche
+- apprentissage strategies
+- apprentissage utilisation
+- appui diminue
+- apres regression
+- apyrexie j1
+- apyrexie j2
+- apyrexie j3
+- apyrexie j5
+- apyrexie regression
+- apyrexie tout
+- arche bovine
++ HP:0002090 argument pour foyer pneumonique
++ HP:0001907 argument pour maladie thromboembolique
++ HP:0001907 argument pour maladie thromboembolique veineuse
++ HP:0010885 argument pour osteonecrose
++ HP:0010885 argument pour osteonecrose aseptique
+- arret cardio respiratoire
++ HP:0004927 artere pulmonaire suspecte dilatation
++ HP:0005294 arterielle dissequee
++ HP:0002758 arthrose
+- articulaire instable
++ HP:0011675 arythmie
++ HP:0011675 arythmie cardiaque
++ HP:0011675 arythmique
++ HP:0004796 aspect occlusion digestif
++ HP:0000969 aspect oedematie
++ HP:5210100 aspergillose invasive probable
+- atcd gyneco
++ HP:0002120 atrophie cortico
++ HP:0006892 atrophie fronto temporale
++ HP:0011473 atrophie villositaire
++ HP:0002025 atteinte canal anal stenosante
+- atteinte moderee
+- attention
+- attitude traumatise membre superieur
+- augmentation amplitude onde
++ HP:0003259 augmentation creatinine
++ HP:0003259 augmentation creatininemie
+- augmentation nt
++ HP:0031185 augmentation nt probnp
++ HP:0003259 augmentation uree creatininemie
+- augmente
+- augmente 102 fl
+- augmente 42 ui
+- augmente 42 ui ml
+- augmente 48 ui
+- augmente 48 ui ml
+- augmentee
+- augmentes
+- auto immun negatif
++ HP:0003111 autre anomalie ionique
++ HP:0006510 autres maladies pulmonaires obstructives chroniques
+- avaient regresse
++ HP:0000097 avancee avec hyalinose segmentaire focales
+- avulsion dent
+- avulsion dents
+- avulsions dentaires
++ HP:0010628 ayant presente paresie brachio faciale
+- ayant regresse
+- ayant regresse sortie
++ HP:0031864 bacteriemiante
++ HP:0031864 bacteriemiante sams
++ HP:0031864 bacteriemique
++ HP:0004396 baisse appetit
++ HP:0001558 baisse mouvement actifs foetaux
++ HP:0001558 baisse mouvements actifs foetaux
++ HP:0002136 base sustentation elargie
+- bien diminue
+- bilan auto immun
++ HP:0002910 bilan hepatique avec cytolyse
++ HP:0002910 bilan hepatique avec discrete cytolyse
++ HP:0002910 bilan hepatique cytolyse
++ HP:0002910 bilan hepatique cytolyse predominant
++ HP:0001081 biliaire lithiasique
++ HP:0001081 biliaire lithiasique paroi
++ HP:0001081 biliaire lithiasique parois
++ HP:0001081 biliaire lithiasique parois epaisses
++ HP:0002904 bilirubinemie augmentee
+- biologique avec regression
+- biopsie glandes salivaires
+- biopsie lesion cerebrale
+- bipolaire basse
+- blastiques grande taille
++ HP:0001678 bloc auriculo ventriculaire
++ HP:0001709 bloc auriculo ventriculaire complet
+- bonne regression
++ HP:0000217 bouche seche
++ HP:0001662 bradycarde
+- bradycardisant 52 min
++ HP:6001383 bronchique sur stenose
++ HP:0006510 bronchopathie chronique obstructive
++ HP:0006510 bronchopathie chronique obstructive connue
++ HP:0006510 bronchopathie chronique obstructive stade
++ HP:4000007 bronchospasme
+- bruits cardiaques
++ HP:0000217 buccale seche
+- bulles hemorragiques
++ HP:0000716 cadre episode depressif
++ HP:0005213 calcifications intra pancreatiques
++ HP:0001081 calcul dans voie biliaire
++ HP:0001081 calcul dans voie biliaire principale
++ HP:0001081 calcul enclave voie biliaire
++ HP:0001081 calcul intra vesiculaire
++ HP:0001081 calcul voie biliaire
++ HP:0001081 calcul voie biliaire principale
++ HP:0001081 calculs dans vesicule
++ HP:0001081 calculs dans vesicule biliaire
++ HP:0001081 calculs dans vesicule biliaire ainsi
++ HP:0001081 calculs dans voie biliaire
++ HP:0001081 calculs voie biliaire
++ HP:0001081 calculs voie biliaire principale
++ HP:0100543 caracterise par syndrome neurocognitif
++ HP:0001635 cardiaque retrouve insuffisance
++ HP:0011675 cardiaque rythmique
+- cardiologique arret loxen
++ HP:0001627 cardiopathe
++ HP:0100507 carence b12 b9
++ HP:0012343 carence martial
++ HP:0012343 carence patente fer
++ HP:0100507 carence vb12 b9
++ HP:0100507 carence vitaminique b9
++ HP:0100507 carences vitaminiques b9
++ HP:0100507 carentielle b9
+- cavites pyelo calicielles
++ HP:0000126 cavites pyelo calicielles dilatees
+- cavites pyelo calicielles gauches
+- cavites pyelo calicielles non
+- cavites pyelo calicielles non dilatees
+- cavites pyelo calicielles par sonde
+- cavites pyelo calicielles sous
+- cavites pyelo calicielles sous controle
+- cavites pyelocalicielles
++ HP:0000126 cavites pyelocalicielles gauches tres dilatees
++ HP:0000126 cavites pyelocalicielles qui sont dilatees
+- cavites pyelocalicielles sous
+- cavites pyelocalicielles sous controle
+- cd proximale
+- cellules eosinophiles
+- cellules grande taille
+- cellules sont grande taille
++ HP:0002315 cephalalgique
++ HP:0002315 cephalees
++ HP:0002315 cephalees allure
+- cephalique
++ HP:0002506 cerebrale anterieure montrant atrophie diffuse
++ HP:0100639 charge cette dysfonction erectile
++ HP:0008711 charge hypertrophie benigne prostatique
++ HP:0000969 chaud oedematie
++ HP:0001396 cholestase
+- cholesterol hdl
++ HP:0002097 chronique emphysemateuse
+- ci fin
+- ci meat uretrale
+- cinq fractions
+- cinq ganglions lymphatiques
+- clarte nucale
+- claviculaires droites
+- cmh2o avec masque naso facial
+- coagulation bipolaire
++ HP:0100543 cognitif anomalies
++ HP:0100543 cognitifs
+- coiffe rotateurs
++ HP:0032201 coiffe rotateurs avec rupture
+- col court
+- col court alumine
+- col long
+- collecte avec collection
++ HP:0002253 colon sigmoide multi diverticulaire
++ HP:0033678 compliquee syndrome coronaire aigu
++ HP:0002176 compression medullaire
++ HP:0010769 concernant kyste pilonidal
++ HP:0033608 concernant nodule pulmonaire
++ HP:0001289 confusionnel
++ HP:0001289 confusionnel apres
++ HP:0001907 connu maladie thromboembolique
++ HP:0001907 connu maladie thromboembolique veineuse
+- conscience entre
++ HP:0007159 conscience fluctuante
++ HP:0004372 conscience troubles limitee
++ HP:0100543 contexte alteration cognitive
++ HP:0100543 contexte alteration cognitive discrete
++ HP:5210100 contexte aspergillose invasive
++ HP:0011947 contexte infection respiratoire
++ HP:0011947 contexte infection respiratoire virale
++ HP:0001907 contexte maladie thromboembolique
+- controle cible temperature
++ HP:6000141 contusion cerebrale
+- coombs direct
+- cours regression
+- court extenseur pouce
+- cp x3
++ HP:0003259 creatinine elevees
+- creatininemie 62 umol
+- creatininemie baisse
++ HP:0003259 creatininemie elevee
++ HP:0003259 creatininemie legerement augmente
++ HP:0002069 crise epileptiquue tonico clonique generalisee
++ HP:0002069 crise epileptiquue tonico clonique generalisee declenchee
++ HP:0001250 crises epileptiques
++ HP:0011227 crp eleve
++ HP:0011227 crp forte elevation
++ HP:0011227 crp pct elevees
+- cst diminue
++ HP:0000958 cutane persistant secheresse
+- cutane plaque areolo
++ HP:0000961 cyanosees
+- cycle menstruel
+- cycle menstruel regulier
+- cycle veille sommeil
++ HP:0001081 debris lithiasique voie biliaire
++ HP:0032156 decollement cutane
++ HP:0032156 decollement cutaneo
++ HP:0001635 decompensation cardio
++ HP:0001635 decompensation cardiovasculaire dans contexte
++ HP:0002878 decompensation respiratoire
++ HP:0001558 decrit baisse mouvements foetaux
++ HP:0032025 deficit alpha 1 antitrypsine
++ HP:0100507 deficit b9
++ HP:0010628 deficit brachio facial
++ HP:0001324 deficit focal moteur
++ HP:0033051 deficit fonctions executives
++ HP:0001324 deficit neurologique moteur
++ HP:0003474 deficit sensitivo
++ HP:0003474 deficit sensitvo
++ HP:0001324 deficit sensitvo moteur
++ HP:0003474 deficit vasculaire sensitivo
++ HP:0001324 deficitaire moteur
++ HP:0001324 deficitaire sur plan moteur
+- deformation quatrieme doigt
++ HP:0001397 degenerescence graisseuse
++ HP:0001397 degenerescence graisseuse importante
+- deglutition
++ HP:0002317 demarche pseudo ebrieuse
++ HP:0030757 dentaire montre abces
+- dents extraire
++ HP:0040288 dependance sonde naso gastrique
++ HP:0000716 depressif
++ HP:0000716 depressif indolore
++ HP:0000716 depressif severe
++ HP:0000716 depressive
++ HP:0000716 depressive indolore
++ HP:0001047 dermatite atopique
++ HP:0005230 desobstruction voies biliaires
++ HP:0003111 desordre hydro electrolytique
++ HP:0003111 desordre hydro electrolytique majeur
+- dessus orifice herniaire
+- deux ganglions lymphatiques
++ HP:0033608 deux nodules pulmonaires
+- deux os avant bras
+- devant absence crises
++ HP:0010469 devant absence testicule
++ HP:4000007 devant bronchospasme
+- devant regression
++ HP:0000969 devant syndrome oedemateux
+- developpement psychomoteur
++ HP:0000819 diabe
++ HP:0000819 diabe te
++ HP:0005978 diabe te type ii
++ HP:0000819 diabete
++ HP:0000819 diabeto
++ HP:0100543 diagnostic troubles cognitifs
+- diagnostiquer insuffisance mitrale
++ HP:0002014 diarrhe
++ HP:0000736 difficultes attentionnelles
++ HP:0002354 difficultes mnesiques
+- difficultes parole
++ HP:0011968 difficultes prise alimentaire
++ HP:0002098 difficultes respirer
++ HP:0011968 difficultes s alimenter
++ HP:0002617 dilatation anevrismale
++ HP:0033390 dilatation artere bronchique
++ HP:0033390 dilatation arteres bronchiques
++ HP:0030718 dilatation atriale droite sans alteration
+- dilatation bi
++ HP:0100581 dilatation calices
++ HP:0100581 dilatation calices renaux
++ HP:0000126 dilatation cavites pyelo
++ HP:0000126 dilatation cavites pyelo calicielle
++ HP:0000126 dilatation cavites pyelo calicielles
++ HP:0000126 dilatation cavites pyelo calicielles droites
++ HP:0000126 dilatation cavites pyleocalicielles
++ HP:0012520 dilatation espaces virchow
++ HP:0012520 dilatation espaces virchow robin
++ HP:0000126 dilatation pyelo
++ HP:0000072 dilatation pyelo ureterale
++ HP:0000072 dilatation uretere
++ HP:0000072 dilatation uretere aval
++ HP:0000072 dilatation uretero
++ HP:0000126 dilatation uretero pyelo calicielle
++ HP:0000126 dilatation uretero pyelo calicielle aval
++ HP:0033149 dilatation voies biliaires intrahepatiques
++ HP:0033390 dilatations reseau arteriel bronchique
+- diminue
+- diminue 60 mg
+- diminue dans ensemble
+- diminue dans son ensemble
+- diminue deux
+- diminue dose
+- diminue maniere
+- diminue sur ensemble
+- diminue sur ensemble champs
+- diminuee
+- diminution amplitude onde
++ HP:0004396 diminution appetit
+- diminution apports hydriques alimentaires
++ HP:0002647 dissection racine aortique
+- distale membre inferieur
++ HP:0002253 diverticule sigmoidien
++ HP:0000015 diverticule vesical
++ HP:0002253 diverticules sigmoidien
+- dl fin
+- doigt ressort
++ HP:0002071 domicile sur syndrome extrapyramidal
+- doppler mi
+- dosage alpha 1 antitrypsine
++ HP:0003418 douleur dorsale
++ HP:0003419 douleur percussion lombaire gauche
++ HP:0012531 douleurs
++ HP:0012531 douloureuse etat
++ HP:0012514 douloureuse jambe
++ HP:0046505 douloureuse main
++ HP:0009763 douloureuse membre
++ HP:0012513 douloureuse niveau membre superieur
++ HP:0025238 douloureuse pied
++ HP:0030836 douloureuse poignet
++ HP:0100749 douloureuse thoracique
++ HP:0002027 douloureux abdominal
++ HP:6000106 douloureux angle costo vertebral
++ HP:0012532 douloureux chronique
++ HP:0410019 douloureux epigastrique
++ HP:0009763 douloureux membre
++ HP:0012514 douloureux membre inferieur
++ HP:0025238 douloureux pied
+- droite aorte
+- droite aorte niveau
+- droite remplacant aorte
++ HP:0000075 duplicite renale
++ HP:0100639 dysfonction erectile
++ HP:0001410 dysfonction hepatique
++ HP:0005185 dysfonction systolique
++ HP:0005162 dysfonction ventriculaire gauche
++ HP:0005162 dysfonction ventriculaire gauche lors
++ HP:0002094 dyspnee
++ HP:0002094 dyspnee aggravation
++ HP:0002094 dyspnee mmrc
++ HP:0002094 dyspnee moindre
++ HP:0002875 dyspnee moindre effort
++ HP:0033710 dyspnee repos
++ HP:0002094 dyspneique
+- eca augmente
+- ecchymotiques niveau
+- echographie cardiaque insuffisance
++ HP:0031501 effet masse pelvien
+- effet shunt
++ HP:0001482 egalement nodules sous cutanees
+- ejection ventriculaire gauche
++ HP:0002119 elargissement ventriculaire
+- electrolyte
++ HP:0003573 elevation bilirubine totale
++ HP:0003259 elevation creatininemie
++ HP:0011227 elevation crp
++ HP:0033106 elevation dimeres
++ HP:0031185 elevation nt probnp
++ HP:0002910 elevation transaminases
++ HP:0001298 encephalopathe
+- enraidissement
+- envahissant
+- envahissement osseux
+- enzymes hepatiques
+- eosinophile bien
+- eosinophile tantot
++ HP:0001072 epaississement cutane
++ HP:0031944 epaississement plevre
++ HP:0032523 epaississement tendon
++ HP:0001541 epanchement intra peritoneal
++ HP:0001541 epanchement intra peritoneal diffus
++ HP:0001541 epanchement liquidien intra peritoneal
++ HP:0001541 epanchement liquidien intra peritoneal faible
++ HP:0001541 epanchement peritoneal
++ HP:0002202 epanchement pleuro
++ HP:0001698 epanchement pleuro pericardique
++ HP:0030834 epaule douloureuse
++ HP:6001364 epicondylite lateral coude droit
++ HP:0001250 epilepsie
++ HP:0001250 epileptique
++ HP:0001250 epileptiques
++ HP:0002069 epileptiquue tonico clonique generalisee declenchee
++ HP:0001289 episode confusionnel
++ HP:0001289 episode confusionnel aigu
++ HP:0000716 episode depressif
++ HP:0000716 episode depressif ancien
++ HP:0000716 episode depressif caracterise
++ HP:0000716 episode depressif majeur
++ HP:0000716 episode depressif severe
++ HP:0000083 episode insuffisance renale
++ HP:0001907 episode maladie veineuse thrombo embolique
+- episode migration
++ HP:0034503 episode torsion ovarienne
++ HP:0001289 episodes confusionnels
++ HP:0000716 episodes depressifs
+- equilibre marche
+- equilibre postural
++ HP:0033697 eruption vesiculeuse
++ HP:0031273 etat choc
+- ete augmente
+- ete favorable avec regression
+- ete posee fonction renale
++ HP:0034336 etiologique infarctus splenique
+- etre diminue
+- ett urgences
++ HP:0001907 evenement thrombo embolique
++ HP:0001907 evenements thromboemboliques
++ HP:0001081 evidence calculs dans vesicule
++ HP:0001653 evidence insuffisance valvulaire mitrale
++ HP:0002091 evidence trouble ventilatoire restrictif
++ HP:0001081 evidence vesicule biliaire lithiasique
++ HP:0001653 evocateur insuffisance mitrale
++ HP:0100543 evolution troubles cognitifs sous
++ HP:0010885 evoquant osteonecrose
++ HP:0030712 evoquant syndrome asherman
+- excedent peau tissus
++ HP:0001658 exclut infarctus myocardique
++ HP:0034777 expectoration purulente
++ HP:0000072 expliquer dilatation bi ureterale
+- exploration fonctionnelle respiratoire
+- extension endo
+- extension plan
+- extension tnm
++ HP:0002071 extra pyramidal
++ HP:0002071 extra pyramidale
++ HP:0002071 extra pyramidale avec presence
+- extra renaux
+- extraction dentaire
+- extraction dents
++ HP:0002071 extrapyramidal
++ HP:0002071 extrapyramidale
++ HP:0006682 extrasystoles ventriculaires
++ HP:0001284 extremites rot rotuliens abolis
++ HP:0004749 fa flutter
+- facteur rhumatoide
++ HP:0004396 faible appetit
+- faible expression
++ HP:0003731 faiblesse quadriceps
+- faisant attention
+- fait regression
+- faite cellules grande taille
++ HP:0012378 fatiguee
+- fauteuil j2
+- favorable avec regression
++ HP:0031846 femorale fracturee
++ HP:0003281 ferritine augmentee
++ HP:0012343 ferritine basse
++ HP:0041222 fibula fracture
+- fin vie
++ HP:0004947 fistule arterio veineuse
++ HP:0004947 fistule arterio veineuse humero
++ HP:0010447 fistule canal anal
++ HP:0004321 fistule colo vesicale
++ HP:0004749 flutter atrial
++ HP:0011841 flutter avec reponse ventriculaire alentours
++ HP:0001394 foie cirrhotique
++ HP:0001397 foie steatosique
++ HP:0012211 fonction renale alteree
+- fonction renale dans normes
+- fonction renale sans anomalie
++ HP:0003774 fonction renale terminale
+- fonction systolique globale
+- fonction systolique ventriculaire gauche conservee
+- fonction ventriculaire gauche
+- fonctionnelle respiratoire
++ HP:0012622 fonctionnelle sur insuffisance renale chronique
+- fonctions cognitives
++ HP:0003202 fonte musculaire
+- foot club
+- force membre inferieur
++ HP:0001324 force musculaire diminuee
+- fortement augmente
++ HP:0002090 foyer infectieux pulmonaire
++ HP:0002090 foyer pneumonique
++ HP:0002090 foyer pulmonaire
+- fr anticorps anti ccp
++ HP:0012664 fraction ejection alteree
+- fraction ejection ventriculaire gauche
+- fraction ejection ventricule gauche
++ HP:0003961 fracture avant bras
++ HP:0041153 fracture cheville
++ HP:0041116 fracture clavicule gauche
++ HP:6000655 fracture col femoral
++ HP:6000655 fracture col femur
++ HP:0041219 fracture coude
++ HP:0041143 fracture diaphysaire tibial
++ HP:0031846 fracture femorale
++ HP:0031846 fracture femorale complexe
++ HP:0041222 fracture fibulaire
++ HP:0041222 fracture fibulaire sous
++ HP:0041055 fracture humerale
++ HP:6000002 fracture non deplacee olecrane
++ HP:0041143 fracture plateau tibial
++ HP:6001107 fracture scaphoide
++ HP:0041222 fracture spiroide fibula
++ HP:0002756 fracture spontanee
++ HP:0041143 fracture tibiale
++ HP:0031825 freezing marche
+- frequence respiratoire
+- frequence respiratoire 20 min
+- frequence respiratoire 22 min
++ HP:0002789 frequence respiratoire elevee
++ HP:0002789 frequence respiratoire elevee chez patient vivant
++ HP:0030903 frontal avec grasping reflexe reflexe
++ HP:5210401 gastro enterite rotavirus
++ HP:0031352 gene thoracique type oppression
++ HP:0002069 generalisees tonico cloniques arrivee
++ HP:0000225 gingivorragie
++ HP:0000225 gingivorragie bulles
++ HP:0000225 gingivorragies
+- glandes salivaires
++ HP:0000024 globalement inflammatoire prostate
+- godet jusqu mi
+- grade iv oms
+- grande taille
+- granulaires avec macro nodules
++ HP:0030903 grasping reflexe
++ HP:0040217 hba1c elevee
+- hdl cholesterol
++ HP:0002248 hematemes
++ HP:0100309 hematome sous
++ HP:0001933 hematome sous cutane
++ HP:0030516 hemianaopsie laterale homonyme
++ HP:0011711 hemibloc anterieur gauche
++ HP:0011711 hemibloc anterieur gauche trouble
++ HP:0005172 hemibloc posterieur gauche
++ HP:0001903 hemoglobine baisse 9g dl
++ HP:0001892 hemorragie
++ HP:0002239 hemorragie digestive
++ HP:0002239 hemorragie digestive haute
++ HP:0001342 hemorragique cerebrale
++ HP:0002170 hemorragique intra cranienne
++ HP:0001342 hemorragique intracerebrale
+- hemorragiques
+- hemorroidaire interne
+- hemorroidaires internes
+- hemorroide interne
+- hemorroides internes
+- hemorroides internes prolabantes hemorragiques
++ HP:6001268 hemospermie
++ HP:0002910 hepatique avec cytolyse
++ HP:0002910 hepatique avec cytolyse predominant
++ HP:0002910 hepatique avec discrete cytolyse
++ HP:0002910 hepatique cytolyse
++ HP:0002910 hepatique etait perturbe avec cytolyse
++ HP:0002910 hepatique stable avec cytolyse
++ HP:0002910 hepatique stable avec cytolyse grade
++ HP:0100523 hepatique volumineux abces
+- herniaire
+- herniaire associe
+- herniaire avec visualisation
+- herniaire avec visualisation cavite
+- herniaire cordon
+- herniaire cordon inguinal
+- herniaire dedans
+- herniaire est contenu
+- herniaire est contenu purement graisseux
+- herniaire est refoule
+- herniaire est refoule intra
+- herniaire est refoule intra peritoneal
+- herniaire jusqu
+- herniaire plus proche
+- herniaire prenant
+- herniaire qui est reseque
+- herniaire qui est reseque jusqu
++ HP:0000718 hetero agressif
+- hospitalisation avec regression
++ HP:0000097 hyalinose segmentaire focale
++ HP:0001382 hypermobilite
++ HP:0040298 hyperplasie endometriale
++ HP:0002152 hyperproteine
++ HP:0001945 hypertherme
++ HP:0001945 hyperthermique
++ HP:0033391 hypertrophie arteres bronchiques
++ HP:0008711 hypertrophie benigne prostatique
++ HP:0008683 hypertrophie petites levres
++ HP:0003073 hypo albuminemie
+- hypocholesterolemiant
+- hypokaliemiant
++ HP:0000338 hypomimie
++ HP:0001621 hypophonie
+- hypothermique par prothese
+- hypouricemiant
++ HP:0012418 hypoxemiant
++ HP:0003212 ige totaux augmentes
++ HP:0002540 impossibilite marche
+- inactive
++ HP:0002607 incontinence anale
++ HP:0002607 incontinence anale novo
++ HP:0010992 incontinence effort
+- indice masse corporelle
+- indice masse corporelle imc
++ HP:0025722 infarctus cerebral
++ HP:0025722 infarctus cerebral ischemique
++ HP:0001658 infarctus myocardique
++ HP:0034336 infarctus spleniques
++ HP:0011947 infectieux respiratoire
+- infectieux severe
+- infection osteo articulaire
++ HP:0011947 infection respiratoire
++ HP:0011947 infection respiratoire sars
++ HP:0011947 infection respiratoire virale
+- infection saignement hematome
++ HP:5210111 infection tuberculeuse
+- infection urinaire basse escherichia coli
+- infection urinaire escherichia coli
++ HP:0000016 infection urinaire sur retention
++ HP:0011947 infections respiratoires
+- infiltrant pulmonaire
+- infiltrant pulmonaire ttf1
++ HP:0000969 infiltration oedemateuse
++ HP:0100533 inflammation oculaire
+- inflammatoire oedematie
+- inhibition
+- initiative
++ HP:0100785 insomniant
++ HP:0100785 insomniantes
++ HP:0002317 instabilite marche
++ HP:0001399 insuffisance hepato
++ HP:0001653 insuffisance mitrale fonctionnelle
++ HP:0001653 insuffisance mitrale minime
++ HP:0001738 insuffisance pancreatique
+- insuffisance renale chronique
+- insuffisance renale chronique origine
++ HP:0000083 insuffisance renale fonctionnelle
++ HP:0000846 insuffisance surrenalienne
++ HP:0001659 insuffisance valvulaire aortique
++ HP:0001653 insuffisance valvulaire mitrale
++ HP:0005162 insuffisance ventriculaire gauche
++ HP:0001635 insuffisant cardiaque
++ HP:0000083 insuffisant renal
+- insuffisant renal chronique
++ HP:0002878 insuffisant respiratoire
++ HP:0002093 insuffisant respiratoire chronique
++ HP:0000083 insuffisante renale
+- insuffisante renale chronique
++ HP:0002093 insuffisante respiratoire
++ HP:0002878 insuffisante respiratoire chronique
+- internes prolabantes hemorragiques
+- interstitielle pulmonaire
++ HP:0100507 introduction acide folique devant carence
++ HP:0002637 ischemique cerebrale
+- it moderee
+- jambes jusqu mi
+- je diminue
++ HP:0000126 jonction pyelocalicielle gauche avec dilatation
+- jours permettant regression
+- jours regressant
+- jours tumefaction
++ HP:0030849 jugulaire ni reflux hepato
++ HP:0030849 jugulaire reflux hepato
+- jusqu cavites pyelo calicielles
+- jusqu cavites pyelocalicielles
+- jusqu mi
+- jusqu mi jambes
+- jusque dans cavites pyelocalicielles
+- jusque dans cavites pyelocalicielles sous
+- jusque mi
+- kcl electrolyte
+- kg quelques
+- kine respiratoire
++ HP:0030424 kyste epididyme
++ HP:0430134 kyste glande bartholin
++ HP:0010769 kyste pilonidal
++ HP:0010769 kyste pilonidal ayant
++ HP:0010769 kyste pilonidale
++ HP:6000364 kyste synovial
+- kyste vulvaire
+- lambeau cutane comportant plaque
++ HP:0001541 lame epanchement intra peritoneal peri
+- laparotomie avec risque hemorragique
+- large sein
+- leger
+- leger deficit
+- leger lien
+- leger syndrome
+- leger type
+- legerement elevees
+- lesion aile iliaque
++ HP:0001342 lesion hemorragique intracerebrale
++ HP:0032201 lesions coiffe rotateurs
++ HP:0001254 lethargique
+- leucocytes 2400 mm3
+- leucocytes 45 mm3
+- leucocytes 6000 mm3
+- leucocytes mm3
++ HP:0030843 lie amylose cardiaque
+- ligamentaire
++ HP:0001376 limitant mobilite
++ HP:0001376 limitation mobilite
++ HP:0001376 limitation mobilite active
++ HP:0001376 limitation mobilites
+- limite quelques
+- limitee quelques
+- liquide amniotique est clair
++ HP:0001561 liquide amniotique exces
+- liquide amniotique quantite
+- liquide cephalo rachidien
+- lithiase niveau
++ HP:0001081 lithiase residuel voie biliaire
++ HP:0001081 lithiase residuelle voie biliaire
++ HP:0001081 lithiase voie biliaire
++ HP:0001081 lithiase voie biliaire principale
++ HP:0001081 lithiases intra vesiculaires
++ HP:0008672 lithiases oxalate calcium
++ HP:0001081 lithiases vesicule
++ HP:0001081 lithiases voie biliaire
++ HP:0001081 lithiases voie biliaire principale
++ HP:0001081 lithiasique biliaire
++ HP:0001081 lithiasique biliaire complique
++ HP:0001081 lithiasique biliaire compliquee
++ HP:0000787 lithiasique renale
++ HP:0000787 lithiasique renale avec antecedents
++ HP:0001081 lithiasique vesiculaire
++ HP:0001081 lithiasique voies biliaires
++ HP:0001081 lithiasiques voie biliaire
++ HP:0003419 lombaire douloureux
+- long col
+- long fascia
+- longs cou
+- longueur cervicale cas
+- lordose
+- lutte anti
++ HP:0002098 lutte respiratoire
+- maladie digestive
+- maladie hemorroidaire interne
+- maladie inflammatoire
++ HP:0000787 maladie lithiasique renale
++ HP:0000787 maladie lithiasique renale avec antecedents
++ HP:0002180 maladie neuro degenerative
++ HP:0002180 maladie neurodegenerative
++ HP:0002180 maladie neurodegenerative type
++ HP:0030880 maladie raynaud
++ HP:0012622 maladie renale allure chronique
++ HP:0012622 maladie renale allure chronique associee
++ HP:0003774 maladie renale terminale
++ HP:0001907 maladie thrombo emobolique veineuse personnel
++ HP:0001907 maladie thromboembolique
++ HP:0001907 maladie thromboembolique veineuse
++ HP:0001907 maladie thromboembolique veineuse par heparine
++ HP:0004936 maladie veineuse thrombo
++ HP:0001907 maladie veineuse thrombo embolique
++ HP:0001907 maladie veineuse thromboembolique
++ HP:0040154 maladie verneuil
++ HP:0006510 maladies pulmonaires obstructives chroniques
++ HP:0006510 maladies pulmonaires obstructives chroniques precisees
++ HP:0000745 manque initiative
++ HP:0031955 marche antalgique
+- marche autonome
++ HP:0001288 marche difficilement
+- marche equilibre
++ HP:0031955 marche est antalgique
++ HP:0002540 marche impossible
++ HP:0002540 marche impossibles
+- marche limite quelques
+- marche non
+- marche non testee
+- marche pied
+- marche regression
+- marquee par regression
+- masque facial
++ HP:0031501 masse abdomino pelvienne
++ HP:0033823 masse mediastinale
++ HP:0031501 masse pelvien
++ HP:6000285 masse retroperitoneale
++ HP:0032404 masse testiculaire
++ HP:0040407 mastite
+- mauvaise technique prise
+- meat uretral
++ HP:0012514 membre inferieur gauche douloureux
+- meme absence
++ HP:0033689 memoire anterograde
+- menage leger
+- menopause
+- menopause age
+- mesure pression arterielle
++ HP:6001376 metatarsalgie
+- mi aout
+- mi avril
+- mi champs
+- mi decembre
+- mi hier
+- mi jambes
+- mi juin
+- mi long
+- mi mars
+- mi mous
+- mi octobre
+- mi parcours
+- mi plus chaud que mi
++ HP:0025066 microcytose
+- migration
+- min frequence respiratoire
+- ml absence
++ HP:0001376 mobilite limitee
++ HP:0001376 mobilite reste limitee
++ HP:0001376 mobilite reste limitee mais stable
+- moderee lors
+- moderee prise
+- moderement elevees
++ HP:0001288 mois troubles marche
+- monte dans cavites pyelo calicielles
+- montrant nette regression
+- montrant regression
++ HP:0006640 montre fractures costales multiples droites
+- montre pas anomalie haut
+- montre regression
+- moteur absence
+- mouvements actifs foetaux sont ressentis
++ HP:0002069 mouvements tonico cloniques
+- moyen face
+- ms mi
+- multiples episodes
++ HP:0000217 muqueuse buccale seche
+- muqueux ou sous muqueux
+- musculaire apprentissage
+- musculaire quadriceps
+- mv diminue
+- mv jusqu mi
++ HP:0001700 myocardique avec necrose
+- naissance pc petite
+- nappes cellules grande taille
++ HP:0002018 nausees
++ HP:0002017 nausees vomissements
++ HP:0002018 nauseeuse
++ HP:0033126 necrose cutanee
++ HP:0008682 necrose tubulaire aigue
++ HP:0000123 nephrite
++ HP:0000123 nephrite evoquant
+- nette regression
+- nette regression syndrome
+- nettement augmente
+- nettement diminue
+- nettement regresse
++ HP:0100543 neuro cognitif
++ HP:0100543 neurocognitifs
++ HP:0002180 neurodegeneratif type
++ HP:0002180 neurodegenerative type
+- neurologique peripherique
++ HP:0001875 neutropenique
+- neutrophiles
+- ng ml absence
+- niveau cicatriciel
+- niveau cognitif
+- niveau jonction pyelo ureterale
+- niveau jonction pyelocalicielle
+- niveau moyen face
+- niveau rachis lombaire
++ HP:0033608 nodule pulmonaire
++ HP:0033608 nodule pulmonaire allure
++ HP:0033608 nodule pulmonaire suspect
++ HP:0200036 nodules permeation cutanes
++ HP:0033608 nodules pulmonaires
++ HP:0001482 nodules sous cutanees niveau
+- non productive
+- notamment marche
+- note limitation mobilites
+- note quelques
+- notion pci amnesie
+- noyaux gris centraux
+- o menopausee 44 ans
++ HP:0005230 obstruction biliaire
++ HP:0006536 obstruction bronche
++ HP:0005214 obstructions intestin k564
++ HP:0005214 occlusif
++ HP:0025326 occlusion artere retinienne
++ HP:0004796 occlusion digestif
++ HP:0004796 occlusion digestive
++ HP:0005214 occlusion ou syndrome subocclusif
+- ocre mi
++ HP:0010741 oedemateux membres inferieurs
++ HP:0000969 oedematie
++ HP:0000969 oedematiee
++ HP:0000969 oedematiees
++ HP:0000969 oedeme
++ HP:0000282 oedeme face
+- ondes t pointues
+- opacification cavites pyelo calicielles
+- opacification cavites pyelocalicielles
+- opacification retrouvant cavites pyelo calicielles
+- oreillette droite
+- origine gynecologique
++ HP:0033359 osmolalite urinaire elevee
++ HP:0033359 osmolarite urinaire elevee
++ HP:0010885 osteonecrose
++ HP:0010885 osteonecrose aseptique
++ HP:0010885 osteonecrose aseptique hanche
++ HP:0010885 osteonecrose aseptique hanche pour laquelle
++ HP:0010885 osteonecrose machoire
++ HP:6000779 osteoporotique col femoral
++ HP:6000779 osteoporotique col femoral gche
++ HP:0200034 papuleuse
++ HP:0200034 papuleux
++ HP:0010550 paraplegique
++ HP:0010628 paresie brachio faciale
++ HP:0010628 paresie brachio faciale lien
++ HP:0007340 paresie membre inferieur
++ HP:0003484 paresie membre superieur
++ HP:0001300 parkinson
++ HP:0001300 parkinson evoluee
++ HP:0002647 paroi aortique dissequee
++ HP:0005294 paroi arterielle dissequee
+- part neuropathique
+- particularites j1
+- partie proximale
+- pathologie lithiasique biliaire
++ HP:0001081 pathologie lithiasique vesiculaire
++ HP:0100543 patient avec troubles cognitifs
++ HP:0000083 patient insuffisant renal
++ HP:0002878 patient insuffisant respiratoire
++ HP:0002878 patient insuffisant respiratoire chronique
+- patient n est pas eligible
+- patient ne s est pas presente
++ HP:0100543 patient presentant troubles cognitifs
++ HP:0000083 patiente insuffisante renale
+- patiente insuffisante renale chronique
++ HP:0002093 patiente insuffisante respiratoire
++ HP:0002093 patiente insuffisante respiratoire chronique
+- patiente non
++ HP:0005897 patiente osteoporotique severe
+- paume main
++ HP:0002465 pauvrete langage
+- pci amnesie
+- pcr cmv
++ HP:0031501 pelvien cerebral revele masse
++ HP:0031501 pelvienne retrouvant masse
++ HP:0001635 pere insuffisant cardiaque
++ HP:0031369 perforation colique
++ HP:6000383 perforation gastrique compliquee
+- peri orbitaire
+- permettant regression
+- permis regression
++ HP:0010628 persistance paresie brachio faciale
++ HP:0004396 perte appetit
++ HP:0000745 perte initiative
+- perte liquide amniotique est clair
++ HP:0002354 perte memoire
++ HP:0001824 perte ponderale
++ HP:0004322 petite taille allure
+- petite taille souple
+- petites cellules poumon
++ HP:0012418 pfla hypoxemiante
++ HP:0100658 phlegmoneuse
++ HP:0100658 phlegmoneux
++ HP:0000613 photophobe
++ HP:0001945 pic hypertherme
+- place dans cavites pyelo calicielles
++ HP:0040288 place sonde naso gastrique
++ HP:0040288 place sonde nasogastrique
+- plaie dos
++ HP:0012531 plainte douloureuse etat
+- plan gyneco
+- plan infectieux respiratoire
++ HP:0033398 plaques pleurales
+- plateau tibial lateral
++ HP:0002102 pleuresiel
+- plevres pericarde libres epanchement
++ HP:0001081 plusieurs calculs dans voie biliaire
++ HP:0002091 pneumologie pour syndrome restrictif
+- pneumoniae blse
++ HP:0002090 pneumoniae point depart pulmonaire
+- poids diminution
+- poids est 60 kg
+- pointe pieds
++ HP:0011182 pointes isolees ondes
+- pollack dans cavites pyelo calicielles
++ HP:0033559 polyangeite microscopique anca mpo positive
+- polycinetiques
++ HP:0001959 polydipsique
+- polygone sustentation
++ HP:0006557 polykystose hepato
+- polynucleaires neutrophiles
++ HP:0100582 polypose nasal associee
++ HP:0100582 polypose naso
++ HP:0001959 polyuro polydipsique
+- positive leucocytes
+- post vaccination
+- poumon blanc droite
+- poumon droit
+- poumon gauche
+- poumon petites cellules
+- poumon petites cellules metastatique pulmonaire
+- pre herniaire
+- pre herniaire associe
+- preformee grande taille
++ HP:0100507 prescription acide folique devant carence
+- presence envahissement
++ HP:0005202 presence helicobacter pylori
+- presence part neuropathique
++ HP:6000142 presence stercolithe
++ HP:0100543 presentant trouble neurocognitif
++ HP:0002315 presente cephalees
++ HP:0003474 presente deficit sensitivo
++ HP:0030834 presente epaule douloureuse
++ HP:6000655 presente fracture col femoral
++ HP:0001382 presente hypermobilite
++ HP:0010769 presente kyste pilonidal
++ HP:0010628 presente paresie brachio faciale
++ HP:0001903 presente syndrome anemique
++ HP:0012399 pression sur ulcere
+- prevention maladie thromboembolique
+- prevention thrombo embolique
+- prise poids
+- prise ponderale
+- probable envahissement
++ HP:0008682 probable necrose tubulaire aigue
+- probable part neuropathique
++ HP:6000383 probable perforation gastrique
++ HP:0002094 progressive dyspnee
+- progressivement regresse
+- prolapsus rectale
+- prophylaxie thrombo embolique par lovenox
++ HP:0008711 prostatectomie partielle pour hyperplasie benigne
++ HP:0031625 pseudoanevrisme
+- psychiatriques
+- pt1 haut
++ HP:0000508 ptose
+- pulmonaire coeur
+- pulmonaire infiltre
++ HP:0031457 pulmonaire opacite
++ HP:0006510 pulmonaires obstructives chroniques
++ HP:0006510 pulmonaires obstructives chroniques precisees j448
+- pyelo calicielle
+- pyelo calicielle aval
++ HP:0000126 pyelo calicielles dilatees
+- pyelo calicielles non dilatees
+- pyelo calicielles par sonde
+- pyelo calicielles sous
++ HP:0000126 pyelocalicielle gauche avec dilatation
++ HP:0000126 pyelocalicielle gauche avec dilatation cavites
++ HP:0000126 pyelocalicielles qui sont dilatees
++ HP:0007256 pyramidal
++ HP:0007256 pyramidale
++ HP:0001657 qt allonge
+- quantite liquide
+- quantite liquide amniotique
++ HP:0005214 quasi occlusif
+- quelques
+- quelques jours avec deficit
+- quelques mois
+- quelques mots
+- quelques semaines pour m
+- quelques semaines pour m assurer
+- quelques semaines pour s assurer
+- quelques troubles
+- quotidienne pour activites
+- rad j3
+- ralentissement ideo moteur
+- ralentissement psycho moteur
+- rapide regression
++ HP:0031394 rapport cd4 cd8
++ HP:0000988 rash cutane
++ HP:0030880 raynaud
++ HP:0030880 raynaud invalidant
++ HP:0100845 reaction anaphylactique mis sous
++ HP:0100845 reaction anaphylactique mis sous o2
+- realise mi
++ HP:0030843 recherche amylose cardiaque
++ HP:0001250 recidive crise epileptique
+- rectale anale
+- recu urgences
+- reevaluation mi
++ HP:0040288 reflexe avec pose sonde nasogastrique
+- reflexes osteo tendineux
+- reflexes osteo tendineux present
+- reflexes osteo tendineux sont symetriques
++ HP:0006801 reflexes osteo tendineux sont vifs
++ HP:0001347 reflexes osteo tendineux vifs symetriques
+- reflexes osteotendineux
++ HP:0001265 reflexes osteotendineux etant diminues
++ HP:0001265 reflexes osteotendineux etant diminues niveau
+- reflexes osteotendineux rotuliens
++ HP:0002020 reflux gastrooesophagien
++ HP:0030849 reflux hepato jugulaire
++ HP:0030849 reflux hepato jugulaire ni turgescence
++ HP:0002020 reflux oesophagien
++ HP:0002020 reflux oesophagien on lui
++ HP:0002020 reflux oesophagienne sous
+- region frontale
+- regressant
+- regresse
+- regresse sortie
+- regresse sous
+- regressent
+- regressent progressivement
+- regressent sous
+- regresser
+- regresses
+- regresses sous
+- regressif
+- regressif sous
+- regression
+- regression apres
+- regression complete
+- regression crp
+- regression cytolyse
+- regression infiltration
+- regression lente
+- regression lente placard
+- regression lesions
+- regression marbrures
+- regression marbrures decrites
+- regression morphologique
+- regression nette
+- regression nihss
+- regression par rapport
+- regression par suite
+- regression placard
+- regression placard inflammatoire
+- regression post
+- regression progressive
+- regression progressive complete
+- regression progressive signes
+- regression progressive syndrome
+- regression progressive syndrome inflammatoire
+- regression quasi
+- regression radiologique
+- regression rapide
+- regression sib
+- regression signes
+- regression sous
+- regression sous antibiotherapie
+- regression spontanee
+- regression sus
+- regression sus decalage
+- regression symptomes
+- regression syndrome
+- regression syndrome infectieux
+- regression taille
+- regression totale
+- regression troubles
+- regression tumorale
+- regressives
+- regret
+- regret vous
+- regret vous faire part
+- rein stone
+- reins petite
+- reins taille
+- renale syndrome inflammatoire
++ HP:0003774 renale terminale
+- rendre urgences
++ HP:0008711 repousse adenomateuse prostate
++ HP:0000016 retention aigue urines
++ HP:0000016 retention chronique urine
++ HP:0000969 retention hydrosodee
+- retentissement urinaire
+- retraction flexion
++ HP:0001650 retrecissement valvulaire aortique
++ HP:0000126 retrouvant cavites pyelo calicielles dilatees
+- retrouvant regression
++ HP:0001653 retrouve insuffisance mitrale
+- retrouve regression
++ HP:0002317 revanche instabilite marche
+- risque hemorragique parfois
+- risques hemorragiques
+- risques lies cette prise
+- risques prise
++ HP:0001284 rot rotuliens abolis
++ HP:0001265 rot rotuliens diminues
++ HP:0001347 rot thoraciques vifs
+- rotation externe hanche
+- rythme auriculaire
+- rythme fond
+- rythme supraventriculaires
+- rythme ventriculaire
+- sac herniaire cordon inguinal
+- sac herniaire est refoule intra
++ HP:0002239 saignement digestif
+- saignement hematome
++ HP:0002170 saignement intra cranien
++ HP:0002170 saignement intracranien
+- saignement ou hematome
++ HP:0000225 saignements gingivaux
++ HP:0001892 saignements hemorragiques
++ HP:0100753 schizophrenique
++ HP:0011868 sciatalgique
++ HP:0011838 sclerodactylise
++ HP:0000217 secheresse buccale
++ HP:0031218 secretion inappropriee
++ HP:0031218 secretion inappropriee adh
++ HP:0000958 secs peau
++ HP:0000217 sensation bouche seche
++ HP:0002317 sensation instabilite marche
++ HP:0033748 sensibilite diminuee
+- sensibilite distale
++ HP:0033748 sensibilite est diminuee
++ HP:0033748 sensibilite est diminuee sur bord
+- sensibilite vibratoire
+- sensitive distale
+- sensitivo motrice
+- series hemocultures prelevees urgences
+- si absence
++ HP:6000142 siege stercolithe
++ HP:0002253 sigmoide diverticulaire
+- signe cephalique
++ HP:0002176 signe compression medullaire
++ HP:0003474 signe deficit sensitivo
++ HP:0001399 signe insuffisance hepato
++ HP:0034753 signe murphy positif
++ HP:0033126 signe necrose cutanee
+- signe regression
++ HP:0002403 signe romberg
+- signe souffrance aigue
+- signe souffrance ischemique aigue
+- signes extension
++ HP:0001892 signes hemorragiques
+- signes respiratoires
++ HP:5200320 social isolement
++ HP:0000958 soir sur peau propre seche
+- sommeil
+- sondage urinaire urgence
++ HP:0040288 sonde naso gastrique
++ HP:0040288 sonde naso gastrique etant
++ HP:0040288 sonde naso gastrique ete proposee
++ HP:0040288 sonde naso gastrique j2
++ HP:0040288 sonde naso gastrique j2 devant
++ HP:0040288 sonde naso gastrique j3
++ HP:0040288 sonde naso gastrique j3 apres
++ HP:0040288 sonde naso gastrique jusqu
++ HP:0040288 sonde naso gastrique sera
++ HP:0040288 sonde naso gastrique sera posee
++ HP:0040288 sonde nasogastrique
++ HP:0040288 sonde nasogastrique alimentation
++ HP:0040288 sonde nasogastrique est clampee bout
++ HP:0040288 sonde nasogastrique etait laissee
++ HP:0040288 sonde nasogastrique par patient
+- sonde urinaire demeure urgences
+- sopk leger
+- souffrance ischemique aigue
+- souple petite taille
+- sous cutanee hemostase
++ HP:0041222 spiroide fibula fracture
++ HP:0001744 splenomeglaie
+- stabilite ligamentaire
++ HP:0001397 steatose
++ HP:0100546 stenosant 65 carotide
++ HP:0100546 stenosant carotide
++ HP:0100546 stenose carotide
++ HP:0100545 stenose o arteres
++ HP:0000071 stenose radique uretere
++ HP:0000071 stenose uretere
++ HP:0000071 stenose uretere pelvien
++ HP:0008661 stenose uretre
++ HP:0025415 stenose uretre bulbaire
++ HP:0025491 stenose veine
++ HP:0025491 stenoses veine
++ HP:0000975 sueurs
++ HP:0031589 suicidaire admission mais idees
++ HP:0010885 suspecter osteonecrose aseptique hanche
+- suture coiffe rotateurs
+- symptomes regressent
++ HP:0002354 syndrome amnesique
++ HP:0000716 syndrome anxiodepressif
++ HP:0032201 syndrome coiffe rotateurs
++ HP:0001289 syndrome confusionnel
++ HP:0033678 syndrome coronaire aigu
++ HP:0002014 syndrome diarrheique
++ HP:0002071 syndrome extra pyramidal
++ HP:0002071 syndrome extrapyramidal
++ HP:0002071 syndrome extrapyramidal contexte
++ HP:0000074 syndrome jonction pyelo ureteral
++ HP:0000074 syndrome jonction pyelo ureteral droit
++ HP:0000074 syndrome jonction pyelo ureteral gauche
++ HP:0000074 syndrome jonction pyelo ureterale
++ HP:0000074 syndrome jonction pyelo ureterale droit
++ HP:0000074 syndrome jonction pyelo ureterale gauche
++ HP:0000074 syndrome jonction pyeloureterale
++ HP:0000074 syndrome jonction pyeloureterale gauche responsable
++ HP:0002180 syndrome neurodegeneratif
++ HP:0000969 syndrome oedemateux
++ HP:0010741 syndrome oedemateux membres inferieurs
++ HP:0001959 syndrome polyuro polydipsique
+- syndrome pressif
++ HP:0030880 syndrome raynaud
++ HP:0031218 syndrome secretion inappropriee
++ HP:0031218 syndrome secretion inappropriee adh
++ HP:0005214 syndrome sub occlusif
++ HP:0005214 syndrome subocclusif
+- syndrome wolff parkinson
++ HP:0001716 syndrome wolff parkinson white
++ HP:0005186 synovial hypertrophique
++ HP:0000979 taches purpuriques
++ HP:6000352 tachyphagie
+- taille plus grande
+- taille plus grande metastase
++ HP:0008432 tassement anterieur l1
++ HP:0002953 tassements vertebres
+- tca augmente
+- temperature corporelle
+- tendance regression
+- tendon achille droit
++ HP:6001438 tenosynovite
+- tension arterielle
++ HP:0005162 tenu dysfonction ventriculaire gauche
++ HP:0001907 terrain maladie thrombo emobolique veineuse
+- tests neurocognitifs
+- therapie anti hypertensive
++ HP:0031352 thoracique type oppression
++ HP:0001907 thrombo embolique sur plaque
++ HP:0001907 thrombo emboliques
++ HP:0001873 thrombocytopenique
++ HP:0001907 thromboembolique cours sejour
+- thromboembolique par hbpm dose
++ HP:0001973 thrombopenique immunologique
++ HP:0001977 thrombosee
+- tissu cicatriciel
++ HP:0005186 tissu synovial hypertrophique
+- tolerance effort
++ HP:0002069 tonico clonique
++ HP:0002069 tonico cloniques
++ HP:0002069 tonico cloniques 4 membres
++ HP:0002069 tonico cloniques durant
+- tonus axial
++ HP:0100813 torsion cordon spermatique
++ HP:0100813 torsion cordon spermatique palpee
++ HP:0034503 torsion ovarienne
++ HP:0003537 traitement hypo uricemiant
+- trc 3sc absence
+- tronc arteriel
++ HP:0000716 trouble anxiodepressif
++ HP:0004396 trouble appetit
++ HP:0000689 trouble articule dentaire
++ HP:0001058 trouble cicatrisation
++ HP:0001928 trouble coagulation
++ HP:0100543 trouble cognitif
++ HP:0001289 trouble confusionnel
++ HP:0001289 trouble confusionnel aigu
++ HP:0100543 trouble neurocognitif
++ HP:0011675 trouble rythme cardiaque
++ HP:0003474 trouble sensitivo
++ HP:0002091 trouble ventilatoire restrictif
++ HP:0002091 trouble ventilatoire restrictif mineur
++ HP:0000716 troubles anxiodepressifs
++ HP:0001058 troubles cicatrisation
++ HP:0001928 troubles coagulation
++ HP:0100543 troubles cognitifs
++ HP:0100543 troubles cognitifs chez patient atteint
++ HP:0100543 troubles cognitifs legers
++ HP:0100543 troubles cognitifs majeurs
++ HP:0100543 troubles cognitifs moderes
++ HP:0000708 troubles comportement
++ HP:0000708 troubles comportementaux
++ HP:0003111 troubles electrolytiques
++ HP:0001288 troubles marche
++ HP:0100543 troubles neurocognitfs
++ HP:0100543 troubles neurocognitifs
++ HP:0100543 troubles neurocognitifs connus
++ HP:0011675 troubles rythme cardiaque
++ HP:0003474 troubles sensitivo
++ HP:0003474 troubles sensoriels
+- tsh u
+- tuberculose ni traitement anti tb
+- tubulo interstitielle
++ HP:0000282 tumefaction face
++ HP:0030849 turgescence jugulaire ni reflux hepato
++ HP:0002511 type alzheimer
++ HP:0002573 type hematochezie
++ HP:0000155 ulcerations buccales
++ HP:0012399 ulcere decubitus
++ HP:0012399 ulcere decubitus stade
++ HP:0002592 ulcereuse gastrique
++ HP:0003259 uree creatinine elevees
++ HP:0000072 ureterale droite avec dilatation
++ HP:0000072 uretere dilate
++ HP:0000072 ureteres sont dilates
++ HP:0008661 uretrale montre stenose
++ HP:0025415 uretre bulbaire pour stenose apres
++ HP:0008661 uretre stenose
+- urinaire demeure urgences
+- urinaire est posee urgences
++ HP:0000016 urinaire sur retention
+- urinaire urgence
+- urinaire urgences
+- urines dans protection
++ HP:0000790 urines hematuriques
+- urines urgence
+- urines urgence par pose
++ HP:6001415 urinome
++ HP:0003250 vaginale absence
+- valgus metatarso
++ HP:0001647 valve aortique bicuspide
++ HP:0004380 valve aortique calcifiee
++ HP:0001647 valves aortique bicuspide type
++ HP:0001659 valvulaire aortique insuffisance
++ HP:0001647 valvulaire aortique insuffisance sur bicuspidie
++ HP:0001634 valvulaire mitrale severe sur prolapsus
+- vasculaire droite aorte
+- vasculaire par serum physiologique
++ HP:0004950 vasculaire peripherique
++ HP:0004950 vasculaire peripherique femoro
++ HP:0001376 vasculaires articulaires limitant mobilite
+- vascular endothelial growth factor
++ HP:0025637 vasospasme
+- veine cephalique
+- veine jugulaire interne
++ HP:0004936 veineuse thrombo
+- ventilation nocturne
++ HP:0002091 ventilatoire restrictif
++ HP:0002091 ventilatoire restrictif mineur
++ HP:0005133 ventricule droit dilate
++ HP:0005133 ventricule droit dilates
++ HP:0003416 vertebrales avec stenose
+- vesical absent
++ HP:0001081 vesicule biliaire lithiasique
++ HP:0001081 vesicule biliaire lithiasique parois
++ HP:0001081 vesicule biliaire remplie calculs
++ HP:0001081 vesicule lithiasique
+- vg moderee
+- vgm augmente
+- vgm augmente 102 fl
++ HP:0000651 vis double
+- visee anti proteinurique
++ HP:0030515 visuelle moderement alteree
+- vitamine b
+- vitamine b12 folates
+- vitamine b12 im
+- vitamine b12 per
+- vni urgences
+- voies aeriennes
+- voies aeriennes superieures
+- volumineuses eosinophiles
++ HP:0002013 vomissements
+- voulant se lever son fauteuil
++ HP:0001716 wolff parkinson white
+- zone 1 d5

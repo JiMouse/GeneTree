@@ -19,3 +19,4 @@ r Hypertension
 + Pneumonia
 + Increased total leukocyte count
 + Decreased circulating ferritin concentration
++ Elevated circulating C-reactive protein concentration
