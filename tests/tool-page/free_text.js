@@ -798,6 +798,54 @@ same('She has two sons aged 9 and 6 and had a miscarriage in 2022.',
 same('Relative, Status, Age, Diagnosis, Age at dx\nMother, Alive, 70, Breast cancer, 52\nFather, Deceased, 66, Lung cancer, 64\nSister, Alive, 44, None,',
   '+Sister: 44 y / ~Mother: breast cancer (52 y), 70 y / ~Father: lung cancer (64 y), deceased (66 y)', eng);
 
+// hospital reports: the disease before "chez", said of a whole list, never of the wrong relative; "il y a 8 ans" is not an age
+same('Diabète chez la mère et la sœur.',
+  '+Sœur: Diabète / ~Mère: Diabète');
+same('Pneumothorax chez le père et les deux frères.',
+  '+Frère: Pneumothorax / +Frère2: Pneumothorax / ~Père: Pneumothorax');
+same('Cancer du sein chez la mère (45 ans), la tante maternelle (50 ans) et la sœur (38 ans).',
+  '+Grand-Père mat / +Grand-Mère mat / +Tante mat: cancer sein (50 ans) / +Sœur: cancer sein (38 ans) / ~Mère: cancer sein (45 ans)');
+same('Diabète chez la mère, père décédé d\'un AVC.',
+  '~Mère: Diabète / ~Père: AVC, décédé(e)');
+same('Diabète chez sa mère et son frère est suivi pour une épilepsie.',
+  '+Frère: épilepsie / ~Mère: Diabète');
+same('Père décédé d\'un cancer du côlon à 81 ans, diabète chez la mère.',
+  '~Père: cancer colon (81 ans), décédé(e) (81 ans) / ~Mère: diabète');
+same('Patiente ayant eu un cancer du sein à 40 ans, cancer de l\'ovaire chez sa mère à 60 ans.',
+  '~Index: cancer sein (40 ans) / ~Mère: cancer ovaire (60 ans)');
+same('Maladie de Raynaud chez sa mère. Neuropathie sensitive chez le père.',
+  '~Mère: Maladie de Raynaud / ~Père: Neuropathie sensitive');
+same('Il vit chez sa mère. Bilan normal chez le père. Pas de maladie connue chez les parents.',
+  '');
+same('Mère asthmatique, père diabétique de type 2.',
+  '~Mère: asthmatique / ~Père: diabétique de type 2');
+same('Mère : maladie de Raynaud. Père : cardiopathie ischémique.',
+  '~Mère: maladie de Raynaud / ~Père: cardiopathie ischémique');
+same('Mutation BRCA 2 chez la mère. Variant PALB 2 chez la tante maternelle.',
+  '+Grand-Père mat / +Grand-Mère mat / +Tante mat: PALB2+ / ~Mère: BRCA2+');
+same('Épisode dépressif il y a 8 ans avec TS (mort du frère).',
+  '+Frère: décédé(e) ! Épisode dépressif il y a 8 ans avec TS ( [orphan]');
+same('Décès d\'un oncle paternel d\'une insuffisance respiratoire.',
+  '+Grand-Père pat / +Grand-Mère pat / +Oncle pat: insuffisance respiratoire, décédé(e)');
+same('Décès de son père à 60 ans et de sa mère à 70 ans.',
+  '~Père: décédé(e) (60 ans) / ~Mère: décédé(e) (70 ans)');
+same('Sa sœur est décédée il y a 10 ans d\'un cancer de l\'ovaire.',
+  '+Sœur: cancer ovaire, décédé(e)');
+same('Mme Odile Garrec, 44 ans, est hospitalisée. Appendicectomie il y a 5 ans. C\'est une patiente de plus de 40 ans, ménopausée à 41 ans.',
+  '~Index: Garrec Odile, 44 ans');
+same('Deux parents 62 et 65 en bonne santé, deux frères 30 et 33.',
+  '+Frère: 30 ans / +Frère2: 33 ans / ~Père: 62 ans / ~Mère: 65 ans');
+same('Ablation des fils à J10. Retrait des fils de suture. Il a un fils.',
+  '+Conjoint(e) / +Fils');
+same('Asthme chez un cousin et ses deux enfants.',
+  ' ! un cousin Asthme [relative] | deux enfants Asthme [relative]');
+same('La mère de sa mère a eu un cancer du sein. Le père de son père est décédé d\'un AVC à 70 ans.',
+  '+Grand-Père mat / +Grand-Mère mat: cancer sein / +Grand-Père pat: AVC (70 ans), décédé(e) (70 ans) / +Grand-Mère pat');
+same('Cancer du sein en rémission chez la mère à 70 ans. Mère réglée à 12 ans.',
+  '~Mère: cancer sein (70 ans)');
+same('Cancer du côlon chez sa mère à 49 ans. Coloscopie proposée devant le cancer du côlon chez sa mère à 49 ans.',
+  '~Mère: cancer colon (49 ans)');
+
 // the corpus of invented histories (free-text-corpus/, plan in PLAN.md): every text read as a clinician expects
 unit('free-text corpus: every text read as expected (free-text-corpus/run.js)', () => {
   const bad = require('./free-text-corpus/run.js').all().filter(c => !c.result.pass).map(c => c.name);

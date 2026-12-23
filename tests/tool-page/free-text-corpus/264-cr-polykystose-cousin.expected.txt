@@ -1,0 +1,5 @@
+# les enfants du cousin ne sont pas ceux du cas index
+~Mère: polykystose hépato-rénale
++Frère: polykystose hépato-rénale
+! un cousin [*]
+! trois enfants [*]

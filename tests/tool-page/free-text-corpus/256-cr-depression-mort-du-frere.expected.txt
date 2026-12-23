@@ -1,0 +1,5 @@
+# « il y a 6 ans » n'est pas l'âge du patient, « mort du frère » n'est pas sa mort à lui
+~Index: homme, Perrochet Alain|M. Perrochet Alain, 58 ans
++Frère: décédé(e)
+~Père: AVC (70 ans), décédé(e) (70 ans)
+~Mère: cancer sein (66 ans), 83 ans
