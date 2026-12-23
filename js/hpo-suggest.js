@@ -156,7 +156,7 @@
       for (var i = 0; i < tokens.length; i++) for (var n = 1; n <= 6 && i + n <= tokens.length; n++) {
         var a = tokens[i], z = tokens[i + n - 1];
         if (STOP.has(a.w) || STOP.has(z.w) || EDGE.has(a.w) || EDGE.has(z.w) || z.end - a.start < 5) continue;
-        if (/^\d/.test(z.w) || tokens.slice(i, i + n).some(function (x) { return x.not; })) continue;
+        if (/^\d/.test(z.w) || tokens.slice(i, i + n).some(function (x) { return x.not || /^normal/.test(x.w) || x.w === 'normaux'; })) continue;
         var after = ' ' + norm(text.slice(z.end, m.index + m[0].length));
         if (NORMAL_AFTER.test(after) || TUMOUR_AFTER.test(after) || FIGURE_AFTER.test(text.slice(z.end))) continue;
         if (taken.some(function (x) { return x.start < z.end && x.end > a.start; })) continue;

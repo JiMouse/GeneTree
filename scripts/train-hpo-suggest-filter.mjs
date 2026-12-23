@@ -16,7 +16,7 @@ await import(new URL('js/phenotype-core.js', ROOT)); await import(new URL('js/hp
 const E = globalThis.GeneTreePhenotype, S = globalThis.GeneTreeHpoSuggest;
 const file = (p) => readFileSync(new URL(p, ROOT), 'utf8');
 const cat = JSON.parse(file('data/phenotype-catalog.json')), expressions = file('data/hpo-expressions.txt');
-const TREES = 120, DEPTH = 3, RATE = 0.08, LEAF = 10, THRESHOLD = 0.6;
+const TREES = 120, DEPTH = 3, RATE = 0.08, LEAF = 10, THRESHOLD = 0.65;
 
 // ---- 1. the examples
 const byName = new Map(Object.entries(cat.hpo).map(([k, e]) => [e.en.toLowerCase(), k]));
@@ -24,8 +24,8 @@ const corpus = new URL('tests/tool-page/hpo-corpus/', ROOT);
 const texts = readdirSync(corpus).filter((f) => /^\d+.*\.txt$/.test(f) && !/attendu/.test(f)).sort().map((f) => ({
   name: f, lang: /^\d+-en-/.test(f) ? 'en' : 'fr', text: readFileSync(new URL(f, corpus), 'utf8'),
   want: readFileSync(new URL(f.replace('.txt', '.attendu.txt'), corpus), 'utf8').split('\n').filter((l) => l.trim()).map((l) => {
-    const m = /^(~)?\s*([-+?r])?\s*(.+)$/.exec(l);
-    return { opt: !!m[1], codes: m[3].split(' | ').map((n) => byName.get(n.trim().toLowerCase())) };
+    const m = /^(~|p(?= [-+?r] ))?\s*([-+?r])?\s*(.+)$/.exec(l);
+    return { opt: m[1] === '~', codes: m[3].split(' | ').map((n) => byName.get(n.trim().toLowerCase())) };
   }),
 })).concat(file('scripts/hpo-suggest-not-signs.txt').split('\n').filter((l) => l && l[0] !== '#').map((l) => ({ name: l, lang: 'fr', text: l, want: [] })));
 const without = (half) => expressions.split('\n').map((l) => {
@@ -90,7 +90,7 @@ for (let k = 0; k < 5; k++) {
   const f = train(usable.filter((r) => r.doc.text % 5 !== k));
   rows.filter((r) => r.doc.text % 5 === k).forEach((r) => { r.score = judge(f, r.x); });
 }
-for (const th of [0.7, 0.6, 0.5, 0.4, 0.3]) {
+for (const th of [0.7, 0.65, 0.6, 0.5, 0.4, 0.3]) {
   let missed = 0, first = 0, among = 0, wrong = 0;
   for (const d of docs) {
     const kept = [];
