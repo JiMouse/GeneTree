@@ -118,6 +118,7 @@ Un courrier réel ne va **jamais** dans le dépôt, qui est public. On en écrit
 | U10 | Onglet réseau ouvert pendant l'analyse | Aucune requête (le texte reste sur l'ordinateur) |
 | U11 | Texte de 50 apparentés | Aperçu en moins d'une seconde |
 | U12 | Famille déjà saisie, puis texte qui ajoute un oncle | L'oncle existant est réutilisé, pas créé en double |
+| U13 | Cliquer sur un âge, une maladie, un nom ou un passage non ajouté de l'aperçu | Les mots d'où il vient sont sélectionnés dans le texte, visibles même dans un long courrier |
 
 ## 7. Décisions (prises le 12/12/2026)
 
@@ -654,3 +655,11 @@ Erreurs silencieuses corrigées (gravité CanRisk) :
 Non-régression : 2050 textes et phrases du dépôt comparés à master ; aucun texte français ne change. Deux textes anglais entiers changent (231 : prénoms des parents ; 246 : « similar symptoms » saisi, D38), et 10 phrases isolées (surtout le prénom du cas index, en plus). D4 : aucun des 326 textes appliqués deux fois ne change une personne déjà présente.
 
 Reste : le mode de transmission n'est ni déduit ni saisi ; l'âge en jours ou en mois au décès n'est pas saisi ; un cousin sans branche est signalé (D2) ; le texte 254 reste dans `nouveaux/`.
+
+### 23/12/2026, d'où vient chaque information
+
+`planFamilyText` donne, pour chaque détail de l'aperçu, les mots où il a été lu (`lines[].sources`), et pour chaque personne les endroits où elle est nommée (`lines[].at`). Dans l'outil, un clic les sélectionne dans le texte. La lecture ne change pas : 3 871 lectures (textes du dépôt et leurs phrases, avec et sans signes HPO) identiques à master.
+
+Rien à écrire pour une nouvelle règle de `attributes()` : ce qui change au moment où une règle met ses mots dans `used` vient de ces mots (`track`). `settleSources` corrige ensuite un endroit qui ne contient pas l'âge ou l'année donnés (tableaux dont les colonnes sont lues dans un autre ordre, âge en lettres, décennie). Vérifié par `../free_text_places.js`.
+
+Mesure (corpus et fixtures) : 2 811 détails, 2 sans endroit, hors « homme » et « femme » (déduits). Limites : la date d'une intervention prise comme date du diagnostic (D25) n'est pas toujours montrée avec le cancer ; « Sœur » et « Sœur2 » d'une même fratrie comptée montrent les mêmes mots.

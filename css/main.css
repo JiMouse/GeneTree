@@ -443,6 +443,10 @@ body.gt-view-draw #pedigreeButtons #exportJson3, body.gt-view-draw #pedigreeButt
 body.gt-view-draw .gt-pop-buttons { display: inline; }
 .gt-pop [data-gt-section] { margin: 0; padding: 6px 0 0 !important; }
 #freeTextBlock.row, #storyBlock.row { min-width: 0; }
+/* what the preview of the free text says: a click selects the words it was read from (js/main_front.js) */
+.ft-source { display: inline; padding: 0; border: 0; border-bottom: 1px dotted #888; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.ft-source:hover, .ft-source.ft-seen { background: #fff3cd; }
+#freeText::selection { background: #ffd54f; color: #000; }
 body .gt-pop #freeTextBlock, body .gt-pop #storyBlock { display: block !important; }
 .gt-pop #freeTextBlock > .col-sm-12 { padding: 0; }
 .gt-pop #title_story { display: none !important; }

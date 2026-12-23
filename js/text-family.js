@@ -5,8 +5,10 @@
 //                              + "Son père a un demi-frère paternel.");
 //   var plan = planFamilyText(hot.getSourceData(), parsed, { L: lang, cancerKeys: onco_full(), year: 2026 });
 //   plan.rows       the new table (nothing is changed until the caller loads it)
-//   plan.lines      what will be added or changed, for the preview
-//   plan.unhandled  pieces of text that could not be placed, for the user to enter by hand
+//   plan.lines      what will be added or changed, for the preview: {name, isNew, details, sources, at}
+//                   sources[i]: where detail i was read in the text, [[start, end], …] ([] when it is worked out);
+//                   at: where the person is named
+//   plan.unhandled  pieces of text that could not be placed, for the user to enter by hand: {text, reason, places}
 //
 // parseFamilyText() is pure and does not depend on the page; planFamilyText() only needs
 // the language object (lang) for the names of the new rows.
@@ -844,6 +846,22 @@
         return out;
     };
 
+    // The places in the original text of a part of this view, [start, end[ each
+    View.prototype.placesOf = function (a, b) {
+        while (a < b && !/\S/.test(this.text[a])) a++;
+        while (b > a && !/\S/.test(this.text[b - 1])) b--;
+        if (b <= a) return [];
+        var part = Object.create(View.prototype), src = this.norm.src, english = this.norm.english;
+        part.norm = this.norm; part.offs = this.offs.slice(a, b);
+        return part.sourceRanges().map(function (q) {
+            var i = q[0], j = q[1];
+            if (english) { while (i > 0 && /\w/.test(src[i]) && /\w/.test(src[i - 1])) i--; while (/\w/.test(src[j] || '') && /\w/.test(src[j - 1])) j++; }   // a word rewritten: whole
+            while (i < j && /[\s,;:(]/.test(src[i])) i++;
+            while (j > i && /[\s,;:]/.test(src[j - 1])) j--;
+            return [i, j];
+        }).filter(function (q) { return q[1] > q[0]; });
+    };
+
     function originalOf(norm, a, b) { return new View(norm, [[a, b]]).original(0, b - a); }
 
     // ------------------------------------------------------------------ words
@@ -1439,17 +1457,51 @@
         return null;
     }
 
+    // Where each thing was read, for the preview ("age 45": which words?). Every rule of attributes() puts the words it
+    // has read in `used`, in the same step as it writes what they say: what has changed at that moment comes from them.
+    // A new rule has nothing more to do. Places that do not hold the number they give are put right by settleSources().
+    var TRACKED = ['deceased', 'deathAge', 'deathYear', 'age', 'yob', 'dbirth', 'adopted', 'miscarriages', 'sameDisease'], LOSSES = ['terminations', 'stillbirths', 'pregnancies'], TRACKED_LISTS = ['genes', 'analyses', 'notes'];
+    function track(view, a, used) {
+        var was = {}, words = [], places = {};
+        function changes() {
+            var out = [];
+            TRACKED.forEach(function (k) { if (a[k] !== was[k]) { if (a[k] != null && a[k] !== false) out.push(k); was[k] = a[k]; } });
+            LOSSES.forEach(function (k) { var n = (a[k] || []).length; for (var i = was[k] || 0; i < n; i++) out.push(k + i); was[k] = n; });
+            TRACKED_LISTS.forEach(function (k) { (a[k] || []).forEach(function (x) { if (words.indexOf(x) < 0) { words.push(x); out.push('=' + x); } }); });
+            return out;
+        }
+        function note(ranges) { changes().forEach(function (k) { places[k] = ranges.slice(); }); }
+        changes();
+        used.push = function () {
+            Array.prototype.push.apply(this, arguments);
+            note(Array.prototype.slice.call(arguments));
+            return this.length;
+        };
+        return { mark: function (k, i, j) { changes(); places[k] = [[i, j]]; }, end: function () {      // the places, in the original text
+            if (used.length) note([used[used.length - 1]]);
+            var src = { where: view.sourceRanges() };
+            Object.keys(places).forEach(function (k) { src[k] = [].concat.apply([], places[k].map(function (q) { return view.placesOf(q[0], q[1]); })); });
+            LOSSES.forEach(function (k) { (a[k] || []).forEach(function (x, i) { if (src[k + i]) x.src = src[k + i]; delete src[k + i]; }); });
+            return src;
+        } };
+    }
+
     // Diseases, death and age in a piece of text about one person (or a group).
     // afterKin: the text starts right after a relative ("Mother (71, alive)", "Dad 31")
     // lead: the length of the words before "chez" ("maladie de Raynaud chez sa mère"), a disease even when it is not in the lists
     function attributes(view, afterKin, lead, own) {
-        var english = view.norm.english, s = view.text, used = [], a = { diseases: [], deceased: false, deathAge: null, age: null, yob: null };
+        var english = view.norm.english, s = view.text, used = [], a = { diseases: [], deceased: false, deathAge: null, age: null, yob: null }, sources = track(view, a, used);
         function free(i, j) { return !used.some(function (u) { return i < u[1] && j > u[0]; }); }
         function phraseEnd(from) {
             var rest = s.slice(from), m = rest.match(BOUNDARY);
             return from + (m ? m.index : rest.length);
         }
         function addDisease(start, end, organ) {
+            var n = a.diseases.length, stop = readDisease(start, end, organ);
+            a.diseases.slice(n).forEach(function (d) { d.src = view.placesOf(start, Math.max(end, stop || end)); });
+            return stop;
+        }
+        function readDisease(start, end, organ) {
             if (!free(start, end)) return null;
             // reserved: "does not have breast cancer" is not a "cancer" either
             if (NEGATION.test(s.slice(Math.max(0, start - 15), start)) || NO_HISTORY.test(s.slice(Math.max(0, start - 60), start)) || (english && (NO_EVIDENCE.test(s.slice(Math.max(0, start - 80), start)) || /^\s*(?::|-|was|is)?\s*(?:absent|excluded|ruled out|negative)\b/.test(s.slice(end))))) { if (/^(?:[a-z]+ )(?:cancer|carcinoma|tumou?r|ca)s?$/.test(s.slice(start, end))) used.push([start, end]); return null; }
@@ -1882,6 +1934,7 @@
             var gene_ = genes_ ? genes_[genes_.length - 1].replace(/^gene\s+/, '').toUpperCase().replace('ORF', 'orf') + ' ' : '';
             used.push([m.index, m.index + m[0].length]);
             a.notes.push(gene_ + m[1] + ' ' + (m[2] || m[3]).toUpperCase());
+            sources.mark('=' + a.notes[a.notes.length - 1], m.index, m.index + m[0].length);
         }
         delete a.analyses;
         NOTE_WORD.lastIndex = 0;
@@ -1904,7 +1957,7 @@
             else if (nYear && /^(?:transplantation|greffe)/.test(m[0])) { label += ' ' + view.original(ne, ne + nYear[0].length).replace(/^[\s,]+/, ''); used.push([ne, ne + nYear[0].length]); }
             if (nAge && a.deceased && a.deathAge == null && !/ectom|transplant|greffe|tentative|attempt/.test(m[0])) a.deathAge = ageAfter(s, ne).age;   // "mort dans un accident de moto à 25 ans"
             if (/^(?:mort subite|msn)/.test(m[0])) a.deceased = true;                      // "mort subite du nourrisson": dead, said in the comment
-            if (label && a.notes.indexOf(label) < 0) a.notes.push(label);
+            if (label && a.notes.indexOf(label) < 0) { a.notes.push(label); sources.mark('=' + label, opened ? ns - opened[0].length : ns, nAge ? nAge.end : nYear ? ne + nYear[0].length : ne); }
         }
         // "dialysé depuis 2 ans pour la même chose", "la même maladie": the disease named just before (in the parse)
         var sameAs = s.match(/\b(?:la meme (?:chose|maladie|pathologie|atteinte|affection)|le meme probleme|the same (?:thing|disease|condition|problem)|similarly affected|(?:is |was |are |were )?(?:also |equally )affected(?: too| as well)?(?!\s+(?:with|by|and))|affected (?:too|as well)|(?<=\b(?:had|has) )(?:it|one)(?: too| as well)?(?=\s*(?:at|aged|too|as well|[,;.)]|$)))\b/);
@@ -2026,6 +2079,7 @@
                 return mine.some(function (r) { return sp.start >= r[0] && sp.end <= r[1] + 1; });
             });
         }
+        a.src = sources.end();
         return a;
     }
 
@@ -2065,6 +2119,99 @@
         if (a.age != null) into.age = a.age;
         if (a.yob != null) into.yob = a.yob;
         if (a.civil && !into.civil) into.civil = a.civil;
+        if (!a.src) return;
+        var to = into.src = into.src || { where: [] };
+        to.where = to.where.concat(a.src.where || []);
+        TRACKED.forEach(function (k) {
+            if (a[k] == null || a[k] === false) return;
+            if (k === 'miscarriages' && to[k]) to[k] = to[k].concat(a.src[k] || []);
+            else if (a.src[k] || !to[k]) to[k] = a.src[k] || a.src.where;       // the last one said, as for the value
+        });
+        Object.keys(a.src).forEach(function (k) { if (k[0] === '=' && !to[k]) to[k] = a.src[k]; });
+    }
+
+    // ---- where a value was read: a place that holds it, or the nearest one that does among the words about the person
+    // 45: "45", "quarante-cinq", "forty five", and for a decade (D9) "la quarantaine", "her mid-forties"
+    var ONES_FR = ['', 'un', 'deux', 'trois', 'quatre', 'cinq', 'six', 'sept', 'huit', 'neuf', 'dix', 'onze', 'douze', 'treize', 'quatorze', 'quinze', 'seize', 'dix-sept', 'dix-huit', 'dix-neuf'];
+    var ONES_EN = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
+    var TENS_FR = { 2: 'vingt', 3: 'trente', 4: 'quarante', 5: 'cinquante', 6: 'soixante', 7: 'soixante', 8: 'quatre-vingts?', 9: 'quatre-vingts?' };
+    var TENS_EN = { 2: 'twent', 3: 'thirt', 4: 'fort', 5: 'fift', 6: 'sixt', 7: 'sevent', 8: 'eight', 9: 'ninet' };
+    var DECADES_FR = { 2: 'vingtaine', 3: 'trentaine', 4: 'quarantaine', 5: 'cinquantaine', 6: 'soixantaine' };
+    function numberSource(n) {
+        n = +n;
+        var out = [n + '(?!\\d)(?:\\s*(?:ans?|years?(?: old)?|yo?)(?![a-zà-ÿ]))?'];
+        if (n > 0 && n < 100) {
+            var d = Math.floor(n / 10), u = n % 10, fr = d < 2 ? ONES_FR[n] : TENS_FR[d], en = d < 2 ? ONES_EN[n] : TENS_EN[d] + 'y' + (u ? '[- ]' + ONES_EN[u] : '');
+            var rest = d < 2 ? '' : ONES_FR[d === 7 || d === 9 ? n - (d - 1) * 10 : u];
+            if (rest) fr += '[- ](?:et[- ])?' + rest;
+            if (n > 1) out.push('(?:' + fr + '|' + en + ')(?![a-zà-ÿ]|[- ](?:et[- ])?(?:' + ONES_FR.concat(ONES_EN).filter(Boolean).join('|') + ')(?![a-zà-ÿ]))(?:\\s+(?:ans|years?(?: old)?)(?![a-zà-ÿ]))?');
+            if (d > 1) out.push('(?:(?:early|mid|late)[- ])?(?:' + d + "0['’]?s|" + TENS_EN[d] + 'ies' + (DECADES_FR[d] ? '|' + DECADES_FR[d] : '') + ')(?![a-zà-ÿ])');
+        }
+        return '(?<![\\dA-Za-zà-ÿ])(?:' + out.join('|') + ')';
+    }
+    function saysNumber(words, n) { return new RegExp(numberSource(n), 'i').test(words); }
+    function textOf(src, places) { return (places || []).map(function (q) { return src.slice(q[0], q[1]); }).join(' '); }
+    function findNumber(src, ranges, n, near) {
+        var best = null, re = new RegExp(numberSource(n), 'gi');
+        (ranges || []).forEach(function (q) {
+            var m, part = src.slice(q[0], q[1]);
+            re.lastIndex = 0;
+            while ((m = re.exec(part)) !== null) {
+                var i = q[0] + m.index, far = Math.abs(i - near);
+                if (!best || far < best.far) best = { at: [i, i + m[0].length], far: far };
+            }
+        });
+        return best && best.at;
+    }
+    // the words of `name`, the nearest to `near`: "polykystose", "DUPONT Marie" written "Marie DUPONT"
+    function findWords(src, name, near) {
+        var words = String(name || '').split(/\s+/).filter(Boolean).map(function (w) { return w.replace(/[.*+?^${}()|[\]\\\/]/g, '\\$&'); });
+        if (!words.length) return null;
+        var one = '(?:' + words.join('|') + ')', re = new RegExp('(?<![A-Za-zÀ-ÿ])' + one + '(?:[\\s,]+' + one + ')*(?![A-Za-zÀ-ÿ])', 'gi'), m, best = null;
+        while ((m = re.exec(src)) !== null) {
+            var n = m[0].split(/[\s,]+/).length, far = near == null ? m.index : Math.abs(m.index - near);
+            if (!best || n > best.n || (n === best.n && far < best.far)) best = { n: n, far: far, at: [m.index, m.index + m[0].length] };
+        }
+        return best && best.n >= Math.min(words.length, 2) ? best.at : null;
+    }
+    var DEATH_SAID = /(?<![a-zà-ÿ])(?:d[ée]c[ée]d\w*|d[ée]c[èe]s|mort\w*|dcd|dead|died|deceased|dec\b|d\.|d\b|passed away|passed|death|killed|lost|late|feue?|suicide|autolyse|msn|†)/i;
+    function settleSources(persons, src) {
+        // the row of a table, when the words of the person do not hold the value: its columns are read in another order
+        function rowsOf(ranges) {
+            return ranges.map(function (q) { var i = src.lastIndexOf('\n', q[0]) + 1, j = src.indexOf('\n', q[0]); return [i, j < 0 ? src.length : j]; })
+                .filter(function (q) { return q[1] - q[0] < 250 && /[\t|]|,[^,]*,[^,]*,/.test(src.slice(q[0], q[1])); });
+        }
+        persons.forEach(function (p) {
+            var a = p.attrs, s = a.src = a.src || { where: [] }, around = (s.where || []).concat(p.near || []), rows = rowsOf((p.at || []).concat(around));
+            var start = p.at && p.at.length ? p.at[0][0] : around.length ? around[0][0] : 0;
+            var number = function (n, near) { return findNumber(src, around, n, near) || findNumber(src, rows, n, near); };
+            var settle = function (key, n) {
+                var places = s[key];
+                if (n == null || (places && saysNumber(textOf(src, places), n))) return;
+                var at = number(n, places && places.length ? places[0][0] : start);
+                if (at) s[key] = [at]; else delete s[key];
+            };
+            settle('age', a.age); settle('deathAge', a.deathAge); settle('deathYear', a.deathYear); settle('yob', a.yob);
+            if (a.deceased && !DEATH_SAID.test(textOf(src, s.deceased))) {
+                var gone = null;
+                (s.where || []).concat(rows, p.near || []).some(function (q) { var m = DEATH_SAID.exec(src.slice(q[0], q[1])); if (m) gone = [q[0] + m.index, q[0] + m.index + m[0].length]; return !!m; });
+                if (gone) s.deceased = [gone];
+            }
+            a.diseases.forEach(function (d) {
+                if (!d.src || !d.src.length) { var named = findWords(src, d.label, start); if (named) d.src = [named]; else return; }
+                var n = d.age != null ? d.age : d.year;
+                if (n == null || saysNumber(textOf(src, d.src), n)) return;
+                var at = d.cause && d.age != null && d.age === a.deathAge && s.deathAge ? s.deathAge[0] : number(n, d.src[0][0]);
+                if (at) d.src = d.src.concat([at]);
+            });
+            // "BRCA2+", "sigmoïdectomie": their first word is there, or it is looked for
+            Object.keys(s).forEach(function (k) {
+                var first = k[0] === '=' && (k.slice(1).match(/[A-Za-zÀ-ÿ0-9]{3,}/) || [])[0];
+                if (!first || textOf(src, s[k]).replace(/\s+/g, '').toLowerCase().indexOf(first.toLowerCase()) >= 0) return;
+                var at = findWords(src, first, s[k].length ? s[k][0][0] : start);
+                if (at) s[k] = [at];
+            });
+        });
     }
 
     // "1 sœur Zoé MORO, cancer du sein": the name right after the relative, "MORO Zoé"
@@ -2233,7 +2380,8 @@
         options = options || {};
         // D27: "born on 03/14/1975": month first, no other reading (swapped, same length); "born on 03/04/1975": read as day/month, listed to check
         var dateOrder = [];
-        text = String(text || '').replace(/(\b(?:born|dob|d\.o\.b\.?|date of birth|diagnosed)\b[^\d\n;]{0,12})(\d{1,2})([\/-])(\d{1,2})(?=[\/-](?:19|20)\d\d\b)/gi, function (m, w, d1, sep, d2, at, all) {
+        var given = String(text || '');
+        text = given.replace(/(\b(?:born|dob|d\.o\.b\.?|date of birth|diagnosed)\b[^\d\n;]{0,12})(\d{1,2})([\/-])(\d{1,2})(?=[\/-](?:19|20)\d\d\b)/gi, function (m, w, d1, sep, d2, at, all) {
             if (+d2 > 12 && +d1 >= 1 && +d1 <= 12 && +d2 <= 31) return w + d2 + sep + d1;
             if (!/^diagnosed/i.test(w) && +d1 >= 1 && +d1 <= 12 && +d2 >= 1 && +d2 <= 12 && +d1 !== +d2) dateOrder.push(m + all.slice(at + m.length, at + m.length + 5));
             return m;
@@ -3096,6 +3244,11 @@
                 tails[k + 2] = tails[k + 1]; tails[k + 1] = null;
             });
             toks.forEach(function (t, k) {
+                var named_ = new View(norm, [[base + t.start, base + t.end]]).placesOf(0, t.end - t.start), said__ = new View(norm, [[base, base + sentence.length]]).sourceRanges();
+                (t.targets || []).forEach(function (p) {
+                    if (t.type !== 'pronoun') p.at = (p.at || []).concat(named_);
+                    p.near = (p.near || []).concat(said__);
+                });
                 var ranges = [];
                 if (t.deathAt) ranges.push(t.deathAt);
                 if (t.chez) ranges.push(leads[k]);
@@ -3134,7 +3287,7 @@
                 // "Her mother is healthy at 58. She is 31.": the mother has her age, the index case none yet
                 if (norm.english && t.type === 'pronoun' && a.age != null && !a.diseases.length && t.targets.length === 1 && t.targets[0].role !== 'index' && t.targets[0].attrs.age != null && t.targets[0].attrs.age !== a.age && role('index').attrs.age == null
                     && /^\s*is (?:now |aged |currently )*\d{1,3}\s*$/.test(new View(norm, ranges).text)) { t.targets = [role('index')]; lastSingle = t.targets[0]; subject = t.targets[0]; }
-                if (t.saidOfFirst && a.diseases.length) { merge(t.saidOfFirst.attrs, { diseases: a.diseases, hpo: a.hpo }); a.diseases = []; delete a.hpo; }
+                if (t.saidOfFirst && a.diseases.length) { merge(t.saidOfFirst.attrs, { diseases: a.diseases, hpo: a.hpo, src: a.src }); a.diseases = []; delete a.hpo; }
                 var twinYear = t.twinsOnly && a.yob == null && new View(norm, ranges).text.match(/^\s*(?:en|in) ((?:19|20)\d\d)\b/);
                 if (twinYear) a.yob = +twinYear[1];                   // "deux jumelles en 2002"
                 if (a.sexLetter && t.targets.length === 1) {          // "Propositus (III.4) F 39": the Sexe column
@@ -3152,7 +3305,7 @@
                 if (dxAt) {
                     var known_ = t.targets[0].attrs.diseases, fam_ = (norm.extra || {}).familyDisease;
                     if (known_.length === 1 && known_[0].age == null && !known_[0].year) { known_[0].age = +dxAt[1]; a.dxPlaced = true; }
-                    else if (!known_.length && fam_) { var fn_ = normalise('with ' + fam_); fn_.english = true; var fd_ = attributes(new View(fn_, [[0, fn_.text.length]])).diseases[0]; if (fd_) { a.diseases.push({ label: fd_.label, cancer: fd_.cancer, age: +dxAt[1] }); } }
+                    else if (!known_.length && fam_) { var fn_ = normalise('with ' + fam_); fn_.english = true; var fd_ = attributes(new View(fn_, [[0, fn_.text.length]])).diseases[0]; if (fd_) { delete fd_.src; a.diseases.push({ label: fd_.label, cancer: fd_.cancer, age: +dxAt[1] }); } }
                     if ((a.dxPlaced || a.diseases.length) && a.age === +dxAt[1]) a.age = t.ageSaid != null ? t.ageSaid : null;
                     if ((a.dxPlaced || a.diseases.length) && a.deathAge === +dxAt[1]) a.deathAge = null;
                 }
@@ -3162,7 +3315,7 @@
                     if (alsoAt) { a.sameDisease = true; a.sameAge = +alsoAt[1]; a.age = null; }
                 }
                 if (a.diseases.length) t.hadDisease = true;
-                if (a.sameDisease && lastDisease) a.diseases.unshift({ label: lastDisease.label, cancer: lastDisease.cancer, age: a.sameAge || null });
+                if (a.sameDisease && lastDisease) a.diseases.unshift({ label: lastDisease.label, cancer: lastDisease.cancer, age: a.sameAge || null, src: a.src.sameDisease });
                 if (a.diseases.length) lastDisease = a.diseases[a.diseases.length - 1];
                 // "My mum is 61 and was diagnosed at 57": of what is not said here: listed
                 if (norm.english && !a.dxPlaced && !a.diseases.length && !a.sameDisease && /\b(?:was|been|got) diagnosed (?:at|aged|in)\b/.test(new View(norm, ranges).text)) skip(raw(t) + ' ' + new View(norm, ranges).original(0, new View(norm, ranges).text.length), 'orphan');
@@ -3280,7 +3433,7 @@
                 var ops = surgeries(sentence);
                 operations = operations.concat(ops);
                 // "Mastectomie le 04/03/2022." after the index case's sentence: in the comment, as in "Histoire personnelle"
-                if (ops.length && !toks.length && !personal) merge(role('index').attrs, { diseases: [], notes: attributes(new View(norm, lead0)).notes });
+                if (ops.length && !toks.length && !personal) { var op_ = attributes(new View(norm, lead0)); merge(role('index').attrs, { diseases: [], notes: op_.notes, src: op_.src }); }
             }
             // "Mother: Breast cancer at age 61; alive, age 73", "; BRCA2 positive": still the relative the line is about
             if (norm.english && !toks.length && !lineFirst && /;\s*$/.test(norm.text.slice(0, base)) && (lineSubject || prevSubject)
@@ -3306,7 +3459,7 @@
                         if (d.age != null || !lead) return;
                         if (lead[2] || lead[3]) d.age = +(lead[2] || lead[3]); else d.year = +lead[1];
                     });
-                    merge(role('index').attrs, { diseases: a.diseases, notes: a.notes, genes: a.genes });
+                    merge(role('index').attrs, { diseases: a.diseases, notes: a.notes, genes: a.genes, src: a.src });
                     return;
                 }
                 if (a.diseases.length) skip(v.original(0, v.text.length), 'orphan');
@@ -3328,8 +3481,8 @@
                 more.forEach(function (x, i) { if (i >= have.length) have.push(x); else have[i] = same(have[i], x); });
                 return have;
             };
-            ia_.terminations = topUp(ia_.terminations, li.terminations, function (x, y) { return { sex: x.sex === 'U' ? y.sex : x.sex, reason: x.reason || y.reason, term: x.term != null ? x.term : y.term }; });
-            ia_.stillbirths = topUp(ia_.stillbirths, li.stillbirths, function (x, y) { return { sex: x.sex === 'U' ? y.sex : x.sex, term: x.term != null ? x.term : y.term }; });
+            ia_.terminations = topUp(ia_.terminations, li.terminations, function (x, y) { return { sex: x.sex === 'U' ? y.sex : x.sex, reason: x.reason || y.reason, term: x.term != null ? x.term : y.term, src: x.src || y.src }; });
+            ia_.stillbirths = topUp(ia_.stillbirths, li.stillbirths, function (x, y) { return { sex: x.sex === 'U' ? y.sex : x.sex, term: x.term != null ? x.term : y.term, src: x.src || y.src }; });
             ['terminations', 'stillbirths'].forEach(function (k) { if (!ia_[k].length) delete ia_[k]; });
             if (!ia_.miscarriages) delete ia_.miscarriages;
         }
@@ -3389,7 +3542,7 @@
             var preg = roles.index && roles.index.attrs.pregnancies, words_ = function (f) { return norm.src.slice(f.start, f.end).replace(/\s+/g, ' ').trim(); };
             if (!preg) fx.findings.forEach(function (f) { unhandled.push({ text: words_(f), reason: 'relative' }); });
             else {
-                if (fx.twins && preg.length === 1) preg.push({ sex: 'U', term: preg[0].term });
+                if (fx.twins && preg.length === 1) preg.push({ sex: 'U', term: preg[0].term, src: preg[0].src });
                 Object.keys(fx.twinSex).forEach(function (x) { var i_ = /[b2]/.test(x) ? 1 : 0; if (preg[i_]) preg[i_].fetusSex = fx.twinSex[x]; });
                 if (fx.sex !== 'U' && preg.length === 1) preg[0].fetusSex = fx.sex;
                 fx.findings.forEach(function (f) { var p_ = preg[/[b2]/.test(f.twin) && preg[1] ? 1 : 0]; (p_.diseases = p_.diseases || []).push(words_(f)); });
@@ -3399,7 +3552,8 @@
         if (norm.extra) takeBack(norm.extra.listed);
         if (norm.lossReasons) takeBack(norm.lossReasons);
         if (hpoSpans.length) placeHpo(hpoSpans, persons, function () { return role('index'); }, unhandled, norm.src);
-        return { persons: persons, unhandled: unhandled, english: norm.english, newPartner: !!(norm.extra && norm.extra.newPartner), indexSex: indexSex, indexSexCivil: tableSex || civilSex || (id ? id.sex : ''), identity: id };
+        settleSources(persons, given);
+        return { persons: persons, unhandled: unhandled, src: given, english: norm.english, newPartner: !!(norm.extra && norm.extra.newPartner), indexSex: indexSex, indexSexCivil: tableSex || civilSex || (id ? id.sex : ''), identity: id };
     }
 
     // ------------------------------------------------------------------ HPO signs
@@ -3623,12 +3777,32 @@
             return keys[0];
         }
         function show(value) { return String(value).replace(/_/g, ' '); }
-        function note(r, text) { (details[r.IndivID] = details[r.IndivID] || []).push(text); touch(r); }
+        // text: what the preview says; places: where it was read (none for what is worked out)
+        var sources = {}, src = parsed.src || '';
+        function note(r, text, places) {
+            (details[r.IndivID] = details[r.IndivID] || []).push(text);
+            var at = (places || []).slice().sort(function (x, y) { return x[0] - y[0]; }), out = [];
+            at.forEach(function (q) { var last = out[out.length - 1]; if (last && q[0] <= last[1] + 1) last[1] = Math.max(last[1], q[1]); else out.push([q[0], q[1]]); });
+            (sources[r.IndivID] = sources[r.IndivID] || [])[details[r.IndivID].length - 1] = out;
+            touch(r);
+        }
+        function placeOfName(name, near) {
+            var at = findWords(src, name, near), longest = String(name || '').split(/\s+/).sort(function (x, y) { return y.length - x.length; })[0];
+            at = at || findWords(src, longest, near);                                  // "BESNIER ép. MARTY Louise"
+            return at ? [at] : [];
+        }
         function ageText(n) { return String(t('ft_age', '{n} ans')).replace('{n}', n); }
+
+        // "21/11/1960", "21 novembre 1960", "03/14/1975": the first date with this day and this year
+        function placeOfDate(date, year_) {
+            var day = parseInt(String(date).slice(0, 2), 10), month = parseInt(String(date).slice(3, 5), 10);
+            var re = new RegExp('(?<!\\d)(?:0?' + day + '(?:er|st|nd|rd|th)?[\\s./-]+[A-Za-zÀ-ÿ0-9]+|0?' + month + '[\\s./-]+0?' + day + ')[\\s.,/-]+' + year_ + '(?!\\d)'), m = re.exec(src);
+            return m ? [[m.index, m.index + m[0].length]] : [];
+        }
 
         // "Madame DUPONT Marie, née le 21/11/1960": Nom Prénom, date and year of birth, age today
         var ident = parsed.identity, today = ctx.today || new Date(), born = false;
-        if (ident && ident.civilName && !index.civil_name) { index.civil_name = ident.civilName; note(index, ident.civilName); }
+        if (ident && ident.civilName && !index.civil_name) { index.civil_name = ident.civilName; note(index, ident.civilName, placeOfName(ident.civilName)); }
         // the same text applied twice (D4): "(34 ans)", the age at the consultation, does not replace the age today
         if (ident && ident.dbirth && index.dbirth === ident.dbirth && index.Age) born = true;
         if (ident && ident.dbirth && !index.dbirth) {
@@ -3638,13 +3812,13 @@
             if (today.getMonth() + 1 < ident.month || (today.getMonth() + 1 === ident.month && today.getDate() < ident.day)) age--;
             index.Age = String(age);
             born = true;
-            note(index, String(t('ft_born', 'né(e) le {date}')).replace('{date}', ident.dbirth) + ' (' + ageText(age) + ')');
+            note(index, String(t('ft_born', 'né(e) le {date}')).replace('{date}', ident.dbirth) + ' (' + ageText(age) + ')', placeOfDate(ident.dbirth, ident.yob));
         }
 
         parsed.persons.filter(function (p) { return p.role !== 'partner'; }).forEach(resolve);
         parsed.persons.forEach(resolve);
         parsed.persons.forEach(function (p) {
-            var r = rowOf[p.id], a = p.attrs;
+            var r = rowOf[p.id], a = p.attrs, from = a.src || {};
             if (!r) return;
             var hasBreast = [1, 2, 3].some(function (i) { return /^(cancer_sein|breast_cancer)$/.test(r['Disease' + i] || ''); });
             // diseases already in the table: the same text applied twice adds nothing
@@ -3662,9 +3836,9 @@
                 return String(d.year - yob - (d.month && bm && (d.month < bm || (d.month === bm && d.day && bd && d.day < bd)) ? 1 : 0));
             };
             a.diseases.forEach(function (d) {
-                if (d.recent && d.age == null && !d.year && !a.deceased) d.age = a.age != null ? a.age : (r.Age ? r.Age : null);   // "just diagnosed": today's age (D30)
-                if (d.cause && d.age == null && a.deathAge != null) d.age = a.deathAge;   // "né en 1948, décédé en 2010 d'un cancer" (D1)
-                var dAge = d.age != null ? String(d.age) : yearAge(d);
+                if (d.recent && d.age == null && !d.year && !a.deceased) { d.age = a.age != null ? a.age : (r.Age ? r.Age : null); if (d.src && a.age != null) d.src = d.src.concat(from.age || []); }   // "just diagnosed": today's age (D30)
+                if (d.cause && d.age == null && a.deathAge != null) { d.age = a.deathAge; if (d.src) d.src = d.src.concat(from.deathAge || from.deathYear || []); }   // "né en 1948, décédé en 2010 d'un cancer" (D1)
+                var read = d.src || [], dAge = d.age != null ? String(d.age) : yearAge(d);
                 // the same text applied twice: a disease already there with the same age is not added again (D4)
                 if (d.cancer === 'breast' || d.cancer === 'breast2') {
                     for (var b = 0; b < before.length; b++) {
@@ -3678,7 +3852,7 @@
                 // D16: a third breast cancer (the table has two): in the comment, "cancer sein (60 ans)"
                 if (id === 'breast2' && [1, 2, 3].some(function (i) { return r['Disease' + i] === value; })) {
                     var third = show(cancerKey('breast')) + (age ? ' (' + ageText(age) + ')' : '');
-                    if (String(r.comment || '').split(/\s*,\s*/).indexOf(third) < 0) { r.comment = (r.comment ? r.comment + ', ' : '') + third; note(r, third); }
+                    if (String(r.comment || '').split(/\s*,\s*/).indexOf(third) < 0) { r.comment = (r.comment ? r.comment + ', ' : '') + third; note(r, third, read); }
                     return;
                 }
                 var label = (id ? show(value) : d.label) + (age ? ' (' + ageText(age) + ')' : '');
@@ -3686,12 +3860,12 @@
                     if (before[i].value === value && (before[i].age === age || before[i].age === '' || age === '')) { before.splice(i, 1); return; }
                 }
                 for (var j = 1; j <= 3; j++) {
-                    if (!r['Disease' + j]) { r['Disease' + j] = value; r['Age' + j] = age; note(r, label); return; }
+                    if (!r['Disease' + j]) { r['Disease' + j] = value; r['Age' + j] = age; note(r, label, read); return; }
                 }
                 r.comment = (r.comment ? r.comment + ', ' : '') + d.label + (age ? ' (' + ageText(age) + ')' : '');
-                note(r, label);
+                note(r, label, read);
             });
-            if (a.civil && !r.civil_name) { r.civil_name = a.civil; note(r, a.civil); }
+            if (a.civil && !r.civil_name) { r.civil_name = a.civil; note(r, a.civil, placeOfName(a.civil, p.at && p.at.length ? p.at[0][0] : null)); }
             // HPO signs (parseFamilyText with the phenotype engine): in the person's phenotype, as the Phénotype HPO window
             // records them, and always visible in the table:
             //  - a sign present goes into the first free column Pathologie 1..3, pinned (on the drawing, and the window keeps
@@ -3722,14 +3896,14 @@
                 var said = String(t(present ? 'ft_hpo' : 'ft_hpoNot', present ? '{label} (HPO)' : 'pas de {label} (HPO)')).replace('{label}', function () { return shown; });
                 var had = String(r.comment || '').split(/\s*,\s*/).indexOf(said) >= 0 || (said.indexOf(',') >= 0 && String(r.comment || '').indexOf(said) >= 0);   // "Petit nez court, triangulaire (HPO)"
                 if (present && !pin && !had && !covered) r.comment = (r.comment ? r.comment + ', ' : '') + said;
-                note(r, said);
+                note(r, said, [[sp.start, sp.end]]);
             });
             // "BRCA2+": in the comment (the table has no column for it; the CanRisk test type is not said);
             // "AVP", "sigmoïdectomie pour inflammation (53)": there too
             (a.genes || []).concat(a.notes || []).forEach(function (g) {
                 var has = String(r.comment || '').split(/\s*,\s*/).indexOf(g) >= 0 || (g.indexOf(',') >= 0 && String(r.comment || '').indexOf(g) >= 0);
                 if (!has) r.comment = (r.comment ? r.comment + ', ' : '') + g;
-                if (!has) note(r, g);
+                if (!has) note(r, g, from['=' + g]);
             });
             // "né le 14/03/1960": date of birth, year of birth and age today
             var dated = false;
@@ -3744,26 +3918,26 @@
                     r.Age = String(exact);
                     bornNote += ' (' + ageText(exact) + ')';
                 }
-                note(r, bornNote);
+                note(r, bornNote, placeOfDate(a.dbirth, a.yob));
             }
             // "né en 1972"; "décédée en 1950, vers 40 ans": born about 1910
             var byear = a.yob != null ? a.yob : (a.deathYear != null && a.deathAge != null ? a.deathYear - a.deathAge : null);
             if (!dated && byear != null && !(born && r === index) && !r.Yob) {
                 r.Yob = String(byear);
-                if (a.yob != null) note(r, String(t('ft_bornIn', 'né(e) en {year}')).replace('{year}', byear));
+                if (a.yob != null) note(r, String(t('ft_bornIn', 'né(e) en {year}')).replace('{year}', byear), from.yob);
             }
             var already = a.deceased && String(r.Deceased) === '1' && (a.deathAge == null || String(r.Age) === String(a.deathAge));
             if (already) { /* the same text applied twice: nothing to say */ }
             else if (a.deceased) {
                 r.Deceased = '1';
                 if (a.deathAge != null) r.Age = String(a.deathAge);
-                note(r, t('ft_deceased', 'décédé(e)') + (a.deathAge != null ? ' (' + ageText(a.deathAge) + ')' : '') + (a.deathYear != null ? ' ' + String(t('ft_inYear', 'en {year}')).replace('{year}', a.deathYear) : ''));
+                note(r, t('ft_deceased', 'décédé(e)') + (a.deathAge != null ? ' (' + ageText(a.deathAge) + ')' : '') + (a.deathYear != null ? ' ' + String(t('ft_inYear', 'en {year}')).replace('{year}', a.deathYear) : ''), (from.deceased || []).concat(a.deathAge != null && from.deathAge || [], a.deathYear != null && from.deathYear || []));
             } else if (a.age != null && !(born && r === index) && String(r.Age) === String(a.age) && String(r.Deceased) !== '1') {
                 /* the same age already in the table: nothing to say */
             } else if (a.age != null && !(born && r === index)) {   // the date of birth gives the age
                 r.Age = String(a.age);
                 if (!r.Yob || a.yob == null) r.Yob = String(year - a.age);
-                note(r, ageText(a.age));
+                note(r, ageText(a.age), from.age);
             } else if (a.yob != null && !(born && r === index) && !r.Age) {
                 r.Age = String(year - a.yob);
             }
@@ -3774,6 +3948,7 @@
         // A couple ("le couple a eu…", "les parents…"): the rows once, children of both.
         // D11: "une MFIU à 26 SA (fœtus féminin)": MFIU rows, option MFIU (drawn as Bennett's stillbirth), the term in the comment
         // D12: "enceinte de 14 SA": a Grossesse row, option Grossesse, the term in the comment
+        var f_at = {};                                    // where each loss or pregnancy is said
         [['miscarriages', 'miscarriage', 'FCS'], ['terminations', 'termination', 'IMG'], ['stillbirths', 'stillbirth', 'MFIU'], ['pregnancies', 'pregnancy', 'Grossesse']].forEach(function (kind) {
             parsed.persons.forEach(function (p) {
                 var r = rowOf[p.id], v = p.attrs[kind[0]], n = Array.isArray(v) ? v.length : v || 0;
@@ -3784,21 +3959,24 @@
                 // "New partner for this pregnancy": not the father of the children before
                 if (kind[0] === 'pregnancies' && parsed.newPartner && r === index && mate && obj.some(function (x) { return x.Option !== opt && (String(x.FathID) === String(mate.IndivID) || String(x.MothID) === String(mate.IndivID)); }))
                     mate = partnerOf(r, mate.IndivID, String(t('ft_otherPartnerOf', 'Autre conjoint(e) de {name}')).replace('{name}', r.Name || r.IndivID));
+                var from = p.attrs.src || {};
                 for (var i = already; i < n && mate; i++) {
+                    var lossAt = (Array.isArray(v) && v[i] && v[i].src) || from[kind[0]] || [];
                     var it = Array.isArray(v) ? v[i] : 'U', sex = it && typeof it === 'object' ? it.sex : it;
                     var f = childOf(r, mate, named, sex);
                     f.Name = named + (i ? i + 1 : '');
                     f.Option = opt;
                     if (it && typeof it === 'object' && it.term != null) {
                         f.comment = it.term + ' ' + t('stillbirth_term', 'SA');
-                        note(f, f.comment);
+                        note(f, f.comment, lossAt);
                     }
-                    if (it && it.reason) { f.comment = (f.comment ? f.comment + ', ' : '') + it.reason; note(f, it.reason); }      // D33: the reason of a termination
+                    if (it && it.reason) { f.comment = (f.comment ? f.comment + ', ' : '') + it.reason; note(f, it.reason, lossAt); }      // D33: the reason of a termination
                     if (it && it.fetusSex) {                  // the row stays of unknown sex, as the tool draws a pregnancy
                         var fs1 = t(it.fetusSex === 'M' ? 'ft_fetusM' : 'ft_fetusF', it.fetusSex === 'M' ? 'fœtus masculin' : 'fœtus féminin');
-                        f.comment = (f.comment ? f.comment + ', ' : '') + fs1; note(f, fs1);
+                        f.comment = (f.comment ? f.comment + ', ' : '') + fs1; note(f, fs1, lossAt);
                     }
-                    if (it && it.diseases) it.diseases.slice(0, 3).forEach(function (x, q) { f['Disease' + (q + 1)] = x; f['Age' + (q + 1)] = ''; note(f, x); });
+                    if (it && it.diseases) it.diseases.slice(0, 3).forEach(function (x, q) { f['Disease' + (q + 1)] = x; f['Age' + (q + 1)] = ''; note(f, x, placeOfName(x)); });
+                    f_at[f.IndivID] = lossAt;
                 }
             });
         });
@@ -3807,15 +3985,15 @@
             var r = rowOf[p.id];
             if (!r || !p.attrs.adopted || r.Option) return;
             r.Option = t('adopted_in', 'Adopté');
-            note(r, t('ft_adopted', 'adopté(e)'));
+            note(r, t('ft_adopted', 'adopté(e)'), (p.attrs.src || {}).adopted);
         });
         // twins: the Option column ("JumMZ" / "JumDZ"); identical twins have the same sex
-        var twinRows = {};
+        var twinRows = {}, twinAt = {};
         parsed.persons.forEach(function (p) {
             var r = rowOf[p.id];
             if (!r || !p.twin) return;
             (twinRows[p.twin.id] = twinRows[p.twin.id] || { zyg: p.twin.zyg, rows: [] });
-            if (twinRows[p.twin.id].rows.indexOf(r) < 0) twinRows[p.twin.id].rows.push(r);
+            if (twinRows[p.twin.id].rows.indexOf(r) < 0) { twinRows[p.twin.id].rows.push(r); twinAt[r.IndivID] = p.at; }
         });
         Object.keys(twinRows).forEach(function (k) {
             var g = twinRows[k];
@@ -3827,12 +4005,26 @@
             g.rows.forEach(function (r) {
                 if (r.Option) return;
                 r.Option = label;
-                note(r, String(t(zyg === 'MZ' ? 'ft_mztwin' : 'ft_dztwin', zyg === 'MZ' ? 'jumeau/jumelle monozygote' : 'jumeau/jumelle dizygote')));
+                note(r, String(t(zyg === 'MZ' ? 'ft_mztwin' : 'ft_dztwin', zyg === 'MZ' ? 'jumeau/jumelle monozygote' : 'jumeau/jumelle dizygote')), twinAt[r.IndivID]);
             });
         });
 
         var lines = touched.map(function (r) {
-            return { name: r.Name || ('Id. ' + r.IndivID), isNew: !!created[r.IndivID], details: details[r.IndivID] || [] };
+            var said = f_at[r.IndivID] || [], n = (details[r.IndivID] || []).length, from = sources[r.IndivID] || [];
+            parsed.persons.forEach(function (p) { if (rowOf[p.id] === r) said = said.concat(p.at || []); });
+            for (var i = 0; i < n; i++) from[i] = from[i] || [];
+            return { name: r.Name || ('Id. ' + r.IndivID), isNew: !!created[r.IndivID], details: details[r.IndivID] || [], sources: from, at: said };
+        });
+        // the passages not added, found again in the text (a line break there is a space here)
+        unhandled = unhandled.map(function (u) {
+            var words = String(u.text || '').trim().split(/\s+/).map(function (w) { return w.replace(/[.*+?^${}()|[\]\\\/]/g, '\\$&'); }).join('\\s+');
+            var re = words && new RegExp(words, 'g'), m = null;
+            if (re && u.reason === 'hpo') re.lastIndex = u.at || 0;
+            if (re) m = re.exec(src);
+            var out = {};
+            for (var k in u) out[k] = u[k];
+            out.places = m ? [[m.index, m.index + m[0].length]] : [];
+            return out;
         });
         return { rows: obj, lines: lines, unhandled: unhandled };
     }

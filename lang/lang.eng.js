@@ -109,6 +109,8 @@ var lang = {
     freeTextPreview:"Check before adding (nothing has changed yet):",
     freeTextDone:"Added to the pedigree.",
     freeTextNew:"new",
+    freeTextSee:"See these words in the text",
+    freeTextSeeHint:"Click an item to see where it comes from in the text.",
     ft_reason_side:"paternal or maternal side?",
     ft_reason_sex:"sex to be given",
     ft_reason_sibship:"more brothers and sisters named than counted: is the index case one of them?",
