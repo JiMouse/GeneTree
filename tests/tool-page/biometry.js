@@ -35,13 +35,13 @@ const FORMS = [
   const plain = (o) => JSON.parse(JSON.stringify(o, (k, v) => v === undefined ? null : v));
   const saved = JSON.parse(fs.readFileSync(FIXTURE, 'utf8'));
 
-  await test('1. height, weight, BMI before 2 years: the values of WHO, every age to 0.02 SD, from -3 to +3 SD', async () => {
+  await test('1. height, weight, BMI before 2 years, head circumference (WHO chosen): the values of WHO, every age to 0.02 SD, from -3 to +3 SD', async () => {
     const who = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/who-growth.json'), 'utf8'));
     let n = 0;
-    for (const key of ['height_days', 'height_months', 'weight_days', 'weight_months', 'bmi_days'])
+    for (const key of ['height_days', 'height_months', 'weight_days', 'weight_months', 'bmi_days', 'hc_days'])
       for (const sex of ['M', 'F']) for (const [age, l, m, s] of who[key][sex]) for (const z of [-3, -2, 0, 2, 3]) {
         const table = key.split('_')[0], v = m * Math.pow(1 + l * s * z, 1 / l);
-        const got = B.computeSD(B.REFS[table][sex], age / (/days/.test(key) ? 365.25 : 12), v); n++;
+        const got = B.computeSD((table === 'hc' ? B.HC_REFS.who : B.REFS[table])[sex], age / (/days/.test(key) ? 365.25 : 12), v); n++;
         assert.ok(Math.abs(got - z) < 0.02, `${key} ${sex} ${age}: ${got} instead of ${z}`);
       }
     assert.ok(n > 1000, n);
@@ -70,6 +70,25 @@ const FORMS = [
       for (const z of [-3, 0, 3]) assert.ok(Math.abs(B.computeSD(B.REFS.hc[sex], age, m * (1 + z * s)) - z) < 0.01, sex + age);
     for (const sex of ['M', 'F']) for (let a = 1; a < 18; a += 0.25)
       assert.ok(Math.abs(B.computeSD(B.REFS.hc[sex], a, 50) - B.computeSD(B.REFS.hc[sex], a + 0.25, 50)) < 1, sex + a);
+  });
+
+  await test('1c2. the reference of the head circumference: Dutch by default, WHO to 5 years, named in the text', async () => {
+    const f = (hcRef, dateConsult) => ({ sex: 'M', dob: '2026-01-15', dateConsult: dateConsult || '2026-10-15', hc: '42', hcRef });
+    const text = (x, lang) => B.clinicalText(x, B.compute(x), lang);
+    assert.strictEqual(text(f(), 'fr'), 'Le périmètre crânien est mesuré à 42 cm (-2.8 ds, référence néerlandaise 1997).');
+    assert.strictEqual(text(f('who'), 'fr'), 'Le périmètre crânien est mesuré à 42 cm (-2.4 ds, référence OMS).');
+    assert.strictEqual(text(f('who'), 'en'), 'Head circumference is 42 cm (-2.4 SD, WHO reference).');
+    assert.strictEqual(B.compute(f('unknown')).hcSD, B.compute(f('nl')).hcSD);
+    // WHO stops at 5 years: no score, and none of the other reference in its place
+    assert.strictEqual(B.compute(f('who', '2031-06-15')).hcSD, null);
+    assert.strictEqual(text(f('who', '2031-06-15'), 'fr'), 'Le périmètre crânien est mesuré à 42 cm.');
+    assert.ok(B.compute(f('who', '2031-01-15')).hcSD < -5);
+    // tool.html reads REFS.hc: always the default
+    assert.ok(B.REFS.hc.M === B.HC_REFS.nl.M && B.REFS.hc.F === B.HC_REFS.nl.F);
+    for (const ref of Object.values(B.HC_REFS)) assert.ok(ref.M.length && ref.F.length && ref.name.fr && ref.name.en && ref.years);
+    // nothing else depends on it
+    const a = { ...FORMS[1], hcRef: 'nl' }, b = { ...FORMS[1], hcRef: 'who' }, ra = B.compute(a), rb = B.compute(b);
+    for (const k in ra) if (k !== 'hcSD') assert.deepStrictEqual(rb[k], ra[k], k);
   });
 
   await test('1d. a microcephaly at 9 months is seen; the BMI of a boy does not jump at 12 years', async () => {
@@ -209,6 +228,33 @@ const FORMS = [
       await ctx.close();
     });
 
+    await test('7. the reference of the head circumference: score, curve and text follow; WHO after 5 years said; Clear goes back', async () => {
+      const { ctx, p, errors } = await open('fr');
+      const on = () => p.getAttribute('[data-hcref].bio-on', 'data-hcref');
+      const top = () => p.evaluate(() => [...document.querySelectorAll('#bio_svg .tick text')].map(t => t.textContent).includes('18'));
+      await p.fill('#bio_dob', '2026-01-15'); await p.fill('#bio_dateConsult', '2026-10-15'); await p.fill('#bio_hc', '42');
+      await p.click('.bio-tabs [data-chart="hc"]');
+      assert.strictEqual(await on(), 'nl');
+      assert.ok(await top());
+      assert.match(await p.textContent('#bio_hc_sd'), /-2\.8/);
+      await p.click('[data-hcref="who"]');
+      assert.strictEqual(await on(), 'who');
+      assert.match(await p.textContent('#bio_hc_sd'), /-2\.4/);
+      assert.match(await p.textContent('#bio_text'), /référence OMS/);
+      assert.ok(!(await top()), 'the curve of WHO stops at 5 years');
+      assert.strictEqual(await p.locator('#bio_svg circle.bio-point').count(), 1);
+      assert.strictEqual(await p.textContent('#bio_nohc'), '');
+      await p.fill('#bio_dob', '2016-01-15');
+      assert.match(await p.textContent('#bio_nohc'), /5 ans/);
+      assert.strictEqual(await p.textContent('#bio_hc_sd'), '');
+      assert.strictEqual(await p.locator('#bio_svg circle.bio-point').count(), 0);
+      await p.click('#bio_reset');
+      assert.strictEqual(await on(), 'nl');
+      assert.deepStrictEqual(errors, []);
+      await p.setViewportSize({ width: 390, height: 900 });
+      assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), 'on a phone');
+      await ctx.close();
+    });
     await browser.close();
   }
 

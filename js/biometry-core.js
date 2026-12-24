@@ -3,6 +3,7 @@
 // Before birth: js/biometry-prenatal.js.
 //
 //   GTBio.REFS.height|weight|bmi|hc .M|.F   [{age, mean, sd, l}…] (years, cm / kg / kg/m²)
+//   GTBio.HC_REFS.nl|who                     the references offered for the head circumference (form.hcRef): .M, .F, .name
 //   GTBio.computeSD(table, age, value)       standard deviation score, the reference interpolated linearly; null out of its ages
 //   GTBio.valueAt(reference, z)              the measurement at z SD (GTBio.interpolate gives the reference at an age)
 //   GTBio.calcAge(dob, date)                 {years, months, decimal} from two dates "yyyy-mm-dd"
@@ -23,7 +24,7 @@
 	// BMI: WHO 2006 before 2 years, IOTF 2012 from 2 to 18 years (as in the French carnet de santé).
 	// Head circumference: Dutch growth study of 1997, 0 to 18 years. The French curves of 2018 are patented; of the open
 	// references, this one is the nearest to them to 5 years (Bergerat et al., Lancet Reg Health Eur 2021;5:100114: the
-	// WHO medians are 0.6 SD under the heads of French children).
+	// WHO medians are 0.6 SD under the heads of French children). The page also offers WHO, to 5 years.
 	// [age in years, median, SD at the median, L if the distribution is skewed]. Written by scripts/build-growth.mjs from
 	// the files of the authors: do not edit by hand.
 
@@ -224,6 +225,55 @@
 		[1.8344, 15.478, 1.3274, -0.5697], [1.9165, 15.438, 1.3215, -0.5846], [1.9986, 15.405, 1.3164, -0.5989]
 	];
 
+	var WHO_HC_M = [
+		[0, 34.462, 1.2703], [0.0027, 34.562, 1.2636], [0.0055, 34.662, 1.2565], [0.0082, 34.763, 1.2497],
+		[0.011, 34.863, 1.2425], [0.0137, 34.963, 1.2352], [0.0164, 35.063, 1.2283], [0.0192, 35.163, 1.2209],
+		[0.0219, 35.264, 1.2134], [0.0246, 35.364, 1.2063], [0.0274, 35.464, 1.1987], [0.0301, 35.564, 1.1914],
+		[0.0329, 35.664, 1.1837], [0.0356, 35.765, 1.1759], [0.0383, 35.865, 1.1685], [0.0575, 36.522, 1.1676],
+		[0.0767, 37.093, 1.1677], [0.0958, 37.601, 1.1683], [0.115, 38.061, 1.1692], [0.1342, 38.482, 1.1702],
+		[0.1533, 38.872, 1.1716], [0.1725, 39.237, 1.1732], [0.1916, 39.58, 1.1751], [0.2108, 39.903, 1.1771],
+		[0.23, 40.21, 1.1793], [0.2491, 40.501, 1.1818], [0.2875, 41.044, 1.1874], [0.3258, 41.539, 1.193],
+		[0.3641, 41.994, 1.1989], [0.4025, 42.411, 1.2049], [0.4408, 42.796, 1.2111], [0.4791, 43.15, 1.2172],
+		[0.501, 43.339, 1.2209], [0.5832, 43.979, 1.2332], [0.668, 44.538, 1.2453], [0.7502, 45.001, 1.2564],
+		[0.8323, 45.4, 1.2667], [0.9172, 45.759, 1.2762], [0.9993, 46.064, 1.2847], [1.0842, 46.342, 1.2925],
+		[1.1663, 46.583, 1.3001], [1.2512, 46.809, 1.3069], [1.3333, 47.009, 1.3139], [1.4155, 47.194, 1.32],
+		[1.5003, 47.372, 1.3264], [1.5825, 47.534, 1.3324], [1.6674, 47.693, 1.3383], [1.7495, 47.84, 1.3443],
+		[1.8344, 47.985, 1.3503], [1.9165, 48.12, 1.3555], [1.9986, 48.249, 1.3611], [2.0014, 48.254, 1.3612],
+		[2.0835, 48.378, 1.3667], [2.1656, 48.497, 1.3725], [2.2505, 48.616, 1.3778], [2.3326, 48.725, 1.3828],
+		[2.4175, 48.834, 1.3884], [2.4997, 48.935, 1.3932], [2.5845, 49.034, 1.398], [2.6667, 49.126, 1.4025],
+		[2.7488, 49.214, 1.407], [2.8337, 49.301, 1.4115], [2.9158, 49.382, 1.4158], [3.0007, 49.462, 1.4201],
+		[3.0828, 49.536, 1.4242], [3.1677, 49.61, 1.4278], [3.2498, 49.679, 1.4317], [3.3347, 49.748, 1.4357],
+		[3.4168, 49.812, 1.4391], [3.499, 49.874, 1.4428], [3.5838, 49.936, 1.4461], [3.666, 49.994, 1.4493],
+		[3.7509, 50.052, 1.453], [3.833, 50.106, 1.4561], [3.9179, 50.161, 1.4592], [4, 50.212, 1.4622],
+		[4.0821, 50.261, 1.4651], [4.167, 50.311, 1.4681], [4.2491, 50.357, 1.4709], [4.334, 50.404, 1.4738],
+		[4.4162, 50.449, 1.4766], [4.501, 50.493, 1.4794], [4.5832, 50.535, 1.4817], [4.668, 50.578, 1.4845],
+		[4.7502, 50.618, 1.4872], [4.8323, 50.658, 1.4894], [4.9172, 50.699, 1.4921], [4.9993, 50.737, 1.4942]
+	];
+	var WHO_HC_F = [
+		[0, 33.879, 1.1844], [0.0027, 33.975, 1.182], [0.0055, 34.071, 1.1792], [0.0082, 34.168, 1.1767],
+		[0.011, 34.264, 1.1739], [0.0137, 34.36, 1.1713], [0.0164, 34.457, 1.1684], [0.0192, 34.553, 1.1658],
+		[0.0219, 34.649, 1.1628], [0.0246, 34.746, 1.1602], [0.0274, 34.842, 1.1571], [0.0301, 34.938, 1.1544],
+		[0.0329, 35.035, 1.1512], [0.0356, 35.131, 1.1484], [0.0383, 35.227, 1.1452], [0.0575, 35.843, 1.1581],
+		[0.0767, 36.376, 1.1695], [0.0958, 36.847, 1.1798], [0.115, 37.271, 1.1893], [0.1342, 37.658, 1.1983],
+		[0.1533, 38.017, 1.2063], [0.1725, 38.352, 1.2142], [0.1916, 38.667, 1.2211], [0.2108, 38.966, 1.2282],
+		[0.23, 39.25, 1.2348], [0.2491, 39.521, 1.241], [0.2875, 40.028, 1.2529], [0.3258, 40.495, 1.2638],
+		[0.3641, 40.924, 1.2736], [0.4025, 41.32, 1.283], [0.4408, 41.686, 1.2914], [0.4791, 42.025, 1.299],
+		[0.501, 42.208, 1.303], [0.5832, 42.828, 1.317], [0.668, 43.375, 1.3286], [0.7502, 43.831, 1.3382],
+		[0.8323, 44.227, 1.3463], [0.9172, 44.587, 1.3532], [0.9993, 44.894, 1.3589], [1.0842, 45.178, 1.3639],
+		[1.1663, 45.425, 1.3682], [1.2512, 45.658, 1.372], [1.3333, 45.865, 1.3755], [1.4155, 46.057, 1.3785],
+		[1.5003, 46.243, 1.3813], [1.5825, 46.413, 1.3841], [1.6674, 46.581, 1.3867], [1.7495, 46.737, 1.389],
+		[1.8344, 46.893, 1.3913], [1.9165, 47.039, 1.3933], [1.9986, 47.18, 1.3956], [2.0014, 47.184, 1.3952],
+		[2.0835, 47.321, 1.3974], [2.1656, 47.452, 1.3994], [2.2505, 47.583, 1.4013], [2.3326, 47.703, 1.403],
+		[2.4175, 47.823, 1.4046], [2.4997, 47.934, 1.4059], [2.5845, 48.042, 1.4072], [2.6667, 48.143, 1.4087],
+		[2.7488, 48.239, 1.4096], [2.8337, 48.335, 1.4109], [2.9158, 48.423, 1.412], [3.0007, 48.511, 1.4126],
+		[3.0828, 48.592, 1.4135], [3.1677, 48.673, 1.4144], [3.2498, 48.749, 1.4152], [3.3347, 48.824, 1.4159],
+		[3.4168, 48.894, 1.4165], [3.499, 48.962, 1.417], [3.5838, 49.03, 1.4175], [3.666, 49.093, 1.4178],
+		[3.7509, 49.157, 1.4187], [3.833, 49.216, 1.4189], [3.9179, 49.276, 1.4191], [4, 49.332, 1.4198],
+		[4.0821, 49.387, 1.4199], [4.167, 49.442, 1.4205], [4.2491, 49.494, 1.4205], [4.334, 49.547, 1.421],
+		[4.4162, 49.597, 1.4214], [4.501, 49.647, 1.4214], [4.5832, 49.695, 1.4218], [4.668, 49.743, 1.4221],
+		[4.7502, 49.789, 1.422], [4.8323, 49.834, 1.4222], [4.9172, 49.879, 1.4226], [4.9993, 49.922, 1.4228]
+	];
+
 	var IOTF_BMI_M = [
 		[2, 16.482, 1.3103, -0.624], [2.5, 16.237, 1.2845, -0.758], [3, 16.019, 1.2642, -0.888],
 		[3.5, 15.831, 1.2514, -1.012], [4, 15.676, 1.2491, -1.13], [4.5, 15.55, 1.2606, -1.24],
@@ -299,6 +349,15 @@
 		bmi:    {M: rows(WHO_BMI_M, true).concat(rows(IOTF_BMI_M)), F: rows(WHO_BMI_F, true).concat(rows(IOTF_BMI_F))},
 		hc:     {M: rows(NL_HC_M), F: rows(NL_HC_F)}
 	};
+	// The head circumference has a choice of references (form.hcRef; the first one by default, the one of REFS.hc). A new
+	// one, such as the French curves of 2018 once their authors allow it: its table here, its names, its last age if it
+	// stops before 18 years ("until": no score from there).
+	var HC_REFS = {
+		nl: {M: REFS.hc.M, F: REFS.hc.F, years: 18, name: {fr: 'référence néerlandaise 1997', en: 'Dutch 1997 reference'}},
+		who: {M: rows(WHO_HC_M), F: rows(WHO_HC_F), years: 5, until: 5 + 1 / 12, name: {fr: 'référence OMS', en: 'WHO reference'}}
+	};
+	function hcReference(key) { return HC_REFS[key] || HC_REFS.nl; }
+	for (var key in HC_REFS) if (HC_REFS[key].until) HC_REFS[key].M.until = HC_REFS[key].F.until = HC_REFS[key].until;
 	// no score from this age (years); the height and the head of an adult are compared with the last age
 	var UNTIL = {weight: 10 + 1 / 12, bmi: 19};
 	['M', 'F'].forEach(function (s) { for (var k in UNTIL) REFS[k][s].until = UNTIL[k]; });
@@ -419,6 +478,7 @@
 		var h = num(form.height), w = num(form.weight), hc = num(form.hc);
 		var sex = form.sex === 'F' ? 'F' : 'M';
 		var sd = function (kind, v) { return ageDecimal != null && v ? computeSD(REFS[kind][sex], ageDecimal, v) : null; };
+		var hcSD = ageDecimal != null && hc ? computeSD(hcReference(form.hcRef)[sex], ageDecimal, hc) : null;
 		var bmi = calcBMI(w, h);
 		var tmp = calcTMP(num(form.fatherHeight), num(form.motherHeight), sex);
 		var ws = num(form.wingspan);
@@ -426,7 +486,7 @@
 		var prevAge = form.prevDate && form.dob ? calcAge(form.dob, form.prevDate) : null;
 		return {
 			ageDecimal: ageDecimal, ageYears: age ? age.years : null, ageMonths: age ? age.months : null,
-			heightSD: sd('height', h), weightSD: sd('weight', w), hcSD: sd('hc', hc), bmiSD: sd('bmi', bmi),
+			heightSD: sd('height', h), weightSD: sd('weight', w), hcSD: hcSD, bmiSD: sd('bmi', bmi),
 			bmiGrade: bmiGrade(sex, ageDecimal, bmi),
 			bmi: bmi, bsa: calcBSA(h, w),
 			tmp: tmp ? tmp.tmp : null, tmpRange: tmp ? tmp.range : null,
@@ -462,9 +522,12 @@
 				  'weight is ' + form.weight + ' kg' + inBrackets(results.weightSD) + ', ' +
 				  'BMI is ' + bmi + ' kg/m²' + inBrackets(results.bmiSD) + '.');
 		}
+		// the reference is named: the score depends on it. Without a score (WHO after 5 years) the measurement alone
+		if (form.hc && results.hcSD === null)
+			lines.push(isFr ? 'Le périmètre crânien est mesuré à ' + form.hc + ' cm.' : 'Head circumference is ' + form.hc + ' cm.');
 		if (form.hc && results.hcSD !== null)
-			lines.push(isFr ? 'Le périmètre crânien est mesuré à ' + form.hc + ' cm (' + sdStr(results.hcSD) + ').'
-			                : 'Head circumference is ' + form.hc + ' cm (' + sdStr(results.hcSD) + ').');
+			lines.push(isFr ? 'Le périmètre crânien est mesuré à ' + form.hc + ' cm (' + sdStr(results.hcSD) + ', ' + hcReference(form.hcRef).name.fr + ').'
+			                : 'Head circumference is ' + form.hc + ' cm (' + sdStr(results.hcSD) + ', ' + hcReference(form.hcRef).name.en + ').');
 		if (form.sittingHeight && form.height) {
 			var ratio = (form.sittingHeight / form.height).toFixed(2), seg = (form.height - form.sittingHeight).toFixed(1);
 			lines.push(isFr ? 'La taille assis est de ' + form.sittingHeight + ' cm (ratio TA/T = ' + ratio + ', segment inférieur = ' + seg + ' cm).'
@@ -495,7 +558,7 @@
 	}
 
 	return {
-		REFS: REFS, interpolate: interpolate, valueAt: valueAt, computeSD: computeSD, formatSD: formatSD,
+		REFS: REFS, HC_REFS: HC_REFS, hcReference: hcReference, interpolate: interpolate, valueAt: valueAt, computeSD: computeSD, formatSD: formatSD,
 		calcTMP: calcTMP, calcBSA: calcBSA, calcBMI: calcBMI, bmiGrade: bmiGrade, calcVelocity: calcVelocity,
 		calcSegments: calcSegments, footLengthToShoeSize: footLengthToShoeSize, calcAge: calcAge,
 		compute: compute, clinicalText: clinicalText

@@ -62,7 +62,13 @@
 			chartHC: "PC",
 			postnatal: "Enfant",
 			prenatal: "Prénatal (échographie)",
-			references: "Références : taille, OMS (2006 et 2007 ; mesure couchée avant 2 ans, debout ensuite) ; poids, OMS (jusqu'à 10 ans) ; IMC, OMS avant 2 ans, puis IOTF 2012, comme le carnet de santé ; PC, étude néerlandaise de 1997 (Fredriks et al.), la plus proche des enfants français parmi les références libres. Adultes : taille comparée à 19 ans, PC à 18 ans.",
+			references: "Références : taille, OMS (2006 et 2007 ; mesure couchée avant 2 ans, debout ensuite) ; poids, OMS (jusqu'à 10 ans) ; IMC, OMS avant 2 ans, puis IOTF 2012, comme le carnet de santé ; PC, étude néerlandaise de 1997 (Fredriks et al.), la plus proche des enfants français parmi les références libres, ou OMS (0 à 5 ans) au choix. Adultes : taille comparée à 19 ans, PC à 18 ans.",
+			hcRef: "Référence du PC",
+			ref_nl: "Pays-Bas 1997",
+			ref_who: "OMS",
+			refHint_nl: "Europe de l'Ouest, 0 à 18 ans. Par défaut.",
+			refHint_who: "Internationale, 0 à 5 ans. Chez les enfants français, ses médianes sont environ 0,6 DS trop basses.",
+			noHC: "L'OMS s'arrête à 5 ans : choisir Pays-Bas 1997",
 			gradeOver: "surpoids (IOTF)",
 			gradeObese: "obésité (IOTF)",
 			noWeight: "L'OMS ne donne pas de référence de poids après 10 ans : voir l'IMC",
@@ -130,7 +136,13 @@
 			chartHC: "Head circ.",
 			postnatal: "Child",
 			prenatal: "Prenatal (ultrasound)",
-			references: "References: height, WHO (2006 and 2007; lying down before 2 years, standing after); weight, WHO (to 10 years); BMI, WHO before 2 years, then IOTF 2012, as in the French health booklet; HC, Dutch study of 1997 (Fredriks et al.), the nearest to French children among the open references. Adults: height compared with 19 years, HC with 18 years.",
+			references: "References: height, WHO (2006 and 2007; lying down before 2 years, standing after); weight, WHO (to 10 years); BMI, WHO before 2 years, then IOTF 2012, as in the French health booklet; HC, Dutch study of 1997 (Fredriks et al.), the nearest to French children among the open references, or WHO (0 to 5 years) as chosen. Adults: height compared with 19 years, HC with 18 years.",
+			hcRef: "HC reference",
+			ref_nl: "Netherlands 1997",
+			ref_who: "WHO",
+			refHint_nl: "Western Europe, 0 to 18 years. Default.",
+			refHint_who: "International, 0 to 5 years. In French children its medians are about 0.6 SD too low.",
+			noHC: "WHO stops at 5 years: choose Netherlands 1997",
 			gradeOver: "overweight (IOTF)",
 			gradeObese: "obesity (IOTF)",
 			noWeight: "WHO gives no weight reference after 10 years: see the BMI",
@@ -156,7 +168,7 @@
 		return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
 	}
 	function reset() {
-		form = {sex: 'M', menarche: false};
+		form = {sex: 'M', menarche: false, hcRef: 'nl'};		// the reference goes with the child: back to the default too
 		FIELDS.forEach(function (f) { form[f] = ''; });
 		form.dateConsult = today();
 	}
@@ -207,6 +219,24 @@
 		else build();
 	}
 
+	// the reference of the head circumference, under its field
+	function hcChoice(left) {
+		var row = el('div', 'bio-row bio-refrow'), label = el('span', 'bio-reflabel', T('hcRef')), seg = el('div', 'bio-seg');
+		label.id = 'bio_hcref_label';
+		seg.setAttribute('role', 'group'); seg.setAttribute('aria-labelledby', label.id);
+		Object.keys(GTBio.HC_REFS).forEach(function (k) {
+			var b = el('button', 'bio-seg-btn bio-small' + (form.hcRef === k ? ' bio-on' : ''), T('ref_' + k));
+			b.type = 'button'; b.setAttribute('data-hcref', k); b.title = T('refHint_' + k);
+			b.setAttribute('aria-pressed', form.hcRef === k ? 'true' : 'false');
+			b.addEventListener('click', function () { form.hcRef = k; build(); });
+			seg.appendChild(b);
+		});
+		row.appendChild(label); row.appendChild(seg);
+		left.appendChild(row);
+		left.appendChild(el('div', 'bio-note bio-hint', T('refHint_' + form.hcRef)));
+		var none = el('div', 'bio-note bio-refnone'); none.id = 'bio_nohc'; left.appendChild(none);
+	}
+
 	function build() {
 		root.innerHTML = '';
 		var cols = el('div', 'bio-cols');
@@ -231,6 +261,7 @@
 		['height', 'weight', 'hc', 'sittingHeight', 'wingspan', 'footLength'].forEach(function (f) {
 			left.appendChild(field(f));
 			if (f === 'weight') { var nw = el('div', 'bio-note bio-hint'); nw.id = 'bio_noweight'; left.appendChild(nw); }
+			if (f === 'hc') hcChoice(left);
 		});
 
 		left.appendChild(section(T('parents')));
@@ -335,6 +366,7 @@
 			? T('boneAgeDelta') + ' : ' + (r.boneAgeDelta >= 0 ? '+' : '') + r.boneAgeDelta + ' ' + T('yr') : '';
 		document.getElementById('bio_vel').textContent = r.velocity != null
 			? T('velocityResult') + ' : ' + r.velocity.toFixed(1) + ' ' + T('perYear') : '';
+		document.getElementById('bio_nohc').textContent = form.hc && r.ageDecimal != null && r.hcSD == null ? T('noHC') : '';
 		document.getElementById('bio_noweight').textContent = form.weight && r.ageDecimal && r.weightSD == null ? T('noWeight') : '';
 		document.getElementById('bio_noage').style.display = r.ageDecimal ? 'none' : '';
 
@@ -375,7 +407,8 @@
 		var svg = d3.select('#bio_svg');
 		svg.selectAll('*').remove();
 		var sex = form.sex === 'F' ? 'F' : 'M';
-		var table = GTBio.REFS[chartType] && GTBio.REFS[chartType][sex];
+		var hcRef = GTBio.hcReference(form.hcRef);
+		var table = chartType === 'hc' ? hcRef[sex] : GTBio.REFS[chartType] && GTBio.REFS[chartType][sex];
 		if (!table || !table.length) return;
 		var value = {height: parseFloat(form.height) || null, weight: parseFloat(form.weight) || null,
 		             bmi: r.bmi, hc: parseFloat(form.hc) || null}[chartType];
@@ -383,10 +416,10 @@
 		var age = r.ageDecimal;
 
 		var w = CHART_W - MARGIN.left - MARGIN.right, h = CHART_H - MARGIN.top - MARGIN.bottom;
-		var maxAge = chartType === 'weight' ? 10 : 18;
+		var maxAge = chartType === 'weight' ? 10 : chartType === 'hc' ? hcRef.years : 18;
 		var x = d3.scaleLinear().domain([0, maxAge]).range([0, w]);
 		var vals = [];
-		if (age != null && age > maxAge && chartType === 'weight') value = null;		// no weight reference there
+		if (age != null && GTBio.interpolate(table, age) === null) value = null;		// no reference there
 		table.forEach(function (e) { SD_LEVELS.forEach(function (l) { vals.push(GTBio.valueAt(e, l)); }); });
 		if (value) vals.push(value);
 		if (prevValue) vals.push(prevValue);
