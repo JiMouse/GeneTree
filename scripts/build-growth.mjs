@@ -1,9 +1,9 @@
 // Writes the growth references into js/biometry-core.js (between its two REFERENCES marks).
 //   node scripts/build-growth.mjs <folder with the WHO files>
 //
-// Height 0-19 years, weight 0-10 years, BMI 0-2 years: WHO. The files, as WHO publishes them with its R packages
+// Height 0-19 years, weight 0-10 years, BMI 0-2 years, head circumference 0-5 years (the other choice of the page): WHO. The files, as WHO publishes them with its R packages
 // (columns sex, age, l, m, s):
-//   lenanthro.txt, weianthro.txt, bmianthro.txt  github.com/WorldHealthOrganization/anthro      data-raw/growthstandards (by day)
+//   lenanthro.txt, weianthro.txt, bmianthro.txt, hcanthro.txt  github.com/WorldHealthOrganization/anthro      data-raw/growthstandards (by day)
 //   hfawho2007.txt, wfawho2007.txt               github.com/WorldHealthOrganization/anthroplus  data-raw/growthstandards (by month)
 // Head circumference 0-18 years (the table goes to 21, but its men grow 0.7 cm more, over the other references): scripts/growth/nl4-hdc.tsv, the Dutch growth study of 1997 (Fredriks et al., Pediatr Res
 //   2000;47:316-23), table nl4.hdc (children of Dutch origin) of the R package AGD of S. van Buuren (GPL-2 | GPL-3).
@@ -63,6 +63,7 @@ const TABLES = {
 	WHO_HEIGHT: s => table('height', s, who('lenanthro.txt'), who('hfawho2007.txt'), 228, 1826),
 	WHO_WEIGHT: s => table('weight', s, who('weianthro.txt'), who('wfawho2007.txt'), 120, 1826),
 	WHO_BMI: s => table('bmi', s, who('bmianthro.txt'), [], 0, 730),
+	WHO_HC: s => table('hc', s, who('hcanthro.txt'), [], 0, 1826),
 	IOTF_BMI: s => ownTable('iotf-bmi.tsv', s),
 	NL_HC: s => ownTable('nl4-hdc.tsv', s).filter(r => r[0] <= 18)
 };
