@@ -1,6 +1,6 @@
 // Growth assessment (biometrie.html): the reference curves of the user, read from a CSV file on this device.
-// For curves that GeneTree may not publish, such as the French curves of 2018. Nothing is sent or kept: the file is read
-// in the page and forgotten with it.
+// For curves that GeneTree may not publish, such as the French curves of 2018. Nothing is sent: the file is read in
+// the page and forgotten with it, unless the user asks this browser to keep it (js/biometry-ui.js).
 //
 //   GTBioOwn.parse(text, fileName)   {height|weight|hc: {M: table, F: table, from, to}, name: {fr, en}, ignored: […]}
 //                                    throws an Error with .code (and .detail) when the file cannot be used

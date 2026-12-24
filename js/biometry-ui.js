@@ -1,7 +1,8 @@
 // Growth assessment page (biometrie.html): the fields, the growth curve and the paragraph of the letter.
 // Moved from GenoTree, written
 // without React; the calculations are in js/biometry-core.js (GTBio), the curve is drawn with d3.
-// Nothing is sent or kept: closing the page forgets everything, the user's own curves too (js/biometry-own.js).
+// Nothing is sent. Closing the page forgets the child; the user's own curves (js/biometry-own.js) too, unless the user
+// ticks the box that keeps them in this browser (localStorage, KEPT): the curves only, never a measurement.
 (function () {
 	'use strict';
 
@@ -76,7 +77,10 @@
 			ownWhich: "Courbes",
 			ownName: "Nom dans le rapport",
 			ownRemove: "Retirer le fichier",
-			ownHint: "Vos propres courbes de taille, de poids ou de PC. Le fichier est lu sur cet appareil : il n'est ni envoyé, ni conservé.",
+			ownHint: "Vos propres courbes de taille, de poids ou de PC. Le fichier est lu sur cet appareil et n'est jamais envoyé.",
+			ownKeep: "Garder ce fichier sur cet appareil",
+			ownKeepHint: "Le fichier sera chargé à chaque ouverture de la page, dans ce navigateur. Les mesures de l'enfant ne sont jamais gardées.",
+			err_keep: "Le navigateur n'a pas pu garder le fichier : il faudra le recharger à la prochaine ouverture.",
 			ownFormat: "Format du fichier",
 			ownFormatText: "Une valeur par ligne, avec les colonnes sexe, indicateur, age_mois, courbe, valeur. Indicateurs : taille_cm, poids_kg, perimetre_cranien_cm. Courbes : M, +2σ, -2σ… ou P3, P50, P97… La médiane et au moins une courbe de chaque côté. Première ligne facultative : « # nom : … », le nom écrit dans le rapport.",
 			ownHolds: "Le fichier contient : {list}.",
@@ -184,7 +188,10 @@
 			ownWhich: "Curves",
 			ownName: "Name in the report",
 			ownRemove: "Remove the file",
-			ownHint: "Your own curves for height, weight or HC. The file is read on this device: it is neither sent nor kept.",
+			ownHint: "Your own curves for height, weight or HC. The file is read on this device and is never sent.",
+			ownKeep: "Keep this file on this device",
+			ownKeepHint: "The file will be loaded each time the page opens, in this browser. The child's measurements are never kept.",
+			err_keep: "The browser could not keep the file: it will have to be loaded again next time.",
 			ownFormat: "File format",
 			ownFormatText: "One value per line, with the columns sex, measure, age_months, curve, value. Measures: height, weight, hc. Curves: M, +2 SD, -2 SD… or P3, P50, P97… The median and at least one curve on each side. Optional first line: “# name: …”, the name written in the report.",
 			ownHolds: "The file holds: {list}.",
@@ -229,6 +236,7 @@
 	              'boneAgeRUS', 'systolic', 'diastolic', 'prevDate', 'prevHeight'];
 	// the curves the user loaded (own), in use or not (useOwn), and what is wrong with the last file
 	var own = null, useOwn = false, ownError = '', ownOpen = false;
+	var KEPT = 'gtGrowthCurves', ownText = '', ownKept = false;		// the text of the file, and whether this browser keeps it
 	var form = {}, chartType = 'height', root = null, mode = 'postnatal';
 
 	function lang() { return (window.GT_LANG || 'fr') === 'fr' ? 'fr' : 'en'; }
@@ -296,7 +304,28 @@
 	function ownRange(kind) { return fillIn(T('ownRange'), {kind: T('kind_' + kind), from: ageText(own[kind].from + 1 / 365.25), to: ageText(own[kind].to)}); }
 	function ownHeld() { return GTBioOwn.KINDS.filter(function (k) { return own[k]; }); }
 
-	function setOwn(on) { useOwn = on && !!own; form.own = useOwn ? own : null; build(); }
+	function setOwn(on) { useOwn = on && !!own; form.own = useOwn ? own : null; keepOwn(); build(); }
+
+	// kept in this browser if the user ticked the box, taken away otherwise
+	function keepOwn() {
+		try {
+			if (own && ownKept) localStorage.setItem(KEPT, JSON.stringify({version: 1, text: ownText, name: own.name, use: useOwn}));
+			else localStorage.removeItem(KEPT);
+		} catch (e) {		// storage blocked or full: nothing half kept, and the page says so
+			try { localStorage.removeItem(KEPT); } catch (e2) { /* blocked */ }
+			if (ownKept) ownError = T('err_keep');
+			ownKept = false;
+		}
+	}
+	function keptOwn() {
+		try {
+			var kept = JSON.parse(localStorage.getItem(KEPT));
+			if (!kept || kept.version !== 1) return;
+			own = GTBioOwn.parse(kept.text);		// read again, with the same checks as a file
+			['fr', 'en'].forEach(function (l) { if (kept.name && typeof kept.name[l] === 'string' && kept.name[l]) own.name[l] = kept.name[l].slice(0, 120); });
+			ownText = kept.text; ownKept = true; useOwn = kept.use !== false; form.own = useOwn ? own : null;
+		} catch (e) { own = null; useOwn = false; ownKept = false; }		// unreadable or blocked: the references of the page
+	}
 	function readOwn(file) {
 		var failed = function (e) {
 			ownError = fillIn(T('err_' + (e && e.code)) === 'err_' + (e && e.code) ? T('err_read') : T('err_' + e.code),
@@ -305,7 +334,8 @@
 		};
 		if (file.size > 5e6) { failed({code: 'big'}); return; }
 		file.arrayBuffer().then(function (bytes) {
-			own = GTBioOwn.parse(GTBioOwn.decode(new Uint8Array(bytes)), file.name);
+			var text = GTBioOwn.decode(new Uint8Array(bytes));
+			own = GTBioOwn.parse(text, file.name); ownText = text;
 			ownError = '';
 			setOwn(true);
 		}).catch(failed);		// the file loaded before, if any, stays
@@ -328,14 +358,18 @@
 			row.appendChild(label); row.appendChild(seg); left.appendChild(row);
 			var nrow = el('div', 'bio-row'), nl = el('label', null, T('ownName')), name = el('input', 'form-control input-sm');
 			nl.htmlFor = name.id = 'bio_own_name'; name.type = 'text'; name.maxLength = 120; name.value = own.name[lang()];
-			name.addEventListener('input', function () { own.name[lang()] = name.value.trim() || T('ownMine'); footnote(); update(); });
+			name.addEventListener('input', function () { own.name[lang()] = name.value.trim() || T('ownMine'); keepOwn(); footnote(); update(); });
 			nrow.appendChild(nl); nrow.appendChild(name); left.appendChild(nrow);
 			var held = el('div', 'bio-note bio-hint', fillIn(T('ownHolds'), {list: ownHeld().map(ownRange).join(', ')}));
 			held.id = 'bio_own_held'; left.appendChild(held);
 			if (own.ignored.length) left.appendChild(el('div', 'bio-note bio-hint',
 				fillIn(T(own.ignored.some(function (k) { return /^(imc|bmi)/i.test(k); }) ? 'ownIgnored' : 'ownIgnoredOther'), {list: own.ignored.slice(0, 5).join(', ')})));
+			var keep = el('label', 'bio-keep'), box = el('input'); box.type = 'checkbox'; box.id = 'bio_own_keep'; box.checked = ownKept;
+			box.addEventListener('change', function () { ownKept = box.checked; ownError = ''; keepOwn(); build(); });
+			keep.appendChild(box); keep.appendChild(document.createTextNode(' ' + T('ownKeep'))); left.appendChild(keep);
+			left.appendChild(el('div', 'bio-note bio-hint', T('ownKeepHint')));
 			var drop = el('button', 'btn btn-link btn-sm bio-clear', T('ownRemove')); drop.type = 'button'; drop.id = 'bio_own_remove';
-			drop.addEventListener('click', function () { own = null; ownError = ''; setOwn(false); });
+			drop.addEventListener('click', function () { own = null; ownText = ''; ownKept = false; ownError = ''; setOwn(false); });
 			left.appendChild(drop);
 		} else {
 			var load = el('button', 'bio-seg-btn bio-small', T('ownLoad')); load.type = 'button'; load.id = 'bio_own_load';
@@ -625,6 +659,7 @@
 		if (!document.getElementById('biometryPage')) return;
 		var fromAddress = function () { return window.location.hash === '#prenatal' ? 'prenatal' : 'postnatal'; };
 		mode = fromAddress();
+		keptOwn();
 		page();
 		window.addEventListener('hashchange', function () { if (mode !== fromAddress()) { mode = fromAddress(); page(); } });
 		// js/home.js: the language changed, the values typed kept
