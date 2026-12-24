@@ -337,6 +337,14 @@
       renderFreeTextResults();
     });
 
+    // the text of a letter (PDF, Word, .txt) put in the box (js/text-file.js)
+    $backdrop.on('click', '#gtpFile', function () { $('#gtpFileInput').trigger('click'); });
+    $backdrop.on('change', '#gtpFileInput', function () {
+      window.GeneTreeTextFile.load(this.files, fileTarget);
+      this.value = '';
+    });
+    window.GeneTreeTextFile.bind($backdrop, '#gtpFreeTextarea', fileTarget);
+
     $backdrop.on('change', '[data-gtp-suggest]', function () {
       var key = $(this).attr('data-gtp-suggest'), id = $(this).val();
       suggestions.forEach(function (x) { if (suggestKey(x) === key) x.pick = id; });
@@ -508,6 +516,12 @@
           '<textarea id="gtpFreeTextarea" class="form-control" rows="' + (state.page ? 10 : 4) + '" placeholder="' +
             esc(fr ? 'Ex : Enfant avec retard psychomoteur, microcéphalie et arachnodactylie, sans épilepsie ni anomalie cardiaque...' : 'E.g., Child with global developmental delay, microcephaly, without seizures or cardiac defect...') + '">' +
             esc(state.freeText) + '</textarea>' +
+          '<div style="padding-top:6px;">' +
+            '<button type="button" id="gtpFile" class="gtp-btn" title="' + esc(fr ? 'PDF, Word (.docx) ou .txt : lu sur cet ordinateur, rien n\'est envoyé. Le fichier peut aussi être déposé sur le texte.' : 'PDF, Word (.docx) or .txt: read on this computer, nothing is sent. The file can also be dropped on the text.') + '">' +
+              '<i class="fa fa-file-text-o" aria-hidden="true"></i> ' + (fr ? 'Charger un courrier' : 'Load a letter') + '</button>' +
+            '<input type="file" id="gtpFileInput" accept="' + window.GeneTreeTextFile.ACCEPT + '" aria-label="' + (fr ? 'Charger un courrier' : 'Load a letter') + '" style="display:none;">' +
+            ' <span id="gtpFileStatus" class="small" aria-live="polite"></span>' +
+          '</div>' +
           '<div id="gtpFreeTextHighlight"></div>' +
         '</div>' +
         '<div id="gtpFreeTextResults"></div>'
@@ -721,6 +735,23 @@
   }
 
   var lastKey = '';
+  // What js/text-file.js needs of this window. ticket(): another person, the window closed or emptied, so
+  // that the text of a file still being read is never put in the wrong place.
+  var opened = 0;
+  var fileTarget = {
+    next: { fr: ' et vérifiez chaque signe', en: ' and check each sign' },
+    language: langCode,
+    ticket: function () { return state.open ? opened : -1; },
+    get: function () { return state.freeText; },
+    set: function (text) {
+      state.freeText = text;
+      if ($('#gtpFreeTextarea').length) $('#gtpFreeTextarea').val(text).trigger('input');   // else another tab is shown: there on coming back
+    },
+    say: function (message, kind) {
+      $('#gtpFileStatus').text(message).css('color', { ok: '#047857', warn: '#8a5300', error: '#b91c1c' }[kind] || '#64748b');
+    }
+  };
+
   var lastExtraction = { terms: [], diseases: [], spans: [] };
   function recomputeFreeTextExtraction() {
     if (!state.freeText.trim()) {
@@ -980,6 +1011,7 @@
     state.query = '';
     state.systemFilter = '';
     state.freeText = row.comment || '';
+    opened++;
     readRow(row);
     $backdrop.css('display', 'flex');
     renderModal();
@@ -1006,6 +1038,7 @@
     });
   }
   function clearPage() {
+    opened++;
     state.activeTab = 'freetext';
     state.query = state.systemFilter = state.freeText = state.checklistOrphaId = '';
     state.kindFilter = 'all';
