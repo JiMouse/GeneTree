@@ -662,3 +662,14 @@ body.gt-view-draw .gt-privacy > span, body.gt-view-draw #demoMenuText { display:
 	body.gt-view-draw .gt-topbar .btn { padding-left: 9px; padding-right: 9px; }
 	body.gt-view-draw .gt-topbar .navbar-nav { column-gap: 3px; }
 }
+/* the consultation report under the clinical history (js/report.js) */
+#reportBlock { margin-top: 20px; }
+#reportBlock .report-body { padding: 10px 20px; }
+#reportBlock .report-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; margin-bottom: 10px; }
+#reportBlock label { display: inline-flex; align-items: center; gap: 6px; margin: 0; font-weight: normal; }
+#reportBlock label .form-control { width: auto; }
+#reportBlock .report-sentence { margin: 0 0 12px; padding: 6px 10px; border-left: 3px solid #337ab7; background: #f7fafc; }
+#reportBlock details { margin-top: 10px; }
+#reportBlock summary { cursor: pointer; display: list-item; }
+#reportBlock td:first-child { white-space: nowrap; }
+#reportBlock .report-missing { background: #fff3a0; }
