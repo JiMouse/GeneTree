@@ -29,6 +29,12 @@
 .bio-modes { margin: 4px 0 12px; }
 .bio-modes .bio-seg-btn { flex: 0 0 auto; padding: 6px 18px; }
 .bio-hint { color: #64748b; margin-top: 6px; }
+/* the reference of the head circumference */
+.bio-reflabel { flex: 0 0 150px; font-size: 12px; color: #64748b; }
+.bio-refrow .bio-seg { flex: 1; }
+.bio-refrow .bio-seg-btn { white-space: nowrap; }
+.bio-refnone { color: #ea580c; }
+.bio-refnone:empty { display: none; }
 .bio-result.bio-mid .bio-val { color: #ea580c; }
 .bio-tabs { margin-bottom: 10px; flex-wrap: wrap; }
 .bio-tabs .bio-seg-btn { flex: 0 0 auto; font-size: 12px; padding: 3px 12px; }
@@ -51,7 +57,7 @@
 /* a phone: the values typed stay readable */
 @media (max-width: 480px) {
   .container.bio-main { padding-left: 14px; padding-right: 14px; }
-  .bio-row label { flex-basis: 125px; }
+  .bio-row label, .bio-reflabel { flex-basis: 125px; }
   .bio-row input { min-width: 76px; padding-left: 8px; padding-right: 4px; }
   .bio-sd { flex-basis: 62px; }
 }
