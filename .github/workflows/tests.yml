@@ -36,7 +36,7 @@ jobs:
       - name: GeneTree, without a browser
         run: |
           set -e
-          for t in audit family_edit history pregnancy_outcomes layout_engine free_text_places free_text_hpo icd10 biometry fhir merge neurodev genotree_json person_extras one_tool panel_gaps release; do
+          for t in audit family_edit history pregnancy_outcomes layout_engine free_text_places free_text_hpo icd10 biometry biometry_prenatal fhir merge neurodev genotree_json person_extras one_tool panel_gaps release; do
             echo "::group::$t"; node tests/tool-page/$t.js; echo "::endgroup::"
           done
           node tests/tool-page/phenotype_engine.mjs
@@ -90,7 +90,7 @@ jobs:
           case "${{ matrix.group }}" in
             bugs)    run tool-page/bugs.js "$TOOL" ;;
             drawing) run tool-page/layout.js "$TOOL"; run tool-page/free_text.js "$TOOL"; run tool-page/move.js "$TOOL" ;;
-            tool)    for t in audit release i18n view_settings drawing_settings drawing_mode person_extras one_tool panel_gaps genotree_json consultand_carrier fhir merge neurodev selection_keyboard disease_entry person_form history family_edit grid_features folder_csp phenotype icd10 voice free_text_hpo; do run tool-page/$t.js "$TOOL"; done; run tool-page/biometry.js "$SITE"biometrie.html; run former_addresses.js "$SITE" ;;
+            tool)    for t in audit release i18n view_settings drawing_settings drawing_mode person_extras one_tool panel_gaps genotree_json consultand_carrier fhir merge neurodev selection_keyboard disease_entry person_form history family_edit grid_features folder_csp phenotype icd10 voice free_text_hpo; do run tool-page/$t.js "$TOOL"; done; run tool-page/biometry.js "$SITE"biometrie.html; run tool-page/biometry_prenatal.js "$SITE"biometrie.html; run former_addresses.js "$SITE" ;;
             patient) for t in bugs questionnaire live; do run patient-page/$t.js "$PATIENT"; done; run language/language.js "$SITE" ;;
           esac
           exit $failed
