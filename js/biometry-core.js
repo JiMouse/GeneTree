@@ -4,6 +4,7 @@
 //
 //   GTBio.REFS.height|weight|bmi|hc .M|.F   [{age, mean, sd, l}…] (years, cm / kg / kg/m²)
 //   GTBio.HC_REFS.nl|who                     the references offered for the head circumference (form.hcRef): .M, .F, .name
+//   GTBio.referenceFor(form, kind)          the reference in use: the user's file (form.own, js/biometry-own.js) or the one of the page
 //   GTBio.computeSD(table, age, value)       standard deviation score, the reference interpolated linearly; null out of its ages
 //   GTBio.valueAt(reference, z)              the measurement at z SD (GTBio.interpolate gives the reference at an age)
 //   GTBio.calcAge(dob, date)                 {years, months, decimal} from two dates "yyyy-mm-dd"
@@ -358,6 +359,14 @@
 	};
 	function hcReference(key) { return HC_REFS[key] || HC_REFS.nl; }
 	for (var key in HC_REFS) if (HC_REFS[key].until) HC_REFS[key].M.until = HC_REFS[key].F.until = HC_REFS[key].until;
+	// The reference used for "height", "weight", "hc" or "bmi": {M, F, years, name, own}. form.own holds the curves the user
+	// read from a file (js/biometry-own.js); a measurement the file does not have keeps the reference of the page
+	function referenceFor(form, kind) {
+		var own = form.own && kind !== 'bmi' && form.own[kind];
+		if (own) return {M: own.M, F: own.F, years: Math.ceil(own.to - 0.01), name: form.own.name, own: true};
+		if (kind === 'hc') return hcReference(form.hcRef);
+		return {M: REFS[kind].M, F: REFS[kind].F, years: kind === 'weight' ? 10 : 18};
+	}
 	// no score from this age (years); the height and the head of an adult are compared with the last age
 	var UNTIL = {weight: 10 + 1 / 12, bmi: 19};
 	['M', 'F'].forEach(function (s) { for (var k in UNTIL) REFS[k][s].until = UNTIL[k]; });
@@ -366,7 +375,7 @@
 
 	// the reference at an age: {mean, sd, l, who}, null where there is none
 	function interpolate(table, ageYears) {
-		if (!table || table.length === 0 || ageYears == null || ageYears >= table.until) return null;
+		if (!table || table.length === 0 || ageYears == null || ageYears >= table.until || ageYears < table.from) return null;
 		if (ageYears <= table[0].age) return table[0];
 		var last = table[table.length - 1];
 		if (ageYears >= last.age) return last;
@@ -374,6 +383,7 @@
 			var a = table[i], b = table[i + 1];
 			if (ageYears >= a.age && ageYears <= b.age) {
 				var t = (ageYears - a.age) / (b.age - a.age);
+				if (a.q) return {mean: a.mean + t * (b.mean - a.mean), z: a.z, q: a.q.map(function (v, k) { return v + t * (b.q[k] - v); })};
 				var out = {mean: a.mean + t * (b.mean - a.mean), sd: a.sd + t * (b.sd - a.sd)};
 				if (a.l !== undefined && b.l !== undefined) out.l = a.l + t * (b.l - a.l);
 				if (a.who && b.who) out.who = true;
@@ -385,6 +395,7 @@
 
 	// the measurement at z SD of a reference (LMS method when it is skewed), and the SD score of a measurement
 	function valueAt(ref, z) {
+		if (ref.q) return along(ref.z, ref.q, z);
 		if (ref.l === undefined) return ref.mean + z * ref.sd;
 		if (ref.who && Math.abs(z) > 3) {
 			var side = z > 0 ? 1 : -1, at3 = lms(ref, 3 * side);
@@ -394,9 +405,17 @@
 	}
 	function lms(ref, z) { return ref.mean * Math.pow(1 + ref.l * (ref.sd / ref.mean) * z, 1 / ref.l); }
 
+	// curves given one by one (a file of the user): in a straight line between the two nearest ones, and on past the last
+	function along(from, to, v) {
+		var i = 1;
+		while (i < from.length - 1 && v > from[i]) i++;
+		return to[i - 1] + (v - from[i - 1]) * (to[i] - to[i - 1]) / (from[i] - from[i - 1]);
+	}
+
 	function computeSD(table, ageYears, measured) {
 		var ref = interpolate(table, ageYears);
 		if (!ref || measured == null || !(measured > 0)) return null;
+		if (ref.q) return along(ref.q, ref.z, measured);
 		if (ref.l === undefined) return (measured - ref.mean) / ref.sd;
 		var z = (Math.pow(measured / ref.mean, ref.l) - 1) / (ref.l * ref.sd / ref.mean);
 		if (ref.who && Math.abs(z) > 3) {
@@ -477,8 +496,7 @@
 		var ageDecimal = age ? age.decimal : null;
 		var h = num(form.height), w = num(form.weight), hc = num(form.hc);
 		var sex = form.sex === 'F' ? 'F' : 'M';
-		var sd = function (kind, v) { return ageDecimal != null && v ? computeSD(REFS[kind][sex], ageDecimal, v) : null; };
-		var hcSD = ageDecimal != null && hc ? computeSD(hcReference(form.hcRef)[sex], ageDecimal, hc) : null;
+		var sd = function (kind, v) { return ageDecimal != null && v ? computeSD(referenceFor(form, kind)[sex], ageDecimal, v) : null; };
 		var bmi = calcBMI(w, h);
 		var tmp = calcTMP(num(form.fatherHeight), num(form.motherHeight), sex);
 		var ws = num(form.wingspan);
@@ -486,7 +504,7 @@
 		var prevAge = form.prevDate && form.dob ? calcAge(form.dob, form.prevDate) : null;
 		return {
 			ageDecimal: ageDecimal, ageYears: age ? age.years : null, ageMonths: age ? age.months : null,
-			heightSD: sd('height', h), weightSD: sd('weight', w), hcSD: hcSD, bmiSD: sd('bmi', bmi),
+			heightSD: sd('height', h), weightSD: sd('weight', w), hcSD: sd('hc', hc), bmiSD: sd('bmi', bmi),
 			bmiGrade: bmiGrade(sex, ageDecimal, bmi),
 			bmi: bmi, bsa: calcBSA(h, w),
 			tmp: tmp ? tmp.tmp : null, tmpRange: tmp ? tmp.range : null,
@@ -497,6 +515,14 @@
 			boneAgeDelta: form.boneAgeGP && ageDecimal ? (parseFloat(form.boneAgeGP) - ageDecimal).toFixed(1) : null,
 			prevAge: prevAge ? prevAge.decimal : null, prevH: prevH
 		};
+	}
+
+	// the measurements with a score from the curves of the user, as the letter gives them (the height and the weight together)
+	var OWN_WORDS = {height: ['la taille', 'height'], weight: ['le poids', 'weight'], hc: ['le périmètre crânien', 'head circumference']};
+	function ownKinds(form, results) {
+		return ['height', 'weight', 'hc'].filter(function (k) {
+			return results[k + 'SD'] != null && referenceFor(form, k).own && (k === 'hc' || results.bmi !== null);
+		});
 	}
 
 	// the paragraph of the consultation letter, one sentence per line
@@ -511,7 +537,7 @@
 		// ' (-1.2 ds)', nothing where the reference has no score (the weight after 10 years)
 		var inBrackets = function (val) { var t = sdStr(val); return t && ' (' + t + ')'; };
 		var bmi = results.bmi != null ? results.bmi.toFixed(1) : undefined;
-		if (results.heightSD !== null && form.height && form.weight) {
+		if (results.bmi !== null && form.height && form.weight) {
 			lines.push(isFr
 				? "Ce jour, à l'âge de " + results.ageYears + ' ans ' + results.ageMonths + ' mois, ' +
 				  'la taille est de ' + form.height + ' cm' + inBrackets(results.heightSD) + ', ' +
@@ -523,11 +549,19 @@
 				  'BMI is ' + bmi + ' kg/m²' + inBrackets(results.bmiSD) + '.');
 		}
 		// the reference is named: the score depends on it. Without a score (WHO after 5 years) the measurement alone
+		var hcRef = referenceFor(form, 'hc'), hcName = hcRef.own ? '' : ', ' + hcRef.name[isFr ? 'fr' : 'en'];
 		if (form.hc && results.hcSD === null)
 			lines.push(isFr ? 'Le périmètre crânien est mesuré à ' + form.hc + ' cm.' : 'Head circumference is ' + form.hc + ' cm.');
 		if (form.hc && results.hcSD !== null)
-			lines.push(isFr ? 'Le périmètre crânien est mesuré à ' + form.hc + ' cm (' + sdStr(results.hcSD) + ', ' + hcReference(form.hcRef).name.fr + ').'
-			                : 'Head circumference is ' + form.hc + ' cm (' + sdStr(results.hcSD) + ', ' + hcReference(form.hcRef).name.en + ').');
+			lines.push(isFr ? 'Le périmètre crânien est mesuré à ' + form.hc + ' cm (' + sdStr(results.hcSD) + hcName + ').'
+			                : 'Head circumference is ' + form.hc + ' cm (' + sdStr(results.hcSD) + hcName + ').');
+		// the curves of the user: named once, for the measurements they were used for
+		var used = ownKinds(form, results);
+		if (used.length) {
+			var words = used.map(function (k) { return OWN_WORDS[k][isFr ? 0 : 1]; });
+			var listed = words.length > 1 ? words.slice(0, -1).join(', ') + (isFr ? ' et ' : ' and ') + words[words.length - 1] : words[0];
+			lines.push(isFr ? 'Référence pour ' + listed + ' : ' + form.own.name.fr + '.' : 'Reference for ' + listed + ': ' + form.own.name.en + '.');
+		}
 		if (form.sittingHeight && form.height) {
 			var ratio = (form.sittingHeight / form.height).toFixed(2), seg = (form.height - form.sittingHeight).toFixed(1);
 			lines.push(isFr ? 'La taille assis est de ' + form.sittingHeight + ' cm (ratio TA/T = ' + ratio + ', segment inférieur = ' + seg + ' cm).'
@@ -558,7 +592,7 @@
 	}
 
 	return {
-		REFS: REFS, HC_REFS: HC_REFS, hcReference: hcReference, interpolate: interpolate, valueAt: valueAt, computeSD: computeSD, formatSD: formatSD,
+		REFS: REFS, HC_REFS: HC_REFS, hcReference: hcReference, referenceFor: referenceFor, interpolate: interpolate, valueAt: valueAt, computeSD: computeSD, formatSD: formatSD,
 		calcTMP: calcTMP, calcBSA: calcBSA, calcBMI: calcBMI, bmiGrade: bmiGrade, calcVelocity: calcVelocity,
 		calcSegments: calcSegments, footLengthToShoeSize: footLengthToShoeSize, calcAge: calcAge,
 		compute: compute, clinicalText: clinicalText
