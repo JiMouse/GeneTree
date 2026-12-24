@@ -47,7 +47,8 @@
     return out;
   }
 
-  // The files of a zip, read from its directory (at the end): { name: function () -> Promise of its bytes }
+  // The files of a zip, read from its directory (at the end): { name: function () -> Promise of its bytes };
+  // `raw` of each: as it is kept in the zip, for js/docx-template.js to write it again unchanged
   function unzip(bytes) {
     var view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength), end = bytes.length - 22, files = {};
     while (end >= 0 && view.getUint32(end, true) !== 0x06054b50) end--;
@@ -64,6 +65,10 @@
           if (method === 0) return data;
           if (method !== 8) throw fail('damaged');
           return inflate(data);
+        };
+        files[name].raw = function () {
+          var start = local + 30 + view.getUint16(local + 26, true) + view.getUint16(local + 28, true);
+          return { method: method, crc: view.getUint32(p + 16, true), length: view.getUint32(p + 24, true), data: bytes.subarray(start, start + size) };
         };
       })(p);
       p += 46 + view.getUint16(p + 28, true) + view.getUint16(p + 30, true) + view.getUint16(p + 32, true);
@@ -459,7 +464,7 @@
     });
   }
 
-  var api = { read: read, load: load, bind: bind, joinLines: joinLines, linesOf: linesOf, decodeText: decodeText, tidy: tidy, MESSAGES: MESSAGES, ACCEPT: '.pdf,.docx,.docm,.txt' };
+  var api = { unzip: unzip, read: read, load: load, bind: bind, joinLines: joinLines, linesOf: linesOf, decodeText: decodeText, tidy: tidy, MESSAGES: MESSAGES, ACCEPT: '.pdf,.docx,.docm,.txt' };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;   // Node tests
   else root.GeneTreeTextFile = api;
 })(typeof window !== 'undefined' ? window : this);

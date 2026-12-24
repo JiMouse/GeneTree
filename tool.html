@@ -65,6 +65,8 @@
 	<link rel="preload" href="js/phenotype-core.js" as="script">
 	<link rel="preload" href="js/phenotype-letter.js" as="script">
 	<link rel="preload" href="js/text-file.js" as="script">
+	<link rel="preload" href="js/docx-template.js" as="script">
+	<link rel="preload" href="js/report.js" as="script">
 	<link rel="preload" href="js/phenotype-ui.js" as="script">
 	<link rel="preload" href="js/data-grid.js" as="script">
 	<link rel="preload" href="js/preloader.js" as="script">
@@ -157,6 +159,8 @@
 	<script type="text/javascript" src="js/phenotype-core.js" defer></script>
 	<script type="text/javascript" src="js/phenotype-letter.js" defer></script>
 	<script type="text/javascript" src="js/text-file.js" defer></script>
+	<script type="text/javascript" src="js/docx-template.js" defer></script>
+	<script type="text/javascript" src="js/report.js" defer></script>
 	<script type="text/javascript" src="js/phenotype-ui.js" defer></script>
 	<link rel="stylesheet" type="text/css" href="css/phenotype.css">
 
@@ -1271,6 +1275,53 @@
 			<p>
 			<div id="story" contenteditable="true" style="padding:0px 20px;"></div>
 			</p>
+
+			<!-- The consultation report, started from the user's own Word template (js/report.js): nothing is sent -->
+			<div id="reportBlock">
+				<div class="panel-heading" style="background-color: #dbe9f5;">
+					<h3 class="lang" id="title_report" style="margin: 0;"></h3>
+				</div>
+				<div class="report-body">
+					<p class="small"><span id="reportHint" class="lang"></span></p>
+					<div class="report-row">
+						<label><span id="reportSituationText" class="lang"></span>
+							<select id="report_situation" class="form-control input-sm">
+								<option value="index" id="reportIndex" class="lang"></option>
+								<option value="relative" id="reportRelative" class="lang"></option>
+							</select></label>
+						<label><span id="reportPrescriptionText" class="lang"></span>
+							<select id="report_prescription" class="form-control input-sm">
+								<option value="onco" id="reportOnco" class="lang"></option>
+								<option value="other" id="reportOther" class="lang"></option>
+								<option value="none" id="reportNone" class="lang"></option>
+							</select></label>
+					</div>
+					<div id="reportVariant" style="display: none;">
+						<div class="report-row">
+							<label><span id="reportGeneText" class="lang"></span>
+								<input id="report_gene" type="text" class="form-control input-sm" list="reportGenes" autocomplete="off" size="10"></label>
+							<datalist id="reportGenes"></datalist>
+							<label><span id="reportVariantText" class="lang"></span>
+								<input id="report_variant" type="text" class="form-control input-sm" autocomplete="off" size="24" placeholder="c.…"></label>
+							<label><span id="reportCarrierText" class="lang"></span>
+								<input id="report_carrier" type="text" class="form-control input-sm" autocomplete="off" size="30"></label>
+						</div>
+						<p id="reportSentence" class="report-sentence" aria-live="polite"></p>
+					</div>
+					<div class="report-row">
+						<button type="button" id="reportCreate" class="btn btn-primary"><i class="fa fa-file-word-o" aria-hidden="true"></i> <span id="reportCreateText" class="lang"></span></button>
+						<span><span id="reportTemplateText" class="lang"></span> <strong id="reportTemplate"></strong>
+							<button type="button" id="reportChoose" class="btn btn-link btn-sm"></button></span>
+						<input id="reportTemplateInput" type="file" accept=".docx,.dotx" aria-labelledby="reportTemplateText" style="display: none;">
+					</div>
+					<div id="reportStatus" class="small" aria-live="polite"></div>
+					<details id="reportTagsBox">
+						<summary><span id="reportTagsText" class="lang"></span></summary>
+						<p class="small"><span id="reportTagsHint" class="lang"></span> <a id="reportExample" class="lang" href="data/modele-compte-rendu.docx" download></a></p>
+						<table class="table table-condensed"><tbody id="reportTags"></tbody></table>
+					</details>
+				</div>
+			</div>
 		</div>
 	</div>
 
