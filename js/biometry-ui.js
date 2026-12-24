@@ -60,7 +60,9 @@
 			chartWeight: "Poids",
 			chartBMI: "IMC",
 			chartHC: "PC",
-			references: "Références : Sempé (taille/poids), Nellhaus (PC), Rolland-Cachera (IMC)",
+			postnatal: "Enfant",
+			prenatal: "Prénatal (échographie)",
+			references: "Références : taille, OMS (2006 et 2007 ; mesure couchée avant 2 ans, debout ensuite) ; PC, OMS jusqu'à 5 ans, puis valeurs antérieures de cette page (Nellhaus, à vérifier) ; poids, valeurs antérieures de cette page (Sempé, à vérifier) ; IMC, Rolland-Cachera",
 			noAge: "Saisir la date de naissance pour calculer les DS",
 			ds: "ds",
 			back: "Retour",
@@ -123,7 +125,9 @@
 			chartWeight: "Weight",
 			chartBMI: "BMI",
 			chartHC: "Head circ.",
-			references: "References: Sempé (height/weight), Nellhaus (HC), Rolland-Cachera (BMI)",
+			postnatal: "Child",
+			prenatal: "Prenatal (ultrasound)",
+			references: "References: height, WHO (2006 and 2007; lying down before 2 years, standing after); HC, WHO to 5 years, then the earlier values of this page (Nellhaus, to be checked); weight, the earlier values of this page (Sempé, to be checked); BMI, Rolland-Cachera",
 			noAge: "Enter date of birth to compute SD scores",
 			ds: "SD",
 			back: "Back",
@@ -137,7 +141,7 @@
 	var FIELDS = ['dob', 'dateConsult', 'height', 'weight', 'hc', 'sittingHeight', 'wingspan', 'footLength',
 	              'fatherHeight', 'motherHeight', 'pStage', 'aStage', 'sStage', 'menarcheDate', 'boneAgeGP',
 	              'boneAgeRUS', 'systolic', 'diastolic', 'prevDate', 'prevHeight'];
-	var form = {}, chartType = 'height', root = null;
+	var form = {}, chartType = 'height', root = null, mode = 'postnatal';
 
 	function lang() { return (window.GT_LANG || 'fr') === 'fr' ? 'fr' : 'en'; }
 	function T(k) { return TEXT[lang()][k] || TEXT.fr[k] || k; }
@@ -174,6 +178,28 @@
 		return row;
 	}
 	function section(title) { return el('h3', 'bio-section', title); }
+
+	// the two parts of the page: the child, and before birth (js/biometry-prenatal-ui.js); #prenatal opens the second
+	function setMode(m) {
+		mode = m;
+		try { history.replaceState(null, '', m === 'prenatal' ? '#prenatal' : window.location.pathname + window.location.search); } catch (e) { /* the address stays */ }
+		page();
+	}
+	function page() {
+		var host = document.getElementById('biometryPage');
+		host.innerHTML = '';
+		var modes = el('div', 'bio-seg bio-modes');
+		['postnatal', 'prenatal'].forEach(function (m) {
+			var b = el('button', 'bio-seg-btn' + (mode === m ? ' bio-on' : ''), T(m));
+			b.type = 'button'; b.setAttribute('data-mode', m); b.setAttribute('aria-pressed', mode === m ? 'true' : 'false');
+			b.addEventListener('click', function () { if (mode !== m) setMode(m); });
+			modes.appendChild(b);
+		});
+		host.appendChild(modes);
+		root = el('div'); host.appendChild(root);
+		if (mode === 'prenatal') GTPrenatalUI.build(root, {el: el, lang: lang, section: section});
+		else build();
+	}
 
 	function build() {
 		root.innerHTML = '';
@@ -404,11 +430,13 @@
 
 	reset();
 	document.addEventListener('DOMContentLoaded', function () {
-		root = document.getElementById('biometryPage');
-		if (!root) return;
-		build();
+		if (!document.getElementById('biometryPage')) return;
+		var fromAddress = function () { return window.location.hash === '#prenatal' ? 'prenatal' : 'postnatal'; };
+		mode = fromAddress();
+		page();
+		window.addEventListener('hashchange', function () { if (mode !== fromAddress()) { mode = fromAddress(); page(); } });
 		// js/home.js: the language changed, the values typed kept
-		window.onLanguageChanged = function () { build(); };
+		window.onLanguageChanged = function () { page(); };
 	});
 	window.gtBiometry = {form: function () { return form; }};		// for the tests
 })();
