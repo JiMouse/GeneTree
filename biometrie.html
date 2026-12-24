@@ -22,6 +22,7 @@
 	<link rel="preload" href="js/site-footer.js" as="script">
 	<link rel="preload" href="package/vendor/d3/d3.min.js" as="script">
 	<link rel="preload" href="js/biometry-core.js" as="script">
+	<link rel="preload" href="js/biometry-own.js" as="script">
 	<link rel="preload" href="js/biometry-prenatal.js" as="script">
 	<link rel="preload" href="js/biometry-prenatal-ui.js" as="script">
 	<link rel="preload" href="js/biometry-ui.js" as="script">
@@ -29,6 +30,7 @@
 	<link rel="preload" href="package/bootstrap.min.js" as="script">
 	<link rel="preload" href="package/font-awesome-4.7.0/fonts/fontawesome-webfont.woff2?v=4.7.0" as="font" type="font/woff2" crossorigin>
 	<!-- Growth assessment (moved from GenoTree in December 2026): js/biometry-core.js (references, calculations),
+	     js/biometry-own.js (the curves of the user, read from a file),
 	     js/biometry-ui.js (fields, curve, text); before birth: js/biometry-prenatal.js and
 	     js/biometry-prenatal-ui.js. Same Content-Security-Policy as the tool: files from GeneTree only,
 	     nothing sent anywhere. Keep scripts in .js files (no inline <script>). -->
@@ -48,6 +50,7 @@
 	<script src="package/bootstrap.min.js"></script>
 	<script src="package/vendor/d3/d3.min.js"></script>
 	<script src="js/biometry-core.js"></script>
+	<script src="js/biometry-own.js"></script>
 	<script src="js/biometry-prenatal.js"></script>
 	<script src="js/biometry-prenatal-ui.js"></script>
 	<script src="js/biometry-ui.js"></script>
