@@ -519,6 +519,7 @@ $(document).ready(function() {
         freeTextUnhandled($out, plan.unhandled);
     }
     $( "#freeTextApply" ).click(function() {
+        $('#freeTextFileStatus').text('');
         var plan = freeTextPlan();
         if (plan.lines.length) {
             hot.loadData(plan.rows);
@@ -528,7 +529,32 @@ $(document).ready(function() {
         $('#freeTextResult').empty().append($('<div>').css('color', 'green').text(lang.freeTextDone));
         freeTextUnhandled($('#freeTextResult'), plan.unhandled);
     });
+    // "Charger un courrier": the text of a PDF, a Word or a .txt file put in the box (js/text-file.js)
+    var freeTextTicket = 0;     // changes when the box is emptied: a file still being read is then dropped
+    var freeTextFile = {
+        next: { fr: ', puis « Analyser »', en: ', then "Analyse"' },
+        language: function () { return load_lang === 'fr' ? 'fr' : 'en'; },
+        ticket: function () { return freeTextTicket; },
+        get: function () { return $('#freeText').val(); },
+        set: function (text, from) {
+            var box = $('#freeText').val(text).trigger('input')[0];
+            box.setSelectionRange(from, from);
+            box.focus({ preventScroll: true });
+            freeTextScroll(box, from);
+        },
+        say: function (message, kind) {
+            $('#freeTextFileStatus').text(message).css('color', { ok: 'green', warn: '#8a5300', error: '#a94442' }[kind] || 'grey');
+        }
+    };
+    $('#freeTextFile').click(function () { $('#freeTextFileInput').click(); });
+    $('#freeTextFileInput').change(function () {
+        GeneTreeTextFile.load(this.files, freeTextFile);
+        this.value = '';        // the same file can be chosen again
+    });
+    if (window.GeneTreeTextFile) GeneTreeTextFile.bind($('#freeTextBlock'), '#freeText', freeTextFile);   // the pages of docs/ have no free text
     function clearFreeText() {
+        freeTextTicket++;
+        $('#freeTextFileStatus').text('');
         if ($('#freeTextDictate').attr('aria-pressed') === 'true') $('#freeTextDictate').click();   // the dictation would go on writing
         $('#freeText').val('');
         $('#freeTextResult').empty();
