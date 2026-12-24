@@ -146,7 +146,7 @@ const form = (more) => ({ sex: 'M', dob: '2024-01-15', dateConsult: '2026-01-15'
       await p.click('[data-own="file"]'); assert.match(await T('#bio_text'), /: mes courbes\.$/);
     });
 
-    await test('8. in the page: out of the ages of the file, Clear, English, a wrong file, the file removed; nothing sent or kept', async () => {
+    await test('8. in the page: out of the ages of the file, Clear, English, a wrong file, the file removed; nothing sent, nor kept without the box', async () => {
       await p.fill('#bio_dob', '2014-01-15');
       assert.match(await T('#bio_nohc'), /ne couvre pas cet âge/); assert.match(await T('#bio_noweight'), /ne couvre pas cet âge/);
       assert.strictEqual(await T('#bio_noheight'), '');
@@ -158,6 +158,9 @@ const form = (more) => ({ sex: 'M', dob: '2024-01-15', dateConsult: '2026-01-15'
       await choose(csv()); await p.waitForFunction(() => !document.getElementById('bio_own_error').textContent);
       await p.setViewportSize({ width: 390, height: 900 });
       assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), 'on a phone');
+      await p.setViewportSize({ width: 1100, height: 800 });
+      await p.evaluate(() => window.scrollTo(0, document.getElementById('bio_hc').getBoundingClientRect().y + window.scrollY - 200));
+      assert.strictEqual(await p.evaluate(() => { const r = document.getElementById('bio_hc').getBoundingClientRect(); return document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2).id; }), 'bio_hc', 'the curve does not cover the fields');
       await p.click('#bio_own_remove');
       assert.strictEqual(await p.locator('[data-hcref]').count(), 2);
       assert.deepStrictEqual(after.filter(u => !u.startsWith('data:')), []);
@@ -167,6 +170,41 @@ const form = (more) => ({ sex: 'M', dob: '2024-01-15', dateConsult: '2026-01-15'
       await choose(csv()); await p.waitForSelector('#bio_own_held');
       assert.match(await T('#bio_own_held'), /height from 3 mo to 18 yr/);
       assert.deepStrictEqual(errors, []);
+    });
+    await test('9. the box: the file is back after the browser is closed, with its name and the choice; the child is not', async () => {
+      const fs = require('fs'), dir = fs.mkdtempSync(require('path').join(require('os').tmpdir(), 'gt-own-'));
+      const start = async () => { const c = await chromium.launchPersistentContext(dir); const q = c.pages()[0] || await c.newPage(); await q.goto(url, { waitUntil: 'networkidle' }); return { c, q }; };
+      const file = { name: 'courbes.csv', mimeType: 'text/csv', buffer: Buffer.from(csv()) }, KEY = 'gtGrowthCurves';
+      let { c, q } = await start();
+      await q.evaluate(() => localStorage.setItem('language', 'fr')); await q.reload({ waitUntil: 'networkidle' });
+      await q.setInputFiles('#bio_own_file', file); await q.waitForSelector('#bio_own_keep');
+      assert.strictEqual(await q.isChecked('#bio_own_keep'), false);
+      assert.strictEqual(await q.evaluate(k => localStorage.getItem(k), KEY), null);
+      await q.check('#bio_own_keep'); await q.fill('#bio_own_name', 'mes courbes');
+      await q.fill('#bio_dob', '2024-01-15'); await q.fill('#bio_height', '82.8');
+      const kept = await q.evaluate(k => JSON.parse(localStorage.getItem(k)), KEY);
+      assert.deepStrictEqual(Object.keys(kept).sort(), ['name', 'text', 'use', 'version'], 'the curves only');
+      assert.ok(!(await q.evaluate(() => JSON.stringify({ ...localStorage }))).includes('2024-01-15'));
+      await c.close();
+      ({ c, q } = await start());
+      assert.strictEqual(await q.getAttribute('[data-own].bio-on', 'data-own'), 'file');
+      assert.strictEqual(await q.inputValue('#bio_own_name'), 'mes courbes');
+      assert.strictEqual(await q.inputValue('#bio_height'), '');
+      await q.fill('#bio_dob', '2024-01-15'); await q.fill('#bio_dateConsult', '2026-01-15'); await q.fill('#bio_height', '82.8');
+      assert.match(await q.textContent('#bio_height_sd'), /-2 ds/);
+      await q.click('[data-own="page"]'); await q.reload({ waitUntil: 'networkidle' });
+      assert.strictEqual(await q.getAttribute('[data-own].bio-on', 'data-own'), 'page');
+      // taken away: the box unticked, the file removed, or what is kept cannot be read
+      await q.uncheck('#bio_own_keep'); assert.strictEqual(await q.evaluate(k => localStorage.getItem(k), KEY), null);
+      await q.check('#bio_own_keep'); await q.click('#bio_own_remove'); assert.strictEqual(await q.evaluate(k => localStorage.getItem(k), KEY), null);
+      await q.evaluate(k => localStorage.setItem(k, '{"version":1,"text":"a,b"}'), KEY); await q.reload({ waitUntil: 'networkidle' });
+      assert.strictEqual(await q.locator('#bio_own_load').count(), 1);
+      // storage full: the page says so, and the box is not left ticked
+      await q.setInputFiles('#bio_own_file', file); await q.waitForSelector('#bio_own_keep');
+      await q.evaluate(() => { Storage.prototype.setItem = () => { throw new Error('full'); }; });
+      await q.click('#bio_own_keep');
+      assert.match(await q.textContent('#bio_own_error'), /pas pu garder/); assert.strictEqual(await q.isChecked('#bio_own_keep'), false);
+      await c.close(); fs.rmSync(dir, { recursive: true, force: true });
     });
     await browser.close();
   }
