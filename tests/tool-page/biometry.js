@@ -1,7 +1,8 @@
 // The growth assessment page (biometrie.html), moved from GenoTree.
 //
-// Without a browser: js/biometry-core.js gives the same results and the same text as GenoTree's
-// biometricReferences.js, which it replaces (same tables, same formulas).
+// Without a browser: height and head circumference (to 5 years) agree with the values of WHO (fixtures/who-growth.json,
+// taken from its files); weight and BMI are the tables of GenoTree; the other results and the text are those saved in
+// fixtures/biometry-genotree.json (GenoTree's, with the SD of height and head of December 2026).
 // With a url: the page under its Content-Security-Policy, the SD scores, the curve, the text, English.
 //   node tests/tool-page/biometry.js [http://localhost:8000/GeneTree/biometrie.html]
 const assert = require('assert');
@@ -28,17 +29,39 @@ const FORMS = [
 ];
 
 (async () => {
-  // what GenoTree gave for FORMS (results, French and English texts) before it was merged into GeneTree
+  // the results and the French and English texts for FORMS
   const fs = require('fs');
   const FIXTURE = path.join(__dirname, 'fixtures/biometry-genotree.json');
   const plain = (o) => JSON.parse(JSON.stringify(o, (k, v) => v === undefined ? null : v));
   const saved = JSON.parse(fs.readFileSync(FIXTURE, 'utf8'));
 
-  await test('1. the reference tables are GenoTree\'s, value for value', async () => {
-    assert.deepStrictEqual(plain(B.REFS), saved.refs);
+  await test('1. height and head circumference: the values of WHO, every age to 0.02 SD, from -3 to +3 SD', async () => {
+    const who = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/who-growth.json'), 'utf8'));
+    let n = 0;
+    for (const [key, table, unit] of [['height_days', 'height', 365.25], ['hc_days', 'hc', 365.25], ['height_months', 'height', 12]])
+      for (const sex of ['M', 'F']) for (const [age, m, s] of who[key][sex]) for (const z of [-3, -2, 0, 2, 3]) {
+        const got = B.computeSD(B.REFS[table][sex], age / unit, m * (1 + z * s)); n++;
+        assert.ok(Math.abs(got - z) < 0.02, `${table} ${sex} ${age} (${key}): ${got} instead of ${z}`);
+      }
+    assert.ok(n > 700, n);
   });
 
-  await test('2. every result and the text of the letter as GenoTree gave them (French and English)', async () => {
+  await test('1b. weight and BMI: the tables of GenoTree; head circumference after 5 years too; ages in order', async () => {
+    for (const k of ['weight', 'bmi']) assert.deepStrictEqual(plain(B.REFS[k]), saved.refs[k]);
+    for (const sex of ['M', 'F']) {
+      const after = l => plain(l).filter(r => r.age > 5);
+      assert.deepStrictEqual(after(B.REFS.hc[sex]), after(saved.refs.hc[sex]));
+      for (const k of ['height', 'weight', 'hc', 'bmi']) B.REFS[k][sex].reduce((a, b) => { assert.ok(b.age > a.age && b.sd > 0, k + sex + b.age); return b; });
+    }
+  });
+
+  await test('1c. a microcephaly at 9 months is seen: 42 cm is -2.4 SD for a boy, 45 cm the median', async () => {
+    const f = hc => B.compute({ sex: 'M', dob: '2026-01-15', dateConsult: '2026-10-15', hc });
+    assert.strictEqual(B.formatSD(f('42').hcSD, 'ds'), '-2.4 ds');
+    assert.ok(Math.abs(f('45').hcSD) < 0.05);
+  });
+
+  await test('2. every result and the text of the letter as saved (French and English)', async () => {
     assert.deepStrictEqual(saved.forms.map(s => s.form), FORMS);
     for (const s of saved.forms) {
       const form = Object.assign({}, s.form), mine = B.compute(form);
@@ -47,9 +70,9 @@ const FORMS = [
     }
   });
 
-  await test('3. known values: a boy of 10 years 9 months, 128 cm, is at -2.7 SD; target height 177 cm', async () => {
+  await test('3. known values: a boy of 10 years 9 months, 128 cm, is at -2.1 SD; target height 177 cm', async () => {
     const r = B.compute(FORMS[0]);
-    assert.strictEqual(B.formatSD(r.heightSD, 'ds'), '-2.7 ds');
+    assert.strictEqual(B.formatSD(r.heightSD, 'ds'), '-2.1 ds');
     assert.strictEqual([r.ageYears, r.ageMonths].join(' '), '10 9');
     assert.strictEqual(Math.round(r.tmp), 177);
     assert.strictEqual(r.velocity.toFixed(1), '5.7');
@@ -78,7 +101,7 @@ const FORMS = [
       assert.strictEqual(await p.evaluate(() => document.querySelectorAll('script:not([src])').length), 0);
       assert.ok(await p.isVisible('#bio_noage'), 'the hint while no date of birth');
       await fill(p, FORMS[0]);
-      assert.strictEqual(await p.textContent('#bio_height_sd'), '-2.7 ds');
+      assert.strictEqual(await p.textContent('#bio_height_sd'), '-2.1 ds');
       assert.match(await p.getAttribute('#bio_height_sd', 'class'), /bio-bad/);
       assert.match(await p.getAttribute('#bio_weight_sd', 'class'), /bio-mid/);
       assert.ok(!(await p.isVisible('#bio_noage')));
@@ -137,7 +160,7 @@ const FORMS = [
       assert.match(await p.textContent('#bio_title'), /Growth assessment/);
       assert.match(await p.textContent('label[for="bio_height"]'), /Height \(cm\)/);
       await fill(p, FORMS[0]);
-      assert.strictEqual(await p.textContent('#bio_height_sd'), '-2.7 SD');
+      assert.strictEqual(await p.textContent('#bio_height_sd'), '-2.1 SD');
       assert.match(await p.textContent('#bio_text'), /^Today, at age 10 years 9 months/);
       await p.click('#LangSetter'); await p.click('#LangSetterFr');
       assert.match(await p.textContent('label[for="bio_height"]'), /Taille \(cm\)/);

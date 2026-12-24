@@ -1593,7 +1593,7 @@
     "ageDecimal": 10.767967145790555,
     "ageYears": 10,
     "ageMonths": 9,
-    "heightSD": -2.6895243257894035,
+    "heightSD": -2.0814733849141196,
     "weightSD": -1.6808435661814534,
     "hcSD": -0.8202600958247785,
     "bmiSD": -1.2802635725613087,
@@ -1616,8 +1616,8 @@
     "prevAge": 9.713894592744696,
     "prevH": 122
    },
-   "fr": "Ce jour, à l'âge de 10 ans 9 mois, la taille est de 128 cm (-2.7 ds), le poids est de 24 kg (-1.7 ds), soit un IMC de 14.6 kg/m² (-1.3 ds).\nLe périmètre crânien est mesuré à 52 cm (-0.8 ds).\nLa taille assis est de 68 cm (ratio TA/T = 0.53, segment inférieur = 60.0 cm).\nL'envergure est de 126 cm (ratio envergure/taille = 0.98).\nLa taille cible génétique (taille médio-parentale) est de 177 ± 10 cm.\nLa vélocité de croissance annualisée est de 5.7 cm/an.\nL'âge osseux (Greulich-Pyle) est de 9 ans (décalage : -1.8 ans).\nLa tension artérielle est de 105/65 mmHg.",
-   "en": "Today, at age 10 years 9 months, height is 128 cm (-2.7 SD), weight is 24 kg (-1.7 SD), BMI is 14.6 kg/m² (-1.3 SD).\nHead circumference is 52 cm (-0.8 SD).\nSitting height is 68 cm (sitting/standing ratio = 0.53, lower segment = 60.0 cm).\nWingspan is 126 cm (wingspan/height ratio = 0.98).\nGenetic target height (mid-parental height) is 177 ± 10 cm.\nAnnualised growth velocity is 5.7 cm/year.\nBone age (Greulich-Pyle) is 9 years (difference: -1.8 years).\nBlood pressure is 105/65 mmHg."
+   "fr": "Ce jour, à l'âge de 10 ans 9 mois, la taille est de 128 cm (-2.1 ds), le poids est de 24 kg (-1.7 ds), soit un IMC de 14.6 kg/m² (-1.3 ds).\nLe périmètre crânien est mesuré à 52 cm (-0.8 ds).\nLa taille assis est de 68 cm (ratio TA/T = 0.53, segment inférieur = 60.0 cm).\nL'envergure est de 126 cm (ratio envergure/taille = 0.98).\nLa taille cible génétique (taille médio-parentale) est de 177 ± 10 cm.\nLa vélocité de croissance annualisée est de 5.7 cm/an.\nL'âge osseux (Greulich-Pyle) est de 9 ans (décalage : -1.8 ans).\nLa tension artérielle est de 105/65 mmHg.",
+   "en": "Today, at age 10 years 9 months, height is 128 cm (-2.1 SD), weight is 24 kg (-1.7 SD), BMI is 14.6 kg/m² (-1.3 SD).\nHead circumference is 52 cm (-0.8 SD).\nSitting height is 68 cm (sitting/standing ratio = 0.53, lower segment = 60.0 cm).\nWingspan is 126 cm (wingspan/height ratio = 0.98).\nGenetic target height (mid-parental height) is 177 ± 10 cm.\nAnnualised growth velocity is 5.7 cm/year.\nBone age (Greulich-Pyle) is 9 years (difference: -1.8 years).\nBlood pressure is 105/65 mmHg."
   },
   {
    "form": {
@@ -1634,7 +1634,7 @@
     "ageDecimal": 13.527720739219713,
     "ageYears": 13,
     "ageMonths": 6,
-    "heightSD": 2.233732209870425,
+    "heightSD": 1.885763243564757,
     "weightSD": 1.958503508811517,
     "hcSD": 2.8323555294807843,
     "bmiSD": 2.274781443298778,
@@ -1654,8 +1654,8 @@
     "prevAge": null,
     "prevH": null
    },
-   "fr": "Ce jour, à l'âge de 13 ans 6 mois, la taille est de 171.5 cm (+2.2 ds), le poids est de 70 kg (+2 ds), soit un IMC de 23.8 kg/m² (+2.3 ds).\nLe périmètre crânien est mesuré à 57 cm (+2.8 ds).\nLa taille cible génétique (taille médio-parentale) est de 176 ± 10 cm.",
-   "en": "Today, at age 13 years 6 months, height is 171.5 cm (+2.2 SD), weight is 70 kg (+2 SD), BMI is 23.8 kg/m² (+2.3 SD).\nHead circumference is 57 cm (+2.8 SD).\nGenetic target height (mid-parental height) is 176 ± 10 cm."
+   "fr": "Ce jour, à l'âge de 13 ans 6 mois, la taille est de 171.5 cm (+1.9 ds), le poids est de 70 kg (+2 ds), soit un IMC de 23.8 kg/m² (+2.3 ds).\nLe périmètre crânien est mesuré à 57 cm (+2.8 ds).\nLa taille cible génétique (taille médio-parentale) est de 176 ± 10 cm.",
+   "en": "Today, at age 13 years 6 months, height is 171.5 cm (+1.9 SD), weight is 70 kg (+2 SD), BMI is 23.8 kg/m² (+2.3 SD).\nHead circumference is 57 cm (+2.8 SD).\nGenetic target height (mid-parental height) is 176 ± 10 cm."
   },
   {
    "form": {
@@ -1670,9 +1670,9 @@
     "ageDecimal": 0.49828884325804246,
     "ageYears": 0,
     "ageMonths": 6,
-    "heightSD": 0.14629425602239,
+    "heightSD": -0.7489954332501338,
     "weightSD": -0.9888679568419254,
-    "hcSD": 0.3678986995208738,
+    "hcSD": -0.911871118934362,
     "bmiSD": -1.428422552659251,
     "bmi": 15.625,
     "bsa": 0.3224581022657523,
@@ -1687,8 +1687,8 @@
     "prevAge": null,
     "prevH": null
    },
-   "fr": "Ce jour, à l'âge de 0 ans 6 mois, la taille est de 64 cm (+0.1 ds), le poids est de 6.4 kg (-1 ds), soit un IMC de 15.6 kg/m² (-1.4 ds).\nLe périmètre crânien est mesuré à 41 cm (+0.4 ds).",
-   "en": "Today, at age 0 years 6 months, height is 64 cm (+0.1 SD), weight is 6.4 kg (-1 SD), BMI is 15.6 kg/m² (-1.4 SD).\nHead circumference is 41 cm (+0.4 SD)."
+   "fr": "Ce jour, à l'âge de 0 ans 6 mois, la taille est de 64 cm (-0.7 ds), le poids est de 6.4 kg (-1 ds), soit un IMC de 15.6 kg/m² (-1.4 ds).\nLe périmètre crânien est mesuré à 41 cm (-0.9 ds).",
+   "en": "Today, at age 0 years 6 months, height is 64 cm (-0.7 SD), weight is 6.4 kg (-1 SD), BMI is 15.6 kg/m² (-1.4 SD).\nHead circumference is 41 cm (-0.9 SD)."
   },
   {
    "form": {
@@ -1702,7 +1702,7 @@
     "ageDecimal": 23.000684462696782,
     "ageYears": 23,
     "ageMonths": 0,
-    "heightSD": 1.4655172413793105,
+    "heightSD": 0.7481501781309958,
     "weightSD": 1.05,
     "hcSD": null,
     "bmiSD": 0.6908543245567116,
@@ -1719,8 +1719,8 @@
     "prevAge": null,
     "prevH": null
    },
-   "fr": "Ce jour, à l'âge de 23 ans 0 mois, la taille est de 182 cm (+1.5 ds), le poids est de 80 kg (+1.1 ds), soit un IMC de 24.2 kg/m² (+0.7 ds).",
-   "en": "Today, at age 23 years 0 months, height is 182 cm (+1.5 SD), weight is 80 kg (+1.1 SD), BMI is 24.2 kg/m² (+0.7 SD)."
+   "fr": "Ce jour, à l'âge de 23 ans 0 mois, la taille est de 182 cm (+0.7 ds), le poids est de 80 kg (+1.1 ds), soit un IMC de 24.2 kg/m² (+0.7 ds).",
+   "en": "Today, at age 23 years 0 months, height is 182 cm (+0.7 SD), weight is 80 kg (+1.1 SD), BMI is 24.2 kg/m² (+0.7 SD)."
   },
   {
    "form": {

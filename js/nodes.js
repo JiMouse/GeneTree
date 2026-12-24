@@ -844,9 +844,9 @@
 		var d = new Date(), two = function (n) { return (n < 10 ? '0' : '') + n; };
 		return d.getFullYear() + '-' + two(d.getMonth() + 1) + '-' + two(d.getDate());
 	};
-	// Standard deviations (French references, js/biometry-core.js) at the age of the day of the measurements (today
+	// Standard deviations (references of js/biometry-core.js) at the age of the day of the measurements (today
 	// without a day). From the full date of birth; else from the year or the age, to about six months: approx. The
-	// weight and the BMI of an adult have none (the references stop at 18), the height and the head are compared with 18.
+	// weight and the BMI of an adult have none (the references stop at 18), the height and the head are compared with the last age.
 	//   -> {sd: {hgt, wgt, hc, bmi}, bmi, approx, reason: 'sex' | 'age' | null}
 	gtNodes.measureSD = function (m) {
 		var out = {sd: {hgt: null, wgt: null, hc: null, bmi: null}, bmi: null, approx: false, reason: null};
