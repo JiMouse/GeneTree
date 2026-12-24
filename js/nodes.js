@@ -846,7 +846,7 @@
 	};
 	// Standard deviations (references of js/biometry-core.js) at the age of the day of the measurements (today
 	// without a day). From the full date of birth; else from the year or the age, to about six months: approx. The
-	// weight and the BMI of an adult have none (the references stop at 18), the height and the head are compared with the last age.
+	// weight has none after 10 years nor the BMI of an adult; the height and the head of an adult are compared with 19 and 18 years.
 	//   -> {sd: {hgt, wgt, hc, bmi}, bmi, approx, reason: 'sex' | 'age' | null}
 	gtNodes.measureSD = function (m) {
 		var out = {sd: {hgt: null, wgt: null, hc: null, bmi: null}, bmi: null, approx: false, reason: null};
