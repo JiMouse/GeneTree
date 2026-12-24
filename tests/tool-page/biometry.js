@@ -1,8 +1,8 @@
 // The growth assessment page (biometrie.html), moved from GenoTree.
 //
-// Without a browser: height and head circumference (to 5 years) agree with the values of WHO (fixtures/who-growth.json,
-// taken from its files); weight and BMI are the tables of GenoTree; the other results and the text are those saved in
-// fixtures/biometry-genotree.json (GenoTree's, with the SD of height and head of December 2026).
+// Without a browser: height, weight and BMI before 2 years agree with the values of WHO (fixtures/who-growth.json, taken
+// from its files), the BMI from 2 years with the cut-offs that IOTF publishes, the head circumference with the Dutch table;
+// the results and the text for some forms are those of fixtures/biometry-genotree.json.
 // With a url: the page under its Content-Security-Policy, the SD scores, the curve, the text, English.
 //   node tests/tool-page/biometry.js [http://localhost:8000/GeneTree/biometrie.html]
 const assert = require('assert');
@@ -35,30 +35,66 @@ const FORMS = [
   const plain = (o) => JSON.parse(JSON.stringify(o, (k, v) => v === undefined ? null : v));
   const saved = JSON.parse(fs.readFileSync(FIXTURE, 'utf8'));
 
-  await test('1. height and head circumference: the values of WHO, every age to 0.02 SD, from -3 to +3 SD', async () => {
+  await test('1. height, weight, BMI before 2 years: the values of WHO, every age to 0.02 SD, from -3 to +3 SD', async () => {
     const who = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/who-growth.json'), 'utf8'));
     let n = 0;
-    for (const [key, table, unit] of [['height_days', 'height', 365.25], ['hc_days', 'hc', 365.25], ['height_months', 'height', 12]])
-      for (const sex of ['M', 'F']) for (const [age, m, s] of who[key][sex]) for (const z of [-3, -2, 0, 2, 3]) {
-        const got = B.computeSD(B.REFS[table][sex], age / unit, m * (1 + z * s)); n++;
-        assert.ok(Math.abs(got - z) < 0.02, `${table} ${sex} ${age} (${key}): ${got} instead of ${z}`);
+    for (const key of ['height_days', 'height_months', 'weight_days', 'weight_months', 'bmi_days'])
+      for (const sex of ['M', 'F']) for (const [age, l, m, s] of who[key][sex]) for (const z of [-3, -2, 0, 2, 3]) {
+        const table = key.split('_')[0], v = m * Math.pow(1 + l * s * z, 1 / l);
+        const got = B.computeSD(B.REFS[table][sex], age / (/days/.test(key) ? 365.25 : 12), v); n++;
+        assert.ok(Math.abs(got - z) < 0.02, `${key} ${sex} ${age}: ${got} instead of ${z}`);
       }
-    assert.ok(n > 700, n);
+    assert.ok(n > 1000, n);
   });
 
-  await test('1b. weight and BMI: the tables of GenoTree; head circumference after 5 years too; ages in order', async () => {
-    for (const k of ['weight', 'bmi']) assert.deepStrictEqual(plain(B.REFS[k]), saved.refs[k]);
-    for (const sex of ['M', 'F']) {
-      const after = l => plain(l).filter(r => r.age > 5);
-      assert.deepStrictEqual(after(B.REFS.hc[sex]), after(saved.refs.hc[sex]));
-      for (const k of ['height', 'weight', 'hc', 'bmi']) B.REFS[k][sex].reduce((a, b) => { assert.ok(b.age > a.age && b.sd > 0, k + sex + b.age); return b; });
-    }
+  await test('1b. BMI from 2 years: the cut-offs of IOTF 2012 for 18.5, 25, 30 and 35 kg/m2 at 18 years, for boys and girls', async () => {
+    // Cole and Lobstein 2012, web table W2 (https://www.uzleuven.be, IOTF BMI.pdf)
+    const cut = { M: { 2: [15.24, 18.36, 19.99, 21.20], 5: [14.26, 17.39, 19.27, 20.79], 6.5: [14.00, 17.67, 20.15, 22.35], 8.5: [14.24, 18.73, 22.11, 25.45] },
+                  F: { 2: [14.96, 18.09, 19.81, 21.13], 5: [14.04, 17.23, 19.20, 20.85], 6.5: [13.81, 17.48, 19.96, 22.19], 8.5: [14.13, 18.63, 22.04, 25.42] } };
+    for (const sex of ['M', 'F']) for (const [age, values] of Object.entries(cut[sex])) [18.5, 25, 30, 35].forEach((adult, i) => {
+      const z = B.computeSD(B.REFS.bmi[sex], 18, adult), got = B.valueAt(B.interpolate(B.REFS.bmi[sex], +age), z);
+      assert.ok(Math.abs(got - values[i]) < 0.03, `${sex} ${age} years, ${adult}: ${got} instead of ${values[i]}`);
+    });
   });
 
-  await test('1c. a microcephaly at 9 months is seen: 42 cm is -2.4 SD for a boy, 45 cm the median', async () => {
+  await test('1b2. overweight and obesity: from the cut-offs of IOTF, from 2 years, not for an adult', async () => {
+    assert.deepStrictEqual([17.66, 17.68, 20.14, 20.16].map(v => B.bmiGrade('M', 6.5, v)), [null, 'over', 'over', 'obese']);
+    assert.deepStrictEqual([18.62, 18.64, 22.03, 22.05].map(v => B.bmiGrade('F', 8.5, v)), [null, 'over', 'over', 'obese']);
+    assert.deepStrictEqual([B.bmiGrade('F', 1.9, 25), B.bmiGrade('F', 30, 35), B.bmiGrade('F', 5, null)], [null, null, null]);
+    assert.strictEqual(B.compute(FORMS[1]).bmiGrade, 'over');
+  });
+
+  await test('1c. head circumference: the Dutch table; an adult compared with 18 years; no jump with age', async () => {
+    for (const [sex, age, m, s] of [['M', 0, 35.67, 0.0375], ['M', 5, 51.495, 0.0332], ['M', 11, 53.673, 0.0322], ['M', 17, 56.821, 0.0308],
+      ['F', 6, 50.891, 0.0324], ['F', 12, 53.806, 0.0312], ['F', 18, 55.25, 0.0304], ['F', 40, 55.25, 0.0304], ['M', 40, 57.12, 0.0306]])
+      for (const z of [-3, 0, 3]) assert.ok(Math.abs(B.computeSD(B.REFS.hc[sex], age, m * (1 + z * s)) - z) < 0.01, sex + age);
+    for (const sex of ['M', 'F']) for (let a = 1; a < 18; a += 0.25)
+      assert.ok(Math.abs(B.computeSD(B.REFS.hc[sex], a, 50) - B.computeSD(B.REFS.hc[sex], a + 0.25, 50)) < 1, sex + a);
+  });
+
+  await test('1d. a microcephaly at 9 months is seen; the BMI of a boy does not jump at 12 years', async () => {
     const f = hc => B.compute({ sex: 'M', dob: '2026-01-15', dateConsult: '2026-10-15', hc });
-    assert.strictEqual(B.formatSD(f('42').hcSD, 'ds'), '-2.4 ds');
-    assert.ok(Math.abs(f('45').hcSD) < 0.05);
+    assert.strictEqual(B.formatSD(f('42').hcSD, 'ds'), '-2.8 ds');
+    const at = a => B.computeSD(B.REFS.bmi.M, a, 18.2);
+    assert.ok(at(11.5) > at(12) && at(12) > at(12.5) && at(11.5) - at(12.5) < 0.3);
+  });
+
+  await test('1e. ages in order; no weight score after 10 years, no BMI score for an adult, none for a value of 0', async () => {
+    for (const k of ['height', 'weight', 'hc', 'bmi']) for (const sex of ['M', 'F'])
+      B.REFS[k][sex].reduce((a, b) => { assert.ok(b.age > a.age && b.sd > 0, k + sex + b.age); return b; });
+    assert.ok(B.computeSD(B.REFS.weight.M, 10.01, 31) !== null);
+    assert.strictEqual(B.computeSD(B.REFS.weight.M, 10.1, 31), null);
+    assert.ok(B.computeSD(B.REFS.bmi.F, 18.9, 21) !== null);
+    assert.strictEqual(B.computeSD(B.REFS.bmi.F, 19, 21), null);
+    assert.strictEqual(B.computeSD(B.REFS.height.F, 3, 0), null);
+    const f = { sex: 'M', dob: '2012-01-01', dateConsult: '2026-01-01', height: '160', weight: '50' };
+    assert.match(B.clinicalText(f, B.compute(f), 'fr'), /le poids est de 50 kg, soit un IMC de 19\.5 kg\/m² \(\+0\.\d ds\)\./);
+  });
+
+  await test('1f. beyond 3 SD of a skewed distribution: the rule of WHO, there and back', async () => {
+    const ref = B.interpolate(B.REFS.weight.F, 8), v = z => B.valueAt(ref, z);
+    assert.ok(Math.abs((v(4) - v(3)) - (v(3) - v(2))) < 1e-9 && Math.abs((v(-3) - v(-4)) - (v(-2) - v(-3))) < 1e-9);
+    for (const z of [-5, -3.5, -1, 0, 2.5, 3.5, 6]) assert.ok(Math.abs(B.computeSD(B.REFS.weight.F, 8, v(z)) - z) < 1e-6, z);
   });
 
   await test('2. every result and the text of the letter as saved (French and English)', async () => {
@@ -103,7 +139,8 @@ const FORMS = [
       await fill(p, FORMS[0]);
       assert.strictEqual(await p.textContent('#bio_height_sd'), '-2.1 ds');
       assert.match(await p.getAttribute('#bio_height_sd', 'class'), /bio-bad/);
-      assert.match(await p.getAttribute('#bio_weight_sd', 'class'), /bio-mid/);
+      assert.strictEqual(await p.textContent('#bio_weight_sd'), '', 'no weight reference at 10 years 9 months');
+      assert.match(await p.textContent('#bio_noweight'), /10 ans/);
       assert.ok(!(await p.isVisible('#bio_noage')));
       assert.match(await p.textContent('#bio_tmp'), /177 cm \(167–187 cm\)/);
       const expected = saved.forms[0].fr;
@@ -126,7 +163,8 @@ const FORMS = [
       // the other curves
       for (const c of ['weight', 'bmi', 'hc']) {
         await p.click(`.bio-tabs [data-chart="${c}"]`);
-        assert.strictEqual(await p.locator('#bio_svg circle.bio-point').count(), 1, c);
+        assert.strictEqual(await p.locator('#bio_svg path.bio-curve').count(), 5, c);
+        assert.strictEqual(await p.locator('#bio_svg circle.bio-point').count(), c === 'weight' ? 0 : 1, c);
         assert.strictEqual(await p.locator('#bio_svg circle.bio-prev').count(), 0, c);
       }
       // copied to the clipboard
@@ -148,6 +186,7 @@ const FORMS = [
       const girl = Object.assign({}, FORMS[1], { sex: 'F' });
       const expected = B.clinicalText(girl, B.compute(girl), 'fr');
       assert.strictEqual(await p.textContent('#bio_text'), expected);
+      assert.match(await p.textContent('#bio_results'), /surpoids \(IOTF\)/);
       await p.click('#bio_reset');
       assert.strictEqual(await p.inputValue('#bio_height'), '');
       assert.ok(await p.isVisible('#bio_noage'));

@@ -62,7 +62,10 @@
 			chartHC: "PC",
 			postnatal: "Enfant",
 			prenatal: "Prénatal (échographie)",
-			references: "Références : taille, OMS (2006 et 2007 ; mesure couchée avant 2 ans, debout ensuite) ; PC, OMS jusqu'à 5 ans, puis valeurs antérieures de cette page (Nellhaus, à vérifier) ; poids, valeurs antérieures de cette page (Sempé, à vérifier) ; IMC, Rolland-Cachera",
+			references: "Références : taille, OMS (2006 et 2007 ; mesure couchée avant 2 ans, debout ensuite) ; poids, OMS (jusqu'à 10 ans) ; IMC, OMS avant 2 ans, puis IOTF 2012, comme le carnet de santé ; PC, étude néerlandaise de 1997 (Fredriks et al.), la plus proche des enfants français parmi les références libres. Adultes : taille comparée à 19 ans, PC à 18 ans.",
+			gradeOver: "surpoids (IOTF)",
+			gradeObese: "obésité (IOTF)",
+			noWeight: "L'OMS ne donne pas de référence de poids après 10 ans : voir l'IMC",
 			noAge: "Saisir la date de naissance pour calculer les DS",
 			ds: "ds",
 			back: "Retour",
@@ -127,7 +130,10 @@
 			chartHC: "Head circ.",
 			postnatal: "Child",
 			prenatal: "Prenatal (ultrasound)",
-			references: "References: height, WHO (2006 and 2007; lying down before 2 years, standing after); HC, WHO to 5 years, then the earlier values of this page (Nellhaus, to be checked); weight, the earlier values of this page (Sempé, to be checked); BMI, Rolland-Cachera",
+			references: "References: height, WHO (2006 and 2007; lying down before 2 years, standing after); weight, WHO (to 10 years); BMI, WHO before 2 years, then IOTF 2012, as in the French health booklet; HC, Dutch study of 1997 (Fredriks et al.), the nearest to French children among the open references. Adults: height compared with 19 years, HC with 18 years.",
+			gradeOver: "overweight (IOTF)",
+			gradeObese: "obesity (IOTF)",
+			noWeight: "WHO gives no weight reference after 10 years: see the BMI",
 			noAge: "Enter date of birth to compute SD scores",
 			ds: "SD",
 			back: "Back",
@@ -222,7 +228,10 @@
 		var age = el('div', 'bio-note'); age.id = 'bio_age'; left.appendChild(age);
 
 		left.appendChild(section(T('measurements')));
-		['height', 'weight', 'hc', 'sittingHeight', 'wingspan', 'footLength'].forEach(function (f) { left.appendChild(field(f)); });
+		['height', 'weight', 'hc', 'sittingHeight', 'wingspan', 'footLength'].forEach(function (f) {
+			left.appendChild(field(f));
+			if (f === 'weight') { var nw = el('div', 'bio-note bio-hint'); nw.id = 'bio_noweight'; left.appendChild(nw); }
+		});
 
 		left.appendChild(section(T('parents')));
 		left.appendChild(field('fatherHeight'));
@@ -326,6 +335,7 @@
 			? T('boneAgeDelta') + ' : ' + (r.boneAgeDelta >= 0 ? '+' : '') + r.boneAgeDelta + ' ' + T('yr') : '';
 		document.getElementById('bio_vel').textContent = r.velocity != null
 			? T('velocityResult') + ' : ' + r.velocity.toFixed(1) + ' ' + T('perYear') : '';
+		document.getElementById('bio_noweight').textContent = form.weight && r.ageDecimal && r.weightSD == null ? T('noWeight') : '';
 		document.getElementById('bio_noage').style.display = r.ageDecimal ? 'none' : '';
 
 		var list = document.getElementById('bio_results');
@@ -337,7 +347,8 @@
 		};
 		if (r.heightSD != null) row(T('height'), sdText(r.heightSD), Math.abs(r.heightSD) > 2);
 		if (r.weightSD != null) row(T('weight'), sdText(r.weightSD), Math.abs(r.weightSD) > 2);
-		if (r.bmi != null) row(T('bmi'), r.bmi.toFixed(1) + (r.bmiSD != null ? ' (' + sdText(r.bmiSD) + ')' : ''), r.bmiSD && Math.abs(r.bmiSD) > 2);
+		if (r.bmi != null) row(T('bmi'), r.bmi.toFixed(1) + (r.bmiSD != null ? ' (' + sdText(r.bmiSD) + ')' : ''), r.bmiGrade || (r.bmiSD && Math.abs(r.bmiSD) > 2));
+		if (r.bmiGrade) row('', T(r.bmiGrade === 'obese' ? 'gradeObese' : 'gradeOver'), true);
 		if (r.hcSD != null) row(T('hc'), sdText(r.hcSD), Math.abs(r.hcSD) > 2);
 		if (r.bsa != null) row(T('bsa'), r.bsa.toFixed(3) + ' m²');
 		if (r.segments) { row(T('segInf'), r.segments.lowerSegment.toFixed(1) + ' cm'); row(T('ratioTAT'), r.segments.ratio.toFixed(2)); }
@@ -372,10 +383,11 @@
 		var age = r.ageDecimal;
 
 		var w = CHART_W - MARGIN.left - MARGIN.right, h = CHART_H - MARGIN.top - MARGIN.bottom;
-		var maxAge = chartType === 'bmi' ? 20 : 18;
+		var maxAge = chartType === 'weight' ? 10 : 18;
 		var x = d3.scaleLinear().domain([0, maxAge]).range([0, w]);
 		var vals = [];
-		table.forEach(function (e) { SD_LEVELS.forEach(function (l) { vals.push(e.mean + l * e.sd); }); });
+		if (age != null && age > maxAge && chartType === 'weight') value = null;		// no weight reference there
+		table.forEach(function (e) { SD_LEVELS.forEach(function (l) { vals.push(GTBio.valueAt(e, l)); }); });
 		if (value) vals.push(value);
 		if (prevValue) vals.push(prevValue);
 		var y = d3.scaleLinear().domain([Math.max(0, d3.min(vals) - 2), d3.max(vals) + 2]).range([h, 0]);
@@ -390,7 +402,7 @@
 			.attr('stroke', '#e2e8f0').attr('stroke-dasharray', '2,2');
 
 		SD_LEVELS.forEach(function (level) {
-			var line = shown.map(function (d) { return {age: d.age, val: d.mean + level * d.sd}; });
+			var line = shown.map(function (d) { return {age: d.age, val: GTBio.valueAt(d, level)}; });
 			g.append('path').datum(line)
 				.attr('class', 'bio-curve').attr('data-sd', level)
 				.attr('d', d3.line().x(function (d) { return x(d.age); }).y(function (d) { return y(d.val); }).curve(d3.curveMonotoneX))
@@ -402,7 +414,7 @@
 		});
 		g.append('path').datum(shown)
 			.attr('d', d3.area().x(function (d) { return x(d.age); })
-				.y0(function (d) { return y(d.mean - 2 * d.sd); }).y1(function (d) { return y(d.mean + 2 * d.sd); }).curve(d3.curveMonotoneX))
+				.y0(function (d) { return y(GTBio.valueAt(d, -2)); }).y1(function (d) { return y(GTBio.valueAt(d, 2)); }).curve(d3.curveMonotoneX))
 			.attr('fill', '#3b82f6').attr('opacity', 0.06);
 
 		if (chartType === 'height' && r.tmp) {
