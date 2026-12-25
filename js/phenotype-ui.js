@@ -517,7 +517,7 @@
             esc(fr ? 'Ex : Enfant avec retard psychomoteur, microcéphalie et arachnodactylie, sans épilepsie ni anomalie cardiaque...' : 'E.g., Child with global developmental delay, microcephaly, without seizures or cardiac defect...') + '">' +
             esc(state.freeText) + '</textarea>' +
           '<div style="padding-top:6px;">' +
-            '<button type="button" id="gtpFile" class="gtp-btn" title="' + esc(fr ? 'PDF, Word (.docx) ou .txt : lu sur cet ordinateur, rien n\'est envoyé. Le fichier peut aussi être déposé sur le texte.' : 'PDF, Word (.docx) or .txt: read on this computer, nothing is sent. The file can also be dropped on the text.') + '">' +
+            '<button type="button" id="gtpFile" class="gtp-btn" title="' + esc(fr ? 'PDF, Word (.docx, .doc) ou .txt : lu sur cet ordinateur, rien n\'est envoyé. Le fichier peut aussi être déposé sur le texte.' : 'PDF, Word (.docx, .doc) or .txt: read on this computer, nothing is sent. The file can also be dropped on the text.') + '">' +
               '<i class="fa fa-file-text-o" aria-hidden="true"></i> ' + (fr ? 'Charger un courrier' : 'Load a letter') + '</button>' +
             '<input type="file" id="gtpFileInput" accept="' + window.GeneTreeTextFile.ACCEPT + '" aria-label="' + (fr ? 'Charger un courrier' : 'Load a letter') + '" style="display:none;">' +
             ' <span id="gtpFileStatus" class="small" aria-live="polite"></span>' +
