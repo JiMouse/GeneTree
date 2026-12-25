@@ -39,11 +39,11 @@ On GitHub (`CI` set) test 4 is skipped: Chromium there closes the page reloaded 
 ## 4a. Letters loaded into the free text (`text_file.js`)
 
 ```bash
-node tests/tool-page/text_file.js                                              # the first 7, without a browser
+node tests/tool-page/text_file.js                                              # the first 9, without a browser
 node tests/tool-page/text_file.js http://localhost:8000/GeneTree/tool.html     # all of them
 ```
 
-17 tests of *Charger un courrier* (`js/text-file.js`), on the letters of `fixtures/letters/` (invented, made by `make.py`). Without a browser: the lines of a PDF put back into paragraphs, a list left as a list, a word cut at the end of a line ("can-" "cer", but "grand-mère", "Jean-Marc"), two columns, the letterhead once and no page foot, the cells of a table under their column, the encodings of a .txt. In the tool: the same letter in Word and in PDF gives the same text and the same family, with nothing blocked by the Content-Security-Policy and no request to another site; Word's tracked changes, hidden text, empty fields, lists, tables and text boxes; a table with empty cells the same in Word and in PDF; a second letter after the first; the files refused, each with its reason, the text already typed kept; a scanned page named; a file dropped on the box; a box emptied, or the HPO window opened for another person, while a file is being read: its text is dropped; `phenotype.html`; English.
+19 tests of *Charger un courrier* (`js/text-file.js`, `js/old-word.js` for the .doc), on the letters of `fixtures/letters/` (invented, made by `make.py`). Without a browser: the lines of a PDF put back into paragraphs, a list left as a list, a word cut at the end of a line ("can-" "cer", but "grand-mère", "Jean-Marc"), two columns, the letterhead once and no page foot, the cells of a table under their column, the encodings of a .txt; a .doc, its tracked changes, its table with empty cells, and files damaged at random. In the tool: the same letter in Word and in PDF gives the same text and the same family, with nothing blocked by the Content-Security-Policy and no request to another site; Word's tracked changes, hidden text, empty fields, lists, tables and text boxes; a table with empty cells the same in Word and in PDF; a second letter after the first; the files refused, each with its reason, the text already typed kept; a scanned page named; a file dropped on the box; a box emptied, or the HPO window opened for another person, while a file is being read: its text is dropped; `phenotype.html`; English.
 
 ## 4b. Dictation (`voice.js`)
 

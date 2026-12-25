@@ -820,7 +820,7 @@ var title = {
     NewFam:"Start from a standard structure or build a family from numbers",
     childU:"Children whose sex is not given",
     freeTextAnalyse:"Reads the text on this computer (nothing is sent) and shows what will be added",
-    freeTextFile:"PDF, Word (.docx) or .txt: read on this computer, nothing is sent. The file can also be dropped on the text.",
+    freeTextFile:"PDF, Word (.docx, .doc) or .txt: read on this computer, nothing is sent. The file can also be dropped on the text.",
     freeTextDictate:"Dictate the family history: the voice is transcribed on this computer, nothing is sent",
     freeTextDictateEngine:"Auto: Chrome's on-device recognition if it is installed, otherwise Whisper (downloaded once from GeneTree). Whisper: always Whisper, often more accurate.",
     undo:"Undo",
