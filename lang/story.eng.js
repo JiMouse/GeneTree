@@ -292,7 +292,7 @@ function isPregnancy(p) { return p.sex == 'U' && !p.stillbirth && !p.miscarriage
         text = children.length > 1 && /, /.test(list) ? numberWord(children.length) + ' children: ' + list : list;
     if (obj[i].proband == true) {
       let has = dico.pronom[sex] + ' ' + dico.presenter[obj[i].hasOwnProperty('status') ? 'décés' : 'vie'] + ' ';
-      return has + (children.length ? text : 'no children') + (lost.length ? '. Other pregnancies: ' + lost.join(', ') : '') + suffixe;
+      return has + (children.length ? text : 'no children') + (lost.length ? (children.length ? '. Other pregnancies: ' : '. Pregnancies: ') + lost.join(', ') : '') + suffixe;
     }
     if (children.length) text = ({M: 'father of ', F: 'mother of '}[sex] || 'parent of ') + text;
     return [text].concat(lost).filter(given).join(', ') + suffixe;

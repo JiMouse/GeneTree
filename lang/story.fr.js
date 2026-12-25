@@ -408,7 +408,14 @@ function getChildList(obj,i,text_child_neg, suffixe='.') {
   };
 
   //if no child and/or no miscariage
+  // the losses of all the unions together (those of a second union were not told)
+  fcs1 += fcs2; img1 += img2; mfiu1 += mfiu2; geu1 += geu2;
   if(child1 =='' && fcs1 == 0 && img1 == 0 && mfiu1 == 0 && geu1 == 0) return text_child_neg
+  // losses without a child: "Elle n'a pas d'enfant. Grossesses : 1 fausse-couche, 1 GEU." ; a sister: "(1 fausse-couche)"
+  if (!child1.length) {
+    let losses = storyLosses(': ', [[fcs1,'fausses-couches','fausse-couche'],[img1,'IMG','IMG'],[mfiu1,'MFIU','MFIU'],[geu1,'GEU','GEU']]);
+    return (obj[i].proband == true ? text_child_neg + ' Grossesse' + (fcs1 + img1 + mfiu1 + geu1 > 1 ? 's' : '') + ' : ' : '') + losses + suffixe;
+  }
 
   function childText(child) {
     let result = [];

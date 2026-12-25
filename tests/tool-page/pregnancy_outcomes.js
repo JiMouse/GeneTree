@@ -82,6 +82,19 @@ test('a loss after the first child of the same union is not a child (the FCS was
   const t = fr.getChildList(f, 0, "Pas d'enfant.", '');
   expect(/un enfant : un fils/.test(t) && /1 fausse-couche, 2 MFIU/.test(t), t);
 });
+test('losses without a child: "Elle n\'a pas d\'enfant. Grossesses : …" (it was "Elle a auc1 fausse-couche"); a sister; two partners', () => {
+  const P = (name, sex, father, mother, more) => Object.assign({ name, display_name: 'P' + name, sex, yob: '', age: '' }, father ? { father, mother } : { top_level: true }, more);
+  const f = [P('1', 'F', '2', '3', { proband: true }), P('2', 'M'), P('3', 'F'), P('4', 'M'), P('5', 'M'), P('6', 'U', '4', '1', { miscarriage: true }), P('7', 'U', '5', '1', { miscarriage: true }),
+    P('8', 'U', '5', '1', { ectopic: true }), P('9', 'F', '2', '3', { age: '30' }), P('10', 'M'), P('11', 'U', '10', '9', { miscarriage: true })];
+  const t = fr.buildStoryText(f).split('<br>');
+  expect(t[2].trim() === "Elle n'a pas d'enfant. Grossesses : 2 fausses-couches, 1 GEU.", t[2]);
+  expect(/une sœur \(30 ans, 1 fausse-couche\)\./.test(t[1]) && !/auc/.test(t.join()), t[1]);
+  const one = fr.buildStoryText(f.filter(p => !/^(7|8)$/.test(p.name))).split('<br>')[2].trim();
+  expect(one === "Elle n'a pas d'enfant. Grossesse : 1 fausse-couche.", one);
+  // a son with the first partner, a loss with the second one
+  const two = fr.getChildList([f[0], f[3], f[4], P('6', 'M', '4', '1', { age: '10' }), f[6]], 0, "Pas d'enfant.", '');
+  expect(two === 'Elle a un enfant : un fils (10 ans), 1 fausse-couche', two);
+});
 test('the sibship: "Ses parents ont eu 1 MFIU." (with its space)', () => {
   const f = [{ name: '1', display_name: 'Index', sex: 'F', proband: true, father: '6', mother: '7' }, { name: '6', display_name: 'Père', sex: 'M', top_level: true },
     { name: '7', display_name: 'Mère', sex: 'F', top_level: true }, { name: '8', display_name: 'Frère', sex: 'M', father: '6', mother: '7' },
