@@ -103,5 +103,22 @@ test('the sibship: "Ses parents ont eu 1 MFIU." (with its space)', () => {
   expect(/un frère\. Ses parents ont eu 1 MFIU\./.test(t), t);
 });
 
+// the ages in the French letter
+test('the ages: "Madame (35 ans) se présente", "Sa mère est âgée de 74 ans", "une fille (1 an)", "diagnostiquée à l\'âge de 1 an"', () => {
+  const P = (name, sex, father, mother, more) => Object.assign({ name, display_name: 'P' + name, sex, yob: '', age: '' }, father ? { father, mother } : { top_level: true }, more);
+  const told = (index, father, mother, ...others) => fr.buildStoryText([P('1', 'F', '2', '3', Object.assign({ proband: true }, index)), P('2', 'M', 0, 0, father), P('3', 'F', 0, 0, mother), ...others])
+    .split('<br>').map(s => s.trim());
+  let t = told({ age: '35' }, { age: '1', status: '1' }, { age: '74' }, P('4', 'M'), P('5', 'F', '4', '1', { age: '1', 'leucémie_diagnosis_age': '1' }), P('6', 'M', '4', '1', { age: '2' }));
+  expect(/^Madame \(35 ans\) se présente en consultation/.test(t[0]), t[0]);
+  expect(/une fille \(1 an\) .* à l'âge de 1 an, un fils \(2 ans\)/.test(t[2]), t[2]);
+  expect(/^Son père est décédé à 1 an\./.test(t[4]) && /^Sa mère est âgée de 74 ans\. Elle ne présente pas/.test(t[5]), t[4] + '|' + t[5]);
+  t = told({ yob: '1980', age: '46' }, { yob: '1950', age: '76', civil_name: 'DUPONT Jean' }, { age: '74', civil_name: 'MARTIN Anne' });
+  expect(/^Madame est née en 1980 \(46 ans\) et se présente/.test(t[0]) && /^Son père, Monsieur DUPONT Jean, est né en 1950 \(76 ans\)\./.test(t[4])
+    && /^Sa mère, Madame MARTIN Anne, est âgée de 74 ans\./.test(t[5]), t.join('|'));
+  t = told({ dbirth: '12/03/1980', age: '46' });   // a date of birth without the year in the table
+  expect(/^Madame est née le 12\/03\/1980 \(46 ans\) et se présente/.test(t[0]), t[0]);
+  expect(/^Madame se présente/.test(told({})[0]), told({})[0]);
+});
+
 console.log(failed ? failed + ' failed' : 'all passed');
 process.exit(failed ? 1 : 0);

@@ -1,6 +1,9 @@
 // Runs only for the chosen language: tool.html loads both languages (deferred), and the
 // pages in docs/ load one file, with no GT_LANG set.
 if (typeof GT_LANG === 'undefined' || GT_LANG === 'fr') {
+// "0 an", "1 an", "2 ans"
+function enAns(age) { return age + (Number(age) < 2 ? ' an' : ' ans'); }
+
 function getPatho(obj, i,text_neg, text_pos) {
   let keys = Object.keys(obj[i]).filter(function (k) { return /_diagnosis_age$/.test(k) && k !== 'approx_diagnosis_age'; }),
       tag = '_diagnosis_age',
@@ -31,7 +34,7 @@ function getPatho(obj, i,text_neg, text_pos) {
       result += " diagnostiqué" + (fem ? 'e' : '') + (n > 1 ? 's' : '');
       let hasYob = (obj[i].yob != "" && obj[i].yob != null);
       if (hasYob && known.length == n) result += " en " + joinEt(known.map(function (a) { return Number(obj[i].yob) + Number(a); }));
-      result += " à l'âge de " + joinEt(known) + " ans";
+      result += " à l'âge de " + (known.length > 1 ? joinEt(known) + " ans" : enAns(known[0]));
       if (known.length < n) result += (n - known.length > 1 ? ' et à des âges inconnus' : ' et à un âge inconnu');
     }
   }
@@ -75,7 +78,7 @@ function diedOf(o) {
 function deathText(obj, k, civil) {
   let sex = obj[k].sex;
   return (civil.trim() != '' ? ',' : '') + ' ' + dico.décés[sex]
-    + (obj[k].age != '' && obj[k].age != null ? ' à ' + obj[k].age + ' ans' : '');
+    + (obj[k].age != '' && obj[k].age != null ? ' à ' + enAns(obj[k].age) : '');
 }
 
   // ---------- phenotype (HPO, Orphanet): js/phenotype-letter.js ----------
@@ -167,8 +170,8 @@ function textIndex(obj, i){
       status = (obj[i].hasOwnProperty('status') ? 'décés' : 'vie');
   
   //civil
-  result.index = textCivil(obj,i);
-  result.index += "se présente en consultation de génétique pour évaluation d'une éventuelle prédisposition familiale";
+  result.index = textCivil(obj,i).trim();   // "Madame", "Madame (35 ans)", "Madame est née en 1980 (46 ans) et"
+  result.index += " se présente en consultation de génétique pour évaluation d'une éventuelle prédisposition familiale";
   
   // motif de consultation
   let text_neg = '. ' + dico.pronom[sex] + ' ne présente pas, au jour de la consultation, de pathologie cancéreuse',
@@ -228,7 +231,7 @@ function textIndex(obj, i){
     msg += ' ' + dico.pronom[sex] + " a bénéficié d'un traitement hormonal substitutif";
     if(mht_use === 'F') msg += " (arrêté depuis plus de cinq ans)";
     else if(obj[i]['mht_use_type']) msg += (mht_use === 'E' ? " par œstrogènes seuls" : '') + " (au cours des cinq dernières années)";
-    msg += (obj[i]['mht_use_yrs'] !== undefined ? ' pendant une durée cumulée de '+obj[i]['mht_use_yrs']+' ans.':'.')
+    msg += (obj[i]['mht_use_yrs'] !== undefined ? ' pendant une durée cumulée de '+enAns(obj[i]['mht_use_yrs'])+'.':'.')
   }
   if(bmi !== undefined)
     msg += " Son IMC est calculé à "+String(bmi).replace('.',',') +" kg/m².";
@@ -299,7 +302,9 @@ function textline(obj, i){
     if (name != '') parts.push(name.replace(/^, /, '').replace(/,$/, ''));
     if (born != '') parts.push(born);
     name = (parts.length ? ', ' + parts.join(', ') + ',' : '');
-    result.civil = ' est ' + dico.décés[sex] + (obj[i].age != '' && obj[i].age != null ? ' à ' + obj[i].age + ' ans' : '');
+    result.civil = ' est ' + dico.décés[sex] + (obj[i].age != '' && obj[i].age != null ? ' à ' + enAns(obj[i].age) : '');
+  } else if (!keyExist(obj[i],'dbirth') && (obj[i].yob == '' || obj[i].yob == null) && obj[i].age != '' && obj[i].age != null) {
+    result.civil = ' est âgé' + dico.accord[sex] + ' de ' + enAns(obj[i].age);   // "Sa mère est âgée de 74 ans."
   } else {
     result.civil = textCivil(obj,i)
     if(result.civil!='') {result.civil = ' ' + dico.etre[status] + ' ' + result.civil}
@@ -330,13 +335,14 @@ function textline(obj, i){
 // noDeath: leave out "(décédé à 45 ans)", written after it by deathText
 function textCivil(obj,i,noDeath){  //extra space at the end
   let sex = obj[i].sex,
+      born = keyExist(obj[i],'dbirth') || (obj[i].yob != '' && obj[i].yob != null),
       status = (obj[i].hasOwnProperty('status') ? 'décés' : 'vie');
 
   let out = (obj[i].proband == true ? 
       dico.civil[sex] + ' '
       // add name
       + (keyExist(obj[i],'civil_name') ? obj[i].civil_name + ' ' :'')
-      + (obj[i].yob != ''||keyExist(obj[i],'dbirth') ? dico.etre[status] + '': '')
+      + (born ? dico.etre[status] : '')
     :'');
   if(keyExist(obj[i],'dbirth')) {
     out += ' ' + dico.naissance[sex] + ' le ' + obj[i].dbirth;
@@ -344,9 +350,9 @@ function textCivil(obj,i,noDeath){  //extra space at the end
     out += (obj[i].yob != '' && obj[i].yob != null ? ' ' + dico.naissance[sex] + ' en ' + obj[i].yob : '');
   }
   if (noDeath && status == 'décés') {}
-  else if (obj[i].age != '' && obj[i].age != null) out += ' (' + (status == 'décés' ? dico.décés[sex] + " à " : "") + obj[i].age +' ans)';
+  else if (obj[i].age != '' && obj[i].age != null) out += ' (' + (status == 'décés' ? dico.décés[sex] + " à " : "") + enAns(obj[i].age) + ')';
   else if (status == 'décés') out += ' (' + dico.décés[sex] + ')';
-  if(obj[i].proband == true && obj[i].yob != '') out += ' et '
+  if(obj[i].proband == true && born) out += ' et '
   
   return out
 }
