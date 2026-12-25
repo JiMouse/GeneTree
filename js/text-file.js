@@ -1,4 +1,4 @@
-// The text of a letter (.txt, Word .docx, PDF), for the family history in free text (tool.html) and
+// The text of a letter (.txt, Word .docx and .doc, PDF), for the family history in free text (tool.html) and
 // for the free text of the HPO signs (js/phenotype-ui.js). The file is read in this browser: nothing
 // is sent, and the file is not kept.
 //
@@ -8,6 +8,7 @@
 //   GeneTreeTextFile.bind(selector, target) the same for the files dropped on a box
 //
 // Word: the .docx is a zip of XML, opened with the browser's own DecompressionStream, no library.
+// Word 97 to 2003: the .doc is read by js/old-word.js.
 // PDF: PDF.js (package/vendor/pdfjs/), downloaded from GeneTree's own site at the first PDF only.
 // A PDF has lines, not paragraphs: joinLines() puts them back together, otherwise "un cancer du"
 // and "sein" are read as two sentences.
@@ -367,8 +368,8 @@
     var bytes = new Uint8Array(await file.arrayBuffer()), name = String(file.name || '').toLowerCase(), result;
     var starts = function (list) { return list.every(function (b, i) { return bytes[i] === b; }); };
     var head = String.fromCharCode.apply(null, bytes.subarray(0, 1024));
-    if (starts([0xD0, 0xCF, 0x11, 0xE0])) throw fail(/\.doc[xm]$/.test(name) ? 'password' : 'doc');   // a .docx with a password is kept in the old format
     if (/%PDF-/.test(head)) result = await readPdf(bytes);
+    else if (starts([0xD0, 0xCF, 0x11, 0xE0])) result = { text: root.GeneTreeOldWord(bytes) };   // .doc; also a .docx with a password, refused there
     else if (starts([0x50, 0x4B, 3, 4])) result = { text: await readDocx(bytes) };
     else if (/^\{\\rtf/.test(head)) throw fail('doc');
     else if (/\.(txt|text|md)$/.test(name) || /^text\/plain/.test(file.type || '')) result = { text: decodeText(bytes) };
@@ -387,8 +388,8 @@
       added: '« {name} » ajouté à la suite du texte déjà présent : vérifiez qu\'il s\'agit du même patient. Relisez le texte{next}.',
       unread: ' Attention : aucun texte dans la page {pages} (page scannée ?), à lire vous-même.',
       unreadMany: ' Attention : aucun texte dans les pages {pages} (pages scannées ?), à lire vous-même.',
-      type: '« {name} » : format non reconnu. Formats lus : PDF, Word (.docx) et .txt.',
-      doc: '« {name} » : ancien format Word ou RTF. Ouvrez-le dans Word, puis « Enregistrer sous » au format .docx.',
+      type: '« {name} » : format non reconnu. Formats lus : PDF, Word (.docx, .doc) et .txt.',
+      doc: '« {name} » : RTF, ou Word 95 et plus ancien. Ouvrez-le dans Word, puis « Enregistrer sous » au format .docx.',
       password: '« {name} » est protégé par un mot de passe : enregistrez-en une copie sans mot de passe.',
       scan: '« {name} » ne contient pas de texte lisible : c\'est sans doute un document scanné. Copiez-le après une reconnaissance de texte (OCR), ou dictez-le.',
       empty: '« {name} » ne contient aucun texte.',
@@ -405,8 +406,8 @@
       added: '"{name}" added after the text already there: check that it is the same patient. Read the text through{next}.',
       unread: ' Warning: no text on page {pages} (scanned?), read it yourself.',
       unreadMany: ' Warning: no text on pages {pages} (scanned?), read them yourself.',
-      type: '"{name}": unknown format. Formats read: PDF, Word (.docx) and .txt.',
-      doc: '"{name}": old Word format or RTF. Open it in Word, then "Save as" .docx.',
+      type: '"{name}": unknown format. Formats read: PDF, Word (.docx, .doc) and .txt.',
+      doc: '"{name}": RTF, or Word 95 and older. Open it in Word, then "Save as" .docx.',
       password: '"{name}" is protected by a password: save a copy without it.',
       scan: '"{name}" holds no readable text: it is probably a scanned document. Copy it after text recognition (OCR), or dictate it.',
       empty: '"{name}" holds no text.',
@@ -464,7 +465,7 @@
     });
   }
 
-  var api = { unzip: unzip, read: read, load: load, bind: bind, joinLines: joinLines, linesOf: linesOf, decodeText: decodeText, tidy: tidy, MESSAGES: MESSAGES, ACCEPT: '.pdf,.docx,.docm,.txt' };
+  var api = { unzip: unzip, read: read, load: load, bind: bind, joinLines: joinLines, linesOf: linesOf, decodeText: decodeText, tidy: tidy, MESSAGES: MESSAGES, ACCEPT: '.pdf,.docx,.docm,.doc,.txt' };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;   // Node tests
   else root.GeneTreeTextFile = api;
 })(typeof window !== 'undefined' ? window : this);

@@ -64,6 +64,7 @@
 	<link rel="preload" href="js/folder-storage.js" as="script">
 	<link rel="preload" href="js/phenotype-core.js" as="script">
 	<link rel="preload" href="js/phenotype-letter.js" as="script">
+	<link rel="preload" href="js/old-word.js" as="script">
 	<link rel="preload" href="js/text-file.js" as="script">
 	<link rel="preload" href="js/docx-template.js" as="script">
 	<link rel="preload" href="js/report.js" as="script">
@@ -158,6 +159,7 @@
 	<!-- HPO signs and Orphanet diseases of each person -->
 	<script type="text/javascript" src="js/phenotype-core.js" defer></script>
 	<script type="text/javascript" src="js/phenotype-letter.js" defer></script>
+	<script type="text/javascript" src="js/old-word.js" defer></script>
 	<script type="text/javascript" src="js/text-file.js" defer></script>
 	<script type="text/javascript" src="js/docx-template.js" defer></script>
 	<script type="text/javascript" src="js/report.js" defer></script>
@@ -401,7 +403,7 @@
 				<div style="padding-top: 6px;">
 					<!-- The text of a letter (PDF, Word, .txt): read in the browser (js/text-file.js), nothing is sent -->
 					<button id="freeTextFile" type="button" class="btn btn-default lang"><i class="fa fa-file-text-o" aria-hidden="true"></i> <span id="freeTextFileText" class="lang"></span></button>
-					<input id="freeTextFileInput" type="file" accept=".pdf,.docx,.docm,.txt" aria-labelledby="freeTextFileText" style="display: none;">
+					<input id="freeTextFileInput" type="file" accept=".pdf,.docx,.docm,.doc,.txt" aria-labelledby="freeTextFileText" style="display: none;">
 					<!-- Dictation: transcribed on this computer (js/voice-dictation.js), nothing is sent -->
 					<button id="freeTextDictate" type="button" class="btn btn-default lang" aria-pressed="false"><i class="fa fa-microphone" aria-hidden="true"></i> <span id="freeTextDictateText" class="lang"></span></button>
 					<select id="freeTextDictateEngine" class="lang input-sm" style="height: 30px; margin-right: 6px;">
