@@ -537,6 +537,7 @@ var lang = {
     merge_err_parents:"Chacune a des parents, différents : fusionnez d'abord les parents (Échap pour annuler)",
     merge_age:"Âge", merge_yob:"Année de naissance", merge_status:"Décédé(e)", merge_dx:"âge au diagnostic",
     nm_delete:"Supprimer l'individu",
+    nm_delete_short:"Supprimer",
     nm_delete_locked:"Le cas index et ses ascendants ne peuvent pas être supprimés",
     nm_close:"Fermer",
     ed_identity:"Identité", ed_age_death:"Âge ou année de décès", ed_dbirth_hint:"jj/mm/aaaa",

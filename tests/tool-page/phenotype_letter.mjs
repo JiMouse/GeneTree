@@ -47,6 +47,43 @@ test('French articles of common signs', () => {
     ['Surdité', 'une'], ['Peau mince', 'une'], ['Abcès', 'un'], ['Voix nasale', 'une'], ['Coeur univentriculaire', 'un'], ['Tétralogie de Fallot', 'une'], ['Hydramnios', 'un'], ['Cryptorchidie', 'une']])
     assert.equal(E.frenchNoun(label)?.art, art, label);
 });
+test('the gender of the diseases typed most often (the clinical history: "d\'une épilepsie diagnostiquée")', () => {
+  const fem = 'épilepsie,Épilepsie,déficience intellectuelle,schizophrénie,dépression,démence,maladie d’Alzheimer,insuffisance rénale,insuffisance cardiaque,cardiopathie,cardiomyopathie,hypertension,' +
+    'hypercholestérolémie,leucémie,polypose,hémophilie,mucoviscidose,myopathie,surdité,cécité,cirrhose,hépatite,pancréatite,néphropathie,' +
+    'sclérose en plaques,polyarthrite,spondylarthrite,anémie,thalassémie,drépanocytose,hémochromatose,thrombose,phlébite,embolie pulmonaire,rupture d’anévrisme,dissection aortique,' +
+    'scoliose,ostéoporose,fibromyalgie,migraine,dyslexie,dyspraxie,bipolarité,trisomie 21,cataracte,rétinite pigmentaire,dysthyroïdie,hyperthyroïdie,' +
+    'tumeur cérébrale,métastase osseuse,goutte,allergie,fente labiale,mort subite,maladie de Crohn,rectocolite hémorragique,mastectomie,mastose,néoplasie,hémorragie cérébrale,' +
+    'luxation de hanche,neurofibromatose,phénylcétonurie,macrocéphalie,obésité,infertilité,endométriose,ménopause précoce,dystrophie,ataxie,microcéphalie,cardiopathie congénitale,' +
+    'malformation cardiaque,sarcoïdose,porphyrie,maladie coeliaque,varice,attaque cérébrale,crise cardiaque,ischémie,angine de poitrine,arythmie,tachycardie,septicémie,' +
+    'pneumonie,tuberculose,bronchite,anorexie,psychose,addiction,toxicomanie';
+  const masc = 'cancer du sein,mélanome,lymphome,myélome,glioblastome,sarcome,adénome,carcinome,autisme,diabète,asthme,infarctus du myocarde,' +
+    'AVC,accident vasculaire cérébral,alcoolisme,glaucome,strabisme,TSA,trouble bipolaire,retard global de développement,syndrome de Lynch,anévrisme,psoriasis,eczéma,' +
+    'lupus,vitiligo,parkinson,alzheimer,goitre,nodule thyroïdien,polype,ostéosarcome,phéochromocytome,paragangliome,neuroblastome,rétinoblastome,' +
+    'néphroblastome,médulloblastome,gliome,astrocytome,méningiome,hépatocarcinome,cholangiocarcinome,séminome,emphysème,ulcère,calcul rénal,rhumatisme,' +
+    'albinisme,nanisme,hypospadias,pied bot,spina bifida,prolapsus mitral,adénocarcinome,bec de lièvre,burn-out,handicap,déficit immunitaire,kératocône,' +
+    'daltonisme,Kaposi,trouble du langage,souffle au coeur,pacemaker,mongolisme,hallux valgus,rein unique,kyste ovarien,fibrome utérin';
+  for (const [list, art] of [[fem, 'une'], [masc, 'un']]) for (const label of list.split(',')) assert.equal(E.frenchNoun(label)?.art, art, label);
+  for (const label of ['Amygdales', 'Cellules', 'Mèches', 'Vacuoles', 'Régions']) assert.equal(E.frenchNoun(label)?.fem, true, label);
+  for (const label of ['Progéria', 'Pré-éclampsie', 'Région']) assert.equal(E.frenchNoun(label)?.art, 'une', label);
+});
+test('the diseases without an HPO record: article, agreement, two diseases, a plural, an acronym', () => {
+  const told = (diseases, more) => tool('fr').buildStoryText([{ name: '1', sex: 'M', proband: true, father: '2', mother: '3', yob: '', age: '' },
+    { name: '2', sex: 'M', yob: '', age: '', ...Object.fromEntries(diseases.map(([k, a]) => [k + '_diagnosis_age', a])), ...more }, { name: '3', sex: 'F', yob: '', age: '' }]).split('<br>').find((l) => /^Son père/.test(l)).trim();
+  assert.equal(told([['épilepsie', '3']]), "Son père est suivi pour une épilepsie diagnostiquée à l'âge de 3 ans.");
+  assert.equal(told([['cancer_colon', '60'], ['hypertension', ''], ['polypes', '50']]),
+    "Son père est suivi pour un cancer du côlon diagnostiqué à l'âge de 60 ans et une hypertension et des polypes diagnostiqués à l'âge de 50 ans.");
+  assert.equal(told([['leucémie', '10, 14'], ['polypes', ''], ['anomalies cardiaques', '']], { status: '1' }),
+    "Son père est décédé de deux leucémies diagnostiquées à l'âge de 10 et 14 ans et de polypes et d'anomalies cardiaques.");
+  assert.equal(told([['SEP', '30'], ['TDAH', '']]), "Son père est suivi pour une SEP diagnostiquée à l'âge de 30 ans et un TDAH.");
+});
+test('half-brothers and half-sisters only: not "enfant unique"', () => {
+  const P = (name, sex, father, mother, more) => ({ name, sex, yob: '', age: '', ...(father ? { father, mother } : {}), ...more });
+  const f = [P('1', 'M', '2', '3', { proband: true }), P('2', 'M'), P('3', 'F'), P('4', 'F'), P('5', 'F', '2', '4', { age: '30' })];
+  const line = (rows) => tool('fr').buildStoryText(rows).split('<br>')[1].trim();
+  assert.equal(line(f), 'Il a une sœur de père (30 ans).');
+  assert.equal(line([...f, P('6', 'U', '2', '3', { miscarriage: true })]), 'Ses parents ont eu 1 fausse-couche. Il a une sœur de père (30 ans).');
+  assert.equal(line(f.slice(0, 3)), 'Il est enfant unique.');
+});
 test('most French labels of the catalogue get an article', () => {
   const c = JSON.parse(read('data/phenotype-catalog.json'));
   const all = [...Object.values(c.hpo), ...Object.values(c.orpha)].filter((e) => e.fr && !e.onset);

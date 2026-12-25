@@ -306,7 +306,7 @@ test('12. text: deceased relatives ("est décédée à 49 ans d\'un cancer de l\
   for (const want of ['Sa grand-mère paternelle est décédée à 49 ans d\'un cancer de l\'estomac.',
                       'Son père est décédé d\'un lymphome.',
                       'un frère décédé d\'un cancer de l\'estomac, un frère décédé d\'un cancer du pancréas',
-                      'Sa mère est suivie pour un cancer du côlon et d\'une tumeur cérébrale.'])
+                      'Sa mère est suivie pour un cancer du côlon et une tumeur cérébrale.'])
     expect(s.includes(want), 'missing: ' + want + '\n' + s);
   expect(!/était \(|\(\s*\)|undefined|\(décédée?\) suivie?|était suivie? pour/.test(s), s);
 });
@@ -327,11 +327,11 @@ test('12b. text: deceased relative with a year of birth or a "Nom Prénom"; livi
     expect(s.includes(want), 'missing: ' + want + '\n' + s);
 });
 
-test('12c. same in English: "Her paternal grandmother died at the age of 49 of a…", "Her father died of a…"', 'eng', async (page) => {
+test('12c. same in English: "Her paternal grandmother died at the age of 49 of…", "Her father died of…"', 'eng', async (page) => {
   const s = await story(page, courrier);
-  for (const want of ['Her paternal grandmother died at the age of 49 of a ', 'Her father died of a ', 'a brother who died of a '])
+  for (const want of ['Her paternal grandmother died at the age of 49 of ', 'Her father died of ', 'a brother who died of '])
     expect(s.includes(want), 'missing: ' + want + '\n' + s);
-  expect(!/\(deceased\) follow-up/.test(s), s);
+  expect(!/\(deceased\) (follow-up|with a history)| of an? [a-zé]+ diagnosed/.test(s), s);
 });
 
 // the same disease twice with two ages (two melanomas at 56 and 62): both kept on the
@@ -396,9 +396,9 @@ test('13c. same cancer twice, one age unknown: "56, ?"; CanRisk gets the first a
   expect(line.includes('\t44\t') && !/44, /.test(text), 'CanRisk index line: ' + line);
 });
 
-test('13d. same in English: "2 mélanomes diagnosed at the age of 56 and 62"', 'eng', async (page) => {
+test('13d. same in English: "two mélanomes diagnosed at the ages of 56 and 62"', 'eng', async (page) => {
   const s = await story(page, courrier);
-  expect(s.includes('2 mélanomes diagnosed at the age of 56 and 62 year old'), s.split('\n')[0]);
+  expect(s.includes('two mélanomes diagnosed at the ages of 56 and 62'), s.split('\n')[0]);
 });
 
 // the GeneTree file (Enregistrer) is named after the index case, like the CanRisk file
@@ -940,7 +940,7 @@ test('32. MFIU: drawn as Bennett (symbol of the sex, struck through, SB), told a
   await mfiuCheck(page, 'MFIU', /un fils né en 2018 \(8 ans\), 2 MFIU/, ['MFIU 26 SA', 'MFIU']);   // the year of birth told since 16/12
   expect(!alerts.length, 'alerts: ' + alerts.join(' | '));
 });
-test('32b. same in English ("stillbirth", "SB 26 wk")', 'eng', async (page) => { await mfiuCheck(page, 'stillbirth', /2 stillbirths/, ['SB 26 wk', 'SB']); });
+test('32b. same in English ("stillbirth", "SB 26 wk")', 'eng', async (page) => { await mfiuCheck(page, 'stillbirth', /two stillbirths/, ['SB 26 wk', 'SB']); });
 
 // the floating menu of a person (js/node-menu.js)
 const drawExtended = async (page) => {
@@ -963,6 +963,12 @@ const clickPerson = async (page, name, mod) => {
 const menuTitle = (page) => page.evaluate(() => $('#node_menu:visible .nm-title').text() || null);
 const editorTitle = (page) => page.evaluate(() => $('#node_properties').hasClass('ui-dialog-content') && $('#node_properties').dialog('isOpen') ? $('#node_properties').dialog('option', 'title') : null);
 const menuButton = async (page, label) => { await page.locator('#node_menu .nm-btn', { hasText: label }).first().click(); await page.waitForTimeout(400); };
+// every button of the floating menu inside its card, its whole label inside the button
+const menuOverflow = (page) => page.evaluate(() => {
+  const card = document.getElementById('node_menu').getBoundingClientRect();
+  return $('#node_menu .nm-btn:visible').filter((i, b) => { const r = b.getBoundingClientRect(); return r.right > card.right - 8 || r.left < card.left + 8 || b.scrollWidth > b.clientWidth; })
+    .map((i, b) => b.textContent).get().join(', ');
+});
 const family = (page) => page.evaluate(() => JSON.parse(JSON.stringify(gtHistory.current(opts))));
 const childrenOf = (ds, name) => ds.filter(p => p.mother === name || p.father === name);
 
@@ -976,6 +982,7 @@ test('33. a click on a person opens his/her floating menu and his/her editor doc
   await clickPerson(page, 'proband');
   expect(await menuTitle(page) === proband, 'menu after a click on the index case: ' + (await menuTitle(page)));
   expect(await editorTitle(page) === proband, 'editor not opened by a single click: ' + (await editorTitle(page)));
+  expect(await menuOverflow(page) === '', 'out of the menu: ' + (await menuOverflow(page)));
   // the editor is docked in the panel beside the drawing, the menu has no "Modifier la fiche…"
   expect(await page.evaluate(() => $('#pedigree_side .nm-editor:visible').length === 1 && $('#pedigree_area').hasClass('gt-side-open')), 'editor not docked');
   expect(await page.evaluate(() => $('#node_menu .nm-edit').length) === 0, '"Modifier la fiche…" in the menu while the editor is docked');
@@ -1130,6 +1137,7 @@ test('34d. floating menu: delete a person (index case and ancestors refused); th
   let ds = await family(page);
   const idx = ds.find(p => p.proband);
   const bro = ds.find(p => p.mother === idx.mother && p.name !== idx.name);
+  expect(await menuOverflow(page) === '', 'out of the menu: ' + (await menuOverflow(page)));
   await page.keyboard.press('Escape');
   await clickPerson(page, bro.name);
   expect(await page.evaluate(() => $('#node_menu .nm-section').first().text()) === 'Add a relative' && await editorTitle(page) === (bro.display_name || bro.name), 'menu in English: ' + (await page.evaluate(() => $('#node_menu').text())));
@@ -1137,7 +1145,7 @@ test('34d. floating menu: delete a person (index case and ancestors refused); th
   await clickPerson(page, idx.mother);
   expect(await menuTitle(page) !== null && await page.evaluate(() => $('#node_menu .nm-delete').prop('disabled')), 'delete enabled for the mother of the index case');
   await clickPerson(page, bro.name);
-  await menuButton(page, 'Delete this person');
+  await menuButton(page, 'Delete');
   ds = await family(page);
   expect(!ds.some(p => p.name === bro.name) && await menuTitle(page) === null, 'brother not deleted');
 });

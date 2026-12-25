@@ -29,7 +29,8 @@
     'image cloison inclinaison liaison coxa cornea patella ulna fibula scapula cutis libido arete syncope anasarque encoche branche fatigue membrane mole graisse tete ' +
     'uvule tige depense chambre acne parole lame epiglotte thelarche adrenarche pubarche menarche fenetre surcharge thyroide verrue tuberculide hemivertebre grimace ' +
     'plethore miliaire griffe podagre goutte bulle hormone valvule toile malleole matrice pulpe boucle parathyroide sciatique escarre choroide perleche ranule ' +
-    'cuticule capsule cuspide trompe gangrene citerne lepre peste coqueluche pellagre typhoide dengue grippe morve barre pemphigoide hauteur lenteur apparence');
+    'cuticule capsule cuspide trompe gangrene citerne lepre peste coqueluche pellagre typhoide dengue grippe morve barre pemphigoide hauteur lenteur apparence ' +
+    'region cellule meche vacuole amygdale progeria cheloide cesarienne presyncope moelle moele composante reserve menopause attaque');
   var MASCULINE = set('syndrome kyste trouble signe ventricule colobome reflexe diabete goitre oedeme angle pouce ongle uterus testicule score ' +
     'spectre souffle rythme nombre phenotype complexe ulcere nodule diverticule lobe lobule ictere delire asthme sarcome neoplasme melanome ' +
     'coeur facteur foie crane visage membre muscle nerf tendon trefle schwannome volume diametre groupe developpement ecart manque ' +
@@ -37,7 +38,7 @@
     'appendice murmure squelette perinee style type pole polype anevrysme phenomene pedoncule acide espace raphe intervalle liquide acouphene vertige rash ovaire uretere ' +
     'hydruretere hippocampe pedicule chronotype masque erysipele globe pseudokyste desequilibre sequestre hemopericarde chylopericarde uretre episode age ' +
     'trigone diaphragme hemisphere cartilage granulome comportement elargissement');
-  var PREFIX = /^(?:pseudo|angio|méga|auto|acro|céto|bêta|alpha|delta|gamma|hypo|hyper|micro|macro|néo|non|sous|méningo|gastro|anti|hémi|bi|poly)-/;
+  var PREFIX = /^(?:pseudo|angio|méga|auto|acro|céto|bêta|alpha|delta|gamma|hypo|hyper|micro|macro|néo|non|sous|méningo|gastro|anti|hémi|bi|poly|pré)-/;
   var NOT_A_NOUN = /^(?:pseudo|angio|mega|auto|acro|ceto|beta|alpha|hypo|hyper|micro|neo|non|sous|\d.*|.*ieme|premiere?|second|autres?|multiples?|naevii?|pili|anterior|posterior|decreased|increased|abnormal|irregular|elevated|impaired|reduced)$/;
   var ADJECTIVE_PLURAL = { petits: 'm', grands: 'm', petites: 'f', grandes: 'f' };
 
@@ -218,12 +219,12 @@
   };
 
   // Items that hold commas are told apart by semicolons: "une sœur présentant A, B et C ; un frère (10 ans)".
-  // `mark` is the comma given to letterText for a list
+  // (`semicolon` given in English: "; "). `mark` is the comma given to letterText for a list
   var MARK = '\u0001';
-  function finishList(text) {
+  function finishList(text, semicolon) {
     if (text.indexOf(MARK) < 0) return text;
     return text
-      .replace(/, (?=(?:une?|deux|trois|quatre|cinq|six|sept|huit|neuf|dix|an?|\d+)(?: autres?)?(?:\(e\))? (?:demi-|half-)?(?:frères?|sœurs?|soeurs?|fils|filles?|enfants?|fœtus|fausses?|IMG|MFIU|brothers?|sisters?|siblings?|sons?|daughters?|child|children|fetus|miscarriages?|terminations?|stillbirths?)\b)/g, ' ; ')
+      .replace(/, (?=(?:une?|deux|trois|quatre|cinq|six|sept|huit|neuf|dix|an?|another|one|two|three|four|five|six|seven|eight|nine|ten|\d+)(?: autres?| other)?(?:\(e\))? (?:demi-|half-)?(?:frères?|sœurs?|soeurs?|fils|filles?|enfants?|fœtus|fausses?|IMG|MFIU|brothers?|sisters?|siblings?|sons?|daughters?|child|children|fetus|miscarriages?|terminations?|stillbirths?|ectopic)\b)/g, semicolon || ' ; ')
       .split(MARK).join(',');
   }
 

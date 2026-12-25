@@ -28,7 +28,11 @@ The free text is also read by the phenotype engine (`js/phenotype-core.js`) when
 
 ### Pregnancy outcomes (`pregnancy_outcomes.js`, no browser)
 
-10 tests of the Option column and the summary text, with `js/main.js` and `lang/story.*.js` read by Node: *MFIU* (stillbirth) in the table becomes a stillbirth in the drawing (deceased; Bennett: the symbol of the sex, struck through, "SB" under it) and back, also of unknown sex; an ongoing pregnancy stays *Grossesse*; the summary text tells the children, then the miscarriages, terminations and stillbirths apart ("un fils (10 ans), 1 fausse-couche, 2 MFIU"), also after the first child of a union, and the sibship ("Ses parents ont eu 1 MFIU."); the ectopic pregnancy (*GEU*, *ectopic*) both ways, not deceased, "1 GEU" after the children and in the sibship, "1 ectopic pregnancy" in English.
+11 tests of the Option column and the summary text, with `js/main.js` and `lang/story.*.js` read by Node: *MFIU* (stillbirth) in the table becomes a stillbirth in the drawing (deceased; Bennett: the symbol of the sex, struck through, "SB" under it) and back, also of unknown sex; an ongoing pregnancy stays *Grossesse*; the summary text tells the children, then the miscarriages, terminations and stillbirths apart ("un fils (10 ans), 1 fausse-couche, 2 MFIU"), also after the first child of a union, those of a second union, and without a child ("Elle n'a pas d'enfant. Grossesses : 2 fausses-couches, 1 GEU."), and the sibship ("Ses parents ont eu 1 MFIU."); the ectopic pregnancy (*GEU*, *ectopic*) both ways, not deceased, "1 GEU" after the children and in the sibship, "one ectopic pregnancy" in English; the ages in the French text ("Madame (35 ans) se présente", "Sa mère est âgée de 74 ans", "1 an").
+
+### The clinical history in English (`story_english.js`, no browser)
+
+10 tests of `lang/story.eng.js`, on whole sentences: the index case ("Ms Marie DUPONT, born in 1980 (46 years old), was seen…"), the parents (born, aged, deceased, named), the same disease twice ("two breast cancers diagnosed at the ages of 51 and 62"), the brothers and sisters (those with nothing to tell counted: "two other brothers"), the half-brothers and half-sisters ("on her father's side"), the children, the pregnancy losses apart ("Other pregnancies: two miscarriages"), a deceased index case, and none of the old wordings ("She a 1 child", "have follow-up for a", "a ovarian cancer", "42 year old").
 
 ## 4. Folder storage and Content-Security-Policy (`folder_csp.js`)
 
@@ -157,7 +161,7 @@ node tests/tool-page/one_tool.js http://localhost:8000/GeneTree/tool.html
 
 `phenotype.js` drives the window (*Phénotype HPO*) in 13 tests: a sign saved in the table and on the drawing and undone by one Ctrl+Z, the signs of a disease consulted without adding it, the close diseases suggested only while none is recorded, a suspected disease drawn with "(?)" and removed for good, the other diseases and their ages kept, a free text applied twice, the phenotype kept after an edit on the drawing and in a saved file, the HPO mode and the menu of the drawing, the exports, the English window. Test 10 opens `phenotype.html`, the same window without a pedigree, from the home page. Test 12: the proposals, ignored until chosen.
 
-`phenotype_letter.mjs` (no browser) checks the phenotype in the clinical history (`js/phenotype-letter.js`), in French and English: the sentence of each person, French articles and agreement, deceased people, brothers and sisters, a fetus, the codes; `--show` prints the texts. The box *Codes [HP] et [ORPHA]* is test 9 of `phenotype.js`.
+`phenotype_letter.mjs` (no browser) checks the phenotype in the clinical history (`js/phenotype-letter.js`), in French and English: the sentence of each person, French articles and agreement, deceased people, brothers and sisters, a fetus, the codes; the gender of 160 usual diseases ("d'une épilepsie diagnostiquée"), several diseases ("un cancer du côlon et une tumeur cérébrale", "de polypes"), and no "enfant unique" for a person with a half-brother or a half-sister; `--show` prints the texts. The box *Codes [HP] et [ORPHA]* is test 9 of `phenotype.js`.
 
 The catalogue is built by `node scripts/build-phenotype-data.mjs` (from the folder of GeneTree).
 The ICD-10 codes of the Orphanet diseases (`data/orpha-icd10.json`) are built by `node scripts/build-orpha-icd10.mjs ORPHA_ICD10_mapping_fr_2025.xml`, once a year, from Orphanet's nomenclature pack (CC BY 4.0).
@@ -192,6 +196,7 @@ node phenotype_engine.mjs                                          # no browser
 node hpo_suggest.mjs                                               # no browser
 node phenotype.js http://localhost:8000/GeneTree/tool.html
 node pregnancy_outcomes.js                                        # no browser
+node story_english.js                                             # no browser
 node layout.js http://localhost:8000/GeneTree/tool.html            # --update to write a new reference, --only 07,13, --mode a4
 node layout_engine.js                                              # the layout engine alone, no browser
 node icd10.js http://localhost:8000/GeneTree/tool.html             # ICD-10 codes (js/icd10.js); without the url: no browser
