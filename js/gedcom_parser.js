@@ -106,6 +106,7 @@
     // populate parents obj
     let objFam = {};
     let famsOf = {};   // person -> the families where he or she is a parent (FAMS)
+    let childrenOf = {};   // family -> its children (CHIL)
     let FAMid = 1
     let FAMtree = '';
 
@@ -114,20 +115,26 @@
       let father = (arrData[i].hasOwnProperty('father') && !arrData[i].hasOwnProperty('noparents') ? arrData[i][ 'father' ] : '0'),
           mother = (arrData[i].hasOwnProperty('mother')&& !arrData[i].hasOwnProperty('noparents') ? arrData[i][ 'mother' ] : '0');
 
-      if(objFam.hasOwnProperty(father+"/"+mother)) {continue;}
       if(father == '0' || mother == '0') {continue;}
+      if(objFam.hasOwnProperty(father+"/"+mother)) {
+        childrenOf[objFam[father+"/"+mother]].push(arrData[i]['name']);
+        continue;
+      }
       objFam[father+"/"+mother] = FAMid;
+      childrenOf[FAMid] = [arrData[i]['name']];
       [father, mother].forEach(function (id) { (famsOf[id] = famsOf[id] || []).push(FAMid); });
       
-      //add fam to object
-      FAMtree +='\r\n' + `0 @F${FAMid}@ FAM`
-              + '\r\n' + `1 HUSB @I${father}@`
-              + '\r\n' + `1 WIFE @I${mother}@`;
-      //add children //to do ?
-      // The FAMC tag provides a pointer to a family where this person is a child.
-      // The FAMS tag provides a pointer to a family where this person is a spouse or parent
       FAMid +=1;
     }
+
+    // Each family: its parents and its children. A person points back to it with FAMC (child) and FAMS (parent).
+    Object.keys(objFam).forEach(function (couple) {
+      let id = objFam[couple], parents = couple.split('/');
+      FAMtree += '\r\n' + `0 @F${id}@ FAM`
+              + '\r\n' + `1 HUSB @I${parents[0]}@`
+              + '\r\n' + `1 WIFE @I${parents[1]}@`
+              + childrenOf[id].map(function (child) { return '\r\n' + `1 CHIL @I${child}@`; }).join('');
+    });
 
     // Adding each ind
     for (var i = 0; i < arrData.length; i++) {

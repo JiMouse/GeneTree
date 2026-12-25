@@ -1,6 +1,7 @@
 // GEDCOM, round trip: each family is opened in the tool, written with the button GEDCOM, and the file opened again: the
 // same people, sexes, years of birth and parents. In the file itself, every pointer leads to a record, and a person
-// points (FAMS) to the families where he or she is a parent, all of them and no other.
+// points (FAMS) to the families where he or she is a parent, all of them and no other; a family lists (CHIL) the people
+// who point to it as a child (FAMC), all of them and no other.
 //   node gedcom.js <tool url>
 const fs = require('fs');
 const os = require('os');
@@ -32,11 +33,15 @@ function wrongPointers(ged) {
     const m = l.match(/^(\d) (?:(@\w+@) )?(\w+)(?: (.*))?$/);
     if (!m) { wrong.push('line: ' + l); return; }
     if (m[1] === '0') { r = { tag: m[3] }; if (m[2]) records[m[2]] = r; }
-    else if (/^(HUSB|WIFE|FAMC|FAMS)$/.test(m[3])) (r[m[3]] = r[m[3]] || []).push(m[4]);
+    else if (/^(HUSB|WIFE|CHIL|FAMC|FAMS)$/.test(m[3])) (r[m[3]] = r[m[3]] || []).push(m[4]);
   });
   Object.entries(records).forEach(([id, x]) => {
-    ['HUSB', 'WIFE'].forEach(t => (x[t] || []).forEach(p => { if (!records[p] || records[p].tag !== 'INDI') wrong.push(id + ' ' + t + ' ' + p); }));
+    ['HUSB', 'WIFE', 'CHIL'].forEach(t => (x[t] || []).forEach(p => { if (!records[p] || records[p].tag !== 'INDI') wrong.push(id + ' ' + t + ' ' + p); }));
     ['FAMC', 'FAMS'].forEach(t => (x[t] || []).forEach(p => { if (!records[p] || records[p].tag !== 'FAM') wrong.push(id + ' ' + t + ' ' + p); }));
+    if (x.tag === 'FAM') {
+      const children = Object.keys(records).filter(p => (records[p].FAMC || []).includes(id));
+      if (!children.length || children.sort().join() !== (x.CHIL || []).slice().sort().join()) wrong.push(id + ' CHIL ' + (x.CHIL || []).join() + ', children ' + children.join());
+    }
     if (x.tag !== 'INDI') return;
     const parentIn = Object.keys(records).filter(f => records[f].tag === 'FAM' && [...(records[f].HUSB || []), ...(records[f].WIFE || [])].includes(id));
     if (parentIn.sort().join() !== (x.FAMS || []).slice().sort().join()) wrong.push(id + ' FAMS ' + (x.FAMS || []).join() + ', parent in ' + parentIn.join());

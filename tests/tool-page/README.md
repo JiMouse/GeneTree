@@ -86,7 +86,7 @@ Without a browser: every page (tool, home, phenotype, the three pages of `docs/`
 node tests/tool-page/gedcom.js http://localhost:8000/GeneTree/tool.html
 ```
 
-Round trip of 28 families (`fixtures/`, `fixtures/layout/` and the two examples of the site): each is written with the button *GEDCOM*, and the file opened again gives the same people, names (without accents), sexes, years of birth, parents and index case. In the file, every pointer leads to a record, and each person points (`FAMS`) to all the families where he or she is a parent, and to no other.
+Round trip of 28 families (`fixtures/`, `fixtures/layout/` and the two examples of the site): each is written with the button *GEDCOM*, and the file opened again gives the same people, names (without accents), sexes, years of birth, parents and index case. In the file, every pointer leads to a record, and each person points (`FAMS`) to all the families where he or she is a parent, and to no other; each family lists (`CHIL`) all its children, and no one else.
 
 ## 0e. FHIR (`fhir.js`)
 
