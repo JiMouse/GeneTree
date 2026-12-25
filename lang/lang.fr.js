@@ -824,7 +824,7 @@ var title = {
     sibU:"Frères et sœurs dont le sexe n'est pas précisé",
     childU:"Enfants dont le sexe n'est pas précisé",
     freeTextAnalyse:"Lit le texte sur cet ordinateur (rien n'est envoyé) et montre ce qui sera ajouté",
-    freeTextFile:"PDF, Word (.docx) ou .txt : lu sur cet ordinateur, rien n'est envoyé. Le fichier peut aussi être déposé sur le texte.",
+    freeTextFile:"PDF, Word (.docx, .doc) ou .txt : lu sur cet ordinateur, rien n'est envoyé. Le fichier peut aussi être déposé sur le texte.",
     freeTextDictate:"Dicter l'histoire familiale : la voix est transcrite sur cet ordinateur, rien n'est envoyé",
     freeTextDictateEngine:"Auto : la reconnaissance de Chrome sur l'ordinateur si elle est installée, sinon Whisper (téléchargé une fois depuis GeneTree). Whisper : toujours Whisper, souvent plus précis.",
     undo:"Défaire",

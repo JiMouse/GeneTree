@@ -70,6 +70,26 @@ test('7. .txt: UTF-8, UTF-16 and the encoding of Windows', null, () => {
   expect(Object.keys(MESSAGES.fr).sort().join() === Object.keys(MESSAGES.en).sort().join(), 'the same messages in both languages');
 });
 
+const oldWord = require('../../js/old-word.js');
+const doc = (name) => new Uint8Array(fs.readFileSync(at(name)));
+const refused = (bytes) => { try { return 'read: ' + oldWord(bytes).slice(0, 60); } catch (e) { return e.code; } };
+test('7b. .doc (Word 97 to 2003): tracked changes, hidden text, list, table with empty cells', null, () => {
+  same(oldWord(doc('word-particularites.doc')).trim(), 'Sa mère a eu un cancer du sein à 45 ans.\nElle a un frère de 50 ans.Cliquez ici\n- Père : 80 ans\n- Tante paternelle : mélanome à 40 ans\nLien\tMaladie\tÂge\nSœur\tcancer du rein\t39 ans\nEncadré');
+  same(oldWord(doc('tableau.doc')).trim(), "Antécédents familiaux de la patiente :\nLien\tMaladie\tÂge au diagnostic\tÂge actuel\tDécès\nMère\tcancer du sein\t45\t\t52\nPère\t\t\t80\nTante maternelle\tcancer de l'ovaire\t61\t70\nFrère\t\t\t50\nElle a deux filles.");
+});
+test('7c. .doc refused: a password, Word 95, a damaged file, whatever its bytes', null, () => {
+  const good = doc('courrier.doc'), at0 = Buffer.from(good).indexOf(Buffer.from([0xEC, 0xA5]));
+  const changed = (i, v) => { const b = good.slice(); b[at0 + i] = v; return b; };
+  same(refused(changed(11, good[at0 + 11] | 1)), 'password'); same(refused(doc('protege.docx')), 'password', '.docx with a password');
+  same(refused(changed(0, 0xDC)), 'doc', 'Word 95');
+  for (const n of [0, 100, 600, 5000, 15000]) same(refused(good.slice(0, n)), 'damaged', 'cut at ' + n);
+  let seed = 1; const random = (n) => (seed = seed * 48271 % 2147483647) % n;
+  for (let k = 0; k < 300; k++) {                                     // changed at random: read or refused, never stuck nor another error
+    const b = good.slice(); for (let j = 0; j < 20; j++) b[random(b.length)] = random(256);
+    const r = refused(b); expect(/^read|^(password|doc|damaged)$/.test(r), 'error without a reason: ' + r);
+  }
+});
+
 // ---------------------------------------------------------------- in the tool
 
 const status = (page, sel = '#freeTextFileStatus') => page.textContent(sel);
@@ -85,9 +105,9 @@ const family = async (page) => {
   return page.evaluate(() => hot.getSourceData().map(r => [r.Sex, r.Age, r.Deceased, r.Disease1, r.Age1].map(v => v == null ? '' : v).join(' ')).sort().join('\n'));
 };
 
-test('8. the same letter in Word and in PDF: the same text and the same family', { lang: 'fr' }, async (page, t) => {
+test('8. the same letter in Word (.docx, .doc) and in PDF: the same text and the same family', { lang: 'fr' }, async (page, t) => {
   const got = {};
-  for (const f of ['courrier.docx', 'courrier.pdf']) {
+  for (const f of ['courrier.docx', 'courrier.doc', 'courrier.pdf']) {
     expect(/chargé\. Relisez le texte, puis « Analyser »/.test(await put(page, f)), f + ': ' + await status(page));
     const text = await box(page);
     expect(!/rue des Essais|Page \d/.test(text), f + ': the foot of the page is in the text');
@@ -99,6 +119,7 @@ test('8. the same letter in Word and in PDF: the same text and the same family',
   }
   same(got['courrier.pdf'].text, got['courrier.docx'].text);
   same(got['courrier.pdf'].family, got['courrier.docx'].family, 'family');
+  same(got['courrier.doc'].text, got['courrier.docx'].text, '.doc'); same(got['courrier.doc'].family, got['courrier.docx'].family, 'family, .doc');
   for (const d of ['cancer_ovaire 61', 'cancer_sein 52', 'cancer_sein 48', 'cancer_sein 45', 'cancer_prostate 75', 'cancer_colon 50']) expect(got['courrier.pdf'].family.includes(d), d + ' missing:\n' + got['courrier.pdf'].family);
   expect(t.errors.length === 0 && t.csp().length === 0 && t.outside.length === 0, 'errors, blocked or sent out: ' + [...t.errors, ...t.csp(), ...t.outside].join(' | '));
 });
@@ -108,7 +129,7 @@ test('9. Word: tracked changes, hidden text, empty field, list, table, text box'
 });
 test('9b. a table in Word and in PDF: every cell under its column, the empty ones too', { lang: 'fr' }, async (page) => {
   const want = "Antécédents familiaux de la patiente :\nLien\tMaladie\tÂge au diagnostic\tÂge actuel\tDécès\nMère\tcancer du sein\t45\t\t52\nPère\t\t\t80\nTante maternelle\tcancer de l'ovaire\t61\t70\nFrère\t\t\t50\nElle a deux filles.";
-  for (const f of ['tableau.docx', 'tableau.pdf']) { await put(page, f); same(await box(page), want, f); await page.click('#freeTextClear'); }
+  for (const f of ['tableau.docx', 'tableau.doc', 'tableau.pdf']) { await put(page, f); same(await box(page), want, f); await page.click('#freeTextClear'); }
 });
 test('10. .txt; a second letter goes after the first, and it is said', { lang: 'fr' }, async (page) => {
   await put(page, 'ansi.txt');
@@ -118,8 +139,8 @@ test('10. .txt; a second letter goes after the first, and it is said', { lang: '
 });
 test('11. refused with the reason, the text already typed kept', { lang: 'fr' }, async (page, t) => {
   await page.fill('#freeText', 'Sa mère va bien.');
-  const cases = [['scan.pdf', /scanné/], ['mot-de-passe.pdf', /mot de passe/], ['ancien.doc', /\.docx/],
-    [{ name: 'protege.docx', mimeType: '', buffer: fs.readFileSync(at('ancien.doc')) }, /mot de passe/],
+  const cases = [['scan.pdf', /scanné/], ['mot-de-passe.pdf', /mot de passe/], ['ancien.doc', /abîmé/], ['protege.docx', /mot de passe/],
+    [{ name: 'rtf.doc', mimeType: '', buffer: Buffer.from('{\\rtf1 Bonjour}') }, /RTF/],
     [{ name: 'photo.png', mimeType: 'image/png', buffer: Buffer.from([0x89, 0x50, 0x4E, 0x47, 13, 10]) }, /format non reconnu/],
     [{ name: 'abime.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.7 rien') }, /abîmé/],
     [{ name: 'coupe.docx', mimeType: '', buffer: fs.readFileSync(at('courrier.docx')).subarray(0, 9000) }, /abîmé/],
