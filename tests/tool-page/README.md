@@ -129,7 +129,7 @@ node tests/tool-page/one_tool.js http://localhost:8000/GeneTree/tool.html
 
 ## 0c. What the page shows (`view_settings.js`)
 
-7 tests of the *Affichage* menu (`js/view-settings.js`): every part shown by default; one part hidden at a time, the menu kept open, the choice kept after reloading; the *Mode dessin* (the pedigree alone, no title nor footer, the drawing as tall as the window with nothing to scroll, also after reloading; the *Exporter …* menu under the drawing, a PED file saved from there); a click on a person opening the editor docked on the right, a son added from the floating menu reaching the hidden table and the clinical history; a part ticked ending the drawing mode, the *Exporter …* menu back under the table, the pedigree hidden then shown drawn and fitted again; the free text with the table hidden; the menu in English.
+8 tests of the *Affichage* menu (`js/view-settings.js`): every part shown by default; one part hidden at a time, the menu kept open, the choice kept after reloading; the *Mode dessin* (the pedigree alone, no title nor footer, the drawing as tall as the window with nothing to scroll, also after reloading; the *Exporter …* menu under the drawing, a PED file saved from there); a click on a person opening the editor docked on the right, a son added from the floating menu reaching the hidden table and the clinical history; a part ticked ending the drawing mode, the *Exporter …* menu back under the table, the pedigree hidden then shown drawn and fitted again; the free text with the table hidden; the menu in English; the report hidden or shown on its own, on the page and in the window of the drawing mode, the choice kept.
 
 ## 0b. The tool in English (`i18n.js`)
 

@@ -15,7 +15,7 @@ async function test(name, fn) {
 const shown = (page) => page.evaluate(() => {
   const vis = s => { const e = document.querySelector(s); return !!(e && e.offsetParent !== null && e.getBoundingClientRect().height > 0); };
   return {
-    freetext: vis('#freeText'), table: vis('#dataTable'), pedigree: vis('#pedigrees'), story: vis('#story'),
+    freetext: vis('#freeText'), table: vis('#dataTable'), pedigree: vis('#pedigrees'), story: vis('#story'), report: vis('#reportCreate'),
     footer: vis('.footer'),
     exportUnderDrawing: !!document.querySelector('#pedigreeButtons #exportMenu'),
     exportVisible: vis('#export'),
@@ -41,8 +41,8 @@ const personBox = (page, name) => page.evaluate(n => {
     const { ctx, page, errors } = await openTool(browser, url);
     await openMenu(page);
     const s = await shown(page);
-    assert.deepStrictEqual([s.freetext, s.table, s.pedigree, s.story, s.footer], [true, true, true, true, true], JSON.stringify(s));
-    assert.strictEqual(s.boxes, 'freetext+ table+ pedigree+ story+');
+    assert.deepStrictEqual([s.freetext, s.table, s.pedigree, s.story, s.report, s.footer], [true, true, true, true, true, true], JSON.stringify(s));
+    assert.strictEqual(s.boxes, 'freetext+ table+ pedigree+ story+ report+');
     assert.strictEqual(s.draw, false);
     assert.ok(!s.exportUnderDrawing, 'the Export menu under the table');
     assert.match(await page.textContent('#viewMenu'), /Affichage/);
@@ -63,7 +63,7 @@ const personBox = (page, name) => page.evaluate(n => {
     await page.waitForTimeout(1000);
     s = await shown(page);
     assert.deepStrictEqual([s.freetext, s.table, s.pedigree, s.story], [false, true, true, false], 'after reloading: ' + JSON.stringify(s));
-    assert.strictEqual(s.boxes, 'freetext- table+ pedigree+ story-');
+    assert.strictEqual(s.boxes, 'freetext- table+ pedigree+ story- report+');
     assert.deepStrictEqual(errors, []);
     await ctx.close();
   });
@@ -75,8 +75,8 @@ const personBox = (page, name) => page.evaluate(n => {
     await closeMenu(page);
     await page.waitForTimeout(300);
     const s = await shown(page);
-    assert.deepStrictEqual([s.freetext, s.table, s.pedigree, s.story, s.footer], [false, false, true, false, false], JSON.stringify(s));
-    assert.strictEqual(s.boxes, 'freetext- table- pedigree+ story-');
+    assert.deepStrictEqual([s.freetext, s.table, s.pedigree, s.story, s.report, s.footer], [false, false, true, false, false, false], JSON.stringify(s));
+    assert.strictEqual(s.boxes, 'freetext- table- pedigree+ story- report+');
     assert.ok(s.exportUnderDrawing && s.exportVisible, 'the Export menu under the drawing');
     const m = await page.evaluate(() => ({
       svg: $('#pedigree > svg').height(), inner: innerHeight, page: document.documentElement.scrollHeight,
@@ -174,7 +174,48 @@ const personBox = (page, name) => page.evaluate(n => {
     await openMenu(page);
     assert.match(await page.textContent('#viewMenu'), /View/);
     const labels = await page.$$eval('#viewPanel .gt-view-item', ls => ls.map(l => l.textContent.trim()));
-    assert.deepStrictEqual(labels.slice(0, 5), ['Free text', 'Table', 'Pedigree', 'Clinical history', 'Drawing mode']);   // then the section Drawing (drawing_settings.js)
+    assert.deepStrictEqual(labels.slice(0, 6), ['Free text', 'Table', 'Pedigree', 'Clinical history', 'Consultation report', 'Drawing mode']);   // then the section Drawing (drawing_settings.js)
+    assert.deepStrictEqual(errors, []);
+    await ctx.close();
+  });
+
+  await test('8. the report hidden or shown on its own, on the page and in the window of the drawing mode; the choice kept', async () => {
+    const { ctx, page, errors } = await openTool(browser, url);
+    const both = async () => { const s = await shown(page); return [s.story, s.report]; };
+    const reload = async () => { await page.reload({ waitUntil: 'networkidle' }); await page.waitForTimeout(1000); };
+    const report = '#viewPanel input[data-gt-view="report"]', story = '#viewPanel input[data-gt-view="story"]';
+    await openMenu(page);
+    assert.strictEqual((await page.textContent('#viewReport')).trim(), 'Compte rendu');
+    await page.uncheck(report);
+    assert.deepStrictEqual(await both(), [true, false], 'the report hidden, the history kept');
+    await reload();
+    assert.deepStrictEqual(await both(), [true, false], 'after reloading');
+    // the drawing mode and back: still hidden, in the window too
+    await openMenu(page);
+    await page.check('#viewDrawMode');
+    await closeMenu(page);
+    await page.click('#popStory');
+    assert.deepStrictEqual(await both(), [true, false], 'the window without the report');
+    // ticked in the drawing mode: in the window at once, the mode kept
+    await openMenu(page);
+    await page.check(report);
+    await closeMenu(page);
+    assert.deepStrictEqual(await both(), [true, true], 'the window with the report');
+    assert.ok(await page.evaluate(() => gtView.drawMode()), 'still in the drawing mode');
+    await page.click('#popStory');
+    assert.deepStrictEqual(await both(), [false, false], 'the window closed');
+    await openMenu(page);
+    await page.uncheck(report);
+    await page.uncheck('#viewDrawMode');
+    assert.deepStrictEqual(await both(), [true, false], 'the drawing mode left, the report still hidden');
+    // the report without the history
+    await page.check(report);
+    await page.uncheck(story);
+    assert.deepStrictEqual(await both(), [false, true], 'the report alone');
+    // a choice saved before the report had its box: hidden with the history, as it was
+    await page.evaluate(() => localStorage.setItem('genetree_view', JSON.stringify({ freetext: true, table: true, pedigree: true, story: false, draw: false })));
+    await reload();
+    assert.deepStrictEqual(await both(), [false, false], 'a former choice');
     assert.deepStrictEqual(errors, []);
     await ctx.close();
   });

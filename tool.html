@@ -330,6 +330,7 @@
 									<label class="gt-view-item"><input type="checkbox" data-gt-view="table"><span id="viewTable" class="lang"></span></label>
 									<label class="gt-view-item"><input type="checkbox" data-gt-view="pedigree"><span id="viewPedigree" class="lang"></span></label>
 									<label class="gt-view-item"><input type="checkbox" data-gt-view="story"><span id="viewStory" class="lang"></span></label>
+									<label class="gt-view-item"><input type="checkbox" data-gt-view="report"><span id="viewReport" class="lang"></span></label>
 									<div class="nm-section"><span id="viewModeTitle" class="lang"></span></div>
 									<label class="gt-view-item"><input type="checkbox" id="viewDrawMode"><span id="viewDrawModeText" class="lang"></span></label>
 									<p class="gt-view-hint"><span id="viewDrawModeHint" class="lang"></span></p>
@@ -1256,8 +1257,9 @@
 
 
 
-		<!-- Story -->
-		<div class='row' id="storyBlock" data-gt-section="story" style="padding-top: 20px;">
+		<!-- Story, and the report under it: two parts of the menu Affichage, in one window in the drawing mode -->
+		<div class='row' id="storyBlock" style="padding-top: 20px;">
+			<div data-gt-section="story">
 			<div class="panel">
 				<div class="panel-heading" style="background-color: #dbe9f5;margin: 0;">
 					<h3 class="lang" id="title_story"
@@ -1277,9 +1279,10 @@
 			<p>
 			<div id="story" contenteditable="true" style="padding:0px 20px;"></div>
 			</p>
+			</div>
 
 			<!-- The consultation report, started from the user's own Word template (js/report.js): nothing is sent -->
-			<div id="reportBlock">
+			<div id="reportBlock" data-gt-section="report">
 				<div class="panel-heading" style="background-color: #dbe9f5;">
 					<h3 class="lang" id="title_report" style="margin: 0;"></h3>
 				</div>

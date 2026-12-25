@@ -378,7 +378,11 @@ p.big {
 body.gt-hide-freetext [data-gt-section="freetext"],
 body.gt-hide-table [data-gt-section="table"],
 body.gt-hide-pedigree [data-gt-section="pedigree"],
-body.gt-hide-story [data-gt-section="story"] { display: none !important; }
+body.gt-hide-story [data-gt-section="story"],
+body.gt-hide-report [data-gt-section="report"],
+body.gt-hide-story.gt-hide-report #storyBlock,
+body.gt-view-draw #storyBlock { display: none !important; }
+body.gt-hide-story:not(.gt-view-draw) #reportBlock { margin-top: 0; }
 body.gt-view-draw .footer,
 body.gt-view-draw .gt-pedigree-heading { display: none !important; }
 /* the tool page has one bar at the top, with the links of the site's bar (home, guide, language) */
@@ -441,13 +445,15 @@ body.gt-view-draw #pedigreeButtons #exportJson3, body.gt-view-draw #pedigreeButt
 /* the drawing mode: the free text and the clinical history, each in a window (gtView.pop) */
 .gt-pop-buttons { display: none; }
 body.gt-view-draw .gt-pop-buttons { display: inline; }
-.gt-pop [data-gt-section] { margin: 0; padding: 6px 0 0 !important; }
+.gt-pop #freeTextBlock, .gt-pop #storyBlock { margin: 0; padding: 6px 0 0 !important; }
 #freeTextBlock.row, #storyBlock.row { min-width: 0; }
 /* what the preview of the free text says: a click selects the words it was read from (js/main_front.js) */
 .ft-source { display: inline; padding: 0; border: 0; border-bottom: 1px dotted #888; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .ft-source:hover, .ft-source.ft-seen { background: #fff3cd; }
 #freeText::selection { background: #ffd54f; color: #000; }
-body .gt-pop #freeTextBlock, body .gt-pop #storyBlock { display: block !important; }
+/* (the report is in the window of the clinical history, unless it is unticked) */
+body.gt-view-draw .gt-pop #freeTextBlock, body.gt-view-draw .gt-pop #storyBlock,
+body.gt-view-draw .gt-pop [data-gt-section="story"] { display: block !important; }
 .gt-pop #freeTextBlock > .col-sm-12 { padding: 0; }
 .gt-pop #title_story { display: none !important; }
 .gt-pop #story { padding: 0 4px !important; }
