@@ -1,10 +1,10 @@
 // Home page (index.html): one box per tool, in French or English. Also the menu bar, the language
-// and the texts of phenotype.html, biometrie.html and docs/formats.html (the bar).
+// and the texts of phenotype.html, biometrie.html, docs/formats.html and docs/guide.html (the bar).
 //
 // The tool used to be the home page (/GeneTree/). Old links that carry a query or an anchor
 // (/GeneTree/?debug, /GeneTree/#…) are forwarded to it, before anything is drawn.
 (function () {
-	if (/(phenotype|biometrie|formats)\.html$/.test(window.location.pathname)) return;
+	if (/(phenotype|biometrie|formats|guide)\.html$/.test(window.location.pathname)) return;
 	if (window.location.search || window.location.hash) {
 		window.location.replace('tool.html' + window.location.search + window.location.hash);
 	}
