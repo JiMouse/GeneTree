@@ -12,32 +12,30 @@ function getPatho(obj, i,text_neg, text_pos) {
   let comment = (String(obj[i].comment == null ? '' : obj[i].comment).trim() ? ' ('+obj[i].comment+')' : '')   // an empty comment: no "()"
   if (!keys.length) return text_neg + comment
 
+  // "suivi pour un" + "une tumeur", "deux mélanomes", "des polypes"; "dans le cadre d'un" -> "d'une tumeur", "de deux mélanomes", "de polypes"
+  let of = / d'un $/.test(text_pos), told = [];
   for (var j = 0; j < keys.length; j++) {
     let out = keys[j].substring(0, keys[j].length - tag.length),
         ages = splitDiagnosisAges(obj[i][keys[j]]),            // the same disease twice: "56, 62"
         n = ages.length,
-        label = cleanDiseaseText(out), art = articleOf(label),
-        fem = (art == 'une'),
-        det = (n > 1 ? inWords(n) : art);
+        label = cleanDiseaseText(out), noun = nounOf(label),
+        fem = noun.fem, plural = n > 1 || noun.art == 'des',
+        det = (n > 1 ? inWords(n) : noun.art);
     if (n > 1) label = pluralDisease(label);
-    if (result != '') {
-      result += (det == 'des' ? ' et de ' : (n > 1 ? ' et de ' : " et d'") + det + ' ');
-    } else {
-      // "suivie pour un" -> "pour une tumeur", "pour deux mélanomes"; "dans le cadre d'un" -> "de deux mélanomes"
-      if (det != 'un' && / un $/.test(text_pos)) result = text_pos.replace(/ un $/, ' ' + det + ' ');
-      else if (det != 'un' && / d'un $/.test(text_pos)) result = text_pos.replace(/ d'un $/, (det == 'une' ? " d'une " : ' de ' + (det == 'des' ? '' : det + ' ')));
-      else result = text_pos;
-    }
-    result += label;
+    result = !of ? det + ' ' + label
+      : det == 'des' ? (/^[aeiouyàâéèêëîïôœ]/i.test(label) ? "d'" : 'de ') + label
+      : (/^une?$/.test(det) ? "d'" : 'de ') + det + ' ' + label;
     let known = ages.filter(function (a) { return a !== '' && a != null; });
     if (known.length) {
-      result += " diagnostiqué" + (fem ? 'e' : '') + (n > 1 ? 's' : '');
+      result += " diagnostiqué" + (fem ? 'e' : '') + (plural ? 's' : '');
       let hasYob = (obj[i].yob != "" && obj[i].yob != null);
       if (hasYob && known.length == n) result += " en " + joinEt(known.map(function (a) { return Number(obj[i].yob) + Number(a); }));
       result += " à l'âge de " + (known.length > 1 ? joinEt(known) + " ans" : enAns(known[0]));
       if (known.length < n) result += (n - known.length > 1 ? ' et à des âges inconnus' : ' et à un âge inconnu');
     }
+    told.push(result);
   }
+  result = text_pos.replace(/(d'|)un $/, '') + told.join(' et ');
   return result + comment
 }
 
@@ -55,12 +53,19 @@ function pluralDisease(label) {
   }).join(' ');
 }
 
-// "un cancer", "une tumeur cérébrale", "des polypes"
-function articleOf(label) {
-  let first = String(label).toLowerCase().split(/[ _]/)[0];
-  if (/^(polypes|tumeurs|lésions)$/.test(first)) return 'des';
-  if (/^(tumeur|leucémie|leucemie|maladie|polypose|néoplasie|neoplasie|hémopathie|hemopathie|dysplasie|myélodysplasie|mastopathie|lésion|lesion|neurofibromatose|sclérose|sclerose)$/.test(first)) return 'une';
-  return 'un';
+// The article and the gender of a disease: "un cancer", "une épilepsie", "des polypes". Read by frenchNoun
+// (js/phenotype-letter.js, checked on the names of HPO and Orphanet); the short list below is for the pages without it
+var FEMININE_ACRONYMS = /^(SEP|HTA|HTAP|BPCO|DMLA|LAM|LAL|LMC|LLC|LMMC|PAF|MAP|SLA|RCH|MICI|IRC|DI|DT)$/;
+function nounOf(label) {
+  label = String(label).replace(/_/g, ' ');
+  let first = label.split(' ')[0], E = typeof GeneTreePhenotype === 'undefined' ? null : GeneTreePhenotype;
+  if (FEMININE_ACRONYMS.test(first)) return {art: 'une', fem: true};
+  let noun = E && E.frenchNoun ? E.frenchNoun(label) : null;
+  if (noun) return noun;
+  first = first.toLowerCase();
+  if (/^(polypes|tumeurs|lésions)$/.test(first)) return {art: 'des', fem: first != 'polypes'};
+  let fem = /^(tumeur|lésion|lesion|déficience|deficience|démence|demence)$|(ie|ose|ite)$/.test(first);
+  return {art: fem ? 'une' : 'un', fem: fem};
 }
 
 // Has the person a disease (an age at diagnosis key)?
@@ -566,7 +571,8 @@ function getFratList(obj,i,text_frat_neg) {
   frat=shortFrat(frat, pattern2, replace2);
   if(frat.slice(-1)!='.')  frat+='.'
 
-  if(fratpm == '') frat = text_frat_neg
+  // no brother or sister of the same two parents: "Il est enfant unique.", unless a half-brother or a half-sister follows
+  if(fratpm == '') frat = (fratp != '' || fratm != '') ? '' : text_frat_neg
   frat += textOption(fcs1,'fausses-couches','fausse-couche',' Ses parents ont eu ','.');
   frat += textOption(img1,'IMG','IMG',' Ses parents ont fait ','.');
   frat += textOption(mfiu1,'MFIU','MFIU',' Ses parents ont eu ','.');

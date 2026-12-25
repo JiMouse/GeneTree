@@ -29,7 +29,8 @@
     'image cloison inclinaison liaison coxa cornea patella ulna fibula scapula cutis libido arete syncope anasarque encoche branche fatigue membrane mole graisse tete ' +
     'uvule tige depense chambre acne parole lame epiglotte thelarche adrenarche pubarche menarche fenetre surcharge thyroide verrue tuberculide hemivertebre grimace ' +
     'plethore miliaire griffe podagre goutte bulle hormone valvule toile malleole matrice pulpe boucle parathyroide sciatique escarre choroide perleche ranule ' +
-    'cuticule capsule cuspide trompe gangrene citerne lepre peste coqueluche pellagre typhoide dengue grippe morve barre pemphigoide hauteur lenteur apparence');
+    'cuticule capsule cuspide trompe gangrene citerne lepre peste coqueluche pellagre typhoide dengue grippe morve barre pemphigoide hauteur lenteur apparence ' +
+    'region cellule meche vacuole amygdale progeria cheloide cesarienne presyncope moelle moele composante reserve menopause attaque');
   var MASCULINE = set('syndrome kyste trouble signe ventricule colobome reflexe diabete goitre oedeme angle pouce ongle uterus testicule score ' +
     'spectre souffle rythme nombre phenotype complexe ulcere nodule diverticule lobe lobule ictere delire asthme sarcome neoplasme melanome ' +
     'coeur facteur foie crane visage membre muscle nerf tendon trefle schwannome volume diametre groupe developpement ecart manque ' +
@@ -37,7 +38,7 @@
     'appendice murmure squelette perinee style type pole polype anevrysme phenomene pedoncule acide espace raphe intervalle liquide acouphene vertige rash ovaire uretere ' +
     'hydruretere hippocampe pedicule chronotype masque erysipele globe pseudokyste desequilibre sequestre hemopericarde chylopericarde uretre episode age ' +
     'trigone diaphragme hemisphere cartilage granulome comportement elargissement');
-  var PREFIX = /^(?:pseudo|angio|méga|auto|acro|céto|bêta|alpha|delta|gamma|hypo|hyper|micro|macro|néo|non|sous|méningo|gastro|anti|hémi|bi|poly)-/;
+  var PREFIX = /^(?:pseudo|angio|méga|auto|acro|céto|bêta|alpha|delta|gamma|hypo|hyper|micro|macro|néo|non|sous|méningo|gastro|anti|hémi|bi|poly|pré)-/;
   var NOT_A_NOUN = /^(?:pseudo|angio|mega|auto|acro|ceto|beta|alpha|hypo|hyper|micro|neo|non|sous|\d.*|.*ieme|premiere?|second|autres?|multiples?|naevii?|pili|anterior|posterior|decreased|increased|abnormal|irregular|elevated|impaired|reduced)$/;
   var ADJECTIVE_PLURAL = { petits: 'm', grands: 'm', petites: 'f', grandes: 'f' };
 
