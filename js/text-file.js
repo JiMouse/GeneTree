@@ -453,6 +453,15 @@
     if (files.length) target.say(said.join(' '), kind);
   }
 
+  // A letter, or a family file (GeneTree, FHIR, CanRisk, BOADICEA, GEDCOM)? A CanRisk file is a .txt too: its first line tells.
+  async function isLetter(file) {
+    var name = String(file.name || '').toLowerCase();
+    if (/\.(pdf|docx|docm|doc)$/.test(name)) return true;
+    if (!/\.(txt|text|md)$/.test(name)) return false;
+    var start = decodeText(new Uint8Array(await file.slice(0, 400).arrayBuffer())).replace(/^\ufeff/, '').trim();
+    return !/^(##|BOADICEA|0 HEAD|[\[{])/.test(start);
+  }
+
   // A file dropped on the box is loaded (without this the browser opens it in place of the page)
   function bind($holder, selector, target) {
     var hasFiles = function (e) { var d = e.originalEvent.dataTransfer; return d && Array.prototype.indexOf.call(d.types || [], 'Files') >= 0 ? d : null; };
@@ -465,7 +474,7 @@
     });
   }
 
-  var api = { unzip: unzip, read: read, load: load, bind: bind, joinLines: joinLines, linesOf: linesOf, decodeText: decodeText, tidy: tidy, MESSAGES: MESSAGES, ACCEPT: '.pdf,.docx,.docm,.doc,.txt' };
+  var api = { unzip: unzip, read: read, load: load, bind: bind, isLetter: isLetter, joinLines: joinLines, linesOf: linesOf, decodeText: decodeText, tidy: tidy, MESSAGES: MESSAGES, ACCEPT: '.pdf,.docx,.docm,.doc,.txt' };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;   // Node tests
   else root.GeneTreeTextFile = api;
 })(typeof window !== 'undefined' ? window : this);
