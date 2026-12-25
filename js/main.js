@@ -1435,7 +1435,8 @@ function storyEscaped(obj) {
 
 // Clinical history text. It takes a few milliseconds (under 5 ms for 80 people), so it is
 // rebuilt by itself after each change of the table (autoStory); the button rebuilds it at once.
-var storyEdited = false;  // the user has typed in the text: kept until the button is clicked
+var storyEdited = false;  // the user has typed in the text: kept until the button is clicked, or another family is opened
+$(document).on('gtFamilyReplaced', function () { storyEdited = false; });
 function loadStory(){
     let myDeepClone = JSON.stringify(hot.getSourceData()),
         obj = withoutNoChildren(FormatToPedigreeJS(JSON.parse(myDeepClone)));
