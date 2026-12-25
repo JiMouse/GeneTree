@@ -1284,17 +1284,16 @@
 				<div class="report-body">
 					<p class="small"><span id="reportHint" class="lang"></span></p>
 					<div class="report-row">
-						<label><span id="reportSituationText" class="lang"></span>
-							<select id="report_situation" class="form-control input-sm">
-								<option value="index" id="reportIndex" class="lang"></option>
-								<option value="relative" id="reportRelative" class="lang"></option>
-							</select></label>
-						<label><span id="reportPrescriptionText" class="lang"></span>
-							<select id="report_prescription" class="form-control input-sm">
-								<option value="onco" id="reportOnco" class="lang"></option>
-								<option value="other" id="reportOther" class="lang"></option>
-								<option value="none" id="reportNone" class="lang"></option>
-							</select></label>
+						<span id="reportTemplates" class="report-templates">
+							<label for="report_template"><span id="reportTemplateText" class="lang"></span></label>
+							<select id="report_template" class="form-control input-sm" aria-labelledby="reportTemplateText"></select>
+							<input id="reportName" type="text" class="form-control input-sm" aria-labelledby="reportRenameText" maxlength="80" style="display: none;">
+							<button type="button" id="reportRename" class="btn btn-link btn-sm"><span id="reportRenameText" class="lang"></span></button>
+							<button type="button" id="reportRemove" class="btn btn-link btn-sm"><span id="reportRemoveText" class="lang"></span></button>
+						</span>
+						<span id="reportNoTemplate" class="lang"></span>
+						<button type="button" id="reportAdd" class="btn btn-default btn-sm"><i class="fa fa-plus" aria-hidden="true"></i> <span id="reportAddText" class="lang"></span></button>
+						<input id="reportTemplateInput" type="file" accept=".docx,.dotx" multiple aria-labelledby="reportAddText" style="display: none;">
 					</div>
 					<div id="reportVariant" style="display: none;">
 						<div class="report-row">
@@ -1308,16 +1307,25 @@
 						</div>
 						<p id="reportSentence" class="report-sentence" aria-live="polite"></p>
 					</div>
+					<div id="reportFieldsBox" style="display: none;">
+						<p class="small"><span id="reportFieldsText" class="lang"></span></p>
+						<div id="reportFields" class="report-row report-fields"></div>
+					</div>
 					<div class="report-row">
 						<button type="button" id="reportCreate" class="btn btn-primary"><i class="fa fa-file-word-o" aria-hidden="true"></i> <span id="reportCreateText" class="lang"></span></button>
-						<span><span id="reportTemplateText" class="lang"></span> <strong id="reportTemplate"></strong>
-							<button type="button" id="reportChoose" class="btn btn-link btn-sm"></button></span>
-						<input id="reportTemplateInput" type="file" accept=".docx,.dotx" aria-labelledby="reportTemplateText" style="display: none;">
 					</div>
 					<div id="reportStatus" class="small" aria-live="polite"></div>
 					<details id="reportTagsBox">
 						<summary><span id="reportTagsText" class="lang"></span></summary>
-						<p class="small"><span id="reportTagsHint" class="lang"></span> <a id="reportExample" class="lang" href="data/modele-compte-rendu.docx" download></a></p>
+						<p class="small"><span id="reportTagsHint" class="lang"></span></p>
+						<ul class="small">
+							<li><code id="reportSyntaxDefault" class="lang"></code> <span id="reportSyntaxDefaultText" class="lang"></span></li>
+							<li><code id="reportSyntaxSex" class="lang"></code> <span id="reportSyntaxSexText" class="lang"></span></li>
+							<li><code id="reportSyntaxOwn" class="lang"></code> <span id="reportSyntaxOwnText" class="lang"></span></li>
+						</ul>
+						<p class="small"><span id="reportExamplesText" class="lang"></span>
+							<a id="reportExample" class="lang" href="data/report-templates/fr-cancer.docx" download></a>,
+							<a id="reportExample2" class="lang" href="data/report-templates/fr-general.docx" download></a></p>
 						<table class="table table-condensed"><tbody id="reportTags"></tbody></table>
 					</details>
 				</div>
