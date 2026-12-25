@@ -306,7 +306,7 @@ test('12. text: deceased relatives ("est décédée à 49 ans d\'un cancer de l\
   for (const want of ['Sa grand-mère paternelle est décédée à 49 ans d\'un cancer de l\'estomac.',
                       'Son père est décédé d\'un lymphome.',
                       'un frère décédé d\'un cancer de l\'estomac, un frère décédé d\'un cancer du pancréas',
-                      'Sa mère est suivie pour un cancer du côlon et d\'une tumeur cérébrale.'])
+                      'Sa mère est suivie pour un cancer du côlon et une tumeur cérébrale.'])
     expect(s.includes(want), 'missing: ' + want + '\n' + s);
   expect(!/était \(|\(\s*\)|undefined|\(décédée?\) suivie?|était suivie? pour/.test(s), s);
 });
