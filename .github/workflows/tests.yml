@@ -1,4 +1,5 @@
-# Runs GeneTree's tests on every pull request and on every push to master (and by hand: Actions → Tests → Run workflow).
+# Runs GeneTree's tests on every pull request, and by hand (Actions → Tests → Run workflow). On a push to master they are
+# run by pages.yml, which publishes the site only when they all pass.
 #
 #  - "Without a browser": the tests that need no page (about a minute).
 #  - "In the browser": the Playwright suites of tests/ (see tests/tool-page/README.md), in four groups run side by side,
@@ -10,15 +11,15 @@ name: Tests
 
 on:
   pull_request:
-  push:
-    branches: [master]
+  workflow_call:
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: tests-${{ github.ref }}
+  # github.workflow is "Pages" when pages.yml calls the tests: a run by hand does not cancel those of a publication
+  group: tests-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -90,7 +91,7 @@ jobs:
           case "${{ matrix.group }}" in
             bugs)    run tool-page/bugs.js "$TOOL" ;;
             drawing) run tool-page/layout.js "$TOOL"; run tool-page/free_text.js "$TOOL"; run tool-page/move.js "$TOOL" ;;
-            tool)    for t in audit release i18n view_settings drawing_settings drawing_mode person_extras one_tool panel_gaps genotree_json consultand_carrier fhir merge neurodev selection_keyboard disease_entry person_form history family_edit grid_features folder_csp phenotype icd10 voice free_text_hpo text_file report guide; do run tool-page/$t.js "$TOOL"; done; run tool-page/biometry.js "$SITE"biometrie.html; run tool-page/biometry_own.js "$SITE"biometrie.html; run tool-page/biometry_prenatal.js "$SITE"biometrie.html; run former_addresses.js "$SITE" ;;
+            tool)    for t in audit release i18n view_settings drawing_settings drawing_mode person_extras one_tool panel_gaps genotree_json consultand_carrier fhir merge neurodev selection_keyboard disease_entry person_form history family_edit grid_features folder_csp phenotype icd10 voice free_text_hpo text_file report guide gedcom; do run tool-page/$t.js "$TOOL"; done; run tool-page/biometry.js "$SITE"biometrie.html; run tool-page/biometry_own.js "$SITE"biometrie.html; run tool-page/biometry_prenatal.js "$SITE"biometrie.html; run former_addresses.js "$SITE" ;;
             patient) for t in bugs questionnaire live; do run patient-page/$t.js "$PATIENT"; done; run language/language.js "$SITE" ;;
           esac
           exit $failed

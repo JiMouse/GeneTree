@@ -3,7 +3,9 @@
 # The pages are served as they are: nothing to compile. genotree/ holds the former addresses of GenoTree.
 #
 # Needs, once: Settings → Pages → Build and deployment → Source: "GitHub Actions".
-# On a pull request the site is only built (to check it), not published.
+# On a push to master the tests (tests.yml) run first: if one fails, the site is not published and stays as it was.
+# When a failure comes from outside (a download), "Re-run failed jobs" is enough.
+# On a pull request the site is only built (to check it), not published; tests.yml runs by itself.
 name: Pages
 
 on:
@@ -20,6 +22,10 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  tests:
+    if: github.event_name != 'pull_request'
+    uses: ./.github/workflows/tests.yml
+
   build:
     runs-on: ubuntu-latest
     steps:
@@ -41,7 +47,7 @@ jobs:
 
   deploy:
     if: github.event_name != 'pull_request'
-    needs: build
+    needs: [tests, build]
     runs-on: ubuntu-latest
     permissions:
       pages: write

@@ -124,9 +124,9 @@ GenoTree was a second pedigree editor, written in React (`genotree-src/`). Its f
 
 The tests drive the pages in a real browser (Playwright) with the mouse and keyboard, and check what the pages produce. See the README in each folder.
 
-They run on GitHub at every pull request and every push to master (`.github/workflows/tests.yml`): the tests that need no browser, then the Playwright suites in four groups side by side, on the site served as GitHub Pages serves it.
+They run on GitHub at every pull request (`.github/workflows/tests.yml`) and at every push to master, before the site is published: if one fails, the site stays as it was (`.github/workflows/pages.yml`). First the tests that need no browser, then the Playwright suites in four groups side by side, on the site served as GitHub Pages serves it.
 
-- `tests/tool-page/`: the fixed bugs, the table's spreadsheet features, the free-text family history, the letters loaded into it, its dictation, the folder storage and the Content-Security-Policy.
+- `tests/tool-page/`: the fixed bugs, the table's spreadsheet features, the free-text family history, the letters loaded into it, its dictation, the GEDCOM round trip, the folder storage and the Content-Security-Policy.
 - `tests/patient-page/`: the fixed bugs, the questionnaire and the live pedigree.
 - `tests/language/`: the language switch on every page.
 - `tests/formats/`: the exported files read by the official validators of CanRisk, GA4GH and HL7.
