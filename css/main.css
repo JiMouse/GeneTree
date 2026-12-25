@@ -668,6 +668,11 @@ body.gt-view-draw .gt-privacy > span, body.gt-view-draw #demoMenuText { display:
 #reportBlock .report-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; margin-bottom: 10px; }
 #reportBlock label { display: inline-flex; align-items: center; gap: 6px; margin: 0; font-weight: normal; }
 #reportBlock label .form-control { width: auto; }
+#reportBlock .report-templates { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+#reportBlock .report-templates .form-control { width: auto; min-width: 220px; max-width: 100%; }
+#reportBlock .report-templates .btn-link { padding: 4px; }
+#reportBlock .report-fields { align-items: flex-start; }
+#reportBlock .report-fields textarea { width: 260px; min-height: 30px; resize: vertical; }
 #reportBlock .report-sentence { margin: 0 0 12px; padding: 6px 10px; border-left: 3px solid #337ab7; background: #f7fafc; }
 #reportBlock details { margin-top: 10px; }
 #reportBlock summary { cursor: pointer; display: list-item; }

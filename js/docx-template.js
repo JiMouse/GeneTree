@@ -1,7 +1,8 @@
 // A Word template (.docx, .dotx) with tags between double braces, {{nom}}, filled in this browser: nothing is sent.
 //
-//   GeneTreeDocx.fill(bytes, value)  -> Promise of { blob, tags: [every tag], missing: [], unknown: [] }
-//     value(tag) -> { text } | { missing: true } | undefined (not a tag of GeneTree)
+//   GeneTreeDocx.tags(bytes)         -> Promise of [every tag, as written between the braces]
+//   GeneTreeDocx.fill(bytes, value)  -> Promise of { blob, tags: [], missing: [], byDefault: [] }
+//     value(tag) -> { text } | { text, byDefault: true } | { missing: true }
 //
 // The tags are filled in the body, the tables, the text boxes, the headers, the footers and the notes, and take the
 // look of the words around them. A tag without a value stays in the letter, on yellow: a blank would not be seen.
@@ -12,7 +13,7 @@
   var W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
   var XML = 'http://www.w3.org/XML/1998/namespace';
   var PARTS = /^word\/(?:document|header\d*|footer\d*|footnotes|endnotes)\.xml$/;
-  var TAG = /\{\{\s*([^{}]{1,60}?)\s*\}\}/g;
+  var TAG = /\{\{\s*([^{}]{1,500}?)\s*\}\}/g;
   var AFTER_HIGHLIGHT = /^(?:u|effect|bdr|shd|fitText|vertAlign|rtl|cs|em|lang|eastAsianLayout|specVanish|oMath|rPrChange)$/;   // the order Word wants in <w:rPr>
 
   function fail(code) { var e = new Error(code); e.code = code; return e; }
@@ -108,11 +109,12 @@
     var tags = [], m;
     TAG.lastIndex = 0;
     while ((m = TAG.exec(all))) tags.push({ from: m.index, to: m.index + m[0].length, name: m[1], whole: m[0] });
+    tags.forEach(function (tag) { tag.value = value(tag.name); });
     tags.reverse().forEach(function (tag) {                          // from the last one: the places before it do not move
-      var v = value(tag.name), text = v && !v.missing ? String(v.text).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/g, '').replace(/\r\n?/g, '\n') : null;
+      var v = tag.value, text = !v.missing ? String(v.text).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/g, '').replace(/\r\n?/g, '\n') : null;
       if (found.tags.indexOf(tag.name) < 0) {
         found.tags.push(tag.name);
-        if (!v) found.unknown.push(tag.name); else if (v.missing) found.missing.push(tag.name);
+        if (v.missing) found.missing.push(tag.name); else if (v.byDefault) found.byDefault.push(tag.name);
       }
       var at = 0, first = null, offset = 0;
       textsOf(p).forEach(function (t) {                             // Word may have cut the tag into several runs
@@ -152,7 +154,7 @@
     if (typeof CompressionStream === 'undefined') throw fail('browser');
     if (bytes[0] === 0xD0 && bytes[1] === 0xCF) throw fail('doc');
     if (bytes[0] !== 0x50 || bytes[1] !== 0x4B) throw fail('type');
-    var files = root.GeneTreeTextFile.unzip(bytes), found = { tags: [], missing: [], unknown: [] }, out = [];
+    var files = root.GeneTreeTextFile.unzip(bytes), found = { tags: [], missing: [], byDefault: [] }, out = [];
     if (!files['word/document.xml']) throw fail('type');
     if (files['word/vbaProject.bin']) throw fail('macros');
     for (var name of Object.keys(files)) {
@@ -176,5 +178,12 @@
     return found;
   }
 
-  root.GeneTreeDocx = { fill: fill };
+  // in the order of the letter
+  async function tags(bytes) {
+    var list = [];
+    await fill(bytes, function (name) { list.push(name); return { missing: true }; });
+    return list.filter(function (n, i) { return list.indexOf(n) === i; });
+  }
+
+  root.GeneTreeDocx = { fill: fill, tags: tags };
 })(window);

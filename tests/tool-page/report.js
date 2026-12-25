@@ -1,12 +1,13 @@
 // "Compte rendu": the consultation report started from the user's Word template (js/report.js, js/docx-template.js).
-// The templates are in fixtures/report/ (made by make.py, with the example of the site).
+// The templates are in fixtures/report/ (made by make.py, with the examples of the site).
 // usage: node report.js <tool url>
 const fs = require('fs'), path = require('path');
 const { chromium, openTool } = require('./harness');
 const [url] = process.argv.slice(2);
 if (!url) { console.error('usage: node report.js <tool url>'); process.exit(2); }
 const at = (name) => path.join(__dirname, 'fixtures', 'report', name);
-const EXAMPLE = path.join(__dirname, '..', '..', 'data', 'modele-compte-rendu.docx');
+const example = (name) => path.join(__dirname, '..', '..', 'data', 'report-templates', name);
+const EXAMPLE = example('fr-cancer.docx');
 const tests = [];
 const test = (name, opts, fn) => tests.push({ name, opts, fn });
 const expect = (cond, msg) => { if (!cond) throw new Error(msg); };
@@ -22,20 +23,22 @@ const change = (page, rows) => page.evaluate(rows => {
   }
   hot.loadData(data); gtReport.show();
 }, rows);
-const add = (page, rows) => page.evaluate(rows => { hot.loadData(hot.getSourceData().concat(rows)); gtReport.show(); }, rows);
+const addPeople = (page, rows) => page.evaluate(rows => { hot.loadData(hot.getSourceData().concat(rows)); gtReport.show(); }, rows);
 const MARIE = { civil_name: 'DUPONT Marie', last_name: 'DUPONT', first_name: 'Marie', Sex: 'F', Yob: '1980', Age: '46', Disease1: 'cancer_sein', Age1: '44' };
 const BRCA2 = { brca2_gene_test: { type: 'S', result: 'P' } };
-const val = (page, tag) => page.evaluate(t => { const v = gtReport.value(t); return v === undefined ? 'unknown' : v.missing ? 'missing' : v.text; }, tag);
+const val = (page, tag) => page.evaluate(t => { const v = gtReport.value(t); return v.missing ? 'missing' : v.text; }, tag);
 const status = (page) => page.textContent('#reportStatus');
 
-// Without the file window of Chrome, the template goes through <input type="file">, as in Firefox and Safari
+// Without the file window of Chrome, the templates go through <input type="file">, as in Firefox and Safari
+async function add(page, files) {
+  await page.evaluate(() => { window.showOpenFilePicker = undefined; });
+  const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.click('#reportAdd')]);
+  await chooser.setFiles(files);
+  const last = path.basename([].concat(files).pop()).replace(/\.\w+$/, '');
+  await page.waitForFunction(n => { const o = document.querySelector('#report_template').selectedOptions[0]; return o && o.textContent === n; }, last);
+}
 async function create(page, template) {
-  if (template) {
-    await page.evaluate(() => { delete window.showOpenFilePicker; window.showOpenFilePicker = undefined; });
-    const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.click('#reportChoose')]);
-    await chooser.setFiles(template);
-    await page.waitForFunction(n => document.querySelector('#reportTemplate').textContent === n, path.basename(template));
-  }
+  if (template) await add(page, template);
   const [download] = await Promise.all([page.waitForEvent('download'), page.click('#reportCreate')]);
   const file = await download.path(), bytes = fs.readFileSync(file).toString('base64');
   await page.waitForFunction(() => /créé|created/.test(document.querySelector('#reportStatus').textContent));
@@ -47,55 +50,78 @@ async function create(page, template) {
   return Object.assign(got, { name: download.suggestedFilename() });
 }
 
-test('1. the example of the site: a woman, index case; the history typed in as paragraphs', { lang: 'fr' }, async (page, t) => {
+const labels = (page) => page.$$eval('#report_template option', l => l.map(o => o.textContent));
+const boxes = (page) => page.$$eval('#reportFields label', l => l.map(x => x.querySelector('span').textContent));
+const fill = (page, name, text) => page.locator('#reportFields label', { hasText: name }).locator('textarea').fill(text);
+
+test('1. the example of the site: a woman; the boxes; the history typed in as paragraphs', { lang: 'fr' }, async (page, t) => {
   await change(page, { index: MARIE });
-  const r = await create(page, EXAMPLE), today = await page.evaluate(() => new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }));
+  await add(page, EXAMPLE);
+  same((await boxes(page)).join('|'), 'médecin destinataire|motif de consultation|conclusion', 'boxes');
+  await fill(page, 'médecin destinataire', 'Dr Essai'); await fill(page, 'motif', 'cancer du sein jeune');
+  const r = await create(page), today = await page.evaluate(() => new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }));
   expect(/^CR_DUPONT_Marie_\d{4}-\d\d-\d\d\.docx$/.test(r.name), r.name);
-  expect(r.text.includes('Le ' + today) && r.text.includes('Madame Marie DUPONT, née en 1980, a été vue en consultation de génétique.'), r.text);
-  expect(r.text.includes('Antécédents personnels : cancer du sein à 44 ans'), r.text);
-  expect(r.text.includes('Elle sera revue pour le rendu du résultat.'), r.text);
+  expect(r.text.includes('Le ' + today + "\nÀ l'attention de Dr Essai\nMadame Marie DUPONT, née en 1980, a été vue en consultation de génétique. Motif : cancer du sein jeune."), r.text);
+  expect(r.text.includes('Antécédents personnels : cancer du sein à 44 ans.'), r.text);
   const story = await page.evaluate(() => document.querySelector('#story').innerText.trim().split(/\n+/));
   story.forEach(line => expect(r.text.split('\n').includes(line.trim()), 'line of the history missing: ' + line));
   expect(!/<w:br\/>/.test(r.xml['word/document.xml']), 'the history is one paragraph a line');
   expect(/DUPONT Marie/.test(r.xml['word/header1.xml'].replace(/<[^>]+>/g, '')), 'header');
-  expect(/À compléter, en jaune : \{\{variation_familiale\}\}\.$/.test(await status(page)), await status(page));
+  same((await status(page)).replace(/^.*créé\. /, ''), 'À compléter, en jaune : {{conclusion}}.');
   expect(t.errors.length === 0 && t.blocked.length === 0 && t.outside.length === 0, 'errors, blocked or sent out: ' + [...t.errors, ...t.blocked, ...t.outside].join(' | '));
 });
-test('2. a man: the agreements', { lang: 'fr' }, async (page) => {
+test('2. a man, no cancer: the agreements, the default text said to be checked', { lang: 'fr' }, async (page) => {
   await change(page, { index: { Sex: 'M', civil_name: 'MARTIN Paul', last_name: 'MARTIN', first_name: 'Paul', Yob: '1970', Disease1: '', Age1: '' } });
   const r = await create(page, EXAMPLE);
-  expect(r.text.includes('Monsieur Paul MARTIN, né en 1970, a été vu en consultation') && r.text.includes('Il sera revu pour'), r.text);
-  expect(r.text.includes('Antécédents personnels : {{type_cancer}}'), 'no cancer: the tag stays: ' + r.text);
+  expect(r.text.includes('Monsieur Paul MARTIN, né en 1970, a été vu en consultation'), r.text);
+  expect(r.text.includes("Antécédents personnels : aucun cancer noté dans l'arbre."), r.text);
+  expect(/Texte par défaut, à vérifier : \{\{type_cancer\}\}\./.test(await status(page)), await status(page));
 });
-test('3. a relative: the variant found in the mother, read from the tree', { lang: 'fr' }, async (page) => {
-  same(await page.inputValue('#report_situation'), 'index', 'without a carrier');
+test('3. a relative: the variant found in the mother, read from the tree, when the template asks for it', { lang: 'fr' }, async (page) => {
   await change(page, { index: { ...MARIE, Disease1: '', Age1: '' }, mother: { ...BRCA2, Disease1: 'cancer_ovaire', Age1: '60' } });
-  same(await page.inputValue('#report_situation'), 'relative', 'situation');
-  same(await page.inputValue('#report_prescription'), 'onco', 'prescription');
+  await add(page, EXAMPLE);
+  expect(!(await page.isVisible('#reportVariant')), 'this template has no tag of the variant');
+  await add(page, example('fr-general.docx'));
   same(await page.inputValue('#report_gene'), 'BRCA2', 'gene');
   same(await page.inputValue('#report_carrier'), 'sa mère', 'carrier');
   same(await page.textContent('#reportSentence'), 'Une variation du gène BRCA2 a en effet été identifiée chez sa mère.', 'sentence');
   await page.fill('#report_variant', 'c.5946del, p.(Ser1982Argfs*22)');
   const want = 'Une variation du gène BRCA2 (c.5946del, p.(Ser1982Argfs*22)) a en effet été identifiée chez sa mère.';
   same(await page.textContent('#reportSentence'), want, 'sentence');
-  const r = await create(page, EXAMPLE);
+  const r = await create(page);
   expect(r.text.includes(want), r.text);
   await page.fill('#report_gene', '');
   same(await page.textContent('#reportSentence'), 'Indiquez chez qui la variation a été identifiée (« sa mère »).', 'no gene, no carrier');
   await page.fill('#report_carrier', 'son cousin germain');
   same(await val(page, 'variation_familiale'), 'Une variation (c.5946del, p.(Ser1982Argfs*22)) a en effet été identifiée chez son cousin germain.');
-  await page.selectOption('#report_situation', 'index');
-  same(await val(page, 'variation_familiale'), 'missing', 'index case');
+});
+test('3b. the ways to write a tag: words by sex, default text, own boxes, names in both languages', { lang: 'fr' }, async (page) => {
+  await change(page, { index: { ...MARIE, Disease1: '', Age1: '', dbirth: '12/03/1980' } });
+  await add(page, at('balises.docx'));
+  same((await boxes(page)).join('|'), 'type cancer|médecin traitant|numéro de dossier', 'one box a name, also for a fact the tree does not have');
+  await fill(page, 'numéro', '42');
+  let r = await create(page);
+  same(r.text, 'Madame DUPONT|DUPONT née she vue. femme\nA aucun cancer connu B {{type_cancer}} C {{médecin traitant}} D non précisé E 42 F 12/03/1980');
+  await fill(page, 'type cancer', 'cancer du sein'); await fill(page, 'médecin', 'Dr Essai');
+  r = await create(page);
+  expect(r.text.endsWith('A cancer du sein B cancer du sein C Dr Essai D Dr Essai E 42 F 12/03/1980'), r.text);
+  await change(page, { index: { Sex: 'M' } });
+  r = await create(page);
+  expect(r.text.startsWith('Monsieur DUPONT|DUPONT né he vu. homme'), r.text);
+  await change(page, { index: { Sex: 'U' } });
+  r = await create(page);
+  expect(r.text.startsWith('{{Title}} DUPONT|DUPONT {{sexe : né | née}} they vu{{sex: | e}}. {{sex}}'), r.text);
 });
 test('4. the relatives in words', { lang: 'fr' }, async (page) => {
   await page.evaluate(() => document.querySelector('#extended1').click());
+  await add(page, example('fr-general.docx'));
   await change(page, { index: MARIE });
   const base = await page.evaluate(() => JSON.stringify(hot.getSourceData()));
   const person = (id, sex, father, mother, more) => Object.assign({ FamID: '1', Name: 'P' + id, IndivID: String(id), FathID: String(father), MothID: String(mother), Sex: sex, Affected: '1', Deceased: '0', Age: '', Yob: '', Option: '', Disease1: '', Age1: '', Disease2: '', Age2: '', Disease3: '', Age3: '', comment: '' }, more);
   const ids = JSON.parse(base), index = ids.find(r => r.proband == true) || ids[0], F = index.FathID, M = index.MothID;
   const mother = ids.find(r => r.IndivID == M), gf = mother.FathID, gm = mother.MothID;
   expect(gf != '0' && gm != '0', 'the family of the start has the grandparents');
-  const said = async (rows) => { await page.evaluate(b => hot.loadData(JSON.parse(b)), base); await add(page, rows); return page.inputValue('#report_carrier'); };
+  const said = async (rows) => { await page.evaluate(b => hot.loadData(JSON.parse(b)), base); await addPeople(page, rows); return page.inputValue('#report_carrier'); };
   same(await said([person(91, 'F', F, M, BRCA2)]), 'sa sœur');
   same(await said([person(91, 'F', F, M, BRCA2), person(92, 'F', F, M)]), "l'une de ses sœurs");
   same(await said([person(91, 'M', F, M, BRCA2), person(92, 'M', F, M, BRCA2)]), 'ses deux frères');
@@ -116,7 +142,8 @@ test('5. a tag cut by Word, table, text box, header, footer, image; the look kep
   same((body.match(/Encadré <\/w:t>|46 ans/g) || []).filter(x => x === '46 ans').length >= 2, true, 'text box, both versions');
   for (const tag of ['{{gene}}', '{{variation}}', '{{variation_familiale}}', '{{porteur}}', '{{inconnue}}'])
     expect(new RegExp('<w:highlight w:val="yellow"/>(?:(?!</w:r>).)*' + tag.replace(/[{}]/g, '\\$&')).test(body), tag + ' is not on yellow');
-  expect(/Balises inconnues, laissées en jaune : \{\{inconnue\}\}/.test(await status(page)), await status(page));
+  expect(/À compléter, en jaune : .*\{\{inconnue\}\}/.test(await status(page)), await status(page));
+  same((await boxes(page)).join('|'), 'inconnue', 'boxes');
   expect(/Dossier de.*DUPONT/.test(r.xml['word/header1.xml'].replace(/<[^>]+>/g, '')) && !/\{\{/.test(r.xml['word/footer1.xml']), 'header and footer');
   expect(r.images.length === 1 && r.names[0] === '[Content_Types].xml', 'image or order of the files: ' + r.names.join());
   const d = await create(page, at('modele.dotx'));
@@ -131,53 +158,65 @@ test('6. the text typed by the user, "<" and "&" as typed; the codes hidden are 
   const r = await create(page, EXAMPLE);
   expect(r.text.includes('Texte corrigé à la main\nligne 2\nligne 3'), r.text);
 });
-test('7. another family: neither the variant nor the corrected text of the one before', { lang: 'fr' }, async (page) => {
+test('7. another family: neither the variant, the boxes nor the corrected text of the one before', { lang: 'fr' }, async (page) => {
+  await add(page, example('fr-general.docx'));
   await change(page, { mother: BRCA2 });
+  await fill(page, 'motif', 'MOTIF PRÉCÉDENT');
   await page.fill('#report_variant', 'c.1A>G');
   await page.evaluate(() => { const s = document.querySelector('#story'); s.innerHTML = 'PATIENT PRÉCÉDENT'; s.dispatchEvent(new Event('input', { bubbles: true })); });
   await page.evaluate(() => document.querySelector('#nuclear').click());
   await page.waitForTimeout(900);
   same(await page.inputValue('#report_variant'), '', 'variant');
-  same(await page.inputValue('#report_situation'), 'index', 'situation');
-  expect(!/PRÉCÉDENT/.test(await val(page, 'commentaire')), 'the history of the family before');
+  same(await page.inputValue('#report_carrier'), '', 'carrier');
+  const r = await create(page);
+  expect(!/PRÉCÉDENT|c\.1A/.test(r.text), r.text);
 });
-test('8. a template for each case, found again after a reload', { lang: 'fr' }, async (page) => {
-  await page.selectOption('#report_prescription', 'onco');
-  await create(page, EXAMPLE);
-  const name = () => page.textContent('#reportTemplate');
-  await page.selectOption('#report_prescription', 'other');
-  const first = await name();
-  await page.selectOption('#report_prescription', 'none');
-  same([first, await name()].sort().join(), ['aucun', 'aucun'].join(), 'one of the three has a template');
+test('8. the list of templates: several at once, renamed, removed, found again after a reload', { lang: 'fr' }, async (page) => {
+  expect(await page.isVisible('#reportNoTemplate') && !(await page.isVisible('#report_template')), 'no template yet');
+  await add(page, [EXAMPLE, example('fr-general.docx'), at('modele.docx')]);
+  same((await labels(page)).join('|'), 'fr-cancer|fr-general|modele');
+  await page.selectOption('#report_template', { label: 'fr-general' });
+  await page.click('#reportRename'); await page.fill('#reportName', 'Apparenté'); await page.press('#reportName', 'Enter');
+  same((await labels(page)).join('|'), 'fr-cancer|Apparenté|modele');
+  await page.selectOption('#report_template', { label: 'modele' });
+  await page.click('#reportRemove'); await page.click('.ui-dialog:visible .ui-dialog-buttonset .ui-button:first-child');
+  await page.waitForFunction(() => document.querySelectorAll('#report_template option').length === 2);
+  await page.selectOption('#report_template', { label: 'Apparenté' });
+  await page.waitForTimeout(300);
   await page.reload({ waitUntil: 'networkidle' });
-  await page.selectOption('#report_prescription', 'onco');
-  await page.waitForFunction(() => document.querySelector('#reportTemplate').textContent === 'modele-compte-rendu.docx');
+  await page.waitForFunction(() => document.querySelectorAll('#report_template option').length === 2);
+  same((await labels(page)).join('|'), 'fr-cancer|Apparenté');
+  same(await page.$eval('#report_template', x => x.selectedOptions[0].textContent), 'Apparenté', 'the last one used');
   await create(page);
+  await add(page, EXAMPLE);
+  same((await labels(page)).length, 2, 'the same file again takes its place');
 });
-test('9. Chrome: a link to the file is kept, a change made in Word is followed', { lang: 'fr' }, async (page) => {
+test('9. Chrome: a link to the file is kept, a change made in Word is followed, its new boxes first', { lang: 'fr' }, async (page) => {
   const write = (file) => page.evaluate(async b64 => {
-    const dir = await navigator.storage.getDirectory(), h = await dir.getFileHandle('Mon CR.docx', { create: true }), w = await h.createWritable();
+    const dir = await navigator.storage.getDirectory(), h = await dir.getFileHandle('Mon_CR.docx', { create: true }), w = await h.createWritable();
     await w.write(Uint8Array.from(atob(b64), c => c.charCodeAt(0))); await w.close();
     window.showOpenFilePicker = async () => [h];
   }, fs.readFileSync(file).toString('base64'));
   await write(EXAMPLE);
-  expect(/Cher confrère/.test((await create(page)).text), 'the template is asked for by the button itself');
-  same(await page.textContent('#reportTemplate'), 'Mon CR.docx');
-  await write(at('modele.docx'));
-  expect(/^Patient : /.test((await create(page)).text), 'the new version of the file');
-  await page.evaluate(async () => (await navigator.storage.getDirectory()).removeEntry('Mon CR.docx'));
+  expect(/À l'attention de/.test((await create(page)).text), 'the template is asked for by the button itself');
+  same((await labels(page)).join('|'), 'Mon CR');
+  await write(at('balises.docx'));
+  await page.click('#reportCreate');
+  await page.waitForFunction(() => /Le modèle a changé/.test(document.querySelector('#reportStatus').textContent));
+  await fill(page, 'numéro', '42');
+  expect(/E 42/.test((await create(page)).text), 'the new version of the file');
+  await page.evaluate(async () => (await navigator.storage.getDirectory()).removeEntry('Mon_CR.docx'));
   await page.click('#reportCreate');
   await page.waitForFunction(() => /n'est plus à sa place/.test(document.querySelector('#reportStatus').textContent));
 });
-test('10. refused with the reason: no tag (the "#" of before), not a .docx', { lang: 'fr' }, async (page) => {
+test('10. refused with the reason, and not in the list: no tag (the "#" of before), not a .docx', { lang: 'fr' }, async (page) => {
   await page.evaluate(() => { window.showOpenFilePicker = undefined; });
-  for (const [file, why] of [[at('sans-balise.docx'), /aucune balise/], [path.join(__dirname, 'fixtures', 'letters', 'ancien.doc'), /pas un modèle|n'est pas/], [path.join(__dirname, 'fixtures', 'letters', 'courrier.pdf'), /n'est pas/]]) {
-    const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.click('#reportChoose')]);
+  for (const [file, why] of [[at('sans-balise.docx'), /aucune balise/], [path.join(__dirname, 'fixtures', 'letters', 'ancien.doc'), /n'est pas un modèle/], [path.join(__dirname, 'fixtures', 'letters', 'courrier.pdf'), /n'est pas un modèle/]]) {
+    const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.click('#reportAdd')]);
     await chooser.setFiles(file);
-    await page.waitForFunction(n => document.querySelector('#reportTemplate').textContent === n, path.basename(file));
-    await page.click('#reportCreate');
-    await page.waitForFunction(() => !/^$|Création/.test(document.querySelector('#reportStatus').textContent));
+    await page.waitForFunction(n => document.querySelector('#reportStatus').textContent.includes(n), path.basename(file));
     expect(why.test(await status(page)), path.basename(file) + ': ' + await status(page));
+    same((await labels(page)).length, 0, 'templates');
   }
 });
 test('11. the list of the tags and their value', { lang: 'fr' }, async (page) => {
@@ -187,16 +226,22 @@ test('11. the list of the tags and their value', { lang: 'fr' }, async (page) =>
   const rows = await page.$$eval('#reportTags tr', l => l.map(r => [...r.cells].map(c => c.textContent).join(' = ')));
   expect(rows.includes('{{civilite}} = Madame') && rows.includes('{{gene}} = à compléter'), rows.join('\n'));
   await change(page, { index: { dbirth: '12/03/1980' } });
-  same(await val(page, 'naissance'), 'le 12/03/1980');
+  same(await val(page, 'naissance'), 'le 12/03/1980'); same(await val(page, 'born'), 'le 12/03/1980'); same(await val(page, 'date of birth'), '12/03/1980');
   await change(page, { index: { ...MARIE, Sex: 'U', civil_name: '', last_name: '', first_name: '' } });
   for (const tag of ['civilite', 'Il', 'e', 'nom']) same(await val(page, tag), 'missing', tag);
-  same(await val(page, 'Genre'), 'missing'); same(await val(page, 'foo'), 'unknown');
+  same(await val(page, 'Genre'), 'missing'); same(await val(page, 'foo'), 'missing');
 });
 test('12. English', { lang: 'eng' }, async (page) => {
   await change(page, { index: MARIE, mother: BRCA2 });
+  await add(page, example('en-general.docx'));
   same(await page.textContent('#reportCreateText'), 'Create the report');
-  same(await page.textContent('#reportSentence'), 'A variant of the BRCA2 gene was indeed found in her mother.');
-  same(await val(page, 'civilite'), 'Ms'); same(await val(page, 'Il'), 'She');
+  same((await boxes(page)).join('|'), 'referring doctor|reason for referral|conclusion');
+  const r = await create(page);
+  expect(r.text.includes('Ms Marie DUPONT, born in 1980, was seen') && r.text.includes('A variant of the BRCA2 gene was indeed found in her mother.') && /\nHer personal history: .*44/.test(r.text), r.text);
+  expect(/^Report_/.test(r.name), r.name);
+  await page.click('#reportTagsBox summary');
+  await page.waitForFunction(() => /last_name/.test(document.querySelector('#reportTags').textContent));
+  same(await page.getAttribute('#reportExample', 'href'), 'data/report-templates/en-cancer.docx');
 });
 
 (async () => {

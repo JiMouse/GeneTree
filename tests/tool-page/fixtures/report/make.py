@@ -1,4 +1,4 @@
-"""Makes the Word templates: the example of the site (data/modele-compte-rendu.docx) and those of tests/tool-page/report.js.
+"""Makes the Word templates: the examples of the site (data/report-templates/) and those of tests/tool-page/report.js.
      pip install python-docx ; python3 make.py
 """
 import os, zipfile
@@ -11,19 +11,30 @@ from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__)); os.chdir(HERE)
 
-# the example, to adapt
-d = docx.Document()
-d.styles['Normal'].font.name = 'Calibri'; d.styles['Normal'].font.size = Pt(11)
-d.sections[0].header.paragraphs[0].text = 'Compte rendu de consultation - {{nom}} {{prenom}}'
-d.add_paragraph('Le {{date}}').alignment = WD_ALIGN_PARAGRAPH.RIGHT
-d.add_paragraph('Cher confrère, chère consœur,')
-d.add_paragraph("{{civilite}} {{prenom}} {{nom}}, né{{e}} {{naissance}}, a été vu{{e}} en consultation de génétique. {{variation_familiale}}")
-d.add_paragraph('Antécédents personnels : {{type_cancer}}')
-d.add_heading('Histoire familiale', 2)
-d.add_paragraph('{{commentaire}}')
-d.add_heading('Conclusion', 2)
-d.add_paragraph('{{Il}} sera revu{{e}} pour le rendu du résultat.')
-d.save(os.path.join(HERE, '..', '..', '..', '..', 'data', 'modele-compte-rendu.docx'))
+# the examples of the site, to adapt: cancer genetics and another consultation, in French and in English
+def example(name, header, lines):
+    d = docx.Document()
+    d.styles['Normal'].font.name = 'Calibri'; d.styles['Normal'].font.size = Pt(11)
+    d.sections[0].header.paragraphs[0].text = header
+    for i, l in enumerate(lines):
+        if l.startswith('# '): d.add_heading(l[2:], 2)
+        else:
+            p = d.add_paragraph(l)
+            if i == 0: p.alignment = WD_ALIGN_PARAGRAPH.RIGHT
+    out = os.path.join(HERE, '..', '..', '..', '..', 'data', 'report-templates'); os.makedirs(out, exist_ok=True)
+    d.save(os.path.join(out, name))
+
+FR_HEAD, EN_HEAD = 'Compte rendu de consultation - {{nom}} {{prenom}}', 'Consultation report - {{last_name}}, {{first_name}}'
+FR_SEEN = '{{civilite}} {{prenom}} {{nom}}, {{sexe: né | née}} {{naissance}}, a été {{sexe: vu | vue}} en consultation de génétique. '
+EN_SEEN = '{{title}} {{first_name}} {{last_name}}, born {{born}}, was seen in the genetics clinic. '
+example('fr-cancer.docx', FR_HEAD, ['Le {{date}}', 'À l\'attention de {{médecin destinataire}}', FR_SEEN + 'Motif : {{motif de consultation}}.',
+    'Antécédents personnels : {{type_cancer | aucun cancer noté dans l\'arbre}}.', '# Histoire familiale', '{{commentaire}}', '# Conclusion', '{{conclusion}}'])
+example('fr-general.docx', FR_HEAD, ['Le {{date}}', 'À l\'attention de {{médecin destinataire}}', FR_SEEN + 'Motif : {{motif de consultation}}.', '{{variation_familiale | }}',
+    'Antécédents personnels : {{pathologies | aucun noté dans l\'arbre}}.', '# Histoire familiale', '{{commentaire}}', '# Conclusion', '{{conclusion}}'])
+example('en-cancer.docx', EN_HEAD, ['{{date}}', 'To: {{referring doctor}}', EN_SEEN + 'Reason: {{reason for referral}}.',
+    '{{sex: His | Her | Their}} personal history: {{cancers | no cancer recorded in the pedigree}}.', '# Family history', '{{clinical_history}}', '# Conclusion', '{{conclusion}}'])
+example('en-general.docx', EN_HEAD, ['{{date}}', 'To: {{referring doctor}}', EN_SEEN + 'Reason: {{reason for referral}}.', '{{familial_variant | }}',
+    '{{sex: His | Her | Their}} personal history: {{conditions | none recorded in the pedigree}}.', '# Family history', '{{clinical_history}}', '# Conclusion', '{{conclusion}}'])
 
 # what Word does to a tag: cut into runs, its look, a table, a text box, a header and a footer, an image; unknown tag
 d = docx.Document()
@@ -43,6 +54,11 @@ d.add_paragraph('{{variation_familiale}} [{{porteur}}] {{inconnue}} {{type_cance
 box = '<w:txbxContent %s><w:p><w:r><w:t>Encadré {{age}}</w:t></w:r></w:p></w:txbxContent>' % nsdecls('w')
 d.add_paragraph('Boîte')._p.append(parse_xml('<w:r %s xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"><mc:AlternateContent><mc:Choice Requires="wps">%s</mc:Choice><mc:Fallback>%s</mc:Fallback></mc:AlternateContent></w:r>' % (nsdecls('w'), box, box)))
 d.save('modele.docx')
+# the ways to write a tag
+d = docx.Document()
+d.add_paragraph('{{Title}} {{Last name}}|{{surname}} {{sexe : né | née}} {{sex: he|she|they}} vu{{sex: | e}}. {{sex}}')
+d.add_paragraph('A {{type_cancer | aucun cancer connu}} B {{type_cancer}} C {{médecin traitant}} D {{Médecin Traitant | non précisé}} E {{numéro de dossier}} F {{date de naissance}}')
+d.save('balises.docx')
 # the same as a Word template (.dotx)
 with zipfile.ZipFile('modele.docx') as a, zipfile.ZipFile('modele.dotx', 'w', zipfile.ZIP_DEFLATED) as b:
     for n in a.namelist():
