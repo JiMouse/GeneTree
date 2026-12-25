@@ -121,3 +121,14 @@ html[lang="fr"] .gt-formats main [lang="en"], html[lang="en"] .gt-formats main [
 .gt-table > thead > tr > th { background: #f2f6fa; }
 .gt-table > tbody > tr > th { font-weight: 600; }
 .gt-cite { font-size: 15px; }
+
+/* docs/guide.html */
+.gt-guide h3 { font-size: 18px; margin: 24px 0 8px; }
+.gt-guide section > ol { max-width: 900px; }
+.gt-guide section .table { max-width: 1000px; }
+.gt-guide figure { margin: 15px 0 20px; }
+.gt-guide figure img { max-width: 100%; height: auto; border: 1px solid #dbe3ea; border-radius: 4px; }
+.gt-guide figcaption { margin-top: 6px; color: #4a6075; font-size: 13px; }
+.gt-toc { margin-bottom: 25px; }
+.gt-toc ul { padding-left: 18px; columns: 2; max-width: 800px; }
+@media (max-width: 767px) { .gt-toc ul { columns: 1; } }
