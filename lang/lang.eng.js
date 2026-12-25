@@ -533,6 +533,7 @@ var lang = {
     merge_err_parents:"Each has parents, not the same: merge the parents first (Esc to cancel)",
     merge_age:"Age", merge_yob:"Year of birth", merge_status:"Deceased", merge_dx:"age at diagnosis",
     nm_delete:"Delete this person",
+    nm_delete_short:"Delete",
     nm_delete_locked:"The index case and his/her ancestors cannot be deleted",
     nm_close:"Close",
     ed_identity:"Identity", ed_age_death:"Age or year of death", ed_dbirth_hint:"dd/mm/yyyy",
@@ -964,9 +965,9 @@ var dico = {
         'U':'this person'
     },
     'civil':{
-        'M':'Mister',
-        'F':'Miss',
-        'U':'The person'
+        'M':'Mr',
+        'F':'Ms',
+        'U':''
     },
     'naissance':{
         'M':'born',
@@ -998,7 +999,7 @@ var dico = {
         'U':'a sibling'
     },
     'presenter':{
-      'vie':'have',
+      'vie':'has',
       'décés':'had'
     },
     'accord':{

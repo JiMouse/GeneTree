@@ -400,8 +400,10 @@
 		var last = el('div', 'nm-row nm-last');
 		last.appendChild(button('nm-merge', 'fa-compress', t('nm_merge'), function () { startLink('merge'); }));
 		var locked = isLocked(dataset, p.name);
-		var del = button('nm-delete', 'fa-trash', t('nm_delete'), locked ? null : remove,
-			locked ? t('nm_delete_locked') : null);
+		// a short label: the two buttons hold in the width of the card; the whole one is the tooltip
+		var del = button('nm-delete', 'fa-trash', t('nm_delete_short'), locked ? null : remove,
+			locked ? t('nm_delete_locked') : t('nm_delete'));
+		del.setAttribute('aria-label', t('nm_delete'));
 		if (locked) del.disabled = true;
 		last.appendChild(del);
 		m.appendChild(last);

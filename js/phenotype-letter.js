@@ -218,12 +218,12 @@
   };
 
   // Items that hold commas are told apart by semicolons: "une sœur présentant A, B et C ; un frère (10 ans)".
-  // `mark` is the comma given to letterText for a list
+  // (`semicolon` given in English: "; "). `mark` is the comma given to letterText for a list
   var MARK = '\u0001';
-  function finishList(text) {
+  function finishList(text, semicolon) {
     if (text.indexOf(MARK) < 0) return text;
     return text
-      .replace(/, (?=(?:une?|deux|trois|quatre|cinq|six|sept|huit|neuf|dix|an?|\d+)(?: autres?)?(?:\(e\))? (?:demi-|half-)?(?:frères?|sœurs?|soeurs?|fils|filles?|enfants?|fœtus|fausses?|IMG|MFIU|brothers?|sisters?|siblings?|sons?|daughters?|child|children|fetus|miscarriages?|terminations?|stillbirths?)\b)/g, ' ; ')
+      .replace(/, (?=(?:une?|deux|trois|quatre|cinq|six|sept|huit|neuf|dix|an?|another|one|two|three|four|five|six|seven|eight|nine|ten|\d+)(?: autres?| other)?(?:\(e\))? (?:demi-|half-)?(?:frères?|sœurs?|soeurs?|fils|filles?|enfants?|fœtus|fausses?|IMG|MFIU|brothers?|sisters?|siblings?|sons?|daughters?|child|children|fetus|miscarriages?|terminations?|stillbirths?|ectopic)\b)/g, semicolon || ' ; ')
       .split(MARK).join(',');
   }
 

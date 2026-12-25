@@ -36,7 +36,7 @@ jobs:
       - name: GeneTree, without a browser
         run: |
           set -e
-          for t in audit family_edit history pregnancy_outcomes layout_engine free_text_places free_text_hpo icd10 biometry biometry_own biometry_prenatal fhir merge neurodev genotree_json person_extras one_tool panel_gaps release text_file; do
+          for t in audit family_edit history pregnancy_outcomes story_english layout_engine free_text_places free_text_hpo icd10 biometry biometry_own biometry_prenatal fhir merge neurodev genotree_json person_extras one_tool panel_gaps release text_file; do
             echo "::group::$t"; node tests/tool-page/$t.js; echo "::endgroup::"
           done
           node tests/tool-page/phenotype_engine.mjs
