@@ -1,5 +1,5 @@
 """Makes the letters of tests/tool-page/text_file.js (invented identities). To run again only to change them:
-     pip install python-docx reportlab pypdf cryptography pillow ; LibreOffice for the PDF ; python3 make.py
+     pip install python-docx reportlab pypdf cryptography pillow msoffcrypto-tool ; LibreOffice for the PDF ; python3 make.py
 """
 import copy, os, subprocess
 import docx
@@ -90,5 +90,11 @@ w = PdfWriter(); w.append(r); w.encrypt('secret'); w.write('mot-de-passe.pdf')
 # 5. .txt of the Windows Notepad ("ANSI") and UTF-16
 open('ansi.txt', 'wb').write("Sa sœur a été opérée d'un cancer du côlon à 45 ans.\r\n".encode('cp1252'))
 open('utf16.txt', 'wb').write("Sa sœur a été opérée d'un cancer du côlon à 45 ans.\r\n".encode('utf-16'))
+# 7. the same letters in the format of Word 97 to 2003; the first one as .docx with a password
+subprocess.run(['soffice', '--headless', '--convert-to', 'doc:MS Word 97', 'courrier.docx', 'word-particularites.docx', 'tableau.docx'], check=True, stdout=subprocess.DEVNULL)
+import msoffcrypto
+from msoffcrypto.format.ooxml import OOXMLFile
+with open('courrier.docx', 'rb') as a, open('protege.docx', 'wb') as b:
+    OOXMLFile(a).encrypt('secret', b)
 # 6. an old Word file (its first bytes)
 open('ancien.doc', 'wb').write(bytes.fromhex('D0CF11E0A1B11AE1') + bytes(600))
