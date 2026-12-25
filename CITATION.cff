@@ -5,9 +5,8 @@ type: software
 authors:
   - family-names: Ravel
     given-names: Jean-Marie
-    affiliation: "Clinical genetics department, CHRU de Nancy, France"
 version: 0.6.0
-date-released: 2026-12-23
+date-released: 2026-12-25
 license: GPL-3.0
 url: "https://jimouse.github.io/GeneTree/"
 repository-code: "https://github.com/JiMouse/GeneTree"

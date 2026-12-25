@@ -22,6 +22,8 @@ const PAGES = ['index.html', 'tool.html', 'phenotype.html', 'biometrie.html', 'd
     const cff = read('CITATION.cff');
     assert.ok(cff.includes('\nversion: ' + number + '\n') && cff.includes('\ndate-released: ' + date + '\n'), 'CITATION.cff');
     assert.strictEqual(JSON.parse(read('package.json')).version, number);
+    // the citation names the author only, without an affiliation
+    assert.ok(!/affiliation|CHRU/.test(cff) && !/gt-cite">[^<]*CHRU|CHRU[^<]*<span data-gt-year/.test(read('docs/formats.html')), 'an affiliation in the citation');
     PAGES.forEach(p => {
       const s = read(p);
       assert.ok(/<footer [^>]*data-gt-footer/.test(s) && s.includes('js/version.js') && s.includes('js/site-footer.js'), p);
