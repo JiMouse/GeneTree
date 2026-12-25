@@ -68,7 +68,7 @@ GeneTree is a static site: everything runs in the browser.
 - No third-party server is contacted: every library is served from this repository.
 - The tool keeps the family in the browser tab's session storage, which is cleared when the tab is closed.
 - The patient interface gives the patient files to download; how they reach the practitioner is the patient's and the department's choice.
-- The tool page has a Content-Security-Policy (a `<meta>` tag at the top of `tool.html`; the home page `index.html` has one too): the browser lets the page load files only from GeneTree itself and blocks any request to another site, so the families could not be sent out even if a script were ever changed. Scripts must therefore stay in `.js` files: an inline `<script>` or an `onclick="…"` attribute is blocked.
+- The tool page has a Content-Security-Policy (a `<meta>` tag at the top of `tool.html`; the home page `index.html` has one too): the browser lets the page load files only from GeneTree itself and blocks the requests of its scripts to another site (`fetch`, images, forms). This is a safeguard, not an absolute guarantee: it does not stop a page from opening another address, so it would not hold back a script changed on purpose. What keeps the families on the computer is first that GeneTree's code, which is public, sends them nowhere. Scripts must therefore stay in `.js` files: an inline `<script>` or an `onclick="…"` attribute is blocked.
 
 ## Health data
 
