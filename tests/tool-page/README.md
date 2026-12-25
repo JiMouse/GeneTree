@@ -30,6 +30,10 @@ The free text is also read by the phenotype engine (`js/phenotype-core.js`) when
 
 10 tests of the Option column and the summary text, with `js/main.js` and `lang/story.*.js` read by Node: *MFIU* (stillbirth) in the table becomes a stillbirth in the drawing (deceased; Bennett: the symbol of the sex, struck through, "SB" under it) and back, also of unknown sex; an ongoing pregnancy stays *Grossesse*; the summary text tells the children, then the miscarriages, terminations and stillbirths apart ("un fils (10 ans), 1 fausse-couche, 2 MFIU"), also after the first child of a union, and the sibship ("Ses parents ont eu 1 MFIU."); the ectopic pregnancy (*GEU*, *ectopic*) both ways, not deceased, "1 GEU" after the children and in the sibship, "1 ectopic pregnancy" in English.
 
+### The clinical history in English (`story_english.js`, no browser)
+
+10 tests of `lang/story.eng.js`, on whole sentences: the index case ("Ms Marie DUPONT, born in 1980 (46 years old), was seen…"), the parents (born, aged, deceased, named), the same disease twice ("two breast cancers diagnosed at the ages of 51 and 62"), the brothers and sisters (those with nothing to tell counted: "two other brothers"), the half-brothers and half-sisters ("on her father's side"), the children, the pregnancy losses apart ("Other pregnancies: two miscarriages"), a deceased index case, and none of the old wordings ("She a 1 child", "have follow-up for a", "a ovarian cancer", "42 year old").
+
 ## 4. Folder storage and Content-Security-Policy (`folder_csp.js`)
 
 On GitHub (`CI` set) test 4 is skipped: Chromium there closes the page reloaded with the folder kept by the browser.
@@ -192,6 +196,7 @@ node phenotype_engine.mjs                                          # no browser
 node hpo_suggest.mjs                                               # no browser
 node phenotype.js http://localhost:8000/GeneTree/tool.html
 node pregnancy_outcomes.js                                        # no browser
+node story_english.js                                             # no browser
 node layout.js http://localhost:8000/GeneTree/tool.html            # --update to write a new reference, --only 07,13, --mode a4
 node layout_engine.js                                              # the layout engine alone, no browser
 node icd10.js http://localhost:8000/GeneTree/tool.html             # ICD-10 codes (js/icd10.js); without the url: no browser
