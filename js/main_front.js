@@ -295,12 +295,27 @@ $(document).ready(function() {
         reader.readAsText(file); //bug ?
     }
 
+    // A file chosen with "Charger" or dropped on the page: a letter (PDF, Word, .txt) goes to the text it is for, the
+    // one of the HPO window when it is open, else the free text; any other file is a family.
+    var openFile = function (files) {
+        var family = function () { loadFile(files[0]); };
+        if (!window.GeneTreeTextFile || !document.getElementById('freeText')) return family();     // the pages of docs/
+        GeneTreeTextFile.isLetter(files[0]).then(function (letter) {
+            if (!letter) return family();
+            var hpo = window.GeneTreePhenotypeUI && GeneTreePhenotypeUI.letterTarget();
+            if (!hpo && !$('#freeText').is(':visible') && window.gtView) {
+                if (gtView.drawMode()) gtView.pop('freetext'); else gtView.set({ freetext: true });
+            }
+            GeneTreeTextFile.load(files, hpo || freeTextFile);
+        }, family);
+    };
+
     //Load functions
     $( "#submitLoad" ).change(function(event) {
         var file = event.target.files[0];
 													
         if(file) {
-            loadFile(file);
+            openFile([file]);
         } else {
             console.error("File could not be read!");
         }
@@ -312,7 +327,7 @@ $(document).ready(function() {
 
     // Drag and drop: a file can be dropped anywhere on the page.
     // A full-page overlay appears while a file is dragged over the window;
-    // dropping on it loads the file (JSON, CanRisk, Boadicea, GEDCOM: loadFile picks).
+    // dropping on it loads the file (a family: loadFile picks its format; a letter: the free text).
     // Only drags that carry files are caught, so in-page drags (table rows) still work.
     if (window.FileList && window.File) {
         var dropOverlay = document.createElement('div');
@@ -363,9 +378,9 @@ $(document).ready(function() {
             event.preventDefault();
             event.stopPropagation();
             hideOverlay();
-            var file = event.dataTransfer.files[0];
-            if (file) {
-                loadFile(file);
+            var files = Array.prototype.slice.call(event.dataTransfer.files);
+            if (files.length) {
+                openFile(files);
                 var fam = document.getElementById('dropdownFam');
                 if (fam) fam.classList.remove('open');
             } else {

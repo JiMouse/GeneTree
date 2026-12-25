@@ -1124,5 +1124,7 @@
     openPage: openPage,
     close: closeModal,
     ensureCatalog: ensureCatalog,
+    // where a letter dropped on the page goes when the text of the HPO window is on screen (js/main_front.js)
+    letterTarget: function () { return state.open && $('#gtpFreeTextarea').is(':visible') ? fileTarget : null; },
   };
 })(window, jQuery);
