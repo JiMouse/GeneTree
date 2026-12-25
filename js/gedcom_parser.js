@@ -89,16 +89,6 @@
     }
     return obj;
   }
-  function searchKey(nameKey, obj) {
-    if (obj.hasOwnProperty(nameKey)) {
-      return nameKey;
-    } else {
-      var res = Object.keys(obj).filter(function(k) {
-        return (k.toLowerCase().indexOf(nameKey.toLowerCase()) > -1) || (nameKey.toLowerCase().indexOf(k.toLowerCase()) > -1);
-      });
-      return res ? res : false;
-    }
-  }
 
   function ExportGEDCOM(JSONData) {
     var arrData = typeof JSONData != 'object' ? JSON.parse(JSONData) : JSONData,
@@ -115,6 +105,7 @@
 
     // populate parents obj
     let objFam = {};
+    let famsOf = {};   // person -> the families where he or she is a parent (FAMS)
     let FAMid = 1
     let FAMtree = '';
 
@@ -125,7 +116,8 @@
 
       if(objFam.hasOwnProperty(father+"/"+mother)) {continue;}
       if(father == '0' || mother == '0') {continue;}
-      objFam[father+"/"+mother] = FAMid
+      objFam[father+"/"+mother] = FAMid;
+      [father, mother].forEach(function (id) { (famsOf[id] = famsOf[id] || []).push(FAMid); });
       
       //add fam to object
       FAMtree +='\r\n' + `0 @F${FAMid}@ FAM`
@@ -140,7 +132,7 @@
     // Adding each ind
     for (var i = 0; i < arrData.length; i++) {
         
-      let name= arrData[i]['display_name'];
+      let name= String(arrData[i]['display_name'] || '');
       let ind = arrData[i]['name'];
       let sex = arrData[i]['sex'];
 
@@ -166,11 +158,8 @@
         row += '\r\n' + FAMCid;
       }
 
-      let fullKey = searchKey(ind, objFam);
-      if(fullKey!=undefined && fullKey!="" && fullKey!=false) {
-        FAMSid = ['1', "FAMS", `@F${objFam[fullKey]}@`].join(' ');
-        row += '\r\n' + FAMSid;
-      }
+      //families where the person is a parent
+      (famsOf[ind] || []).forEach(function (id) { row += '\r\n' + `1 FAMS @F${id}@`; });
       
       tree +=  '\r\n' + row;
     }
@@ -190,7 +179,7 @@
     window.navigator.msSaveOrOpenBlob(blobObject, fileName);
     } else { 
     // For Chome/Firefox/Opera
-    var uri = 'data:text/csv;charset=utf-8,' + escape(tree);
+    var uri = 'data:text/csv;charset=utf-8,' + encodeURIComponent(tree);
     var link = document.createElement("a");    
     link.href = uri;
     link.style = "visibility:hidden";

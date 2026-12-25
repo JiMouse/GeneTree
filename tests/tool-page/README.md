@@ -80,6 +80,14 @@ Without a browser: every page (tool, home, phenotype, the three pages of `docs/`
 
 3 tests without a browser: one version in `js/version.js`, `CITATION.cff` and `package.json`, a citation with the author only, and the common foot on every page; `docs/formats.html` in both languages; the examples of the bar (ages and years agree whatever the year). 9 in the browser: the foot of the 8 pages in French and English; the tooltips in English; the two examples and their CanRisk, Phenopacket and FHIR files (an excluded sign is not in the FHIR file); the clinical history in both languages (receptors negative or positive, the pill of a CanRisk file, risk factors, positive tests); CanRisk without the people of unknown sex, a cancer among them blocking, and the polygenic scores kept; adoption (an adopted relative left out, an adopted index case without the adoptive family); the same people in the BOADICEA file; the status of the PED file.
 
+## 0g. GEDCOM (`gedcom.js`)
+
+```bash
+node tests/tool-page/gedcom.js http://localhost:8000/GeneTree/tool.html
+```
+
+Round trip of 28 families (`fixtures/`, `fixtures/layout/` and the two examples of the site): each is written with the button *GEDCOM*, and the file opened again gives the same people, names (without accents), sexes, years of birth, parents and index case. In the file, every pointer leads to a record, and each person points (`FAMS`) to all the families where he or she is a parent, and to no other.
+
 ## 0e. FHIR (`fhir.js`)
 
 4 tests without a browser (`js/fhir.js`): the relationship of each relative to the index case (parents, grandparents on each side, brother, half-sister, paternal aunt and cousin, husband, daughter, niece, others `FAMMEMB`); the Bundle (the index case as a Patient, a FamilyMemberHistory each, parents, sex, age, age at death or deceased, diseases with ICD-10 and age at onset, more than three diseases, observed HPO signs only, the comment as a note); read back as the same table; a file written by GenoTree (`REL`, its parent extensions, a condition named in English, a person with one parent: the other added). 1 test in the tool: *Exporter … › FHIR (JSON)* on the oncogenetics letter, ICD-10 codes, and the file opened again giving the same table and a drawing.
