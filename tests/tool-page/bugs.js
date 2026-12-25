@@ -1585,8 +1585,11 @@ test('54. a file that cannot be read: a message, the family shown unchanged', 'f
   await template(page, 'extended1'); const before = JSON.stringify(await data(page));
   await loadText(page, canrisk4('0:0', 9), 'v9.txt');
   await loadText(page, canrisk4().replace(/\t0:0:0:0:0/, ''), 'colonne.txt');
+  await loadText(page, 'bonjour', 'famille.json');
+  expect(alerts.length === 3 && alerts.every(a => /^Fichier illisible/.test(a)) && /version 9/.test(alerts[0]) && /27.*expected 28/.test(alerts[1]) && /famille\.json/.test(alerts[2]), JSON.stringify(alerts));
+  // a .txt that is no family file is a letter: into the free text, no message of an unreadable file
   await loadText(page, 'bonjour', 'lettre.txt');
-  expect(alerts.length === 3 && alerts.every(a => /^Fichier illisible/.test(a)) && /version 9/.test(alerts[0]) && /27.*expected 28/.test(alerts[1]) && /lettre\.txt/.test(alerts[2]), JSON.stringify(alerts));
+  expect(alerts.length === 3 && await page.inputValue('#freeText') === 'bonjour', 'letter: ' + JSON.stringify(alerts));
   expect(JSON.stringify(await data(page)) === before, 'family changed');
 });
 

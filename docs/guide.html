@@ -1,97 +1,54 @@
 <!DOCTYPE html>
 <html lang="fr">
+
 <head>
-	<title>GeneTree</title>
+	<title>GeneTree - Guide</title>
 	<link rel="icon" type="image/x-icon" href="/GeneTree/data/images/logo.png">
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width,maximum-scale=2">
 	<meta name="author" content="Jean-Marie Ravel">
-	<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-	<!-- Content-Security-Policy, as tool.html: files from GeneTree only, nothing sent to another site, no inline script
-	     (the patient's answers stay in this page) -->
-	<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; connect-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self'; object-src 'none'; form-action 'none'; base-uri 'self'">
+	<meta name="description" content="GeneTree: user guide. Pedigree, free text and letters, clinical history, consultation report from a Word template, exports.">
+	<!-- Both languages are in the page (lang="fr" / lang="en"): css/home.css shows the one of <html lang>, set by js/home.js.
+	     The figures are made by scripts/guide-figures.js: run it again when the interface changes, and check the numbers of the text. -->
+	<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; connect-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self'; object-src 'none'; form-action 'none'; base-uri 'self'">
 
-
-	<!-- libraries of the drawing and the page: jquery, bootstrap, font-awesome, d3 -->
-		<!-- css -->
-	<link href="../package/vendor/jquery-ui/themes/cupertino/jquery-ui.css" rel="stylesheet" type="text/css" media="all" />
-	<link href="../package/bootstrap.min.css" rel="stylesheet">
+	<link href="../package/bootstrap.min.css" rel="stylesheet" type="text/css" media="all" />
 	<link href="../package/font-awesome-4.7.0/css/font-awesome.min.css" rel="stylesheet" type="text/css" media="all" />
-
-		<!-- javascript -->
-	<script src="../package/vendor/jquery/jquery.min.js"></script>
-	<script src="../package/bootstrap.min.js"></script>
-	<script src="../package/vendor/d3/d3.min.js"></script>
-	<script src="../package/vendor/jquery-ui/jquery-ui.min.js"></script>
-	
-	<script src="../package/jquery.inputmask.min.js"></script>
-
-	<!-- languages script -->
-	<script src="../js/lang-loader.js"></script>
-	<script src="../lang/lang.fr.js"></script>
-	<script src="../lang/lang.eng.js"></script>
-	<script src="../lang/story.fr.js"></script>
-	<script src="../lang/story.eng.js"></script>
-	
-	<!-- the drawing of the family (written for GeneTree, docs/moteur-dessin.md) -->
-    <script src="../js/export.js"></script>
-    <script src="../js/person-form.js"></script>
-    <script src="../js/layout.js"></script>
-    <script src="../js/relationship-geometry.js"></script>
-    <script src="../js/family.js"></script>
-    <script src="../js/pedigree.js"></script>
-    <script src="../js/history.js"></script>
-    <script src="../js/toolbar.js"></script>
-	<script src="../js/nodes.js"></script>
-	<script src="../js/zoom.js"></script>
-	<script src="../js/canrisk_file.js"></script>
-
-	<!-- main script -->
-	<script type="text/javascript" src="../js/main.js"></script>
-	<script type="text/javascript" src="../js/user-interface.js"></script>
-	<script type="text/javascript" src="../js/indexWidgets.js"></script>
-	<script type="text/javascript" src="../js/loadFiles.js"></script>
-	<script type="text/javascript" src="../js/main_front.js"></script>
-	<!-- <script type="text/javascript" src="../js/hotContextMenu.js"></script> -->
-	<!-- <script type="text/javascript" src="../js/hotTable.js"></script> -->
-
-	<!-- main css -->
 	<link rel="stylesheet" type="text/css" href="../css/main.css">
-	<link rel="stylesheet" type="text/css" href="../css/drawing.css">
+	<link rel="stylesheet" type="text/css" href="../css/home.css">
 
-
-	<!-- Display a loading icon until the page loads completely --> 
-	<script src="../js/preloader.js"></script>
-</head>
-<body>
-	<div class="se-pre-con"></div>
-	<script src="../js/populate-text.js"></script>
+	<!-- home.js: menu bar and language -->
+	<script src="../js/home.js"></script>
 	<script src="../js/version.js"></script>
 	<script src="../js/site-footer.js"></script>
-	<nav class="navbar navbar-default header" style="margin-bottom:0px;margin-top:0px;background-color: #002e5d;">
+	<script src="../package/vendor/jquery/jquery.min.js"></script>
+	<script src="../package/bootstrap.min.js"></script>
+</head>
+
+<body class="gt-formats gt-guide">
+	<nav class="navbar navbar-default header">
 		<div class="container-fluid">
-			<!-- Brand and toggle get grouped for better mobile display -->
 			<div class="navbar-header">
-				<button type="button" class="navbar-toggle collapsed" style="background-color:#002e5d;" data-toggle="collapse" data-target="#bs-example-navbar-collapse-1" aria-expanded="false">
-					<span class="sr-only" style="background-color: #dbe9f5">Navigation</span>
+				<button type="button" class="navbar-toggle collapsed" style="background-color:#002e5d;"
+					data-toggle="collapse" data-target="#home-navbar-collapse" aria-expanded="false">
+					<span class="sr-only">Navigation</span>
 					<span class="icon-bar" style="background-color: #dbe9f5"></span>
 					<span class="icon-bar" style="background-color: #dbe9f5"></span>
 					<span class="icon-bar" style="background-color: #dbe9f5"></span>
 				</button>
 			</div>
-	
-			<!-- Collect the nav links, forms, and other content for toggling -->
-			<div class="navbar-collapse collapse" id="bs-example-navbar-collapse-1" style="height: 1px;">
+
+			<div class="navbar-collapse collapse" id="home-navbar-collapse">
 				<ul class="nav navbar-nav navbar-left">
 					<li class="dropdown" style="display:inline;">
 						<button class="dropdown btn" type='button' id="LangSetter" data-toggle="dropdown"
 							aria-haspopup="true" aria-expanded="false"
 							style="margin-bottom:0px;margin-top:8px;background-color: #002e5d;color: #dbe9f5">
 							<img id="LangSetterImg" alt="Français" src="/GeneTree/data/images/fr.svg">
-							<span id="LangSetterText" class="lang"></span>
+							<span id="LangSetterText"></span>
 							<span class="caret"></span>
 						</button>
-						<div class="dropdown-menu" aria-labelledby="export"
+						<div class="dropdown-menu" aria-labelledby="LangSetter"
 							style="width: 100% !important; min-width: 100%; max-width: 100%;padding:5px;background-color: #002e5d">
 							<button class="btn btn-block" type='button' id="LangSetterFr"
 								style="background-color: #002e5d;color: #dbe9f5">
@@ -137,228 +94,159 @@
 			</div>
 		</div>
 	</nav>
+	<main class="container home-main">
+		<h1>Guide</h1>
+		<nav class="gt-toc" aria-label="Guide"><ul><li><a href="#demarrer"><span lang="fr">Démarrer en cinq étapes</span><span lang="en">Getting started in five steps</span></a></li><li><a href="#page"><span lang="fr">La page de l'outil</span><span lang="en">The page of the tool</span></a></li><li><a href="#famille"><span lang="fr">Créer ou ouvrir une famille</span><span lang="en">Creating or opening a family</span></a></li><li><a href="#texte-libre"><span lang="fr">Texte libre et courriers (version bêta)</span><span lang="en">Free text and letters (beta version)</span></a></li><li><a href="#tableau"><span lang="fr">Le tableau</span><span lang="en">The table</span></a></li><li><a href="#arbre"><span lang="fr">L'arbre</span><span lang="en">The pedigree</span></a></li><li><a href="#histoire"><span lang="fr">L'histoire clinique</span><span lang="en">The clinical history</span></a></li><li><a href="#compte-rendu"><span lang="fr">Le compte rendu Word</span><span lang="en">The Word report</span></a></li><li><a href="#exporter"><span lang="fr">Exporter et imprimer</span><span lang="en">Exporting and printing</span></a></li><li><a href="#donnees"><span lang="fr">Enregistrer, et où vont les données</span><span lang="en">Saving, and where the data go</span></a></li><li><a href="#autres"><span lang="fr">Les autres outils</span><span lang="en">The other tools</span></a></li></ul></nav>
+		<section id="demarrer">
+		<h2 class="home-section"><span lang="fr">Démarrer en cinq étapes</span><span lang="en">Getting started in five steps</span></h2>
+		<ol lang="fr"><li>Ouvrez <a href="/GeneTree/tool.html">l'outil</a>. Pour essayer sans rien saisir, choisissez une famille inventée dans « Exemples ».</li><li>Créez la famille : « Nouvelle famille », ou un courrier chargé dans le texte libre.</li><li>Complétez-la dans le tableau ou en cliquant sur les personnes de l'arbre. Les deux se suivent.</li><li>Relisez l'histoire clinique, écrite à partir de l'arbre, puis créez le compte rendu Word.</li><li>Enregistrez la famille : elle est effacée quand l'onglet est fermé.</li></ol>
+		<ol lang="en"><li>Open <a href="/GeneTree/tool.html">the tool</a>. To try it without typing anything, choose an invented family in "Examples".</li><li>Create the family: "New family", or a letter loaded into the free text.</li><li>Complete it in the table or by clicking the people of the pedigree. The two follow each other.</li><li>Read the clinical history through, written from the pedigree, then create the Word report.</li><li>Save the family: it is erased when the tab is closed.</li></ol>
+		<p lang="fr">La personne vue en consultation est toujours le cas index, même si c'est un apparenté : l'arbre est dessiné à partir d'elle.</p>
+		<p lang="en">The person seen is always the index case, even for a relative: the pedigree is drawn from him or her.</p>
+		<p lang="fr">GeneTree ne calcule aucun risque et n'est pas un dispositif médical marqué CE : le dessin, le texte et les fichiers sont à relire. Voir <a href="/GeneTree/docs/formats.html">Formats, validation et données</a>.</p>
+		<p lang="en">GeneTree computes no risk and is not a CE-marked medical device: the drawing, the text and the files must be read through. See <a href="/GeneTree/docs/formats.html">Formats, validation and data</a>.</p>
+		</section>
+		<section id="page">
+		<h2 class="home-section"><span lang="fr">La page de l'outil</span><span lang="en">The page of the tool</span></h2>
+		<figure lang="fr"><img src="../data/images/guide/fr-1-page.png" alt="Le haut de la page : la barre, le texte libre et le tableau" loading="lazy"><figcaption>Figure 1. Le haut de la page : la barre, le texte libre et le tableau</figcaption></figure>
+		<figure lang="en"><img src="../data/images/guide/en-1-page.png" alt="The top of the page: the bar, the free text and the table" loading="lazy"><figcaption>Figure 1. The top of the page: the bar, the free text and the table</figcaption></figure>
+		<div class="table-responsive" lang="fr"><table class="table table-bordered gt-table"><thead><tr><th scope="col">N°</th><th scope="col">Élément</th><th scope="col">À quoi il sert</th></tr></thead>
+			<tbody><tr><th scope="row">1</th><td>« Nouvelle famille »</td><td>Créer une famille, ou ajouter plusieurs membres à une personne</td></tr>
+			<tr><th scope="row">2</th><td>« Charger »</td><td>Ouvrir une famille enregistrée ou un fichier d'un autre logiciel. Le fichier peut aussi être déposé n'importe où sur la page</td></tr>
+			<tr><th scope="row">3</th><td>« Enregistrer »</td><td>Télécharger la famille dans un fichier GeneTree (.json)</td></tr>
+			<tr><th scope="row">4</th><td>« Dossier »</td><td>Enregistrer et retrouver les familles dans un dossier de votre ordinateur ou du réseau</td></tr>
+			<tr><th scope="row">5</th><td>« Affichage »</td><td>Choisir les parties visibles, le mode dessin et les réglages du dessin</td></tr>
+			<tr><th scope="row">6</th><td>« Réinitialiser »</td><td>Repartir d'une famille vide</td></tr>
+			<tr><th scope="row">7</th><td>« Exemples »</td><td>Ouvrir une famille inventée</td></tr>
+			<tr><th scope="row">8</th><td>Texte libre</td><td>Lire une histoire familiale tapée, dictée ou venue d'un courrier</td></tr>
+			<tr><th scope="row">9</th><td>« Ajouter des informations à un individu »</td><td>Fiche détaillée : facteurs de CanRisk, anatomopathologie, tests génétiques, neurodéveloppement</td></tr>
+			<tr><th scope="row">10</th><td>« Phénotype HPO »</td><td>Signes HPO et maladies rares d'une personne</td></tr>
+			<tr><th scope="row">11</th><td>Onco / HPO</td><td>Liste proposée dans les colonnes de maladies : les cancers fréquents, ou les termes HPO et Orphanet</td></tr>
+			<tr><th scope="row">12</th><td>« + parents », « + frère »…</td><td>Ajouter un apparenté à la ligne sélectionnée</td></tr>
+			<tr><th scope="row">13</th><td>Tableau</td><td>Une ligne par personne</td></tr>
+			<tr><th scope="row">14</th><td>Exports</td><td>Fichiers pour CanRisk et d'autres logiciels</td></tr></tbody></table></div>
+		<div class="table-responsive" lang="en"><table class="table table-bordered gt-table"><thead><tr><th scope="col">No.</th><th scope="col">Item</th><th scope="col">What it is for</th></tr></thead>
+			<tbody><tr><th scope="row">1</th><td>"New family"</td><td>Create a family, or add several members to a person</td></tr>
+			<tr><th scope="row">2</th><td>"Open"</td><td>Open a saved family or a file of other software. The file can also be dropped anywhere on the page</td></tr>
+			<tr><th scope="row">3</th><td>"Save"</td><td>Download the family as a GeneTree file (.json)</td></tr>
+			<tr><th scope="row">4</th><td>"Folder"</td><td>Save and find the families in a folder of your computer or network</td></tr>
+			<tr><th scope="row">5</th><td>"View"</td><td>Choose the parts shown, the drawing mode and the settings of the drawing</td></tr>
+			<tr><th scope="row">6</th><td>"Reset"</td><td>Start again from an empty family</td></tr>
+			<tr><th scope="row">7</th><td>"Examples"</td><td>Open an invented family</td></tr>
+			<tr><th scope="row">8</th><td>Free text</td><td>Read a family history typed, dictated or taken from a letter</td></tr>
+			<tr><th scope="row">9</th><td>"Add informations to individual"</td><td>Detailed form: CanRisk factors, pathology, genetic tests, neurodevelopment</td></tr>
+			<tr><th scope="row">10</th><td>"HPO Phenotype"</td><td>HPO signs and rare diseases of a person</td></tr>
+			<tr><th scope="row">11</th><td>Onco / HPO</td><td>List offered in the disease columns: the common cancers, or the HPO and Orphanet terms</td></tr>
+			<tr><th scope="row">12</th><td>"+ parents", "+ brother"…</td><td>Add a relative to the selected row</td></tr>
+			<tr><th scope="row">13</th><td>Table</td><td>One row per person</td></tr>
+			<tr><th scope="row">14</th><td>Exports</td><td>Files for CanRisk and other software</td></tr></tbody></table></div>
+		<p lang="fr">Plus bas se trouvent l'arbre, l'histoire clinique et le compte rendu.</p>
+		<p lang="en">Further down are the pedigree, the clinical history and the report.</p>
+		<p lang="fr">Le <strong>mode dessin</strong> (« Affichage ») montre l'arbre seul, sur toute la fenêtre. Le texte libre et l'histoire clinique, avec le compte rendu, s'y ouvrent en fenêtre par deux boutons de la barre.</p>
+		<p lang="en">The <strong>drawing mode</strong> ("View") shows the pedigree alone, in the whole window. The free text and the clinical history, with the report, open there in a window from two buttons of the bar.</p>
+		</section>
+		<section id="famille">
+		<h2 class="home-section"><span lang="fr">Créer ou ouvrir une famille</span><span lang="en">Creating or opening a family</span></h2>
+		<figure lang="fr"><img src="../data/images/guide/fr-2-new-family.png" alt="Le menu « Nouvelle famille »" loading="lazy" style="max-width:330px"><figcaption>Figure 2. Le menu « Nouvelle famille »</figcaption></figure>
+		<figure lang="en"><img src="../data/images/guide/en-2-new-family.png" alt="The "New family" menu" loading="lazy" style="max-width:330px"><figcaption>Figure 2. The "New family" menu</figcaption></figure>
+		<ul lang="fr"><li><strong>Structure standard</strong> : « Noyau » (le cas index et ses parents), « 1er degré » (avec les grands-parents), « 2nd degré » (avec les arrière-grands-parents).</li><li><strong>Famille sur mesure</strong> : indiquez le nombre de frères, sœurs, enfants, oncles et tantes, puis « Créer un nouvel arbre ». « Ajouter à l'individu » ajoute ces membres à la personne sélectionnée dans le tableau.</li><li><strong>Fichier</strong> : « Charger » lit les fichiers GeneTree, CanRisk, BOADICEA (version 4), GEDCOM, FHIR R4, PedigreeJS et GenoTree. Un fichier .ped peut être exporté, mais pas ouvert.</li><li><strong>Questionnaire du patient</strong> : le patient remplit <a href="/GeneTree/docs/patient.html">l'interface patient</a> avant la consultation et vous envoie son fichier, à ouvrir avec « Charger ».</li></ul>
+		<ul lang="en"><li><strong>Standard structure</strong>: "Nuclear" (the index case and the parents), "1st degree" (with the grandparents), "2nd degree" (with the great-grandparents).</li><li><strong>Custom family</strong>: give the number of brothers, sisters, children, uncles and aunts, then "Create a new pedigree". "Add to individual" adds these members to the person selected in the table.</li><li><strong>File</strong>: "Open" reads the files of GeneTree, CanRisk, BOADICEA (version 4), GEDCOM, FHIR R4, PedigreeJS and GenoTree. A .ped file can be exported, not opened.</li><li><strong>Patient questionnaire</strong>: the patient fills in <a href="/GeneTree/docs/patient.html">the patient interface</a> before the consultation and sends you the file, to open with "Open".</li></ul>
+		</section>
+		<section id="texte-libre">
+		<h2 class="home-section"><span lang="fr">Texte libre et courriers (version bêta)</span><span lang="en">Free text and letters (beta version)</span></h2>
+		<p lang="fr">GeneTree lit une histoire familiale écrite en français ou en anglais et en fait des lignes du tableau. Il fonctionne par règles, sur votre ordinateur : une tournure inhabituelle peut lui échapper.</p>
+		<p lang="en">GeneTree reads a family history written in French or English and turns it into rows of the table. It works by rules, on your computer: it can miss an unusual wording.</p>
+		<figure lang="fr"><img src="../data/images/guide/fr-3-free-text.png" alt="Un texte analysé, avant l'ajout à l'arbre" loading="lazy"><figcaption>Figure 3. Un texte analysé, avant l'ajout à l'arbre</figcaption></figure>
+		<figure lang="en"><img src="../data/images/guide/en-3-free-text.png" alt="A text analysed, before it is added to the pedigree" loading="lazy"><figcaption>Figure 3. A text analysed, before it is added to the pedigree</figcaption></figure>
+		<ol lang="fr"><li><strong>Écrivez</strong>, collez ou dictez (2) le texte, ou <strong>chargez un courrier</strong> (1) : PDF, Word (.docx, .doc) ou .txt. Un courrier peut aussi être déposé sur la page.</li><li>Relisez le texte. Un PDF scanné ne contient pas de texte et est refusé ; une page scannée au milieu des autres est signalée.</li><li>Cliquez sur « Analyser » (3). La liste montre ce qui sera ajouté ; un clic sur un élément montre d'où il vient dans le texte.</li><li>Vérifiez, puis cliquez sur « Ajouter à l'arbre » (4). Rien n'est modifié avant. Les passages non compris sont listés, à saisir vous-même.</li></ol>
+		<ol lang="en"><li><strong>Type</strong>, paste or dictate (2) the text, or <strong>load a letter</strong> (1): PDF, Word (.docx, .doc) or .txt. A letter can also be dropped on the page.</li><li>Read the text through. A scanned PDF holds no text and is refused; a scanned page among the others is pointed out.</li><li>Click "Analyse" (3). The list shows what will be added; a click on an item shows where it comes from in the text.</li><li>Check, then click "Add to the pedigree" (4). Nothing changes before that. The passages not understood are listed, for you to enter.</li></ol>
+		</section>
+		<section id="tableau">
+		<h2 class="home-section"><span lang="fr">Le tableau</span><span lang="en">The table</span></h2>
+		<ul lang="fr"><li>Il s'utilise comme un tableur : saisie au clavier (Entrée, Tab, flèches), copier-coller avec Excel, Ctrl+Z et Ctrl+Y.</li><li>Un clic sur « Sexe » ou « Option » ouvre une liste ; un clic sur une maladie propose les cancers ou les termes HPO. Tout autre texte est accepté.</li><li>« Ddn » accepte une année (1980) ou une date complète (12/03/1980). Si elle est remplie, vous pouvez taper une année dans les colonnes « Âge » d'une maladie ou d'un décès : elle est convertie en âge.</li><li>« Comment. » est repris sous le symbole de la personne et dans l'histoire clinique.</li><li>Pour déplacer une ligne, glissez-la par la poignée (⋮⋮) à gauche de son numéro. Pour la supprimer, cliquez sur la croix (×) qui apparaît au survol. Le cas index et ses ascendants ne peuvent pas être supprimés.</li></ul>
+		<ul lang="en"><li>It works like a spreadsheet: typing with the keyboard (Enter, Tab, arrows), copy and paste with Excel, Ctrl+Z and Ctrl+Y.</li><li>A click on "Gender" or "Option" opens a list; a click on a disease offers the cancers or the HPO terms. Any other text is accepted.</li><li>"Yob" takes a year (1980) or a full date, day first (12/03/1980). Once it is filled in, you can type a year in the "Age" columns of a disease or a death: it is converted into an age.</li><li>"Comment." is shown under the symbol of the person and in the clinical history.</li><li>To move a row, drag it by the handle (⋮⋮) on the left of its number. To delete it, click the cross (×) shown when the pointer is over it. The index case and his or her ancestors cannot be deleted.</li></ul>
+		</section>
+		<section id="arbre">
+		<h2 class="home-section"><span lang="fr">L'arbre</span><span lang="en">The pedigree</span></h2>
+		<figure lang="fr"><img src="../data/images/guide/fr-4-pedigree.png" alt="L'arbre, le menu d'une personne et sa fiche" loading="lazy"><figcaption>Figure 4. L'arbre, le menu d'une personne et sa fiche</figcaption></figure>
+		<figure lang="en"><img src="../data/images/guide/en-4-pedigree.png" alt="The pedigree, the menu of a person and his or her record" loading="lazy"><figcaption>Figure 4. The pedigree, the menu of a person and his or her record</figcaption></figure>
+		<ul lang="fr"><li>Les boutons au-dessus de l'arbre (1) servent à défaire, refaire, réinitialiser, centrer et passer en plein écran.</li><li><strong>Un clic sur une personne</strong> ouvre son menu (2), pour ajouter un apparenté, un jumeau ou une grossesse, la lier à un conjoint, la fusionner avec un doublon ou la supprimer.</li><li>Sa <strong>fiche</strong> (3) s'ouvre à droite : identité, statut, pathologies, tests génétiques, couple, porteur, mensurations, commentaire. Chaque changement est gardé aussitôt et peut être défait.</li><li>Glissez une personne pour la déplacer ; Ctrl+clic en sélectionne plusieurs. Un bouton « Réorganiser » apparaît alors pour tout remettre en place.</li><li>Pour zoomer, utilisez Ctrl + molette (la molette seule en mode dessin).</li><li>Un bouton « Contrôles » apparaît au-dessus de l'arbre si quelque chose est impossible ou peu probable, par exemple un enfant né avant son parent.</li></ul>
+		<ul lang="en"><li>The buttons above the pedigree (1) undo, redo, reset, centre and show it full screen.</li><li><strong>A click on a person</strong> opens the menu (2), to add a relative, a twin or a pregnancy, link him or her to a partner, merge a person entered twice or delete him or her.</li><li>The <strong>record</strong> (3) opens on the right: identity, status, diseases, genetic tests, couple, carrier, measurements, comment. Each change is kept at once and can be undone.</li><li>Drag a person to move him or her; Ctrl+click selects several. A "Rearrange" button then appears, to put everyone back in place.</li><li>To zoom, use Ctrl + wheel (the wheel alone in the drawing mode).</li><li>A "Checks" button appears above the pedigree when something is impossible or unlikely, such as a child born before a parent.</li></ul>
+		<h3><span lang="fr">Pathologies et couleurs</span><span lang="en">Diseases and colours</span></h3>
+		<p lang="fr">Dans la fiche, tapez la maladie dans « Ajouter une pathologie… », avec l'âge au diagnostic si vous le connaissez, puis Entrée. Les suggestions viennent des cancers fréquents, de la famille, de HPO et d'Orphanet ; un autre texte est gardé tel quel. La même maladie ajoutée avec un autre âge est un second diagnostic.</p>
+		<p lang="en">In the record, type the disease in "Add a disease…", with the age at diagnosis if you know it, then Enter. The suggestions come from the common cancers, the family, HPO and Orphanet; any other text is kept as it is. The same disease added with another age is a second diagnosis.</p>
+		<p lang="fr">Un clic sur la couleur d'une maladie, dans la légende ou dans la fiche, permet de la changer. « Affichage » contient aussi la liste « Maladies et couleurs… », les motifs pour l'impression en noir et blanc, les numéros de génération et le masquage des noms.</p>
+		<p lang="en">A click on the colour of a disease, in the legend or in the record, changes it. "View" also has the list of diseases and colours, the patterns for a black and white print, the generation numbers and the hiding of the names.</p>
+		<h3><span lang="fr">Phénotype HPO</span><span lang="en">HPO phenotype</span></h3>
+		<p lang="fr">La fenêtre « Phénotype HPO » recherche des signes et des maladies rares, propose des pistes Orphanet à partir des signes cochés et repère les signes dans un texte ou un courrier. Rien n'est ajouté sans votre validation. Ces pistes aident à réfléchir, elles ne posent pas de diagnostic.</p>
+		<p lang="en">The "HPO Phenotype" window searches for signs and rare diseases, offers Orphanet leads from the signs ticked and finds the signs in a text or a letter. Nothing is added without your approval. These leads help you think; they do not make a diagnosis.</p>
+		</section>
+		<section id="histoire">
+		<h2 class="home-section"><span lang="fr">L'histoire clinique</span><span lang="en">The clinical history</span></h2>
+		<ul lang="fr"><li>Le texte est écrit à partir du tableau et se met à jour tout seul.</li><li>Vous pouvez le corriger à la main. Il ne suit alors plus l'arbre, jusqu'à ce que vous cliquiez sur « Régénérer le texte », qui efface vos corrections.</li><li>« Copier » le place dans le presse-papiers. « Codes CIM-10 » propose un codage des maladies, à vérifier.</li></ul>
+		<ul lang="en"><li>The text is written from the table and updates by itself.</li><li>You can correct it by hand. It then stops following the pedigree, until you click "Rebuild text", which erases your corrections.</li><li>"Copy" puts it on the clipboard. "ICD-10 codes" offers a coding of the diseases, to check.</li></ul>
+		</section>
+		<section id="compte-rendu">
+		<h2 class="home-section"><span lang="fr">Le compte rendu Word</span><span lang="en">The Word report</span></h2>
+		<p lang="fr"><strong>GeneTree donne les faits, votre modèle Word donne les mots.</strong> Vous écrivez votre lettre type dans Word, avec des balises comme <code>{{nom}}</code> aux endroits qui changent. GeneTree les remplace par les données de l'arbre, sur votre ordinateur : rien n'est envoyé.</p>
+		<p lang="en"><strong>GeneTree gives the facts, your Word template gives the words.</strong> You write your standard letter in Word, with tags such as <code>{{last_name}}</code> where it changes. GeneTree replaces them with the data of the pedigree, on your computer: nothing is sent.</p>
+		<h3><span lang="fr">Essayer avec un modèle d'exemple</span><span lang="en">Trying with an example template</span></h3>
+		<figure lang="fr"><img src="../data/images/guide/fr-5-report.png" alt="L'histoire clinique et le compte rendu" loading="lazy"><figcaption>Figure 5. L'histoire clinique et le compte rendu</figcaption></figure>
+		<figure lang="en"><img src="../data/images/guide/en-5-report.png" alt="The clinical history and the report" loading="lazy"><figcaption>Figure 5. The clinical history and the report</figcaption></figure>
+		<ol lang="fr"><li>Téléchargez un modèle : <a href="/GeneTree/data/report-templates/fr-cancer.docx" download>oncogénétique</a> ou <a href="/GeneTree/data/report-templates/fr-general.docx" download>autre consultation</a>.</li><li>Relisez l'histoire clinique (1) : le compte rendu la reprend, avec vos corrections.</li><li>Cliquez sur « Ajouter un modèle » (3) et choisissez le fichier. Vous pouvez en ajouter plusieurs, les renommer et choisir celui à utiliser (2). GeneTree les retient.</li><li>Remplissez les cases (4), par exemple le médecin destinataire.</li><li>Cliquez sur « Créer le compte rendu » (5). Le fichier Word est téléchargé.</li><li>Relisez-le et terminez-le dans Word. Ce qui manque est surligné en jaune.</li></ol>
+		<ol lang="en"><li>Download a template: <a href="/GeneTree/data/report-templates/en-cancer.docx" download>cancer genetics</a> or <a href="/GeneTree/data/report-templates/en-general.docx" download>other consultation</a>.</li><li>Read the clinical history through (1): the report takes it over, with your corrections.</li><li>Click "Add a template" (3) and choose the file. You can add several, rename them and choose the one to use (2). GeneTree remembers them.</li><li>Fill in the boxes (4), such as the referring doctor.</li><li>Click "Create the report" (5). The Word file is downloaded.</li><li>Read it through and finish it in Word. What is missing is highlighted in yellow.</li></ol>
+		<h3><span lang="fr">Faire son propre modèle</span><span lang="en">Making your own template</span></h3>
+		<p lang="fr">Partez d'une de vos lettres, sans données de patient, et enregistrez-la au format .docx. Les balises prennent la mise en forme du texte qui les entoure, et fonctionnent aussi dans les tableaux, les en-têtes et les pieds de page.</p>
+		<p lang="en">Start from one of your letters, without patient data, and save it as .docx. The tags take the look of the text around them, and also work in tables, headers and footers.</p>
+		<div class="table-responsive" lang="fr"><table class="table table-bordered gt-table"><thead><tr><th scope="col">Dans le modèle</th><th scope="col">Dans le compte rendu</th></tr></thead>
+			<tbody><tr><th scope="row"><code>{{civilite}} {{prenom}} {{nom}}</code></th><td>Madame Marie DUPONT</td></tr>
+			<tr><th scope="row"><code>{{sexe: né | née}} {{naissance}}</code></th><td>« née en 1980 ». Le premier texte est pour un homme, le deuxième pour une femme ; un troisième, facultatif, sert quand le sexe n'est pas connu</td></tr>
+			<tr><th scope="row"><code>{{type_cancer | aucun cancer connu}}</code></th><td>Les cancers de la personne avec l'âge ; s'il n'y en a pas dans l'arbre, le texte après la barre, à vérifier</td></tr>
+			<tr><th scope="row"><code>{{commentaire}}</code></th><td>Toute l'histoire clinique</td></tr>
+			<tr><th scope="row"><code>{{variation_familiale}}</code></th><td>« Une variation du gène BRCA2 a en effet été identifiée chez sa mère. » Le gène et la personne viennent des tests positifs de l'arbre ; le nom de la variation est à taper</td></tr>
+			<tr><th scope="row"><code>{{médecin traitant}}</code></th><td>Tout autre nom devient une case à remplir avant de créer le compte rendu</td></tr></tbody></table></div>
+		<div class="table-responsive" lang="en"><table class="table table-bordered gt-table"><thead><tr><th scope="col">In the template</th><th scope="col">In the report</th></tr></thead>
+			<tbody><tr><th scope="row"><code>{{title}} {{first_name}} {{last_name}}</code></th><td>Ms Marie DUPONT</td></tr>
+			<tr><th scope="row"><code>{{sex: his | her}}</code></th><td>"her". The first text is for a man, the second for a woman; a third one, optional, is used when the sex is not known</td></tr>
+			<tr><th scope="row"><code>{{cancers | no known cancer}}</code></th><td>The cancers of the person with the age; if the pedigree has none, the text after the bar, to check</td></tr>
+			<tr><th scope="row"><code>{{clinical_history}}</code></th><td>The whole clinical history</td></tr>
+			<tr><th scope="row"><code>{{familial_variant}}</code></th><td>"A variant of the BRCA2 gene was indeed found in her mother." The gene and the person come from the positive tests of the pedigree; the name of the variant is typed</td></tr>
+			<tr><th scope="row"><code>{{referring doctor}}</code></th><td>Any other name becomes a box to fill in before the report is created</td></tr></tbody></table></div>
+		<p lang="fr">La liste complète, avec la valeur de chaque balise pour la personne vue, est dans la section, sous « Comment faire un modèle » (6).</p>
+		<p lang="en">The full list, with the value of each tag for the person seen, is in the section, under "How to make a template" (6).</p>
+		<ul lang="fr"><li>Si vous modifiez le modèle dans Word, Chrome et Edge suivent le changement ; avec un autre navigateur, ajoutez le fichier à nouveau.</li><li>Les cases et le nom de la variation sont vidés quand vous ouvrez une autre famille. Ils ne sont pas enregistrés avec elle.</li><li>Un ancien fichier .doc ne peut pas servir de modèle : enregistrez-le en .docx dans Word.</li></ul>
+		<ul lang="en"><li>If you change the template in Word, Chrome and Edge follow the change; with another browser, add the file again.</li><li>The boxes and the name of the variant are emptied when you open another family. They are not saved with it.</li><li>An old .doc file cannot be a template: save it as .docx in Word.</li></ul>
+		</section>
+		<section id="exporter">
+		<h2 class="home-section"><span lang="fr">Exporter et imprimer</span><span lang="en">Exporting and printing</span></h2>
+		<div class="table-responsive" lang="fr"><table class="table table-bordered gt-table"><thead><tr><th scope="col">Pour</th><th scope="col">Bouton</th></tr></thead>
+			<tbody><tr><th scope="row">Garder la famille et la reprendre plus tard</th><td>« Sauvegarder » (fichier GeneTree, le seul qui garde tout)</td></tr>
+			<tr><th scope="row">Calculer un risque de cancer</th><td>« CanRisk », puis ouvrir le fichier sur le site canrisk.org. « BOADICEA » est l'ancien format</td></tr>
+			<tr><th scope="row">Transmettre à un autre logiciel</th><td>« Exporter … », sous le tableau : TSV, PED, PedigreeJS, GEDCOM, FHIR, GenoTree, Phenopacket, HPO / Orphanet</td></tr>
+			<tr><th scope="row">Mettre l'arbre dans un document</th><td>« Image » ou « Image vectorielle » (SVG, nette à toutes les tailles)</td></tr>
+			<tr><th scope="row">Imprimer ou faire un PDF</th><td>« Imprimer ». « Format A4 » resserre le dessin pour une page en paysage ; la flèche à côté choisit des noms, des numéros ou aucune étiquette</td></tr></tbody></table></div>
+		<div class="table-responsive" lang="en"><table class="table table-bordered gt-table"><thead><tr><th scope="col">To</th><th scope="col">Button</th></tr></thead>
+			<tbody><tr><th scope="row">Keep the family and resume later</th><td>"Save" (GeneTree file, the only one that keeps everything)</td></tr>
+			<tr><th scope="row">Compute a cancer risk</th><td>"CanRisk", then open the file on the canrisk.org website. "BOADICEA" is the old format</td></tr>
+			<tr><th scope="row">Pass on to other software</th><td>"Export …", under the table: TSV, PED, PedigreeJS, GEDCOM, FHIR, GenoTree, Phenopacket, HPO / Orphanet</td></tr>
+			<tr><th scope="row">Put the pedigree in a document</th><td>"Picture" or "SVG picture" (sharp at any size)</td></tr>
+			<tr><th scope="row">Print or make a PDF</th><td>"Print". "A4 format" tightens the drawing for a landscape page; the arrow beside it chooses names, numbers or no label</td></tr></tbody></table></div>
+		<p lang="fr">Les noms donnés par GeneTree (« Oncle pat ») sont masqués par défaut sur le dessin ; le menu d'« Imprimer » permet de les montrer. Le contenu exact de chaque format est décrit dans <a href="/GeneTree/docs/formats.html#formats">Formats et versions</a>.</p>
+		<p lang="en">The names given by GeneTree ("Uncle pat") are hidden by default on the drawing; the menu of "Print" can show them. What each format holds exactly is described in <a href="/GeneTree/docs/formats.html#formats">Formats and versions</a>.</p>
+		</section>
+		<section id="donnees">
+		<h2 class="home-section"><span lang="fr">Enregistrer, et où vont les données</span><span lang="en">Saving, and where the data go</span></h2>
+		<ul lang="fr"><li>Rien n'est envoyé : tout est calculé dans votre navigateur.</li><li>La famille reste dans l'onglet et est effacée quand il est fermé. <strong>Enregistrez-la avant de quitter.</strong></li><li>« Dossier » lit et enregistre les familles directement dans un dossier choisi une fois (Chrome et Edge). Choisissez un sous-dossier, par exemple Documents\GeneTree : le navigateur refuse Documents, Téléchargements et Bureau eux-mêmes.</li><li>Le navigateur retient vos réglages et vos modèles de compte rendu, jamais les familles.</li></ul>
+		<ul lang="en"><li>Nothing is sent: everything is computed in your browser.</li><li>The family stays in the tab and is erased when it is closed. <strong>Save it before you leave.</strong></li><li>"Folder" reads and saves the families directly in a folder chosen once (Chrome and Edge). Choose a subfolder, for example Documents\GeneTree: the browser refuses Documents, Downloads and Desktop themselves.</li><li>The browser remembers your settings and your report templates, never the families.</li></ul>
+		</section>
+		<section id="autres">
+		<h2 class="home-section"><span lang="fr">Les autres outils</span><span lang="en">The other tools</span></h2>
+		<ul lang="fr"><li><a href="/GeneTree/docs/patient.html">Interface patient</a> : questionnaire familial à remplir avant la consultation.</li><li><a href="/GeneTree/phenotype.html">Phénotype HPO</a> : la même fenêtre que dans l'outil, sans arbre.</li><li><a href="/GeneTree/biometrie.html">Biométrie</a> : bilan de croissance de l'enfant et biométrie fœtale.</li><li><a href="https://youtu.be/FneR3XdMjhc" target="_blank" rel="noopener noreferrer">Vidéo de présentation</a> : elle montre une version antérieure de l'interface.</li></ul>
+		<ul lang="en"><li><a href="/GeneTree/docs/patient.html">Patient interface</a>: a family questionnaire to fill in before the consultation.</li><li><a href="/GeneTree/phenotype.html">HPO phenotype</a>: the same window as in the tool, without a pedigree.</li><li><a href="/GeneTree/biometrie.html">Biometry</a>: growth assessment of a child and fetal biometry.</li><li><a href="https://youtu.be/FneR3XdMjhc" target="_blank" rel="noopener noreferrer">Video presentation</a>: it shows an earlier version of the interface.</li></ul>
+		</section>
+	</main>
 
-	<div class="container">  <!-- class="container-fluid" style="padding:0px 200px;"--> 
-		<!-- Video -->
-		<div class='row'  style="padding-top: 20px" >
-			<div>
-				<div class="panel-heading" style="background-color: #f5e7db;margin: 0;">
-					<h4 style="display: inline-block; margin-right: 10px;">
-						<span id="guide_video" class="lang"></span>
-						<a href="https://youtu.be/FneR3XdMjhc" target="_blank" rel="noopener noreferrer"><span id="guide_video_href" class="lang"></span></a>
-					</h4>
-				</div>
-			</div>
-			<!-- <p>
-				<div style="padding:0px 20px;" class=""text-center>
-					<iframe width="500" height="320" src="https://youtu.be/FneR3XdMjhc"> </iframe>
-				</div>
-			</p> -->
-		</div>
-
-		<!-- Introduction -->
-		<div class='row'  style="padding-top: 20px;">
-			<div class="panel">
-				<div class="panel-heading" style="background-color: #dbe9f5;margin: 0;">
-					<h3 style="background-color: #dbe9f5;display: inline-block; margin-right: 10px;"><span id="guide_introTitle" class="lang"></span></h3>
-				</div>
-			</div>
-			<p>
-				<div style="padding:0px 20px;">
-					<p>
-						<span id="guide_intro0" class="lang" style="white-space: pre-line"></span>
-					</p>
-					<p>
-						<span id="guide_intro1" class="lang" style="white-space: pre-line"></span>
-					</p>
-					<p>
-						<span id="guide_intro2" class="lang" style="white-space: pre-line"></span>
-					</p>
-					<p style="margin-bottom:0px;">
-						<span id="guide_intro3" class="lang" style="white-space: pre-line"></span>
-					</p>
-					<ul>
-						<li><span id="guide_introOnco" class="lang" style="white-space: pre-line"></span></li>
-						<li><span id="guide_introHPO" class="lang" style="white-space: pre-line"></span></li>
-					</ul>
-					<p>
-						<span id="guide_intro4" class="lang" style="white-space: pre-line"></span>
-					</p>
-					<p class="text-center">
-						<img src="../data/images/plan général.png"  alt="fonctionnement général" class="responsive" style="max-width:800px;">
-					</p>
-					<p class="text-center">
-						<span id="guide_fig1" class="lang" style="white-space: pre-line"></span>
-					</p>
-				</div>
-			</p>
-		</div>
-
-		<!-- Création d'une famille -->
-		<div class='row' style="padding-top: 20px;">
-			<div class="panel">
-				<div class="panel-heading" style="background-color: #dbe9f5;margin: 0;">
-					<h3 style="background-color: #dbe9f5;display: inline-block; margin-right: 10px;"><span id="guide_famTitle" class="lang" style="white-space: pre-line"></span></h3>
-				</div>
-			</div>
-			<p>
-				<div style="padding:0px 20px;">
-					<h4><span id="guide_famTitle1" class="lang" style="white-space: pre-line"></span></h4>
-					<p>
-						<span id="guide_fam0" class="lang" style="white-space: pre-line"></span>
-					</p>
-					
-					<h4><span id="guide_famTitle2" class="lang" style="white-space: pre-line"></span></h4>
-					<p>
-						<span id="guide_fam1" class="lang" style="white-space: pre-line"></span>
-						<li><span id="guide_fam2" class="lang" style="white-space: pre-line"></span></li>
-						<ul>
-							<li><span id="guide_fam3" class="lang" style="white-space: pre-line"></span></li>
-							<li><span id="guide_fam4" class="lang" style="white-space: pre-line"></span></li>
-							<li><span id="guide_fam5" class="lang" style="white-space: pre-line"></span></li>
-						</ul>
-						<li><span id="guide_fam6" class="lang" style="white-space: pre-line"></span></li>
-					</p>
-					<p>
-						<span id="guide_fam7" class="lang" style="white-space: pre-line"></span>
-					</p>
-					<p class="text-center">
-						<img src="../data/images/menu.png"  alt="menu arbre" width="300" style="display: inline-block;">
-						<br><br>
-						<span id="guide_famFig2" class="lang" style="white-space: pre-line"></span>
-					</p>
-				</div>	
-			</p>
-		</div>
-
-		<!-- Modification d'une famille au niveau du tableau -->
-		<div class='row' style="padding-top: 20px;">
-			<div class="panel">
-				<div class="panel-heading" style="background-color: #dbe9f5;margin: 0;">
-					<h3 style="background-color: #dbe9f5;display: inline-block; margin-right: 10px;"><span id="guide_modTitle" class="lang" style="white-space: pre-line"></span></h3>
-				</div>
-			</div>
-			<p>
-				<div style="padding:0px 20px;">
-					<h4><span id="guide_modTitle1" class="lang" style="white-space: pre-line"></span></h4>
-					<p>
-						<span id="guide_mod0" class="lang" style="white-space: pre-line"></span>
-					</p>
-	
-					<h4><span id="guide_modTitle2" class="lang" style="white-space: pre-line"></span></h4>
-					<p>
-						<span id="guide_mod1" class="lang" style="white-space: pre-line"></span>
-					</p>
-					<p>
-						<span id="guide_mod2" class="lang" style="white-space: pre-line"></span>
-					</p>
-				</div>
-			</p>
-		</div>
-
-		<!-- Prise en main de l'arbre généalogique -->
-		<div class='row' style="padding-top: 20px;">
-			<div class="panel">
-				<div class="panel-heading" style="background-color: #dbe9f5;margin: 0;">
-					<h3 style="background-color: #dbe9f5;display: inline-block; margin-right: 10px;"><span id="guide_intTitle" class="lang" style="white-space: pre-line"></span></h3>
-				</div>
-			</div>
-			
-			<div style="padding:0px 20px;">
-				<p>
-					<span id="guide_int0" class="lang" style="white-space: pre-line"></span>
-				</p>
-				<p class="text-center">
-					<img src="../data/images/interface.png"  alt="fonctionnement général" class="responsive" style="max-width:800px;">
-				</p>
-				<p>
-					<span id="guide_int1" class="lang" style="white-space: pre-line"></span>
-				</p>
-				<p class="text-center">
-					<img src="../data/images/menu-individu.png" alt="menu d'un individu" width="300" style="display: inline-block;">
-				</p>
-				<p class="text-center">
-					<span id="guide_intFig3" class="lang" style="white-space: pre-line"></span>
-				</p>
-				<p>
-					<span id="guide_intDx" class="lang" style="white-space: pre-line"></span>
-				</p>
-
-				<p>
-					<span id="guide_int2" class="lang" style="white-space: pre-line"></span>
-				</p>
-				<!-- <p>
-					<span id="guide_int3" class="lang" style="white-space: pre-line"></span>
-					<ul>
-						<li><span id="guide_int4" class="lang" style="white-space: pre-line"></span></li>
-						<li><span id="guide_int5" class="lang" style="white-space: pre-line"></span></li>
-						<li><span id="guide_int6" class="lang" style="white-space: pre-line"></span></li>
-						<li><span id="guide_int7" class="lang" style="white-space: pre-line"></span></li>
-						<li><span id="guide_int8" class="lang" style="white-space: pre-line"></span></li>
-					</ul>
-				</p> -->
-			</div>
-		</div>
-
-		<!-- Export des différents fichiers -->
-		<div class='row' style="padding-top: 20px;">
-			<div class="panel">
-				<div class="panel-heading" style="background-color: #dbe9f5;margin: 0;">
-					<h3 style="background-color: #dbe9f5;display: inline-block; margin-right: 10px;"><span id="guide_expTitle" class="lang" style="white-space: pre-line"></span></h3>
-				</div>
-			</div>
-			
-			<div style="padding:0px 20px;">
-				<p>
-					<span id="guide_exp0" class="lang" style="white-space: pre-line"></span>
-				</p>
-				<p>
-					<span id="guide_exp1" class="lang" style="white-space: pre-line"></span>
-					<ul>
-						<li>GeneTree (.json)</li>
-						<li>CanRisk</li>
-						<li>Boadicea v4</li>
-						<span id="guide_exp2" class="lang" style="white-space: pre-line"></span>
-						<li><span id="guide_exp3" class="lang" style="white-space: pre-line"></span></li>
-						<li>PedigreeJS (.json)</li>
-						<li>PED</li>
-						<li><span id="guide_exp4" class="lang" style="white-space: pre-line"></span></li>
-					</ul>
-				</p>
-				<p>
-					<span id="guide_exp5" class="lang" style="white-space: pre-line"></span>
-					<ul>
-						<li>GeneTree (.json)</li>
-						<li>CanRisk</li>
-						<li>Boadicea v4</li>
-						<li><span id="guide_exp6" class="lang" style="white-space: pre-line"></span></li>
-						<li><span id="guide_exp7" class="lang" style="white-space: pre-line"></span></li>
-						<li><span id="guide_exp8" class="lang" style="white-space: pre-line"></span></li>
-					</ul>
-				</p>
-			</div>
-		</div>
-
-		<!-- Génération du texte -->
-		<div class='row' style="padding-top: 20px;">
-			<div class="panel">
-				<div class="panel-heading" style="background-color: #dbe9f5;margin: 0;">
-					<h3 style="background-color: #dbe9f5;display: inline-block; margin-right: 10px;"><span id="guide_texTitle" class="lang" style="white-space: pre-line"></span></h3>
-				</div>
-			</div>
-			
-			<div style="padding:0px 20px 10px;">
-				<p>
-					<span id="guide_tex0" class="lang" style="white-space: pre-line"></span>
-				</p>
-			</div>
-		</div>
-	</div>
-
-	<!-- FOOTER -->
-	<!-- written by js/site-footer.js: version, licence, purpose, data, citation -->
-	<footer class="footer gt-footer" data-gt-footer></footer>
-	<!-- FOOTER END -->
+	<footer class="home-footer gt-footer" data-gt-footer></footer>
 </body>
 
 </html>

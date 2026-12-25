@@ -43,7 +43,15 @@ node tests/tool-page/text_file.js                                              #
 node tests/tool-page/text_file.js http://localhost:8000/GeneTree/tool.html     # all of them
 ```
 
-19 tests of *Charger un courrier* (`js/text-file.js`, `js/old-word.js` for the .doc), on the letters of `fixtures/letters/` (invented, made by `make.py`). Without a browser: the lines of a PDF put back into paragraphs, a list left as a list, a word cut at the end of a line ("can-" "cer", but "grand-mère", "Jean-Marc"), two columns, the letterhead once and no page foot, the cells of a table under their column, the encodings of a .txt; a .doc, its tracked changes, its table with empty cells, and files damaged at random. In the tool: the same letter in Word and in PDF gives the same text and the same family, with nothing blocked by the Content-Security-Policy and no request to another site; Word's tracked changes, hidden text, empty fields, lists, tables and text boxes; a table with empty cells the same in Word and in PDF; a second letter after the first; the files refused, each with its reason, the text already typed kept; a scanned page named; a file dropped on the box; a box emptied, or the HPO window opened for another person, while a file is being read: its text is dropped; `phenotype.html`; English.
+20 tests of *Charger un courrier* (`js/text-file.js`, `js/old-word.js` for the .doc), on the letters of `fixtures/letters/` (invented, made by `make.py`). Without a browser: the lines of a PDF put back into paragraphs, a list left as a list, a word cut at the end of a line ("can-" "cer", but "grand-mère", "Jean-Marc"), two columns, the letterhead once and no page foot, the cells of a table under their column, the encodings of a .txt; a .doc, its tracked changes, its table with empty cells, and files damaged at random. In the tool: the same letter in Word and in PDF gives the same text and the same family, with nothing blocked by the Content-Security-Policy and no request to another site; Word's tracked changes, hidden text, empty fields, lists, tables and text boxes; a table with empty cells the same in Word and in PDF; a second letter after the first; the files refused, each with its reason, the text already typed kept; a scanned page named; a file dropped on the box, and a real drag by the browser (a letter goes to the text wherever it is dropped, a CanRisk .txt to the tree); a box emptied, or the HPO window opened for another person, while a file is being read: its text is dropped; `phenotype.html`; English.
+
+## 4a3. The guide (`guide.js`)
+
+```bash
+node tests/tool-page/guide.js http://localhost:8000/GeneTree/tool.html
+```
+
+The guide in both languages: every button it names is on the tool, its links, anchors and pictures exist, and it is as long in both languages.
 
 ## 4a2. The consultation report (`report.js`)
 

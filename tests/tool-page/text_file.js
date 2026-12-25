@@ -172,6 +172,38 @@ test('13. a file dropped on the box is loaded; a text emptied meanwhile stays em
   await page.waitForTimeout(1500);
   same(await box(page), ''); same(await status(page), '', 'status');
 });
+// a drag by the browser itself (CDP): the page covers itself with a veil while a file is over it
+async function drag(page, selector, file) {
+  const at0 = await page.evaluate(s => { const r = document.querySelector(s).getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + 20 }; }, selector);
+  const c = await page.context().newCDPSession(page), data = { items: [], files: [file], dragOperationsMask: 1 };
+  for (const type of ['dragEnter', 'dragOver', 'dragOver', 'drop']) { await c.send('Input.dispatchDragEvent', { type, ...at0, data }); await page.waitForTimeout(100); }
+}
+test('13b. a real drag: a letter goes to the text, wherever it is dropped; a family to the tree', { lang: 'fr' }, async (page, t) => {
+  await drag(page, '#freeText', at('courrier.docx')); await loaded(page);
+  expect(/DUPONT Marie/.test(await box(page)), 'on the box: ' + await status(page));
+  await page.click('#freeTextClear');
+  await drag(page, '#title_table', at('courrier.pdf')); await loaded(page);
+  expect(/DUPONT Marie/.test(await box(page)), 'elsewhere on the page');
+  await page.click('#freeTextClear');
+  await page.setInputFiles('#submitLoad', at('ansi.txt')); await loaded(page);
+  expect(/opérée/.test(await box(page)), 'chosen with "Charger"');
+  await page.click('#freeTextClear');
+  // a CanRisk file is a .txt too
+  const [d] = await Promise.all([page.waitForEvent('download'), page.evaluate(() => { document.querySelector('#demoOnco').click(); setTimeout(() => { const b = [...document.querySelectorAll('.ui-dialog-buttonset button')].find(x => x.offsetParent); if (b) b.click(); setTimeout(() => document.querySelector('#save_canrisk').click(), 900); }, 500); })]);
+  const file = path.join(require('os').tmpdir(), 'canrisk-' + process.pid + '.txt'); await d.saveAs(file);
+  const people = await page.evaluate(() => hot.countRows());
+  await page.evaluate(() => document.querySelector('#nuclear').click()); await page.waitForTimeout(800);
+  await drag(page, '#freeText', file); await page.waitForTimeout(1200); fs.unlinkSync(file);
+  same(await box(page), '', 'a family file is not a letter'); expect(await page.evaluate(() => hot.countRows()) > 5 && people > 5, 'family not loaded');
+  // the HPO window; then the drawing mode, where the free text is in a window
+  await page.evaluate(() => GeneTreePhenotypeUI.openForRow(1)); await page.click('[data-gtp-action="tab"][data-val="freetext"]');
+  await drag(page, '#gtpFreeTextarea', at('courrier.docx')); await loaded(page, '#gtpFileStatus');
+  expect(/DUPONT Marie/.test(await page.inputValue('#gtpFreeTextarea')) && await box(page) === '', 'the HPO window');
+  await page.evaluate(() => { GeneTreePhenotypeUI.close(); gtView.set({ draw: true }); }); await page.waitForTimeout(500);
+  await drag(page, '#pedigree', at('courrier.docx')); await loaded(page);
+  expect(await page.isVisible('#freeText') && /DUPONT Marie/.test(await box(page)), 'drawing mode');
+  expect(t.alerts.length === 0 && t.errors.length === 0, 'alerts or errors: ' + [...t.alerts, ...t.errors].join(' | '));
+});
 test('14. the HPO window: the text in the box, the signs read; not in the window of another person', { lang: 'fr' }, async (page, t) => {
   const file = { name: 'signes.txt', mimeType: 'text/plain', buffer: Buffer.from('Enfant avec une scoliose et une microcéphalie, sans épilepsie.') };
   await page.evaluate(() => GeneTreePhenotypeUI.openForRow(0));
