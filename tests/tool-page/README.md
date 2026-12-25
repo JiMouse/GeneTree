@@ -28,7 +28,7 @@ The free text is also read by the phenotype engine (`js/phenotype-core.js`) when
 
 ### Pregnancy outcomes (`pregnancy_outcomes.js`, no browser)
 
-10 tests of the Option column and the summary text, with `js/main.js` and `lang/story.*.js` read by Node: *MFIU* (stillbirth) in the table becomes a stillbirth in the drawing (deceased; Bennett: the symbol of the sex, struck through, "SB" under it) and back, also of unknown sex; an ongoing pregnancy stays *Grossesse*; the summary text tells the children, then the miscarriages, terminations and stillbirths apart ("un fils (10 ans), 1 fausse-couche, 2 MFIU"), also after the first child of a union, and the sibship ("Ses parents ont eu 1 MFIU."); the ectopic pregnancy (*GEU*, *ectopic*) both ways, not deceased, "1 GEU" after the children and in the sibship, "1 ectopic pregnancy" in English.
+10 tests of the Option column and the summary text, with `js/main.js` and `lang/story.*.js` read by Node: *MFIU* (stillbirth) in the table becomes a stillbirth in the drawing (deceased; Bennett: the symbol of the sex, struck through, "SB" under it) and back, also of unknown sex; an ongoing pregnancy stays *Grossesse*; the summary text tells the children, then the miscarriages, terminations and stillbirths apart ("un fils (10 ans), 1 fausse-couche, 2 MFIU"), also after the first child of a union, those of a second union, and without a child ("Elle n'a pas d'enfant. Grossesses : 2 fausses-couches, 1 GEU."), and the sibship ("Ses parents ont eu 1 MFIU."); the ectopic pregnancy (*GEU*, *ectopic*) both ways, not deceased, "1 GEU" after the children and in the sibship, "one ectopic pregnancy" in English.
 
 ### The clinical history in English (`story_english.js`, no browser)
 

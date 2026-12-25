@@ -64,7 +64,7 @@ test('the pregnancy losses: apart from the children, also without a child; those
   const s = lines([P(1, 'F', 2, 3, { proband: true }), ...parents, P(4, 'M'), P(5, 'U', 4, 1, { miscarriage: true }), P(6, 'U', 4, 1, { miscarriage: true }), P(7, 'U', 4, 1, { ectopic: true }),
     P(8, 'U', 2, 3, { stillbirth: true, ...dead }), P(9, 'U', 2, 3, { miscarriage: true })]);
   same(s[1], 'She is an only child. Her parents had one miscarriage and one stillbirth.');
-  same(s[2], 'She has no children. Other pregnancies: two miscarriages, one ectopic pregnancy.');
+  same(s[2], 'She has no children. Pregnancies: two miscarriages, one ectopic pregnancy.');
 });
 test('a deceased index case: in the past', () => {
   const s = lines([P(1, 'M', 2, 3, { proband: true, ...dead, yob: '2010', age: '12' }), ...parents, P(4, 'F', 2, 3)]);
