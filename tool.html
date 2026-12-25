@@ -78,9 +78,10 @@
 	<link rel="preload" href="js/patterns.js" as="script">
 	<link rel="preload" href="package/font-awesome-4.7.0/fonts/fontawesome-webfont.woff2?v=4.7.0" as="font" type="font/woff2" crossorigin>
 	<link rel="preload" href="/GeneTree/data/images/Preloader_3.gif" as="image">
-	<!-- Content-Security-Policy: the page may only load files from GeneTree itself and may send
-	     nothing to another site. With the folder storage, this keeps the families in the folder
-	     even if a script were ever changed. Keep scripts in .js files (no inline <script>).
+	<!-- Content-Security-Policy: the page may only load files from GeneTree itself, and the
+	     requests of its scripts to another site (fetch, images, forms) are blocked. A safeguard, not a
+	     guarantee: it does not stop a page from opening another address, so it would not hold back a
+	     script changed on purpose. Keep scripts in .js files (no inline <script>).
 	     'wasm-unsafe-eval' only lets the dictation run its speech model (WebAssembly, from GeneTree's
 	     own folder); it allows no other site and no inline script. -->
 	<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self'; object-src 'none'; form-action 'none'; base-uri 'self'">

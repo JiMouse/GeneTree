@@ -89,16 +89,6 @@
     }
     return obj;
   }
-  function searchKey(nameKey, obj) {
-    if (obj.hasOwnProperty(nameKey)) {
-      return nameKey;
-    } else {
-      var res = Object.keys(obj).filter(function(k) {
-        return (k.toLowerCase().indexOf(nameKey.toLowerCase()) > -1) || (nameKey.toLowerCase().indexOf(k.toLowerCase()) > -1);
-      });
-      return res ? res : false;
-    }
-  }
 
   function ExportGEDCOM(JSONData) {
     var arrData = typeof JSONData != 'object' ? JSON.parse(JSONData) : JSONData,
@@ -115,6 +105,8 @@
 
     // populate parents obj
     let objFam = {};
+    let famsOf = {};   // person -> the families where he or she is a parent (FAMS)
+    let childrenOf = {};   // family -> its children (CHIL)
     let FAMid = 1
     let FAMtree = '';
 
@@ -123,24 +115,31 @@
       let father = (arrData[i].hasOwnProperty('father') && !arrData[i].hasOwnProperty('noparents') ? arrData[i][ 'father' ] : '0'),
           mother = (arrData[i].hasOwnProperty('mother')&& !arrData[i].hasOwnProperty('noparents') ? arrData[i][ 'mother' ] : '0');
 
-      if(objFam.hasOwnProperty(father+"/"+mother)) {continue;}
       if(father == '0' || mother == '0') {continue;}
-      objFam[father+"/"+mother] = FAMid
+      if(objFam.hasOwnProperty(father+"/"+mother)) {
+        childrenOf[objFam[father+"/"+mother]].push(arrData[i]['name']);
+        continue;
+      }
+      objFam[father+"/"+mother] = FAMid;
+      childrenOf[FAMid] = [arrData[i]['name']];
+      [father, mother].forEach(function (id) { (famsOf[id] = famsOf[id] || []).push(FAMid); });
       
-      //add fam to object
-      FAMtree +='\r\n' + `0 @F${FAMid}@ FAM`
-              + '\r\n' + `1 HUSB @I${father}@`
-              + '\r\n' + `1 WIFE @I${mother}@`;
-      //add children //to do ?
-      // The FAMC tag provides a pointer to a family where this person is a child.
-      // The FAMS tag provides a pointer to a family where this person is a spouse or parent
       FAMid +=1;
     }
+
+    // Each family: its parents and its children. A person points back to it with FAMC (child) and FAMS (parent).
+    Object.keys(objFam).forEach(function (couple) {
+      let id = objFam[couple], parents = couple.split('/');
+      FAMtree += '\r\n' + `0 @F${id}@ FAM`
+              + '\r\n' + `1 HUSB @I${parents[0]}@`
+              + '\r\n' + `1 WIFE @I${parents[1]}@`
+              + childrenOf[id].map(function (child) { return '\r\n' + `1 CHIL @I${child}@`; }).join('');
+    });
 
     // Adding each ind
     for (var i = 0; i < arrData.length; i++) {
         
-      let name= arrData[i]['display_name'];
+      let name= String(arrData[i]['display_name'] || '');
       let ind = arrData[i]['name'];
       let sex = arrData[i]['sex'];
 
@@ -166,11 +165,8 @@
         row += '\r\n' + FAMCid;
       }
 
-      let fullKey = searchKey(ind, objFam);
-      if(fullKey!=undefined && fullKey!="" && fullKey!=false) {
-        FAMSid = ['1', "FAMS", `@F${objFam[fullKey]}@`].join(' ');
-        row += '\r\n' + FAMSid;
-      }
+      //families where the person is a parent
+      (famsOf[ind] || []).forEach(function (id) { row += '\r\n' + `1 FAMS @F${id}@`; });
       
       tree +=  '\r\n' + row;
     }
@@ -190,7 +186,7 @@
     window.navigator.msSaveOrOpenBlob(blobObject, fileName);
     } else { 
     // For Chome/Firefox/Opera
-    var uri = 'data:text/csv;charset=utf-8,' + escape(tree);
+    var uri = 'data:text/csv;charset=utf-8,' + encodeURIComponent(tree);
     var link = document.createElement("a");    
     link.href = uri;
     link.style = "visibility:hidden";

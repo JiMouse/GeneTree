@@ -68,7 +68,7 @@ GeneTree is a static site: everything runs in the browser.
 - No third-party server is contacted: every library is served from this repository.
 - The tool keeps the family in the browser tab's session storage, which is cleared when the tab is closed.
 - The patient interface gives the patient files to download; how they reach the practitioner is the patient's and the department's choice.
-- The tool page has a Content-Security-Policy (a `<meta>` tag at the top of `tool.html`; the home page `index.html` has one too): the browser lets the page load files only from GeneTree itself and blocks any request to another site, so the families could not be sent out even if a script were ever changed. Scripts must therefore stay in `.js` files: an inline `<script>` or an `onclick="…"` attribute is blocked.
+- The tool page has a Content-Security-Policy (a `<meta>` tag at the top of `tool.html`; the home page `index.html` has one too): the browser lets the page load files only from GeneTree itself and blocks the requests of its scripts to another site (`fetch`, images, forms). This is a safeguard, not an absolute guarantee: it does not stop a page from opening another address, so it would not hold back a script changed on purpose. What keeps the families on the computer is first that GeneTree's code, which is public, sends them nowhere. Scripts must therefore stay in `.js` files: an inline `<script>` or an `onclick="…"` attribute is blocked.
 
 ## Health data
 
@@ -124,9 +124,9 @@ GenoTree was a second pedigree editor, written in React (`genotree-src/`). Its f
 
 The tests drive the pages in a real browser (Playwright) with the mouse and keyboard, and check what the pages produce. See the README in each folder.
 
-They run on GitHub at every pull request and every push to master (`.github/workflows/tests.yml`): the tests that need no browser, then the Playwright suites in four groups side by side, on the site served as GitHub Pages serves it.
+They run on GitHub at every pull request (`.github/workflows/tests.yml`) and at every push to master, before the site is published: if one fails, the site stays as it was (`.github/workflows/pages.yml`). First the tests that need no browser, then the Playwright suites in four groups side by side, on the site served as GitHub Pages serves it.
 
-- `tests/tool-page/`: the fixed bugs, the table's spreadsheet features, the free-text family history, the letters loaded into it, its dictation, the folder storage and the Content-Security-Policy.
+- `tests/tool-page/`: the fixed bugs, the table's spreadsheet features, the free-text family history, the letters loaded into it, its dictation, the GEDCOM round trip, the folder storage and the Content-Security-Policy.
 - `tests/patient-page/`: the fixed bugs, the questionnaire and the live pedigree.
 - `tests/language/`: the language switch on every page.
 - `tests/formats/`: the exported files read by the official validators of CanRisk, GA4GH and HL7.
