@@ -96,7 +96,7 @@ Every page but the tool (`tool.html`, whose own bar has the home, the guide and 
 
 ## GenoTree
 
-GenoTree was a second pedigree editor, written in React (`genotree-src/`). Its features were brought into `tool.html` (its full-screen drawing is the *Mode dessin* of the *Affichage* menu) and it was removed in December 2026. Its files (JSON, FHIR) are still read and written. Its source code is in the history of the repository, up to commit `86d7625`.
+GenoTree was a second pedigree editor, written in React (`genotree-src/`). Its features were brought into `tool.html` (its full-screen drawing is the *Mode dessin* of the *Affichage* menu) and it was removed in December 2026. Its files (JSON, FHIR) are still read and written. Its source code is in the history of the repository, up to commit `663035c`.
 
 ## Code
 

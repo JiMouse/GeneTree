@@ -172,7 +172,7 @@ Les attendus du corpus suivent ces règles.
 
 ## 8. Passages
 
-### 12/12/2026, master `a34e7db` (avant corrections, D1 à D3 appliquées aux attendus)
+### 12/12/2026, master `93b2ed5` (avant corrections, D1 à D3 appliquées aux attendus)
 
 5 textes justes sur 20. Personnes : 127/130 (98 %). Détails : 95/127 (75 %). Une personne en trop. Les 6 passages ambigus attendus sont tous signalés.
 
@@ -199,7 +199,7 @@ Règles ajoutées :
     - « ; elle a deux filles » désigne l'apparenté de la proposition précédente ;
     - « Il a une sœur … et un frère » dit du père donne deux enfants du grand-père (une tante et un oncle).
 
-### 12/12/2026, textes 31 à 40, mesure avant correction (master `b4e781e`)
+### 12/12/2026, textes 31 à 40, mesure avant correction (master `9cf80be`)
 
 Textes écrits avant d'être passés dans le parseur, dans `nouveaux/` : 5 justes sur 10. Personnes : 54/61 (89 %). Détails : 44/54 (81 %). Trois personnes en trop. Une grande famille (76 lignes) est lue en 3 ms.
 
@@ -227,7 +227,7 @@ Les textes 31 à 40 ont rejoint le corpus. Corpus : 40/40 justes, 239/239 person
 4. **Fautes de frappe** : « cancr », « soeure » (cas 33).
 5. **Chirurgie** : les qualificatifs sont gardés (« mastectomie prophylactique », « annexectomie bilatérale prophylactique ») (cas 40).
 
-### 12/12/2026, textes 41 à 50, mesure avant correction (master `4f8fba9`)
+### 12/12/2026, textes 41 à 50, mesure avant correction (master `74030ec`)
 
 Textes écrits avant d'être passés dans le parseur, dans `nouveaux/` : 1 juste sur 10. Personnes : 89/98 (91 %). Détails : 53/62 (85 %). Trois personnes en trop. La très grande famille (texte 46, 80 lignes) est lue en 3 ms, avec toutes ses personnes.
 
@@ -258,7 +258,7 @@ Règles ajoutées, par gravité pour CanRisk :
 
 Limite connue, à mettre dans les textes 51 à 60 : un prédicat partagé par une énumération (« Sa mère, sa tante maternelle et sa cousine ont eu un cancer du sein ») ne donne la maladie à personne. Le passage est signalé, comme sur master.
 
-### 12/12/2026, textes 51 à 60, mesure avant correction (master `e8c1189`)
+### 12/12/2026, textes 51 à 60, mesure avant correction (master `6d03c73`)
 
 Textes écrits avant d'être passés dans le parseur, dans `nouveaux/` : 4 justes sur 10. Personnes : 37/44 (84 %). Détails : 15/27 (56 %). Quatre personnes en trop. L'attendu du texte 58 a été corrigé après la mesure : il exigeait les mots « maternal first » dans le passage signalé, alors que le parseur signale bien le cousin (« cousin had breast cancer at 33 »).
 
@@ -332,7 +332,7 @@ Puis :
 11. **« propositus »** (un garçon) et « proposita » ; le prénom après un apparenté, même après l'âge (« un petit frère de 2 ans, Mathis ») ; « développement normal » n'est pas une maladie (63).
 12. **« GM 86 ans »** après une virgule (62) ; **« débutée vers 40 ans »** (64) ; **hypertendu, retard psychomoteur, dysarthrie** (61, 63, 64).
 
-### 13/12/2026, textes 66 à 75, mesure avant correction (master `3dcc5fb`)
+### 13/12/2026, textes 66 à 75, mesure avant correction (master `8d25a50`)
 
 Dix cas proposés par l'utilisateur, qui imitent des rédacteurs variés et les artefacts de copier-coller : PDF à deux colonnes avec césures, dictée vocale sans ponctuation, tableau PDF écrasé sur une ligne, mail d'interne en abréviations, compte rendu au style littéraire, questionnaire rempli par le patient, PDF avec ligatures et puces cassées, franglais, fiche obstétricale, extraction de DPI avec balises. Attendus écrits avant de passer les textes dans le parseur ; les lignes vraiment ambiguës sont facultatives (66 : « 1 frère de 30 ans » sous « Côté maternel », oncle ou frère ; 72 : répartition des cousins).
 
@@ -391,7 +391,7 @@ Limite connue : « un cancer du sein à 50 ans avec une récidive à 60 ans » d
 
 Texte proposé par l'utilisateur à partir d'un courrier réel, réécrit (noms, dates et âges changés, structure gardée) : l'histoire est celle d'une femme (« Histoire familiale de Mme Odette F. »), avec ses parents, ses sœurs nommées par leur prénom, ses enfants (« Enfants de Mme Odette F. : Brigitte née en 1964 …, 1 fille née en 1968 … et Mme Claire V. née le … »), puis la branche du père de sa fille Claire (« Père de Mme Claire V. », « GPP de Mme Claire V. »). Décisions D14 et D15.
 
-Mesure avant correction (master `8333e48`) : FAIL. Personnes 14/22, détails 9/27, **12 personnes en trop**, 0 passage signalé sur 4.
+Mesure avant correction (master `4098b65`) : FAIL. Personnes 14/22, détails 9/27, **12 personnes en trop**, 0 passage signalé sur 4.
 
 | Écart | Gravité CanRisk | Signalé |
 |---|---|---|
@@ -419,7 +419,7 @@ Puis :
 
 Deux courriers de consultation fournis par l'utilisateur, réécrits avant d'entrer dans le dépôt (noms, prénoms, dates et âges changés, structure gardée : listes à tirets, fautes de frappe, parenthèses) : 77, un courrier d'oncogénétique sein (trois cancers du sein du cas index, fratrie de 6 avec un demi-frère, fratries de la mère et du père en listes à tirets) ; 78, une téléconsultation pour un cancer colorectal avec perte MLH1/PMS2 (fratries en une ligne, années et parenthèses par personne). Décisions D16 à D19.
 
-Mesure avant correction (master `105b2c8`) : 0/2 justes. Personnes 42/64 (66 %), détails 38/82 (46 %), **35 personnes en trop**, aucun passage attendu à signaler.
+Mesure avant correction (master `53b1a3e`) : 0/2 justes. Personnes 42/64 (66 %), détails 38/82 (46 %), **35 personnes en trop**, aucun passage attendu à signaler.
 
 | Écart | Gravité CanRisk | Signalé |
 |---|---|---|
@@ -471,7 +471,7 @@ Corpus : 81/81 justes. Non-régression : 310 textes, en français et en anglais 
 
 Sept courriers fournis par l'utilisateur, réécrits (noms, dates et âges changés, structure gardée) : 82, 83, 84, 86 et 87, copiés d'un PDF, sans aucun retour à la ligne ; 85 et 88, copiés d'un Word, avec leurs lignes. Trois textes inventés dans le même style (89 à 91), pour vérifier que les règles ne sont pas ajustées aux seuls courriers fournis.
 
-Mesure avant correction (master `b4e7b49`) : **0/10 justes**. Personnes 137/168 (82 %), détails 169/265 (64 %), **40 personnes en trop**. Deux attendus du texte 91 corrigés après la mesure (la tentative de suicide en commentaire ; les arrière-grands-parents facultatifs).
+Mesure avant correction (master `7afaa24`) : **0/10 justes**. Personnes 137/168 (82 %), détails 169/265 (64 %), **40 personnes en trop**. Deux attendus du texte 91 corrigés après la mesure (la tentative de suicide en commentaire ; les arrière-grands-parents facultatifs).
 
 | Texte | Écart | Gravité CanRisk | Signalé |
 |---|---|---|---|
@@ -506,7 +506,7 @@ Limites : la date d'une intervention n'est pas prise comme date du diagnostic (c
 
 ### 17/12/2026, textes 92 à 95 : date de la chirurgie (D25)
 
-Quatre textes inventés, écrits avant de modifier le parseur. Mesure (master `7239db3`) : 1/4 justes ; personnes 9/9, détails 20/23. Les cancers du cas index des textes 84, 85, 87 et 88 étaient aussi sans âge (leurs attendus suivent maintenant D25). Un attendu du texte 93 corrigé après la mesure (le fibrome est une maladie, règle existante).
+Quatre textes inventés, écrits avant de modifier le parseur. Mesure (master `582a2f4`) : 1/4 justes ; personnes 9/9, détails 20/23. Les cancers du cas index des textes 84, 85, 87 et 88 étaient aussi sans âge (leurs attendus suivent maintenant D25). Un attendu du texte 93 corrigé après la mesure (le fibrome est une maladie, règle existante).
 
 Après correction : **95/95 justes**. « Mastectomie le 04/03/2022. » juste après la phrase du cas index va aussi en commentaire, comme sous « Histoire personnelle ». La date n'est lue que tant que le texte parle du cas index : après un apparenté, « Chirurgie le … » n'est pas repris.
 
@@ -548,7 +548,7 @@ Limites (textes anglais écrits après les règles) : « in his 60s » (âge non
 
 ### 22/12/2026, textes 106 à 150 : 45 vignettes anglaises, mesurées avant correction
 
-Vignettes fournies par l'utilisateur (oncogénétique, prénatal, neurodéveloppement, neurologie ; compte rendu, note, appel, copie de PDF), inventées. Attendus écrits avant de lancer le parseur. Mesure (master `42de8d3`) : **0/45 justes** ; personnes 212/301 (70 %), détails 156/408 (38 %), **44 personnes en trop**, signalés 2/20.
+Vignettes fournies par l'utilisateur (oncogénétique, prénatal, neurodéveloppement, neurologie ; compte rendu, note, appel, copie de PDF), inventées. Attendus écrits avant de lancer le parseur. Mesure (master `d0bb3f2`) : **0/45 justes** ; personnes 212/301 (70 %), détails 156/408 (38 %), **44 personnes en trop**, signalés 2/20.
 
 | Gravité CanRisk | Textes (exemples) | Lecture | Signalé |
 |---|---|---|---|
@@ -588,7 +588,7 @@ Attendus des textes 63, 104 et 123 modifiés avant la correction (le terme et le
 
 Question : la validation de l'anglais est-elle suffisante ? Mesurée avec des textes jamais vus (lettres britanniques, dictée sans ponctuation, récit de patient, tableau collé, fautes de frappe, années abrégées, demi-fratries racontées). Attendus écrits avant chaque passage. Chaque lot a été passé une fois, noté, puis corrigé, avant d'écrire ou d'ouvrir le suivant.
 
-| Lot (premier passage) | Master `640ad06` : justes, personnes, détails | Version du moment : justes, personnes, détails | Personnes en trop | Textes avec un cancer mal placé |
+| Lot (premier passage) | Master `2c89ad1` : justes, personnes, détails | Version du moment : justes, personnes, détails | Personnes en trop | Textes avec un cancer mal placé |
 |---|---|---|---|---|
 | 171 à 190 | 4/20, 74 %, 58 % | – | 15 | 3 |
 | 191 à 210 | 1/20, 74 %, 53 % | 5/20, 92 %, 85 % | 6 | 0 |
@@ -616,7 +616,7 @@ Reste à faire avant de sortir de la bêta en anglais : relecture des attendus p
 
 Mesure sur un jeu que ni l'utilisateur ni l'auteur des règles n'ont écrit : [PARHAF](https://huggingface.co/datasets/HealthDataHub/PARHAF) (Health Data Hub, patients fictifs, comptes rendus rédigés par des internes, CC BY 4.0). 651 passages d'histoire familiale en ont été extraits. Chaque tirage prend au hasard une moitié d'histoires d'au moins trois mentions d'apparentés et une moitié de plus courtes ; les attendus sont écrits avant le premier passage. Les textes de PARHAF ne sont pas dans le dépôt ; 256 à 266 sont inventés dans le même style.
 
-| Tirage | Master `25f7b7a` : justes, détails | Version du moment, premier passage | Ensuite |
+| Tirage | Master `57eb7d0` : justes, détails | Version du moment, premier passage | Ensuite |
 |---|---|---|---|
 | 1 (30 histoires, a servi à écrire les règles) | 10/30, 74 % | – | 26/30, 95 % |
 | 2 (30, jamais lues) | 16/30, 67 % | 19/30, 78 % | 25/30, 95 % |
@@ -639,7 +639,7 @@ Reste : l'âge en mois, les mutations hors des gènes de l'outil (« facteur V d
 
 Départ : dix extraits fournis par l'utilisateur avec leur arbre attendu en JSON (un article de PMC, cinq extraits de cas ou de supports publiés, quatre textes de synthèse). Dans le dépôt, 267 à 272 en sont des versions réécrites (noms et âges changés, structure gardée) ; 273 à 276 sont les textes de synthèse, tels quels. Les dix textes d'origine, passés en local, donnent les mêmes scores. Puis deux lots de contrôle inventés dans ce style, attendus écrits avant le premier passage ; le second a été écrit avant de corriger le premier, et ouvert après.
 
-| Lot (premier passage) | Master `99371ed` : justes, personnes, détails, en trop | Version du moment |
+| Lot (premier passage) | Master `58d73a7` : justes, personnes, détails, en trop | Version du moment |
 |---|---|---|
 | 267 à 276 (ont servi à écrire les règles) | 1/10, 38/52, 32/59, 7 | – |
 | 277 à 286 (contrôle 1) | 2/10, 45/54, 45/67, 3 | 4/10, 51/54, 53/67, 1 |
