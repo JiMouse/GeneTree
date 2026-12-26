@@ -96,6 +96,29 @@ const PAGES = ['index.html', 'tool.html', 'phenotype.html', 'biometrie.html', 'd
       await ctx.close();
     });
 
+    await test('6b. the menu of the examples: one button for the title and the text, "Click to load" under the mouse or the keyboard, nothing out of the menu', async () => {
+      for (const [lang, load] of [['fr', 'Cliquer pour charger'], ['eng', 'Click to load']]) {
+        const { ctx, page, errors } = await openTool(browser, url, lang);
+        const shown = id => page.evaluate(i => getComputedStyle(document.getElementById(i).parentElement).opacity, id);
+        await page.click('#demoMenu');
+        assert.deepStrictEqual([await page.textContent('#demoOncoLoad'), await shown('demoOncoLoad'), await shown('demoHpoLoad')], [load, '0', '0']);
+        const out = await page.evaluate(() => { const m = document.getElementById('demoPanel').getBoundingClientRect();
+          return [...document.querySelectorAll('#demoPanel span')].filter(e => { const b = e.getBoundingClientRect(); return b.left < m.left + 10 || b.right > m.right - 10; }).map(e => e.id); });
+        assert.deepStrictEqual(out, [], 'text at the edge of the menu');
+        const height = () => page.evaluate(() => document.getElementById('demoPanel').offsetHeight), before = await height();
+        await page.hover('#demoHpoHint');
+        assert.deepStrictEqual([await shown('demoOncoLoad'), await shown('demoHpoLoad'), await height()], ['0', '1', before]);
+        await page.mouse.move(5, 600); await page.focus('#demoMenu'); await page.keyboard.press('Tab');
+        assert.deepStrictEqual([await page.evaluate(() => document.activeElement.id), await shown('demoOncoLoad')], ['demoOnco', '1']);
+        await page.keyboard.press('Escape');
+        await page.evaluate(() => $('#viewDrawMode').trigger('click')); await page.click('#demoMenu');
+        assert.ok(await page.evaluate(() => { const r = document.getElementById('demoPanel').getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth; }), 'out of the window in the drawing mode');
+        await page.click('#demoHpoHint'); await page.waitForTimeout(1200);          // the text opens the example too
+        assert.ok(await page.evaluate(() => hot.countRows()) === 3 && !await page.isVisible('#demoPanel') && !errors.length, errors.join());
+        await ctx.close();
+      }
+    });
+
     await test('7. clinical history: receptors told as they are, the pill of a CanRisk file, risk factors and positive tests, in both languages', async () => {
       for (const [lang, wanted, never] of [
         ['fr', ['récepteurs aux œstrogènes négatifs', 'HER2 négatif', 'CK14 positif', 'pendant 5 ans', '«b» (densités fibroglandulaires dispersées)', 'Test génétique : BRCA1+, HOXB13+.'], /undefined|HER2 positif|CK5/],

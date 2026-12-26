@@ -370,13 +370,19 @@
 							<!-- invented families, to try the tool and its exports (js/demo.js) -->
 							<div class="dropdown" id="dropdownDemo" style="display:inline;">
 								<button id="demoMenu" class="btn btn-default dropdown-toggle lang" type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-									<i class="fa fa-flask" aria-hidden="true"></i> <span id="demoMenuText" class="lang"></span> <span class="caret"></span>
+									<i class="fa fa-lightbulb-o" aria-hidden="true"></i> <span id="demoMenuText" class="lang"></span> <span class="caret"></span>
 								</button>
-								<div class="dropdown-menu gt-view-menu" id="demoPanel">
-									<button id="demoOnco" type="button" class="nm-btn nm-full"><span id="demoOncoText" class="lang"></span></button>
-									<p class="gt-view-hint"><span id="demoOncoHint" class="lang"></span></p>
-									<button id="demoHpo" type="button" class="nm-btn nm-full"><span id="demoHpoText" class="lang"></span></button>
-									<p class="gt-view-hint"><span id="demoHpoHint" class="lang"></span></p>
+								<div class="dropdown-menu" id="demoPanel">
+									<button id="demoOnco" type="button" class="gt-demo">
+										<span class="gt-demo-head"><span id="demoOncoText" class="gt-demo-title lang"></span>
+											<span class="gt-demo-load" aria-hidden="true"><i class="fa fa-folder-open"></i> <span id="demoOncoLoad" class="lang"></span></span></span>
+										<span id="demoOncoHint" class="gt-demo-hint lang"></span>
+									</button>
+									<button id="demoHpo" type="button" class="gt-demo">
+										<span class="gt-demo-head"><span id="demoHpoText" class="gt-demo-title lang"></span>
+											<span class="gt-demo-load" aria-hidden="true"><i class="fa fa-folder-open"></i> <span id="demoHpoLoad" class="lang"></span></span></span>
+										<span id="demoHpoHint" class="gt-demo-hint lang"></span>
+									</button>
 								</div>
 							</div>
 						</li>
