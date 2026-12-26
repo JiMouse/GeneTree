@@ -375,7 +375,7 @@ test('13e. a file saved by an earlier version (hidden copies of the diseases): e
                         1: { Disease1: 'cancer_colon', Disease2: 'mélanome', Disease3: 'cancer_rein', Age3: '70', cancer_prostate_diagnosis_age: '65' } });
   await draw(page);
   const l = await labels(page);
-  expect(l.filter(x => /colon/.test(x)).sort().join('|') === 'ca. colon: |ca. colon: 50' && !l.some(x => /sein/.test(x)) && l.includes('ca. prostate: 65'), 'labels: ' + l.join(' | '));
+  expect(l.filter(x => /colon/.test(x)).sort().join('|') === 'ca. colon|ca. colon: 50' && !l.some(x => /sein/.test(x)) && l.includes('ca. prostate: 65'), 'labels: ' + l.join(' | '));
   await page.evaluate(() => tableTreeSync.toTable()); await page.waitForTimeout(400);
   const p = (await data(page))[1];
   expect(p.cancer_prostate_diagnosis_age === '65' && p.Disease3 === 'cancer_rein', 'father: ' + JSON.stringify(p));

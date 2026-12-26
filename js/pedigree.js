@@ -87,7 +87,7 @@
 			var out = [];
 			for(var j=0; j<opts.diseases.length; j++) {
 				var t = opts.diseases[j].type;
-				if(t+'_diagnosis_age' in d.data) out.push(t.replace('_', ' ').replace('cancer', 'ca.') + ': ' + d.data[t+'_diagnosis_age']);
+				if(t+'_diagnosis_age' in d.data) out.push(disease_text_of(t, d.data[t+'_diagnosis_age']));
 			}
 			return out.join(', ');
 		};
@@ -162,7 +162,7 @@
 				var key = dis.type + '_diagnosis_age';
 				if(!diseases_in_legend && key in d.data)
 					label_text(opts, g, 'indi_details ped_label', detail_x, (y ? y + font_size : first_line(d, 2.2)) + dy,
-						disease_label(dis.type) + ': ' + d.data[key], true);
+						disease_text_of(dis.type, d.data[key]), true);
 				if(has_disease(dis.type, d.data)) dy += font_size - 1;
 			});
 		});
@@ -284,6 +284,11 @@
 		return !!data && Object.keys(data).some(function(k) { return k === type || k === type + '_diagnosis_age'; });
 	}
 	function disease_label(type) { return type.replace('_', ' ').replace('cancer', 'ca.'); }
+	// a disease and its age at diagnosis, "ca. sein: 40"; the name alone when the age is not given
+	function disease_text_of(type, age) {
+		var a = (age === undefined || age === null ? '' : String(age).trim());
+		return disease_label(type) + (a === '' ? '' : ': ' + a);
+	}
 	// the fill of a disease: its colour, or the pattern drawn for it ("Motifs")
 	function fill_of(colour) {
 		var at = patterns().indexOf(colour);
