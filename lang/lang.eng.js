@@ -43,6 +43,8 @@ var lang = {
     chk_mother_old:"{child} was born when his/her mother {parent} was {age}.",
     chk_after_death:"{child} (born in {cy}) was born after the death of his/her parent {parent} (in {dy}).",
     chk_too_old:"{name} would be {age} years old.",
+    chk_age_yob:"{name}: aged {age}, but born in {by}. Is the age out of date?",
+    chk_death_future:"{name}: died at {age} and born in {by}, which puts the death in {dy}, in the future.",
     chk_dx_age:"{name}: {disease} at {dx}, above his/her age ({age}).",
     viewDrawingTitle:"Drawing",
     viewGenNumbers:"Generation numbers (I, II, III)",
@@ -282,7 +284,7 @@ var lang = {
     " of the Nancy University Hospital (France).",
 
     // addInfo
-    addInfo: "Add informations to individual",
+    addInfo: "Add information to individual",
     id: "Identifier",
     save:"Save",
     probandSwith_dialog:"Do you want to use this individual as proband?",
@@ -317,25 +319,25 @@ var lang = {
     endo_txt:"Endometriosis",
     ovary2_txt:"Ovariectomy",
     mast2_txt:"Mastectomy",
-    er_bc_pathology_txt:"œstrogène receptors",
+    er_bc_pathology_txt:"Oestrogen receptors",
     pr_bc_pathology_txt:"progesterone receptors",
-    ck14_bc_pathology_txt:"Cytokeratine 14",
-    ck56_bc_pathology_txt:"Cytokeratine 5/6",
+    ck14_bc_pathology_txt:"Cytokeratin 14",
+    ck56_bc_pathology_txt:"Cytokeratin 5/6",
     select_all_gene_tests_txt:"Set for all genes",
     test_type:"Test type",
     result: "Result",
     reset_txt:"Reset",
 
     // Alcohol
-    alcohol_cons: "On average how many drinks do you have and how often?",
+    alcohol_cons: "On average, how many drinks do you have per day?",
     wine_txt: "Wine glass",
     pint_txt:"Pint",
     beer_txt:"Beer bottle",
     shots_txt:"Spirits, liqueur",
 
     //oc_use
-    oc_use_txt:"Did you take contraction pilld ?",
-    oc_use_yes_txt: "How many time ?",
+    oc_use_txt:"Have you ever taken the contraceptive pill?",
+    oc_use_yes_txt: "For how long in total?",
     OC_yrs_radio1_txt: " less than a year",
     OC_yrs_radio2_txt: " 1-4 years",
     OC_yrs_radio7_txt: " 5-9 years",
@@ -556,6 +558,18 @@ var lang = {
     canrisk_saved:"CanRisk file saved.",
     canrisk_index_missing:"The age or the year of birth of the index case is missing: CanRisk needs both before it computes anything.",
     canrisk_left_out:"These people were left out, because CanRisk only takes men and women biologically related to the index case:",
+    print_blocked:"The browser blocked the print window. Allow pop-up windows for this site, then try again.",
+    oc_use_title:"Oral contraception (the pill)",
+    oc_use_missing:"Please answer both questions: duration and recent use.",
+    alcohol_title:"Alcohol intake",
+    mht_use_title:"Hormone replacement therapy (HRT)",
+    disease_list_cancer:"Site of the cancer",
+    disease_list_title:"Disease",
+    disease_list_other:"Other",
+    colour_invalid:"This colour is not valid.",
+    partner_name:"Partner",
+    canrisk_triplets:"The CanRisk file only takes pairs of identical twins. People written as ordinary brothers or sisters:",
+    canrisk_gene_comment:"Genetic results written in the comment only: CanRisk takes these people as untested. For the results to count, enter them under \"Genetic tests\":",
     canrisk_index_adopted:"The index case is adopted: the adoptive family is not passed on to CanRisk, because its cancers do not change the genetic risk.",
     canrisk_yob_title:"CanRisk: missing years of birth",
     canrisk_yob_text:"CanRisk refuses a file where a person with a cancer has no year of birth, even deceased, and asks for an estimate. These years are estimated from the family (28 years per generation): please check them. They are written in the CanRisk file only, not in the pedigree.",
@@ -593,8 +607,8 @@ var lang = {
     ed_gene_panel:"Negative panel (breast / ovary)",
     ed_gene_type:"Test",
     ed_gene_type_unknown:"Test ?",
-    ed_gene_type_S:"Targeted (S)",
-    ed_gene_type_T:"Whole gene (T)",
+    ed_gene_type_S:"Whole gene (S)",
+    ed_gene_type_T:"Targeted (T)",
     ed_gene_result:"Result",
     ed_gene_result_unknown:"Result ?",
     ed_gene_result_P:"Positive",
@@ -871,8 +885,8 @@ var myDataExtended1 = [
 
 var myDataExtended2 = [
     {"FamID": "1","Name": "Index","IndivID": "1","FathID": "2","MothID": "3","Sex": "F","Affected":"1","Deceased":"0","Age":"","Yob":"","Option":"","Disease1":"","Age1":"","Disease2":"","Age2":"","Disease3":"","Age3":"","proband": true},
-    {"FamID": "1","Name": "Père","IndivID": "2","FathID": "4","MothID": "5","Sex": "M","Affected":"1","Deceased":"0","Age":"","Yob":"","Option":"","Disease1":"","Age1":"","Disease2":"","Age2":"","Disease3":"","Age3":""},
-    {"FamID": "1","Name": "Mère","IndivID": "3","FathID": "6","MothID": "7","Sex": "F","Affected":"1","Deceased":"0","Age":"","Yob":"","Option":"","Disease1":"","Age1":"","Disease2":"","Age2":"","Disease3":"","Age3":""},
+    {"FamID": "1","Name": "Father","IndivID": "2","FathID": "4","MothID": "5","Sex": "M","Affected":"1","Deceased":"0","Age":"","Yob":"","Option":"","Disease1":"","Age1":"","Disease2":"","Age2":"","Disease3":"","Age3":""},
+    {"FamID": "1","Name": "Mother","IndivID": "3","FathID": "6","MothID": "7","Sex": "F","Affected":"1","Deceased":"0","Age":"","Yob":"","Option":"","Disease1":"","Age1":"","Disease2":"","Age2":"","Disease3":"","Age3":""},
     {"FamID": "1","Name": "GrandFather pat","IndivID": "4","FathID": "8","MothID": "9","Sex": "M","Affected":"1","Deceased":"0","Age":"","Yob":"","Option":"","Disease1":"","Age1":"","Disease2":"","Age2":"","Disease3":"","Age3":""},
     {"FamID": "1","Name": "GrandMother pat","IndivID": "5","FathID": "10","MothID": "11","Sex": "F","Affected":"1","Deceased":"0","Age":"","Yob":"","Option":"","Disease1":"","Age1":"","Disease2":"","Age2":"","Disease3":"","Age3":""},
     {"FamID": "1","Name": "GrandFather mat","IndivID": "6","FathID": "12","MothID": "13","Sex": "M","Affected":"1","Deceased":"0","Age":"","Yob":"","Option":"","Disease1":"","Age1":"","Disease2":"","Age2":"","Disease3":"","Age3":""},
@@ -914,7 +928,7 @@ var dataset = [
 var switches_fr = ["Adopted (in)", "Adopted (out)", "Miscarriage", "Stillbirth", "Termination", "Ectopic"];
 
 var optionList = function(){
-    return ['miscarriage', 'termination', 'stillbirth', 'ectopic', 'pregnancy','mztwin', 'dztwin', 'Adopted', 'no children'];
+    return ['miscarriage', 'termination', 'stillbirth', 'ectopic', 'pregnancy','mztwin', 'dztwin', 'adopted', 'no children'];
 }
 
 var cols_header = ['Name', 'Id.', 'Father', 'Mother', 'Gender', 'Deceased', 'Age', 'Yob', 'Option', 'Disease1', 'Age1', 'Disease2', 'Age2', 'Disease3', 'Age3','Comment.'];

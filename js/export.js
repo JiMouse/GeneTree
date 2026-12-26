@@ -283,6 +283,7 @@
 	// in place of about:blank. Only local files: no request to another site from the print window.
 	gtExport.print = function(content, style, title) {
 		var w = window.open('', 'PrintMap', 'width=' + ($(window).width()*0.9) + ',height=' + ($(window).height() - 10));
+		if(!w) { alert(lang.print_blocked); return; }		// a browser that blocks the new windows
 		var fa = new URL('package/font-awesome-4.7.0/css/font-awesome.min.css', document.baseURI).href;
 		w.document.write('<meta charset="utf-8"><title>' + $('<div></div>').text(title || 'GeneTree').html() + '</title>' +
 			'<link href="' + fa + '" rel="stylesheet" type="text/css" media="all">' +
@@ -296,7 +297,7 @@
 	gtExport.saveFile = function(opts, content, filename, type) {
 		var url = URL.createObjectURL(new Blob([content], {type: type || 'text/plain'}));
 		download(url, filename);
-		setTimeout(function() { URL.revokeObjectURL(url); }, 0);
+		setTimeout(function() { URL.revokeObjectURL(url); }, 10000);	// after the browser has read it
 	};
 
 }(window.gtExport = window.gtExport || {}, jQuery));

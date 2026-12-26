@@ -26,6 +26,8 @@
 		chk_mother_old: "{child} est né(e) quand sa mère {parent} avait {age} ans.",
 		chk_after_death: "{child} (naissance en {cy}) est né(e) après le décès de son parent {parent} (en {dy}).",
 		chk_too_old: "{name} aurait {age} ans.",
+		chk_age_yob: "{name} : {age} ans, mais né(e) en {by}. L'âge est à mettre à jour ?",
+		chk_death_future: "{name} : décès à {age} ans et naissance en {by}, soit un décès en {dy}, dans le futur.",
 		chk_dx_age: "{name} : {disease} à {dx} ans, au-delà de son âge ({age} ans)."
 	};
 
@@ -100,6 +102,13 @@
 		// over 120, an age at diagnosis above the age
 		people.forEach(function (p) {
 			var age = num(p.age), dead = String(p.status) === '1';
+			// the age and the year of birth that no longer agree (a file opened years later), a death still to come
+			var born = /\b(1[89]\d\d|20\d\d)\b/.exec(str(p.yob));
+			if (age !== null && born && !pregnancy(p)) {
+				var gap = year - born[1] - age;
+				if (dead ? gap < 0 : gap < 0 || gap > 1) out.push({level: 'warn', kind: dead ? 'death_future' : 'age_yob', people: [str(p.name)],
+					text: fill(T(dead ? 'chk_death_future' : 'chk_age_yob'), {name: label(p), age: age, by: born[1], dy: +born[1] + age})});
+			}
 			if (age === null && !dead) {
 				var by = birthYear(p, year);
 				if (by !== null) age = year - by;

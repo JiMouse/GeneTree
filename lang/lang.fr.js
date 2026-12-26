@@ -44,6 +44,8 @@ var lang = {
     chk_mother_old:"{child} est né(e) quand sa mère {parent} avait {age} ans.",
     chk_after_death:"{child} (naissance en {cy}) est né(e) après le décès de son parent {parent} (en {dy}).",
     chk_too_old:"{name} aurait {age} ans.",
+    chk_age_yob:"{name} : {age} ans, mais né(e) en {by}. L'âge est à mettre à jour ?",
+    chk_death_future:"{name} : décès à {age} ans et naissance en {by}, soit un décès en {dy}, dans le futur.",
     chk_dx_age:"{name} : {disease} à {dx} ans, au-delà de son âge ({age} ans).",
     viewDrawingTitle:"Dessin",
     viewGenNumbers:"Numéros de génération (I, II, III)",
@@ -330,21 +332,21 @@ var lang = {
 
 
     // Alcohol
-    alcohol_cons: "Qu'elle est votre consommation quotidienne moyenne (en nombre de verre standardisé) ?",
+    alcohol_cons: "Quelle est votre consommation quotidienne moyenne (en nombre de verres standard) ?",
     wine_txt: "Verre de vin",
     pint_txt:"Pinte",
     beer_txt:"Bouteille de bière",
     shots_txt:"Liqueur, spiritueux",
 
     //oc_use
-    oc_use_txt:"Avez-vous pris un jour une pillule contraceptive ?",
+    oc_use_txt:"Avez-vous déjà pris une pilule contraceptive ?",
     oc_use_yes_txt: "Combien de temps au total ?",
     OC_yrs_radio1_txt: " moins d'un an",
     OC_yrs_radio2_txt: " 1-4 ans",
     OC_yrs_radio7_txt: " 5-9 ans",
     OC_yrs_radio12_txt: " 10-14 ans",
     OC_yrs_radio15_txt: " 15 ans ou plus",
-    oc_use_5_txt: "Avez-vous pris la pillule au cours des deux dernières années ?",
+    oc_use_5_txt: "Avez-vous pris la pilule au cours des deux dernières années ?",
 
     //mdensity
     mdensity: {
@@ -560,6 +562,18 @@ var lang = {
     canrisk_saved:"Fichier CanRisk enregistré.",
     canrisk_index_missing:"L'âge ou l'année de naissance du cas index manque : CanRisk les demande avant tout calcul.",
     canrisk_left_out:"Personnes laissées de côté, car CanRisk n'accepte que des hommes et des femmes ayant un lien biologique avec le cas index :",
+    print_blocked:"Le navigateur a bloqué la fenêtre d'impression. Autorisez les fenêtres pour ce site, puis recommencez.",
+    oc_use_title:"Usage d'une contraception orale (pilule)",
+    oc_use_missing:"Répondez aux deux questions : durée et prise récente.",
+    alcohol_title:"Consommation alcoolique",
+    mht_use_title:"Traitement hormonal substitutif (THS)",
+    disease_list_cancer:"Localisation du cancer",
+    disease_list_title:"Pathologie",
+    disease_list_other:"Autre",
+    colour_invalid:"Couleur invalide !",
+    partner_name:"Conjoint",
+    canrisk_triplets:"Le fichier CanRisk n'accepte que des paires de vrais jumeaux. Personnes écrites comme des frères ou sœurs ordinaires :",
+    canrisk_gene_comment:"Résultats génétiques notés seulement en commentaire : CanRisk considère ces personnes comme non testées. Pour qu'ils comptent, saisissez-les dans « Tests génétiques » :",
     canrisk_index_adopted:"Le cas index est adopté : sa famille adoptive n'est pas transmise à CanRisk, car ses cancers ne changent pas son risque génétique.",
     canrisk_yob_title:"CanRisk : années de naissance manquantes",
     canrisk_yob_text:"CanRisk refuse un fichier où une personne atteinte d'un cancer n'a pas d'année de naissance, même décédée, et demande alors une estimation. Années estimées d'après la famille (28 ans par génération), à vérifier. Elles ne sont écrites que dans le fichier CanRisk, pas dans l'arbre.",
@@ -597,8 +611,8 @@ var lang = {
     ed_gene_panel:"Panel négatif (sein / ovaire)",
     ed_gene_type:"Test",
     ed_gene_type_unknown:"Test ?",
-    ed_gene_type_S:"Ciblé (S)",
-    ed_gene_type_T:"Complet (T)",
+    ed_gene_type_S:"Complet (S)",
+    ed_gene_type_T:"Ciblé (T)",
     ed_gene_result:"Résultat",
     ed_gene_result_unknown:"Résultat ?",
     ed_gene_result_P:"Positif",

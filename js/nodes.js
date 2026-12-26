@@ -453,7 +453,7 @@
 			h += "<div class='nm-warn' id='id_twin_warn' role='alert' style='display:none'></div>";
 		}
 
-		// genetic tests (as in GenoTree): any gene, its test (S: targeted, T: whole gene) and its result (P, N);
+		// genetic tests (as in GenoTree): any gene, its test (S: the whole gene searched, T: only a known variant looked for, as in the CanRisk file) and its result (P, N);
 		// "Panel négatif": the genes of the usual breast / ovarian panel, tested and negative. The genes of CanRisk
 		// are the same tests as in the box "Ajouter des informations" (key "<gene>_gene_test")
 		var tests = gtNodes.geneTests(p);
@@ -777,8 +777,8 @@
 			var key = gtNodes.geneKey(gene);
 			if (!key) return;
 			changeTests(function (person) {
-				if (!person[key] || typeof person[key] !== 'object') person[key] = {type: 'T', result: '-'};
-				else if (person[key].type === '-' && person[key].result === '-') person[key] = {type: 'T', result: '-'};
+				if (!person[key] || typeof person[key] !== 'object') person[key] = {type: 'S', result: '-'};
+				else if (person[key].type === '-' && person[key].result === '-') person[key] = {type: 'S', result: '-'};
 			});
 			$('#id_gene_new').focus();
 		}
@@ -788,7 +788,7 @@
 			changeTests(function (person) {
 				gtNodes.PANEL_GENES.forEach(function (g) {
 					var key = gtNodes.geneKey(g), t = person[key];
-					if (!t || typeof t !== 'object' || (t.type === '-' && t.result === '-')) person[key] = {type: 'T', result: 'N'};
+					if (!t || typeof t !== 'object' || (t.type === '-' && t.result === '-')) person[key] = {type: 'S', result: 'N'};
 				});
 			});
 		});

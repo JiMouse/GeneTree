@@ -26,7 +26,7 @@
    {
     "id": "Extension",
     "path": "Extension",
-    "short": "Age in years on FamilyMemberHistory.date, for a living person whose date or year of birth is given (rule fhs-1 allows ag",
+    "short": "Age in years on FamilyMemberHistory.date, for a living person whose birth is given",
     "definition": "Age in years on FamilyMemberHistory.date, for a living person whose date or year of birth is given (rule fhs-1 allows age[x] or born[x], not both).",
     "min": 0,
     "max": "1"

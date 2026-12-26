@@ -1507,12 +1507,18 @@
       .filter(function (ind) { return String(ind.IndivID || ind.name) !== probandId; })
       .map(buildOne);
 
+    // the resources of the family: those of everyone in it (a cancer of a relative is in ICD-10, the index case may have none)
+    var probandPacket = buildOne(proband), resources = [], seen = {};
+    [probandPacket].concat(relativesPackets).forEach(function (packet) {
+      packet.metaData.resources.forEach(function (r) { if (!seen[r.id]) { seen[r.id] = true; resources.push(r); } });
+    });
+
     return {
       id: 'family-' + (proband.FamID || proband.famid || '1'),
-      proband: buildOne(proband),
+      proband: probandPacket,
       relatives: relativesPackets,
       pedigree: { persons: pedPersons },
-      metaData: buildOne(proband).metaData,
+      metaData: Object.assign({}, probandPacket.metaData, { resources: resources }),
     };
   }
 

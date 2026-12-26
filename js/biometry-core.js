@@ -475,7 +475,10 @@
 		if (isNaN(d1) || isNaN(d2)) return null;
 		var diffMs = d2 - d1;
 		if (diffMs < 0) return null;
-		var totalMonths = (d2.getFullYear() - d1.getFullYear()) * 12 + (d2.getMonth() - d1.getMonth());
+		// whole months: the last one counts once its day is reached (31 January -> 1 February: 0 month). "yyyy-mm-dd" is in UTC
+		var totalMonths = (d2.getUTCFullYear() - d1.getUTCFullYear()) * 12 + (d2.getUTCMonth() - d1.getUTCMonth());
+		var lastDay = new Date(Date.UTC(d2.getUTCFullYear(), d2.getUTCMonth() + 1, 0)).getUTCDate();
+		if (d2.getUTCDate() < Math.min(d1.getUTCDate(), lastDay)) totalMonths--;
 		return {years: Math.floor(totalMonths / 12), months: totalMonths % 12, decimal: diffMs / (1000 * 60 * 60 * 24 * 365.25)};
 	}
 

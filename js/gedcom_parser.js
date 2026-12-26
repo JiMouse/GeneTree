@@ -38,45 +38,41 @@
   function gedCom_to_GeneTree (input) {
     let JSONdata = parse(input);
     let obj =[];
-    var numberPattern = /\d+/g;
-    
+
+    // "@I12@" -> "12"; an Id. without a number, or whose number is taken ("@P1A@" after "@I1@"), gets a new one
+    let ids = {}, taken = {};
+    const people = JSONdata.filter(function (r) { return r.hasOwnProperty("INDI"); });
+    people.forEach(function (r) {
+      let n = (String(r.INDI).match(/^@\D*(\d+)@$/) || [])[1];
+      n = n === undefined ? n : String(+n);
+      if (n !== undefined && n !== '0' && !taken[n]) { ids[r.INDI] = n; taken[n] = true; }
+    });
+    let next = Object.keys(taken).reduce(function (m, n) { return Math.max(m, +n); }, 0) + 1;
+    people.forEach(function (r) { if (!ids[r.INDI]) ids[r.INDI] = String(next++); });
+    // "ABT 1900", "12 JAN 1960" -> "1960"; "UNKNOWN", "" -> ""
+    const year = function (v) { return (String(v || '').match(/\b\d{4}\b/) || [''])[0]; };
+
     // get parents
     let objParents = {};
     for(const row of JSONdata) {
       if(!row.hasOwnProperty("FAM")) continue;
-      let parents = {HUSB:"", WIFE:""}
-      if(row.hasOwnProperty("HUSB")) {
-        parents.FathID=row.HUSB.match(numberPattern)[0]
-      } else {parents.FathID = "0"}
-      if(row.hasOwnProperty("WIFE")) {
-        parents.MothID=row.WIFE.match(numberPattern)[0]
-      } else {parents.MothID = "0"}
-      objParents[row.FAM] = parents
+      objParents[row.FAM] = {FathID: ids[row.HUSB] || "0", MothID: ids[row.WIFE] || "0"};
     }
-    // alert(JSON.stringify(objParents))
 
     //get individuals
-    for (const row of JSONdata) {
-      if(!row.hasOwnProperty("INDI")) continue;
-      let ind = {};
-      ind["Name"] = row.NAME
-      ind["IndivID"] = row.INDI.match(numberPattern)[0]
-      ind["Sex"] = row.SEX
-
-      if(row.hasOwnProperty("BIRT.DATE")) {
-        var yearPattern = /\d{4}/g;
-        ind["Yob"] = row["BIRT.DATE"].match(yearPattern)[0]
-      }
-
-      if(row.hasOwnProperty("FAMC")) {
-        ind["FathID"] = objParents[row.FAMC].FathID
-        ind["MothID"] = objParents[row.FAMC].MothID
-      } else {
-        ind["FathID"] = "0"
-        ind["MothID"] = "0"
-      }
+    for (const row of people) {
+      let ind = {}, born = year(row["BIRT.DATE"]), died = year(row["DEAT.DATE"]), parents = objParents[row.FAMC] || {FathID: "0", MothID: "0"};
+      // "Jean /DUPONT/": two slashes mark the surname ("Oncle/tante" is left as it is)
+      ind["Name"] = String(row.NAME || '').replace(/\/([^\/]*)\//, ' $1 ').replace(/\s+/g, ' ').trim();
+      ind["IndivID"] = ids[row.INDI]
+      ind["Sex"] = /^[MF]$/.test(row.SEX) ? row.SEX : 'U'
+      if (born) ind["Yob"] = born;
+      ind["FathID"] = parents.FathID
+      ind["MothID"] = parents.MothID
       ind["Affected"]="1"
-      ind["Deceased"] = "0"
+      // the tag DEAT, with a date or not; the age at death when both years are known
+      ind["Deceased"] = row.hasOwnProperty("DEAT") && !/^n/i.test(String(row.DEAT || '')) ? "1" : "0"
+      if (ind["Deceased"] === "1" && born && died && +died >= +born) ind["Age"] = String(died - born);
       obj.push(ind)
     }
     // A GEDCOM file names no index case: take person 1 (GeneTree's index), else the first one,
@@ -147,7 +143,7 @@
           mother = (arrData[i].hasOwnProperty('mother')&& !arrData[i].hasOwnProperty('noparents') ? arrData[i][ 'mother' ] : '0');
        
       indRow=['0', `@I${ind}@`, "INDI"].join(' ');
-      nameRow=['1', "NAME", name.normalize("NFD").replace(/[\u0300-\u036f]/g, "")].join(' '); //remove accent
+      nameRow=['1', "NAME", name].join(' ');   // UTF-8 (CHAR): the accents are kept
       sexRow=['1', "SEX", sex].join(' ');
       row = [indRow, nameRow, sexRow].join('\r\n');
 
@@ -157,6 +153,12 @@
         yobRow=['1', "BIRT"].join(' ');
         yobRow+= '\r\n' + (['2', "DATE", yob].join(' '));
         row = row + '\r\n' + yobRow
+      }
+
+      // deceased: the year of death is only known through the age ("ABT")
+      if (String(arrData[i]['status']) === '1') {
+        let age = parseInt(arrData[i]['age'], 10), born = (String(yob === undefined || yob === null ? '' : yob).match(/\b\d{4}\b/) || [])[0];
+        row += '\r\n1 DEAT' + (born && age >= 0 ? '\r\n2 DATE ABT ' + (+born + age) : ' Y');
       }
 
       //if parents

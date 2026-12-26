@@ -81,7 +81,9 @@ function getPatho(obj, i, text_neg, text_pos) {
 
   function buildStoryText(obj) {
     obj = withPhenotypes(obj);
-    let indexID = getRowPedigreeJS(obj,1);
+    // the index case, as in French; none ticked (a file from another program): person 1, else the first row
+    let indexID = getIndexRow(obj);
+    if (indexID === undefined) indexID = getRowPedigreeJS(obj,1);
     if (indexID === undefined) indexID = 0;
     if (!obj[indexID]) return '';
     // An index case without parents (a GEDCOM file) is tied to stand-in parents (noparents): none written
@@ -96,7 +98,7 @@ function getPatho(obj, i, text_neg, text_pos) {
     if(mother !== undefined && !obj[mother].hasOwnProperty('noparents')) var gpm = getRowPedigreeJS(obj, obj[mother].father);
     if(mother !== undefined && !obj[mother].hasOwnProperty('noparents')) var gmm = getRowPedigreeJS(obj, obj[mother].mother);
     
-    text = textIndex(obj, 0);
+    text = textIndex(obj, indexID);
     // neurodevelopment of the index case (js/neurodev.js)
     if (typeof gtNeurodev !== 'undefined' && obj[indexID].neurodev) text += ' ' + gtNeurodev.narrative(obj[indexID].neurodev, 'en');
     text += '<br>';
@@ -303,17 +305,17 @@ function isPregnancy(p) { return p.sex == 'U' && !p.stillbirth && !p.miscarriage
   function getFratList(obj, i, text_frat_neg) {
     let fath = obj[i].father, moth = obj[i].mother, sex = obj[i].sex, own = dico.pronom2[sex],
         status = (obj[i].hasOwnProperty('status') ? 'décés' : 'vie'),
-        full = [], paternal = [], maternal = [], losses = [0, 0, 0, 0];
+        full = [], paternal = [], maternal = [], losses = [0, 0, 0, 0], ofFather = [0, 0, 0, 0], ofMother = [0, 0, 0, 0];
     if (typeof fath === 'undefined' || obj[i].hasOwnProperty('noparents')) return '';   // no parents known
     for (let k = 0; k < obj.length; k++) {
       if (k == i || isPregnancy(obj[k]) || obj[k].hasOwnProperty('noparents')) continue;
       let sameFather = obj[k].father == fath, sameMother = obj[k].mother == moth, kind;
       if (!sameFather && !sameMother) continue;
-      if ((kind = lossKind(obj, k)) >= 0) losses[kind]++;
+      if ((kind = lossKind(obj, k)) >= 0) (sameFather && sameMother ? losses : sameFather ? ofFather : ofMother)[kind]++;
       else (sameFather && sameMother ? full : sameFather ? paternal : maternal).push(k);
     }
-    let lost = lossesList(losses), half = {M: 'a half-brother', F: 'a half-sister', U: 'a half-sibling'}, out = [];
-    if (!full.length && !paternal.length && !maternal.length && !lost.length) return text_frat_neg;
+    let lost = lossesList(losses), lostFather = lossesList(ofFather), lostMother = lossesList(ofMother), half = {M: 'a half-brother', F: 'a half-sister', U: 'a half-sibling'}, out = [];
+    if (!full.length && !paternal.length && !maternal.length && !lost.length && !lostFather.length && !lostMother.length) return text_frat_neg;
     // the children of a brother or a sister: " (mother of a son (10 years old))"
     let more = function (k) { let t = getChildList(obj, k, '', ''); return t ? ' (' + t + ')' : ''; };
     let who = dico.pronom[sex] + ' ', has = who + dico.presenter[status] + ' ';
@@ -321,7 +323,10 @@ function isPregnancy(p) { return p.sex == 'U' && !p.stillbirth && !p.miscarriage
     else out.push(paternal.length || maternal.length ? has + 'no full siblings.' : text_frat_neg.trim());
     if (lost.length) out.push(own + ' parents had ' + andList(lost) + '.');
     if (paternal.length) out.push(has + relativesText(obj, paternal, half, ' on ' + own.toLowerCase() + " father's side", more) + '.');
+    // the losses of a parent with someone else are not those of "her parents"
+    if (lostFather.length) out.push('Other union of ' + own.toLowerCase() + ' father: ' + andList(lostFather) + '.');
     if (maternal.length) out.push(has + relativesText(obj, maternal, half, ' on ' + own.toLowerCase() + " mother's side", more) + '.');
+    if (lostMother.length) out.push('Other union of ' + own.toLowerCase() + ' mother: ' + andList(lostMother) + '.');
     return out.join(' ');
   }
 }

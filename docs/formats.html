@@ -119,7 +119,7 @@
 				<tr><th scope="row">HL7 FHIR (JSON)</th><td>R4 (4.0.1)</td><td>lu et écrit</td><td>Un <code>Patient</code> (le cas index) et une <code>FamilyMemberHistory</code> par personne : lien de parenté, parents, sexe, naissance, âges, décès, maladies (CIM-10 quand elle existe), signes HPO présents, maladies Orphanet confirmées, commentaire.</td><td>Signes exclus, hypothèses diagnostiques, tests génétiques, facteurs de risque</td></tr>
 				<tr><th scope="row">GA4GH Phenopacket (JSON)</th><td>2.0</td><td>écrit</td><td>Une <code>Family</code> : signes HPO présents et exclus, maladies Orphanet, cancers du tableau en CIM-10, hypothèses (<code>interpretations</code>), arbre.</td><td>Maladies en texte libre sans code, tests génétiques, commentaires</td></tr>
 				<tr><th scope="row">PED</th><td>-</td><td>écrit</td><td>Structure, sexe, statut : 2 atteint (au moins une maladie ou un signe HPO), 0 si la maladie est seulement suspectée, 1 sinon</td><td>Les maladies elles-mêmes, les âges, tout le reste</td></tr>
-				<tr><th scope="row">GEDCOM</th><td>5.5.5</td><td>lu et écrit</td><td>Structure, noms, naissances</td><td>Données médicales</td></tr>
+				<tr><th scope="row">GEDCOM</th><td>5.5.5</td><td>lu et écrit</td><td>Structure, noms, naissances, décès</td><td>Données médicales</td></tr>
 				<tr><th scope="row">pedigreejs (JSON)</th><td>-</td><td>lu et écrit</td><td>Structure, maladies, âges</td><td>-</td></tr>
 				<tr><th scope="row">GenoTree / pedigree-mcp (JSON)</th><td>1.x</td><td>lu et écrit</td><td>Presque tout</td><td>-</td></tr>
 				<tr><th scope="row">TSV</th><td>-</td><td>écrit</td><td>Le tableau ; ou les signes HPO et les maladies Orphanet de chacun</td><td>-</td></tr>
@@ -133,7 +133,7 @@
 				<tr><th scope="row">HL7 FHIR (JSON)</th><td>R4 (4.0.1)</td><td>read and written</td><td>A <code>Patient</code> (the index case) and a <code>FamilyMemberHistory</code> per person: relationship, parents, sex, birth, ages, death, diseases (ICD-10 when there is a code), HPO signs present, confirmed Orphanet diseases, comment.</td><td>Excluded signs, suspected diagnoses, genetic tests, risk factors</td></tr>
 				<tr><th scope="row">GA4GH Phenopacket (JSON)</th><td>2.0</td><td>written</td><td>A <code>Family</code>: HPO signs present and excluded, Orphanet diseases, the cancers of the table in ICD-10, suspected diagnoses (<code>interpretations</code>), pedigree.</td><td>Free-text diseases without a code, genetic tests, comments</td></tr>
 				<tr><th scope="row">PED</th><td>-</td><td>written</td><td>Structure, sex, status: 2 affected (at least one disease or HPO sign), 0 if the disease is only suspected, 1 otherwise</td><td>The diseases themselves, the ages, everything else</td></tr>
-				<tr><th scope="row">GEDCOM</th><td>5.5.5</td><td>read and written</td><td>Structure, names, births</td><td>Medical data</td></tr>
+				<tr><th scope="row">GEDCOM</th><td>5.5.5</td><td>read and written</td><td>Structure, names, births, deaths</td><td>Medical data</td></tr>
 				<tr><th scope="row">pedigreejs (JSON)</th><td>-</td><td>read and written</td><td>Structure, diseases, ages</td><td>-</td></tr>
 				<tr><th scope="row">GenoTree / pedigree-mcp (JSON)</th><td>1.x</td><td>read and written</td><td>Nearly everything</td><td>-</td></tr>
 				<tr><th scope="row">TSV</th><td>-</td><td>written</td><td>The table; or the HPO signs and Orphanet diseases of each person</td><td>-</td></tr>
@@ -192,7 +192,7 @@
 		<section id="vocabulaires">
 		<h2 class="home-section"><span lang="fr">Vocabulaires</span><span lang="en">Vocabularies</span></h2>
 		<p lang="fr">HPO, version du 09/12/2026 ; maladies Orphanet (Orphadata, extraites le 15/12/2026, CC BY 4.0) ; correspondances Orphanet vers CIM-10 du 24/06/2025. Les libellés CIM-10 français viennent de la CIM-10 FR à usage PMSI (ATIH).</p>
-		<p lang="en">HPO, release 2026-12-09; Orphanet diseases (Orphadata, extracted on 2026-12-15, CC BY 4.0); Orphanet to ICD-10 mappings of 2025-06-24.</p>
+		<p lang="en">HPO, release 2026-12-09; Orphanet diseases (Orphadata, extracted on 2026-12-15, CC BY 4.0); Orphanet to ICD-10 mappings of 2025-06-24. The French ICD-10 labels come from the French CIM-10 for hospital billing (CIM-10 FR à usage PMSI, ATIH).</p>
 		</section>
 		<section id="citer">
 		<h2 class="home-section"><span lang="fr">Citer GeneTree</span><span lang="en">Cite GeneTree</span></h2>

@@ -1690,8 +1690,11 @@
         if (bOn) {
             var bDay = parseInt(bOn[1], 10), bMonth = bOn[2] ? parseInt(bOn[2], 10) : MONTHS[bOn[3]], bYear = parseInt(bOn[4], 10);
             if (bMonth >= 1 && bMonth <= 12 && bDay >= 1 && bDay <= 31) {
-                a.yob = bYear; a.bday = bDay; a.bmonth = bMonth;
-                a.dbirth = (bDay < 10 ? '0' : '') + bDay + '/' + (bMonth < 10 ? '0' : '') + bMonth + '/' + bYear;
+                a.yob = bYear;
+                if (bDay <= new Date(bYear, bMonth, 0).getDate()) {     // "le 31/02/1980": the year only
+                    a.bday = bDay; a.bmonth = bMonth;
+                    a.dbirth = (bDay < 10 ? '0' : '') + bDay + '/' + (bMonth < 10 ? '0' : '') + bMonth + '/' + bYear;
+                }
                 used.push([bOn.index, bOn.index + bOn[0].length]);
             }
         }
@@ -2279,7 +2282,7 @@
         var b = src.slice(m.index + m[0].length).match(BIRTH);
         if (b) {
             var day = parseInt(b[1], 10), month = b[2] ? parseInt(b[2], 10) : MONTHS[String(b[3] || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')], yr = parseInt(b[4], 10);
-            if (month >= 1 && month <= 12 && day >= 1 && day <= 31 && yr >= 1900 && yr <= 2100) {
+            if (month >= 1 && month <= 12 && day >= 1 && day <= new Date(yr, month, 0).getDate() && yr >= 1900 && yr <= 2100) {
                 out.dbirth = (day < 10 ? '0' : '') + day + '/' + (month < 10 ? '0' : '') + month + '/' + yr;
                 out.yob = yr; out.month = month; out.day = day;
             }

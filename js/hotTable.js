@@ -326,6 +326,9 @@ $(document).ready(function(){
     var dialogCancerList;
     var hotSelectedTable;
 
+    // the name of a disease in the list: "maladie d'Alzheimer", and nothing of a file read as HTML
+    function esc(v) { return String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
+
     // define cancerList dialog form
     dialogCancerList = $( "#cancerList" ).dialog({
         autoOpen: false,        
@@ -365,22 +368,6 @@ $(document).ready(function(){
         }
     });
 
-    //HPO list click
-    $(document).on("click","a[name='cancerListradio']", function() {
-        cancerType = $(this).data('val'); 
-        updateDiseasecol(hotSelectedTable, selectedRow, selectedColumn, cancerType);
-        dialogCancerList.dialog( "close" );
-    });
-
-    //HPO search
-    $(document).on("keyup", "input[id='HPOInput']", function search(e) {
-        searchInList(HPOArr);
-        if(e.keyCode == 13) {
-            e.preventDefault();
-        }
-    });
-
-
     //remove the disease of the selected cell, with its age at diagnosis (one undo step)
     $(document).on("click","#removeDisease", function(e) {
         e.preventDefault();
@@ -398,45 +385,6 @@ $(document).ready(function(){
             hotSelectedTable.selectCell(row, column);
         }
     }
-    function searchInList(HPOArr) {
-        // Declare variables
-        var input, filter, ul, li, a, i, txtValue, itemsFull;
-        input = document.getElementById('HPOInput');
-        filter = input.value.toUpperCase();
-        ul = document.getElementById("myUL");
-        li = ul.getElementsByTagName('li');
-
-        //To improve efficiency : load full list after search of minimum two letters
-        if(filter.length<2) {
-            itemsFull = HPOArr.slice(1,20);
-            return;
-        } else {
-            itemsFull = HPOArr//.concat(OrphaArr); //concatenate HPO and OrphaData
-        }
-
-        var filteredList = [];
-        for (let i = 0; i < itemsFull.length; i++) {
-            txtValue=capitaliseFirstLetter(itemsFull[i]);
-            if (txtValue.toUpperCase().indexOf(filter) > -1) {
-                filteredList.push("<li><a name='cancerListradio' data-val='" + txtValue+"'>"+ txtValue+"</li></a>");
-            }
-        }
-        var newList = filteredList.join("");
-        ul.innerHTML = newList;
-
-        // Loop through all list items, and hide those who don't match the search query
-        for (i = 0; i < li.length; i++) {
-            a = li[i].getElementsByTagName("a")[0];
-            txtValue = a.textContent || a.innerText;
-            
-            if (txtValue.toUpperCase().indexOf(filter) > -1) {
-            li[i].style.display = "";
-            } else {
-            li[i].style.display = "none";
-            }
-        }
-    }
-    
     hot.addHook('afterSelectionEndByProp',
         function(row, column, preventScrolling) {
             let checkBoxHPO = document.getElementById("myCheckHPO");
@@ -454,70 +402,46 @@ $(document).ready(function(){
                     +     "</button>"
                     + "</div>"
                     : '';
-                if (checkBoxHPO.checked == true && window.GeneTreePhenotypeUI) { // HPO mode: the phenotype window
+                if (checkBoxHPO.checked == true) { // HPO mode: the phenotype window
                     preventScrolling.value = true;
                     GeneTreePhenotypeUI.openForRow(row);
                     return;
                 }
-                if (checkBoxHPO.checked == true) { //if HPO mode
-                    // alert(HPOArr);
+                var html_cancerListDialog =
+                "<form>"
+                +    "<fieldset>"
 
-                    var html_cancerListDialog = 
-                    "<form>"
-                        +"<fieldset>"
-                            +'<input type="text" id="HPOInput" autocomplete="off" placeholder="Taper au moins deux lettres">'
-                            + '<ul id="myUL" style="height: 500px; overflow-y: auto">'
-                    
-                    var items = HPOArr.slice(0,100);
-                    for (let i = 0; i < items.length; i++) {
-                        items[i] = "<li><a name='cancerListradio' data-val='" + items[i]+"'>"+ items[i]+"</li></a>";
-                    }
-                    var list = items.join("");
+                $.each(diseases, function(k) {
+                    let disease_name = capitaliseFirstLetter(cleanDiseaseText(diseases[k]));
 
-                    html_cancerListDialog += list;
                     html_cancerListDialog += 
-                            '</ul>'
-                        + "</fieldset>"
-                    + "</form>"
-                    dialogCancerListTitle = 'Termes HPO et Orphanet'; 
-                    dialogWidth = '400';
-                } else { // if Cancer mode
-                    var html_cancerListDialog =
-                    "<form>"
-                    +    "<fieldset>"
-
-                    $.each(diseases, function(k) {
-                        disease_name = capitaliseFirstLetter(cleanDiseaseText(diseases[k]));
-
-                        html_cancerListDialog += 
-                                "<div class='form-check'>"
-                        +            "<label class='form-check-label font-normal'>"
-                        +                "<input type='radio' class='form-check-input' name='cancerListradio'"
-                        +                    "value='" + diseases[k] + "'" + "> " + disease_name
-                        +            "</label>"
-                        +        "</div>"
-                    });
-
-                    html_cancerListDialog += "<br>"
-                    + "<div class='row'>"
-                    +       "<div class='form-check col-md-8'>"
+                            "<div class='form-check'>"
                     +            "<label class='form-check-label font-normal'>"
-                    +               "<input type='text' id='other_cancer' autocomplete='off' class='form-control'"  
-                    +						"aria-invalid='false' placeholder='Autre'>"
+                    +                "<input type='radio' class='form-check-input' name='cancerListradio'"
+                    +                    "value='" + esc(diseases[k]) + "'" + "> " + esc(disease_name)
                     +            "</label>"
                     +        "</div>"
-                    +        "<div col-md-4>"
-                    +           "<label class='btn btn-primary'>"
-                    +               "<input id='validOtherCancer' type='button' style='display: none;'/>OK"
-                    +           "</label>"
-                    +       "</div>"
-                    + "</div>"
-                    +  "</fieldset>"
-                    + "</form>"
-                    dialogCancerListTitle = 'Localisation du cancer';
-                    dialogWidth = '260';
-                }
-                if(checkBoxOnco.checked != true) dialogCancerListTitle = 'Pathologie';
+                });
+
+                html_cancerListDialog += "<br>"
+                + "<div class='row'>"
+                +       "<div class='form-check col-md-8'>"
+                +            "<label class='form-check-label font-normal'>"
+                +               "<input type='text' id='other_cancer' autocomplete='off' class='form-control'"  
+                +						"aria-invalid='false' placeholder='" + esc(lang.disease_list_other) + "'>"
+                +            "</label>"
+                +        "</div>"
+                +        "<div col-md-4>"
+                +           "<label class='btn btn-primary'>"
+                +               "<input id='validOtherCancer' type='button' style='display: none;'/>OK"
+                +           "</label>"
+                +       "</div>"
+                + "</div>"
+                +  "</fieldset>"
+                + "</form>"
+                dialogCancerListTitle = lang.disease_list_cancer;
+                dialogWidth = '260';
+                if(checkBoxOnco.checked != true) dialogCancerListTitle = lang.disease_list_title;
                 dialogCancerList.dialog( "option", "title", dialogCancerListTitle);
                 dialogCancerList.dialog( "option", "width", dialogWidth);
                 dialogCancerList.dialog("option", "close", function() {

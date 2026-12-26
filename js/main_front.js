@@ -286,6 +286,9 @@ $(document).ready(function() {
                 alert(lang.file_unreadable.replace('{file}', () => file.name) + '\n' + (e.message || e));
                 return;
             }
+            // a file saved on the page in the other language: its cancers and its options in the words of this page
+            data = rowsInPageLanguage(data);
+            if (colours) colours = coloursInPageLanguage(colours);
             $(document).trigger('gtFamilyReplaced');
             hot.loadData(data);
             fileColours = colours;
@@ -1084,7 +1087,7 @@ $(document).ready(function() {
                 && !patterns().includes(this_colour) && !patternsId().includes(this_colour) //test valid HEX color representation
                 ){
                 $(this).val(current.colour);    // the colour in use is put back
-                alert('Couleur invalide !');
+                alert(lang.colour_invalid);
                 return;
             }
 
@@ -1453,6 +1456,13 @@ $(document).ready(function() {
             return {toTree: toTree, toTable: toTable};
         })();
         window.tableTreeSync = tableTreeSync;   // for the tests
+
+        // the family of this tab, kept in the other language (changed meanwhile on a page of docs/): written in this one
+        let kept = hot.getSourceData(), mine = rowsInPageLanguage(kept);
+        if (JSON.stringify(kept) !== JSON.stringify(mine)) {
+            hot.loadData(mine);
+            tableTreeSync.toTree();
+        }
     }
 
     $('#save_canrisk_fromHot').on('click', function (e) {
@@ -1534,7 +1544,7 @@ $(document).ready(function() {
 
             // create husband or wife
             LastIndivID+=1
-            ind = {"FamID": "1","Name": "Conjoint",
+            ind = {"FamID": "1","Name": lang.partner_name,
                 "IndivID": LastIndivID,
                 "FathID": "0","MothID": "0",
                 "Sex": (indObj[indexRow]['Sex'] == 'F' ? 'M' : 'F'),

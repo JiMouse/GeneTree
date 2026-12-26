@@ -120,11 +120,12 @@ $(document).ready(function(){
 	$(document).on('gtTabsChanged', function() { if(before) showTabsFor(sex); });
 	sexRadios().on('change', function() { showTabsFor(this.value); });
 
-	// children of the person (pregnancies not carried to term left out)
+	// the live-born children of the person: neither a pregnancy (ongoing or lost, whatever its sex) nor someone adopted
+	// into the family. CanRisk counts the births, not the children raised
 	function childrenRows(rows, i) {
 		return rows.filter(function(r) {
-			return r.Sex != "U" && r.Option != 'FCS' && r.Option != 'IMG' &&
-				(r.FathID == rows[i].IndivID || r.MothID == rows[i].IndivID);
+			if(r.FathID != rows[i].IndivID && r.MothID != rows[i].IndivID) return false;
+			return r.Sex != "U" && !/^(miscarriage|termination|stillbirth|ectopic|pregnancy|no_children|adopted_in)$/.test(optionKind(r.Option));
 		});
 	}
 	function year(v) { let n = Number(v); return /^\s*\d{4}\s*$/.test(String(v)) ? n : null; }
@@ -382,6 +383,15 @@ $(document).ready(function(){
 		showTab($(this).find('a:first').attr('href'));
 	});
 
+	// the buttons of the boxes opened by a list, and their texts in the language of the page (it can change)
+	function boxButtons(save) {
+		return [{text: 'Sauvegarder', click: save}, {text: 'Annuler', click: function() { $( this ).dialog( "close" ); }}];
+	}
+	function boxInLanguage(box, title) {
+		$(box).dialog('option', 'title', title).dialog('widget').find('.ui-dialog-buttonset button').first().text(lang.save_btn)
+			.end().last().text(lang.cancel);
+	}
+
 	// oc_use
 	dialogOc_use = $("#oc_use_div").dialog({
 		autoOpen: false,
@@ -394,33 +404,34 @@ $(document).ready(function(){
 			"ui-dialog-buttonpane": "custom-background"
 		},
 		width: ($(window).width() > 400 ? 420 : $(window).width()- 30),
-		height: 440,
+		height: 470,
 		modal: true,
-		title: "Usage d'une contraception orale (pilule)",
-		buttons: {
-			"Sauvegarder": function() {
-				if($('input[name="oc_use_2_radio"]:checked').val()=='Yes') {
-					oc_use = "C"
-				} else {
-					oc_use = "F"
-				}
-				oc_use_tmp=$('input[name="OC_yrs_radio"]:checked').val();
-				oc_use+=':' + (oc_use_tmp=='1' ? '<' : '') + oc_use_tmp
-				obj[index]['oc_use']=oc_use;
-				$( this ).dialog( "close" );
-			},
-			"Annuler": function() {
-				$( this ).dialog( "close" );
-			}
-		}
+		open: function() { boxInLanguage(this, lang.oc_use_title); },
+		buttons: boxButtons(function() {
+			let recent = $('input[name="oc_use_2_radio"]:checked').val(), years = $('input[name="OC_yrs_radio"]:checked').val();
+			if($('input[name=oc_usage]:checked').val() === 'No') oc_use = 'N';
+			// both answers make the code ("F:7"): without them CanRisk would read a former use of an unknown duration
+			else if(!recent || !years) { $('#oc_use_msg').text(lang.oc_use_missing).show(); return; }
+			else oc_use = (recent === 'Yes' ? 'C' : 'F') + ':' + (years === '1' ? '<' : '') + years;
+			obj[index]['oc_use'] = oc_use;
+			$( this ).dialog( "close" );
+		}),
+		close: function() { showOc(); }
 	})
 	$(".ui-dialog-buttonset .ui-button").addClass('custom-btn');
 
 	let oc_use;
+	// The list as recorded: the box closed without saving changes nothing
+	function showOc() {
+		let me = obj && obj[index], code = me && me['oc_use'];
+		$("#oc_use").val(!code || code === '-' ? '-' : (code === 'N' ? 'N' : 'Y'));
+	}
+	$('#oc_use_div input').on('change', function() { $('#oc_use_msg').hide(); });
 	$("#oc_use").on("change", function () { 
 		let oc_use_cat =$("#oc_use").val();
 		if(oc_use_cat == "Y") {
 			$("input[name=oc_usage][value=Yes]").prop("checked",true)
+			$('#oc_use_msg').hide();
 			dialogOc_use.dialog( "open" );
 		} else if(oc_use_cat == "N") {
 			oc_use="N";
@@ -442,9 +453,8 @@ $(document).ready(function(){
 		width: ($(window).width() > 400 ? 400 : $(window).width()- 30),
 		height: 340,
 		modal: true,
-		title: "Consommation alcoolique",
-		buttons: {
-			"Sauvegarder": function() {
+		open: function() { boxInLanguage(this, lang.alcohol_title); },
+		buttons: boxButtons(function() {
 				alcohol=0;
 				let wine = $("#wine").prop("value");
 				if(!isNaN(wine)) alcohol += wine*(15.40)
@@ -459,16 +469,15 @@ $(document).ready(function(){
 				if(!isNaN(shots)) alcohol += shots*(15.40)
 
 				obj[index]['alcohol']=alcohol;
-				if(alcohol==0) $("#alcohol").val("N")
 				$( this ).dialog( "close" );
-			},
-			"Annuler": function() {
-				obj[index]['alcohol']=0;
-				$("#alcohol").val("N")
-				$( this ).dialog( "close" );
-			}
-		}
+		}),
+		// closed without saving: what was recorded before is kept, and shown again
+		close: function() { showAlcohol(); }
 	})
+	function showAlcohol() {
+		let g = obj && obj[index] ? obj[index]['alcohol'] : undefined;
+		$("#alcohol").val(g === undefined || g === null || g === '' ? '-' : (g > 0 ? 'Y' : 'N'));
+	}
 
 	let alcohol=0;
 	$("#alcohol").on("change", function () { 
@@ -495,9 +504,8 @@ $(document).ready(function(){
 		width: ($(window).width() > 400 ? 600 : $(window).width()- 30),
 		maxHeight: 500,
 		modal: true,
-		title: "Traitement hormonal substitutif (THS)",
-		buttons: {
-			"Sauvegarder": function() {
+		open: function() { boxInLanguage(this, lang.mht_use_title); },
+		buttons: boxButtons(function() {
 				let recent = $('input[name=mht_use_5]:checked').val(), years = parseFloat($("#mht_use_yrs").val());
 				if(!recent) { $('#mht_use_msg').text(lang.mht_use_5_missing).show(); return; }
 				let type = $('input[name=mht_use_radio]:checked').val() || 'Unknown', me = obj[index];
@@ -505,11 +513,7 @@ $(document).ready(function(){
 				if(recent === 'Yes') me['mht_use_type'] = type; else delete me['mht_use_type'];
 				if(years >= 0) me['mht_use_yrs'] = years; else delete me['mht_use_yrs'];
 				$( this ).dialog( "close" );
-			},
-			"Annuler": function() {
-				$( this ).dialog( "close" );
-			}
-		},
+		}),
 		// closed without saving: what was recorded before is shown again
 		close: function() { showMht(); }
 	})
