@@ -145,7 +145,7 @@ node tests/tool-page/one_tool.js http://localhost:8000/GeneTree/tool.html
 
 ## 0o. The editor of a person and the detailed form (`person_panel.js`)
 
-9 tests: the two buttons of the editor, CanRisk (risk factors, genes, pathology; the genes only for a man) and NeuroDev, without the identity; a button hidden with its tab in the menu; the form beside the editor, what is typed kept from one tab or button to another; the comment in the editor (several lines, emptied, undone); the index case changed after the question; a genetic test without its result kept when the form is saved; the whole form from the table; the CanRisk fields and *Option* not under *Autres informations*, kept when the editor saves, the other details of a file still shown; in English.
+11 tests: the two buttons of the editor, CanRisk (risk factors, genes, pathology; the genes only for a man) and NeuroDev, without the identity; a button hidden with its tab in the menu; the form beside the editor, what is typed kept from one tab or button to another; the comment in the editor (several lines, emptied, undone); the index case changed after the question; a genetic test without its result kept when the form is saved; the whole form from the table; the CanRisk fields and *Option* not under *Autres informations*, kept when the editor saves, the other details of a file still shown; in English; the editor kept where it is scrolled to when a genetic test is added, changed or removed, or a disease removed; the measurements above the genetic tests.
 
 ## 4b'''''. The person editor saved, the zoom (`person_form.js`)
 
