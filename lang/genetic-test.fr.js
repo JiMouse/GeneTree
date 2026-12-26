@@ -6,7 +6,7 @@ GENETIC_TEST_TEXT.fr = {
 	title: 'Comprendre mon test génétique',
 	// bandeau du pied de page tant que les textes ne sont pas relus ; '' pour l'enlever
 	draft: "Version d'essai : textes en cours de relecture.",
-	scope: "Cette page explique le test en général. Elle ne remplace ni la consultation, ni le formulaire de consentement. Aucune de vos réponses n'est enregistrée ni envoyée.",
+	scope: "Cette page donne des explications sur les analyses génétiques en général. Elle ne remplace ni la consultation, ni le formulaire de consentement. Aucune de vos réponses n'est enregistrée ni envoyée.",
 	sources: 'Sources',
 	bar: {
 		home: 'Accueil de GeneTree', other: 'English', change: 'Changer de situation', phone: 'Sur mon téléphone', print: 'Imprimer',
@@ -25,10 +25,9 @@ GENETIC_TEST_TEXT.fr = {
 			rare: ['Suspicion de maladie génétique rare', 'Pour moi ou pour mon enfant'],
 			family: ["Recherche d'une variation génétique familiale", "Une variation a été identifiée dans ma famille : on cherche si j'en ai hérité"]
 		},
-		kept: "Rien de ce que vous touchez ici n'est enregistré.",
-		cells: 'vos cellules', dna: "l'ADN qu'elles contiennent", variant: 'une variation',
+		steps: ['individu', 'prise de sang', 'ADN', 'séquençage et analyse', 'résultat'],
 		caption: "Le principe d'un test génétique est d'analyser une partie de votre ADN et de vérifier la présence ou l'absence d'une variation qui peut avoir un impact sur votre santé.",
-		alt: "Dans chaque cellule du corps se trouve l'ADN. Le test y cherche une variation."
+		alt: "Les étapes d'une analyse génétique : individu, prise de sang, ADN, séquençage et analyse, résultat"
 	},
 
 	dna: {

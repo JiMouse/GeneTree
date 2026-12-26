@@ -72,13 +72,21 @@
 		return steps + strand(a, 'var(--ink)') + strand(b, 'var(--blue)');
 	}
 
+	// the steps of an analysis: the person, the blood sample, the DNA, then below the sequencing and the result, back under the person
 	function introduction() {
-		const t = T.start;
-		return `<svg viewBox="0 0 560 330" role="img" aria-label="${t.alt}">${person(10, 70, 7, 'var(--button)')}<circle cx="80" cy="190" r="11" fill="var(--field)"/><circle cx="80" cy="190" r="5" fill="var(--ink)"/>` +
-			`<path d="M90 183L226 96M90 197L226 262" stroke="var(--soft)" stroke-width="2.5" stroke-dasharray="6 5"/>${helix(180, 58, 96, 232, 540)}` +
-			`<path d="M376 124V236" stroke="var(--variant)" stroke-width="12"/><path d="M376 116V72" stroke="var(--variant)" stroke-width="3"/>` +
-			`<text x="376" y="58" text-anchor="middle" font-size="22" font-weight="700" style="fill:var(--variant)">${t.variant}</text>` +
-			`<text x="80" y="306" text-anchor="middle" font-size="20">${t.cells}</text><text x="386" y="306" text-anchor="middle" font-size="20">${t.dna}</text></svg><p>${t.caption}</p>`;
+		const t = T.start, [who, sample, dna, analysis, result] = t.steps;
+		const name = (x, y, text) => `<text x="${x}" y="${y}" text-anchor="middle" font-size="21">${text}</text>`;
+		const arrow = (path, tip) => `<path d="${path}" fill="none" stroke="var(--soft)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="${tip}" fill="none" stroke="var(--soft)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`;
+		const tube = '<rect x="259" y="44" width="42" height="126" rx="20" fill="var(--paper)"/><path d="M259 96H301V150A20 20 0 0 1 281 170H279A20 20 0 0 1 259 150Z" fill="var(--blood)"/>' +
+			'<rect x="259" y="44" width="42" height="126" rx="20" fill="none" stroke="var(--ink)" stroke-width="4"/><rect x="252" y="30" width="56" height="28" rx="6" fill="var(--cap)"/>';
+		const letters = [...'ATGTCT'].map((l, i) => `<rect x="${276 + i * 40}" y="288" width="35" height="46" rx="5" fill="${i === 3 ? 'var(--variant)' : 'var(--paper)'}"/>` +
+			`<text x="${293.5 + i * 40}" y="319" text-anchor="middle" font-size="22" font-weight="700"${i === 3 ? ' style="fill:var(--on-variant)"' : ''}>${l}</text>`).join('');
+		const lens = '<circle cx="413.5" cy="311" r="28.5" fill="none" stroke="var(--ink)" stroke-width="5"/><path d="M435 333L455 354" stroke="var(--ink)" stroke-width="10" stroke-linecap="round"/>';
+		const sheet = '<path d="M48 252H112L136 276V370H48Z" fill="var(--paper)" stroke="var(--ink)" stroke-width="4" stroke-linejoin="round"/><path d="M112 252V276H136" fill="none" stroke="var(--ink)" stroke-width="4" stroke-linejoin="round"/>' +
+			'<path d="M62 294H122M62 312H122M62 330H122M62 348H98" stroke="var(--blue)" stroke-width="5" stroke-linecap="round"/>';
+		return `<svg viewBox="0 0 560 412" role="img" aria-label="${t.alt}">${person(42, 30, 5, 'var(--button)')}${tube}${helix(100, 46, 58, 416, 532)}${letters}${lens}${sheet}` +
+			arrow('M162 100H218', 'M206 88L218 100L206 112') + arrow('M334 100H390', 'M378 88L390 100L378 112') + arrow('M474 220V258', 'M462 246L474 258L486 246') + arrow('M254 311H168', 'M180 299L168 311L180 323') +
+			name(92, 204, who) + name(280, 204, sample) + name(474, 204, dna) + name(394, 400, analysis) + name(92, 400, result) + `</svg><p>${t.caption}</p>`;
 	}
 
 	// from the body to the letters
@@ -159,7 +167,7 @@
 	const SCREENS = {
 		start() {
 			const t = T.start;
-			return [introduction(), T.title, `<p class="lead">${t.lead}</p><div class="situations">${Object.keys(PATHS).map(p => `<button type="button" data-go="${p}">${t.paths[p][0]}<small>${t.paths[p][1]}</small></button>`).join('')}</div><p class="principle">${t.caption}</p><p class="note">${t.kept}</p>`];
+			return [introduction(), T.title, `<p class="lead">${t.lead}</p><div class="situations">${Object.keys(PATHS).map(p => `<button type="button" data-go="${p}">${t.paths[p][0]}<small>${t.paths[p][1]}</small></button>`).join('')}</div>`];
 		},
 		dna() {
 			const t = T.dna, z = paper ? LEVELS.length - 1 : S.zoom;
