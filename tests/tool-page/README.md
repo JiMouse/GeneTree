@@ -86,7 +86,7 @@ Without a browser: every page (tool, home, phenotype, the three pages of `docs/`
 node tests/tool-page/gedcom.js http://localhost:8000/GeneTree/tool.html
 ```
 
-Round trip of 28 families (`fixtures/`, `fixtures/layout/` and the two examples of the site): each is written with the button *GEDCOM*, and the file opened again gives the same people, names (without accents), sexes, years of birth, parents and index case. In the file, every pointer leads to a record, and each person points (`FAMS`) to all the families where he or she is a parent, and to no other; each family lists (`CHIL`) all its children, and no one else.
+Round trip of 28 families (`fixtures/`, `fixtures/layout/` and the two examples of the site): each is written with the button *GEDCOM*, and the file opened again gives the same people, names, sexes, years of birth, parents and index case. In the file, every pointer leads to a record, and each person points (`FAMS`) to all the families where he or she is a parent, and to no other; each family lists (`CHIL`) all its children, and no one else.
 
 ## 0e. FHIR (`fhir.js`)
 
@@ -210,3 +210,19 @@ node layout_engine.js                                              # the layout 
 node icd10.js http://localhost:8000/GeneTree/tool.html             # ICD-10 codes (js/icd10.js); without the url: no browser
 node fixtures/layout/build.js                                      # after a change of the families
 ```
+
+## 0h. A family written in the other language (`other_language.js`)
+
+```bash
+node tests/tool-page/other_language.js http://localhost:8000/GeneTree/tool.html
+```
+
+7 tests: a file saved on the page in French and opened on the page in English, and the reverse, gives CanRisk the same cancers and leaves out the same adopted sister; the *Option* words, the diseases (also those beyond the three columns) and their colours are written in the language of the page; the family of the tab when the language was changed on another page.
+
+## 0i. What the exports and the letter say (`exports_and_letter.js`)
+
+```bash
+node tests/tool-page/exports_and_letter.js http://localhost:8000/GeneTree/tool.html
+```
+
+22 tests: S (whole gene) and T (known variant) said alike in the box and in the editor of the drawing; parity without the adopted children nor the losses; the letter after a change of index case; the losses of one parent with someone else; risk factors not known left out of the CanRisk file; the boxes of the alcohol (standard drinks of 10 g, in grams per day for CanRisk) and of the pill; what is said after a CanRisk file (a result left in a comment, the third of identical triplets); a family without a person numbered 1; GEDCOM files of other software, PED, Phenopacket; the drawing of a disease typed "cancer"; the merge of two different genetic results; the checks of ages and dates.

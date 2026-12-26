@@ -35,7 +35,7 @@ function JSONToPEDConvertor(JSONData, toKeep) {
         var row = "";
         for (var index in arrData[i]) {
             if (index == 'Sex') {
-                var sex = (arrData[i]['Sex'] == 'M' ? '1' : (arrData[i]['Sex'] == 'F' ? '2' : 'U'));
+                var sex = (arrData[i]['Sex'] == 'M' ? '1' : (arrData[i]['Sex'] == 'F' ? '2' : '0'));   // 0: unknown
                 arrData[i]['Sex'] = sex;
             }; //replace sex
             row += arrData[i][index] + '\t';
@@ -57,7 +57,7 @@ function JSONToPEDConvertor(JSONData, toKeep) {
         window.navigator.msSaveOrOpenBlob(blobObject, fileName);
     } else { 
     // For Chome/Firefox/Opera
-        var uri = 'data:text/csv;charset=utf-8,' + escape(CSV);
+        var uri = 'data:text/csv;charset=utf-8,' + encodeURIComponent(CSV);
         var link = document.createElement("a");    
         link.href = uri;
         link.style = "visibility:hidden";
@@ -85,10 +85,12 @@ function FormatToPedigreeJS(JSONData, UpdateLevel=true) {
         UpdateLevels(obj);
 
         // adjust position of mother and father to avoid crossing branches
-        //get index of mother and father of index
-        let indexID = 1, 
-            fatherID = obj[getRowPedigreeJS(obj, indexID)].father,
-            motherID = obj[getRowPedigreeJS(obj, indexID)].mother,
+        //get index of mother and father of person 1, or of the index case when nobody has this number (a CanRisk file)
+        let at = getRowPedigreeJS(obj, 1);
+        if(at === undefined) at = getIndexRow(obj);
+        let person = obj[at === undefined ? 0 : at] || {},
+            fatherID = person.father,
+            motherID = person.mother,
             fatherIndex = getRowPedigreeJS(obj, fatherID),
             motherIndex = getRowPedigreeJS(obj, motherID);
         
@@ -337,6 +339,22 @@ function isDiagnosisKey(k) {
     return /_diagnosis_age$/.test(k) && k !== 'approx_diagnosis_age';
 }
 
+// The Option column in French and in English -> the key of the drawing. A file can come from the page in the other
+// language: an adoption or a miscarriage not recognized would be written in the exports as an ordinary relative.
+var OPTION_WORDS = {
+    miscarriage: ['FCS', 'miscarriage'], termination: ['IMG', 'termination'], stillbirth: ['MFIU', 'stillbirth'],
+    ectopic: ['GEU', 'ectopic'], pregnancy: ['Grossesse', 'pregnancy'], mztwin: ['JumMZ', 'mztwin'], dztwin: ['JumDZ', 'dztwin'],
+    adopted_in: ['Adopté', 'adopted'], no_children: ['SansEnfant', 'no children']
+};
+function optionKind(value) {
+    if (isNoChildrenOption(value)) return 'no_children';
+    var v = String(value == null ? '' : value).trim().toLowerCase();
+    if (v === '') return '';
+    return Object.keys(OPTION_WORDS).filter(function (k) {
+        return OPTION_WORDS[k].some(function (w) { return w.toLowerCase() === v; }) || (typeof lang !== 'undefined' && String(lang[k]).toLowerCase() === v);
+    })[0] || '';
+}
+
 function UpdateOptions(o,i) {
     if (isNoChildrenOption(o[i][ "Option" ])) {   // a couple with no children: no symbol, a bar under the couple
         o[i][ "no_children" ] = true;
@@ -344,23 +362,15 @@ function UpdateOptions(o,i) {
         delete o[i][ "Option" ];
         return;
     }
-    var content = o[i][ "Option" ],
-        options1 = [lang.miscarriage, lang.termination, lang.adopted_in, lang.stillbirth, lang.ectopic],
-        output1 = ['miscarriage', 'termination', 'adopted_in', 'stillbirth', 'ectopic'];
-
-    if (content != "" && content != null && typeof(content) !="undefined"){
-        for (var j = 0; j < options1.length; j++) {
-            if (o[i][ "Option" ] == options1[j ]) {
-                o[i][output1[j]] = true;
-                if (o[i][ "Option" ]==lang.termination) o[i][ "status" ]= "1"
-                // a stillbirth (MFIU), as Bennett draws it: the symbol of the sex (a diamond if unknown), struck through, "SB" under it
-                if (o[i][ "Option" ]==lang.stillbirth) o[i][ "status" ]= "1"
-                delete o[i][ "Option" ];
-            }
-        if (o[i][ "Option" ]==lang.mztwin) {o[i][ "mztwin" ]= "1" ; delete o[i][ "Option" ] }
-        else if (o[i][ "Option" ]==lang.dztwin) {o[i][ "dztwin" ]= "1" ; delete o[i][ "Option" ] }
-        else if (o[i][ "Option" ]==lang.pregnancy) {o[i][ "sex" ]= "U" ; delete o[i][ "Option" ] }
-        };
+    var kind = optionKind(o[i][ "Option" ]);
+    if (!kind) return;
+    delete o[i][ "Option" ];
+    if (kind === 'mztwin' || kind === 'dztwin') o[i][kind] = "1";
+    else if (kind === 'pregnancy') o[i][ "sex" ] = "U";
+    else {
+        o[i][kind] = true;
+        // a stillbirth (MFIU), as Bennett draws it: the symbol of the sex (a diamond if unknown), struck through, "SB" under it
+        if (kind === 'termination' || kind === 'stillbirth') o[i][ "status" ] = "1";
     }
 }
 
@@ -468,14 +478,12 @@ function FormatToTable(JSONData) {
 
     //if non numeric replace in IndivID FathID MothID by newName(obj)
     if(toRep != "") {
-        for (var j = 0; j < toRep.length; j++) {
-            let newID = newName(obj);
-            for (var k = 0; k < obj.length; k++) {
-                obj[k].IndivID=obj[k].IndivID.replace(toRep[j], newID);
-                obj[k].FathID=obj[k].FathID.replace(toRep[j], newID);
-                obj[k].MothID=obj[k].MothID.replace(toRep[j], newID);
-            };
-        };
+        // the whole Id. only ("I1" is not a part of "I10"), a number or a text
+        let next = Number(newName(obj)), newIDs = new Map();
+        toRep.forEach(function (id) { if (!newIDs.has(String(id))) newIDs.set(String(id), String(next++)); });
+        obj.forEach(function (r) {
+            ['IndivID', 'FathID', 'MothID'].forEach(function (k) { if (newIDs.has(String(r[k]))) r[k] = newIDs.get(String(r[k])); });
+        });
     }
     return obj;
 }
@@ -837,9 +845,11 @@ function ExportBOADICEv4(JSONData) {
             return (arrData[i].hasOwnProperty(key) ? (arrData[i][ key ] != '0' ? output : '0') : '0');
         }
 
-        let withParents = !arrData[i].hasOwnProperty('noparents') && !arrData[i].adopted_in,
-            father = (arrData[i].hasOwnProperty('father') && withParents ? arrData[i][ 'father' ] : '0'),
-            mother = (arrData[i].hasOwnProperty('mother') && withParents ? arrData[i][ 'mother' ] : '0'),
+        // both parents or none, and both in the file (as in the CanRisk file)
+        let inFile = function (id) { return arrData.some(function (p) { return p.name === id; }); },
+            withParents = !arrData[i].hasOwnProperty('noparents') && !arrData[i].adopted_in && inFile(arrData[i].father) && inFile(arrData[i].mother),
+            father = (withParents ? arrData[i][ 'father' ] : '0'),
+            mother = (withParents ? arrData[i][ 'mother' ] : '0'),
             age = (arrData[i].age =="" || typeof(arrData[i].age)=="undefined" ? '0' : arrData[i].age),
             yob = (arrData[i].yob =="" || typeof(arrData[i].yob)=="undefined" ? '0' : arrData[i].yob),
             name= arrData[i]['display_name'],
@@ -923,7 +933,7 @@ function ExportBOADICEv4(JSONData) {
     window.navigator.msSaveOrOpenBlob(blobObject, fileName);
     } else { 
     // For Chome/Firefox/Opera
-    var uri = 'data:text/csv;charset=utf-8,' + escape(CSV);
+    var uri = 'data:text/csv;charset=utf-8,' + encodeURIComponent(CSV);
     var link = document.createElement("a");    
     link.href = uri;
     link.style = "visibility:hidden";
@@ -954,10 +964,14 @@ function getIndexRow(obj) {
 function getName(i, tableData, rowData) { //JSONData, table format
     var obj = typeof tableData != 'object' ? JSON.parse(tableData) : tableData;
 
-    //define const
-    var indexID = 1, 
-        father = obj[getRow(obj, indexID)].FathID,
-        mother = obj[getRow(obj, indexID)].MothID;
+    // the index case, else person 1, else the first row; at(id): the row of a person, an empty one when there is none
+    var indexRow = getIndexRow(obj);
+    if(indexRow === undefined) indexRow = getRow(obj, 1);
+    var at = function (id) { return obj[getRow(obj, id)] || {}; },
+        index = obj[indexRow === undefined ? 0 : indexRow] || {},
+        indexID = index.IndivID,
+        father = index.FathID,
+        mother = index.MothID;
 
     // if row in table
     if(typeof(rowData)=='undefined') {var rowData=obj[i]}
@@ -966,8 +980,8 @@ function getName(i, tableData, rowData) { //JSONData, table format
         return(
             rowData.FathID != '0' 
             && rowData.MothID != '0'
-            && rowData.MothID == obj[getRow(obj, index)].MothID
-            && rowData.FathID == obj[getRow(obj, index)].FathID
+            && rowData.MothID == at(index).MothID
+            && rowData.FathID == at(index).FathID
             && rowData.Sex == 'M'
     );
     }
@@ -976,8 +990,8 @@ function getName(i, tableData, rowData) { //JSONData, table format
         return(
             rowData.FathID != '0' 
             && rowData.MothID != '0'
-            && rowData.MothID == obj[getRow(obj, index)].MothID
-            && rowData.FathID == obj[getRow(obj, index)].FathID
+            && rowData.MothID == at(index).MothID
+            && rowData.FathID == at(index).FathID
             && rowData.Sex == 'F'
     );
     }
@@ -986,18 +1000,18 @@ function getName(i, tableData, rowData) { //JSONData, table format
         return(
             rowData.FathID != '0'
             && rowData.MothID != '0'
-            && rowData.MothID == obj[getRow(obj, index)].MothID
-            && rowData.FathID == obj[getRow(obj, index)].FathID
+            && rowData.MothID == at(index).MothID
+            && rowData.FathID == at(index).FathID
             && rowData.Sex == 'U'
     );
     }
 
     function isFather(index) {
-        return(rowData.IndivID == obj[getRow(obj, index)].FathID);
+        return(rowData.IndivID == at(index).FathID);
     }
     
     function isMother(index) {
-        return(rowData.IndivID == obj[getRow(obj, index)].MothID);
+        return(rowData.IndivID == at(index).MothID);
     }
     
     if(rowData.IndivID==indexID) result = lang.index;
@@ -1296,6 +1310,8 @@ function familyInLanguage(rows, diseases, from, to, oldTexts) {
         });
         colsDiseases.forEach(function (c) { if (map[q[c]]) q[c] = map[q[c]]; });
         if (typeof q.Name === 'string' && name[q.Name]) q.Name = name[q.Name];
+        var kind = optionKind(q.Option);
+        if (kind && col[to] !== undefined) q.Option = OPTION_WORDS[kind][col[to]];
         return q;
     });
     var legend = (diseases || []).map(function (d) { return $.extend({}, d, {type: map[d.type] || d.type}); });
@@ -1303,6 +1319,21 @@ function familyInLanguage(rows, diseases, from, to, oldTexts) {
         if (!legend.some(function (x) { return x.type === d.type; })) legend.push($.extend({}, d));
     });
     return {rows: out, diseases: legend};
+}
+
+// The rows of a file in the language of the page. The cancers are found by their name in the exports: "cancer_sein" is
+// not a breast cancer for the page in English, and CanRisk was given a family without cancer.
+function rowsInPageLanguage(rows) {
+    var to = window.GT_LANG === 'eng' ? 'eng' : 'fr';
+    return familyInLanguage(rows, [], to === 'eng' ? 'fr' : 'eng', to, {}).rows;
+}
+function coloursInPageLanguage(colours) {
+    var to = window.GT_LANG === 'eng' ? 1 : 0, pairs = $.extend({}, window.cancerKeyPairs || {}, window.gtNeurodev ? gtNeurodev.keyPairs() : {}), out = {};
+    Object.keys(colours).forEach(function (type) {
+        var k = Object.keys(pairs).filter(function (x) { return pairs[x].indexOf(type) >= 0; })[0];
+        out[k ? pairs[k][to] : type] = colours[type];
+    });
+    return out;
 }
 
 // After a change of language, what was built in the previous one: the titles of the buttons above the drawing, the
@@ -1328,8 +1359,6 @@ function updateLangage(oldLang, newLang) {
     languageSwitching = newLang;
     var oldTexts = (typeof lang !== 'undefined' ? $.extend({}, lang) : {});
     var filesLoaded = setLanguage(oldLang, newLang);
-
-    loadExternalData(newLang, ''); //load HPO
 
     // Fill in the texts only once the new language files have loaded. (A fixed 100 ms wait
     // used to leave the previous language's texts under the new flag on a slow connection.)
@@ -1375,7 +1404,6 @@ function updateLangage(oldLang, newLang) {
                   if (colsDiseases.some(isDiseaseProp)) {
                       var cellProperties = {};
                     //   cellProperties.type = 'dropdown';
-                      cellProperties.source = HPOArr;
                       return cellProperties;
                     }
                     if(prop=="Option") {
@@ -1532,7 +1560,7 @@ function isDefaultName(name, row) {
     var n = norm(name);
     if (n === '') return true;
     if (row && (n === norm(row.IndivID) || n === norm(row.name))) return true;   // drawn without a name: its Id.
-    var labels = ['Conjoint', 'FCS'], L = (typeof lang !== 'undefined' ? lang : {});
+    var labels = ['Conjoint', 'Partner', 'FCS'], L = (typeof lang !== 'undefined' ? lang : {});
     DEFAULT_NAME_KEYS.forEach(function (k) { if (typeof L[k] === 'string') labels.push(L[k]); });
     ['myData', 'myDataExtended1', 'myDataExtended2'].forEach(function (v) {
         var rows = (typeof window !== 'undefined' ? window[v] : undefined);

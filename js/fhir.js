@@ -169,7 +169,7 @@
 			entries.push({fullUrl: patientUrl, resource: patient});
 		}
 		people.forEach(function (r) {
-			var id = str(r.IndivID), rel = relationship(people, id);
+			var id = str(r.IndivID), rel = relationship(rows, id);      // with the "SansEnfant" rows: a partner without a child is a partner
 			var res = {
 				resourceType: 'FamilyMemberHistory', id: fhirId(id), status: 'completed',
 				patient: index ? {reference: patientUrl} : {display: 'unknown'},

@@ -108,22 +108,22 @@ async function test(name, fn) {
     await ctx.close();
   });
 
-  await test('4. genetic tests: a gene added (FMR1), its result, "Panel négatif" (8 genes T/N, a positive one kept), drawn under the symbol, removed', async () => {
+  await test('4. genetic tests: a gene added (FMR1), its result, "Panel négatif" (8 genes S/N, a positive one kept), drawn under the symbol, removed', async () => {
     const { ctx, page, errors } = await open(MCP);
     await clickPerson(page, 'Claire');
     assert.deepStrictEqual(await page.$$eval('#person_details .nm-gene .nm-gene-name', e => e.map(x => x.textContent)), ['BRCA2']);
     await page.fill('#id_gene_new', 'fmr1');
     await page.press('#id_gene_new', 'Enter');
     await page.waitForTimeout(500);
-    assert.deepStrictEqual((await row(page, 'Claire')).fmr1_gene_test, { type: 'T', result: '-' });
+    assert.deepStrictEqual((await row(page, 'Claire')).fmr1_gene_test, { type: 'S', result: '-' });
     await page.selectOption('#person_details .nm-gene[data-gene="fmr1_gene_test"] .nm-gene-result', 'N');
     await page.waitForTimeout(500);
-    assert.deepStrictEqual((await row(page, 'Claire')).fmr1_gene_test, { type: 'T', result: 'N' });
+    assert.deepStrictEqual((await row(page, 'Claire')).fmr1_gene_test, { type: 'S', result: 'N' });
     await page.click('#id_gene_panel');
     await page.waitForTimeout(500);
     const r = await row(page, 'Claire');
     assert.deepStrictEqual(r.brca2_gene_test, { type: 'T', result: 'P' }, 'the positive one kept');
-    ['brca1', 'palb2', 'chek2', 'atm', 'rad51c', 'rad51d', 'brip1'].forEach(g => assert.deepStrictEqual(r[g + '_gene_test'], { type: 'T', result: 'N' }, g));
+    ['brca1', 'palb2', 'chek2', 'atm', 'rad51c', 'rad51d', 'brip1'].forEach(g => assert.deepStrictEqual(r[g + '_gene_test'], { type: 'S', result: 'N' }, g));
     const under = await page.evaluate(() => [...document.querySelectorAll('#pedigree .gt-labels[data-person="1"] text')].map(t => t.textContent));
     assert.ok(under.indexOf('BRCA2+, Panel \u2212, 8 gènes') >= 0, under.join(' | '));
     await page.click('#person_details .nm-gene[data-gene="brca2_gene_test"] .nm-gene-del');

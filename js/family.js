@@ -279,7 +279,10 @@
 	// ---------- merging two people who are one (as GenoTree does) ----------
 	// the keys that place a person, not details of him/her
 	var PLACE = ['name', 'father', 'mother', 'top_level', 'noparents', 'proband', 'id', 'parent_node', 'level', 'children', 'Position'];
-	function empty(v) { return v === undefined || v === null || v === '' || v === false; }
+	function empty(v) { return v === undefined || v === null || v === '' || v === false || (isTest(v) && v.result !== 'P' && v.result !== 'N'); }
+	// a genetic test, "<gene>_gene_test": {type, result}; one without a result says nothing
+	function isTest(v) { return !!v && typeof v === 'object' && 'type' in v && 'result' in v; }
+	function sameTest(a, b) { return a.type === b.type && a.result === b.result && !a.hom === !b.hom; }
 
 	// errors: 'same', 'sex' (a man and a woman), 'lineage' (an ancestor of the other), 'couple' (they have a child
 	// together), 'parents' (each has parents, not the same ones). The index case is always the one kept.
@@ -297,6 +300,7 @@
 		Object.keys(remove).forEach(function (k) {
 			if (PLACE.indexOf(k) >= 0 || k === 'sex') return;
 			var x = keep[k], y = remove[k];
+			if (!empty(x) && !empty(y) && isTest(x) && isTest(y)) { if (!sameTest(x, y)) conflicts.push({key: k, keep: x, remove: y}); return; }
 			if (empty(x) || empty(y) || typeof x === 'object' || typeof y === 'object' || String(x) === String(y)) return;
 			conflicts.push({key: k, keep: x, remove: y});
 		});
@@ -324,6 +328,13 @@
 					return list;
 				};
 				k.phenotype = Object.assign({}, y, x, {hpo: union(x.hpo, y.hpo), diseases: union(x.diseases, y.diseases)});
+				return;
+			}
+			// the NeuroDev tab: what the kept person does not say is taken from the other
+			if (key === 'neurodev' && y && typeof y === 'object' && k.neurodev && typeof k.neurodev === 'object') {
+				var nd = Object.assign({}, k.neurodev);
+				Object.keys(y).forEach(function (f) { if (empty(nd[f])) nd[f] = y[f]; });
+				k.neurodev = nd;
 				return;
 			}
 			if (choices[key] === 'remove' || empty(k[key])) { if (!empty(y)) k[key] = y; }

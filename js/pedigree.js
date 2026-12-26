@@ -281,7 +281,7 @@
 
 	// a disease of opts.diseases in the person's data: its key, or a key that starts with it ("cancer_sein_...")
 	function has_disease(type, data) {
-		return !!data && Object.keys(data).some(function(k) { return k === type || k.indexOf(type + '_') === 0; });
+		return !!data && Object.keys(data).some(function(k) { return k === type || k === type + '_diagnosis_age'; });
 	}
 	function disease_label(type) { return type.replace('_', ' ').replace('cancer', 'ca.'); }
 	// the fill of a disease: its colour, or the pattern drawn for it ("Motifs")
@@ -327,16 +327,18 @@
 			.style('fill', 'none');
 
 		// the inside of the symbol, cut by the symbol itself: one slice per disease, in its colour
-		people.append('clipPath').attr('id', function(d) { return d.data.name; })
+		// (an id of its own, not the person's Id.: "I (2)" is not read in url(#...), and a page can hold two drawings)
+		var clip = 'gt-clip-' + (opts.targetDiv || 'svg').replace(/[^\w-]/g, '-') + '-';
+		people.append('clipPath').attr('id', function(d, i) { return clip + i; })
 			.append('path').attr('class', 'node')
 			.attr('transform', function(d) { return turn_of(d.data); })
 			.attr('d', symbol(S*S));
 		var arc = d3.arc().innerRadius(0).outerRadius(S), pie = d3.pie().sort(null).value(function() { return 1; });
-		people.each(function(d) {
+		people.each(function(d, i) {
 			var p = d.data, ill = opts.diseases.filter(function(dis) { return has_disease(dis.type, p); });
 			var slices = pie(ill.length ? ill : [null]);
 			d3.select(this).append('g').selectAll('path').data(slices).enter().append('path')
-				.attr('clip-path', 'url(#' + p.name + ')')
+				.attr('clip-path', 'url(#' + clip + i + ')')
 				.attr('class', 'pienode')
 				.attr('d', arc)
 				.style('fill', function(sl) {

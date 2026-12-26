@@ -133,13 +133,41 @@ $(document).ready(function(){
 	};
 	// Identical twins: {name: the character of the pair, "1" to "9" then "A"}. The table marks every twin alike ("JumMZ"):
 	// a pair is two of them with the same parents. A third one, or one alone, is not accepted by the file.
-	canriskTwins = function(people) {
-		let pairs = {}, twin = {};
+	const identicalTwins = function(people) {
+		let pairs = {};
 		people.forEach(function(p) {
 			if(!p.mztwin || p.adopted_in) return;
 			let key = [p.father, p.mother, p.mztwin].join('|');
 			(pairs[key] = pairs[key] || []).push(p.name);
 		});
+		return pairs;
+	};
+	// those written as ordinary brothers or sisters: the third of identical triplets, a pair after the tenth
+	canriskTwinsLeft = function(people) {
+		let pairs = identicalTwins(people), twin = canriskTwins(people), names = {};
+		Object.keys(pairs).filter(function(k) { return pairs[k].length > 1; }).forEach(function(k) {
+			pairs[k].forEach(function(n) { if(!twin[n]) names[n] = true; });
+		});
+		return people.filter(function(p) { return names[p.name]; });
+	};
+	// A result written in the comment ("BRCA2+", as the free text writes it) and not among the genetic tests of the person:
+	// the file gives him/her as untested -> ["Marie : BRCA2+"]
+	canriskGenesInComments = function(people, format) {
+		let genes = format === 'BOADICEA' ? BOADICEA_GENES : canriskGenes(4), out = [];
+		people.forEach(function(p) {
+			let found = [];
+			String(p.comment || '').replace(/(^|[^\p{L}\p{N}])([A-Z][A-Z0-9]{2,7})([+\-\u2212])(?![\p{L}\p{N}])(\s*\((?:tumeur|tumour)\))?/gu, function(all, before, gene, sign, tumour) {
+				let t = p[gene.toLowerCase() + '_gene_test'];
+				if(tumour || genes.indexOf(gene.toLowerCase()) < 0) return all;
+				if(!t || !/^[ST]$/.test(t.type) || !/^[PN]$/.test(t.result)) found.push(gene + (sign === '+' ? '+' : '\u2212'));
+				return all;
+			});
+			if(found.length) out.push((p.display_name || p.name) + ' : ' + found.join(', '));
+		});
+		return out;
+	};
+	canriskTwins = function(people) {
+		let pairs = identicalTwins(people), twin = {};
 		// sorted: the same character whatever the order of the people (a file read back)
 		Object.keys(pairs).filter(function(k) { return pairs[k].length > 1; }).sort().slice(0, 10).forEach(function(k, n) {
 			pairs[k].slice(0, 2).forEach(function(name) { twin[name] = '123456789A'.charAt(n); });
@@ -154,6 +182,10 @@ $(document).ready(function(){
 		if(index && (wholeNumber(index.age) === '0' || yearOnly(index.yob) === '0')) notes.push(lang.canrisk_index_missing);
 		if(index && index.adopted_in) notes.push(lang.canrisk_index_adopted);
 		if(members.left.length) notes.push(lang.canrisk_left_out + '\n   - ' + members.left.map(function(p) { return p.display_name || p.name; }).join('\n   - '));
+		let triplets = canriskTwinsLeft(members.people);
+		if(triplets.length) notes.push(lang.canrisk_triplets + '\n   - ' + triplets.map(function(p) { return p.display_name || p.name; }).join('\n   - '));
+		let inComment = canriskGenesInComments(members.people, format);
+		if(inComment.length) notes.push(lang.canrisk_gene_comment + '\n   - ' + inComment.join('\n   - '));
 		if(notes.length) alert((lang.canrisk_saved + '\n\n' + notes.join('\n\n')).replace(/CanRisk/g, format || 'CanRisk'));
 	};
 
@@ -254,6 +286,8 @@ $(document).ready(function(){
 		return String(name || '').normalize('NFC').trim().replace(/\s+/g, '_').replace(/[^\p{L}\p{N}_-]/gu, '') || 'NA';
 	};
 	const wholeNumber = function(v) { let m = /^\s*(\d+)/.exec(String(v === undefined || v === null ? '' : v)); return m ? String(+m[1]) : '0'; };
+	// a risk factor that was given: not empty, not the "-" of a list nor "NA", not a use of the pill without its duration ("F:undefined")
+	const told = function(v) { return v !== undefined && v !== null && !/^\s*(-|NA|NaN|null|undefined|.*:undefined)?\s*$/i.test(String(v)); };
 	const yearOnly = function(v) { let m = /\b(1[89]|20)\d\d\b/.exec(String(v === undefined || v === null ? '' : v)); return m ? m[0] : '0'; };
 
 	// The text of a CanRisk file -> [the header lines (risk factors, "OVARY2=y"...), the people]. The people come
@@ -322,10 +356,16 @@ $(document).ready(function(){
 			[['menarche', 'menarche'], ['parity', 'parity'], ['first_birth', 'first_live_birth'], ['oc_use', 'oc_use'],
 			 ['mht_use', 'mht_use'], ['bmi', 'BMI'], ['alcohol', 'alcohol'], ['menopause', 'menopause'],
 			 ['mdensity', 'birads'], ['hgt', 'height']].forEach(function(f) {
-				if(index[f[0]] !== undefined) out.push('##' + f[1] + '=' + index[f[0]]);
+				let v = index[f[0]];
+				// grams per day: a number, "12,5" read as 12.5; anything else is not known
+				if(f[0] === 'alcohol' && told(v)) { v = Number(String(v).trim().replace(',', '.')); if(!(v >= 0)) return; }
+				if(told(v)) out.push('##' + f[1] + '=' + v);
 			});
-			if(index.tl !== undefined) out.push('##TL=' + (index.tl === 'n' || index.tl === 'N' ? 'N' : 'Y'));
-			if(index.endo !== undefined) out.push('##endo=' + index.endo);
+			// yes or no only: anything else is not known, and not a "yes"
+			[['tl', 'TL'], ['endo', 'endo']].forEach(function(f) {
+				let v = /^\s*([yn])/i.exec(told(index[f[0]]) ? String(index[f[0]]) : '');
+				if(v) out.push('##' + f[1] + '=' + v[1].toUpperCase());
+			});
 		}
 		if(index) Object.keys(CANRISK_KEPT).forEach(function(k) { if(index[k]) out.push('##' + CANRISK_KEPT[k] + '=' + index[k]); });
 

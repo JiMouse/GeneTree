@@ -216,12 +216,16 @@
 			var names = (typeof dicoD === 'function' ? dicoD() : {}), n = names[m[1]] || m[1].replace(/_/g, ' ');
 			return n.charAt(0).toUpperCase() + n.slice(1) + ' (' + t('merge_dx') + ')';
 		}
+		var g = /^(.+)_gene_test$/.exec(key);
+		if (g) return g[1].toUpperCase();
 		var known = {display_name: t('ed_tree_name'), age: t('merge_age'), yob: t('merge_yob'), status: t('merge_status'),
 		             comment: t('ui_f_comment'), civil_name: t('ui_name'), dbirth: t('ui_dbirth')};
 		return known[key] || (key.charAt(0).toUpperCase() + key.slice(1)).replace(/_/g, ' ');
 	}
 	function detailValue(key, v) {
 		if (key === 'status') return String(v) === '1' ? t('yes') : t('no');
+		if (/_gene_test$/.test(key) && v && typeof v === 'object')
+			return (v.result === 'P' ? t('ed_gene_result_P') : t('ed_gene_result_N')) + ' (' + (v.type === 'S' ? t('ed_gene_type_S') : v.type === 'T' ? t('ed_gene_type_T') : t('ed_gene_type_unknown')) + ')';
 		return v === true ? t('yes') : String(v);
 	}
 	function openMerge(opts, dataset, plan) {
