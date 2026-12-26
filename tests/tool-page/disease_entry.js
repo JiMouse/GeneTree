@@ -244,6 +244,32 @@ const legend = (page) => page.evaluate(() => opts.diseases.map(d => d.type + ' '
     await ctx.close();
   });
 
+  await test('9. a disease without an age: its name alone under the symbol and in the legend of the print, no ":"; with an age, "name: age"', async () => {
+    const { ctx, page, errors } = await openTool(browser, url);
+    await open(page, 'Père');
+    await add(page, 'insuffisance rénale');
+    await add(page, 'Cancer du côlon', '61');
+    const labels = () => page.evaluate(() => [...document.querySelectorAll('#pedigree text.indi_details')].map(t => t.textContent));
+    let l = await labels();
+    assert.ok(l.includes('insuffisance rénale') && l.includes('ca. colon: 61'), l.join(' | '));
+    assert.ok(!l.some(x => /:\s*$/.test(x)), 'a ":" with nothing after it: ' + l.join(' | '));
+    // the age given afterwards
+    await add(page, 'insuffisance rénale', '70');
+    l = await labels();
+    assert.ok(l.includes('insuffisance rénale: 70') && !l.includes('insuffisance rénale'), l.join(' | '));
+    // the legend of the printed page; an age missing from a file (null, spaces) as an empty one
+    const printed = await page.evaluate(() => [null, ' ', '', '70'].map(age => {
+      const o = Object.assign({}, opts, { print_legend: true, name_mode: 'number', screen_names: false, dataset: JSON.parse(JSON.stringify(gtHistory.current(opts))) });
+      o.dataset.find(p => p.display_name === 'Père')['insuffisance rénale_diagnosis_age'] = age;
+      ptree.build(o);
+      return ptree.legends[o.targetDiv].map(x => x.diseases).filter(Boolean).join(' / ');
+    }));
+    const only = 'ca. colon: 61, insuffisance rénale';
+    assert.deepStrictEqual(printed, [only, only, only, only + ': 70']);
+    assert.deepStrictEqual(errors, []);
+    await ctx.close();
+  });
+
   await browser.close();
   console.log(`\n${pass} passed, ${fail} failed`);
   process.exit(fail ? 1 : 0);
