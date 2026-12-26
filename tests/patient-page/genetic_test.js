@@ -93,16 +93,49 @@ const plain = s => s.replace(/\u00a0/g, ' ');
     await ctx.close();
   });
 
-  await test('6. inheritance: about 1 in 2, 1 in 4 when recessive', async () => {
+  await test('6. inheritance: about 1 in 2, 1 in 4 when recessive; 1 to 5 children, those already drawn kept', async () => {
     const { ctx, page } = await open('rare-transmission');
+    const kids = () => page.evaluate(() => [...document.querySelectorAll('#ctPicture svg text')].slice(2).map(t => t.textContent));
+    const tally = async () => plain(await page.textContent('#ctCount'));
     for (const [mode, share] of [['dominant', .5], ['recessive', .25], ['x', .5]]) {
       await page.click(`[data-value="${mode}"]`);
-      const [hit, drawn] = await page.evaluate(() => { for (let i = 0; i < 1500; i++) document.querySelector('[data-do="draw"]').click(); return document.getElementById('ctCount').textContent.match(/\d+/g).map(Number); });
-      assert.ok(drawn === 6004 && Math.abs(hit / drawn - share) < .04, `${mode}: ${hit} / ${drawn}`);
+      const mean = await page.evaluate(() => { let hit = 0; for (let i = 0; i < 1500; i++) { document.querySelector('[data-do="draw"]').click(); hit += +document.getElementById('ctCount').textContent.match(/\d+/)[0]; } return hit / 6000; });
+      assert.ok(Math.abs(mean - share) < .04, `${mode}: ${mean}`);
     }
+    await page.click('[data-value="dominant"]');
+    const four = await kids();
+    await page.click('[data-set="children"][data-value="5"]');
+    const five = await kids(), hit = five.filter(t => t === 'héritée').length;
+    assert.deepStrictEqual([four.length, five.length, five.slice(0, 4)], [4, 5, four]);
+    assert.strictEqual(await tally(), `Dans cette famille : ${hit} enfant${hit > 1 ? 's' : ''} sur 5 ${hit > 1 ? 'en ont hérité' : 'en a hérité'}`);
+    await page.click('[data-set="children"][data-value="1"]');
+    assert.deepStrictEqual(await kids(), five.slice(0, 1));
+    assert.strictEqual(await tally(), "Dans cette famille : l'enfant " + (five[0] === 'héritée' ? 'en a hérité' : "n'en a pas hérité"));
     await page.click('[data-value="denovo"]');
-    assert.strictEqual(await page.locator('[data-do="draw"]').count(), 0);
+    assert.deepStrictEqual([await kids(), await page.locator('[data-do="draw"]').count()], [['malade'], 0]);
     await ctx.close();
+  });
+
+  await test('6b. the names under the children do not run into each other, from 1 to 5 children, in both languages', async () => {
+    for (const lang of ['fr', 'eng']) {
+      const { ctx, page } = await open('rare-transmission', { lang });
+      const over = await page.evaluate(() => {
+        const click = s => document.querySelector(s).click(), found = [];
+        for (const mode of ['dominant', 'recessive', 'x', 'denovo']) for (let n = 1; n <= 5; n++) {
+          click(`[data-value="${mode}"]`); click(`[data-set="children"][data-value="${n}"]`);
+          const frame = document.querySelector('#ctPicture svg').getBoundingClientRect();
+          for (let i = 0; i < 20; i++) {
+            if (mode !== 'denovo') click('[data-do="draw"]');
+            const b = [...document.querySelectorAll('#ctPicture svg text')].filter(t => t.textContent).map(t => t.getBoundingClientRect());
+            if (b.some((x, i) => b.some((y, j) => i < j && x.left < y.right && y.left < x.right && x.top < y.bottom - 3 && y.top < x.bottom - 3))) found.push(mode + ' ' + n);
+            if (b.some(x => x.left < frame.left - 1 || x.right > frame.right + 1 || x.bottom > frame.bottom + 3)) found.push(mode + ' ' + n + ' out');
+          }
+        }
+        return [...new Set(found)];
+      });
+      assert.deepStrictEqual(over, [], lang);
+      await ctx.close();
+    }
   });
 
   await test('7. my choices, an adult: the questions of the form, in turn, and what to tell the doctor', async () => {
@@ -155,7 +188,7 @@ const plain = s => s.replace(/\u00a0/g, ' ');
       await page.goto(url + '#' + p);
       await page.evaluate(() => window.dispatchEvent(new Event('beforeprint')));
       const text = plain(await page.textContent('#ctPaper'));
-      const T = TEXT.fr, wanted = [T.dna.title, T.results.titles[p], T.choices.title, T.choices.which, T.choices.tellWhy, T.scope, ...(p === 'rare' ? Object.values(T.rare.exams).map(e => e.sees) : [T.cancer.title, T.test[p].title])];
+      const T = TEXT.fr, wanted = [...T.dna.levels.slice(1).map(l => l[2]), T.results.titles[p], T.choices.title, T.choices.which, T.choices.tellWhy, T.scope, ...(p === 'rare' ? Object.values(T.rare.exams).map(e => e.sees) : [T.cancer.title, T.test[p].title])];
       wanted.forEach(w => assert.ok(text.includes(w), p + ': ' + w));
       assert.ok(!/undefined|NaN/.test(text) && !await page.locator('#ctPaper button').count(), p);
       await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));

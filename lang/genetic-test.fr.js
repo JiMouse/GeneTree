@@ -16,33 +16,34 @@ GENETIC_TEST_TEXT.fr = {
 		title: 'Continuer sur mon téléphone', text: "Ouvrez l'appareil photo du téléphone et visez ce carré. La page s'ouvre au début, sans aucune information sur vous.",
 		alt: "QR code de l'adresse écrite dessous", close: 'Fermer'
 	},
-	screens: { dna: "L'ADN", cancer: 'Cancer et hérédité', rare: 'Maladies rares', transmission: 'La transmission', test: 'Le test', results: 'Les résultats', choices: 'Mes choix' },
+	screens: { dna: "L'ADN", cancer: 'Cancer et hérédité', rare: 'Maladies rares', transmission: 'La transmission', test: "L'analyse", results: 'Les résultats', choices: 'Mes choix' },
 
 	start: {
 		lead: "Quelques écrans pour comprendre ce que l'on cherche, ce que le résultat peut dire, et ce que vous pouvez choisir.",
 		paths: {
-			onco: ['Un cancer, chez moi ou dans ma famille', 'Je suis la première personne testée'],
-			family: ['Une variation est déjà connue dans ma famille', "On cherche si je l'ai reçue"],
-			rare: ['Une maladie rare', 'Pour moi ou pour mon enfant']
+			onco: ['Suspicion de prédisposition génétique au cancer', 'Je suis la première personne testée dans ma famille'],
+			rare: ['Suspicion de maladie génétique rare', 'Pour moi ou pour mon enfant'],
+			family: ["Recherche d'une variation génétique familiale", "Une variation a été identifiée dans ma famille : on cherche si j'en ai hérité"]
 		},
 		kept: "Rien de ce que vous touchez ici n'est enregistré.",
 		cells: 'vos cellules', dna: "l'ADN qu'elles contiennent", variant: 'une variation',
-		caption: 'Le test lit votre ADN et y cherche une variation qui peut compter pour votre santé.',
+		caption: "Le principe d'un test génétique est d'analyser une partie de votre ADN et de vérifier la présence ou l'absence d'une variation qui peut avoir un impact sur votre santé.",
 		alt: "Dans chaque cellule du corps se trouve l'ADN. Le test y cherche une variation."
 	},
 
 	dna: {
-		title: "L'ADN est un texte que chaque cellule sait lire",
+		// [bouton, titre, texte]
 		levels: [
-			['Le corps', 'Notre corps est fait de milliers de milliards de cellules.'],
-			['La cellule', "Presque chaque cellule a un noyau. C'est là que se trouve l'ADN."],
-			['Le chromosome', "L'ADN est rangé en 46 chromosomes : 23 reçus de la mère, 23 reçus du père."],
-			['Le gène', "Un gène est un passage de l'ADN qui donne une instruction à la cellule. Nous en avons environ 20 000, chacun en deux copies le plus souvent."],
-			['Les lettres', "L'ADN s'écrit avec quatre lettres : A, T, G, C. Une variation est une différence dans ce texte."]
+			['Le corps', 'Notre corps est constitué de cellules', 'Il en compte des milliers de milliards.'],
+			['La cellule', "Au sein de chaque cellule vivante, il y a de l'ADN", "Presque chaque cellule a un noyau. C'est là que se trouve l'ADN."],
+			["L'ADN", "L'ADN est le support de l'information génétique", "C'est un très long filament, comme un texte que la cellule sait lire."],
+			['Le chromosome', "L'ADN est condensé sous forme de chromosomes, hérités de chacun des parents", 'Nous en avons 46 : 23 hérités de la mère, 23 hérités du père.'],
+			['Le gène', "Le gène est l'unité fonctionnelle : un gène = une fonction", "Un gène est un segment de l'ADN qui donne une instruction à la cellule. Nous en avons environ 20 000, chacun en deux copies le plus souvent."],
+			['Les lettres', "Une variation est une différence dans le texte de l'ADN", "L'ADN s'écrit avec quatre lettres : A, T, G, C. Ici, une seule a changé."]
 		],
-		zoom: 'Zoomer encore', mother: 'reçu de la mère', father: 'reçu du père', same: 'même gène', gene: 'un gène', usual: 'Texte habituel', changed: 'Avec une variation',
+		zoom: 'Zoomer encore', mother: 'hérité de la mère', father: 'hérité du père', same: 'même gène', gene: 'un gène', usual: 'Texte habituel', changed: 'Avec une variation',
 		examples: [['poisson', 'poison', 'Une lettre en moins, et le sens change.'], ['clé', 'clef', 'Le mot change, le sens reste le même.']],
-		end: 'Nous avons tous des millions de variations. La plupart ne changent rien. Quelques-unes peuvent provoquer une maladie ou en augmenter le risque.'
+		end: "Nous avons tous des millions de variations. La plupart n'ont pas d'impact. Quelques-unes peuvent provoquer une maladie ou en augmenter le risque."
 	},
 
 	cancer: {
@@ -50,23 +51,22 @@ GENETIC_TEST_TEXT.fr = {
 		alt: 'Sur 100 cancers, 5 à 10 sont liés à une altération héréditaire',
 		caption: '<b>100 cancers.</b> Entre <b class="v">5 et 10</b> sont liés à une altération génétique héréditaire (estimation de l\'INCa).',
 		lead: 'Le plus souvent, un cancer vient de variations apparues au cours de la vie, dans quelques cellules seulement. Elles ne se transmettent pas aux enfants.',
-		text: ['Dans certaines familles, une variation est présente dès la naissance, dans toutes les cellules. Elle augmente le risque de certains cancers. On parle de <b>prédisposition</b>.',
-			"<b>Une prédisposition n'est pas une maladie.</b> Certaines personnes qui l'ont n'auront jamais de cancer."],
+		text: ['Dans certaines familles, une variation est présente dès la naissance, dans toutes les cellules. Elle augmente le risque de certains cancers. On parle de <b>prédisposition</b>.'],
 		more: "Qu'est-ce qui fait penser à une prédisposition ?",
 		signs: ['Plusieurs cancers du même type, ou de types liés, du même côté de la famille', "Un cancer à un âge plus jeune que d'habitude", 'Plusieurs cancers chez la même personne', 'Certains types de cancer particuliers']
 	},
 
 	rare: {
 		title: 'Quatre examens, du plus précis au plus large',
-		caption: "Voici vos chromosomes, où l'ADN est rangé.", spot: 'La loupe montre le seul endroit lu.', wide: "En bleu soutenu, ce que l'examen lit.",
+		caption: "Voici vos chromosomes, qui correspondent à l'ADN sous sa forme condensée.", spot: 'La loupe montre le seul endroit analysé.', wide: "En bleu soutenu, ce que l'examen analyse.",
 		simplified: 'Dessin simplifié : une seule copie de chaque chromosome, tailles grossies.',
-		alt: "Les chromosomes, avec la partie lue par l'examen en couleur", missing: 'morceau manquant', letter: 'une lettre changée',
+		alt: "Les chromosomes, avec la partie analysée par l'examen en couleur", missing: 'morceau manquant', letter: 'une lettre changée',
 		sees: 'Il voit', misses: 'Il voit mal', incidental: 'Résultat incident',
 		exams: {
-			target: { name: 'Test ciblé', lead: 'On relit une seule phrase, là où on pense trouver la réponse.', sees: 'Un gène précis, choisi selon les signes ou une variation déjà connue dans la famille.', misses: "Tout le reste. Un résultat normal n'écarte pas une autre cause.", incidental: 'Très rare' },
+			target: { name: 'Test ciblé', lead: 'On relit une seule phrase, là où on pense trouver la réponse.', sees: 'Un gène précis, choisi selon les signes ou une variation déjà identifiée dans la famille.', misses: "Tout le reste. Un résultat normal n'écarte pas une autre cause.", incidental: 'Très rare' },
 			array: { name: 'ACPA', lead: "On vérifie qu'aucune page ne manque et qu'aucune n'est en double.", sees: "Les morceaux de chromosome perdus ou en trop, sur tous les chromosomes. Souvent proposée en premier en cas de trouble du neurodéveloppement, d'épilepsie associée ou de plusieurs malformations.", misses: 'Une lettre changée, les répétitions de FMR1, un échange de morceaux sans perte.', incidental: 'Possible' },
 			exome: { name: 'Exome clinique', lead: "On lit les gènes, surtout ceux déjà reliés à des maladies, mais pas ce qu'il y a entre eux.", sees: "Les lettres changées dans la partie codante des gènes. C'est environ 1 % du génome, mais la plupart des variations connues des maladies rares s'y trouvent.", misses: 'Les régions entre les gènes, les répétitions comme FMR1, certains petits morceaux perdus.', incidental: 'Possible' },
-			genome: { name: 'Génome', lead: 'On lit presque tout le livre : plus de 3 milliards de lettres.', sees: 'Les gènes, les régions entre les gènes et beaucoup de morceaux perdus ou en trop. En France, il est proposé dans des situations définies.', misses: 'On lit presque tout, mais on ne sait pas encore tout interpréter. Certaines zones restent difficiles à lire.', incidental: 'Possible' }
+			genome: { name: 'Génome', lead: 'On lit presque tout le livre : plus de 3 milliards de lettres.', sees: 'Les gènes, les régions entre les gènes et beaucoup de morceaux perdus ou en trop. En France, il est proposé dans des situations définies.', misses: "La majorité de l'ADN est séquencée, mais l'analyse est complexe et jamais définitive. Certaines zones restent difficiles à lire.", incidental: 'Possible' }
 		},
 		genes: {
 			FMR1: ["Syndrome de l'X fragile", "On compte les répétitions du motif CGG : habituellement moins de 55. Entre 55 et 200, on parle de prémutation : elle peut s'allonger à la génération suivante et avoir ses propres effets sur la santé. Au-delà de 200, c'est la mutation complète."],
@@ -80,18 +80,18 @@ GENETIC_TEST_TEXT.fr = {
 	transmission: {
 		alt: 'Arbre : deux parents et quatre enfants', father: 'père', mother: 'mère',
 		modes: {
-			dominant: { name: 'Dominante', title: 'Un risque sur deux à chaque enfant', lead: "Chaque parent donne une seule de ses deux copies. L'enfant reçoit donc la copie modifiée, ou l'autre, comme à pile ou face." },
-			recessive: { name: 'Récessive', title: 'Un risque sur quatre à chaque grossesse', lead: "Chaque parent a une copie modifiée et n'est pas malade. L'enfant est malade s'il reçoit les deux." },
-			x: { name: "Liée à l'X", title: "Le risque dépend du sexe de l'enfant", lead: "La mère a une copie modifiée sur l'un de ses deux X. Un garçon qui la reçoit est en général malade, car il n'a qu'un X. Une fille peut avoir des signes, souvent plus légers." },
+			dominant: { name: 'Dominante', title: 'Un risque sur deux à chaque enfant', lead: "Chaque parent donne une seule de ses deux copies. L'enfant hérite donc de la copie modifiée, ou de l'autre, comme à pile ou face." },
+			recessive: { name: 'Récessive', title: 'Un risque sur quatre à chaque grossesse', lead: "Chaque parent a une copie modifiée et n'est pas malade. L'enfant est malade s'il hérite des deux." },
+			x: { name: "Liée à l'X", title: "Le risque dépend du sexe de l'enfant", lead: "La mère a une copie modifiée sur l'un de ses deux X. Un garçon qui en hérite est en général malade, car il n'a qu'un X. Une fille peut avoir des signes, souvent plus légers." },
 			denovo: { name: 'Nouvelle variation', title: 'Parfois, la variation est nouvelle', lead: 'Elle est apparue par hasard, sans que les parents aient fait quoi que ce soit. Le risque pour une autre grossesse est faible, mais pas nul.' }
 		},
-		states: { got: 'reçue', not: 'non reçue', ill: 'malade', carrierM: 'porteur sain', carrierF: 'porteuse', none: 'non porteur' },
-		draw: 'Tirer une autre famille',
-		count: { got: ["{n} enfant sur {t} l'a reçue", "{n} enfants sur {t} l'ont reçue"], ill: ['{n} enfant sur {t} est malade', '{n} enfants sur {t} sont malades'] },
+		states: { got: 'héritée', not: 'non héritée', ill: 'malade', carrierM: 'porteur sain', carrierF: 'porteuse', none: 'non porteur' },
+		draw: 'Nouvelle famille', children: 'Enfants :', childrenLabel: "Nombre d'enfants", inThis: 'Dans cette famille :',
+		one: { got: ["l'enfant n'en a pas hérité", "l'enfant en a hérité"], ill: ["l'enfant n'est pas malade", "l'enfant est malade"] },
+		count: { got: ['{n} enfant sur {t} en a hérité', '{n} enfants sur {t} en ont hérité'], ill: ['{n} enfant sur {t} est malade', '{n} enfants sur {t} sont malades'] },
 		both: "Le père peut transmettre autant que la mère, même pour un risque de cancer du sein ou de l'ovaire.", bothRare: 'Le père peut transmettre autant que la mère.',
-		fromMother: 'Variation chez la mère', fromFather: 'Variation chez le père',
-		chance: "Le hasard recommence à zéro pour chaque enfant. Avoir déjà un enfant qui l'a reçue ne change rien pour le suivant.",
-		notIll: "<b>La recevoir ne veut pas dire tomber malade.</b> Ne pas l'avoir reçue veut dire qu'on ne peut pas la transmettre.",
+		fromMother: 'Variation présente chez la mère', fromFather: 'Variation présente chez le père',
+		chance: "Avoir déjà un enfant qui l'a héritée ne change pas le risque de l'enfant suivant.",
 		varies: "Les signes peuvent être très différents d'une personne à l'autre, même dans une famille.",
 		fragileX: "L'X fragile (FMR1) suit des règles particulières, car la répétition peut s'allonger d'une génération à l'autre."
 	},
@@ -99,15 +99,15 @@ GENETIC_TEST_TEXT.fr = {
 	test: {
 		run: 'Lancer la lecture', again: 'Relire',
 		onco: {
-			title: 'Une prise de sang, plusieurs gènes lus en même temps', caption: 'Exemple de panel. La liste dépend de votre histoire.',
-			lead: 'Le laboratoire lit un <b>panel</b> : les gènes dont on sait qu\'ils comptent pour votre situation.',
-			steps: ['Consultation : votre histoire, votre arbre, vos questions', 'Votre accord écrit, puis la prise de sang', 'Lecture des gènes, puis interprétation', 'Résultat expliqué en consultation'],
-			end: "Le délai se compte souvent en mois. Il peut être plus court si un traitement en dépend. Votre médecin vous dira ce qu'il en est."
+			title: 'Une prise de sang, plusieurs gènes lus en même temps', caption: "Exemple de panel. La liste des gènes analysés dépend de l'analyse prescrite.",
+			lead: "Un biologiste du laboratoire de génétique analyse un gène ou un ensemble de gènes (<b>panel</b>) dont on sait qu'ils comptent pour votre situation.",
+			steps: ["Consultation : votre histoire personnelle et familiale, votre arbre, le principe et l'explication de l'analyse génétique, vos questions", 'Votre accord écrit, puis la prise de sang', 'Séquençage des gènes, puis interprétation', 'Résultat restitué et expliqué en consultation'],
+			end: 'Le délai se compte souvent en mois.'
 		},
 		family: {
 			title: 'On cherche une seule variation, celle de la famille', caption: 'Exemple : la variation de la famille est dans BRCA2.',
-			lead: "On sait déjà où regarder. La réponse est donc claire dans presque tous les cas : vous l'avez reçue, ou non.",
-			steps: ['Consultation : vous décidez, en prenant votre temps', 'Prélèvement, parfois répété pour confirmer', "Lecture du passage précis de l'ADN", 'Résultat expliqué en consultation'],
+			lead: "On sait déjà où regarder. La réponse est donc claire dans presque tous les cas : vous en avez hérité, ou non.",
+			steps: ['Consultation : vous décidez, en prenant votre temps', 'Prélèvement, parfois répété pour confirmer', "Lecture du segment précis de l'ADN", 'Résultat restitué et expliqué en consultation'],
 			end: 'Rien ne presse. Vous pouvez en parler avec un psychologue, avant ou après.'
 		}
 	},
@@ -117,18 +117,18 @@ GENETIC_TEST_TEXT.fr = {
 		me: 'Pour moi', meOrChild: 'Pour moi ou mon enfant', family: 'Pour ma famille',
 		titles: { onco: 'Trois réponses possibles', family: 'Une réponse claire, et le droit de ne pas savoir', rare: 'Trois réponses possibles' },
 		onco: {
-			found: ['Une variation responsable est trouvée', "Elle augmente le risque de certains cancers. Ce n'est pas un diagnostic de cancer.", 'Un suivi adapté vous est proposé, et parfois des mesures de prévention ou un traitement.', 'Vos proches peuvent faire un test ciblé. Pour les enfants, en général une fois majeurs.'],
-			none: ["Rien n'est trouvé", "Aucune explication dans les gènes lus. Cela n'exclut pas tout à fait une prédisposition.", 'Votre suivi dépend de votre histoire personnelle et familiale.', 'Pas de test ciblé possible. Une surveillance peut quand même leur être conseillée.'],
+			found: ['Une variation responsable est trouvée', "Elle augmente le risque de certains cancers.", 'Un suivi adapté vous est proposé, et parfois des mesures de prévention ou un traitement.', 'Vos proches peuvent faire un test ciblé.'],
+			none: ["Aucune variation responsable n'est identifiée", "Cela n'exclut pas tout à fait une prédisposition.", 'Votre suivi dépend de votre histoire personnelle et familiale.', 'Pas de test ciblé possible. Une surveillance peut quand même leur être conseillée.'],
 			unsure: ['Une variation de signification incertaine', 'On voit une différence, mais on ne sait pas encore si elle a un effet.', 'On ne change pas votre suivi pour elle seule. Son interprétation peut évoluer.', 'Elle ne sert pas à décider du suivi de vos proches. On peut parfois les étudier pour mieux la comprendre.']
 		},
 		familyKnown: {
-			none: ["Je ne l'ai pas reçue", "La variation de la famille n'est pas présente chez vous.", 'En général, votre risque est celui de tout le monde. Vous gardez les dépistages habituels.', 'Vous ne pouvez pas la transmettre à vos enfants.'],
-			found: ["Je l'ai reçue", "Votre risque de certains cancers est augmenté. Vous n'êtes pas malade pour autant.", 'Un suivi et des mesures de prévention vous sont proposés, selon le gène et votre âge.', "Chacun de vos enfants a un risque sur deux de l'avoir reçue. Le test leur est en général proposé une fois majeurs."],
+			none: ["Je n'en ai pas hérité", "La variation de la famille n'est pas présente chez vous.", 'En général, votre risque est celui de tout le monde. Vous gardez les dépistages habituels.', 'Vous ne pouvez pas la transmettre à vos enfants.'],
+			found: ["J'en ai hérité", "Votre risque de certains cancers est augmenté. Vous n'êtes pas malade pour autant.", 'Un suivi et des mesures de prévention vous sont proposés, selon le gène et votre âge.', "Chacun de vos enfants a un risque sur deux d'en avoir hérité. Le test leur est en général proposé une fois majeurs."],
 			unsure: ['Je préfère ne pas savoir', 'Vous pouvez renoncer au test, ou au résultat, même après la prise de sang.', "Vous pourrez changer d'avis plus tard. Une surveillance peut être discutée en attendant.", 'Vos proches gardent leur propre liberté de choix.']
 		},
 		rare: {
 			found: ['La cause est trouvée', 'Une variation explique probablement la maladie. On peut lui donner un nom.', "Cela peut guider le suivi, éviter d'autres examens et, parfois, ouvrir un traitement.", "On peut préciser le risque pour les frères et sœurs et pour un projet d'enfant."],
-			none: ["Rien n'est trouvé", "On n'explique pas la maladie aujourd'hui. Une cause génétique reste possible.", 'Le suivi continue. Un autre examen, ou une nouvelle lecture des données plus tard, peut apporter une réponse.', 'Le risque pour une autre grossesse se discute en consultation.'],
+			none: ["Aucune variation responsable n'est identifiée", "On n'explique pas la maladie aujourd'hui. Une cause génétique reste possible.", 'Le suivi continue. Un autre examen, ou une nouvelle lecture des données plus tard, peut apporter une réponse.', 'Le risque pour une autre grossesse se discute en consultation.'],
 			unsure: ['Une variation de signification incertaine', 'On voit une différence, mais on ne sait pas si elle cause la maladie.', "D'autres examens peuvent aider. Son interprétation peut évoluer avec le temps.", "Tester les parents, parfois d'autres proches, aide souvent à trancher."]
 		}
 	},
@@ -136,7 +136,7 @@ GENETIC_TEST_TEXT.fr = {
 	// suit les modèles de l'arrêté du 26 octobre 2026 (majeur ; mineur)
 	choices: {
 		title: 'Je réfléchis à mes choix',
-		intro: "Il n'y a pas de bonne réponse. Ces questions suivent le formulaire officiel, que vous signerez à part avec votre médecin.",
+		intro: "Ces questions suivent le formulaire officiel, que vous signerez à part avec votre médecin.",
 		yes: 'Oui', no: 'Non',
 		who: ["Pour qui est l'examen ?", 'Pour moi', 'Pour mon enfant'],
 		exam: ["Est-ce que j'accepte l'examen ?", "Est-ce que j'accepte l'examen pour mon enfant ?", 'Je veux réfléchir'],

@@ -16,7 +16,7 @@ The tests drive the patient interface (`docs/patient.html`) in a real browser, t
 
 ## 4. Information for the patient (`genetic_test.js`)
 
-12 tests of `docs/genetic-test.html`: the same texts in French and in English, the QR codes, every screen of the three situations at the width of a computer and of a phone (no error, nothing wider than the page, nothing missing), the title before the drawing on a phone, the share of children drawn, the questions of the consent form for an adult and for a child, nothing kept in the browser but the language and no request to another site, the consultation mode, the keyboard, the A4 print, the box of the home page.
+13 tests of `docs/genetic-test.html`: the same texts in French and in English, the QR codes, every screen of the three situations at the width of a computer and of a phone (no error, nothing wider than the page, nothing missing), the title before the drawing on a phone, the share of children drawn, their number (1 to 5) and their labels, the questions of the consent form for an adult and for a child, nothing kept in the browser but the language and no request to another site, the consultation mode, the keyboard, the A4 print, the box of the home page.
 
 ## Run
 

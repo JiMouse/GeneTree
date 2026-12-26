@@ -14,33 +14,34 @@ GENETIC_TEST_TEXT.en = {
 		title: 'Continue on my phone', text: 'Open the camera of the phone and point it at this square. The page opens at the beginning, with no information about you.',
 		alt: 'QR code of the address written below', close: 'Close'
 	},
-	screens: { dna: 'DNA', cancer: 'Cancer and heredity', rare: 'Rare diseases', transmission: 'Inheritance', test: 'The test', results: 'The results', choices: 'My choices' },
+	screens: { dna: 'DNA', cancer: 'Cancer and heredity', rare: 'Rare diseases', transmission: 'Inheritance', test: 'The analysis', results: 'The results', choices: 'My choices' },
 
 	start: {
 		lead: 'A few screens to understand what is looked for, what the result can say, and what you can choose.',
 		paths: {
-			onco: ['A cancer, in me or in my family', 'I am the first person tested'],
-			family: ['A variant is already known in my family', 'We look for whether I inherited it'],
-			rare: ['A rare disease', 'For me or for my child']
+			onco: ['Suspected genetic predisposition to cancer', 'I am the first person tested in my family'],
+			rare: ['Suspected rare genetic disease', 'For me or for my child'],
+			family: ['Search for a family genetic variant', 'A variant was identified in my family: the test shows whether I inherited it']
 		},
 		kept: 'Nothing you touch here is saved.',
 		cells: 'your cells', dna: 'the DNA they contain', variant: 'a variant',
-		caption: 'The test reads your DNA and looks for a variant that may matter for your health.',
+		caption: 'The principle of a genetic test is to analyse a part of your DNA and to check whether a variant that may affect your health is present or absent.',
 		alt: 'Every cell of the body contains DNA. The test looks for a variant in it.'
 	},
 
 	dna: {
-		title: 'DNA is a text that every cell can read',
+		// [button, title, text]
 		levels: [
-			['The body', 'Our body is made of trillions of cells.'],
-			['The cell', 'Almost every cell has a nucleus. This is where the DNA is.'],
-			['The chromosome', 'DNA is packed into 46 chromosomes: 23 from the mother, 23 from the father.'],
-			['The gene', 'A gene is a passage of DNA that gives the cell an instruction. We have about 20,000 of them, most in two copies.'],
-			['The letters', 'DNA is written with four letters: A, T, G, C. A variant is a difference in this text.']
+			['The body', 'Our body is made of cells', 'There are trillions of them.'],
+			['The cell', 'Inside every living cell, there is DNA', 'Almost every cell has a nucleus. This is where the DNA is.'],
+			['DNA', 'DNA carries the genetic information', 'It is a very long thread, like a text that the cell can read.'],
+			['The chromosome', 'DNA is condensed into chromosomes, inherited from each parent', 'We have 46 of them: 23 inherited from the mother, 23 inherited from the father.'],
+			['The gene', 'The gene is the functional unit: one gene = one function', 'A gene is a segment of DNA that gives the cell an instruction. We have about 20,000 of them, most in two copies.'],
+			['The letters', 'A variant is a difference in the text of DNA', 'DNA is written with four letters: A, T, G, C. Here, only one has changed.']
 		],
 		zoom: 'Zoom in', mother: 'from the mother', father: 'from the father', same: 'same gene', gene: 'a gene', usual: 'Usual text', changed: 'With a variant',
 		examples: [['cold', 'gold', 'One letter changes, and so does the meaning.'], ['grey', 'gray', 'The word changes, the meaning stays the same.']],
-		end: 'We all have millions of variants. Most of them change nothing. A few can cause a disease or increase its risk.'
+		end: 'We all have millions of variants. Most of them have no impact. A few can cause a disease or increase its risk.'
 	},
 
 	cancer: {
@@ -48,23 +49,22 @@ GENETIC_TEST_TEXT.en = {
 		alt: 'Out of 100 cancers, 5 to 10 are linked to a hereditary alteration',
 		caption: '<b>100 cancers.</b> Between <b class="v">5 and 10</b> are linked to a hereditary genetic alteration (estimate of the French National Cancer Institute, INCa).',
 		lead: 'Most often, a cancer comes from variants that appeared during life, in a few cells only. They are not passed on to children.',
-		text: ['In some families, a variant is present from birth, in every cell. It increases the risk of certain cancers. This is called a <b>predisposition</b>.',
-			'<b>A predisposition is not a disease.</b> Some people who have one will never have cancer.'],
+		text: ['In some families, a variant is present from birth, in every cell. It increases the risk of certain cancers. This is called a <b>predisposition</b>.'],
 		more: 'What suggests a predisposition?',
 		signs: ['Several cancers of the same type, or of related types, on the same side of the family', 'A cancer at a younger age than usual', 'Several cancers in the same person', 'Some particular types of cancer']
 	},
 
 	rare: {
 		title: 'Four tests, from the most precise to the widest',
-		caption: 'These are your chromosomes, where DNA is packed.', spot: 'The magnifying glass shows the only place that is read.', wide: 'In strong blue, what the test reads.',
+		caption: 'These are your chromosomes, which are the DNA in its condensed form.', spot: 'The magnifying glass shows the only place that is analysed.', wide: 'In strong blue, what the test analyses.',
 		simplified: 'Simplified drawing: a single copy of each chromosome, sizes enlarged.',
-		alt: 'The chromosomes, with the part read by the test in colour', missing: 'missing piece', letter: 'one letter changed',
+		alt: 'The chromosomes, with the part analysed by the test in colour', missing: 'missing piece', letter: 'one letter changed',
 		sees: 'It sees', misses: 'It sees poorly', incidental: 'Incidental finding',
 		exams: {
-			target: { name: 'Targeted test', lead: 'A single sentence is read again, where the answer is expected.', sees: 'One precise gene, chosen from the signs or from a variant already known in the family.', misses: 'Everything else. A normal result does not rule out another cause.', incidental: 'Very rare' },
+			target: { name: 'Targeted test', lead: 'A single sentence is read again, where the answer is expected.', sees: 'One precise gene, chosen from the signs or from a variant already identified in the family.', misses: 'Everything else. A normal result does not rule out another cause.', incidental: 'Very rare' },
 			array: { name: 'Microarray', lead: 'We check that no page is missing and that none is there twice.', sees: 'Pieces of chromosome lost or in excess, on every chromosome. Often offered first for a neurodevelopmental disorder, an associated epilepsy or several malformations.', misses: 'One letter changed, the FMR1 repeats, an exchange of pieces without loss.', incidental: 'Possible' },
 			exome: { name: 'Clinical exome', lead: 'The genes are read, above all those already linked to diseases, but not what lies between them.', sees: 'Letters changed in the coding part of the genes. This is about 1% of the genome, but most of the known variants of rare diseases are there.', misses: 'The regions between genes, repeats such as FMR1, some small lost pieces.', incidental: 'Possible' },
-			genome: { name: 'Genome', lead: 'Almost the whole book is read: more than 3 billion letters.', sees: 'The genes, the regions between genes and many pieces lost or in excess. In France, it is offered in defined situations.', misses: 'Almost everything is read, but not everything can be interpreted yet. Some regions remain hard to read.', incidental: 'Possible' }
+			genome: { name: 'Genome', lead: 'Almost the whole book is read: more than 3 billion letters.', sees: 'The genes, the regions between genes and many pieces lost or in excess. In France, it is offered in defined situations.', misses: 'Most of the DNA is sequenced, but the analysis is complex and never final. Some regions remain hard to read.', incidental: 'Possible' }
 		},
 		genes: {
 			FMR1: ['Fragile X syndrome', 'The repeats of the CGG motif are counted: usually fewer than 55. Between 55 and 200, it is called a premutation: it can get longer in the next generation and have effects of its own on health. Above 200, it is the full mutation.'],
@@ -78,18 +78,18 @@ GENETIC_TEST_TEXT.en = {
 	transmission: {
 		alt: 'Pedigree: two parents and four children', father: 'father', mother: 'mother',
 		modes: {
-			dominant: { name: 'Dominant', title: 'A one in two risk for each child', lead: 'Each parent gives only one of their two copies. So the child receives the changed copy, or the other one, like tossing a coin.' },
-			recessive: { name: 'Recessive', title: 'A one in four risk at each pregnancy', lead: 'Each parent has one changed copy and is not ill. The child is ill if both are received.' },
-			x: { name: 'X-linked', title: 'The risk depends on the sex of the child', lead: 'The mother has a changed copy on one of her two X chromosomes. A boy who receives it is usually ill, because he has only one X. A girl may have signs, often milder.' },
+			dominant: { name: 'Dominant', title: 'A one in two risk for each child', lead: 'Each parent gives only one of their two copies. So the child inherits the changed copy, or the other one, like tossing a coin.' },
+			recessive: { name: 'Recessive', title: 'A one in four risk at each pregnancy', lead: 'Each parent has one changed copy and is not ill. The child is ill if both are inherited.' },
+			x: { name: 'X-linked', title: 'The risk depends on the sex of the child', lead: 'The mother has a changed copy on one of her two X chromosomes. A boy who inherits it is usually ill, because he has only one X. A girl may have signs, often milder.' },
 			denovo: { name: 'New variant', title: 'Sometimes, the variant is new', lead: 'It appeared by chance, through nothing the parents did. The risk for another pregnancy is low, but not zero.' }
 		},
-		states: { got: 'inherited', not: 'not inherited', ill: 'ill', carrierM: 'healthy carrier', carrierF: 'carrier', none: 'not a carrier' },
-		draw: 'Draw another family',
+		states: { got: 'inherited', not: 'not inherited', ill: 'ill', carrierM: 'carrier', carrierF: 'carrier', none: 'not a carrier' },
+		draw: 'New family', children: 'Children:', childrenLabel: 'Number of children', inThis: 'In this family:',
+		one: { got: ['the child did not inherit it', 'the child inherited it'], ill: ['the child is not ill', 'the child is ill'] },
 		count: { got: ['{n} child out of {t} inherited it', '{n} children out of {t} inherited it'], ill: ['{n} child out of {t} is ill', '{n} children out of {t} are ill'] },
 		both: 'The father can pass it on as much as the mother, even for a risk of breast or ovarian cancer.', bothRare: 'The father can pass it on as much as the mother.',
-		fromMother: 'Variant in the mother', fromFather: 'Variant in the father',
-		chance: 'Chance starts again from zero for each child. Already having a child who inherited it changes nothing for the next one.',
-		notIll: '<b>Inheriting it does not mean becoming ill.</b> Not having inherited it means that you cannot pass it on.',
+		fromMother: 'Variant present in the mother', fromFather: 'Variant present in the father',
+		chance: 'Already having a child who inherited it does not change the risk of the next child.',
 		varies: 'The signs can be very different from one person to another, even within a family.',
 		fragileX: 'Fragile X (FMR1) follows rules of its own, because the repeat can get longer from one generation to the next.'
 	},
@@ -97,15 +97,15 @@ GENETIC_TEST_TEXT.en = {
 	test: {
 		run: 'Start reading', again: 'Read again',
 		onco: {
-			title: 'One blood sample, several genes read at the same time', caption: 'Example of a panel. The list depends on your history.',
-			lead: 'The laboratory reads a <b>panel</b>: the genes known to matter for your situation.',
-			steps: ['Consultation: your history, your pedigree, your questions', 'Your written consent, then the blood sample', 'The genes are read, then interpreted', 'The result is explained in a consultation'],
-			end: 'It often takes months. It can be faster if a treatment depends on it. Your doctor will tell you what to expect.'
+			title: 'One blood sample, several genes read at the same time', caption: 'Example of a panel. The list of genes analysed depends on the analysis prescribed.',
+			lead: 'A specialist of the genetics laboratory analyses a gene or a set of genes (<b>panel</b>) known to matter for your situation.',
+			steps: ['Consultation: your personal and family history, your pedigree, the principle of the genetic analysis and what it involves, your questions', 'Your written consent, then the blood sample', 'The genes are sequenced, then interpreted', 'The result is given and explained in a consultation'],
+			end: 'It often takes months.'
 		},
 		family: {
 			title: 'We look for a single variant, the one of the family', caption: 'Example: the variant of the family is in BRCA2.',
 			lead: 'We already know where to look. So the answer is clear in almost every case: you inherited it, or you did not.',
-			steps: ['Consultation: you decide, in your own time', 'Sample, sometimes repeated to confirm', 'The precise passage of DNA is read', 'The result is explained in a consultation'],
+			steps: ['Consultation: you decide, in your own time', 'Sample, sometimes repeated to confirm', 'The precise segment of DNA is read', 'The result is given and explained in a consultation'],
 			end: 'There is no hurry. You can talk about it with a psychologist, before or after.'
 		}
 	},
@@ -114,8 +114,8 @@ GENETIC_TEST_TEXT.en = {
 		me: 'For me', meOrChild: 'For me or my child', family: 'For my family',
 		titles: { onco: 'Three possible answers', family: 'A clear answer, and the right not to know', rare: 'Three possible answers' },
 		onco: {
-			found: ['A responsible variant is found', 'It increases the risk of certain cancers. It is not a diagnosis of cancer.', 'You are offered an adapted follow-up, and sometimes preventive measures or a treatment.', 'Your relatives can have a targeted test. For children, usually once they are adults.'],
-			none: ['Nothing is found', 'No explanation in the genes that were read. This does not fully rule out a predisposition.', 'Your follow-up depends on your personal and family history.', 'No targeted test is possible. Surveillance may still be advised for them.'],
+			found: ['A responsible variant is found', 'It increases the risk of certain cancers.', 'You are offered an adapted follow-up, and sometimes preventive measures or a treatment.', 'Your relatives can have a targeted test.'],
+			none: ['No responsible variant is identified', 'This does not fully rule out a predisposition.', 'Your follow-up depends on your personal and family history.', 'No targeted test is possible. Surveillance may still be advised for them.'],
 			unsure: ['A variant of uncertain significance', 'We see a difference, but we do not know yet whether it has an effect.', 'Your follow-up is not changed because of it alone. Its interpretation may change.', 'It is not used to decide on the follow-up of your relatives. They can sometimes be studied to understand it better.']
 		},
 		familyKnown: {
@@ -125,14 +125,14 @@ GENETIC_TEST_TEXT.en = {
 		},
 		rare: {
 			found: ['The cause is found', 'A variant probably explains the disease. It can be given a name.', 'This can guide the follow-up, avoid other tests and, sometimes, open the way to a treatment.', 'The risk can be specified for brothers and sisters and for a plan to have a child.'],
-			none: ['Nothing is found', 'The disease is not explained today. A genetic cause remains possible.', 'The follow-up goes on. Another test, or a new reading of the data later, may bring an answer.', 'The risk for another pregnancy is discussed in a consultation.'],
+			none: ['No responsible variant is identified', 'The disease is not explained today. A genetic cause remains possible.', 'The follow-up goes on. Another test, or a new reading of the data later, may bring an answer.', 'The risk for another pregnancy is discussed in a consultation.'],
 			unsure: ['A variant of uncertain significance', 'We see a difference, but we do not know whether it causes the disease.', 'Other tests can help. Its interpretation may change over time.', 'Testing the parents, sometimes other relatives, often helps to decide.']
 		}
 	},
 
 	choices: {
 		title: 'Thinking about my choices',
-		intro: 'There is no right answer. These questions follow the official French form, which you will sign separately with your doctor.',
+		intro: 'These questions follow the official French form, which you will sign separately with your doctor.',
 		yes: 'Yes', no: 'No',
 		who: ['Who is the test for?', 'For me', 'For my child'],
 		exam: ['Do I accept the test?', 'Do I accept the test for my child?', 'I want to think about it'],
