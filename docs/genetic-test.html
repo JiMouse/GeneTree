@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+	<title>GeneTree - Comprendre mon test génétique</title>
+	<link rel="icon" type="image/x-icon" href="/GeneTree/data/images/logo.png">
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width,initial-scale=1">
+	<meta name="author" content="Jean-Marie Ravel">
+	<meta name="description" content="GeneTree : l'ADN, la transmission, les tests génétiques, leurs résultats et le consentement, expliqués au patient pendant ou après la consultation.">
+	<!-- Information for the patient, during or after the consultation: nothing to fill in, nothing saved or sent.
+	     The screens are drawn by js/genetic-test.js; every text is in lang/genetic-test.fr.js and lang/genetic-test.eng.js.
+	     #onco, #family and #rare open a situation, #rare-results one of its screens. -->
+	<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; connect-src 'none'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self'; object-src 'none'; form-action 'none'; base-uri 'self'">
+
+	<link rel="stylesheet" type="text/css" href="../css/genetic-test.css">
+
+	<script src="../js/version.js"></script>
+	<script src="../js/site-footer.js"></script>
+	<script src="../lang/genetic-test.fr.js"></script>
+	<script src="../lang/genetic-test.eng.js"></script>
+	<script src="../js/genetic-test.js"></script>
+</head>
+
+<body>
+	<header class="ct-bar">
+		<a id="ctHome" href="/GeneTree/">GeneTree</a>
+		<span id="ctTitle"></span>
+		<div class="ct-tools">
+			<button type="button" id="ctChange"></button>
+			<button type="button" id="ctPhone"></button>
+			<button type="button" id="ctPrint"></button>
+			<button type="button" id="ctConsult" aria-pressed="false"></button>
+			<button type="button" id="ctLang"></button>
+		</div>
+	</header>
+	<nav id="ctNav"></nav>
+	<main id="ctStage"><section id="ctPicture"></section><section id="ctText"></section></main>
+	<div id="ctSteps"><button type="button" id="ctPrevious"></button><button type="button" id="ctNext" class="on"></button></div>
+	<aside id="ctAbout">
+		<p id="ctDraft"></p>
+		<p id="ctScope"></p>
+		<p><span id="ctSources"></span><span lang="fr"> :
+			<a href="https://cancer.fr/content/download/7140/file/FicheConsultOnco%202020.pdf?version=12" target="_blank" rel="noopener">INCa, La consultation d'oncogénétique (2020)</a> ·
+			<a href="https://has-sante.fr/jcms/p_3453213/fr/analyse-chromosomique-sur-puce-a-adn-acpa-en-contexte-postnatal" target="_blank" rel="noopener">HAS, ACPA en contexte postnatal (2023)</a> ·
+			<a href="https://www.has-sante.fr/upload/docs/application/pdf/2021-05/2021_02_04_pnds_x_fragile.pdf" target="_blank" rel="noopener">PNDS Syndrome de l'X fragile (2021)</a> ·
+			<a href="https://has-sante.fr/upload/docs/application/pdf/2021-11/synthese_mg_evaluation_diagnostique_et_prise_en_charge_des_affections_liees_ou_associees_a_cftr.pdf" target="_blank" rel="noopener">PNDS Affections liées à CFTR (2021)</a> ·
+			<a href="https://pfmg2025.aviesan.fr/wp-content/uploads/2020/06/Note-info-constit-_juin-2020.pdf" target="_blank" rel="noopener">Plan France Médecine Génomique, note d'information (2020)</a> ·
+			arrêté du 26 octobre 2026 relatif au consentement (JO du 28 octobre 2026)</span></p>
+	</aside>
+	<footer class="gt-footer" data-gt-footer></footer>
+
+	<dialog id="ctPhoneBox" aria-labelledby="ctPhoneTitle">
+		<h2 id="ctPhoneTitle"></h2>
+		<p id="ctPhoneText"></p>
+		<img id="ctPhoneCode" width="260" height="260" alt="">
+		<p><a id="ctPhoneAddress"></a></p>
+		<button type="button" id="ctPhoneClose" class="on"></button>
+	</dialog>
+	<!-- the whole situation on paper, written just before printing -->
+	<div id="ctPaper" aria-hidden="true"></div>
+</body>
+
+</html>
