@@ -170,6 +170,29 @@ const button = (page, box, n) => page.evaluate(([box, n]) => $(box).closest('.ui
     assert.deepStrictEqual(born, ['1950 ', '1950 28/02/1950']);
   });
 
+  await test('18. alcohol: standard drinks of 10 g, a pint is two; grams per day in the CanRisk file', 'fr', async (page) => {
+    const drink = async (typed) => {
+      await page.evaluate(() => { openPersonInfoById('1'); $('#alcohol').val('Y').change(); });
+      for (const id of Object.keys(typed)) await page.fill('#' + id, typed[id]);
+      const said = await page.textContent('#alcohol_total');
+      await button(page, '#alcohol_div', 0);
+      const open = await page.isVisible('#alcohol_div'), missing = await page.textContent('#alcohol_total');
+      if (open) await button(page, '#alcohol_div', 1);
+      await button(page, '#supp_info', 0);
+      const file = await page.evaluate(() => (get_pedigree(gtHistory.current(opts)).match(/##alcohol=(.*)/) || [])[1]);
+      return [open ? missing : said, file];
+    };
+    await load(page, family());
+    assert.deepStrictEqual(await drink({}), ['Indiquez un nombre de verres, ou 0.', undefined], 'nothing typed is not "no alcohol"');
+    assert.deepStrictEqual(await drink({ wine: '1' }), ["10 g d'alcool par jour (transmis à CanRisk)", '10']);
+    assert.deepStrictEqual(await drink({}), ["10 g d'alcool par jour (transmis à CanRisk)", '10'], 'nothing typed: kept');
+    assert.deepStrictEqual(await drink({ wine: '0.14', beer: '0.14', shots: '0.14' }), ["4,2 g d'alcool par jour (transmis à CanRisk)", '4.2']);
+    assert.deepStrictEqual(await drink({ pint: '1', beer: '1' }), ["30 g d'alcool par jour (transmis à CanRisk)", '30']);
+    assert.deepStrictEqual(await drink({ wine: '0' }), ["0 g d'alcool par jour (transmis à CanRisk)", '0']);
+    const written = await page.evaluate(() => ['12,5', '6.54869916408378', 'beaucoup', -1].map(v => (get_pedigree([{ name: '1', sex: 'F', proband: true, display_name: 'x', age: '40', yob: '1986', alcohol: v }]).match(/##alcohol=(.*)/) || [])[1]));
+    assert.deepStrictEqual(written, ['12.5', '6.54869916408378', undefined, undefined]);
+  });
+
   await browser.close();
   console.log(pass + ' passed, ' + fail + ' failed');
   process.exit(fail ? 1 : 0);

@@ -439,7 +439,22 @@ $(document).ready(function(){
 		} else delete obj[index]['oc_use'];
 	});
 
-	// alcohol
+	// alcohol: CanRisk takes grams of pure alcohol per day. The French standard drink is 10 g (10 cl of wine at 12°, 25 cl of
+	// beer at 5°, 3 cl of spirits at 40°: Santé publique France); a pint, 50 cl of beer, is two of them.
+	const STANDARD_DRINK = 10, DRINKS = {wine: 1, pint: 2, beer: 1, shots: 1};
+	// the grams per day of the drinks typed, null when nothing is typed
+	function alcoholGrams() {
+		let typed = Object.keys(DRINKS).map(function(id) { return [DRINKS[id], parseFloat($('#' + id).val())]; }).filter(function(d) { return d[1] >= 0; });
+		if(!typed.length) return null;
+		return Math.round(10*STANDARD_DRINK*typed.reduce(function(sum, d) { return sum + d[0]*d[1]; }, 0))/10;
+	}
+	// under the drinks: the grams given to CanRisk, those recorded while nothing is typed
+	function showGrams() {
+		let grams = alcoholGrams(), kept = obj && obj[index] ? parseFloat(obj[index]['alcohol']) : NaN;
+		if(grams === null && kept >= 0) grams = Math.round(10*kept)/10;
+		$('#alcohol_total').text(grams === null ? '' : lang.alcohol_total.replace('{g}', window.GT_LANG === 'eng' ? grams : String(grams).replace('.', ',')));
+	}
+	$('#alcohol_div input').attr('step', 'any').css('width', '100%').on('input', showGrams);
 	dialogAlcohol = $("#alcohol_div").dialog({
 		autoOpen: false,
 		classes: {
@@ -451,24 +466,14 @@ $(document).ready(function(){
 			"ui-dialog-buttonpane": "custom-background"
 		},
 		width: ($(window).width() > 400 ? 400 : $(window).width()- 30),
-		height: 340,
+		height: 390,
 		modal: true,
-		open: function() { boxInLanguage(this, lang.alcohol_title); },
+		open: function() { boxInLanguage(this, lang.alcohol_title); $('#alcohol_div input').val(''); showGrams(); },
 		buttons: boxButtons(function() {
-				alcohol=0;
-				let wine = $("#wine").prop("value");
-				if(!isNaN(wine)) alcohol += wine*(15.40)
-
-				let pint = $("#pint").prop("value");
-				if(!isNaN(pint)) alcohol += pint*(15.40)
-
-				let beer = $("#beer").prop("value");
-				if(!isNaN(beer)) alcohol += beer*(15.40)
-
-				let shots = $("#shots").prop("value");
-				if(!isNaN(shots)) alcohol += shots*(15.40)
-
-				obj[index]['alcohol']=alcohol;
+				let grams = alcoholGrams(), before = obj[index]['alcohol'];
+				if(grams !== null) alcohol = obj[index]['alcohol'] = grams;
+				// nothing typed: what was recorded is kept; with nothing recorded, an empty box is not "no alcohol"
+				else if(before === undefined || before === null || before === '') { $('#alcohol_total').text(lang.alcohol_missing); return; }
 				$( this ).dialog( "close" );
 		}),
 		// closed without saving: what was recorded before is kept, and shown again

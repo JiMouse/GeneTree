@@ -329,11 +329,11 @@ var lang = {
     reset_txt:"Reset",
 
     // Alcohol
-    alcohol_cons: "On average, how many drinks do you have per day?",
-    wine_txt: "Wine glass",
-    pint_txt:"Pint",
-    beer_txt:"Beer bottle",
-    shots_txt:"Spirits, liqueur",
+    alcohol_cons: "How many drinks per day, on average? (1 standard drink = 10 g of pure alcohol; 1 per week = 0.14 per day)",
+    wine_txt: "Wine (10 cl)",
+    pint_txt:"Pint of beer (50 cl)",
+    beer_txt:"Beer (25 cl)",
+    shots_txt:"Spirits, liqueur (3 cl)",
 
     //oc_use
     oc_use_txt:"Have you ever taken the contraceptive pill?",
@@ -562,6 +562,8 @@ var lang = {
     oc_use_title:"Oral contraception (the pill)",
     oc_use_missing:"Please answer both questions: duration and recent use.",
     alcohol_title:"Alcohol intake",
+    alcohol_total:"{g} g of alcohol per day (given to CanRisk)",
+    alcohol_missing:"Enter a number of drinks, or 0.",
     mht_use_title:"Hormone replacement therapy (HRT)",
     disease_list_cancer:"Site of the cancer",
     disease_list_title:"Disease",

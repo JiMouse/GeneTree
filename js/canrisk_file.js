@@ -356,7 +356,10 @@ $(document).ready(function(){
 			[['menarche', 'menarche'], ['parity', 'parity'], ['first_birth', 'first_live_birth'], ['oc_use', 'oc_use'],
 			 ['mht_use', 'mht_use'], ['bmi', 'BMI'], ['alcohol', 'alcohol'], ['menopause', 'menopause'],
 			 ['mdensity', 'birads'], ['hgt', 'height']].forEach(function(f) {
-				if(told(index[f[0]])) out.push('##' + f[1] + '=' + index[f[0]]);
+				let v = index[f[0]];
+				// grams per day: a number, "12,5" read as 12.5; anything else is not known
+				if(f[0] === 'alcohol' && told(v)) { v = Number(String(v).trim().replace(',', '.')); if(!(v >= 0)) return; }
+				if(told(v)) out.push('##' + f[1] + '=' + v);
 			});
 			// yes or no only: anything else is not known, and not a "yes"
 			[['tl', 'TL'], ['endo', 'endo']].forEach(function(f) {

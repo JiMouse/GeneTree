@@ -332,11 +332,11 @@ var lang = {
 
 
     // Alcohol
-    alcohol_cons: "Quelle est votre consommation quotidienne moyenne (en nombre de verres standard) ?",
-    wine_txt: "Verre de vin",
-    pint_txt:"Pinte",
-    beer_txt:"Bouteille de bière",
-    shots_txt:"Liqueur, spiritueux",
+    alcohol_cons: "Combien de verres par jour, en moyenne ? (1 verre standard = 10 g d'alcool pur ; 1 par semaine = 0,14 par jour)",
+    wine_txt: "Vin (10 cl)",
+    pint_txt:"Pinte de bière (50 cl)",
+    beer_txt:"Bière (25 cl)",
+    shots_txt:"Alcool fort, liqueur (3 cl)",
 
     //oc_use
     oc_use_txt:"Avez-vous déjà pris une pilule contraceptive ?",
@@ -566,6 +566,8 @@ var lang = {
     oc_use_title:"Usage d'une contraception orale (pilule)",
     oc_use_missing:"Répondez aux deux questions : durée et prise récente.",
     alcohol_title:"Consommation alcoolique",
+    alcohol_total:"{g} g d'alcool par jour (transmis à CanRisk)",
+    alcohol_missing:"Indiquez un nombre de verres, ou 0.",
     mht_use_title:"Traitement hormonal substitutif (THS)",
     disease_list_cancer:"Localisation du cancer",
     disease_list_title:"Pathologie",
