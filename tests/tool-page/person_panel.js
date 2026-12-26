@@ -135,6 +135,32 @@ const url = process.argv[2] || 'http://localhost:8000/GeneTree/tool.html';
     assert.match(await page.textContent('#person_details'), /Medical data.*Comment.*Index case/s);
     await open(page, 'canrisk'); assert.deepStrictEqual(await tabs(page), ['Risk factors', 'Genes', 'Anatomopathology']);
   });
+  await test('10. the editor stays where it is scrolled to: a genetic test added, its result, its type, removed, the panel, a disease removed', 'fr', async page => {
+    await click(page, '3');
+    const top = () => page.$eval('#node_properties', e => e.scrollTop);
+    const stays = async (what, fn) => { const was = await top(); assert.ok(was > 100, what + ': not scrolled'); await fn(); await page.waitForTimeout(400); assert.strictEqual(await top(), was, what); };
+    const gene = '.nm-gene[data-gene="brca1_gene_test"] ';
+    await page.locator('#id_gene_new').scrollIntoViewIfNeeded(); await page.fill('#id_gene_new', 'BRCA1');
+    await stays('added', () => page.press('#id_gene_new', 'Enter'));
+    for (const v of ['P', 'N']) await stays('result ' + v, () => page.selectOption(gene + '.nm-gene-result', v));
+    await stays('type', () => page.selectOption(gene + '.nm-gene-type', 'T'));
+    assert.deepStrictEqual((await row(page, '3')).brca1_gene_test, { type: 'T', result: 'N' });
+    await page.locator('#id_gene_panel').scrollIntoViewIfNeeded();
+    await stays('panel', () => page.click('#id_gene_panel'));
+    await page.locator(gene + '.nm-gene-del').scrollIntoViewIfNeeded();
+    await stays('removed', () => page.click(gene + '.nm-gene-del'));
+    assert.ok(!(await page.$(gene)));
+    await page.fill('#id_dx_new', 'épilepsie'); await page.press('#id_dx_new', 'Enter'); await page.waitForTimeout(400);
+    await page.$eval('#node_properties', e => { e.scrollTop = 150; });
+    await stays('disease removed', () => page.$eval('#node_properties .nm-dx-del', b => b.click()));
+    assert.ok(!(await page.$('#node_properties .nm-dx-del')));
+  });
+  await test('11. the measurements above the genetic tests', 'fr', async page => {
+    await click(page, '3');
+    const sections = await page.$$eval('#person_details .nm-section', l => l.map(e => e.textContent));
+    const at = sections.indexOf('Tests génétiques');
+    assert.ok(at > 0, sections.join()); assert.strictEqual(sections[at - 1], await page.evaluate(() => lang.ed_measures));
+  });
 
   await browser.close();
   console.log(`\n${pass} passed, ${fail} failed`);

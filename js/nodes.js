@@ -230,15 +230,18 @@
 			$ed.dialog('close');
 	});
 
-	// the values of a person changed elsewhere (table, "Fiche détaillée"): shown again in the open editor
+	// the values of a person changed elsewhere (table, "Fiche détaillée") or by a button of the editor (a genetic test, a
+	// disease…): shown again in the open editor, made again where it was scrolled to
 	gtNodes.refreshEditor = function(opts, name) {
 		var $ed = $('#node_properties');
 		if (!$ed.hasClass('ui-dialog-content') || !$ed.dialog('isOpen')) return;
 		var g = $('#' + opts.targetDiv + ' .diagram > g').filter(function () {
 			return this.__data__ && this.__data__.data && String(this.__data__.data.name) === String(name);
 		}).get(0);
-		if (g) openEditDialog(opts, g.__data__);
-		else $ed.dialog('close');
+		if (!g) { $ed.dialog('close'); return; }
+		var top = $ed.scrollTop();
+		openEditDialog(opts, g.__data__);
+		$ed.scrollTop(top);
 	};
 
 	// the buttons CanRisk and NeuroDev, each hidden with its tab in the menu "Affichage"
@@ -481,6 +484,19 @@
 			h += "<div class='nm-warn' id='id_twin_warn' role='alert' style='display:none'></div>";
 		}
 
+		// height, weight and head circumference, with their standard deviations (js/biometry-core.js) on the day they
+		// were measured. hgt and wgt are those of the CanRisk tab.
+		h += "<div class='nm-section'>" + esc(lang.ed_measures) + "</div><div class='nm-grid3' id='id_measures'>";
+		[['hgt', lang.ed_hgt, 30, 230], ['wgt', lang.ed_wgt, 0.3, 300], ['hc', lang.ed_hc, 20, 70]].forEach(function (m) {
+			h += "<label class='nm-field'><span>" + esc(m[1]) + "</span>" +
+			     "<input class='nm-input nm-measure' type='number' step='any' id='id_" + m[0] + "' name='" + m[0] + "' min='" + m[2] + "' max='" + m[3] + "' value='" + esc(p[m[0]]) + "'>" +
+			     "<b class='nm-ds' data-for='" + m[0] + "'></b></label>";
+		});
+		h += "</div><label class='nm-field' id='id_measured_row'><span>" + esc(lang.ed_measured_on) + "</span>" +
+		     "<input class='nm-input' type='date' id='id_measured_on' value='" + esc(p.measured_on) + "'></label>" +
+		     "<div class='nm-ds-note' id='id_ds_note'></div>";
+		$.merge(exclude, ['hgt', 'wgt', 'hc', 'bmi', 'measured_on']);
+
 		// genetic tests (as in GenoTree): any gene, its test (S: the whole gene searched, T: only a known variant looked for, as in the CanRisk file) and its result (P, N);
 		// "Panel négatif": the genes of the usual breast / ovarian panel, tested and negative. The genes of CanRisk
 		// are the same tests as in the box "Fiche détaillée" (key "<gene>_gene_test")
@@ -501,19 +517,6 @@
 		     "<button type='button' class='nm-btn' id='id_gene_add' title='" + esc(lang.ed_gene_add) + "' aria-label='" + esc(lang.ed_gene_add) + "'>" +
 		     "<i class='fa fa-plus' aria-hidden='true'></i></button></div>" +
 		     "<button type='button' class='nm-btn nm-full' id='id_gene_panel' title='" + esc(gtNodes.PANEL_GENES.join(', ')) + "'>" + esc(lang.ed_gene_panel) + "</button></div>";
-
-		// height, weight and head circumference, with their standard deviations (js/biometry-core.js) on the day they
-		// were measured. hgt and wgt are those of the CanRisk tab.
-		h += "<div class='nm-section'>" + esc(lang.ed_measures) + "</div><div class='nm-grid3' id='id_measures'>";
-		[['hgt', lang.ed_hgt, 30, 230], ['wgt', lang.ed_wgt, 0.3, 300], ['hc', lang.ed_hc, 20, 70]].forEach(function (m) {
-			h += "<label class='nm-field'><span>" + esc(m[1]) + "</span>" +
-			     "<input class='nm-input nm-measure' type='number' step='any' id='id_" + m[0] + "' name='" + m[0] + "' min='" + m[2] + "' max='" + m[3] + "' value='" + esc(p[m[0]]) + "'>" +
-			     "<b class='nm-ds' data-for='" + m[0] + "'></b></label>";
-		});
-		h += "</div><label class='nm-field' id='id_measured_row'><span>" + esc(lang.ed_measured_on) + "</span>" +
-		     "<input class='nm-input' type='date' id='id_measured_on' value='" + esc(p.measured_on) + "'></label>" +
-		     "<div class='nm-ds-note' id='id_ds_note'></div>";
-		$.merge(exclude, ['hgt', 'wgt', 'hc', 'bmi', 'measured_on']);
 
 		$.merge(exclude, switches);
 		$.merge(exclude, MARKS);
