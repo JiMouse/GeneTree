@@ -393,7 +393,7 @@ $(document).ready(function() {
         window.addEventListener('dragend', hideOverlay);
     }
 
-    // another family: "Ajouter des informations à un individu" (js/indexWidgets.js) closes and is emptied
+    // another family: "Fiche détaillée" (js/indexWidgets.js) closes and is emptied
     $( "#nuclear, #extended1, #extended2, #submitCustomFam" ).click(function() {
         $(document).trigger('gtFamilyReplaced');
     });
@@ -807,7 +807,7 @@ $(document).ready(function() {
     $( ".exportJson" ).click(function(event) {
         event.stopPropagation();
         event.stopImmediatePropagation();
-        // named after the index case ("Nom" and "Prénom" of Ajouter des informations), if given
+        // named after the index case ("Nom" and "Prénom" of the detailed form), if given
         let rows = JSON.parse(JSON.stringify(hot.getSourceData()));
         ExportJSON(withDiseaseColours(rows), familyIdentifier(rows));
     });

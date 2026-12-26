@@ -33,6 +33,10 @@
 .nm-m .fa { color: #1d4ed8; } .nm-f .fa { color: #be185d; }
 .nm-edit { background: #eef2ff; border-color: #c7d2fe; color: #3730a3; font-weight: 600; }
 .nm-edit .fa { color: #3730a3; }
+.nm-grid2.nm-name-id { grid-template-columns: 7fr 3fr; }
+.nm-info-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.nm-info-tabs .nm-btn { margin: 0; font-size: 12px; min-width: 0; }
+textarea.nm-comment { height: auto; min-height: 30px; resize: vertical; field-sizing: content; max-height: 160px; }
 .nm-close { background: none; border-color: transparent; padding: 2px 4px; margin: 0; }
 .nm-close:hover { background: #f1f5f9; }
 .nm-toggle .nm-sub { display: none; flex-wrap: wrap; padding: 4px 0 4px 10px; }

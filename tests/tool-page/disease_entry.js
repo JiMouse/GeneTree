@@ -108,7 +108,7 @@ const legend = (page) => page.evaluate(() => opts.diseases.map(d => d.type + ' '
     await ctx.close();
   });
 
-  await test('4. a NeuroDev diagnosis typed: its key and GenoTree colour, ticked in its tab of "Ajouter des informations"; the remove button takes a disease off in one step', async () => {
+  await test('4. a NeuroDev diagnosis typed: its key and GenoTree colour, ticked in its tab of "Fiche détaillée"; the remove button takes a disease off in one step', async () => {
     const { ctx, page, errors } = await openTool(browser, url);
     await open(page, 'Index');
     await add(page, 'épilepsie', '3');

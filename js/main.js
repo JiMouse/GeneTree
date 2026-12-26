@@ -773,7 +773,7 @@ function readBirthDate(value) {
 }
 
 // Column "Ddn" of the table. The year stays in Yob (CanRisk, BOADICEA, drawing); the full date, when
-// known, in dbirth, as "Ajouter des informations à un individu" does. The cell shows the date.
+// known, in dbirth, as "Fiche détaillée" does. The cell shows the date.
 function birthCellText(row) {
     let b = readBirthDate(row.dbirth);
     return b && (row.Yob === '' || row.Yob === null || row.Yob === undefined || String(row.Yob) === String(b.year)) ? b.date : row.Yob;

@@ -46,7 +46,7 @@ const row = (page, name) => page.evaluate(n => { tableTreeSync.toTable(); return
   await test('1. the editor: consultand, carrier, obligate carrier; drawn, in the table, one Undo step each', async () => {
     const { ctx, page, errors } = await openTool(browser, url);
     await openPerson(page, 'Père');
-    assert.match(await page.textContent('#person_details'), /Consultant et porteur/);
+    assert.match(await page.textContent('#person_details'), /Cas index, consultant et porteur/);
     assert.deepStrictEqual(await page.$$eval('#person_details .nm-chip input[name="consultand"], #person_details .nm-chip input[name="carrier"], #person_details .nm-chip input[name="obligate"]',
       bs => bs.map(b => b.closest('label').textContent.trim())), ['Consultant(e)', 'Porteur(se)', 'Porteur(se) obligatoire']);
     await tick(page, 'id_consultand');
@@ -105,7 +105,7 @@ const row = (page, name) => page.evaluate(n => { tableTreeSync.toTable(); return
   await test('3. in English', async () => {
     const { ctx, page, errors } = await openTool(browser, url, 'eng');
     await openPerson(page, 'Father');
-    assert.match(await page.textContent('#person_details'), /Consultand and carrier/);
+    assert.match(await page.textContent('#person_details'), /Index case, consultand and carrier/);
     assert.deepStrictEqual(await page.$$eval('#person_details input[name="consultand"], #person_details input[name="carrier"], #person_details input[name="obligate"]',
       bs => bs.map(b => b.closest('label').textContent.trim())), ['Consultand', 'Carrier', 'Obligate carrier']);
     assert.deepStrictEqual(errors, []);

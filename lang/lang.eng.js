@@ -284,14 +284,14 @@ var lang = {
     " of the Nancy University Hospital (France).",
 
     // addInfo
-    addInfo: "Add information to individual",
+    addInfo: "Detailed form",
     id: "Identifier",
     save:"Save",
     probandSwith_dialog:"Do you want to use this individual as proband?",
     probandSwith_title:"Proband modification",
     probandSwith_cancel:"cancel",
 
-    canRiskInfo: "CanRisk Info. ",
+    canRiskInfo: "Risk factors",
     civil_last_txt: "Last name",
     civil_first_txt: "First name",
     civil_check_txt: "Last and first names separated automatically: please check.",
@@ -303,7 +303,7 @@ var lang = {
     woman_txt:"Woman",
     comment_txt: "Comment",
     anapath:"Anatomopathology",
-    tests:"Genetic tests",
+    tests:"Genes",
     menarche_txt:"Menarche",
     parity_txt: "Parity",
     first_birth_txt: " Age at first birth",
@@ -573,7 +573,7 @@ var lang = {
     colour_invalid:"This colour is not valid.",
     partner_name:"Partner",
     canrisk_triplets:"The CanRisk file only takes pairs of identical twins. People written as ordinary brothers or sisters:",
-    canrisk_gene_comment:"Genetic results written in the comment only: CanRisk takes these people as untested. For the results to count, enter them under \"Genetic tests\":",
+    canrisk_gene_comment:"Genetic results written in the comment only: CanRisk takes these people as untested. For the results to count, enter them in the \"Genes\" tab (CanRisk):",
     canrisk_index_adopted:"The index case is adopted: the adoptive family is not passed on to CanRisk, because its cancers do not change the genetic risk.",
     canrisk_yob_title:"CanRisk: missing years of birth",
     canrisk_yob_text:"CanRisk refuses a file where a person with a cancer has no year of birth, even deceased, and asks for an estimate. These years are estimated from the family (28 years per generation): please check them. They are written in the CanRisk file only, not in the pedigree.",
@@ -586,6 +586,11 @@ var lang = {
     neurodevTab:"NeuroDev",
     // consultand and carriers (Bennett): js/nodes.js, js/pedigree.js
     ed_marks:"Consultand and carrier",
+    ed_marks_index:"Index case, consultand and carrier", ed_proband:"Index case",
+    // the two parts of the detailed form, buttons at the top of the editor: js/nodes.js
+    ed_more:"Medical data", ed_tab_canrisk:"CanRisk",
+    ed_tab_canrisk_hint:"Data of the CanRisk file: risk factors, genes, pathology of the breast cancer",
+    ed_tab_neurodev_hint:"Milestones, diagnoses and assessments",
     // gender identity, ART role, copy number (as in GenoTree): js/nodes.js, js/pedigree.js
     ed_copy_number:"Copy number", ed_gender_identity:"Gender identity", ed_donor_type:"ART / donor role",
     ed_none:"—", ed_het:"Heterozygous (Het)", ed_hom:"Homozygous (Hom)", ed_compound_het:"Compound heterozygous (CH)",

@@ -137,7 +137,7 @@ const selectedNames = (page) => page.evaluate(() => gtNodes.current.selected().m
     await ctx.close();
   });
 
-  await test('4. the box "Ajouter des informations" in English: Save and Cancel; "Age at first birth"', async () => {
+  await test('4. the box "Fiche détaillée" in English: Save and Cancel; "Age at first birth"', async () => {
     const { ctx, page, errors } = await openTool(browser, url, 'eng');
     await page.click('#supp_edit_info');
     const buttons = await page.$$eval('.gt-info-dialog .ui-dialog-buttonset button', bs => bs.map(b => b.textContent.trim()));

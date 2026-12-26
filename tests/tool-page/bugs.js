@@ -255,7 +255,7 @@ test('10b. disease list: no "Supprimer la maladie" on an empty disease cell; a s
   expect(!(await data(page))[1].Disease1, 'HPO disease not removed');
 });
 
-// "Nom Prénom" of "Ajouter des informations à un individu" also fills the Name column,
+// "Nom Prénom" of "Fiche détaillée" also fills the Name column,
 // but only while the name is still the default one ("Index", "Père", "Oncle pat2"...)
 const infoSave = async (page, row, civil, name) => {
   await g.click(page, row, 0); await g.closeCancerList(page);
@@ -1349,7 +1349,7 @@ test('40. patterns: in the SVG file, the picture and the print, an affected pers
   expect(print.patterns > 0 && print.keys > 0 && print.swatches === print.keys, 'print: ' + JSON.stringify(print));
 });
 
-// "Ajouter des informations à un individu", the person editor of the drawing, CanRisk
+// "Fiche détaillée", the person editor of the drawing, CanRisk
 const info = async (page, row) => { await page.evaluate(r => { hot.selectCell(r, 0); $('#cancerList').dialog('close'); $('#supp_edit_info').click(); }, row); await page.waitForTimeout(400); };
 const saveInfo = async (page) => { await page.click('.gt-info-dialog:visible .gt-tb-primary'); await page.waitForTimeout(600); };
 const clickId = async (page, id) => {
@@ -1473,14 +1473,13 @@ test('47. editor of the drawing: "Nom" and "Prénom", date of birth, age or year
   expect(String(d.Age) === '75' && String(d.Yob) === '1940', JSON.stringify(d));
 });
 
-test('48. editor of the drawing: button "Ajouter des informations à un individu", also for someone just added; genetic tests kept by the editor', 'fr', async (page) => {
+test('48. editor of the drawing: button "CanRisk" (detailed form), its genes, also for someone just added; genetic tests kept by the editor', 'fr', async (page) => {
   await template(page, 'nuclear'); await clickId(page, '1');
   await page.evaluate(() => [...document.querySelectorAll('#node_menu .nm-btn')].find(b => /^Sœur$/.test(b.textContent.trim())).click()); await page.waitForTimeout(150);
   const sister = await page.evaluate(() => gtHistory.current(opts).find(p => p.mother === '3' && p.name !== '1').name);
   await page.keyboard.press('Escape'); await clickId(page, sister);
-  await page.click('#id_more_info'); await page.waitForTimeout(400);
-  await page.fill('#civil_last', 'Marvelin'); await page.fill('#civil_first', 'Zoé');
-  await page.click('#tablist a[href="#gene_test"]'); await page.selectOption('#brca1_gene_test', 'S'); await page.selectOption('#brca1_gene_test_result', 'P');
+  await page.fill('#id_civil_last', 'Marvelin'); await page.fill('#id_civil_first', 'Zoé'); await page.press('#id_civil_first', 'Tab'); await page.waitForTimeout(300);
+  await page.click('#id_info_tabs [data-info-tab="canrisk"]'); await page.waitForTimeout(400); await page.click('#tablist a[href="#gene_test"]'); await page.selectOption('#brca1_gene_test', 'S'); await page.selectOption('#brca1_gene_test_result', 'P');
   await saveInfo(page);
   const row = (await data(page)).find(r => r.civil_name === 'MARVELIN Zoé');
   expect(row && row.MothID === '3' && row.brca1_gene_test.result === 'P', JSON.stringify(await data(page)));
