@@ -3,12 +3,12 @@
 :root {
 	color-scheme: light dark;
 	--bg: #fff; --ink: #173753; --soft: #47607a; --field: #dbe9f5; --line: #b9cde0; --rod: #b3cde4; --blue: #337ab7;
-	--button: #2f71aa; --variant: #d2432a; --paper: #fff; --on-variant: #fff;
+	--button: #2f71aa; --variant: #d2432a; --paper: #fff; --on-variant: #fff; --blood: #8f1d2c; --cap: #7a4fa3;   /* the tube of the first screen */
 }
 @media screen and (prefers-color-scheme: dark) {
 	:root {
 		--bg: #0e2031; --ink: #e9f2fa; --soft: #a9c1d6; --field: #173753; --line: #34567a; --rod: #2d5175; --blue: #6fb0e6;
-		--variant: #ff8468; --paper: #12293f; --on-variant: #0e2031;
+		--variant: #ff8468; --paper: #12293f; --on-variant: #0e2031; --blood: #a82a3b; --cap: #9b78c4;
 	}
 }
 * { box-sizing: border-box; min-width: 0; }
@@ -22,8 +22,6 @@ svg text { fill: var(--ink); font-family: inherit; }
 [hidden] { display: none !important; }
 button { min-height: 44px; padding: 8px 16px; font: inherit; color: inherit; background: var(--paper); border: 1px solid var(--line); border-radius: 6px; cursor: pointer; }
 button:hover { border-color: var(--blue); }
-/* what a genetic test is: under the drawing, or under the situations on a phone */
-.principle { display: none; }
 button.on { background: var(--button); border-color: var(--button); color: #fff; }
 :focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
 .v { color: var(--variant); }
@@ -115,15 +113,14 @@ dialog img { max-width: 100%; }
 	.facts { gap: 0; }
 	.facts dd { margin-bottom: 10px; }
 }
-/* a phone: the title before the drawing; the first screen goes straight to the situations */
+/* a phone: the title before the drawing; the first screen goes straight to the situations, its drawing comes below */
 @media (max-width: 820px) {
 	#ctStage { grid-template-columns: minmax(0, 1fr); min-height: 0; }
 	#ctPicture { padding: 18px 16px; }
 	h1, .consult h1 { font-size: 30px; }
 	#ctPicture > h1.small { display: block; }
 	#ctStage:not(.start) #ctText h1 { display: none; }
-	#ctStage.start #ctPicture { display: none; }
-	.principle { display: block; }
+	#ctStage.start #ctPicture { order: 2; }
 	.ct-bar > span, #ctPhone, #ctConsult { display: none; }
 	.ct-tools button { padding: 6px 10px; }
 }

@@ -69,9 +69,11 @@ const plain = s => s.replace(/\u00a0/g, ' ');
       }
     });
 
-  await test('4. on a phone: the situations at once, without a drawing; then the title before the drawing', async () => {
+  await test('4. on a phone: the situations at once, the steps of the analysis below; then the title before the drawing', async () => {
     const { ctx, page } = await open('', { width: 360, height: 740 });
-    assert.ok(!await page.isVisible('#ctPicture') && (await page.locator('.situations button').first().boundingBox()).y < 500);
+    const last = await page.locator('.situations button').last().boundingBox(), steps = await page.locator('#ctPicture svg').boundingBox();
+    assert.ok((await page.locator('.situations button').first().boundingBox()).y < 500 && last.y + last.height <= steps.y, JSON.stringify([last, steps]));
+    assert.deepStrictEqual((await page.locator('#ctPicture svg text').allTextContents()).filter(t => t.length > 1), TEXT.fr.start.steps);
     await page.click('[data-go="onco"]'); await page.waitForSelector('#ctNav [aria-current]');
     const [title, drawing] = [await page.locator('h1:visible').boundingBox(), await page.locator('#ctPicture svg').boundingBox()];
     assert.ok(title.y + title.height <= drawing.y, JSON.stringify([title, drawing]));

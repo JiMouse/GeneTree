@@ -4,7 +4,7 @@ var GENETIC_TEST_TEXT = window.GENETIC_TEST_TEXT || {};
 GENETIC_TEST_TEXT.en = {
 	title: 'Understanding my genetic test',
 	draft: 'Trial version: these texts are still being reviewed.',
-	scope: 'This page explains the test in general. It replaces neither the consultation nor the consent form. None of your answers is saved or sent.',
+	scope: 'This page gives explanations about genetic analyses in general. It replaces neither the consultation nor the consent form. None of your answers is saved or sent.',
 	sources: 'Sources (in French)',
 	bar: {
 		home: 'GeneTree home page', other: 'Français', change: 'Change situation', phone: 'On my phone', print: 'Print',
@@ -23,10 +23,9 @@ GENETIC_TEST_TEXT.en = {
 			rare: ['Suspected rare genetic disease', 'For me or for my child'],
 			family: ['Search for a family genetic variant', 'A variant was identified in my family: the test shows whether I inherited it']
 		},
-		kept: 'Nothing you touch here is saved.',
-		cells: 'your cells', dna: 'the DNA they contain', variant: 'a variant',
+		steps: ['individual', 'blood sample', 'DNA', 'sequencing and analysis', 'result'],
 		caption: 'The principle of a genetic test is to analyse a part of your DNA and to check whether a variant that may affect your health is present or absent.',
-		alt: 'Every cell of the body contains DNA. The test looks for a variant in it.'
+		alt: "The steps of a genetic analysis: individual, blood sample, DNA, sequencing and analysis, result"
 	},
 
 	dna: {
