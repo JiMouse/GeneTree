@@ -659,7 +659,20 @@ body.gt-view-draw .gt-pop [data-gt-section="story"] { display: block !important;
 .gt-topbar .navbar-nav > li > a.gt-privacy:hover, .gt-topbar .navbar-nav > li > a.gt-privacy:focus { background: none; color: #1d4026; text-decoration: underline; }
 /* the drawing mode has two buttons more, on one line on a laptop: the icons alone (their titles say the rest) */
 body.gt-view-draw .gt-privacy > span, body.gt-view-draw #demoMenuText { display: none; }
-#demoPanel { width: 300px; }
+/* "Exemples" menu: each example is one button, its title and what it holds; "Cliquer pour charger" comes with the mouse or
+   the keyboard, its place kept so that nothing moves (always shown on a touch screen) */
+#demoPanel { width: 350px; max-width: calc(100vw - 60px); padding: 6px; border-radius: 12px; }
+.gt-demo { display: block; width: 100%; padding: 8px 10px; border: 1px solid transparent; border-radius: 8px; background: none;
+  color: #334155; font-size: 13px; line-height: 1.4; text-align: left; white-space: normal; cursor: pointer; }
+.gt-demo + .gt-demo { margin-top: 4px; }
+.gt-demo:hover, .gt-demo:focus-visible { background: #eff6ff; border-color: #93c5fd; }
+.gt-demo:focus-visible { outline: 2px solid #3b82f6; outline-offset: 1px; }
+.gt-demo-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.gt-demo-title { font-weight: 600; color: #1e293b; }
+.gt-demo-load { flex: none; font-size: 12px; color: #1d4ed8; opacity: 0; }
+.gt-demo:hover .gt-demo-load, .gt-demo:focus-visible .gt-demo-load { opacity: 1; }
+@media (hover: none) { .gt-demo-load { opacity: 1; } }
+.gt-demo-hint { display: block; margin-top: 2px; font-size: 12px; color: #64748b; }
 /* links inside a paragraph: told from the text by more than their colour */
 .container p > a[target="_blank"], .gt-formats main p a { text-decoration: underline; }
 /* on a laptop, the bar stays on one line */
