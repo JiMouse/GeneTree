@@ -7,15 +7,15 @@
 	const SITE = 'https://jimouse.github.io/GeneTree/docs/genetic-test.html';   // the address of data/images/qr/*.svg
 	const PATHS = {
 		onco: ['dna', 'cancer', 'transmission', 'test', 'results', 'choices'],
-		family: ['dna', 'cancer', 'transmission', 'test', 'results', 'choices'],
-		rare: ['dna', 'rare', 'transmission', 'results', 'choices']
+		rare: ['dna', 'rare', 'transmission', 'results', 'choices'],
+		family: ['dna', 'cancer', 'transmission', 'test', 'results', 'choices']
 	};
 	const EXAMS = ['target', 'array', 'exome', 'genome'];
 	const PANEL = ['BRCA1', 'BRCA2', 'PALB2', 'RAD51C', 'RAD51D', 'TP53', 'PTEN', 'CDH1', 'MLH1', 'MSH2', 'MSH6', 'PMS2', 'EPCAM'];
 	const $ = id => document.getElementById(id);
 
 	let lang = 'fr', T = null, path = null, screen = 'start', paper = false;
-	const first = () => ({ zoom: 0, mode: 'dominant', parent: 'mother', kids: null, drawn: 0, hit: 0, exam: 'target', gene: 'FMR1', read: false, who: 'me', answers: {} });
+	const first = () => ({ zoom: 0, mode: 'dominant', parent: 'mother', kids: null, children: 4, exam: 'target', gene: 'FMR1', read: false, who: 'me', answers: {} });
 	let S = first();
 
 	// ---------- drawings ----------
@@ -87,6 +87,7 @@
 		() => '<path d="M70 160C60 60 190 10 300 36S440 150 410 230 260 320 160 290 78 240 70 160Z" fill="var(--rod)"/><circle cx="250" cy="165" r="84" fill="var(--button)"/>' +
 			[[205, 125, 20], [245, 110, -15], [290, 130, 30], [210, 175, -30], [255, 165, 10], [300, 180, -20], [235, 215, 35], [280, 218, -5]].map(([x, y, a]) =>
 				`<path d="M${x - 9} ${y - 13}q9 13 0 26M${x + 9} ${y - 13}q-9 13 0 26" transform="rotate(${a} ${x} ${y})" stroke="#fff" stroke-width="6" stroke-linecap="round" fill="none"/>`).join(''),
+		() => helix(162, 70, 92, 20, 460),
 		t => [[145, 'var(--button)', t.mother], [335, 'var(--ink)', t.father]].map(([x, colour, text]) =>
 			`<rect x="${x - 22}" y="24" width="44" height="105" rx="22" fill="${colour}"/><rect x="${x - 22}" y="133" width="44" height="140" rx="22" fill="${colour}"/><rect x="${x - 22}" y="190" width="44" height="22" fill="var(--rod)"/>` +
 			`<text x="${x}" y="306" text-anchor="middle" font-size="19">${text}</text>`).join('') + `<text x="240" y="207" text-anchor="middle" font-size="17">${t.same}</text>`,
@@ -101,7 +102,7 @@
 
 	// ---------- a family drawn at random ----------
 	// a person: the two copies of the gene, 1 for the changed one, 'Y' for a boy's other chromosome in the X-linked mode
-	const SEXES = ['M', 'F', 'F', 'M'], EXAMPLE = { dominant: [[0, 1], [0, 0], [0, 0], [0, 1]], recessive: [[0, 1], [1, 1], [0, 0], [1, 0]], x: [['Y', 0], [0, 1], [0, 0], ['Y', 1]] };
+	const SEXES = ['M', 'F', 'F', 'M', 'F'], EXAMPLE = { dominant: [[0, 1], [0, 0], [0, 0], [0, 1]], recessive: [[0, 1], [1, 1], [0, 0], [1, 0]], x: [['Y', 0], [0, 1], [0, 0], ['Y', 1]] };
 	const changed = copies => copies.filter(c => c === 1).length;
 	const counted = (mode, copies) => mode === 'recessive' ? changed(copies) === 2 : changed(copies) > 0;
 	function parents(mode) {
@@ -110,11 +111,15 @@
 		if (mode === 'denovo') return [[0, 0], [0, 0]];
 		return S.parent === 'father' && !paper ? [[1, 0], [0, 0]] : [[0, 0], [1, 0]];
 	}
-	function drawFamily() {
+	function drawChild(i) {
 		const [father, mother] = parents(S.mode), half = () => +(Math.random() < .5);
-		S.kids = SEXES.map((sex, i) => S.mode === 'denovo' ? [i === 2 ? 1 : 0, 0] : [S.mode === 'x' ? (sex === 'M' ? 'Y' : father[0]) : father[half()], mother[half()]]);
-		S.drawn += 4;
-		S.hit += S.kids.filter(k => counted(S.mode, k)).length;
+		if (S.mode === 'denovo') return [i === Math.min(2, S.children - 1) ? 1 : 0, 0];
+		return [S.mode === 'x' ? (SEXES[i] === 'M' ? 'Y' : father[0]) : father[half()], mother[half()]];
+	}
+	// keep: when only the number of children changes, those already drawn stay
+	function drawFamily(keep) {
+		const old = keep && S.mode !== 'denovo' && S.kids || [];
+		S.kids = SEXES.slice(0, S.children).map((sex, i) => old[i] || drawChild(i));
 	}
 	// what is written under a child, and its symbol: 0 empty, 1 a dot (carrier), 2 full (ill)
 	function state(mode, copies, sex) {
@@ -124,7 +129,7 @@
 		if (mode === 'recessive') return n === 2 ? [t.ill, 2] : n ? [sex === 'F' ? t.carrierF : t.carrierM, 1] : [t.none, 0];
 		return n ? (sex === 'M' ? [t.ill, 2] : [t.carrierF, 1]) : [t.none, 0];
 	}
-	function symbol(x, y, sex, copies, text, look) {
+	function symbol(x, y, sex, copies, text, look, narrow) {
 		const style = `fill="${look === 2 ? 'var(--variant)' : 'var(--paper)'}" stroke="var(--ink)" stroke-width="3.5"`;
 		let out = sex === 'M' ? `<rect x="${x - 24}" y="${y - 24}" width="48" height="48" ${style}/>` : `<circle cx="${x}" cy="${y}" r="26" ${style}/>`;
 		if (look === 1) out += `<circle cx="${x}" cy="${y}" r="8" fill="var(--variant)"/>`;
@@ -133,13 +138,16 @@
 			out += `<rect x="${at}" y="${y + 34}" width="10" height="${c === 'Y' ? 20 : 38}" rx="5" fill="${c === 'Y' ? 'var(--soft)' : 'var(--blue)'}"/>`;
 			if (c === 1) out += `<rect x="${at - 1.5}" y="${y + 46}" width="13" height="9" fill="var(--variant)"/>`;
 		});
-		return out + `<text x="${x}" y="${y + 94}" text-anchor="middle" font-size="20" font-weight="${look ? 700 : 400}">${text}</text>`;
+		const cut = narrow && text.length > 9 ? text.lastIndexOf(' ') : -1;   // five children: a long name on two lines
+		const lines = cut < 0 ? text : `${text.slice(0, cut)} <tspan x="${x}" dy="23">${text.slice(cut + 1)}</tspan>`;
+		return out + `<text x="${x}" y="${y + 94}" text-anchor="middle" font-size="20" font-weight="${look ? 700 : 400}">${lines}</text>`;
 	}
 	function pedigree(mode, kids) {
-		const [father, mother] = parents(mode), at = [75, 215, 355, 495], t = T.transmission;
-		return `<svg viewBox="0 0 570 346" role="img" aria-label="${t.alt}"><path d="M214 60H346M285 60V188M75 188H495${at.map(x => `M${x} 188V216`).join('')}" stroke="var(--ink)" stroke-width="3" fill="none"/>` +
+		const [father, mother] = parents(mode), t = T.transmission, n = kids.length, gap = n === 5 ? 112 : 140;
+		const at = kids.map((k, i) => 285 + (i - (n - 1) / 2) * gap);
+		return `<svg viewBox="0 0 570 ${n === 5 ? 370 : 346}" role="img" aria-label="${t.alt}"><path d="M214 60H346M285 60V188M${at[0]} 188H${at[n - 1]}${at.map(x => `M${x} 188V216`).join('')}" stroke="var(--ink)" stroke-width="3" fill="none"/>` +
 			symbol(190, 60, 'M', father, t.father, changed(father) ? 1 : 0) + symbol(372, 60, 'F', mother, t.mother, changed(mother) ? 1 : 0) +
-			kids.map((k, i) => { const [text, look] = state(mode, k, SEXES[i]); return symbol(at[i], 242, SEXES[i], k, text, look); }).join('') + '</svg>';
+			kids.map((k, i) => { const [text, look] = state(mode, k, SEXES[i]); return symbol(at[i], 242, SEXES[i], k, text, look, n === 5); }).join('') + '</svg>';
 	}
 
 	// ---------- screens: [picture, title, text]; without a text, the picture takes the whole width ----------
@@ -151,14 +159,14 @@
 	const SCREENS = {
 		start() {
 			const t = T.start;
-			return [introduction(), T.title, `<p class="lead">${t.lead}</p><div class="situations">${Object.keys(PATHS).map(p => `<button type="button" data-go="${p}">${t.paths[p][0]}<small>${t.paths[p][1]}</small></button>`).join('')}</div><p class="note">${t.kept}</p>`];
+			return [introduction(), T.title, `<p class="lead">${t.lead}</p><div class="situations">${Object.keys(PATHS).map(p => `<button type="button" data-go="${p}">${t.paths[p][0]}<small>${t.paths[p][1]}</small></button>`).join('')}</div><p class="principle">${t.caption}</p><p class="note">${t.kept}</p>`];
 		},
 		dna() {
-			const t = T.dna, z = paper ? 4 : S.zoom;
+			const t = T.dna, z = paper ? LEVELS.length - 1 : S.zoom;
 			const examples = `<div class="pair">${t.examples.map(([a, b, text]) => `<div><b>${a} → <span class="v">${b}</span></b><br>${text}</div>`).join('')}</div><p>${t.end}</p>`;
-			if (paper) return [level(z), t.title, paragraphs(t.levels.slice(2).map(l => l[1])) + examples];
-			return [level(z) + choice('zoom', z, t.levels.map((l, i) => [String(i), l[0]])), t.title,
-				`<p class="lead">${t.levels[z][1]}</p>` + (z === 4 ? examples : `<div class="row"><button type="button" data-set="zoom" data-value="${z + 1}">${t.zoom}</button></div>`)];
+			if (paper) return [level(z), T.screens.dna, paragraphs(t.levels.slice(1).map(l => `<b>${l[1]}.</b> ${l[2]}`)) + examples];
+			return [level(z) + choice('zoom', z, t.levels.map((l, i) => [String(i), l[0]])), t.levels[z][1],
+				`<p class="lead">${t.levels[z][2]}</p>` + (z === LEVELS.length - 1 ? examples : `<div class="row"><button type="button" data-set="zoom" data-value="${z + 1}">${t.zoom}</button></div>`)];
 		},
 		cancer() {
 			const t = T.cancer;
@@ -173,13 +181,15 @@
 		},
 		transmission() {
 			const t = T.transmission, rare = path === 'rare', mode = S.mode;
-			if (!S.kids) { S.drawn = S.hit = 0; drawFamily(); }
-			const count = t.count[mode === 'recessive' ? 'ill' : 'got'][S.hit > 1 ? 1 : 0].replace('{n}', S.hit).replace('{t}', S.drawn);
+			if (!S.kids) drawFamily();
+			const what = mode === 'recessive' ? 'ill' : 'got', n = S.kids.length, hit = S.kids.filter(k => counted(mode, k)).length;
+			const tally = n === 1 ? t.one[what][hit] : t.count[what][hit > 1 ? 1 : 0].replace('{n}', hit).replace('{t}', n);
 			return [(rare ? choice('mode', mode, Object.keys(t.modes).map(m => [m, t.modes[m].name])) : '') + pedigree(mode, S.kids) +
-				(mode === 'denovo' ? '' : `<div class="row"><button type="button" class="on" data-do="draw">${t.draw}</button><span id="ctCount" aria-live="polite">${count}</span></div>`),
+				`<div class="row" role="group" aria-label="${t.childrenLabel}"><span>${t.children}</span>${choice('children', S.children, SEXES.map((s, i) => [String(i + 1), String(i + 1)]))}</div>` +
+				(mode === 'denovo' ? '' : `<div class="row"><button type="button" class="on" data-do="draw">${t.draw}</button><span id="ctCount" aria-live="polite">${t.inThis} <b>${tally}</b></span></div>`),
 			t.modes[mode].title, `<p class="lead">${t.modes[mode].lead}</p>` +
 				(mode === 'dominant' ? `<p>${rare ? t.bothRare : t.both}</p>` + choice('parent', S.parent, [['mother', t.fromMother], ['father', t.fromFather]]) : '') +
-				(mode === 'denovo' ? '' : `<p>${t.chance}</p>`) + (mode === 'x' ? `<p class="note">${t.fragileX}</p>` : '') + (rare ? (mode === 'dominant' ? `<p>${t.varies}</p>` : '') : `<p>${t.notIll}</p>`)];
+				(mode === 'denovo' ? '' : `<p>${t.chance}</p>`) + (mode === 'x' ? `<p class="note">${t.fragileX}</p>` : '') + (rare && mode === 'dominant' ? `<p>${t.varies}</p>` : '')];
 		},
 		test() {
 			const known = path === 'family', t = T.test[path];
@@ -254,7 +264,7 @@
 			if (name === 'transmission') {
 				const t = T.transmission, rare = path === 'rare';
 				const part = m => `<h2>${t.modes[m].title}</h2><p>${t.modes[m].lead}</p>`;
-				if (!rare) return `<section><h1>${T.screens.transmission}</h1>` + sheet(pedigree('dominant', EXAMPLE.dominant), part('dominant') + paragraphs([t.both, t.chance, t.notIll])) + '</section>';
+				if (!rare) return `<section><h1>${T.screens.transmission}</h1>` + sheet(pedigree('dominant', EXAMPLE.dominant), part('dominant') + paragraphs([t.both, t.chance])) + '</section>';
 				return `<section><h1>${T.screens.transmission}</h1>` + ['dominant', 'recessive', 'x'].map(m => sheet(pedigree(m, EXAMPLE[m]), `<p class="note">${t.modes[m].name}</p>` + part(m) +
 					(m === 'dominant' ? `<p>${t.varies}</p>` : m === 'x' ? `<p>${t.fragileX}</p>` : ''), 'exam')).join('') + part('denovo') + `<p>${t.chance}</p></section>`;
 			}
@@ -353,7 +363,9 @@
 		const d = b.dataset;
 		if (d.go) return go(d.go);
 		if (d.set) {
-			S[d.set] = d.set === 'zoom' ? +d.value : d.value;
+			const same = String(S[d.set]) === d.value;
+			S[d.set] = d.set === 'zoom' || d.set === 'children' ? +d.value : d.value;
+			if (d.set === 'children' && !same) drawFamily(true);
 			if (d.set === 'mode' || d.set === 'parent') S.kids = null;
 			if (d.set === 'who') S.answers = {};
 			return show();
