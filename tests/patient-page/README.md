@@ -14,6 +14,10 @@ The tests drive the patient interface (`docs/patient.html`) in a real browser, t
 
 10 tests: the pedigree is drawn at load and follows the answers without any button, no alert while typing, it is a preview (no editing buttons), a whole family fits in the drawing, on a wide screen the page takes the whole width and the pedigree column (with its buttons) fits the screen, at the top and while scrolling, on a phone it is below with a "Voir l'arbre" button, and a single file, the GeneTree file, is downloaded, named after the patient (accents removed).
 
+## 4. Information for the patient (`genetic_test.js`)
+
+12 tests of `docs/genetic-test.html`: the same texts in French and in English, the QR codes, every screen of the three situations at the width of a computer and of a phone (no error, nothing wider than the page, nothing missing), the title before the drawing on a phone, the share of children drawn, the questions of the consent form for an adult and for a child, nothing kept in the browser but the language and no request to another site, the consultation mode, the keyboard, the A4 print, the box of the home page.
+
 ## Run
 
 ```bash
@@ -25,4 +29,5 @@ cd GeneTree/tests/patient-page
 node bugs.js http://localhost:8000/GeneTree/docs/patient.html
 node questionnaire.js http://localhost:8000/GeneTree/docs/patient.html
 node live.js http://localhost:8000/GeneTree/docs/patient.html
+node genetic_test.js http://localhost:8000/GeneTree/
 ```

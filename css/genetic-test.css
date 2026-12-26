@@ -1,0 +1,160 @@
+/* docs/genetic-test.html, information for the patient. The page has its own stylesheet, without Bootstrap.
+   Colours of GeneTree (#173753, #337ab7, #dbe9f5). The coral (--variant) means one thing everywhere: the variant. */
+:root {
+	color-scheme: light dark;
+	--bg: #fff; --ink: #173753; --soft: #47607a; --field: #dbe9f5; --line: #b9cde0; --rod: #b3cde4; --blue: #337ab7;
+	--button: #2f71aa; --variant: #d2432a; --paper: #fff; --on-variant: #fff;
+}
+@media screen and (prefers-color-scheme: dark) {
+	:root {
+		--bg: #0e2031; --ink: #e9f2fa; --soft: #a9c1d6; --field: #173753; --line: #34567a; --rod: #2d5175; --blue: #6fb0e6;
+		--variant: #ff8468; --paper: #12293f; --on-variant: #0e2031;
+	}
+}
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.55 "Helvetica Neue", Helvetica, Arial, sans-serif; overflow-x: hidden; overflow-x: clip; }
+h1 { margin: 0; font-size: 42px; font-size: clamp(30px, 4vw, 44px); line-height: 1.08; letter-spacing: -.015em; text-wrap: balance; }
+h2 { margin: 0 0 4px; font-size: 18px; line-height: 1.3; }
+p { margin: 0 0 12px; max-width: 62ch; }
+a { color: var(--blue); }
+svg { display: block; width: 100%; height: auto; }
+svg text { fill: var(--ink); font-family: inherit; }
+[hidden] { display: none !important; }
+button { min-height: 44px; padding: 8px 16px; font: inherit; color: inherit; background: var(--paper); border: 1px solid var(--line); border-radius: 6px; cursor: pointer; }
+button:hover { border-color: var(--blue); }
+button.on { background: var(--button); border-color: var(--button); color: #fff; }
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+.v { color: var(--variant); }
+.note { color: var(--soft); font-size: 15px; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+/* bar, screens, steps */
+.ct-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; padding: 10px 16px; padding: 10px max(3vw, 16px); background: #173753; color: #fff; }
+.ct-bar > a { font-size: 22px; font-weight: 600; font-style: italic; color: #fff; text-decoration: none; }
+.ct-bar > span { opacity: .85; }
+.ct-tools { margin-left: auto; display: flex; flex-wrap: wrap; gap: 6px; }
+.ct-tools button { background: transparent; border-color: #5b7d9d; color: #fff; font-size: 15px; padding: 6px 12px; }
+.ct-tools button.on { background: var(--button); }
+#ctNav { display: flex; overflow-x: auto; padding: 0 16px; padding: 0 max(3vw, 16px); border-bottom: 1px solid var(--line); }
+#ctNav button { flex: none; border: 0; border-bottom: 4px solid transparent; border-radius: 0; background: none; padding: 10px 14px; color: var(--soft); font-size: 16px; }
+#ctNav button[aria-current] { color: var(--ink); font-weight: 600; border-color: var(--button); }
+#ctStage { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); min-height: 560px; min-height: min(640px, 78vh); }
+#ctPicture { display: flex; flex-direction: column; justify-content: center; gap: 16px; padding: 28px; padding: clamp(18px, 3vw, 40px); background: var(--field); }
+#ctText { display: flex; flex-direction: column; justify-content: center; gap: 16px; padding: 36px; padding: clamp(22px, 3.4vw, 52px); }
+#ctPicture > p, #ctText > p { margin: 0; }
+.lead { font-size: 20px; line-height: 1.45; }
+#ctStage.wide { grid-template-columns: minmax(0, 1fr); }
+#ctPicture > h1.small { display: none; }
+#ctSteps { position: sticky; bottom: 0; display: flex; justify-content: space-between; gap: 12px; padding: 14px 16px; padding: 14px max(3vw, 16px); border-top: 1px solid var(--line); background: var(--bg); }
+#ctSteps button { min-width: 130px; }
+#ctAbout { padding: 20px 16px; padding: 20px max(3vw, 16px); font-size: 14px; color: var(--soft); }
+#ctAbout p { max-width: 110ch; }
+#ctDraft { font-weight: 600; color: var(--ink); }
+.gt-footer { padding: 16px 20px 18px; border-top: 1px solid var(--line); text-align: center; font-size: 13px; line-height: 1.5; color: var(--soft); }
+.gt-footer p { max-width: 1000px; margin: 0 auto 4px; }
+
+/* during the consultation: larger, without the details */
+.consult #ctText { font-size: 20px; }
+.consult .lead { font-size: 25px; }
+.consult h1 { font-size: 48px; font-size: clamp(34px, 5vw, 56px); }
+.consult details, .consult #ctAbout, .consult .gt-footer { display: none; }
+
+/* the screens */
+.situations { display: grid; gap: 10px; }
+.situations button { padding: 14px 18px; text-align: left; font-size: 18px; font-weight: 600; }
+.situations small { display: block; font-weight: 400; font-size: 15px; color: var(--soft); }
+.zoom { animation: ct-zoom .5s ease-out; transform-origin: center; }
+@keyframes ct-zoom { from { transform: scale(.8); opacity: 0; } }
+.pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+.pair b { font-size: 21px; }
+details { border-top: 1px solid var(--line); padding-top: 12px; }
+summary { min-height: 32px; font-weight: 600; cursor: pointer; }
+details p, details ul { margin: 8px 0 0; }
+.facts { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px 16px; margin: 0; }
+.facts dt { font-weight: 600; }
+.facts dd { margin: 0; }
+.scale { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-bottom: 6px; }
+.scale i { height: 10px; background: var(--rod); border-radius: 3px; }
+.scale i.on { background: var(--button); }
+.genes { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; }
+.genes span { padding: 12px 4px; border-radius: 6px; background: var(--rod); text-align: center; font-weight: 600; font-size: 15px; font-style: italic; }
+.genes .off { opacity: .35; }
+.genes.run span:not(.off) { background: var(--button); color: #fff; animation: ct-read .45s both; animation-delay: calc(var(--i) * .16s); }
+@keyframes ct-read { from { background: var(--paper); color: transparent; } }
+.steps { list-style: none; margin: 0; padding: 0; }
+.steps li { position: relative; padding: 0 0 12px 24px; border-left: 3px solid var(--line); }
+.steps li::before { content: ""; position: absolute; left: -9px; top: 7px; width: 15px; height: 15px; border-radius: 50%; background: var(--button); }
+.steps li:last-child { border-color: transparent; padding-bottom: 0; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; }
+.cards article { display: flex; flex-direction: column; gap: 12px; padding: 20px; background: var(--paper); border-radius: 10px; }
+.cards p { margin: 0; }
+.cards h2 { font-size: 21px; line-height: 1.2; }
+.letters { display: flex; gap: 4px; font: 700 20px/1 Menlo, Consolas, monospace; }
+.letters span { flex: 1; max-width: 34px; padding: 9px 0; text-align: center; background: var(--field); border-radius: 4px; }
+.letters .found { background: var(--variant); color: var(--on-variant); }
+.letters .unsure { background: none; color: var(--variant); outline: 2px dashed var(--variant); outline-offset: -2px; }
+.two { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+.questions { display: grid; gap: 14px; }
+.question { padding: 16px 20px; background: var(--paper); border-radius: 10px; }
+.question p { margin: 0 0 10px; }
+.question p:last-child { margin: 0; }
+.question .row button { flex: 1 1 170px; }
+.recap { padding: 20px 24px; border: 1px solid #5b7d9d; border-radius: 10px; background: #173753; color: #fff; }
+.recap ul { margin: 8px 0; padding-left: 20px; }
+.recap p { margin: 8px 0 0; }
+dialog { max-width: 440px; padding: 24px; border: 0; border-radius: 12px; background: #fff; color: #173753; text-align: center; }
+dialog::backdrop { background: rgba(14, 32, 49, .7); }
+dialog h2 { font-size: 24px; }
+dialog a { color: #2f71aa; overflow-wrap: anywhere; font-size: 15px; }
+dialog img { max-width: 100%; }
+
+@media (max-width: 900px) {
+	.two, .facts { grid-template-columns: minmax(0, 1fr); }
+	.facts { gap: 0; }
+	.facts dd { margin-bottom: 10px; }
+}
+/* a phone: the title before the drawing; the first screen goes straight to the situations */
+@media (max-width: 820px) {
+	#ctStage { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+	#ctPicture { padding: 18px 16px; }
+	h1, .consult h1 { font-size: 30px; }
+	#ctPicture > h1.small { display: block; }
+	#ctStage:not(.start) #ctText h1 { display: none; }
+	#ctStage.start #ctPicture { display: none; }
+	.ct-bar > span, #ctPhone, #ctConsult { display: none; }
+	.ct-tools button { padding: 6px 10px; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+/* on paper (A4): every screen of the situation, two columns, the questions as boxes to tick */
+#ctPaper { display: none; }
+@media print {
+	@page { size: A4 portrait; margin: 13mm; }
+	:root { color-scheme: light; }
+	* { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+	#ctPaper * { animation: none !important; }
+	body.paper > *:not(#ctPaper) { display: none !important; }
+	body.paper #ctPaper { display: block; font-size: 11pt; line-height: 1.4; }
+	#ctPaper > section { break-inside: avoid; padding: 0 0 7mm; }
+	#ctPaper h1 { font-size: 17pt; margin: 0 0 3mm; }
+	#ctPaper h2, #ctPaper .cards h2 { font-size: 12pt; }
+	#ctPaper p { margin: 0 0 2mm; max-width: none; }
+	#ctPaper .lead { font-size: 11pt; }
+	#ctPaper .note { font-size: 10pt; }
+	#ctPaper .sheet { display: grid; grid-template-columns: 74mm minmax(0, 1fr); gap: 7mm; align-items: start; }
+	#ctPaper .sheet.exam { grid-template-columns: 56mm minmax(0, 1fr); break-inside: avoid; margin-bottom: 4mm; }
+	#ctPaper .facts { grid-template-columns: 34mm minmax(0, 1fr); gap: 1mm 3mm; margin-bottom: 2mm; }
+	#ctPaper .facts dd { margin: 0; }
+	#ctPaper details { border: 0; padding: 0; }
+	#ctPaper .genes { grid-template-columns: repeat(4, 1fr); gap: 1.5mm; }
+	#ctPaper .genes span { font-size: 9pt; padding: 2mm 0; }
+	#ctPaper .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4mm; }
+	#ctPaper .cards article { padding: 3mm; border: 1px solid var(--line); gap: 2mm; }
+	#ctPaper .letters { font-size: 11pt; }
+	#ctPaper .letters span { padding: 1.5mm 0; }
+	#ctPaper .question { padding: 0 0 2mm; break-inside: avoid; }
+	#ctPaper .two { grid-template-columns: minmax(0, 1fr); gap: 2mm; }
+	#ctPaper .questions { gap: 2mm; }
+	#ctPaper .steps li { padding-bottom: 1.5mm; }
+	#ctPaper .box { display: inline-block; margin-right: 8mm; }
+}

@@ -14,7 +14,7 @@ async function test(name, fn) {
   try { await fn(); pass++; console.log('ok   ' + name); }
   catch (e) { fail++; console.log('FAIL ' + name + '\n     ' + String(e.message || e).split('\n').slice(0, 8).join('\n     ')); }
 }
-const PAGES = ['index.html', 'tool.html', 'phenotype.html', 'biometrie.html', 'docs/about.html', 'docs/guide.html', 'docs/patient.html', 'docs/formats.html'];
+const PAGES = ['index.html', 'tool.html', 'phenotype.html', 'biometrie.html', 'docs/about.html', 'docs/guide.html', 'docs/patient.html', 'docs/genetic-test.html', 'docs/formats.html'];
 
 (async () => {
   await test('1. one version, the same in js/version.js, CITATION.cff and package.json; every page has the common foot', () => {
