@@ -117,8 +117,8 @@ GENETIC_TEST_TEXT.fr = {
 		me: 'Pour moi', meOrChild: 'Pour moi ou mon enfant', family: 'Pour ma famille',
 		titles: { onco: 'Trois réponses possibles', family: 'Une réponse claire, et le droit de ne pas savoir', rare: 'Trois réponses possibles' },
 		onco: {
-			found: ['Une variation responsable est trouvée', "Elle augmente le risque de certains cancers. Ce n'est pas un diagnostic de cancer.", 'Un suivi adapté vous est proposé, et parfois des mesures de prévention ou un traitement.', 'Vos proches peuvent faire un test ciblé. Pour les enfants, en général une fois majeurs.'],
-			none: ["Rien n'est trouvé", "Aucune explication dans les gènes lus. Cela n'exclut pas tout à fait une prédisposition.", 'Votre suivi dépend de votre histoire personnelle et familiale.', 'Pas de test ciblé possible. Une surveillance peut quand même leur être conseillée.'],
+			found: ['Une variation responsable est trouvée', "Elle augmente le risque de certains cancers.", 'Un suivi adapté vous est proposé, et parfois des mesures de prévention ou un traitement.', 'Vos proches peuvent faire un test ciblé.'],
+			none: ["Aucune variation responsable n'est identifiée", "Cela n'exclut pas tout à fait une prédisposition.", 'Votre suivi dépend de votre histoire personnelle et familiale.', 'Pas de test ciblé possible. Une surveillance peut quand même leur être conseillée.'],
 			unsure: ['Une variation de signification incertaine', 'On voit une différence, mais on ne sait pas encore si elle a un effet.', 'On ne change pas votre suivi pour elle seule. Son interprétation peut évoluer.', 'Elle ne sert pas à décider du suivi de vos proches. On peut parfois les étudier pour mieux la comprendre.']
 		},
 		familyKnown: {
@@ -128,7 +128,7 @@ GENETIC_TEST_TEXT.fr = {
 		},
 		rare: {
 			found: ['La cause est trouvée', 'Une variation explique probablement la maladie. On peut lui donner un nom.', "Cela peut guider le suivi, éviter d'autres examens et, parfois, ouvrir un traitement.", "On peut préciser le risque pour les frères et sœurs et pour un projet d'enfant."],
-			none: ["Rien n'est trouvé", "On n'explique pas la maladie aujourd'hui. Une cause génétique reste possible.", 'Le suivi continue. Un autre examen, ou une nouvelle lecture des données plus tard, peut apporter une réponse.', 'Le risque pour une autre grossesse se discute en consultation.'],
+			none: ["Aucune variation responsable n'est identifiée", "On n'explique pas la maladie aujourd'hui. Une cause génétique reste possible.", 'Le suivi continue. Un autre examen, ou une nouvelle lecture des données plus tard, peut apporter une réponse.', 'Le risque pour une autre grossesse se discute en consultation.'],
 			unsure: ['Une variation de signification incertaine', 'On voit une différence, mais on ne sait pas si elle cause la maladie.', "D'autres examens peuvent aider. Son interprétation peut évoluer avec le temps.", "Tester les parents, parfois d'autres proches, aide souvent à trancher."]
 		}
 	},
@@ -136,7 +136,7 @@ GENETIC_TEST_TEXT.fr = {
 	// suit les modèles de l'arrêté du 26 octobre 2026 (majeur ; mineur)
 	choices: {
 		title: 'Je réfléchis à mes choix',
-		intro: "Il n'y a pas de bonne réponse. Ces questions suivent le formulaire officiel, que vous signerez à part avec votre médecin.",
+		intro: "Ces questions suivent le formulaire officiel, que vous signerez à part avec votre médecin.",
 		yes: 'Oui', no: 'Non',
 		who: ["Pour qui est l'examen ?", 'Pour moi', 'Pour mon enfant'],
 		exam: ["Est-ce que j'accepte l'examen ?", "Est-ce que j'accepte l'examen pour mon enfant ?", 'Je veux réfléchir'],
