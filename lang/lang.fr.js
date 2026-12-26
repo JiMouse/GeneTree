@@ -286,14 +286,14 @@ var lang = {
     "du CHRU de Nancy (France).",
 
     // addInfo
-    addInfo: "Ajouter des informations à un individu",
+    addInfo: "Fiche détaillée",
     id: "Identifiant",
     save:"Enregistrer",
     probandSwith_dialog:"Souhaitez-vous utiliser cet individu comme cas index ?",
     probandSwith_title:"Changement du propositus",
     probandSwith_cancel:"Non",
 
-    canRiskInfo: "Info. CanRisk",
+    canRiskInfo: "Facteurs de risque",
     civil_last_txt: "Nom",
     civil_first_txt: "Prénom",
     civil_check_txt: "Nom et prénom séparés automatiquement : à vérifier.",
@@ -305,7 +305,7 @@ var lang = {
     woman_txt:"Femme",
     comment_txt: "Commentaire",
     anapath:"Anatomopathologie",
-    tests:"Tests génétiques",
+    tests:"Gènes",
     menarche_txt:"Ménarche",
     parity_txt: "Parité",
     first_birth_txt: " Âge lors du premier né",
@@ -577,7 +577,7 @@ var lang = {
     colour_invalid:"Couleur invalide !",
     partner_name:"Conjoint",
     canrisk_triplets:"Le fichier CanRisk n'accepte que des paires de vrais jumeaux. Personnes écrites comme des frères ou sœurs ordinaires :",
-    canrisk_gene_comment:"Résultats génétiques notés seulement en commentaire : CanRisk considère ces personnes comme non testées. Pour qu'ils comptent, saisissez-les dans « Tests génétiques » :",
+    canrisk_gene_comment:"Résultats génétiques notés seulement en commentaire : CanRisk considère ces personnes comme non testées. Pour qu'ils comptent, saisissez-les dans l'onglet « Gènes » (CanRisk) :",
     canrisk_index_adopted:"Le cas index est adopté : sa famille adoptive n'est pas transmise à CanRisk, car ses cancers ne changent pas son risque génétique.",
     canrisk_yob_title:"CanRisk : années de naissance manquantes",
     canrisk_yob_text:"CanRisk refuse un fichier où une personne atteinte d'un cancer n'a pas d'année de naissance, même décédée, et demande alors une estimation. Années estimées d'après la famille (28 ans par génération), à vérifier. Elles ne sont écrites que dans le fichier CanRisk, pas dans l'arbre.",
@@ -590,6 +590,11 @@ var lang = {
     neurodevTab:"NeuroDev",
     // consultant(e) and carriers (Bennett): js/nodes.js, js/pedigree.js
     ed_marks:"Consultant et porteur",
+    ed_marks_index:"Cas index, consultant et porteur", ed_proband:"Cas index",
+    // the two parts of the detailed form, buttons at the top of the editor: js/nodes.js
+    ed_more:"Données médicales", ed_tab_canrisk:"CanRisk",
+    ed_tab_canrisk_hint:"Données du fichier CanRisk : facteurs de risque, gènes, anatomopathologie du cancer du sein",
+    ed_tab_neurodev_hint:"Étapes du développement, diagnostics et bilans",
     // gender identity, ART role, copy number (as in GenoTree): js/nodes.js, js/pedigree.js
     ed_copy_number:"Nombre de copies", ed_gender_identity:"Identité de genre", ed_donor_type:"AMP / rôle de donneur",
     ed_none:"—", ed_het:"Hétérozygote (Het)", ed_hom:"Homozygote (Hom)", ed_compound_het:"Hétérozygote composite (CH)",

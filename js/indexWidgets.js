@@ -48,6 +48,14 @@ $(document).ready(function(){
 	//switch proband
 	$("#proband").on('click', function() {
 		if(!$(this).is(':checked')) return;
+		askNewProband(function() {
+			probandChanged = true;
+			$('#proband').prop("disabled", true);
+		}, function() { $("#proband").prop({checked: false, disabled: false}); });
+	});
+	// "use this individual as proband?": yes or no (also the box of the editor of the drawing, js/nodes.js)
+	window.askNewProband = function(yes, no) {
+		var agreed = false;
 		$('<div id="msgDialog"></div>').text(lang.probandSwith_dialog).dialog({
 			title: lang.probandSwith_title,
 			width: 350,
@@ -63,8 +71,7 @@ $(document).ready(function(){
 			buttons: [{
 					text: "OK",
 					click: function() {
-						probandChanged = true;
-						$('#proband').prop("disabled", true);
+						agreed = true;
 						$( this ).dialog( "close" );
 					}
 				},{
@@ -72,12 +79,12 @@ $(document).ready(function(){
 					click: function() { $( this ).dialog( "close" ); }
 				}],
 			close: function() {
-				if(!probandChanged) $("#proband").prop({checked: false, disabled: false});
 				$( this ).dialog( "destroy" ).remove();
+				if(agreed) yes(); else no();
 			}
 		});
 		$(".ui-dialog-buttonset .ui-button").not('.gt-info-dialog .ui-button').addClass('custom-btn');
-	});
+	};
 
 	// every field empty, the first tab shown: nothing is left of the person shown before
 	function resetForm() {
@@ -108,16 +115,27 @@ $(document).ready(function(){
 		$('#tablist a[href="' + href + '"]').addClass('current custom-btn-light').attr('aria-selected', 'true');
 		$('#info ' + href).show();
 	}
+	// The tabs of someone of this sex. CanRisk (its risk factors) and NeuroDev can be hidden (menu Affichage,
+	// js/view-settings.js); their values are kept.
+	function personInfoTabs(s) {
+		var shown = window.gtView ? gtView.tabs() : {canrisk: true, neurodev: true};
+		return {canrisk: s === 'F' && shown.canrisk, bc_pathology: s === 'F', gene_test: true, neurodev: shown.neurodev};
+	}
+	// The editor of the drawing (js/nodes.js) opens the form on one part only: what CanRisk takes (risk factors, genes, pathology;
+	// the genes alone for a man), or NeuroDev, without the row of tabs. From the table: every tab (part null).
+	var PARTS = {canrisk: ['canrisk', 'gene_test', 'bc_pathology'], neurodev: ['neurodev']}, part = null;
 	function showTabsFor(s) {
 		sex = s;
-		// the tabs CanRisk and NeuroDev can be hidden (menu Affichage, js/view-settings.js); their values are kept
-		var shown = window.gtView ? gtView.tabs() : {canrisk: true, neurodev: true};
-		$('#tablist a[href="#canrisk"]').closest('li').toggle(s === 'F' && shown.canrisk);
-		$('#tablist a[href="#bc_pathology"]').closest('li').toggle(s === 'F');
-		$('#tablist a[href="#neurodev"]').closest('li').toggle(shown.neurodev);
-		showTab(s === 'F' && shown.canrisk ? '#canrisk' : '#gene_test');
+		var tabs = personInfoTabs(s), of = PARTS[part] || Object.keys(tabs);
+		Object.keys(tabs).forEach(function(t) { $('#tablist a[href="#' + t + '"]').closest('li').toggle(tabs[t] && of.indexOf(t) >= 0); });
+		$('#tablist').toggle(of.length > 1);
+		showTab('#' + (part === 'neurodev' ? 'neurodev' : tabs.canrisk ? 'canrisk' : 'gene_test'));
 	}
-	$(document).on('gtTabsChanged', function() { if(before) showTabsFor(sex); });
+	// the title of the box: the person, and the part shown
+	function boxTitle(name) {
+		return part ? name + ' · ' + lang[part === 'neurodev' ? 'neurodevTab' : 'ed_tab_canrisk'] : name;
+	}
+	$(document).on('gtTabsChanged', function() { if(before && !part) showTabsFor(sex); });
 	sexRadios().on('change', function() { showTabsFor(this.value); });
 
 	// the live-born children of the person: neither a pregnancy (ongoing or lost, whatever its sex) nor someone adopted
@@ -172,22 +190,35 @@ $(document).ready(function(){
 		let sel = hot.getSelectedLast();
 		openPersonInfo(sel ? sel[0] : 0); //selected row
 	});
-	// from the drawing: the person of the editor (js/nodes.js)
-	window.openPersonInfoById = function(name) {
+	// from the drawing: the person of the editor (js/nodes.js), on this part ("canrisk" or "neurodev"). The identity and
+	// the comment are in the editor, beside the box: not shown here a second time.
+	window.openPersonInfoById = function(name, wanted) {
 		let i = family.idx(gtHistory.current(opts), name);
 		if(window.tableTreeSync) tableTreeSync.toTable();	// someone just added on the drawing
 		let rows = hot.getSourceData(), row = rows.findIndex(function(r) { return String(r.IndivID) === String(name); });
-		// added on the drawing: the Id. made there became a number in the table, the rows keep their order
-		openPersonInfo(row >= 0 ? row : i, true);
+		if(row < 0) row = i;	// added on the drawing: the Id. made there became a number in the table, the rows keep their order
+		// already open for this person: the other part, what is typed and not saved yet is kept
+		let me = rows[row];
+		if(me && before && fromEditor && dialog.dialog('isOpen') && String(before.IndivID) === String(me.IndivID) && before.Sex === me.Sex) {
+			if(part !== wanted) {
+				part = wanted;
+				showTabsFor(me.Sex);
+				dialog.dialog('option', 'title', boxTitle(me.Name));
+			}
+			dialog.dialog('moveToTop');
+			return;
+		}
+		openPersonInfo(row, wanted);
 	};
 
-	function openPersonInfo(row, editor) {
+	function openPersonInfo(row, wanted) {
 		resetForm();
 		obj = clone(hot.getSourceData());
 		// the selection can point past the end of the table (e.g. after a reset)
 		index = row >= 0 && row < obj.length ? row : 0;
 		before = clone(obj[index]);
-		fromEditor = !!editor;
+		part = wanted || null;
+		fromEditor = !!part;
 		let me = obj[index], has = function(v) { return v !== undefined && v !== null && v !== ''; };
 
 		//name
@@ -257,53 +288,61 @@ $(document).ready(function(){
 		}
 
 		//title, and the buttons in the language of the page
-		dialog.dialog({title: name})
+		dialog.dialog({title: boxTitle(name)})
 		dialog.dialog("widget").find('.ui-dialog-buttonset button').first().text(lang.save_btn || 'Sauvegarder')
 			.end().last().text(lang.cancel || 'Annuler');
 		var size = dialogSize();
-		dialog.dialog("widget").toggleClass("gt-info-wide", size.wide);
+		dialog.dialog("widget").toggleClass("gt-info-wide", size.wide).toggleClass("gt-info-tabs-only", fromEditor);
 		dialog.dialog( "option", { width: size.width, maxHeight: size.maxHeight });
 		dialog.dialog( "open" );
-		dialog.dialog( "option", "position", { my: "center", at: "center", of: window });
+		// from the drawing: over it, the editor of the person left in sight when the window is wide enough
+		var panel = fromEditor ? $('#node_properties').closest('.ui-dialog') : $();
+		dialog.dialog( "option", "position", panel.is(':visible') ? { my: "right-12 top", at: "left top", of: panel, collision: "fit" }
+			: { my: "center", at: "center", of: window });
+		if(fromEditor) $('#info > .hideTab:visible').find('input:enabled:visible, select:enabled:visible').first().trigger('focus');
 	}
 
 	function updateHot() {
 		if(!before) return;
 		let me = obj[index];
 
-		//date of birth: a date that does not exist is not saved
-		let date = /\d/.test($( "#dbirth" ).val()) ? $( "#dbirth" ).val() : '', born = readBirthDate(date);
-		if(date !== '' && !born) {
-			$('#dbirth_msg').text(lang.ui_v_ddn).show();
-			$( "#dbirth" ).focus();
-			return;
+		//opened from the drawing: only the tabs are shown, the identity stays as it is
+		if(!fromEditor) {
+			//date of birth: a date that does not exist is not saved
+			let date = /\d/.test($( "#dbirth" ).val()) ? $( "#dbirth" ).val() : '', born = readBirthDate(date);
+			if(date !== '' && !born) {
+				$('#dbirth_msg').text(lang.ui_v_ddn).show();
+				$( "#dbirth" ).focus();
+				return;
+			}
+
+			//name
+			me['Name'] = $( "#form_id_name" ).val();
+
+			//civil_name
+			if(civilEdited) setCivilName(me, $( "#civil_last" ).val(), $( "#civil_first" ).val());
+
+			//"Nom" and "Prénom" also become the name in the table and on the drawing,
+			//unless the name is one the user typed
+			let civil = $.trim(me['civil_name'] || '');
+			if (civil !== '' && (isDefaultName(me['Name'], me) || (before.civil_name && me['Name'] === before.civil_name))) me['Name'] = civil;
+
+			//date of birth, with the year of birth and the age (not the age at death)
+			if(!born) delete me['dbirth'];
+			else if(born.date !== before.dbirth) $.extend(me, birthCellChanges(born.date, me));
+
+			//sex ("U": none of the two buttons)
+			let checked = sexRadios().filter(':checked').val();
+			if(checked) me['Sex'] = checked;
+
+			//comment
+			addKeyToObject(obj, index, 'comment', 'form_id_comment');
 		}
-
-		//name
-		me['Name'] = $( "#form_id_name" ).val();
-
-		//civil_name
-		if(civilEdited) setCivilName(me, $( "#civil_last" ).val(), $( "#civil_first" ).val());
-
-		//"Nom" and "Prénom" also become the name in the table and on the drawing,
-		//unless the name is one the user typed
-		let civil = $.trim(me['civil_name'] || '');
-		if (civil !== '' && (isDefaultName(me['Name'], me) || (before.civil_name && me['Name'] === before.civil_name))) me['Name'] = civil;
-
-		//date of birth, with the year of birth and the age (not the age at death)
-		if(!born) delete me['dbirth'];
-		else if(born.date !== before.dbirth) $.extend(me, birthCellChanges(born.date, me));
-
-		//sex ("U": none of the two buttons)
-		let checked = sexRadios().filter(':checked').val();
-		if(checked) me['Sex'] = checked;
-
-		//comment
-		addKeyToObject(obj, index, 'comment', 'form_id_comment');
 
 		//genetic tests
 		GENE_TESTS.forEach(function(g) {
-			let type = $( '#'+g+'_gene_test' ).val(), result = $( '#'+g+'_gene_test_result' ).val();
+			let type = $( '#'+g+'_gene_test' ).val(), result = $( '#'+g+'_gene_test_result' ).val(), was = before[g+'_gene_test'];
+			if(was && was.type === type && was.result === result) return;	// not touched here: a test without its result yet is kept
 			if((type === 'S' || type === 'T') && (result === 'P' || result === 'N'))
 				me[g+'_gene_test'] = $.extend({'type': type, 'result': result},
 					// a homozygous carrier (HOXB13 of a CanRisk file), as long as the result is not changed

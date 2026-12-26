@@ -26,7 +26,7 @@
 // #popFreeText and #popStory above the drawing, shown in that mode only), without leaving it: the part itself is moved into
 // the window, and back to its place when the window closes.
 //
-// The tabs CanRisk and NeuroDev of "Ajouter des informations à un individu" (section "Fiche" of the menu): each shown
+// The tabs CanRisk and NeuroDev of "Fiche détaillée" (section "Fiche" of the menu): each shown
 // or hidden, kept in localStorage 'genetree_tabs'. A tab hidden keeps its values (js/indexWidgets.js).
 //
 //   gtView.get()                 {freetext, table, pedigree, story, report, draw}

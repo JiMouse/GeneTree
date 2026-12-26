@@ -203,6 +203,10 @@
 	var MARKS = ['consultand', 'carrier', 'obligate'];
 	var CHOICES = ['copy_number', 'gender_identity', 'donor_type'];	// lists of the editor (js/person-form.js)
 
+	// the fields of the CanRisk form (js/indexWidgets.js); the genetic tests are objects
+	var CANRISK_FORM = ['menarche', 'parity', 'first_birth', 'menopause', 'mdensity', 'tl', 'endo', 'ovary2', 'mast2', 'oc_use', 'alcohol',
+		'mht_use', 'mht_use_yrs', 'mht_use_type', 'er_bc_pathology', 'pr_bc_pathology', 'her2_bc_pathology', 'ck14_bc_pathology', 'ck56_bc_pathology'];
+
 	// the floating menu is used when the drawing can be edited, the page loads js/node-menu.js
 	// and opts.node_menu is set (the tool page); otherwise a click opens the editor
 	gtNodes.usesMenu = function(opts) {
@@ -226,7 +230,7 @@
 			$ed.dialog('close');
 	});
 
-	// the values of a person changed elsewhere (table, "Ajouter des informations…"): shown again in the open editor
+	// the values of a person changed elsewhere (table, "Fiche détaillée"): shown again in the open editor
 	gtNodes.refreshEditor = function(opts, name) {
 		var $ed = $('#node_properties');
 		if (!$ed.hasClass('ui-dialog-content') || !$ed.dialog('isOpen')) return;
@@ -236,6 +240,14 @@
 		if (g) openEditDialog(opts, g.__data__);
 		else $ed.dialog('close');
 	};
+
+	// the buttons CanRisk and NeuroDev, each hidden with its tab in the menu "Affichage"
+	function showInfoTabs() {
+		var shown = window.gtView ? gtView.tabs() : {canrisk: true, neurodev: true};
+		$('#id_info_tabs button').each(function () { $(this).toggle(!!shown[$(this).attr('data-info-tab')]); });
+		$('#id_info_part').toggle(shown.canrisk || shown.neurodev);
+	}
+	$(document).on('gtTabsChanged', showInfoTabs);
 
 	// the name of a disease of the legend in the language of the page ("Breast cancer", "Cancer du sein"), else its key
 	function diseaseName(type) {
@@ -293,16 +305,25 @@
 
 		var h = "<div id='person_details' class='nm-form'>";
 
-		// risk factors, pathology, genetic tests (CanRisk): the box of the table's toolbar, for this person
-		var moreInfo = docked && window.openPersonInfoById;
-		if (moreInfo)
-			h += "<button type='button' id='id_more_info' class='nm-btn nm-full nm-edit' title='" + esc(title.addInfo) + "'>" +
-			     "<i class='fa fa-pencil-square-o' aria-hidden='true'></i><span>" + esc(lang.addInfo) + "</span></button>";
+		// CanRisk (risk factors, genes, pathology) and NeuroDev: the two parts of the detailed form (js/indexWidgets.js),
+		// a button each
+		if (docked && window.openPersonInfoById) {
+			h += "<div id='id_info_part'><div class='nm-section nm-first'>" + esc(lang.ed_more) + "</div><div class='nm-info-tabs' id='id_info_tabs'>";
+			[['canrisk', 'fa-line-chart', lang.ed_tab_canrisk, lang.ed_tab_canrisk_hint],
+			 ['neurodev', 'fa-child', lang.neurodevTab, lang.ed_tab_neurodev_hint]].forEach(function (b) {
+				h += "<button type='button' class='nm-btn nm-edit' data-info-tab='" + b[0] + "' title='" + esc(b[3]) + "'>" +
+				     "<i class='fa " + b[1] + "' aria-hidden='true'></i><span>" + esc(b[2]) + "</span></button>";
+			});
+			h += "</div></div>";
+		}
 
 		// identity
-		h += "<div class='nm-section nm-first'>" + esc(lang.ed_identity) + "</div>";
-		h += "<label class='nm-field'><span>" + esc(lang.ed_tree_name) + "</span>" +
-		     "<input class='nm-input' type='text' id='id_display_name' name='display_name' value='" + esc(p.display_name) + "'></label>";
+		h += "<div class='nm-section" + (docked && window.openPersonInfoById ? "" : " nm-first") + "'>" + esc(lang.ed_identity) + "</div>";
+		// (the Id. beside the name: a line less above the diseases)
+		h += "<div class='nm-grid2 nm-name-id'><label class='nm-field'><span>" + esc(lang.ed_tree_name) + "</span>" +
+		     "<input class='nm-input' type='text' id='id_display_name' name='display_name' value='" + esc(p.display_name) + "'></label>" +
+		     "<label class='nm-field nm-muted'><span>" + esc(lang.id) + "</span>" +
+		     "<input class='nm-input' type='text' id='id_name' name='name' value='" + esc(p.name) + "'></label></div>";
 		// "Nom" and "Prénom": saved by personForm.save once one of them is changed; id_civil_name: both together
 		var civilParts = civilNameParts(p);
 		h += "<div class='nm-grid2'>" +
@@ -323,8 +344,6 @@
 		     "<input class='nm-input' type='number' id='id_yob' min='1900' max='2050' name='yob' value='" + esc(p.yob) + "'></label>" +
 		     "</div>";
 		h += "<div class='nm-warn' id='id_identity_warn' role='alert' style='display:none'></div>";
-		h += "<label class='nm-field nm-muted'><span>" + esc(lang.id) + "</span>" +
-		     "<input class='nm-input' type='text' id='id_name' name='name' value='" + esc(p.name) + "'></label>";
 
 		// sex and status: segmented buttons (the radios are kept, hidden, for personForm.save)
 		function seg(group, id, items) {
@@ -342,12 +361,14 @@
 		h += "<div class='nm-field'><span>" + esc(lang.ed_status) + "</span>" +
 		     seg('status', 'id_status', [['0', lang.alive, '', String(p.status) !== '1'], ['1', lang.dead, 'nm-dead', String(p.status) === '1']]) +
 		     "</div>";
+		h += "<label class='nm-field'><span>" + esc(lang.ui_f_comment) + "</span>" +
+		     "<textarea class='nm-input nm-comment' id='id_comment' name='comment' rows='1'>" + esc(p.comment) + "</textarea></label>";
 
 		// diseases, just under the identity: any disease added here in one step (the field below), the person's
 		// diseases first, then the others of the legend
 		var exclude = ["children", "name", "parent_node", "top_level", "id", "noparents",
 			           "level", "age", "sex", "status", "display_name", "mother", "father",
-			           "yob", "mztwin", "dztwin", "famid", "civil_name", "last_name", "first_name", "dbirth"];
+			           "yob", "mztwin", "dztwin", "famid", "civil_name", "last_name", "first_name", "dbirth", "comment"];
 		h += "<div class='nm-section'>" + esc(lang.ed_diseases) + "</div>";
 		// fields without a name: neither read by personForm.read nor saved by the change of a field (see below)
 		h += "<div class='nm-dx-add'>" +
@@ -403,7 +424,14 @@
 
 		// consultand (the person who consults, Bennett: an arrow on the right) and carriers (a dot; obligate: a ring),
 		// as in GenoTree. Carrier and obligate carrier: one or the other.
-		h += "<div class='nm-section'>" + esc(lang.ed_marks) + "</div><div class='nm-chips'>";
+		h += "<div class='nm-section'>" + esc(window.askNewProband ? lang.ed_marks_index : lang.ed_marks) + "</div><div class='nm-chips'>";
+		// the index case: changed by making someone else the index case, never unticked
+		if (window.askNewProband) {
+			exclude.push('proband');
+			var index = p.proband === true || p.proband === 'true';
+			h += "<label class='nm-chip" + (index ? " nm-ro" : "") + "'><input type='checkbox' id='id_proband'" +
+			     (index ? " checked disabled" : "") + "><span>" + esc(lang.ed_proband) + "</span></label>";
+		}
 		MARKS.forEach(function (attr) {
 			h += "<label class='nm-chip'><input type='checkbox' id='id_" + attr + "' name='" + attr + "' value='0'" +
 			     (p[attr] ? " checked" : "") + "><span>" + esc(lang['ed_' + attr]) + "</span></label>";
@@ -455,7 +483,7 @@
 
 		// genetic tests (as in GenoTree): any gene, its test (S: the whole gene searched, T: only a known variant looked for, as in the CanRisk file) and its result (P, N);
 		// "Panel négatif": the genes of the usual breast / ovarian panel, tested and negative. The genes of CanRisk
-		// are the same tests as in the box "Ajouter des informations" (key "<gene>_gene_test")
+		// are the same tests as in the box "Fiche détaillée" (key "<gene>_gene_test")
 		var tests = gtNodes.geneTests(p);
 		h += "<div class='nm-section'>" + esc(lang.ed_gene_tests) + "</div><div class='nm-genes'>";
 		tests.forEach(function (t) {
@@ -492,7 +520,10 @@
 		$.merge(exclude, CHOICES);
 		$.merge(exclude, ['divorced', 'consanguineous', 'Labels']);
 
-		// other details (comment, name, date of birth…)
+		// other details (those of a file, without a field above). Not the fields of the CanRisk form, shown there in words
+		// rather than as codes, nor the Option column, which only the table uses: their values are kept (personForm.read)
+		$.merge(exclude, CANRISK_FORM);
+		exclude.push('Option');
 		var other = "";
 		$.each(p, function(k, v) {
 			// a genetic test ({type, result}) has its own box: shown as text here, it would be overwritten
@@ -542,10 +573,29 @@
 		$('#id_measured_on').on('change', function () { readDiagnoses(); personForm.save(opts); });
 		showSD();
 
-		$('#id_more_info').on('click', function () {
+		$('#id_info_tabs button').on('click', function () {
 			// added on the drawing a moment ago: the Id. of the person may have changed, the field has the one drawn
 			if (window.NodeMenu) NodeMenu.close();
-			openPersonInfoById($('#id_name').val());
+			openPersonInfoById($('#id_name').val(), $(this).attr('data-info-tab'));
+		});
+		showInfoTabs();
+		// the index case: after the same question as in the detailed form of the table
+		$('#id_proband').on('change', function () {
+			var box = this;
+			if (!box.checked) return;
+			if (window.NodeMenu) NodeMenu.close();		// it would cover the question
+			askNewProband(function () {
+				var name = $('#id_name').val(), at = family.idx(gtHistory.current(opts) || [], name);
+				tableTreeSync.toTable();
+				var rows = JSON.parse(JSON.stringify(hot.getSourceData()));
+				var i = rows.findIndex(function (r) { return String(r.IndivID) === String(name); });
+				if (i < 0) i = at;		// added on the drawing: its Id. became a number in the table
+				if (!rows[i]) { box.checked = false; return; }
+				rows.forEach(function (r, j) { if (j === i) r.proband = true; else delete r.proband; });
+				hot.loadData(rows);
+				tableTreeSync.toTree();
+				gtNodes.refreshEditor(opts, rows[i].IndivID);
+			}, function () { box.checked = false; });
 		});
 		// the sex of someone who has children: the partner and the children follow after the same question as in
 		// the table (the family could not be drawn otherwise). Returns true when it is dealt with here.
@@ -634,7 +684,7 @@
 		$('#id_carrier, #id_obligate').on('change', copyShown);
 		copyShown();
 		$('#node_properties select[name]').on('change', function() { readDiagnoses(); personForm.save(opts); });
-		$('#node_properties input[type=radio], #node_properties input[type=checkbox], #node_properties input[type=text], #node_properties input[type=number]').not('.nm-dx-new').change(function() {
+		$('#node_properties input[type=radio], #node_properties input[type=checkbox], #node_properties input[type=text], #node_properties input[type=number], #node_properties textarea').not('.nm-dx-new, #id_proband').change(function() {
 			readIdentity();
 			readDiagnoses();
 			if (this.name === 'sex' && this.value !== p.sex && changeSex(this.value)) return;

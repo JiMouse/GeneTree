@@ -28,7 +28,7 @@
 		});
 
 		// the fields shown: names, dates, ages, comment and the other details; the ages at diagnosis "<disease>_diagnosis_age_0"
-		$form.find('input[type=text]:visible, input[type=number]:visible').not('.nm-name-part').each(function() {
+		$form.find('input[type=text]:visible, input[type=number]:visible, textarea:visible').not('.nm-name-part').each(function() {
 			var f = $(this);
 			if(!this.name || f.data('invalid')) return;		// not usable: the person's value is kept (js/nodes.js)
 			var key = /_diagnosis_age_0$/.test(this.name) ? this.name.slice(0, -2) : this.name;

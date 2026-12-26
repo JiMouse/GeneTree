@@ -1,4 +1,4 @@
-// NeuroDev (js/neurodev.js, brought from GenoTree): the tab of "Ajouter des informations à un individu", its diagnoses
+// NeuroDev (js/neurodev.js, brought from GenoTree): the tab of "Fiche détaillée", its diagnoses
 // as diseases of the person (drawn in their colours, in the legend and the text), the clinical history, the file.
 //   node tests/tool-page/neurodev.js [http://localhost:8000/GeneTree/tool.html]
 const assert = require('assert');

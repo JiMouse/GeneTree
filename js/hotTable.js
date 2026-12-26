@@ -37,7 +37,7 @@ document.addEventListener("DOMContentLoaded", function() {
     }
     // The sex of a person just changed in these rows: his/her partners get the other sex, and the children's
     // Father / Mother are swapped. Returns the names of the people changed.
-    // Also used by "Ajouter des informations à un individu" (js/indexWidgets.js).
+    // Also used by "Fiche détaillée" (js/indexWidgets.js).
     function changeSexInRows(rows, row) {
         let me = rows[row], sex = me.Sex, touched = [];
         if (sex !== 'M' && sex !== 'F') return touched;

@@ -536,7 +536,7 @@ body.gt-view-draw .gt-pop [data-gt-section="story"] { display: block !important;
 
 @media print { .gt-toolbar { display: none !important; } }
 
-/* ---------- "Ajouter des informations à un individu" (#supp_info), as the person editor (.nm-editor) ---------- */
+/* ---------- "Fiche détaillée" (#supp_info), as the person editor (.nm-editor) ---------- */
 .gt-info-dialog .ui-dialog-title { text-align: left; }
 .gt-info-dialog .ui-dialog-content { padding: 8px 14px 4px; }
 .gt-info-dialog label { font-weight: normal; color: #334155; font-size: 12px; }
@@ -580,6 +580,9 @@ body.gt-view-draw .gt-pop [data-gt-section="story"] { display: block !important;
 .gt-info-wide fieldset > br { display: none; }
 .gt-info-wide fieldset > .row:nth-child(6) { padding-bottom: 8px !important; }
 
+/* opened from the editor of the drawing, where the identity and the comment are: the tabs alone */
+.gt-info-tabs-only fieldset > .row:not(:last-child), .gt-info-tabs-only fieldset > br { display: none; }
+
 /* ---------- "Modifier la légende" (#fh_settings) and its messages, as the person editor (.nm-editor) ---------- */
 .gt-legend-dialog { text-align: left; }
 .gt-legend-dialog .nm-section label { margin: 0; color: inherit; font: inherit; }
@@ -613,7 +616,7 @@ body.gt-view-draw .gt-pop [data-gt-section="story"] { display: block !important;
 .gt-icd-uncoded { color: #9a3412; }
 #icdStatus { min-height: 18px; font-size: 12px; color: #166534; }
 
-/* NeuroDev tab of "Ajouter des informations à un individu" (js/neurodev.js) */
+/* NeuroDev tab of "Fiche détaillée" (js/neurodev.js) */
 #neurodev { text-align: left; padding: 0 6px 10px; font-size: 13px; color: #334155; }
 #neurodev .nd-section { font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: #64748b;
   margin: 12px 0 6px; padding-bottom: 3px; border-bottom: 1px solid #eef1f5; }

@@ -1,5 +1,5 @@
 // NeuroDev: the neurodevelopment of a person (milestones, diagnoses, assessments, regression, schooling), a tab of
-// "Ajouter des informations à un individu" (tool.html #neurodev, js/indexWidgets.js). Brought from GenoTree
+// "Fiche détaillée" (tool.html #neurodev, js/indexWidgets.js). Brought from GenoTree
 // (DataManager.jsx, the NeuroDev tab; config/diseases.js, NEURODEV_DISEASES;
 // utils/storyGenerator.js, generateNeurodevNarrative), with the same keys in the person's row:
 //   row.neurodev = {walking_age_months, first_words_months, first_sentences_months, toilet_trained_months,
