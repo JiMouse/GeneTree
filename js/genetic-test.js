@@ -259,7 +259,7 @@
 		},
 		dna() {
 			const t = T.dna, z = paper ? LEVELS.length - 1 : S.zoom;
-			const examples = `<div class="pair">${t.examples.map(([a, b, text]) => `<div><b>${a} → <span class="v">${b}</span></b><br>${text}</div>`).join('')}</div><p>${t.end}</p>`;
+			const examples = `<p>${t.meaning}</p><div class="pair">${t.examples.map(([a, b, text]) => `<div><b>${a} → <span class="v">${b}</span></b><br>${text}</div>`).join('')}</div>`;
 			if (paper) return [level(z), T.screens.dna, paragraphs(t.levels.slice(1).map(l => `<b>${l[1]}.</b> ${l[2]}`)) + examples];
 			return [level(z) + choice('zoom', z, t.levels.map((l, i) => [String(i), l[0]])), t.levels[z][1],
 				`<p class="lead">${t.levels[z][2]}</p>` + (z === LEVELS.length - 1 ? examples : `<div class="row"><button type="button" data-set="zoom" data-value="${z + 1}">${t.zoom}</button></div>`)];

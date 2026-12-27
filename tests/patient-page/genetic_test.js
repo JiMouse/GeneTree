@@ -226,7 +226,7 @@ const plain = s => s.replace(/\u00a0/g, ' ');
       await page.goto(url + '#' + p);
       await page.evaluate(() => window.dispatchEvent(new Event('beforeprint')));
       const text = plain(await page.textContent('#ctPaper'));
-      const T = TEXT.fr, wanted = [...T.dna.levels.slice(1).map(l => l[2]), T.results.titles[p], T.choices.title, T.choices.which, T.choices.tellWhy, T.scope, ...(p === 'rare' ? Object.values(T.rare.exams).map(e => e.sees) : [T.cancer.title, T.test[p].title])];
+      const T = TEXT.fr, wanted = [...T.dna.levels.slice(1).map(l => l[2]), T.dna.meaning, T.results.titles[p], T.choices.title, T.choices.which, T.choices.tellWhy, T.scope, ...(p === 'rare' ? Object.values(T.rare.exams).map(e => e.sees) : [T.cancer.title, T.test[p].title])];
       wanted.forEach(w => assert.ok(text.includes(w), p + ': ' + w));
       assert.ok(!/undefined|NaN/.test(text) && !await page.locator('#ctPaper button').count(), p);
       await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
