@@ -869,8 +869,8 @@ test('30. print: numbers and legend once chosen, whatever the screen shows, the 
     return { numbers: [...svg.querySelectorAll('text.ped_name')].map(e => e.textContent).filter(Boolean),
       diseasesOnDrawing: [...svg.querySelectorAll('text')].filter(e => /^ca\. /.test(e.textContent)).length,
       items: [...document.querySelectorAll('.print-legend-item')].map(e => e.textContent),
-      keys: [...document.querySelectorAll('.print-key')].map(e => e.textContent.trim()),
-      swatches: [...document.querySelectorAll('.print-swatch')].map(e => getComputedStyle(e).backgroundColor),
+      keys: [...svg.querySelectorAll('.gt-legend-print text')].map(e => e.textContent),
+      swatches: [...svg.querySelectorAll('.gt-legend-print .gt-legend-colour')].map(e => getComputedStyle(e).fill),
       fill: Math.max(vb.width * k / box.width, vb.height * k / box.height) };
   });
   await pop.close();
@@ -880,8 +880,56 @@ test('30. print: numbers and legend once chosen, whatever the screen shows, the 
   expect(/^IV-\d+ Index — ca\. sein: 40, ca\. ovaire: 49$/.test(index) && /^III-\d+ Beau-père — ca\. colon: 66$/.test(beau), 'legend: ' + JSON.stringify([index, beau]));
   // no comment in this family: only the people with a disease are in the legend
   expect(r.items.length === fam.filter(p => p.Disease1).length && r.items.every(i => /ca\. /.test(i)), 'legend: only the people with a disease: ' + JSON.stringify(r.items));
-  expect(JSON.stringify(r.keys) === '["ca. sein","ca. ovaire","ca. colon"]' && r.swatches.every(c => c && c !== 'rgba(0, 0, 0, 0)'), 'key: ' + JSON.stringify([r.keys, r.swatches]));
+  expect(JSON.stringify(r.keys) === '["Légende","Cancer du sein","Cancer de l\'ovaire","Cancer du côlon"]' && r.swatches.length === 3 && r.swatches.every(c => c && c !== 'none' && c !== 'rgb(0, 0, 0)'), 'key: ' + JSON.stringify([r.keys, r.swatches]));
   expect(r.fill > 0.98, 'the family fills the drawing box: ' + r.fill);
+});
+
+// The legend of the people and the legend of the diseases, printed with the names too
+test('30b. print with the names: the legend ticked lists the people with a disease (a number for those without a name); the legend of the diseases in a free corner, near its place on the screen', 'fr', async (page) => {
+  const fam = JSON.parse(JSON.stringify(require('./fixtures/layout/02-oncles-tantes-maries.json')));
+  await page.evaluate(() => { const real = window.open; window.open = function () { const w = real.apply(this, arguments); w.print = function () {}; w.close = function () {}; return w; }; });
+  const print = async () => {
+    const [pop] = await Promise.all([page.waitForEvent('popup'), page.evaluate(() => $('#print').click())]);
+    await pop.setViewportSize({ width: 1123, height: 794 }); await pop.waitForTimeout(400);
+    const r = await pop.evaluate(() => {
+      const svg = document.querySelector('svg.print-pedigree'), key = svg.querySelector('.gt-legend-print'), page = svg.getBoundingClientRect();
+      const box = key && key.getBoundingClientRect();
+      const over = !key ? 0 : [...svg.querySelectorAll('.diagram text, .diagram .pienode, .diagram path')].filter(e => {
+        if (!e.getBBox().width || e.closest('defs')) return false;
+        const m = e.getScreenCTM(), hit = (x, y) => x > box.left && x < box.right && y > box.top && y < box.bottom;
+        if (e.tagName === 'text') { const b = e.getBoundingClientRect(); return e.textContent.trim() && b.left < box.right && b.right > box.left && b.top < box.bottom && b.bottom > box.top; }
+        const d = e.closest('g.gt-node') && e.closest('g.gt-node').__data__; if (d) return false;
+        const n = e.getTotalLength(); for (let i = 0; i <= 200; i++) { const p = e.getPointAtLength(n * i / 200).matrixTransform(m); if (hit(p.x, p.y)) return true; }
+        return false; }).length;
+      return { items: [...document.querySelectorAll('.print-legend-item')].map(e => e.textContent),
+        keys: key ? [...key.querySelectorAll('text')].map(e => e.textContent) : [],
+        corner: key && (box.top - page.top < 2 ? 'top' : page.bottom - box.bottom < 2 ? 'bottom' : '?') + (box.left - page.left < 2 ? ' left' : page.right - box.right < 2 ? ' right' : ' ?'),
+        over, diseases: [...svg.querySelectorAll('.diagram text')].filter(e => /^ca\. /.test(e.textContent)).length,
+        numbers: [...svg.querySelectorAll('text.ped_name')].map(e => e.textContent).filter(t => /^[IVX]+-\d+$/.test(t)) };
+    });
+    await pop.close(); return r;
+  };
+  await page.evaluate(r => { hot.loadData(r); tableTreeSync.toTree(); $('#a4_hide_default_box').prop('checked', true).trigger('change'); }, fam); await page.waitForTimeout(600);
+  let r = await print();
+  const KEYS = '["Légende","Cancer du sein","Cancer de l\'ovaire","Cancer du poumon"]';
+  expect(!r.items.length && !r.numbers.length && JSON.stringify(r.keys) === KEYS && r.corner === 'top left' && !r.over, 'not ticked: only the legend of the diseases: ' + JSON.stringify(r));
+  await page.evaluate(() => $('#a4_legend_box').prop('checked', true).trigger('change')); await page.waitForTimeout(400);
+  r = await print();
+  expect(JSON.stringify(r.items) === JSON.stringify(['GP mat — ca. poumon: 64', 'GM mat — ca. ovaire: 56', 'Odile — ca. sein: 50', 'Hélène — ca. ovaire: 60', 'III-7 : ca. sein: 41', 'III-10 : ca. sein: 44']), 'ticked: ' + JSON.stringify(r.items));
+  expect(JSON.stringify(r.numbers.sort()) === '["III-10","III-7"]' && r.diseases === 6 && JSON.stringify(r.keys) === KEYS && !r.over, 'the numbers of the legend on the drawing, the diseases still there: ' + JSON.stringify(r));
+  const screen = await page.evaluate(() => [...document.querySelectorAll('#pedigree text.ped_name')].filter(e => /^[IVX]+-\d+$/.test(e.textContent)).length);
+  expect(screen === 0, 'no number on the usual screen drawing: ' + screen);
+  // the names all hidden: none in the legend
+  await page.evaluate(() => { opts.hide_names = true; }); r = await print(); await page.evaluate(() => { opts.hide_names = false; });
+  expect(r.items.length === 6 && r.items.every(i => /^[IVX]+-\d+ : /.test(i)), 'names hidden: ' + JSON.stringify(r.items));
+  // moved to the right on the screen: printed on the right
+  await page.evaluate(() => localStorage.setItem('genetree_legend_pos', JSON.stringify({ x: opts.width - 200, y: 12 })));
+  r = await print();
+  expect(r.corner === 'top right' && !r.over, 'on the right: ' + JSON.stringify([r.corner, r.over]));
+  // both unticked: no legend
+  await page.evaluate(() => { gtView.setDrawing({ show_legend: false }); $('#a4_legend_box').prop('checked', false).trigger('change'); }); await page.waitForTimeout(400);
+  r = await print();
+  expect(!r.keys.length && !r.items.length, 'unticked: ' + JSON.stringify(r));
 });
 
 // Framing after a load: a new family fitted and centred; the same family edited keeps the zoom of the user
@@ -1344,7 +1392,7 @@ test('40. patterns: in the SVG file, the picture and the print, an affected pers
   expect(file.patterns > 0 && !file.missing.length, 'SVG: ' + JSON.stringify(file));
   await page.evaluate(() => { const real = window.open; window.open = function () { const w = real.apply(this, arguments); w.print = function () {}; w.close = function () {}; return w; }; });
   const [pop] = await Promise.all([page.waitForEvent('popup'), page.evaluate(() => $('#print').click())]); await pop.waitForTimeout(400);
-  const print = await pop.evaluate(() => ({ patterns: document.querySelectorAll('svg.print-pedigree pattern').length, keys: document.querySelectorAll('.print-key').length, swatches: document.querySelectorAll('svg.print-swatch rect[fill^="url(#"]').length }));
+  const print = await pop.evaluate(() => ({ patterns: document.querySelectorAll('svg.print-pedigree pattern').length, keys: document.querySelectorAll('.gt-legend-print .gt-legend-colour').length, swatches: [...document.querySelectorAll('.gt-legend-print .gt-legend-colour')].filter(e => /url/.test(e.style.fill)).length }));
   await pop.close();
   expect(print.patterns > 0 && print.keys > 0 && print.swatches === print.keys, 'print: ' + JSON.stringify(print));
 });

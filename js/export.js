@@ -132,9 +132,30 @@
 	// Box around what is drawn (symbols, lines, names and labels), in the coordinates of
 	// the .diagram group, without the editing buttons
 	function drawn_bounds(diagram) {
+		var b = {x1: Infinity, y1: Infinity, x2: -Infinity, y2: -Infinity};
+		each_drawn(diagram, function(el, bb, m) {
+			var r = box_through(bb, m);
+			b.x1 = Math.min(b.x1, r.x1); b.x2 = Math.max(b.x2, r.x2);
+			b.y1 = Math.min(b.y1, r.y1); b.y2 = Math.max(b.y2, r.y2);
+		});
+		return isFinite(b.x1) ? {x: b.x1, y: b.y1, width: b.x2-b.x1, height: b.y2-b.y1} : null;
+	}
+	gtExport.drawnBounds = drawn_bounds;
+
+	// a box {x, y, width, height} through the matrix m: {x1, y1, x2, y2}
+	function box_through(bb, m) {
+		var xs = [], ys = [];
+		[[bb.x, bb.y], [bb.x+bb.width, bb.y], [bb.x, bb.y+bb.height], [bb.x+bb.width, bb.y+bb.height]].forEach(function(c) {
+			xs.push(m.a*c[0] + m.c*c[1] + m.e); ys.push(m.b*c[0] + m.d*c[1] + m.f);
+		});
+		return {x1: Math.min.apply(null, xs), y1: Math.min.apply(null, ys), x2: Math.max.apply(null, xs), y2: Math.max.apply(null, ys)};
+	}
+
+	// each shape or text drawn: f(element, its box, the matrix from it to the .diagram group)
+	function each_drawn(diagram, f) {
 		var screen = diagram.getScreenCTM();
-		if(!screen) return null;
-		var inv = screen.inverse(), b = {x1: Infinity, y1: Infinity, x2: -Infinity, y2: -Infinity};
+		if(!screen) return;
+		var inv = screen.inverse();
 		$(diagram).find('*').each(function() {
 			if(this.tagName === 'g' || !this.getBBox || $(this).closest('defs').length || $(this).is(EDIT_WIDGETS)) return;
 			// shapes of the hidden nodes (the root of the tree, the couples): not drawn, not in the frame
@@ -145,16 +166,70 @@
 			if(parseFloat(window.getComputedStyle(this).opacity) === 0) return;
 			var bb = this.getBBox(), ctm = this.getScreenCTM();
 			if(!ctm || (!bb.width && !bb.height)) return;
-			var m = inv.multiply(ctm);
-			[[bb.x, bb.y], [bb.x+bb.width, bb.y], [bb.x, bb.y+bb.height], [bb.x+bb.width, bb.y+bb.height]].forEach(function(c) {
-				var x = m.a*c[0] + m.c*c[1] + m.e, y = m.b*c[0] + m.d*c[1] + m.f;
-				if(x < b.x1) b.x1 = x; if(x > b.x2) b.x2 = x;
-				if(y < b.y1) b.y1 = y; if(y > b.y2) b.y2 = y;
-			});
+			f(this, bb, inv.multiply(ctm));
 		});
-		return isFinite(b.x1) ? {x: b.x1, y: b.y1, width: b.x2-b.x1, height: b.y2-b.y1} : null;
 	}
-	gtExport.drawnBounds = drawn_bounds;
+
+	// What is drawn, as small boxes: a symbol or a text by its box, a line (of a couple, to the children) by
+	// points along it, since the box of a bent line covers a corner that is empty.
+	function drawn_boxes(diagram, size) {
+		var out = [];
+		each_drawn(diagram, function(el, bb, m) {
+			if(el.tagName === 'text' || !el.getPointAtLength || Math.max(bb.width, bb.height) <= 2*size) { out.push(box_through(bb, m)); return; }
+			var length = el.getTotalLength(), n = Math.min(400, Math.ceil(length/(size/4)));
+			for(var i=0; i<=n; i++) {
+				var p = el.getPointAtLength(length*i/n);
+				out.push(box_through({x: p.x, y: p.y, width: 0, height: 0}, m));
+			}
+		});
+		return out;
+	}
+
+	// The legend of the diseases in a corner of the printed page: the corner it is nearest to on the screen, else
+	// another one that the family leaves free; the family is moved to the other side, then made a little
+	// smaller, until one is. {x, y: place of the legend (mm), px: mm for one of its pixels,
+	// k: size of the family (1: not reduced), view: viewBox of the drawing}, null without a disease.
+	var KEY_PX = 0.2646, KEY_GAP = 2;		// mm: text of 12 px printed at 9 pt; white around the legend
+	gtExport.keyPlace = function(opts, page_height) {
+		var diagram = $('#'+opts.targetDiv+' .diagram').get(0);
+		if(!diagram || !(opts.show_legend || (opts.print_legend && opts.name_mode !== 'none'))) return null;
+		var entries = ptree.legend_entries(opts), bb = null;
+		if(!entries.length) return null;
+		try { bb = drawn_bounds(diagram); } catch(e) { console.warn(e); }
+		if(!bb || !(bb.width > 0) || !(bb.height > 0)) return null;
+		var W = ptree.A4.width, H = page_height || ptree.A4.height, pad = opts.symbol_size/2;
+		var bx = bb.x-pad, by = bb.y-pad, bw = bb.width+2*pad, bh = bb.height+2*pad;
+		var hidden = d3.select(diagram.ownerSVGElement).append('g');
+		var size = ptree.draw_legend_box(hidden, entries, opts.font_family);
+		hidden.remove();
+		var px = Math.min(KEY_PX, W/2/size.width, H/2/size.height), kw = size.width*px, kh = size.height*px;
+		var pos = ptree.legend_position() || {x: 0, y: 0};
+		var right = pos.x + size.width/2 > (opts.width || Infinity)/2, bottom = pos.y + size.height/2 > (opts.height || Infinity)/2;
+		var corners = [[right, bottom], [!right, bottom], [right, !bottom], [!right, !bottom]];
+		var boxes = drawn_boxes(diagram, opts.symbol_size), full = Math.min(W/bw, H/bh);
+		for(var k=1; k>0.3; k-=0.02) {
+			var s = full*k, fx = W - bw*s, fy = H - bh*s;		// free width and height
+			for(var side=0; side<4; side++) {					// the family centred, then away from the corner
+				for(var c=0; c<4; c++) {
+					var x = (corners[c][0] ? W-kw : 0), y = (corners[c][1] ? H-kh : 0);
+					var ox = (side & 1 ? (corners[c][0] ? 0 : fx) : fx/2), oy = (side & 2 ? (corners[c][1] ? 0 : fy) : fy/2);
+					var x1 = bx + (x-KEY_GAP-ox)/s, x2 = bx + (x+kw+KEY_GAP-ox)/s, y1 = by + (y-KEY_GAP-oy)/s, y2 = by + (y+kh+KEY_GAP-oy)/s;
+					if(!boxes.some(function(b) { return b.x1 < x2 && b.x2 > x1 && b.y1 < y2 && b.y2 > y1; }))
+						return {x: x, y: y, px: px, k: k, view: [bx - ox/s, by - oy/s, W/s, H/s], entries: entries};
+				}
+			}
+		}
+		return null;
+	};
+
+	// the legend drawn at that place, in the copy of the drawing that is printed
+	function add_key(svg, place, page_height, font_family) {
+		var mm = place.view[3]/page_height;		// units of the drawing in one mm
+		svg.get(0).setAttribute('viewBox', place.view.join(' '));
+		var g = d3.select(svg.get(0)).append('g').attr('class', 'gt-legend-print')
+			.attr('transform', 'translate(' + (place.view[0] + place.x*mm) + ',' + (place.view[1] + place.y*mm) + ') scale(' + place.px*mm + ')');
+		ptree.draw_legend_box(g, place.entries, font_family || 'Helvetica');
+	}
 
 	// The fill patterns of the diseases ("Motifs") are defined in the page, outside the drawing: those
 	// it uses are copied into it, otherwise an affected person is drawn blank out of the page.
@@ -212,7 +287,7 @@
 
 	// Print the pedigree on one A4 page in landscape (the usual shape of a family tree),
 	// enlarged or reduced to fill the page, with the index case's name and the date above it;
-	// at the foot, when it is ticked, the legend (numbers, diseases, hidden comments) and the colours of the diseases.
+	// the legend of the diseases in a corner; at the foot, when it is ticked, the legend of the people (diseases, hidden comments).
 	gtExport.printPedigree = function(opts) {
 		var o = gtExport.printRender(opts);
 		var svg = gtExport.fittedSvg(o);
@@ -226,37 +301,26 @@
 		svg.attr('class', 'print-pedigree');
 		// legend at the foot of the page: the drawing gets the rest
 		var entries = (ptree.legends && ptree.legends[o.targetDiv]) || [];
-		var keys = (o.print_legend && ptree.disease_keys && ptree.disease_keys[o.targetDiv]) || [];
 		var footer = null, drawing_mm = 180;
 		if(o.print_legend && entries.length) {
-			drawing_mm = ptree.drawing_mm(entries, keys);
+			drawing_mm = ptree.drawing_mm(entries);
 			footer = $('<div class="print-footer"></div>');
-			if(keys.length) {
-				var key = $('<div class="print-keys"></div>');
-				keys.forEach(function(k) {
-					// a colour, or a pattern as the drawing fills it (defined in the drawing, see add_patterns)
-					var pattern = patterns().indexOf(k.colour);
-					key.append($('<div class="print-key"></div>')
-						.append(pattern < 0 ? $('<span class="print-swatch"></span>').css('background', k.colour) :
-							$('<svg class="print-swatch"><rect width="100%" height="100%" fill="' + patternsId()[pattern] + '"></rect></svg>'))
-						.append(document.createTextNode(' ' + k.label)));
-				});
-				footer.append(key);
-			}
 			var legend = $('<div class="print-legend"></div>');
 			entries.forEach(function(e) {
 				var item = $('<div class="print-legend-item"></div>');
 				item.append($('<b></b>').text(e.key));
-				// "IV-5 Index — ca. sein: 40 — comment"; without a name: "IV-5 : ca. sein: 40 — comment"
-				var text = (e.name ? ' ' + e.name : ''), sep = (e.name ? ' — ' : ' : ');
+				// "IV-5 Index — ca. sein: 40 — comment", "Jeanne Martin — ca. sein: 40"; a number alone: "IV-5 : ca. sein: 40"
+				var text = (e.name ? ' ' + e.name : ''), sep = (e.name || !e.numbered ? ' — ' : ' : ');
 				[e.diseases, e.comment].forEach(function(t) { if(t) { text += sep + t; sep = ' — '; } });
 				item.append(document.createTextNode(text));
 				legend.append(item);
 			});
 			footer.append(legend);
 		}
+		var place = gtExport.keyPlace(o, drawing_mm);
+		if(place) add_key(svg, place, drawing_mm, o.font_family);
 		$('#print_render').empty();
-		var layout = ptree.legend_layout(entries, keys);
+		var layout = ptree.legend_layout(entries);
 		var style = '<style>' +
 			// no page margin: the browser then prints no header or footer (date, about:blank, page number);
 			// the 10 mm white border is padding instead, repeated on each page if the print ever runs over
@@ -266,13 +330,9 @@
 			'body { font-family: Helvetica, Arial, sans-serif; font-size: ' + $("body").css('font-size') + '; }' +
 			'.print-header { font-size: 10pt; color: #333; height: 7mm; line-height: 7mm; }' +
 			'.print-pedigree { display: block; width: 277mm; height: ' + drawing_mm + 'mm; }' +
-			'.print-footer { display: flex; gap: 5mm; padding-top: 2mm; border-top: 0.2mm solid #999; color: #000;' +
+			'.print-footer { padding-top: 2mm; border-top: 0.2mm solid #999; color: #000;' +
 			' font-size: ' + layout.pt + 'pt; line-height: ' + layout.line_mm + 'mm; }' +
-			'.print-keys { flex: 0 0 auto; max-width: 60mm; }' +
-			'.print-key { white-space: nowrap; }' +
-			'.print-swatch { display: inline-block; width: 1em; height: 1em; border: 0.2mm solid #555; vertical-align: -0.4mm;' +
-			' -webkit-print-color-adjust: exact; print-color-adjust: exact; }' +
-			'.print-legend { flex: 1 1 auto; column-count: ' + layout.columns + '; column-gap: 5mm; }' +
+			'.print-legend { column-count: ' + layout.columns + '; column-gap: 5mm; }' +
 			'.print-legend-item { break-inside: avoid; }' +
 			'</style>';
 		gtExport.print($('<div></div>').append(header).append(svg).append(footer), style, 'GeneTree — ' + header.text());
