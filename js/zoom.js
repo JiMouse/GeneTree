@@ -118,7 +118,19 @@
 		var room = function(k) {		// a scale the wheel could not reach: the wheel goes down to it
 			if(k < behavior.scaleExtent()[0]) behavior.scaleExtent([k, opts.zoomOut]);
 		};
-		if(duration === 0) {	// at once (after each change of the patient's questionnaire...): room for the names and the texts
+		if(opts.preview) {	// the patient page: the symbols and all their texts in the drawing, never enlarged
+			var drawn = null;
+			try { drawn = gtExport.drawnBounds(svg.select('.diagram').node()); } catch(e) { /* not measured: as below */ }
+			if(drawn && drawn.width > 0 && drawn.height > 0) {
+				var margin = 14;
+				k = Math.min((s.w - 2*margin) / drawn.width, (s.h - 2*margin) / drawn.height, maxScale || 1);
+				room(k);
+				(duration ? svg.transition().duration(duration) : svg).call(behavior.transform, d3.zoomIdentity.translate(s.w/2, s.h/2)
+					.scale(k).translate(-(drawn.x + drawn.width/2), -(drawn.y + drawn.height/2)));
+				return;
+			}
+		}
+		if(duration === 0) {	// at once: room for the names and the texts
 			var side = (opts.roomy && !opts.compact ? S*2.5 : S*8);		// the names are under the symbols there
 			k = Math.min((s.w - side) / Math.max(b.width, 1), (s.h - S*4) / Math.max(b.height, 1));
 			if(maxScale !== undefined && k > maxScale) k = maxScale;

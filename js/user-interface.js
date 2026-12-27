@@ -424,6 +424,23 @@ $(document).ready(function(){
     // the drawing would vanish at the next change of the questionnaire).
     opts.edit = false;
     opts.preview = true;
+    $.extend(opts, ptree.screen_look(), {show_legend: true, pregnancy_mark: false});     // drawn as in the tool; the picture has the legend too
+
+    // the legend of the diseases, under the drawing: there is no free corner for it in a small drawing
+    window.showPatientLegend = function () {
+        var box = $('#pedigree_legend').empty(), entries = ptree.legend_entries(opts);
+        entries.forEach(function (e) {
+            var swatch = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+            var colour = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+            swatch.setAttribute('aria-hidden', 'true');
+            colour.setAttribute('width', '100%');
+            colour.setAttribute('height', '100%');
+            colour.style.fill = e.fill;
+            swatch.appendChild(colour);
+            $('<li></li>').append(swatch, $('<span></span>').text(e.label)).appendTo(box);
+        });
+        box.attr('aria-label', L('legend_title')).toggle(entries.length > 0);
+    };
     var drawTimer = null;
     function schedulePedigree() {
         clearTimeout(drawTimer);

@@ -60,6 +60,69 @@ test('a whole family fits in the drawing', async (page) => {
   expect(await nodeCount(page) === 18 && out === 0, `${await nodeCount(page)} people, ${out} outside the drawing`);
 }, WIDE);
 
+// A family with children, sisters, aunts and uncles, and several cancers
+const family = async (page) => {
+  await addRelatives(page, 'children', [{ sex: 'F', yob: '2008' }, {}]);
+  await addRelatives(page, 'siblings', [{ sex: 'F', yob: '1978', d1: 'cancer_ovaire', a1: '45' }, { sex: 'M', yob: '1984' }, { sex: 'M' }]);
+  await addRelatives(page, 'fatherSiblings', [{ sex: 'F', yob: '1950', d1: 'cancer_sein', a1: '50', d2: 'cancer_pancréas', a2: '66' }]);
+  await addRelatives(page, 'motherSiblings', [{ sex: 'F', yob: '1955', d1: 'mélanome', a1: '50' }]);
+  await settle(page);
+};
+
+test('every relative is joined to his/her parents, also in the file opened by the doctor', async (page) => {
+  await family(page);
+  // one line per person with parents: the index case, 2 children, 3 siblings, the parents, an aunt on each side
+  const lines = (p) => p.evaluate(() => [...document.querySelectorAll('#pedigree path.link')].map(e => String(e.__data__.target.data.display_name)).sort());
+  const drawn = await lines(page);
+  expect(drawn.length === 10, 'lines on the patient page: ' + JSON.stringify(drawn));
+  const file = await page.evaluate(() => gtHistory.current(opts));
+  // the files already sent by patients have numbers, not texts, from the 8th person on
+  const id = v => (/^\d+$/.test(v) && +v > 7 ? +v : v);
+  const former = file.map(p => ({ ...p, name: id(p.name), ...(p.father ? { father: id(p.father), mother: id(p.mother) } : {}) }));
+  expect(file.every(p => typeof p.name === 'string') && former.some(p => typeof p.name === 'number'), 'numbers in the file');
+  await page.goto(url.replace('docs/patient.html', 'tool.html'), { waitUntil: 'networkidle' });
+  for (const data of [file, former]) {
+    await page.evaluate(d => loadFile(new File([JSON.stringify(d)], 'family.json')), data); await page.waitForTimeout(900);
+    const tool = await lines(page);
+    expect(JSON.stringify(tool) === JSON.stringify(drawn), 'lines in the tool: ' + JSON.stringify(tool));
+  }
+}, WIDE);
+
+test('drawn as in the tool: the names under the symbols, no "P" while the sex is not answered, no text on a line', async (page) => {
+  await family(page);
+  const r = await page.evaluate(() => {
+    const look = ptree.screen_look(), box = e => e.getBoundingClientRect();
+    const people = [...document.querySelectorAll('#pedigree .diagram > g')].filter(g => g.__data__ && !g.__data__.data.hidden);
+    const texts = people.flatMap(g => [...g.querySelectorAll('text')]).filter(t => t.textContent.trim());
+    // the line above each sibship: its height on the screen, from its first to its last child
+    const rails = {};
+    document.querySelectorAll('#pedigree path.link').forEach(e => {
+      const m = /V([-\d.]+)H([-\d.]+)V/.exec(e.getAttribute('d')); if (!m) return;
+      const p = new DOMPoint(+m[2], +m[1]).matrixTransform(e.getScreenCTM()), k = Math.round(p.y);
+      (rails[k] = rails[k] || []).push(p.x);
+    });
+    const crossed = texts.filter(t => { const b = box(t); return Object.keys(rails).some(y => +y > b.top + 1 && +y < b.bottom - 1 && Math.max(...rails[y]) > b.left && Math.min(...rails[y]) < b.right); });
+    return { look: Object.keys(look).filter(k => opts[k] !== look[k]), marks: document.querySelectorAll('#pedigree .pregnancy-mark').length, rails: Object.keys(rails).length,
+      above: people.filter(g => { const n = g.querySelector('.ped_label'); return n && box(n).top < box(g.querySelector('path')).bottom - 8; }).length, crossed: crossed.map(t => t.textContent) };
+  });
+  expect(!r.look.length && !r.marks && !r.above && r.rails >= 3 && !r.crossed.length, JSON.stringify(r));
+}, WIDE);
+
+for (const [size, viewport] of [['wide screen', WIDE], ['phone', PHONE]]) {
+  test(size + ': the legend is under the drawing, and the drawing keeps all its texts in view', async (page) => {
+    expect(!await page.isVisible('#pedigree_legend'), 'a legend without a disease');
+    await family(page);
+    const r = await page.evaluate(() => {
+      const svg = document.querySelector('#pedigree svg').getBoundingClientRect(), key = document.getElementById('pedigree_legend').getBoundingClientRect();
+      const out = [...document.querySelectorAll('#pedigree .diagram text')].filter(t => t.textContent.trim()).map(t => t.getBoundingClientRect())
+        .filter(b => b.left < svg.left || b.right > svg.right || b.top < svg.top || b.bottom > svg.bottom).length;
+      return { labels: [...document.querySelectorAll('#pedigree_legend li')].map(e => e.textContent), under: key.top >= svg.bottom - 1, out,
+        buttons: innerWidth < 1200 || document.getElementById('png_download').getBoundingClientRect().bottom <= innerHeight };
+    });
+    expect(JSON.stringify(r.labels) === JSON.stringify(['Cancer du sein', "Cancer de l'ovaire", 'Cancer du pancréas', 'Mélanome']) && r.under && !r.out && r.buttons, JSON.stringify(r));
+  }, viewport);
+}
+
 test('wide screen: the drawing is on the right and stays in view while scrolling', async (page) => {
   const pos = await page.evaluate(() => ({ q: document.getElementById('questionnaire_col').getBoundingClientRect(), p: document.getElementById('live_pedigree').getBoundingClientRect() }));
   expect(pos.p.left >= pos.q.right - 1 && Math.abs(pos.p.top - pos.q.top) < 40, 'not beside the questionnaire: ' + JSON.stringify(pos));
@@ -88,7 +151,7 @@ test('one file, the GeneTree file, named after the patient', async (page) => {
   const files = [];
   page.on('download', d => files.push(d));
   const label = (await page.locator('#ui_dl').innerText()).trim();
-  await page.click('#exportPedigreejsCanRisk'); await page.waitForTimeout(800);
+  await page.click('#exportPatientFile'); await page.waitForTimeout(800);
   const names = files.map(d => d.suggestedFilename());
   expect(await page.inputValue('#civil_last') === 'LEFÈVRE' && await page.inputValue('#civil_first') === 'Hélène', 'the two fields');
   expect(label === 'Télécharger le fichier à envoyer à votre médecin', 'button: ' + label);

@@ -78,6 +78,9 @@ function FormatToPedigreeJS(JSONData, UpdateLevel=true) {
     for (var i = 0; i < obj.length; i++) {
         UpdateKeys(obj, i, old_key, new_key);
         UpdateFields(obj, i);
+        // the numbers of the people as text, whatever the file or the patient's questionnaire gave: compared with ===
+        // from here on (8 is not '8': the children of a person numbered 8 had no line to their parents)
+        ['name', 'father', 'mother'].forEach(function (k) { if (typeof obj[i][k] === 'number') obj[i][k] = String(obj[i][k]); });
     };
     obj = checkNoChildren(obj);
 

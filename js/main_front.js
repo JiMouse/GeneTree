@@ -122,7 +122,7 @@ function autRenderer2(instance, td, row, col, prop, value, cellProperties) {
 
 //-----------------------------------
 
-//---Pedigreejs variables---
+//---The drawing: its options (js/pedigree.js)---
 
 var opts = {
     'targetDiv': 'pedigree',
@@ -259,7 +259,7 @@ $(document).ready(function() {
                 if(event.target.result.startsWith("BOADICEA import pedigree file format 4.0")) {
                     data = Formatboadicea(event.target.result);
                 } else if(event.target.result.indexOf("##") === 0 && event.target.result.indexOf("CanRisk") !== -1) {
-                    //load pedigreeJS
+                    //a CanRisk file
                     let canrisk_data = readCanRisk(event.target.result);
                     risk_factors = canrisk_data[0]; //to add as new key
                     content = canrisk_data[1];
@@ -295,7 +295,7 @@ $(document).ready(function() {
             $(document).trigger('gtFamilyReplaced');
             hot.loadData(data);
             fileColours = colours;
-            try { loadFromHot(); } finally { fileColours = null; } //Load pedigreeJS
+            try { loadFromHot(); } finally { fileColours = null; } //draw the family
             loadStory(); //load text
         };
         reader.readAsText(file); //bug ?
@@ -861,7 +861,7 @@ $(document).ready(function() {
         });
     });
     // patient page: the GeneTree file for the doctor, named after the index case
-    $( "#exportPedigreejsCanRisk" ).click(function() {
+    $( "#exportPatientFile" ).click(function() {
         let obj = gtHistory.current(opts);
         ExportJSON(obj, familyIdentifier(obj));
     });
@@ -886,7 +886,7 @@ $(document).ready(function() {
         $(".se-pre-con").fadeOut("slow");
     });
 
-//---Pedigreejs script---
+//---The drawing: its place in the page---
     var DEBUG = new URLSearchParams(window.location.search).has('debug');
 
     // append graphic to body
@@ -1505,6 +1505,20 @@ $(document).ready(function() {
     // window, so the buttons are always visible: the drawing gets the height that is left.
     window.drawPatientPedigree = function () {
         let box = $('#pedigrees');
+        finalFamObj = createPed();
+        // drawn, then once more when its legend, just updated, leaves it more or less room, or when the texts under
+        // a symbol would reach the line of the generation below
+        for (let again = 0; again < 2; again++) {
+            let before = [opts.width, opts.height, opts.row_step].join();
+            patientDrawingSize(box);
+            if (again) opts.row_step = Math.max(3.5, (ptree.text_depth(opts) + 8) / opts.symbol_size / ptree.sibship_at(opts));
+            if (again && before === [opts.width, opts.height, opts.row_step].join()) break;
+            if (!loadFromObj(finalFamObj, true)) return;
+            showPatientLegend();
+        }
+        gtZoom.fit(opts, 0, 1);
+    };
+    function patientDrawingSize(box) {
         opts.width = Math.max(280, Math.floor(box.width()));
         if ($(window).width() >= 1200) {
             let svg = $('#pedigree svg'), drawing = svg.length ? svg.outerHeight(true) : 0;
@@ -1514,9 +1528,7 @@ $(document).ready(function() {
         } else {
             opts.height = 420;
         }
-        finalFamObj = createPed();
-        if (loadFromObj(finalFamObj, true)) gtZoom.fit(opts, 0, 1);
-    };
+    }
 
     function createPed() {//build pedigree object for user-interface
         //set variables
