@@ -687,7 +687,7 @@ same('Her sister tested negative for the familial BRCA2 mutation.', '+Sister: BR
 same('Her mother tested positive for the BRCA2 mutation.', '~Mother: BRCA2+', eng);
 same('Her sister carries a CHEK2 VUS and a BRCA1 mutation.', '+Sister: CHEK2 VUS, BRCA1+', eng);
 same('Her sister has a variant of uncertain significance in ATM.', '+Sister: ATM VUS', eng);
-same('Her mother had triple-negative breast cancer at 40 and carries a BRCA1 mutation.', '~Mother: breast cancer (40 y), BRCA1+', eng);
+same('Her mother had triple-negative breast cancer at 40 and carries a BRCA1 mutation.', '~Mother: breast cancer (40 y), BRCA1+, ER- PR- HER2-', eng);
 same('Mrs SMITH Jane, born on 03/14/1975, has breast cancer at 40.', '~Index: SMITH Jane, born 14/03/1975 (51 y), breast cancer (40 y)', eng);
 same('Mrs SMITH Jane, DOB 03/04/1975, has breast cancer at 40.', '~Index: SMITH Jane, born 03/04/1975 (51 y), breast cancer (40 y) ! DOB 03/04/1975 [dateOrder]', eng);
 same('Mrs SMITH Jane, born on 05/05/1975.', '~Index: SMITH Jane, born 05/05/1975 (51 y)', eng);
@@ -914,6 +914,34 @@ same('Il a un frère jumeau monozygote.', '~Index: homme, jumeau/jumelle monozyg
 same('Madame Durand a un frère jumeau monozygote.', '+Frère: jumeau/jumelle dizygote / ~Index: jumeau/jumelle dizygote ! Frère : jumeau/jumelle monozygote [sex]');
 same('Une sœur mort-née à 37 SA.', '+Sœur: MFIU (37 SA)');
 same('Sa mère a eu un cancer du sein il y a 10 ans, elle a 70 ans.', '~Mère: cancer sein (60 ans), 70 ans');
+// whose sister, whose brothers? listed, not placed (D44)
+same('Sa grand-mère maternelle a eu un cancer du sein et sa sœur un cancer de l\'ovaire.', "+Grand-Père mat / +Grand-Mère mat: cancer sein ! sa sœur un cancer de l'ovaire [whose]");
+same('Sa mère a eu un cancer du sein à 45 ans et son frère un cancer du côlon à 50 ans.', '~Mère: cancer sein (45 ans) ! son frère un cancer du côlon à 50 ans [whose]');
+same('Son père a eu un cancer du côlon à 45 ans et ses deux frères aussi.', '~Père: cancer colon (45 ans) ! deux frères [whose]');
+same('Sa mère et sa sœur ont eu un cancer du sein.', '+Sœur: cancer sein / ~Mère: cancer sein');
+same('Son frère a eu un cancer du côlon à 40 ans et sa sœur un cancer du sein à 45 ans.', '+Frère: cancer colon (40 ans) / +Sœur: cancer sein (45 ans)');
+same('Sa mère a 60 ans et sa sœur 30 ans.', '+Sœur: 30 ans / ~Mère: 60 ans');
+// a carrier without the gene (D45)
+same('Variant BRCA1 familial. Sa tante maternelle est porteuse. Son frère n\'est pas porteur.', '+Grand-Père mat / +Grand-Mère mat / +Tante mat: BRCA1+ / +Frère: BRCA1-');
+same('Sa mère est porteuse.', '~Mère: porteuse ! porteuse [gene]');
+same('Sa sœur est non porteuse du variant familial de BRCA2.', '+Sœur: BRCA2-');
+same('Sa mère, non-porteuse du variant BRCA2, a 60 ans.', '~Mère: BRCA2-, 60 ans');
+same('Sa mère est porteuse saine d\'hémophilie.', '~Mère: hémophilie');
+// the receptors of a breast cancer (D46); RH alone is a blood group
+same('Sa sœur a eu un cancer du sein triple négatif à 40 ans.', '+Sœur: cancer sein (40 ans), RO- RP- HER2-');
+same('Sa mère a eu un cancer du sein à 50 ans, RO 90 %, RP 0 %, HER2 2+.', '~Mère: cancer sein (50 ans), RO+ RP-');
+same('Sa mère a eu un cancer du sein à 50 ans (RH et HER2 négatifs).', '~Mère: cancer sein (50 ans), RO- RP- HER2-');
+same('Patiente de 45 ans, cancer du sein ER-positive, PR-negative, HER2 3+.', '~Index: cancer sein, RO+ RP- HER2+, 45 ans');
+same('Son père est RH+.', '');
+// no brother, no sister: nobody added; neither: an only child (D47)
+same('Elle n\'a pas de sœur.', '');
+same('Elle n\'a ni frère ni sœur.', '~Index: enfant unique');
+same('Elle n\'a pas de sœur mais un frère de 40 ans.', '+Frère: 40 ans');
+same('Sa mère, 60 ans, est fille unique.', '~Mère: enfant unique, 60 ans');
+same('Elle a une fille unique de 10 ans.', '+Conjoint(e) / +Fille: 10 ans');
+// one age each
+same('Sa mère et sa sœur ont eu un cancer du sein à 45 et 38 ans.', '+Sœur: cancer sein (38 ans) / ~Mère: cancer sein (45 ans)');
+same('Sa mère et sa sœur ont eu un cancer du sein, respectivement à 45 et 38 ans.', '+Sœur: cancer sein (38 ans) / ~Mère: cancer sein (45 ans)');
 unit('the year of a diagnosis as it is written, kept for the clinical history', () => {
   const r = planFamilyText(fr.D, parseFamilyText('Madame DURAND Anne, née le 12/04/1981, cancer du sein diagnostiqué en mars 2026.'), { L: fr.L, cancerKeys: fr.K, year: 2026, today: new Date('2026-11-11') }).rows[0];
   expect(String(r.Age1) === '44' && r.cancer_sein_diagnosis_year === '2026', JSON.stringify(r));

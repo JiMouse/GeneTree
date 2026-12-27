@@ -159,7 +159,7 @@
   // tag -> its value, '' when there is none; null: written as nothing ("né" for a man)
   var TAGS = {
     sexe: function (p) { return { M: fr() ? 'homme' : 'man', F: fr() ? 'femme' : 'woman' }[p.sex]; },
-    civilite: function (p) { return { M: fr() ? 'Monsieur' : 'Mr', F: fr() ? 'Madame' : 'Ms' }[p.sex]; },
+    civilite: function (p) { if (storyMinor(p)) return fr() ? "L'enfant" : null; return { M: fr() ? 'Monsieur' : 'Mr', F: fr() ? 'Madame' : 'Ms' }[p.sex]; },
     nom: function (p) { return civilNameParts(p).last; },
     prenom: function (p) { return civilNameParts(p).first; },
     Il: function (p) { return { M: fr() ? 'Il' : 'He', F: fr() ? 'Elle' : 'She' }[p.sex]; },
@@ -169,7 +169,7 @@
       return filled(p.dbirth) ? (fr() ? 'le ' : 'on ') + p.dbirth : filled(p.yob) ? (fr() ? 'en ' : 'in ') + p.yob : '';
     },
     date_naissance: function (p) { return filled(p.dbirth) ? p.dbirth : p.yob; },
-    age: function (p) { return filled(p.age) ? p.age + (fr() ? (Number(p.age) < 2 ? ' an' : ' ans') : '') : ''; },
+    age: function (p) { return p.months !== undefined ? p.months + (fr() ? ' mois' : ' months') : filled(p.age) ? p.age + (fr() ? (Number(p.age) < 2 ? ' an' : ' ans') : '') : ''; },
     date: function () { return new Date().toLocaleDateString(fr() ? 'fr-FR' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric' }); },
     type_cancer: function (p) { return diseasesOf(p).filter(function (d) { return d.cancer; }).map(function (d) { return d.text; }).join(', '); },
     pathologies: function (p) { return diseasesOf(p).map(function (d) { return d.text; }).join(', '); },

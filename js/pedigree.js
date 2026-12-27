@@ -451,7 +451,14 @@
 		if(!v && label !== 'gene_tests') return undefined;
 		if(label === 'yob' && p.dbirth) return undefined;		// the full date of birth is written instead
 		if(label === 'civil_name' && p.civil_name === p.display_name) return undefined;	// already the name
-		if(label === 'age') return v + ' ' + (((typeof lang !== 'undefined' && lang) || {}).age_unit || 'ans');
+		if(label === 'age') {
+			// "40 ans", "1 an", "8 mois" (a living child under two, from the date of birth), "< 1 an"; not an age ("2015"): as typed
+			var La = (typeof lang !== 'undefined' && lang) || {}, unit = La.age_unit || 'ans', one = La.age_unit_one || 'an';
+			var months = typeof ageInMonths === 'function' ? ageInMonths(p) : null;
+			if(months !== null) return (months < 1 ? '< 1' : months) + ' ' + (La.age_unit_month || 'mois');
+			if(typeof isBadAge === 'function' && isBadAge(v)) return String(v);
+			return Number(v) === 0 ? '< 1 ' + one : v + ' ' + (Number(v) < 2 ? one : unit);
+		}
 		if(label === 'alleles') return String(v).split(';').filter(function(a) { return a !== ''; }).map(function(a) { return a + ';'; }).join('');
 		if(label === 'ectopic') {
 			// an ectopic pregnancy: "GEU" ("ECT" in English, Bennett), with its term
@@ -469,6 +476,7 @@
 
 	// the index case: an arrow pointing to the lower left of his/her symbol; a consultand (the person who
 	// consults, when it is not the index case, as in GenoTree): an arrow pointing to the lower right
+	// beside the symbol, above its foot: lower, the arrow crossed the name written under it
 	function draw_proband_arrow(opts, ped, flattenNodes) {
 		var S = opts.symbol_size;
 		ped.append('svg:defs').append('svg:marker')
@@ -478,12 +486,12 @@
 		var at = family.probandIndex(opts.dataset);
 		var d = at !== undefined && drawn(opts.dataset[at].name);
 		if(d) ped.append('line').attr('class', 'proband-arrow')
-			.attr('x1', d.x - S).attr('y1', d.y + S).attr('x2', d.x - S/2).attr('y2', d.y + S/2)
+			.attr('x1', d.x - 1.1*S - 4).attr('y1', d.y + 0.48*S).attr('x2', d.x - S/2 - 7).attr('y2', d.y + 0.2*S)
 			.attr('stroke-width', 1).attr('stroke', 'black').attr('marker-end', 'url(#triangle)');
 		(opts.dataset || []).forEach(function(p) {
 			var c = p.consultand && drawn(p.name);
 			if(c) ped.append('line').attr('class', 'consultand-arrow')
-				.attr('x1', c.x + S).attr('y1', c.y + S).attr('x2', c.x + S/2).attr('y2', c.y + S/2)
+				.attr('x1', c.x + 1.1*S + 4).attr('y1', c.y + 0.48*S).attr('x2', c.x + S/2 + 7).attr('y2', c.y + 0.2*S)
 				.attr('stroke-width', 1).attr('stroke', 'black').attr('marker-end', 'url(#triangle)');
 		});
 	}

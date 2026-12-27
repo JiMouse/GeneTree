@@ -34,6 +34,8 @@ var lang = {
     viewReport:"Consultation report",
     viewModeTitle:"Mode",
     viewDrawModeText:"Drawing mode",
+    viewOnco:"Cancers offered (Onco)",
+    viewHpo:"Diseases and signs offered (HPO)",
     viewDrawModeHint:"The pedigree alone, as tall as the window; the editor of the person clicked opens on the right. The free text and the clinical history (with the report, if ticked) open in a window from the buttons above the pedigree. The exports stay under the pedigree.",
     chk_title:"Checks",
     chk_hint:"A click on a line opens the person. Nothing is changed.",
@@ -116,6 +118,10 @@ var lang = {
     freeTextSee:"See these words in the text",
     freeTextSeeHint:"Click an item to see where it comes from in the text.",
     ft_reason_side:"paternal or maternal side?",
+    ft_only:"only child",
+    ft_reason_gene:"carrier of which gene?",
+    ft_rec_er:"ER", ft_rec_pr:"PR", ft_rec_her2:"HER2",
+    ft_reason_whose:"whose brother or sister: of the index case, or of the person named just before?",
     ft_reason_sex:"sex to be given",
     ft_reason_sibship:"more brothers and sisters named than counted: is the index case one of them?",
     ft_reason_hpo:"HPO sign: whose, or present? To enter in the HPO phenotype window",
@@ -358,6 +364,7 @@ var lang = {
     mht_use_yes:"Yes",
     mht_use_no:"No",
     years: "Years",
+    age_unit_one: "y", age_unit_month: "mo",
     age_unit: "y",            // after the age under a symbol: "40 y"
     mht_use_5_txt: "Have you taken HRT in the last 5 years ? ",
     mht_use_type_txt: "What kind of HRT ?",
@@ -554,6 +561,7 @@ var lang = {
     demoHpoText:"Rare disease, trio",
     demoHpoHint:"A child and the parents: HPO signs present and excluded, a suspected Orphanet disease, for the Phenopacket.",
     demoHpoLoad:"Click to load",
+    replace_family:"The family shown has changed since it was last saved. Replace it?",
     demo_replace:"The example replaces the family shown. Continue?",
     demo_comment:"Fictional family",
     barPrivacyText:"No data sent",
@@ -584,7 +592,7 @@ var lang = {
     canrisk_yob_bad:"Year of birth missing, or not consistent with the age at death:",
     ed_sex:"Sex",
     ed_status:"Status",
-    ed_pregnancy:"Pregnancy and adoption",
+    ed_pregnancy:"Pregnancy, adoption, siblings",
     neurodevTab:"NeuroDev",
     // consultand and carriers (Bennett): js/nodes.js, js/pedigree.js
     ed_marks:"Consultand and carrier",
@@ -655,12 +663,16 @@ var lang = {
     diagnosticAge:"Age at diagnosis",
 
     //user-interface.html
-    ui_introduction_txt: "The aim of this page is to provide a simplified interface to prepare for a consultation by" 
-    + ' the collection of your family and personal history (family tree) in relation to oncological pathologies.' 
-    + " It is not a substitute for an oncogenetic consultation but can help you prepare for it."
-    + " You can save the tree as images or the raw data in the last section of this page."
-    + ' In each section you can fill in the ages or dates of birth and symmetrically the years or dates of diagnosis'
-    + ' of the relevant diseases',
+    ui_introduction_txt: "This questionnaire prepares your cancer genetics consultation: it brings together your history and your family's. It does not replace the consultation."
+    + " Answer what you know, the rest can be left empty. For a birth as for a cancer, an age or a year is enough."
+    + " At the end, download the file and send it to your doctor. Your answers stay in this tab and are erased when you close it.",
+    ui_dont_know: "I don't know",
+    ui_untyped_cancer:"cancer, type not given",
+    ui_unknown_cancer: "cancer: does not know",
+    ui_unknown_siblings: "brothers and sisters: does not know",
+    ui_clear: "Erase my answers",
+    ui_clear_confirm: "All your answers will be erased. Continue?",
+    ui_need_sex: "Please give your sex: it is missing from the file for your doctor.",
     ui_history: 'Your personal story',
     ui_name:'Last name First name',
     ui_dbirth:'Date of birth',
@@ -728,6 +740,7 @@ var lang = {
     ui_v_age:"The age must be between 0 and 120.",
     ui_v_number:"Please enter a number (age or year).",
     ui_v_dbirth:"Invalid date: dd/mm/yyyy, year between 1900 and %Y.",
+    ui_v_yob:"Check the year of birth: four figures, not in the future.",
     ui_v_ddn:"Year (1978) or full, existing date, day first (31/07/1978).",
     ui_v_dx_birth:"The diagnosis cannot be before birth.",
     ui_v_dx_future:"The diagnosis cannot be in the future.",
@@ -936,7 +949,7 @@ var dataset = [
     {"famid":"1","display_name":"Mother","name":"3","sex":"F","top_level":"true"}
 ];
 
-var switches_fr = ["Adopted (in)", "Adopted (out)", "Miscarriage", "Stillbirth", "Termination", "Ectopic"];
+var switches_fr = ["Adopted (in)", "Adopted (out)", "Miscarriage", "Stillbirth", "Termination", "Ectopic", "Ongoing pregnancy", "Only child"];
 
 var optionList = function(){
     return ['miscarriage', 'termination', 'stillbirth', 'ectopic', 'pregnancy','mztwin', 'dztwin', 'adopted', 'no children'];

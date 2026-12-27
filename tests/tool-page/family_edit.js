@@ -114,7 +114,7 @@ if (url) (async () => {
     const { on, child, wife, n } = await uncleFamily(page);
     await click(page, on.name); await menu(page, 'Supprimer');
     const text = await page.evaluate(() => $('.msgDialog:visible').text());
-    expect(text.includes(wife.name) || text.includes('Id. '), 'dialog: ' + text);
+    expect(text.includes(wife.display_name) || text.includes('Id. '), 'dialog: ' + text);
     await page.locator('.ui-dialog:visible button', { hasText: 'Annuler' }).click(); await page.waitForTimeout(500);
     expect((await ds(page)).length === n, 'deleted after Annuler');
   });

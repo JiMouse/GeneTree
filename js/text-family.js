@@ -1398,7 +1398,7 @@
     var VUS_AFTER = new RegExp('\\b(?:(?:variant|variation|mutation)s?\\s+(?:(?:of|in|de|du|dans|sur)\\s+(?:(?:le|the)\\s+)?(?:gene\\s+)?)?)?(' + GENES + ')\\s*[,(]?\\s*(?:' + VUS + '|(?:of|de|a)\\s+(?:uncertain|unknown|undetermined|unclear|signification)(?:\\s+(?:clinical\\s+)?significance|\\s+(?:clinique\\s+)?(?:incertaine|inconnue|indeterminee))|(?:de\\s+)?class(?:e)?\\s*(?:3|iii))(?![a-z])', 'g');
     var VUS_BEFORE = new RegExp('\\b' + VUS + '\\s*[,(:]?\\s*(?:(?:of|in|on|de|du|d|dans|sur)\\s+)?(?:(?:the|le|la|l)\\s+)?(?:genes?\\s+)?(' + GENES + ')\\b', 'g');
     // before a gene: "n'est pas porteuse de la", "does not carry the familial"; after it: "non retrouvé", "was not found", "absent"
-    var NOT_CARRIED = /\b(?:pas|aucune?|jamais|sans|not|never|no|without|negati\w* (?:for|pour))(?:\s+(?:ete|been|porteu\w+|carr\w+|have|has|had|herit\w*|inherit\w*|retrouve\w*|trouve\w*|identifi\w*|detect\w*|found|presente?|mis|en evidence|any|a|an|the|de|d|du|des|la|le|l|une?|known|connue?|familial\w*|pathogen\w*))*\s*$/;
+    var NOT_CARRIED = /\b(?:pas|non|aucune?|jamais|sans|not|never|no|without|negati\w* (?:for|pour))(?:[\s-]+(?:ete|been|porteu\w+|carr\w+|have|has|had|herit\w*|inherit\w*|retrouve\w*|trouve\w*|identifi\w*|detect\w*|found|presente?|mis|en evidence|any|a|an|the|de|d|du|des|la|le|l|une?|known|connue?|familial\w*|pathogen\w*))*\s*$/;
     // D28: a benign variant (classes 1 and 2) is no result: "BRCA1 variation bénigne" ("BRCA1 benign variant") in the comment
     var BENIGN = '(?:(?:probablement|likely|probably)\\s+)?(?:benigne?s?|benins?|non[- ]pathogen\\w*|(?:de\\s+)?classe?\\s*(?:1|2|i|ii))(?![a-z0-9])';
     var VARIANT = '(?:variants?|variations?|mutations?|polymorphismes?|polymorphisms?)';
@@ -1461,7 +1461,7 @@
     // Where each thing was read, for the preview ("age 45": which words?). Every rule of attributes() puts the words it
     // has read in `used`, in the same step as it writes what they say: what has changed at that moment comes from them.
     // A new rule has nothing more to do. Places that do not hold the number they give are put right by settleSources().
-    var TRACKED = ['deceased', 'deathAge', 'deathYear', 'age', 'yob', 'dbirth', 'adopted', 'miscarriages', 'sameDisease'], LOSSES = ['terminations', 'stillbirths', 'pregnancies'], TRACKED_LISTS = ['genes', 'analyses', 'notes'];
+    var TRACKED = ['onlyChild', 'deceased', 'deathAge', 'deathYear', 'age', 'yob', 'dbirth', 'adopted', 'miscarriages', 'sameDisease'], LOSSES = ['terminations', 'stillbirths', 'pregnancies'], TRACKED_LISTS = ['genes', 'analyses', 'notes'];
     function track(view, a, used) {
         var was = {}, words = [], places = {};
         function changes() {
@@ -1528,6 +1528,9 @@
             // "breast cancer, at 45, 51 and 60"
             var enAges = english && n === 1 && s.slice(end).match(/^\s*,?\s*\(?\s*(?:at|aged)\s+((?:\d{1,3}\s*(?:,|and)\s*(?:and\s+)?)+\d{1,3})\b(?=\s*(?:$|[,;.)]|years?\b|respectively\b|and\b))/);
             if (enAges) n = enAges[1].match(/\d{1,3}/g).length;
+            // "Sa mère et sa sœur ont eu un cancer du sein, respectivement à 45 et 38 ans", "ses deux sœurs … à 45 et 38 ans": one each
+            var frAges = !english && n === 1 && /\b(?:ont|avaient)\b/.test(s.slice(0, start)) && s.slice(end).match(/^(\s*,?\s*\(?\s*(?:respectivement\s+)?)(?:a|aux ages de)\s+((?:\d{1,3}\s*(?:ans\s*)?(?:,|et)\s*(?:a\s+)?)+\d{1,3})\s*ans\b/);
+            if (frAges) { n = frAges[2].match(/\d{1,3}/g).length; end += frAges[1].length; }
             if (n > 1 && n < 6) {
                 var many = occurrences(end, n);
                 many.items.forEach(function (it) {
@@ -1770,6 +1773,39 @@
             if (/\b(?:recherche|analyse|test|testing|screening|panel)\w*\s+(?:de |d |for |of )?$/.test(s.slice(Math.max(0, m.index - 20), m.index))) continue;
             gene(m[1], !NEGATION.test(s.slice(Math.max(0, m.index - 15), m.index)), m.index, m.index + m[0].length);
         }
+        // "fille unique", "enfant unique", "an only child"; not "elle a une fille unique de 10 ans"
+        var ONLY = /\b(?:(?:enfant|fils|fille) unique|only (?:child|son|daughter))\b/.exec(s);
+        if (ONLY && free(ONLY.index, ONLY.index + ONLY[0].length) && !/\b(?:a|ont|avait|has|have|had|avec|with|d|leur|sa|son|her|his|their) (?:une?|an) $|\b(?:une?|leur|sa|son|her|his|their) $/.test(s.slice(0, ONLY.index)) && !/^\s+(?:de|of|from|of)\b/.test(s.slice(ONLY.index + ONLY[0].length))) {
+            used.push([ONLY.index, ONLY.index + ONLY[0].length]);
+            a.onlyChild = true;
+        }
+        // "est porteuse", "non porteur du variant familial", no gene said: the one gene of the text, else listed (carriersOf)
+        var CARRIER_ALONE = /\b(?:(?:non|not?)[- ]+)?(?:porteu(?:r|se)s?(?:\s+(?:saine?s?|confirmee?s?|egalement|aussi))*|carriers?)(?:\s+(?:du|de la|de cette|de ce|of the)\s+(?:meme\s+|same\s+|familial\s+)?(?:variante?|variation|mutation|anomalie)s?(?:\s+(?:familial\w*|pathogen\w*|connue?s?|identifiee?s?|retrouvee?s?))*)?(?!\s*(?:saine?s?\s+)?(?:d|de|du|des|of|for|frequency|screening|testing|status)\b)(?![\w-])/g, ca;
+        while ((ca = CARRIER_ALONE.exec(s)) !== null) {
+            if (!free(ca.index, ca.index + ca[0].length) || a.genes.length || (/carrier/.test(ca[0]) && !/\b(?:is|was|also|not)\s+(?:also\s+|not\s+)?an?\s+$/.test(s.slice(0, ca.index)))) continue;
+            used.push([ca.index, ca.index + ca[0].length]);
+            a.carrier = { positive: !/^non?t?\b/.test(ca[0]) && !/\b(?:pas|non|not|jamais|ni|never|isn t)\b[^,;]{0,18}$/.test(s.slice(0, ca.index)), text: view.original(ca.index, ca.index + ca[0].length).trim() };
+            sources.mark('carrier', ca.index, ca.index + ca[0].length);
+        }
+        // the receptors of a breast cancer: "triple négatif", "RH+ HER2-", "RO+/RP-", "ER-positive", "RO 90 %", "HER2 3+"
+        (function () {
+            var out = {}, first = Infinity, last = 0, seen = function (x) { first = Math.min(first, x.index); last = Math.max(last, x.index + x[0].length); }, SIGN = '\\s*[:=]?\\s*(?:sont |est |are |is )?(?:(\\+{1,3})|(-)(?![a-z0-9])|[- ]?(positi|amplifi|surexprim)|[- ]?(negati|non (?:amplifi|surexprim))|([0-3])\\s?\\+|(\\d{1,3})\\s?%|(0)(?![.,\\d]))';
+            function read(name, keys) {
+                var x = s.match(new RegExp('\\b(?:' + name + ')' + SIGN));
+                if (!x || (keys[0] === 'her2' && (x[1] === '++' || x[5] === '2'))) return;      // HER2 2+: not known yet
+                seen(x);
+                var plus = !!(x[1] || x[3] || (x[5] && x[5] >= (keys[0] === 'her2' ? 3 : 1)) || (x[6] && +x[6] > 0));
+                keys.forEach(function (k) { out[k] = plus ? 'P' : 'N'; });
+            }
+            var tn = s.match(/\btriple[- ]+negati\w*|\btnbc\b/);
+            if (tn) { seen(tn); out = { er: 'N', pr: 'N', her2: 'N' }; }
+            read('rh|hr|recepteurs? hormonaux|hormone[- ]receptors?', ['er', 'pr']);
+            read('ro|re|er|recepteurs? (?:a |aux |des |d )?o?estrogen\\w*|o?estrogen[- ]receptors?', ['er']);
+            read('rp|pr|pgr|recepteurs? (?:a |de |a la |de la )?progesterone|progesterone[- ]receptors?', ['pr']);
+            read('her[- ]?2(?:[/ -]?neu)?|erbb2', ['her2']);
+            read('(?:rh|hr|recepteurs? hormonaux) (?:et|and) her[- ]?2', ['er', 'pr', 'her2']);
+            if (Object.keys(out).length) { a.receptors = out; sources.mark('receptors', first, last); }
+        })();
         // "perte d'expression des protéines de réparation de l'ADN de MLH1 et PMS2 (IHC)": in the comment, "perte MLH1/PMS2"
         var MMR = /\bperte (?:d )?(?:d expression|expression)\b[^.;]{0,80}?\b((?:mlh1|msh2|msh6|pms2)(?:\s*(?:,|et|and|\/)\s*(?:mlh1|msh2|msh6|pms2))*)\b/g, mmr;
         while ((mmr = MMR.exec(s)) !== null) {
@@ -2108,7 +2144,7 @@
         return a;
     }
 
-    function hasAttributes(a) { return !!a.bornDead || (a.hpo || []).length > 0 || a.deceased || a.adopted || a.miscarriages || (a.terminations && a.terminations.length) || (a.stillbirths && a.stillbirths.length) || (a.pregnancies && a.pregnancies.length) || a.age != null || a.yob != null || a.civil || a.diseases.length > 0 || (a.genes || []).length > 0 || (a.notes || []).length > 0; }
+    function hasAttributes(a) { return !!a.bornDead || !!a.carrier || !!a.onlyChild || (a.hpo || []).length > 0 || a.deceased || a.adopted || a.miscarriages || (a.terminations && a.terminations.length) || (a.stillbirths && a.stillbirths.length) || (a.pregnancies && a.pregnancies.length) || a.age != null || a.yob != null || a.civil || a.diseases.length > 0 || (a.genes || []).length > 0 || (a.notes || []).length > 0; }
     // the cancer that caused the death, when it was said before: the same one, not a second ("Elle a eu un cancer du sein à 50 ans.
     // Elle est décédée à 60 ans de son cancer du sein.")
     function sameCancerBefore(list, d) {
@@ -2130,6 +2166,9 @@
         if (a.diseases.some(function (d) { return d.elided && d.age != null; }) && into.deceased && into.deathAge == null)
             into.deathAge = a.diseases.filter(function (d) { return d.elided && d.age != null; })[0].age;   // D1
         (a.genes || []).forEach(function (g) { into.genes = into.genes || []; if (into.genes.indexOf(g) < 0) into.genes.push(g); });
+        if (a.carrier) into.carrier = a.carrier;
+        if (a.onlyChild) into.onlyChild = true;
+        if (a.receptors) into.receptors = Object.assign({}, into.receptors, a.receptors);
         (a.notes || []).forEach(function (g) { into.notes = into.notes || []; if (into.notes.indexOf(g) < 0) into.notes.push(g); });
         (a.hpo || []).forEach(function (sp) { into.hpo = into.hpo || []; if (into.hpo.indexOf(sp) < 0) into.hpo.push(sp); });
         if (a.dbirth) { into.dbirth = a.dbirth; into.bday = a.bday; into.bmonth = a.bmonth; }
@@ -2153,7 +2192,7 @@
             if (k === 'miscarriages' && to[k]) to[k] = to[k].concat(a.src[k] || []);
             else if (a.src[k] || !to[k]) to[k] = a.src[k] || a.src.where;       // the last one said, as for the value
         });
-        Object.keys(a.src).forEach(function (k) { if (k[0] === '=' && !to[k]) to[k] = a.src[k]; });
+        Object.keys(a.src).forEach(function (k) { if ((k[0] === '=' || k === 'carrier' || k === 'receptors') && !to[k]) to[k] = a.src[k]; });
     }
 
     // ---- where a value was read: a place that holds it, or the nearest one that does among the words about the person
@@ -2560,6 +2599,12 @@
         var GRANDPARENT = /^g[pm][pm]$/;
         function remember(p) { if (p && p.role !== 'index' && (p.sex === 'M' || p.sex === 'F')) lastBySex[p.sex] = p; }
 
+        // "elle n'a pas de sœur", "ni frère ni sœur", "sans frère ni sœur": nobody to add (the text keeps its length); neither
+        // one nor the other: "enfant unique". "Aucun frère atteint" says that there are brothers: left as it is
+        norm.text = norm.text.replace(/\b(?:n\W?(?:a|ont|avait|avaient)\s+)?(?:pas|plus|aucune?|sans|ni)\s+(?:(?:de|d|une?)\s+)?(freres?|soeurs?)\b(?:\s*(?:,|et|ou|ni)\s*(?:(?:de|d|aucune?)\s+)?(freres?|soeurs?)\b)?(?=\s*(?:$|[,.;:)\n]|(?:mais|et|ni|ou|elle|il)\b))/g, function (said, one, other) {
+            var words = other && one[0] !== other[0] ? (said[0] === 'n' && said.length > 16 && !/^ni/.test(said) ? 'est enfant unique' : 'enfant unique') : '';
+            return words + said.slice(words.length).replace(/[^\n]/g, ' ');
+        });
         var splitter = /(?:[^.;!?\n]|[?!](?=\s*\)))+/g, sm;   // "(origine inflammatoire ?)": a doubt, not the end of the sentence
         while ((sm = splitter.exec(norm.text)) !== null) {
             var sentence = sm[0], base = sm.index;
@@ -2708,6 +2753,19 @@
                 if (ui >= 0 && PARTNER.test(normalise(partnerSkip.text).text) && normalise(partnerSkip.text).text.trim().split(/\s+/).length <= 3) unhandled.splice(ui, 1);
                 return true;
             };
+            // "Sa grand-mère a eu un cancer du sein et sa sœur un cancer de l'ovaire", "Son père a eu … et ses deux frères aussi":
+            // whose sister, whose brothers? The text does not say: listed, not placed (PLAN.md, D10). Not after a brother or a
+            // sister of the index case (the same ones), nor in "sa mère et sa sœur ont eu…" (two relatives of the index case).
+            function whoseSiblings(t, gap) {
+                if (!prev || !/^(?:person|pronoun)$/.test(prev.type) || prev.chez || /patient|proband|index|consultant/i.test(raw(t))) return false;
+                gap = gap.replace(/\([^()]*\)/g, '');
+                if (!/(?:^|[\s,])(?:et|and)\s+(?:sa|son|ses|his|her)\s[a-z\s-]*$/.test(gap + sentence.slice(t.start, t.end).replace(/\d+/g, ''))) return false;
+                if (!/\b(?:a (?:aussi |egalement )?(?:eu|fait|presente|developpe)|avait|est (?:dece|mort|atteinte?\b|porteu|suivie?\b|traitee?\b)|etait|had|died|was|developed|carries)/.test(gap)) return false;
+                // "her mother and brother had …, but her mother died at 54 and her brother at 46": named before
+                if (norm.english && persons.some(function (p) { return p.role === 'sibling' && !p.dropped && p.sex === t.sex; })) return false;
+                if (prev.targets.length === 0) return prev.skipped && prev.skipped.reason === 'side';
+                return prev.targets.length === 1 && !/^(?:index|sibling|half|partner)$/.test(prev.targets[0].role);
+            }
             var theirs = null;
             var blocked = false;     // the rest of the sentence is about someone not placed
             toks.forEach(function (t, k) {
@@ -2844,6 +2902,7 @@
                     else if ((t.role === 'sibling' || t.role === 'child') && /\b(?:cette|cet|ce|this|that|belonging to(?: her| his| the)?)\s+$/.test(sentence.slice(0, t.start)) && namedBefore(t.role, t.sex, '')) {
                         t.targets = [namedBefore(t.role, t.sex, '')];          // "ce frère": the brother already named
                     }
+                    else if (t.role === 'sibling' && !t.theOne && whoseSiblings(t, gapBefore)) { skip(raw(t).replace(/^(?:et|and)\s+/i, ''), 'whose'); t.skipped = unhandled[unhandled.length - 1]; }
                     else if (t.role === 'partner') t.targets = [person({ role: 'partner', sex: t.sex, match: true, label: raw(t) })];
                     else if (t.childOfNext) { t.targets = []; }
                     else if (t.role === 'cousin' || t.cousinTok) {
@@ -3155,6 +3214,7 @@
                             prev = t; return;
                         }
                     }
+                    if (t.kind === 'sibling' && !t.half && !owner && !pool && !inBrackets && !segOwner && whoseSiblings(t, gapBefore)) { skip(raw(t).replace(/^(?:et|and)\s+/i, ''), 'whose'); t.skipped = unhandled[unhandled.length - 1]; prev = t; return; }
                     // "ses deux frères" after "il a 2 frères": the same two
                     if (!segOwner && /(?:^|\s)(?:ses|les|leurs|his|her|their|the)\s+$/.test(gapBefore)) {
                         var again = groups.filter(function (g) { return g.kind === t.kind && g.members.length === t.n; }).pop();
@@ -3629,6 +3689,19 @@
         if (norm.extra) takeBack(norm.extra.listed);
         if (norm.lossReasons) takeBack(norm.lossReasons);
         if (hpoSpans.length) placeHpo(hpoSpans, persons, function () { return role('index'); }, unhandled, norm.src);
+        // "Variant BRCA1 familial. … Sa tante est porteuse": of the only gene of the text
+        var named_ = [];
+        (norm.text.match(new RegExp('\\b' + GENES + '\\b', 'g')) || []).forEach(function (g) { g = geneLabel(g); if (named_.indexOf(g) < 0) named_.push(g); });
+        persons.forEach(function (p) {
+            var c = p.attrs.carrier;
+            if (!c || p.dropped || (p.attrs.genes || []).length) return;
+            if (named_.length === 1 && named_[0].indexOf('/') < 0) (p.attrs.genes = p.attrs.genes || []).push(named_[0] + (c.positive ? '+' : '-'));
+            else {      // several genes, or none: its words in the comment, and the question
+                var said = c.text.replace(/^(?:non|not?)[- ]+/i, ''), note_ = c.positive ? said : (/^carrier/i.test(said) ? 'not a ' : 'non ') + said;
+                (p.attrs.notes = p.attrs.notes || []).push(note_);
+                unhandled.push({ text: c.text, reason: 'gene' });
+            }
+        });
         settleSources(persons, given);
         return { persons: persons, unhandled: unhandled, src: given, english: norm.english, newPartner: !!(norm.extra && norm.extra.newPartner), indexSex: indexSex, indexSexCivil: tableSex || civilSex || (id ? id.sex : ''), identity: id };
     }
@@ -3715,7 +3788,7 @@
         }
         function add(base, sex, fath, moth) {
             var r = { FamID: famId, Name: name(base), IndivID: nextId(), FathID: fath ? fath.IndivID : '0', MothID: moth ? moth.IndivID : '0',
-                      Sex: sex, Affected: '1', Deceased: '0', Age: '', Yob: '', Disease1: '', Age1: '', Disease2: '', Age2: '', Disease3: '', Age3: '' };
+                      Sex: sex, Affected: '1', Deceased: '0', Option: '', Age: '', Yob: '', Disease1: '', Age1: '', Disease2: '', Age2: '', Disease3: '', Age3: '' };
             obj.push(r);
             created[r.IndivID] = true;
             touch(r);
@@ -3991,8 +4064,16 @@
             (a.genes || []).concat(a.notes || []).forEach(function (g) {
                 var has = String(r.comment || '').split(/\s*,\s*/).indexOf(g) >= 0 || (g.indexOf(',') >= 0 && String(r.comment || '').indexOf(g) >= 0);
                 if (!has) r.comment = (r.comment ? r.comment + ', ' : '') + g;
-                if (!has) note(r, g, from['=' + g]);
+                if (!has) note(r, g, from['=' + g] || from.carrier);
             });
+            if (a.onlyChild && !r.only_child) { r.only_child = true; note(r, t('ft_only', 'enfant unique'), from.onlyChild); }
+            // "triple négatif", "RH+ HER2-": the receptors of the breast cancer (keys of the CanRisk file). RH alone, without a
+            // breast cancer, is a blood group
+            if (a.receptors && (a.diseases || []).some(function (d) { return /^breast/.test(d.cancer || ''); })) {
+                var newRec = ['er', 'pr', 'her2'].filter(function (k) { return a.receptors[k] && r[k + '_bc_pathology'] !== a.receptors[k]; });
+                newRec.forEach(function (k) { r[k + '_bc_pathology'] = a.receptors[k]; });
+                if (newRec.length) note(r, newRec.map(function (k) { return t('ft_rec_' + k, { er: 'RO', pr: 'RP', her2: 'HER2' }[k]) + (a.receptors[k] === 'P' ? '+' : '-'); }).join(' '), from.receptors);
+            }
             // "né le 14/03/1960": date of birth, year of birth and age today
             var dated = false;
             if (a.dbirth && !(born && r === index) && !r.dbirth) {

@@ -13,7 +13,7 @@ test('1. a new group of relatives starts empty (no carry-over from the previous 
   await addRelatives(page, 'fatherSiblings', [{ sex: 'F', yob: '1950', d1: 'cancer_ovaire', a1: '60', d2: 'cancer_sein', a2: '65', comment: 'tante' }]);
   await addRelatives(page, 'motherSiblings', [{ sex: 'M', yob: '1948' }]);
   const uncle = (await rows(page, 'hotMotherSiblings'))[0];
-  expect(!uncle.Disease1 && !uncle.Disease2 && !uncle.comment && uncle.K1 === '0', 'uncle inherited: ' + JSON.stringify(uncle));
+  expect(!uncle.Disease1 && !uncle.Disease2 && !uncle.comment && uncle.K1 === null, 'uncle inherited: ' + JSON.stringify(uncle));
 });
 
 test('1b. a cancer answered "no" after being filled in is not sent', 'fr', async (page) => {
@@ -91,6 +91,41 @@ test('8. deceased relative: the age is the age at death, the year of birth is no
   const s = (await rows(page, 'hotSiblings'))[0];
   const label = await page.locator('#hotSiblings [data-prop=Age] .pt-label').innerText();
   expect(s.Yob === 1950 && s.Age === 60 && label === 'Âge au décès', JSON.stringify([s.Yob, s.Age, label]));
+});
+
+test('9. nothing answered for the patient; the file asks for the sex; "Je ne sais pas" and a cancer without its type are said', 'fr', async (page) => {
+  expect(await page.evaluate(() => $('#questionnaire_col input[type=radio]:checked').filter(function () { return !/-Sex$/.test(this.name); }).length) === 0, 'an answer already ticked');
+  let got = false; page.on('download', () => { got = true; });
+  await page.click('#exportPatientFile'); await page.waitForTimeout(600);
+  expect(!got && await page.isVisible('#index_sex_msg'), 'downloaded without the sex');
+  await page.evaluate(() => { document.getElementById('index_id_sex_1').click(); ['fatherSiblings_Unknown', 'motherSiblings_No', 'siblings_No'].forEach(v => document.querySelector('input[value=' + v + ']').click()); });
+  await openPanel(page, 'parents');
+  await editField(page, 'parents', 0, 'K1', '?'); await editField(page, 'parents', 1, 'K1', '1');
+  const f = await pedigree(page), of = id => f.find(r => String(r.IndivID) === id);
+  expect(of('1').Sex === 'F' && of('1').only_child === true && of('3').only_child === true && !of('2').only_child, 'only child: ' + JSON.stringify(f));
+  expect(/cancer : ne sait pas/.test(of('2').comment) && /frères et sœurs : ne sait pas/.test(of('2').comment) && /cancer, type non précisé/.test(of('3').comment), of('2').comment + ' / ' + of('3').comment);
+});
+
+test('10. a year of diagnosis without a year of birth is sent', 'fr', async (page) => {
+  await openPanel(page, 'parents');
+  await editField(page, 'parents', 1, 'K1', '1'); await editField(page, 'parents', 1, 'Disease1', 'cancer_sein'); await editField(page, 'parents', 1, 'Dx1', '2001');
+  const m = (await pedigree(page)).find(r => r.IndivID === '3');
+  expect(String(m.Age1) === '2001', JSON.stringify(m));
+});
+
+test('11. a reload keeps the answers of this tab; "Effacer mes réponses" clears them', 'fr', async (page, answers) => {
+  // the harness clears the storage of the tab each time the page opens: another tab, without it
+  const tab = await (await page.context().browser().newContext({ locale: 'fr-FR' })).newPage();
+  tab.on('dialog', d => d.accept());
+  await tab.goto(url, { waitUntil: 'networkidle' });
+  await tab.fill('#civil_last', 'DURAND'); await tab.evaluate(() => { document.getElementById('index_id_sex_1').click(); });
+  await addRelatives(tab, 'siblings', [{ sex: 'F', age: '40', d1: 'cancer_sein', a1: '38' }]);
+  await tab.reload({ waitUntil: 'networkidle' }); await tab.waitForTimeout(400);
+  const kept = await tab.evaluate(() => [$('#civil_last').val(), $('input[name=index_sex]:checked').val(), hotSiblings.getSourceData().map(r => [r.Sex, r.Disease1, String(r.Dx1)].join())]);
+  expect(JSON.stringify(kept) === JSON.stringify(['DURAND', 'F', ['F,cancer_sein,38']]), JSON.stringify(kept));
+  await tab.click('#patient_clear'); await tab.waitForTimeout(1200);
+  expect(await tab.evaluate(() => $('#civil_last').val() === '' && !$('input[name=index_sex]:checked').length && !$('input[name=siblings_radio]:checked').length), 'not cleared');
+  await tab.context().close();
 });
 
 runTests(tests, url);

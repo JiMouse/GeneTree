@@ -192,10 +192,11 @@
 											<span class="lang" id="ui_man"></span>
 										</label>
 										<label class="pt-radio" for="index_id_sex_1">
-											<input type="radio" name="index_sex" value="F" required="" id="index_id_sex_1" class="valid" checked>
+											<input type="radio" name="index_sex" value="F" required="" id="index_id_sex_1" class="valid">
 											<span class="lang" id="ui_woman"></span>
 										</label>
 									</div>
+									<div id="index_sex_msg" class="pt-msg" role="alert" style="display:none"></div>
 								</div>
 							</div>
 						</fieldset>
@@ -205,7 +206,7 @@
                                 <div class="col-xs-12 patient-question">
 									<div class="pq-yesno"><p class='question'><span class="lang" id="ui_cancer"></span></p>
 									<label class="radio-inline" for="cancer_Yes"><input type="radio" name="cancer_radio" id="cancer_Yes" value="cancer_Yes"><span class="lang lang-yes"></span></label>
-									<label class="radio-inline" for="cancer_No"><input type="radio" name="cancer_radio" id="cancer_No" value="cancer_No" checked><span class="lang lang-no"></span></label></div>
+									<label class="radio-inline" for="cancer_No"><input type="radio" name="cancer_radio" id="cancer_No" value="cancer_No"><span class="lang lang-no"></span></label></div>
                                 </div>
                                 <div id="cancer_table_div" class="col-xs-12">
 									<p class='question'><span class="lang" id="ui_cancer_type"></span></p>
@@ -240,7 +241,7 @@
                                 <div class="col-xs-12 patient-question">
 									<div class="pq-yesno"><p class='question'><span class="lang" id="ui_children_q"></span></p>
 									<label class="radio-inline" for="children_Yes"><input type="radio" name="children_radio" id="children_Yes" value="children_Yes"><span class="lang lang-yes"></span></label>
-									<label class="radio-inline" for="children_No"><input type="radio" name="children_radio" id="children_No" value="children_No" checked><span class="lang lang-no"></span></label></div>
+									<label class="radio-inline" for="children_No"><input type="radio" name="children_radio" id="children_No" value="children_No"><span class="lang lang-no"></span></label></div>
 									<br><br>
 									<div id="children_div">
 										<p class='question'><span class="lang" id="ui_children_cb"></span></p>
@@ -282,7 +283,7 @@
                                 <div class="col-xs-12 patient-question">
 									<div class="pq-yesno"><p class='question'><span class="lang" id="ui_siblings_q"></span></p>
 									<label class="radio-inline" for="siblings_Yes"><input type="radio" name="siblings_radio" id="siblings_Yes" value="siblings_Yes"><span class="lang lang-yes"></span></label>
-									<label class="radio-inline" for="siblings_No"><input type="radio" name="siblings_radio" id="siblings_No" value="siblings_No" checked><span class="lang lang-no"></span></label></div>
+									<label class="radio-inline" for="siblings_No"><input type="radio" name="siblings_radio" id="siblings_No" value="siblings_No"><span class="lang lang-no"></span></label></div>
 									<br><br>
 									<div id="siblings_div">
 										<p class='question'><span class="lang" id="ui_siblings_cb"></span></p>
@@ -364,7 +365,8 @@
                                 <div class="col-xs-12 patient-question">
 									<div class="pq-yesno"><p class='question'><span class="lang" id="ui_sib"></span></p>
 									<label class="radio-inline" for="fatherSiblings_Yes"><input type="radio" name="fatherSiblings_radio" id="fatherSiblings_Yes" value="fatherSiblings_Yes"><span class="lang lang-yes"></span></label>
-									<label class="radio-inline" for="fatherSiblings_No"><input type="radio" name="fatherSiblings_radio" id="fatherSiblings_No" value="fatherSiblings_No" checked><span class="lang lang-no"></span></label></div>
+									<label class="radio-inline" for="fatherSiblings_No"><input type="radio" name="fatherSiblings_radio" id="fatherSiblings_No" value="fatherSiblings_No"><span class="lang lang-no"></span></label>
+									<label class="radio-inline" for="fatherSiblings_Unknown"><input type="radio" name="fatherSiblings_radio" id="fatherSiblings_Unknown" value="fatherSiblings_Unknown"><span class="lang lang-dont-know"></span></label></div>
 									<br><br>
 									<div id="fatherSiblings_div">
 										<p class='question'><span class="lang" id="ui_sib_cb"></span></p>
@@ -416,7 +418,8 @@
                                 <div class="col-xs-12 patient-question">
 									<div class="pq-yesno"><p class='question'><span class="lang" id="ui_m_sib"></span></p>
 									<label class="radio-inline" for="motherSiblings_Yes"><input type="radio" name="motherSiblings_radio" id="motherSiblings_Yes" value="motherSiblings_Yes"><span class="lang lang-yes"></span></label>
-									<label class="radio-inline" for="motherSiblings_No"><input type="radio" name="motherSiblings_radio" id="motherSiblings_No" value="motherSiblings_No" checked><span class="lang lang-no"></span></label></div>
+									<label class="radio-inline" for="motherSiblings_No"><input type="radio" name="motherSiblings_radio" id="motherSiblings_No" value="motherSiblings_No"><span class="lang lang-no"></span></label>
+									<label class="radio-inline" for="motherSiblings_Unknown"><input type="radio" name="motherSiblings_radio" id="motherSiblings_Unknown" value="motherSiblings_Unknown"><span class="lang lang-dont-know"></span></label></div>
 									<br><br>
 									<div id="motherSiblings_div">
 										<p class='question'><span class="lang" id="ui_m_sib_cb"></span></p>
@@ -479,6 +482,7 @@
 				<div class='text-center live-pedigree-buttons'>
 					<button id="exportPatientFile" class="btn btn-primary"><span class="lang" id="ui_dl"></span></button>
 					<button id="png_download" class="btn btn-primary"><span class="lang" id="ui_dl_png"></span></button>
+					<button id="patient_clear" type="button" class="btn btn-link"><span class="lang" id="ui_clear"></span></button>
 				</div>
 			</div>
 		</div>

@@ -288,7 +288,8 @@
 			var weeks = num(s.pregnancy_weeks || s.terminated_age);
 			if ((outcome || s.foetus) && weeks && !new RegExp('\\b' + weeks + '\\s*(SA|sem|wk|w)\\b', 'i').test(comment))
 				comment = (comment ? comment + ', ' : '') + weeks + ' ' + term;
-			if (s.foetus) p.sex = 'U';				// an ongoing pregnancy: GeneTree's "Grossesse", of unknown sex
+			if (s.foetus) { p.sex = 'U'; p.ongoing = true; }	// GeneTree's "Grossesse", of unknown sex
+			else if (p.sex === 'U') p.ongoing = false;		// someone whose sex is not known
 			if (s.mztwin) twins[id] = 'mztwin'; else if (s.dztwin) twins[id] = 'dztwin';
 			var adoption = str(s.adoption_type).toLowerCase();
 			if (adoption === 'out' || s.adopted_out) p.adopted_out = true;
@@ -377,7 +378,7 @@
 		order.forEach(function (s) {
 			if (!s.pregnant || s.sex !== 'F') return;
 			var id = idOf[str(s.name)];
-			if (out.some(function (c) { return c.mother === id && c.sex === 'U' && !c.miscarriage && !c.termination && !c.stillbirth && !c.ectopic && !c.no_children; })) return;
+			if (out.some(function (c) { return c.mother === id && c.sex === 'U' && c.ongoing !== false && !c.miscarriage && !c.termination && !c.stillbirth && !c.ectopic && !c.no_children; })) return;
 			var father = (partners[id] || [])[0];
 			if (!father) {
 				var single = out.filter(function (q) { return q.sex === 'M' && !(partners[q.name] || []).length && !q.father && !q.mother; });
@@ -475,7 +476,7 @@
 				o.pregnancy_outcome = {miscarriage: 'miscarriage', termination: 'induced_termination', stillbirth: 'stillbirth', ectopic: 'ectopic'}[outcome];
 				if (outcome === 'ectopic') o.ectopic = true;
 				if (outcome === 'stillbirth') o.status = 1;
-			} else if (o.sex === 'U' && father && mother) o.foetus = true;		// GeneTree's "Grossesse"
+			} else if (o.sex === 'U' && o.ongoing !== false && father && mother) o.foetus = true;		// GeneTree's "Grossesse"
 			if (weeks && (outcome || o.foetus)) { o.pregnancy_weeks = +weeks; o.terminated_age = +weeks; }
 			if (p.mztwin || p.dztwin) {
 				var kind = p.mztwin ? 'mztwin' : 'dztwin', key = kind + '|' + father + '|' + mother;

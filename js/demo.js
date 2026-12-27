@@ -72,7 +72,7 @@ if (typeof window !== 'undefined' && window.jQuery) $(document).ready(function (
 		var mode = document.getElementById(which === 'onco' ? 'myCheckOnco' : 'myCheckHPO');
 		if (!mode.checked) $(mode).trigger('click');
 		var family = gtDemo.rows(which, {lang: window.GT_LANG, year: new Date().getFullYear(), L: lang});
-		loadFile(new File([JSON.stringify(family)], 'GeneTree_demo_' + which + '.json', {type: 'application/json'}));
+		loadFile(new File([JSON.stringify(family)], 'GeneTree_demo_' + which + '.json', {type: 'application/json'}), true);
 	};
 	// the button is at the end of the bar in the drawing mode: the menu is moved back into the window
 	$('#dropdownDemo').on('shown.bs.dropdown', function () {

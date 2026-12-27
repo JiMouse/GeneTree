@@ -60,7 +60,7 @@
 		people.forEach(function (p) { byName[str(p.name)] = p; });
 		var label = function (p) { return str(p.display_name) || str(p.name); };
 		// a pregnancy, a loss: no year of its own to compare
-		var pregnancy = function (p) { return p.miscarriage || p.termination || p.stillbirth || p.ectopic || p.sex === 'U'; };
+		var pregnancy = function (p) { return p.miscarriage || p.termination || p.stillbirth || p.ectopic || (p.sex === 'U' && p.ongoing !== false); };
 		var out = [];
 
 		// the same name twice
