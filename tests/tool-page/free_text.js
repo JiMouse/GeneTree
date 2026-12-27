@@ -925,6 +925,24 @@ same('Sa sœur a eu un cancer du sein à 40 ans et son fils une leucémie à 6 a
 same('Sa sœur et sa fille sont en bonne santé.', '+Sœur / +Conjoint(e) / +Fille');
 same('Son frère a eu un cancer du côlon, sa sœur un cancer du sein et sa fille une leucémie.', '+Frère: cancer colon / +Sœur: cancer sein / +Conjoint(e) / +Fille: leucémie');
 same('Sa mère a eu un cancer du sein il y a 10 ans, elle a 70 ans.', '~Mère: cancer sein (60 ans), 70 ans');
+// CCI, CLI, CCIS: cancers of the breast (not the CCI that is a port); in situ: the words in the comment (D48); "x2": as many (D49)
+same('Mère CCI sein 55 ans', '~Mère: cancer sein (55 ans)');
+same('Mère : CLI sein G 55 ans', '~Mère: cancer sein (55 ans)');
+same('Mère CCI D 45 ans', '~Mère: cancer sein (45 ans)');
+same('Mère : CCI du sein gauche à 55 ans, décédée à 60 ans', '~Mère: cancer sein (55 ans), décédé(e) (60 ans)');
+same('Mère cancer du sein (CCI) à 50 ans', '~Mère: cancer sein (50 ans)');
+same('Mère : CCI sein D 45 ans, CLI sein G 52 ans', '~Mère: cancer sein (45 ans), cancer sein2 (52 ans)');
+same('Sa mère a eu un cancer du sein droit à 41 ans, CCI grade II, avec chimiothérapie sur CCI', '~Mère: cancer sein (41 ans)');
+same('Mère : pose de CCI en 2010', '');
+same('Mère CCIS 48 ans', '~Mère: cancer sein (48 ans), carcinome canalaire in situ');
+same('Mère carcinome canalaire in situ 48 ans', '~Mère: cancer sein (48 ans), carcinome canalaire in situ');
+same('Mère : cancer du sein 45 ans, CCIS 45 ans', '~Mère: cancer sein (45 ans), carcinome canalaire in situ');
+same('Mère : CCI + CCIS à 48 ans', '~Mère: cancer sein (48 ans), carcinome canalaire in situ');
+same('Her mother had DCIS at 48.', '~Mère: cancer sein (48 ans), DCIS');
+same('Her mother had ductal carcinoma in situ at 48.', '~Mère: cancer sein (48 ans), ductal carcinoma in situ');
+same('Tante mat x2 dont une cancer du sein à 45 ans', GPM + '+Tante mat: cancer sein (45 ans) / +Tante mat2');
+same('Sœurs x3 dont une CCI 41 ans', '+Sœur: cancer sein (41 ans) / +Sœur2 / +Sœur3');
+same('Oncle pat x3 dont 1 DCD à 50 ans', GPP + '+Oncle pat: décédé(e) (50 ans) / +Oncle pat2 / +Oncle pat3');
 // whose sister, whose brothers? listed, not placed (D44)
 same('Sa grand-mère maternelle a eu un cancer du sein et sa sœur un cancer de l\'ovaire.', "+Grand-Père mat / +Grand-Mère mat: cancer sein ! sa sœur un cancer de l'ovaire [whose]");
 same('Sa mère a eu un cancer du sein à 45 ans et son frère un cancer du côlon à 50 ans.', '~Mère: cancer sein (45 ans) ! son frère un cancer du côlon à 50 ans [whose]');

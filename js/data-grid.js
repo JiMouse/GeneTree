@@ -30,7 +30,8 @@
  *    hooks have finished (GeneTree's hooks keep their state in global variables).
  *  - one afterChange per action: an edit, the Delete key on a range, a paste.
  *  - rows created by a paste have every property of the first row, set to null.
- *  - loadData() fires afterChange(null, 'loadData') and clears the undo history.
+ *  - loadData() fires afterChange(null, 'loadData') and clears the undo history; replaceData() does the same as one
+ *    more step of it.
  *  - moving a row only fires beforeRowMove / afterRowMove: GeneTree's afterRowMove
  *    reorders the data itself (as Handsontable only reorders the display).
  */
@@ -83,7 +84,7 @@
 
     ['loadData', 'getSourceData', 'getSourceDataAtCell', 'getDataAtRowProp', 'setDataAtRowProp', 'populateFromArray',
      'updateSettings', 'render', 'setCellMeta', 'getCellMeta', 'selectCell', 'getSelectedLast', 'getSelected', 'getCell',
-     'countRows', 'countCols', 'scrollViewportTo', 'getPlugin', 'addHook', 'getSettings', 'undo', 'redo', 'removeRow', 'moveRow']
+     'countRows', 'countCols', 'scrollViewportTo', 'getPlugin', 'addHook', 'getSettings', 'undo', 'redo', 'removeRow', 'moveRow', 'replaceData', 'joinUndo']
       .forEach(function (m) { self[m] = self[m].bind(self); });
 
     this._build();
@@ -138,6 +139,32 @@
     if (this.sel && Math.max(this.sel.r1, this.sel.r2) >= this.data.length) this.sel = null;
     this.render();
     this._run('afterChange', null, 'loadData');
+  };
+
+  // Rows changed as a whole by an action of the user (a relative added with a button): as loadData, but undone by
+  // Ctrl+Z, and the actions before it too.
+  DataGrid.prototype.replaceData = function (data) {
+    this._closeEditor(false);
+    this.undoStack.push({ type: 'data', before: clone(this.data), after: clone(data) }); this.redoStack = [];
+    this._showData(data, 'loadData');
+  };
+  // the last action done with the one before it (a replaceData): one Ctrl+Z for both
+  DataGrid.prototype.joinUndo = function () {
+    var first = this.undoStack[this.undoStack.length - 2];
+    if (!first || first.type !== 'data') return;
+    this.undoStack.pop();
+    first.after = clone(this.data);
+  };
+  DataGrid.prototype._showData = function (rows, source) {
+    this._setData(clone(rows));
+    this.meta = {};
+    if (this.sel && Math.max(this.sel.r1, this.sel.r2) >= this.data.length) {     // kept in the table, for the next Ctrl+Z
+      var last = this.data.length - 1;
+      if (last < 0) this.sel = null;
+      else { this.sel.r1 = Math.min(this.sel.r1, last); this.sel.r2 = Math.min(this.sel.r2, last); }
+    }
+    this.render();
+    this._run('afterChange', null, source);
   };
 
   DataGrid.prototype.getSourceData = function () { return clone(this.data); };
@@ -230,7 +257,8 @@
   DataGrid.prototype.undo = function () {
     var a = this.undoStack.pop(); if (!a) return;
     this._closeEditor(false);
-    if (a.type === 'remove') {
+    if (a.type === 'data') this._showData(a.before, 'UndoRedo.undo');
+    else if (a.type === 'remove') {
       Array.prototype.splice.apply(this.data, [a.index, 0].concat(clone(a.rows)));
       this.render();
       this._run('afterChange', null, 'UndoRedo.undo');
@@ -246,7 +274,8 @@
   DataGrid.prototype.redo = function () {
     var a = this.redoStack.pop(); if (!a) return;
     this._closeEditor(false);
-    if (a.type === 'remove') {
+    if (a.type === 'data') this._showData(a.after, 'UndoRedo.redo');
+    else if (a.type === 'remove') {
       this.data.splice(a.index, a.rows.length);
       this.render();
       this._run('afterChange', null, 'UndoRedo.redo');

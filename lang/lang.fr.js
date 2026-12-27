@@ -235,6 +235,7 @@ var lang = {
     report_err_moved:"« {file} » n'est plus à sa place : ajoutez-le à nouveau.",
     report_err_read:"Le modèle n'a pas pu être lu.",
     title_story:"Histoire clinique",
+    storyStaleText:"L'arbre a changé depuis que vous avez modifié ce texte : relisez-le. « Régénérer le texte » le réécrit, sans vos modifications.",
     storyBtn: "Régénérer le texte",
     storyCodesLabel:"Codes [HP] et [ORPHA]",
     title_reference:"Références",

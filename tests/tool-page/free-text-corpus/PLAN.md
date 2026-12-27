@@ -172,6 +172,9 @@ Les attendus du corpus suivent ces règles.
 - **D45. Porteur sans gène** (« sa tante est porteuse », « n'est pas porteur du variant familial ») : le gène nommé dans le texte, s'il n'y en a qu'un ; sinon les mots vont en commentaire et le passage est signalé. 27/12/2026, à confirmer.
 - **D46. Récepteurs d'une tumeur du sein** (« triple négatif », « RH+ HER2- », « RO 90 % », « ER-positive ») : dans les champs des récepteurs (CanRisk), montrés dans l'aperçu. HER2 2+ n'est pas saisi. « RH+ » sans cancer du sein est un groupe sanguin. 27/12/2026, à confirmer.
 - **D47. Enfant unique** (« fille unique », « ni frère ni sœur ») : la case de la fiche, écrite dans l'histoire clinique. « Elle n'a pas de sœur » n'ajoute personne. 27/12/2026, à confirmer.
+- **D48. CCI, CLI, CCIS** (« CCI sein D 41 ans », « CLI », « CCIS ») : carcinome canalaire ou lobulaire infiltrant, canalaire in situ : saisis comme un cancer du sein. In situ, abrégé ou en toutes lettres (« DCIS » aussi) : comme le cancer, avec « carcinome canalaire in situ » en commentaire. Le CCI d'une chimiothérapie (« pose d'un CCI ») n'est pas un cancer. Confirmé le 28/12/2026.
+- **D49. « x2 »** (« Tante mat x2 dont une… ») : deux personnes, comme « 2 tantes mat ». Confirmé le 28/12/2026.
+- **D50. Abréviations non reprises** : « TM », « TP », « OM », « OP » (tante, oncle), « K ut », « K thyr », « K oes », « K ov », jamais rencontrées. Décidé le 28/12/2026.
 - **D5. Facteurs de risque** (« fumeur », « (tabac) ») : pas encore décidé ; aucun attendu ne les compte.
 
 ## 8. Passages
@@ -706,3 +709,15 @@ Règles : le rang (« l'aînée », « la plus jeune », « le second ») désig
 « décédé d'un X » est gardé (`death_cause`) pour l'histoire clinique, qui n'écrit plus de cause de décès que personne n'a donnée.
 
 Mesure : 297/297 textes justes. Non-régression : 17 542 lectures (textes, phrases et chaînes des tests, en français et en anglais) comparées à master ; un seul texte change (67, « deux fils de 20 et 22 ans dont l'aîné est suivi en cardiologie »), sans différence dans l'aperçu.
+
+### 28/12/2026 : D48 à D50 (texte 300)
+
+Master `ef87780` se trompait sans le signaler :
+
+1. **Cancer perdu** : « Mère CCI sein 55 ans » donnait une maladie « CCI » et 55 ans comme âge actuel ; « Mère : CLI sein G 55 ans » seulement l'âge. De même « CCIS ».
+2. **Âge au diagnostic pris pour l'âge actuel** : « carcinome canalaire in situ 48 ans », « cancer du sein (CCI) à 50 ans ».
+3. **Personne perdue** : « Tante mat x2 » n'ajoutait qu'une tante, et « sœur x2 » qu'une sœur.
+
+Mesure : 299/299 textes justes ; un attendu complété (115, « DCIS » en commentaire). Non-régression : 18 070 lectures comparées à master ; les textes qui changent parlent tous d'un carcinome canalaire, et seul le 115 change dans l'aperçu.
+
+Reste : un âge sans « ans » suivi d'une virgule est perdu (« Mère K sein 45, sœur K sein 40 » : l'âge de la mère).

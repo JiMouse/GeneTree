@@ -301,7 +301,7 @@ $(document).ready(function(){
 	const yearOnly = function(v) { let m = /\b(1[89]|20)\d\d\b/.exec(String(v === undefined || v === null ? '' : v)); return m ? m[0] : '0'; };
 
 	// The text of a CanRisk file -> [the header lines (risk factors, "OVARY2=y"...), the people]. The people come
-	// in the reverse order of the rows. An error for a version not handled or a row of the wrong length.
+	// in the order of the rows. An error for a version not handled or a row of the wrong length.
 	readCanRisk = function(text) {
 		let version = 2, header = [], people = [];
 		text.trim().split('\n').forEach(function(raw, at) {
@@ -343,7 +343,7 @@ $(document).ready(function(){
 				if(v === 'N' || v === 'P') p[PATHOLOGY_TESTS[k] + '_bc_pathology'] = v;
 				else console.warn('UNRECOGNISED PATHOLOGY ON LINE ' + (at+1) + ': ' + PATHOLOGY_TESTS[k] + ' ' + v);
 			});
-			people.unshift(p);
+			people.push(p);
 		});
 		return [header, people];
 	};

@@ -1,6 +1,6 @@
 # Résultats du corpus texte libre
 
-`js/text-family.js` du 2026-12-27. 298/298 textes justes · personnes 2209/2209 (100 %) · détails 2749/2749 (100 %) · en trop 0 · signalés 77/77.
+`js/text-family.js` du 2026-12-28. 299/299 textes justes · personnes 2224/2224 (100 %) · détails 2766/2766 (100 %) · en trop 0 · signalés 77/77.
 
 | Texte | | Personnes | Détails | En trop | Signalés |
 |---|---|---|---|---|---|
@@ -30,7 +30,7 @@
 | 112-en-diffuse-gastric | OK | 8/8 | 14/14 | 0 |  |
 | 113-en-pdf-polyposis | OK | 7/7 | 15/15 | 0 |  |
 | 114-en-renal-half-brother | OK | 7/7 | 8/8 | 0 |  |
-| 115-en-phone-li-fraumeni | OK | 5/5 | 7/7 | 0 | 2/2 |
+| 115-en-phone-li-fraumeni | OK | 5/5 | 8/8 | 0 | 2/2 |
 | 116-en-prostate-brothers | OK | 9/9 | 12/12 | 0 |  |
 | 117-en-pdf-ashkenazi | OK | 9/9 | 11/11 | 0 |  |
 | 118-en-prenatal-nuchal | OK | 6/6 | 7/7 | 0 |  |
@@ -233,6 +233,7 @@
 | 298-fratrie-de-qui-porteuse-recepteurs | OK | 8/8 | 13/13 | 0 | 2/2 |
 | 299-tante-et-sa-fille | OK | 18/18 | 19/19 | 0 |  |
 | 30-petits-enfants-ambigu | OK | 4/4 | 0/0 | 0 | 1/1 |
+| 300-histologie-abregee | OK | 15/15 | 16/16 | 0 |  |
 | 31-unions-du-cas-index | OK | 5/5 | 6/6 | 0 |  |
 | 32-monsieur-en-milieu-de-texte | OK | 4/4 | 6/6 | 0 |  |
 | 33-fautes-de-frappe | OK | 3/3 | 3/3 | 0 |  |
