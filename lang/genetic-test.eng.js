@@ -40,7 +40,7 @@ GENETIC_TEST_TEXT.en = {
 			['The letters', 'A variant is a difference in the text of DNA', 'DNA is written with four letters: A, T, G, C. In the example, only one has changed: the “G” of the reference DNA is a “T” in the person tested.']
 		],
 		organs: ['brain', 'lungs', 'breasts', 'heart', 'liver', 'stomach', 'kidneys', 'bowel', 'ovaries', 'prostate'],
-		zoom: 'Zoom in', mother: 'from the mother', father: 'from the father', same: 'same gene', gene: 'a gene', usual: 'Usual text', changed: 'With a variant',
+		zoom: 'Zoom in', mother: 'from the mother', father: 'from the father', same: 'same gene', gene: 'a gene', usual: 'Reference DNA', changed: 'DNA of the person tested',
 		examples: [['cold', 'gold', 'One letter changes, and so does the meaning.'], ['grey', 'gray', 'The word changes, the meaning stays the same.']],
 		end: 'We all have millions of variants. Most of them have no impact. A few can cause a disease or increase its risk.'
 	},

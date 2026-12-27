@@ -42,7 +42,7 @@ GENETIC_TEST_TEXT.fr = {
 			['Les lettres', "Une variation est une différence dans le texte de l'ADN", "L'ADN s'écrit avec quatre lettres : A, T, G, C. Dans l'exemple, une seule a changé : le « G » présent dans l'ADN de référence est un « T » chez l'individu analysé."]
 		],
 		organs: ['cerveau', 'poumons', 'seins', 'cœur', 'foie', 'estomac', 'reins', 'intestin', 'ovaires', 'prostate'],
-		zoom: 'Zoomer encore', mother: 'hérité de la mère', father: 'hérité du père', same: 'même gène', gene: 'un gène', usual: 'Texte habituel', changed: 'Avec une variation',
+		zoom: 'Zoomer encore', mother: 'hérité de la mère', father: 'hérité du père', same: 'même gène', gene: 'un gène', usual: 'ADN de référence', changed: "ADN de l'individu analysé",
 		examples: [['poisson', 'poison', 'Une lettre en moins, et le sens change.'], ['clé', 'clef', 'Le mot change, le sens reste le même.']],
 		end: "Nous avons tous des millions de variations. La plupart n'ont pas d'impact. Quelques-unes peuvent provoquer une maladie ou en augmenter le risque."
 	},
