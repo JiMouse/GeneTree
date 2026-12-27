@@ -6,7 +6,8 @@ var hotData = JSON.parse(sessionStorage.getItem('hotData'));
 if (hotData !== undefined && hotData !== null) {
 	load_hotData = hotData;
 } else {
-	load_hotData = myData;
+	// a copy: the names typed would otherwise be written in the template too, and hidden from the drawing as names GeneTree gave
+	load_hotData = JSON.parse(JSON.stringify(myData));
 }
 
 var hot = new DataGrid(container, {

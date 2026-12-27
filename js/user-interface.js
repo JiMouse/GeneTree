@@ -215,9 +215,16 @@ $(document).ready(function(){
             if (!changes || source !== 'edit') return;
             var row = changes[0][0], prop = changes[0][1], value = changes[0][3], r = table.data[row];
             if (!r) return;
+            // "Décédé(e)" ticked after the age or the year of birth: the age of today is not the age at death (js/main.js)
+            if (prop === 'Deceased') {
+                var change = deathChanges(value == '1', {age: r.Age, yob: r.Yob}, ageTyped[group + row]);
+                if ('age' in change) table.setDataAtRowProp(row, 'Age', change.age, 'sync');
+                if ('yob' in change) table.setDataAtRowProp(row, 'Yob', change.yob, 'sync');
+            }
             // Age <-> year of birth (not for a deceased person: the age is the age at death)
             if ((prop === 'Age' || prop === 'Yob') && r.Deceased != '1') {
                 var n = num(value), Y = thisYear();
+                rememberAgeTyped(group + row, prop === 'Age' ? 'age' : 'yob', n);
                 if (prop === 'Age' && n !== null && !isNaN(n) && n >= 0 && n <= 120) table.setDataAtRowProp(row, 'Yob', Y - n, 'sync');
                 if (prop === 'Yob' && validYear(n)) table.setDataAtRowProp(row, 'Age', Y - n, 'sync');
             }

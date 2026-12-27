@@ -12,7 +12,7 @@
  *  - getSourceData() returns a deep copy of the rows, including properties that are
  *    not displayed (FamID, IndivID, Disease2...).
  *  - 'numeric' columns store numeric-looking text as numbers ("60" -> 60);
- *    a cleared numeric field stores null; other text is kept as typed.
+ *    a cleared numeric field stores null; "92 ans" is 92; other text is kept as typed.
  *  - 'checkbox' columns store checkedTemplate / uncheckedTemplate ('1' / '0').
  *  - minSpareRows keeps that many empty rows at the end ({prop: null, ...}).
  *  - every edit fires afterChange([[row, prop, oldValue, newValue]], 'edit'),
@@ -118,6 +118,8 @@
     if (column && column.type === 'numeric') {
       if (value === '' || value === undefined) return null;
       if (isNumericLike(value)) return parseFloat(value.replace(',', '.'));
+      var years = /^\s*(\d{1,3})\s*(?:ans?|years?(?: old)?|yo)\s*$/i.exec(value);      // "92 ans"
+      if (years) return parseInt(years[1], 10);
     }
     return value;
   };

@@ -385,7 +385,7 @@
 		// diseases first, then the others of the legend
 		var exclude = ["children", "name", "parent_node", "top_level", "id", "noparents",
 			           "level", "age", "sex", "status", "display_name", "mother", "father",
-			           "yob", "mztwin", "dztwin", "famid", "civil_name", "last_name", "first_name", "dbirth", "comment"];
+			           "yob", "mztwin", "dztwin", "famid", "civil_name", "last_name", "first_name", "dbirth", "comment", "death_cause"];
 		h += "<div class='nm-section'>" + esc(lang.ed_diseases) + "</div>";
 		// fields without a name: neither read by personForm.read nor saved by the change of a field (see below)
 		h += "<div class='nm-dx-add'>" +
@@ -717,6 +717,14 @@
 		var copyShown = function () { $('#node_properties .nm-copy').toggle($('#id_carrier').is(':checked') || $('#id_obligate').is(':checked') || !!$('#id_copy_number').val()); };
 		$('#id_carrier, #id_obligate').on('change', copyShown);
 		copyShown();
+		// alive <-> deceased: the age of today is not the age at death (deathChanges, js/main.js). Before the change is saved
+		$('#id_status input').on('change', function () {
+			if (typeof deathChanges !== 'function') return;
+			var change = deathChanges(this.value === '1', {age: $('#id_age').val(), yob: $('#id_yob').val(), dbirth: $('#id_dbirth').val()}, ageTyped[$('#id_name').val()]);
+			if ('age' in change) $('#id_age').val(change.age);
+			if ('yob' in change) $('#id_yob').val(change.yob);
+			checkDiagnosisAges();
+		});
 		$('#node_properties select[name]').on('change', function() { readDiagnoses(); personForm.save(opts); });
 		$('#node_properties input[type=radio], #node_properties input[type=checkbox], #node_properties input[type=text], #node_properties input[type=number], #node_properties textarea').not('.nm-dx-new, #id_proband').change(function() {
 			readIdentity();
@@ -752,7 +760,10 @@
 			// a full date of birth: kept with its own year and age, emptied when they change
 			var born = readBirthDate($('#id_dbirth').val());
 			if (born && isAge && !dead && String(born.age) === this.value) other = String(born.year);
-			if (other !== null) $(isAge ? '#id_yob' : '#id_age').val(other);
+			if (other !== null) {
+				$(isAge ? '#id_yob' : '#id_age').val(other);
+				rememberAgeTyped($('#id_name').val(), isAge ? 'age' : 'yob', this.value);
+			}
 			if (born && $('#id_yob').val() !== String(born.year) && !(isAge && (dead || other === null))) $('#id_dbirth').val('');
 			checkDiagnosisAges();
 		});

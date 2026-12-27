@@ -379,6 +379,16 @@ function UpdateOptions(o,i) {
     }
 }
 
+// An ongoing pregnancy in the drawing's format: the key ongoing (false: someone whose sex is not known). A file written
+// before it: someone of unknown sex named "Grossesse", or of whom only a term is known ("14 SA")
+function isOngoingPregnancy(p) {
+    if (p.sex != 'U' || p.miscarriage || p.termination || p.stillbirth || p.ectopic || p.no_children) return false;
+    if (p.ongoing !== undefined) return !!p.ongoing;
+    if (/^(grossesse|pregnancy)\s*\d*$/i.test(String(p.display_name || '').trim())) return true;
+    var none = function (v) { return v === undefined || v === null || String(v).trim() === ''; };
+    return /^\s*\d{1,2}\s*(SA|wk|weeks?)\s*$/i.test(String(p.comment || '')) && none(p.age) && none(p.yob);
+}
+
 function getTablePatho(obj) {
     let patho = [];
     for (let i = 0; i < obj.length; i++) {
@@ -403,9 +413,7 @@ function FormatToTable(JSONData) {
             if(obj[i].hasOwnProperty('adopted_in')) opt =  lang.adopted_in;
             if(obj[i].hasOwnProperty('mztwin')) opt =  lang.mztwin;
             if(obj[i].hasOwnProperty('dztwin')) opt =  lang.dztwin;
-            // an ongoing pregnancy: a person of unknown sex who is not a pregnancy loss (a miscarriage is of unknown sex too)
-            // (ongoing false: someone whose sex is not known)
-            if(obj[i].sex == 'U' && obj[i].ongoing !== false && !obj[i].miscarriage && !obj[i].termination && !obj[i].stillbirth && !obj[i].ectopic) opt =  lang.pregnancy;
+            if(isOngoingPregnancy(obj[i])) opt = lang.pregnancy;
             if(obj[i].stillbirth) opt = lang.stillbirth;
             if(obj[i].ectopic) opt = lang.ectopic;   // ectopic pregnancy (GEU)
             if(obj[i].no_children) opt = lang.no_children;
@@ -871,6 +879,26 @@ function linkedAgeYob(field, value, dead, year) {
     return null;
 }
 
+// Which of the age and the year of birth was typed last for a person, the other one worked out from it: {Id: {field, age}}
+var ageTyped = {};
+function rememberAgeTyped(id, field, age) { ageTyped[id] = {field: field, age: String(age == null ? '' : age)}; }
+
+// "Décès" ticked or taken off (table, person editor, patient questionnaire). While someone lives, the age and the year
+// of birth follow each other: this age is the one of today, not the age at death. Ticked, the one that was worked out is
+// emptied (the age, unless it is the age that was typed: then the year of birth), to be given. Taken off, the age of
+// today is worked out again. Values that do not agree (an age at death already typed) are left.
+// -> what changes: {age: '' | '46', yob: ''}, {} for nothing
+function deathChanges(dead, person, typed) {
+    var born = readBirthDate(person.dbirth), age = parseInt(person.age, 10),
+        m = /\b(1[89]|20)\d\d\b/.exec(String(person.yob == null ? '' : person.yob)),
+        now = born ? born.age : m ? new Date().getFullYear() - m[0] : null;
+    if (now === null) return {};
+    if (!dead) return String(person.age) === String(now) ? {} : {age: String(now)};
+    if (isNaN(age) || Math.abs(now - age) > (born ? 0 : 1)) return {};
+    if (!born && typed && typed.field === 'age' && typed.age === String(age)) return {yob: ''};
+    return {age: ''};
+}
+
 // Text of the message that blocks the download
 function canriskAgeMessage(errors) {
     return boadicea.disease + '\n   - ' + errors.join('\n   - ');
@@ -1098,19 +1126,54 @@ function getName(i, tableData, rowData) { //JSONData, table format
 
     else result ="";
 
-    // check if already exist
-    let colnames=''
-    if (result != "") {
-        for (var j = 0; j < obj.length; j++) {
-            colnames += ","+ obj[j].Name
-        } 
-        var re = new RegExp(result, 'g');
-        var count = (colnames.match(re) || []).length;
+    // the first free number: "Sœur", "Sœur2", "Sœur3" ("Sœur2" again once it is deleted)
+    return result == "" ? result : freeName(result, obj.map(function (r) { return r.Name; }));
+}
+function freeName(name, taken) {
+    var n = 1;
+    while (taken.indexOf(n == 1 ? name : name + n) >= 0) n++;
+    return n == 1 ? name : name + n;
+}
 
-        // update result accordingly
-        result = (count==0 ? result : result+parseFloat(count+1))
-    }
-    return result
+// The name GeneTree gives to someone added, in the table and on the drawing: what he/she is to the index case ("Sœur2",
+// "Oncle pat"); a child of someone else "Fils2-Tante pat"; '' for the others (a partner, a sister of a niece).
+// row: the person, in the table's format, his/her parents known; parent: the row he/she was added to as a child, if any
+function addedName(rows, row, parent) {
+    var name = getName(undefined, rows, row);
+    if (name !== '' || !parent) return name;
+    var word = row.Sex == 'M' ? lang.son : row.Sex == 'F' ? lang.daughter : lang.child, of = parent.Name ? '-' + parent.Name : '',
+        siblings = rows.filter(function (r) { return r !== row && r.FathID == row.FathID && r.MothID == row.MothID; }).map(function (r) { return r.Name; }),
+        n = 1;
+    while (siblings.indexOf(word + (n == 1 ? '' : n) + of) >= 0) n++;
+    return word + (n == 1 ? '' : n) + of;
+}
+// The partners added with a child, in the table and on the drawing: "Conjoint(e)" of the index case, "Conjoint(e) de Frère".
+// known: the Ids. before
+function namePartners(rows, known) {
+    rows.forEach(function (r) {
+        if (r.Name || known.indexOf(r.IndivID) >= 0 || (r.FathID && r.FathID != '0')) return;
+        var child = rows.filter(function (c) { return c.FathID == r.IndivID || c.MothID == r.IndivID; })[0],
+            other = child && rows[getRow(rows, child.FathID == r.IndivID ? child.MothID : child.FathID)];
+        if (!other || !other.Name) return;
+        var name = lang.ft_partnerOf.replace('{name}', other.Name), taken = rows.map(function (q) { return q.Name; });
+        r.Name = other.proband ? freeName(lang.ft_partner, taken) : taken.indexOf(name) >= 0 ? '' : name;
+    });
+}
+// The people added on the drawing (js/node-menu.js) named as the table names them. known: the names (Ids.) before;
+// from: the Id. of the person they were added to
+function nameAdded(dataset, known, from) {
+    var rows = dataset.map(function (p) {
+        var parents = family.realParents(dataset, p) || ['0', '0'];
+        return {IndivID: p.name, FathID: parents[0], MothID: parents[1], Sex: p.sex, Name: p.display_name || '', proband: p.proband};
+    });
+    dataset.forEach(function (p, i) {
+        if (known.indexOf(p.name) >= 0 || p.display_name) return;
+        var kind = ['miscarriage', 'termination', 'stillbirth', 'ectopic'].filter(function (k) { return p[k]; })[0] || (p.ongoing && 'pregnancy'),
+            parent = rows[i].FathID == from || rows[i].MothID == from ? rows[getRow(rows, from)] : undefined;
+        rows[i].Name = kind ? lang[kind] : addedName(rows, rows[i], parent);
+    });
+    namePartners(rows, known);
+    dataset.forEach(function (p, i) { if (known.indexOf(p.name) < 0 && rows[i].Name) p.display_name = rows[i].Name; });
 }
 
   function copyToClipboard(element) {
@@ -1140,6 +1203,7 @@ function createFamily(famObj, hotObj){
                 index = hotObj.getSelectedLast()[0]; //index' row
           } catch (error) {
             alert(lang.noIndSelected);
+            return;
           }
     }else{
         var obj = JSON.parse(myDataSafe),
@@ -1147,9 +1211,10 @@ function createFamily(famObj, hotObj){
     };
 
     var father=getRow(obj, obj[index].FathID),
-        mother=getRow(obj, obj[index].MothID);
+        mother=getRow(obj, obj[index].MothID),
+        known=obj.map(function (r) { return r.IndivID; });
 
-   function NewInd(fathID, mothID, sex, obj, ind,  replace=false,pre){
+   function NewInd(fathID, mothID, sex, obj, ind,  replace=false,parent){
        let row = {
                 "FamID":obj[0].FamID,
                 "Name": "",
@@ -1161,12 +1226,12 @@ function createFamily(famObj, hotObj){
                 "Deceased": '0'
             };
        if(replace == true && typeof(ind)!='undefined' && ind != '') (sex =='M' ? obj[ind].FathID = row.IndivID : obj[ind].MothID = row.IndivID);
-       row.Name = (getName(i, obj, row) == '' & typeof(pre) != 'undefined' ? pre : getName(i, obj, row)); //i not used
+       row.Name = addedName(obj, row, parent);
        return row;
     };
 
-    function addNewInd(fathID, mothID, sex, obj, ind, replace=false, pre){
-        let row = NewInd(fathID, mothID, sex, obj, ind, replace, pre)
+    function addNewInd(fathID, mothID, sex, obj, ind, replace=false, parent){
+        let row = NewInd(fathID, mothID, sex, obj, ind, replace, parent)
         if (typeof(ind)!='undefined') {
             obj.splice(ind+1, 0, row);
         } else {
@@ -1194,25 +1259,10 @@ function createFamily(famObj, hotObj){
         return undefined
     }
 
-    function prefixeChild(obj,father, mother, pre) {
-        let colnames='';
-        for (var j = 0; j < obj.length; j++) {
-            if (obj[j].FathID == father && obj[j].MothID == mother) colnames += ","+ obj[j].Name;
-        }        
-        if (colnames != "") {
-            let re = new RegExp(pre, 'g'),
-                count = (colnames.match(re) || []).length;
-            pre = (count==0 ? pre : pre+parseFloat(count+1));
-        }
-        return pre;
-    }
-
     function newChild(obj,i,sex, n=famObj[keys[j]],forceCreation){
         for (let step = 0; step < n; step++) {        
             let spouse = partner(obj,i),
                 spouseSex = (obj[i].Sex=='M' ? 'F' : 'M' );
-            var pre = (sex == 'M' ? lang.son : sex == 'F' ? lang.daughter : lang.child);
-            
             // if partner doesn't exist : create it
             if (typeof(spouse) == 'undefined' || forceCreation==true) {
                 spouse = newName(obj);
@@ -1223,11 +1273,8 @@ function createFamily(famObj, hotObj){
             let fathID = (obj[i].Sex=='M' ? obj[i].IndivID : spouse),
                 mothID = (obj[i].Sex=='M' ? spouse : obj[i].IndivID);
             
-            //update pre if other child
-            pre = prefixeChild(obj,fathID, mothID, pre) +'-' + obj[i].Name
-
             //create child
-            addNewInd(fathID, mothID, sex, obj, i, false, pre);            
+            addNewInd(fathID, mothID, sex, obj, i, false, obj[i]);
         };
     };
 
@@ -1297,6 +1344,8 @@ function createFamily(famObj, hotObj){
         }
     };
 
+    namePartners(obj, known);
+
     //load new data
     hot.loadData(obj);
   }
@@ -1365,14 +1414,27 @@ function familyInLanguage(rows, diseases, from, to, oldTexts) {
     DEFAULT_NAME_KEYS.concat(['index']).forEach(function (k) {
         if (typeof oldTexts[k] === 'string' && typeof lang[k] === 'string' && oldTexts[k] !== lang[k]) name[oldTexts[k]] = lang[k];
     });
+    Object.keys(OPTION_WORDS).forEach(function (k) {     // "Grossesse", "FCS": the name of a pregnancy
+        if (col[from] !== undefined && col[to] !== undefined) name[OPTION_WORDS[k][col[from]]] = OPTION_WORDS[k][col[to]];
+    });
+    // "Sœur2", "Fils-Tante pat": the number and the parent's name kept with the words of the new language
+    var given = function (n) {
+        if (name[n]) return name[n];
+        var child = /^(.+?)(\d*)-(.+)$/.exec(n), m = /^(.+?)(\d+)$/.exec(n);
+        if (child && [oldTexts.son, oldTexts.daughter, oldTexts.child].indexOf(child[1]) >= 0) return (name[child[1]] || child[1]) + child[2] + '-' + given(child[3]);
+        if (m && name[m[1]]) return name[m[1]] + m[2];
+        var of = (oldTexts.ft_partnerOf || '').split('{name}');      // "Conjoint(e) de Frère"
+        if (of.length === 2 && lang.ft_partnerOf && n.indexOf(of[0]) === 0 && n.length > of[0].length) return lang.ft_partnerOf.replace('{name}', given(n.slice(of[0].length)));
+        return n;
+    };
     var out = JSON.parse(JSON.stringify(rows || [])).map(function (r) {
         var q = {};
         Object.keys(r).forEach(function (k) {
             var m = k.match(/^(.*)(_diagnosis_(?:age|year))$/);
             q[m && map[m[1]] ? map[m[1]] + m[2] : k] = r[k];
         });
-        colsDiseases.forEach(function (c) { if (map[q[c]]) q[c] = map[q[c]]; });
-        if (typeof q.Name === 'string' && name[q.Name]) q.Name = name[q.Name];
+        colsDiseases.concat('death_cause').forEach(function (c) { if (map[q[c]]) q[c] = map[q[c]]; });
+        if (typeof q.Name === 'string') q.Name = given(q.Name);
         var kind = optionKind(q.Option);
         if (kind && col[to] !== undefined) q.Option = OPTION_WORDS[kind][col[to]];
         return q;
@@ -1666,10 +1728,22 @@ function storyOnco() {
     var box = document.getElementById('myCheckOnco');
     return !box || box.checked !== false;
 }
+// The disease a deceased person died of: the one the free text says ("décédé d'un cancer du côlon": death_cause), else the
+// only one found at the age of death. Any other is not said to be the cause: nobody wrote it
+function storyDeathCause(p) {
+    if (!p.hasOwnProperty('status')) return [];
+    var said = p.death_cause && p.death_cause + '_diagnosis_age';
+    if (said && storyDiseases(p).indexOf(said) >= 0) return [said];
+    if (p.age === undefined || p.age === null || String(p.age).trim() === '') return [];
+    var found = storyDiseases(p).filter(function (k) {
+        var ages = splitDiagnosisAges(p[k]);
+        return ages.length === 1 && String(ages[0]).trim() === String(p.age).trim();
+    });
+    return found.length === 1 ? found : [];
+}
 function isStoryLoss(p) { return !!(p.miscarriage || p.termination || p.stillbirth || p.ectopic); }
 
-// An ongoing pregnancy is a person of unknown sex, so it is left out of the lists of relatives; with a cancer, it is
-// a relative whose sex was not given
+// An ongoing pregnancy is left out of the lists of relatives; with a cancer, it is a relative
 function isStoryPregnancy(p) {
     if (p.ongoing === false) return false;       // someone whose sex is not known (Option empty in the table)
     return p.sex == 'U' && !isStoryLoss(p) && !storyDiseases(p).some(function (k) { return STORY_CANCER.test(k); });
@@ -1768,7 +1842,8 @@ function isDefaultName(name, row) {
     var n = norm(name);
     if (n === '') return true;
     if (row && (n === norm(row.IndivID) || n === norm(row.name))) return true;   // drawn without a name: its Id.
-    var labels = ['Conjoint', 'Partner', 'FCS'], L = (typeof lang !== 'undefined' ? lang : {});
+    var labels = ['Conjoint', 'Partner'], L = (typeof lang !== 'undefined' ? lang : {});
+    ['miscarriage', 'termination', 'stillbirth', 'ectopic', 'pregnancy'].forEach(function (k) { labels.push.apply(labels, OPTION_WORDS[k]); });
     DEFAULT_NAME_KEYS.forEach(function (k) { if (typeof L[k] === 'string') labels.push(L[k]); });
     ['myData', 'myDataExtended1', 'myDataExtended2'].forEach(function (v) {
         var rows = (typeof window !== 'undefined' ? window[v] : undefined);

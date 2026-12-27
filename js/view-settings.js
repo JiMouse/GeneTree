@@ -97,12 +97,15 @@ var gtView = (function ($) {
 		redrawFamily();
 		return drawing;
 	}
+	// the options of the page may still hold the family before the last changes made on the drawing: the one of now
+	function familyOfNow(o) {
+		var now = window.gtHistory && gtHistory.current(o);
+		if (now) o.dataset = ptree.copy_dataset(now);
+	}
 	function redrawFamily() {
 		var o = window.opts;
 		if (!o || !window.ptree || !$('#' + o.targetDiv + ' > svg').length) return;
-		// the family of now: the options of the page may still hold the one before the last change on the drawing
-		var now = window.gtHistory && gtHistory.current(o);
-		if (now) o.dataset = ptree.copy_dataset(now);
+		familyOfNow(o);
 		$('#' + o.targetDiv).empty();
 		ptree.build(o);
 		// the colours beside the diseases of the editor open
@@ -191,6 +194,7 @@ var gtView = (function ($) {
 		if (!o || !window.PedigreeArea || !state.pedigree) return;
 		PedigreeArea.resize(o);
 		if (wasHidden && window.ptree && $('#' + o.targetDiv + ' > svg').length) {
+			familyOfNow(o);		// the people just added were off the drawing after a change of mode
 			$('#' + o.targetDiv).empty();
 			ptree.build(o);
 		}

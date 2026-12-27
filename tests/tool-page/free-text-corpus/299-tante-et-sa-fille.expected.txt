@@ -1,0 +1,18 @@
+~Index: BERTRAND Lucie, né(e) le 03/09/1987 (39 ans), cancer sein (38 ans)
++Fille: 8 ans
++Fils: 5 ans
++Sœur: mélanome (40 ans), 45 ans
++Sœur: 42 ans
++Sœur: 36 ans
++Frère: accident de moto, décédé(e) (19 ans)
++Grand-Père mat
++Grand-Mère mat: cancer sein (52 ans), décédé(e) (52 ans)
++Tante mat: cancer sein (47 ans)
++Cousine: cancer ovaire (41 ans)
++Grand-Père pat
++Grand-Mère pat
++Oncle pat
++Oncle pat: cancer colon (55 ans)
+~Mère: 66 ans
+~Père: cancer prostate (64 ans), 70 ans
++FCS

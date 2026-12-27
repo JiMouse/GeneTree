@@ -29,16 +29,11 @@
 		return -1;
 	}
 	function get(ds, name) { var i = idx(ds, name); return i < 0 ? null : ds[i]; }
-	// the next number when every Id. is a number (the table's own Ids stay as they are), else four letters
+	// The Id. of someone new: the highest number of the family + 1, as in the table (newName, js/main.js), so that the
+	// table keeps it as it is. A family whose Ids. are not numbers (tests, a file of another program) starts at 1.
 	function makeId(ds) {
-		if (ds.length && ds.every(function (p) { return /^\d+$/.test(p.name); }))
-			return String(Math.max.apply(null, ds.map(function (p) { return +p.name; })) + 1);
-		var abc = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz', id;
-		do {
-			id = '';
-			for (var i = 0; i < 4; i++) id += abc.charAt(Math.floor(Math.random() * abc.length));
-		} while (get(ds, id));
-		return id;
+		var max = ds.reduce(function (m, p) { return /^\d+$/.test(String(p.name)) ? Math.max(m, Number(p.name)) : m; }, 0);
+		return String(max + 1);
 	}
 
 	// [father, mother] when both are in the list and are real parents (not those of a partner)
@@ -135,7 +130,8 @@
 		checkTwins(ds);
 		return null;
 	}
-	// an ongoing pregnancy ("Grossesse"): a child of unknown sex who is not a loss
+	// an ongoing pregnancy ("Grossesse"): of unknown sex, not a loss (ongoing false: a brother, a child...
+	// whose sex is not given)
 	function isPregnancy(ds, p) {
 		return !!p && p.sex === 'U' && p.ongoing !== false && !p.no_children && !p.hidden && !!realParents(ds, p) &&
 			!p.miscarriage && !p.termination && !p.stillbirth && !p.ectopic;
@@ -207,10 +203,9 @@
 		if (!kids.length) {
 			var q = founder(p.sex === 'F' ? 'M' : 'F', p);
 			q.name = makeId(ds);
-			var i = idx(ds, name);
-			ds.splice(p.sex === 'F' ? i : i + 1, 0, q);   // the man on the left
+			ds.splice(idx(ds, name) + 1, 0, q);
 			partner = q.name;
-			at = idx(ds, name) + (p.sex === 'F' ? 1 : 2);
+			at = idx(ds, name) + 1;
 		} else {
 			partner = (kids[0].father === name ? kids[0].mother : kids[0].father);
 			at = idx(ds, kids[0].name);
@@ -226,15 +221,15 @@
 		return out;
 	}
 
+	// (the people added come after the person, as in the table: the index case stays on its first row)
 	// a father and a mother for someone who has none (or only those of a partner)
 	function addParents(ds, name) {
 		var p = get(ds, name);
 		if (realParents(ds, p)) return null;
-		var fa = {name: makeId(ds), sex: 'M'}, mo;
-		fa.top_level = true;
-		ds.splice(idx(ds, name), 0, fa);
-		mo = {name: makeId(ds), sex: 'F', top_level: true};
-		ds.splice(idx(ds, name), 0, mo);
+		var mo = {name: makeId(ds), sex: 'F', top_level: true}, fa;		// the mother numbered first, as in the table
+		ds.splice(idx(ds, name) + 1, 0, mo);
+		fa = {name: makeId(ds), sex: 'M', top_level: true};
+		ds.splice(idx(ds, name) + 1, 0, fa);
 		p.father = fa.name;
 		p.mother = mo.name;
 		delete p.noparents;
@@ -248,11 +243,10 @@
 		var q = founder(p.sex === 'F' ? 'M' : 'F', p);
 		q.name = makeId(ds);
 		if (q.top_level) { delete q.top_level; q.noparents = true; }
-		var i = idx(ds, name);
-		ds.splice(p.sex === 'F' ? i : i + 1, 0, q);
+		ds.splice(idx(ds, name) + 1, 0, q);
 		var c = {name: makeId(ds), sex: 'M',
 			mother: p.sex === 'F' ? name : q.name, father: p.sex === 'F' ? q.name : name};
-		ds.splice(idx(ds, name) + (p.sex === 'F' ? 1 : 2), 0, c);
+		ds.splice(idx(ds, name) + 1, 0, c);
 		return [q, c];
 	}
 

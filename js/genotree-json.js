@@ -385,7 +385,7 @@
 				if (single.length === 1) father = single[0].name;
 			}
 			var weeks = num(s.pregnancy_weeks || s.terminated_age);
-			var f = {famid: famid, name: String(out.length + 1), display_name: '', sex: 'U', mother: id};
+			var f = {famid: famid, name: String(out.length + 1), display_name: '', sex: 'U', ongoing: true, mother: id};
 			if (father) f.father = father;
 			if (weeks) f.comment = weeks + ' ' + term;
 			out.push(f);

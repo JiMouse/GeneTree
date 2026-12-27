@@ -55,11 +55,11 @@ const url = process.argv[2] || 'http://localhost:8000/GeneTree/tool.html';
       { famid: '1', display_name: 'Mère', name: '3', sex: 'F', top_level: true, cancer_sein_diagnosis_age: '', Year1: 2001 }]);
     assert.strictEqual(String((await row(page, '3')).Age1), '2001');
   });
-  await test('4. people added on the drawing: the next Id., a name by the relation, hidden as a default name', 'fr', async page => {
+  await test('4. people added on the drawing: the next Id., the names the table gives, hidden as a default name', 'fr', async page => {
     await menu(page, '1', 'Frère'); await menu(page, '4', 'Fils'); await menu(page, '2', 'Ajouter les parents'); await menu(page, '2', 'Sœur'); await menu(page, '9', 'Fille');
     const got = await people(page);
     const names = got.map(x => x.split(':')[1]).sort();
-    assert.deepStrictEqual(names, ['Conjoint(e) de Frère', 'Conjoint(e) de Tante pat', 'Cousine', 'Frère', 'Grand-Mère pat', 'Grand-Père pat', 'Index', 'Mère', 'Neveu', 'Père', 'Tante pat'].sort());
+    assert.deepStrictEqual(names, ['Conjoint(e) de Frère', 'Conjoint(e) de Tante pat', 'Fille-Tante pat', 'Frère', 'Grand-Mère pat', 'Grand-Père pat', 'Index', 'Mère', 'Fils-Frère', 'Père', 'Tante pat'].sort());
     assert.ok(got.every(x => /^\d+:/.test(x)), got.join());
     assert.ok(await page.evaluate(() => gtHistory.current(opts).every(p => isDefaultName(p.display_name, { IndivID: p.name }))));
     assert.deepStrictEqual((await page.evaluate(() => hot.getSourceData().map(r => r.IndivID + ':' + r.Name))).sort(), got.slice().sort());

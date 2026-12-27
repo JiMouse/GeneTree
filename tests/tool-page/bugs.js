@@ -294,7 +294,10 @@ test('11c. a name typed by the user is kept; an empty "Nom Prénom" changes noth
 // summary text of a deceased relative: "Sa grand-mère paternelle est décédée à 49 ans",
 // not "était (décédée à 49 ans)"; a death without an age is written too. A deceased relative
 // with a disease: "décédé d'un lymphome", not "(décédé) suivi pour un lymphome"
-const courrier = require('./fixtures/courrier-oncogenetique.json');
+// The same family with the cause of each death written (death_cause, as the free text keeps "décédé d'un lymphome"); without it,
+// as in the letter ("a eu un lymphome. Il est décédé."), no cause is told (12f)
+const letterRows = require('./fixtures/courrier-oncogenetique.json');
+const courrier = letterRows.map(r => r.Deceased === '1' && r.Disease1 ? Object.assign({}, r, { death_cause: r.Disease1 }) : r);
 const story = async (page, rows) => {
   await page.evaluate(r => hot.loadData(JSON.parse(JSON.stringify(r))), rows); await page.waitForTimeout(300);
   await page.evaluate(() => $('#loadStory').click()); await page.waitForTimeout(300);
@@ -317,7 +320,7 @@ test('12b. text: deceased relative with a year of birth or a "Nom Prénom"; livi
   Object.assign(rows[1], { civil_name: 'DUPONT Jean' });
   Object.assign(rows[2], { Yob: '1935', Age: '91' });
   Object.assign(rows[6], { Yob: '1950', Age: '50', Age1: '48' });
-  rows[3].Deceased = '1';
+  rows[3].Deceased = '1'; rows[3].death_cause = rows[3].Disease1;
   const s = await story(page, rows);
   for (const want of ['Son grand-père paternel, né en 1930, est décédé à 80 ans.',
                       'Son père, Monsieur DUPONT Jean, est décédé d\'un lymphome.',
@@ -356,6 +359,13 @@ test('12c. same in English: "Her paternal grandmother died at the age of 49 of�
   for (const want of ['Her paternal grandmother died at the age of 49 of ', 'Her father died of ', 'a brother who died of '])
     expect(s.includes(want), 'missing: ' + want + '\n' + s);
   expect(!/\(deceased\) (follow-up|with a history)| of an? [a-zé]+ diagnosed/.test(s), s);
+});
+
+test('12f. text: a disease of someone deceased is not said to be the cause of the death when nobody wrote it', 'fr', async (page) => {
+  const s = await story(page, letterRows);
+  for (const want of ['Son père est décédé. Il avait présenté un lymphome.', "Sa grand-mère paternelle est décédée à 49 ans. Elle avait présenté un cancer de l'estomac."])
+    expect(s.includes(want), 'missing: ' + want + '\n' + s);
+  expect(!/décédée?s?( à \d+ ans)? d['e]/.test(s), s);
 });
 
 // the same disease twice with two ages (two melanomas at 56 and 62): both kept on the
@@ -1762,6 +1772,38 @@ test('57. "Nom" and "Prénom" in the file: read back as typed, older files open,
   await clickId(page, '1'); expect(await page.isVisible('#id_civil_check'), 'no note in the editor of the drawing');
   await page.click('#id_civil_confirm'); await page.waitForTimeout(400);
   d = (await data(page))[0]; expect(d.civil_name === 'MARTIN Paul' && d.first_name === 'Paul' && !await page.isVisible('#id_civil_check'), 'confirmed in the editor: ' + JSON.stringify(d));
+});
+
+// "Décès" ticked: the age of today, worked out from the year of birth, was kept as the age at death ("décédé à 76 ans")
+const cell = (page, row, prop, value) => page.evaluate(([r, p, v]) => hot.setDataAtRowProp(r, p, v), [row, prop, value]);
+const ages = async (page, row) => { await page.waitForTimeout(450); const r = (await data(page))[row]; return [r.Deceased, r.Age, r.Yob].map(v => (v == null ? '' : String(v))).join('|'); };
+test('40. deceased: the age of today is not kept as the age at death (table, editor of the drawing); alive again: the age of today', 'fr', async (page) => {
+  await cell(page, 1, 'Yob', '1950'); expect(await ages(page, 1) === '0|76|1950', await ages(page, 1));
+  await cell(page, 1, 'Deceased', '1'); expect(await ages(page, 1) === '1||1950', 'ticked: ' + await ages(page, 1));
+  await cell(page, 1, 'Age', '2010'); expect(await ages(page, 1) === '1|60|1950', 'year of death: ' + await ages(page, 1));
+  await cell(page, 1, 'Deceased', '0'); expect(await ages(page, 1) === '0|76|1950', 'alive again: ' + await ages(page, 1));
+  await cell(page, 2, 'Age', '76'); await cell(page, 2, 'Deceased', '1');
+  expect(await ages(page, 2) === '1|76|', 'the age typed is the age at death: ' + await ages(page, 2));
+  await clickId(page, '2'); await page.locator('#id_status .nm-seg-item').last().click();
+  expect(await ages(page, 1) === '1||1950' && await page.inputValue('#id_age') === '', 'editor: ' + await ages(page, 1));
+  await page.fill('#id_age', '61'); await page.keyboard.press('Tab');
+  expect(await ages(page, 1) === '1|61|1950', 'age at death typed in the editor: ' + await ages(page, 1));
+});
+test('41. the names typed or pasted in the table of a new page are written on the drawing', 'fr', async (page) => {
+  await page.evaluate(() => { sessionStorage.clear(); localStorage.removeItem('genetree_a4'); sessionStorage.setItem('__a4_default', '1'); sessionStorage.setItem('__keep', '1'); window.onbeforeunload = null; });
+  await page.reload({ waitUntil: 'networkidle' }); await page.waitForTimeout(1000);
+  await cell(page, 0, 'Name', 'DURAND Claire'); await cell(page, 1, 'Name', 'Paul'); await page.waitForTimeout(600);
+  const names = await page.evaluate(() => [...document.querySelectorAll('#pedigree .ped_name')].map(e => e.textContent).filter(Boolean).sort().join());
+  expect(names === 'DURAND Claire,Paul', names);      // "Mère", the name GeneTree gave, stays hidden
+});
+test('42. two children of unknown sex: "Elle a deux enfants", not pregnancies, also after a change on the drawing', 'fr', async (page) => {
+  await page.fill('#freeText', 'Elle a 2 enfants de 12 et 9 ans.'); await page.click('#freeTextAnalyse'); await page.click('#freeTextApply'); await page.waitForTimeout(700);
+  await clickId(page, '2'); await page.fill('#id_yob', '1950'); await page.keyboard.press('Tab'); await page.waitForTimeout(500);
+  const kids = (await data(page)).filter(r => r.Sex === 'U');
+  expect(kids.length === 2 && kids.every(r => !r.Option), JSON.stringify(kids));
+  expect(await page.locator('#pedigree .pregnancy-mark').count() === 0, '"P" on the drawing');
+  const s = await page.evaluate(() => document.getElementById('story').textContent);
+  expect(/Elle a deux enfants : un enfant né\(e\) en 2014 \(12 ans\), un enfant né\(e\) en 2017 \(9 ans\)\./.test(s), s);
 });
 
 (async () => {

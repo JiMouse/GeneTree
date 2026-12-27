@@ -693,3 +693,16 @@ Master `29fe67d` se trompait sans le signaler, en plus des trois points laissés
 Mesure : 297/297 textes justes ; 16 attendus complétés (récepteurs, enfant unique), aucun détail retiré. Non-régression : 5 155 textes et phrases comparés à master ; les seuls changements viennent de ces règles, relus un à un. D4 : 24 textes appliqués deux fois ne changent personne.
 
 Reste : « Fils unique, 30 ans. » et « Aucun frère ni sœur. », sans sujet, ne sont pas repris.
+
+### 27/12/2026, deuxième série de consultations simulées
+
+Un courrier inventé (299) et dix tournures. Master `29fe67d` se trompait sans le signaler :
+
+1. « Elle a 3 filles, dont l'aînée a eu un cancer » : les trois filles atteintes. De même « dont le plus jeune », « dont le cadet ».
+2. « Sa tante maternelle a eu un cancer du sein à 47 ans et sa fille un cancer de l'ovaire à 41 ans » : le cancer de l'ovaire à la fille du cas index. De même « sa sœur a eu… et son fils… », « la fille de cette tante ».
+
+Règles : le rang (« l'aînée », « la plus jeune », « le second ») désigne une personne du groupe, d'après les âges donnés juste avant, sinon dans l'ordre ; « et la plus jeune » n'est lu qu'après « dont l'aînée ». « et sa fille », « et son fils » après ce qui est dit d'un seul apparenté (sœur, frère, oncle, tante) est son enfant ; après deux apparentés cités (« son frère…, sa sœur… et sa fille… »), ou sans rien entre les deux (« sa sœur et sa fille vont bien »), c'est l'enfant du cas index, comme avant ; après la mère ou le père aussi.
+
+« décédé d'un X » est gardé (`death_cause`) pour l'histoire clinique, qui n'écrit plus de cause de décès que personne n'a donnée.
+
+Mesure : 297/297 textes justes. Non-régression : 17 542 lectures (textes, phrases et chaînes des tests, en français et en anglais) comparées à master ; un seul texte change (67, « deux fils de 20 et 22 ans dont l'aîné est suivi en cardiologie »), sans différence dans l'aperçu.

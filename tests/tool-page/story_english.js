@@ -41,7 +41,7 @@ test('the parents: born, aged, deceased, with their name; the same disease twice
   const s = lines([P(1, 'F', 2, 3, { proband: true, ...ONLY }), P(2, 'M', 0, 0, { yob: '1956', age: '70', prostate_cancer_diagnosis_age: '66' }),
     P(3, 'F', 0, 0, { ...dead, yob: '1950', age: '70', civil_name: 'MARTIN Anne', breast_cancer_diagnosis_age: '51, 62' })]);
   same(s[4], 'Her father was born in 1956 (70 years old). He has a history of prostate cancer diagnosed at the age of 66.');
-  same(s[5], 'Her mother, Ms Anne MARTIN, born in 1950, died at the age of 70 of two breast cancers diagnosed at the ages of 51 and 62.');
+  same(s[5], 'Her mother, Ms Anne MARTIN, born in 1950, died at the age of 70. She had a history of two breast cancers diagnosed at the ages of 51 and 62.');
   const t = lines([P(1, 'M', 2, 3, { proband: true, ...ONLY }), P(2, 'M', 0, 0, { age: '70' }), P(3, 'F', 0, 0, { ...dead })]);
   same(t[4] + '|' + t[5], 'His father is 70 years old. He has no history of cancer.|His mother died. She had no history of cancer.');
 });
@@ -49,7 +49,7 @@ test('the brothers and sisters: those with nothing to tell are counted after the
   same(lines([P(1, 'F', 2, 3, { proband: true, ...ONLY }), ...parents, P(4, 'M', 2, 3), P(5, 'F', 2, 3, { age: '50', breast_cancer_diagnosis_age: '40' }),
     P(6, 'M', 2, 3), P(7, 'M', 2, 3, { ...dead, age: '45', 'gastric cancer_diagnosis_age': '44' }), P(8, 'F', 2, 3), P(9, 'M'), P(10, 'M', 9, 5, { age: '20' }), P(11, 'M', 2, 3, { ...dead })])[1],
     'She is one of seven children: a sister (50 years old) with a history of breast cancer diagnosed at the age of 40 (mother of a son (20 years old)), '
-    + 'a brother who died at the age of 45 of gastric cancer diagnosed at the age of 44, a brother (deceased), two other brothers, another sister.');
+    + 'a brother who died at the age of 45, with a history of gastric cancer diagnosed at the age of 44, a brother (deceased), two other brothers, another sister.');
 });
 test('half-brothers and half-sisters: "on her father\'s side", not "an only child"', () => {
   same(lines([P(1, 'F', 2, 3, { proband: true, ...ONLY }), ...parents, P(4, 'F'), P(5, 'M', 2, 4, { age: '30' }), P(6, 'M'), P(7, 'F', 6, 3)])[1],

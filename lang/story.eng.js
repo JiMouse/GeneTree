@@ -15,11 +15,11 @@ function yearsOld(age) { return age + (Number(age) === 1 ? ' year old' : ' years
 // "a", "a and b", "a, b and c"
 function andList(items) { return items.length > 1 ? items.slice(0, -1).join(', ') + ' and ' + items[items.length - 1] : items.join(''); }
 
-// The diseases, without an article ("a history of" + " breast cancer", "died of" + " ovarian cancer"):
+// The diseases (keys: these ones only), without an article ("a history of" + " breast cancer", "died of" + " ovarian cancer"):
 // "breast cancer diagnosed at the age of 44 and ovarian cancer", "two melanomas diagnosed at the ages of 56 and 62"
-function getPatho(obj, i, text_neg, text_pos) {
+function getPatho(obj, i, text_neg, text_pos, keys) {
+    keys = keys || storyDiseases(obj[i]);
     let tag = '_diagnosis_age',
-        keys = Object.keys(obj[i]).filter(function (k) { return /_diagnosis_age$/.test(k) && k !== 'approx_diagnosis_age'; }),
         comment = (String(obj[i].comment == null ? '' : obj[i].comment).trim() ? ' (' + obj[i].comment + ')' : '');   // an empty comment: no "()"
     if (!keys.length) return text_neg + comment;
     return text_pos + andList(keys.map(function (key) {
@@ -36,10 +36,15 @@ function getPatho(obj, i, text_neg, text_pos) {
     })) + comment;
   }
 
-  // A deceased relative with a disease: "who died of breast cancer" (not "(deceased)
-  // with a history of breast cancer"). A deceased relative without a disease keeps "(deceased)".
-  function diedOf(o) {
-    return o.hasOwnProperty('status') && Object.keys(o).some(function (k) { return /_diagnosis_age$/.test(k) && k !== 'approx_diagnosis_age'; });
+  // A deceased relative with a disease, in a list: ", who died at the age of 57, with a history of ovarian cancer"; "who died
+  // at the age of 80 of a stroke" when it was found at the age of death (storyDeathCause, js/main.js). Without one: "(deceased)"
+  function diedIll(o) { return o.hasOwnProperty('status') && storyDiseases(o).length > 0; }
+  // what follows the death: the cause, then the other diseases, introduced by `had`
+  function deathDiseases(obj, i, had) {
+    let cause = storyDeathCause(obj[i]), others = storyDiseases(obj[i]).filter(function (k) { return cause.indexOf(k) < 0; });
+    if (!cause.length) return getPatho(obj, i, '', had);
+    if (!others.length) return getPatho(obj, i, '', ' of ');
+    return getPatho([Object.assign({}, obj[i], {comment: ''})], 0, '', ' of ', cause) + getPatho(obj, i, '', had, others);
   }
   function deathText(obj, k, civil) {
     return (civil.trim() != '' ? ',' : '') + ' who died'
@@ -259,11 +264,11 @@ function getPatho(obj, i, text_neg, text_pos) {
     // "Her father has no history of cancer", "Her grandfather had no history of cancer"
     let has = (result.civil != '' ? '. ' + dico.pronom[sex] : '') + ' ' + dico.presenter[status],
         text_neg = has + (storyOnco() ? ' no history of cancer' : ' no notable medical history'),
-        text_pos = diedOf(obj[i]) ? ' of '   // "Her mother died at the age of 60 of breast cancer"
-          : has + ' a history of ';
+        text_pos = has + ' a history of ';
     let other = getPatho(obj, i, '', '#').indexOf('#') >= 0, signs = hasSigns(obj[i]);
     if ((signs && !other) || storyCancerUnsure(obj[i]) || kind == 'grandparent' || (kind == 'distant' && !other)) text_neg = '';   // told for a sign or a test
-    result.patho = getPatho(obj, i,text_neg, text_pos)+'.';
+    // "Her mother died at the age of 60. She had a history of breast cancer diagnosed at the age of 45."
+    result.patho = (diedIll(obj[i]) ? deathDiseases(obj, i, text_pos) : getPatho(obj, i,text_neg, text_pos))+'.';
     // "Son père présente…", "Son père est né en 1950. Il présente…"
     if (obj[i].letter) {
       let alone = (signs || kind == 'grandparent') && !other && result.civil == '';
@@ -317,9 +322,8 @@ function getPatho(obj, i, text_neg, text_pos) {
   function relativesText(obj, list, words, side, more, self) {
     let told = [], plain = {}, seen = {};
     list.forEach(function (k) {
-      let p = obj[k], died = diedOf(p), civil = textCivil(obj, k, died),
-          details = civil + (died ? deathText(obj, k, civil) : '')
-            + getPatho(obj, k, '', died ? ' of ' : ' with a history of ') + phenoInline(p) + genesInline(p) + (more ? more(k) : ''),
+      let p = obj[k], ill = diedIll(p), civil = textCivil(obj, k, ill),
+          details = civil + (ill ? deathText(obj, k, civil) + deathDiseases(obj, k, ', with a history of ') : getPatho(obj, k, '', ' with a history of ')) + phenoInline(p) + genesInline(p) + (more ? more(k) : ''),
           twin = self ? storyTwin(self, p) : '';          // "a dizygotic twin sister"
       if (twin) { told.push(words[p.sex].replace(/^an? /, twin === 'mztwin' ? 'a monozygotic twin ' : 'a dizygotic twin ') + side + details); seen[p.sex] = true; }
       else if (details) { told.push(words[p.sex] + side + details); seen[p.sex] = true; }

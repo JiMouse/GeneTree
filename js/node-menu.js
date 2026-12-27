@@ -64,62 +64,16 @@
 		return !!(proband && lineage(dataset, proband.name)[name]);
 	}
 
-	// The name of a person added on the drawing, as in the table: "Frère", "Neveu2", "Conjoint(e) de Tante mat",
-	// "Fils-Cousin", "FCS". A name of this kind is not one typed by the user (isDefaultName, js/main.js).
-	NodeMenu.defaultName = function (dataset, p) {
-		function free(before, after) {
-			var n = 1, name;
-			do { name = before + (n > 1 ? n : '') + after; n++; } while (dataset.some(function (q) { return q !== p && q.display_name === name; }));
-			return name;
-		}
-		var bySex = function (m, f, u) { return p.sex === 'M' ? m : p.sex === 'F' ? f : u; };
-		var loss = ['miscarriage', 'termination', 'stillbirth', 'ectopic'].filter(function (k) { return p[k]; })[0];
-		if (loss) return free(t(loss), '');
-		if (family.isPregnancy(dataset, p)) return free(t('pregnancy'), '');
-		var index = dataset[family.probandIndex(dataset)] || dataset[0], r = family.relation(dataset, index.name, p.name), key;
-		if (r) {
-			var Side = r.side === 'pat' ? 'Pat' : 'Mat';
-			key = {
-				'0,1': bySex('son', 'daughter', 'child'), '0,2': bySex('grandson', 'granddaughter', 'grandchild'),
-				'1,0': bySex('father', 'mother'), '2,0': (r.side === 'pat' ? bySex('gpp', 'gmp') : bySex('gpm', 'gmm')),
-				'1,1': r.full ? bySex('brother', 'sister', 'sibling') : bySex('halfBrother', 'halfSister', 'halfSibling') + Side,
-				'1,2': r.full ? bySex('nephew', 'niece', 'nephewNiece') : null,
-				'2,1': r.full ? bySex('uncle', 'aunt', 'parentSibling') + Side : bySex('halfUncle', 'halfAunt', 'halfUncleAunt') + Side,
-				'2,2': r.full ? bySex('cousinM', 'cousinF', 'cousinU') : null
-			}[r.up + ',' + r.down];
-			if (key) return free(t(key), '');
-		}
-		// the others, by the person they are tied to
-		var called = function (name) { var q = family.get(dataset, name); return q.display_name || q.name; };
-		var parents = family.realParents(dataset, p);
-		if (parents) {
-			var blood = parents.filter(function (n) { return family.relation(dataset, index.name, n); })[0] || parents[0];
-			return free(t(bySex('son', 'daughter', 'child')), '-' + called(blood));
-		}
-		var partners = family.partnersOf(dataset, p.name), kids = family.childrenOf(dataset, p.name);
-		if (partners[0] === index.name) return free(t('ft_partner'), '');
-		if (partners.length && family.relation(dataset, index.name, partners[0])) return free(t('ft_partnerOf').replace('{name}', called(partners[0])), '');
-		return kids.length ? free(t(bySex('father', 'mother')), '-' + called(kids[0].name)) : undefined;
-	};
-	// the people a change has added: named, those tied by blood first (a partner is called after them)
-	function nameAdded(before, dataset) {
-		if (!family.probandIndex(dataset) && family.probandIndex(dataset) !== 0) return;
-		var index = dataset[family.probandIndex(dataset)].name;
-		dataset.filter(function (p) { return !before[p.name] && !p.display_name; })
-			.sort(function (a, b) { return (family.relation(dataset, index, a.name) ? 0 : 1) - (family.relation(dataset, index, b.name) ? 0 : 1); })
-			.forEach(function (p) { var n = NodeMenu.defaultName(dataset, p); if (n) p.display_name = n; });
-	}
-	function namesOf(dataset) { var out = {}; dataset.forEach(function (p) { out[p.name] = true; }); return out; }
-
 	// change a copy of the family, draw it again; keepOpen: the card stays on the same person
 	function apply(change, keepOpen) {
 		var opts = state.opts, name = state.name;
 		var dataset = ptree.copy_dataset(current(opts));
-		var node = family.get(dataset, name), before = namesOf(dataset);
+		var node = family.get(dataset, name);
 		var moved = {dx: state.dx, dy: state.dy};
 		NodeMenu.close();
+		var known = dataset.map(function (p) { return p.name; });
 		change(dataset, node, opts);
-		nameAdded(before, dataset);
+		nameAdded(dataset, known, name);		// "Frère2", "Oncle pat"…, as the buttons of the table (js/main.js)
 		opts.dataset = dataset;
 		ptree.rebuild(opts);
 		$(document).trigger('fhChange', [opts]);
@@ -160,15 +114,14 @@
 			if (weeks) c.comment = weeks + ' ' + t('stillbirth_term');
 		}, true);
 	}
-	// an ongoing pregnancy ("Grossesse"): a child of unknown sex who is not a loss
 	NodeMenu.isPregnancy = family.isPregnancy;
-	// ... and what became of it (as in GenoTree): born, a boy or a girl (GeneTree's unknown sex is a pregnancy), the
+	// ... and what became of it (as in GenoTree): born, a boy or a girl, the
 	// term taken off the comment; or a loss, the term kept
 	NodeMenu.endPregnancy = function (dataset, c, outcome) {
-		// "Grossesse" is no longer his/her name
-		var named = c.display_name && typeof isDefaultName === 'function' && isDefaultName(c.display_name, {IndivID: c.name}) && family.probandIndex(dataset) !== undefined;
+		// "Grossesse" is no longer his/her name: the one of what he/she is now
+		var named = !c.display_name || isDefaultName(c.display_name, {IndivID: c.name}), known = dataset.filter(function (p) { return p !== c; }).map(function (p) { return p.name; });
 		end(dataset, c, outcome);
-		if (named) { delete c.display_name; c.display_name = NodeMenu.defaultName(dataset, c); }
+		if (named) { c.display_name = ''; nameAdded(dataset, known, (family.realParents(dataset, c) || [])[1]); }
 	};
 	function end(dataset, c, outcome) {
 		delete c.ongoing;
@@ -256,11 +209,12 @@
 		}
 		endLink();
 		// as the partner line of the drawing: a child of unknown sex ties the couple
-		var before = namesOf(dataset), child = {name: family.makeId(dataset), sex: 'U', ongoing: true,
+		var child = {name: family.makeId(dataset), sex: 'U', ongoing: true,
 			mother: from.sex === 'F' ? from.name : other.name,
 			father: from.sex === 'F' ? other.name : from.name};
+		var known = dataset.map(function (p) { return p.name; });
 		dataset.splice(family.idx(dataset, from.name) + 1, 0, child);
-		nameAdded(before, dataset);
+		nameAdded(dataset, known, from.name);
 		opts.dataset = dataset;
 		ptree.rebuild(opts);
 		$(document).trigger('fhChange', [opts]);
