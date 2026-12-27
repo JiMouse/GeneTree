@@ -79,7 +79,7 @@ GENETIC_TEST_TEXT.en = {
 	transmission: {
 		alt: 'Pedigree: two parents and four children', father: 'father', mother: 'mother',
 		modes: {
-			dominant: { name: 'Dominant', title: 'A one in two risk for each child', lead: 'Each parent gives only one of their two copies. So the child inherits the changed copy, or the other one, like tossing a coin.' },
+			dominant: { name: 'Dominant', title: 'A one in two risk for each child', lead: 'Each parent gives only one of their two copies of each chromosome, and so of each gene. The child inherits the changed copy, or the other one, like tossing a coin.' },
 			recessive: { name: 'Recessive', title: 'A one in four risk at each pregnancy', lead: 'Each parent has one changed copy and is not ill. The child is ill if both are inherited.' },
 			x: { name: 'X-linked', title: 'The risk depends on the sex of the child', lead: 'The mother has a changed copy on one of her two X chromosomes. A boy who inherits it is usually ill, because he has only one X. A girl may have signs, often milder.' },
 			denovo: { name: 'New variant', title: 'Sometimes, the variant is new', lead: 'It appeared by chance, through nothing the parents did. The risk for another pregnancy is low, but not zero.' }

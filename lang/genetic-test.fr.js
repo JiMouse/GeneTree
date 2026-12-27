@@ -81,7 +81,7 @@ GENETIC_TEST_TEXT.fr = {
 	transmission: {
 		alt: 'Arbre : deux parents et quatre enfants', father: 'père', mother: 'mère',
 		modes: {
-			dominant: { name: 'Dominante', title: 'Un risque sur deux à chaque enfant', lead: "Chaque parent donne une seule de ses deux copies. L'enfant hérite donc de la copie modifiée, ou de l'autre, comme à pile ou face." },
+			dominant: { name: 'Dominante', title: 'Un risque sur deux à chaque enfant', lead: "Chaque parent donne une seule de ses deux copies de chaque chromosome, et donc de chaque gène. L'enfant hérite de la copie modifiée, ou de l'autre, comme à pile ou face." },
 			recessive: { name: 'Récessive', title: 'Un risque sur quatre à chaque grossesse', lead: "Chaque parent a une copie modifiée et n'est pas malade. L'enfant est malade s'il hérite des deux." },
 			x: { name: "Liée à l'X", title: "Le risque dépend du sexe de l'enfant", lead: "La mère a une copie modifiée sur l'un de ses deux X. Un garçon qui en hérite est en général malade, car il n'a qu'un X. Une fille peut avoir des signes, souvent plus légers." },
 			denovo: { name: 'Nouvelle variation', title: 'Parfois, la variation est nouvelle', lead: 'Elle est apparue par hasard, sans que les parents aient fait quoi que ce soit. Le risque pour une autre grossesse est faible, mais pas nul.' }
