@@ -319,12 +319,22 @@ test('12b. text: deceased relative with a year of birth or a "Nom Prénom"; livi
   Object.assign(rows[6], { Yob: '1950', Age: '50', Age1: '48' });
   rows[3].Deceased = '1';
   const s = await story(page, rows);
-  for (const want of ['Son grand-père paternel, né en 1930, est décédé à 80 ans. Il ne présentait pas de pathologie cancéreuse.',
+  for (const want of ['Son grand-père paternel, né en 1930, est décédé à 80 ans.',
                       'Son père, Monsieur DUPONT Jean, est décédé d\'un lymphome.',
                       'un frère né en 1950, décédé à 50 ans d\'un cancer de l\'estomac diagnostiqué en 1998 à l\'âge de 48 ans',
                       'un frère décédé d\'un cancer du côlon diagnostiqué à l\'âge de 45 ans',
                       'Sa mère est née en 1935 (91 ans). Elle est suivie pour un cancer du côlon'])
     expect(s.includes(want), 'missing: ' + want + '\n' + s);
+  expect(!/grand-(père|mère)[^\n]*pas de pathologie/.test(s), s);
+});
+
+test('12d. text: a great-grandfather with a cancer is told; the grandparents without a cancer are not', 'fr', async (page) => {
+  const P = (id, name, sex, f, m, more) => Object.assign({ FamID: '1', Name: name, IndivID: String(id), FathID: String(f), MothID: String(m), Sex: sex, Affected: '1', Deceased: '0', Age: '', Yob: '', Option: '' }, more);
+  const s = await story(page, [P(1, 'Index', 'F', 2, 3, { proband: true }), P(2, 'Père', 'M', 4, 5), P(3, 'Mère', 'F', 6, 7), P(4, 'Grand-Père pat', 'M', 8, 9), P(5, 'Grand-Mère pat', 'F', 10, 11),
+    P(6, 'Grand-Père mat', 'M', 12, 13), P(7, 'Grand-Mère mat', 'F', 14, 15), ...[8, 9, 10, 11, 12, 13].map(n => P(n, '', n % 2 ? 'F' : 'M', 0, 0)),
+    P(14, '14', 'M', 0, 0, { Disease1: 'cancer_sein', Age1: '52', Disease2: 'cancer_sein2', Age2: '60' }), P(15, '', 'F', 0, 0)]);
+  const told = s.split('\n').filter(l => /grand-/.test(l));
+  expect(told.length === 1 && /^Son arrière-grand-père maternel \(père de sa grand-mère maternelle\) est suivi pour un cancer du sein diagnostiqué à l'âge de 52 ans et un .* 60 ans\.\s*$/.test(told[0]), s);
 });
 
 test('12c. same in English: "Her paternal grandmother died at the age of 49 of…", "Her father died of…"', 'eng', async (page) => {

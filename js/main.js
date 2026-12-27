@@ -1524,6 +1524,74 @@ function getRowPedigreeJS(obj, id) {
 }
   
 
+// ---------- the relatives of the clinical history (lang/story.*.js) ----------
+var STORY_CANCER = /cancer|carcinom|m[ée]lanom|lymphom|leuc[ée]mi|leuk[ae]*mi|sarcom|my[ée]lom|gliom|blastom|tum(eu|ou?)r/i;
+function storyDiseases(p) {
+    return Object.keys(p).filter(function (k) { return /_diagnosis_age$/.test(k) && k !== 'approx_diagnosis_age'; });
+}
+function isStoryLoss(p) { return !!(p.miscarriage || p.termination || p.stillbirth || p.ectopic); }
+
+// An ongoing pregnancy is a person of unknown sex, so it is left out of the lists of relatives; with a cancer, it is
+// a relative whose sex was not given
+function isStoryPregnancy(p) {
+    return p.sex == 'U' && !isStoryLoss(p) && !storyDiseases(p).some(function (k) { return STORY_CANCER.test(k); });
+}
+
+// The blood relatives with a disease (or a sign) that the lines of the index case, the parents and the grandparents do
+// not tell: great-grandparents, grandchildren, great-nephews, children of cousins...
+// [{row, up, down, side, line, chain}]: `up` generations from the index case to the common ancestor, `down` from there
+// to the relative; side 'pat' / 'mat'; line: the row of the grandparent it goes through; chain: the rows from the child
+// of the common ancestor down to the relative
+function distantRelatives(obj, index, hasSigns) {
+    var rowOf = {};
+    obj.forEach(function (p, k) { rowOf[p.name] = k; });
+    var parents = function (k) {
+        if (obj[k].hasOwnProperty('noparents')) return [];
+        return [rowOf[obj[k].father], rowOf[obj[k].mother]].filter(function (r) { return r !== undefined; });
+    };
+    // every ancestor of k, k included, by the shortest way: {row: [k, ..., row]}
+    var climb = function (k) {
+        var ways = {}, next = [[k]];
+        while (next.length) {
+            var way = next.shift(), top = way[way.length - 1];
+            if (ways[top]) continue;
+            ways[top] = way;
+            parents(top).forEach(function (r) { next.push(way.concat(r)); });
+        }
+        return ways;
+    };
+    var childrenOf = function (k) { return obj.map(function (p, r) { return r; }).filter(function (r) { return parents(r).indexOf(k) >= 0; }); };
+
+    // told already: these people, their brothers and sisters, and the children of those
+    var told = {}, core = [index].concat(parents(index));
+    parents(index).forEach(function (p) { core = core.concat(parents(p)); });
+    childrenOf(index).forEach(function (c) { told[c] = true; });
+    core.forEach(function (k) {
+        told[k] = true;
+        parents(k).forEach(function (p) {
+            childrenOf(p).forEach(function (s) {
+                told[s] = true;
+                if (s !== k) childrenOf(s).forEach(function (c) { told[c] = true; });
+            });
+        });
+    });
+
+    var mine = climb(index), father = rowOf[obj[index].father], out = [];
+    obj.forEach(function (p, k) {
+        if (told[k] || isStoryLoss(p) || isStoryPregnancy(p) || !(storyDiseases(p).length || hasSigns(p))) return;
+        var theirs = climb(k), best;
+        Object.keys(theirs).forEach(function (a) {
+            if (mine[a] && (!best || mine[a].length + theirs[a].length < best.up.length + best.down.length)) best = {up: mine[a], down: theirs[a]};
+        });
+        if (!best) return;                                             // related by marriage only
+        out.push({row: k, up: best.up.length - 1, down: best.down.length - 1,
+            side: best.up.length < 2 ? '' : best.up[1] === father ? 'pat' : 'mat', line: best.up[2], chain: best.down.slice(0, -1).reverse()});
+    });
+    // the descendants, the great-nephews, the father's side, the mother's side; in each, the closest first
+    var rank = function (r) { return r.up < 2 ? r.up : r.side === 'pat' ? 2 : 3; };
+    return out.sort(function (a, b) { return rank(a) - rank(b) || (a.up + a.down) - (b.up + b.down) || a.down - b.down || a.row - b.row; });
+}
+
 function cleanDiseaseText(patho) {
     if(dicoD().hasOwnProperty(patho.toLowerCase())) {
         return dicoD()[patho].replace(/_/g , " ")
