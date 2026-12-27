@@ -106,6 +106,26 @@ const plain = s => s.replace(/\u00a0/g, ' ');
     await ctx.close();
   });
 
+  await test('5b. the analysis: the genes of each indication in colour, every gene once; in a family, one gene', async () => {
+    const box = {}; vm.createContext(box); vm.runInContext(fs.readFileSync(path.join(ROOT, 'js/gene-panels.js'), 'utf8'), box);
+    const PANELS = JSON.parse(JSON.stringify(box.GENE_PANELS)), all = [...new Set(PANELS.flatMap(p => p.genes))];
+    PANELS.forEach(p => assert.ok(p.id && p.name.fr && p.name.en && new Set(p.genes).size === p.genes.length, p.id));
+    for (const [lang, key] of [['fr', 'fr'], ['eng', 'en']]) {
+      const { ctx, page, errors } = await open('onco-test', { lang });
+      const genes = c => page.locator('.genes .' + c).allTextContents();
+      for (const p of [...PANELS, PANELS[0]]) {
+        await page.click(`[data-set="panel"][data-value="${p.id}"]`);
+        const [on, off] = [await genes('on'), await genes('off')];
+        assert.deepStrictEqual([[...on].sort(), [...on, ...off].sort()], [[...p.genes].sort(), [...all].sort()], p.id);
+        const text = plain(await page.innerText('#ctPicture'));
+        assert.ok(text.includes(p.name[key]) && text.includes(TEXT[key].test.count.replace('{n}', p.genes.length)) && text.includes(TEXT[key].test.onco.caption), text);
+      }
+      await page.goto(url + '#family-test'); await page.waitForFunction(() => document.querySelectorAll('.genes .on').length === 1);
+      assert.deepStrictEqual([await genes('on'), await page.locator('#ctPicture button').count(), errors], [['BRCA2'], 0, []]);
+      await ctx.close();
+    }
+  });
+
   await test('6. inheritance: about 1 in 2, 1 in 4 when recessive; 1 to 5 children, those already drawn kept', async () => {
     const { ctx, page } = await open('rare-transmission');
     const kids = () => page.evaluate(() => [...document.querySelectorAll('#ctPicture svg text')].slice(2).map(t => t.textContent));

@@ -12,7 +12,7 @@
 		family: ['dna', 'cancer', 'transmission', 'test', 'results', 'choices']
 	};
 	const EXAMS = ['target', 'array', 'exome', 'genome'];
-	const PANEL = ['BRCA1', 'BRCA2', 'PALB2', 'RAD51C', 'RAD51D', 'TP53', 'PTEN', 'CDH1', 'MLH1', 'MSH2', 'MSH6', 'PMS2', 'EPCAM'];
+	const GENES = [...new Set(GENE_PANELS.flatMap(p => p.genes))];   // js/gene-panels.js, each gene once
 	const $ = id => document.getElementById(id);
 
 	// ---------- light or dark colours: automatic (the setting of the device), light, dark ----------
@@ -42,7 +42,7 @@
 	}
 
 	let lang = 'fr', T = null, path = null, screen = 'start', paper = false;
-	const first = () => ({ zoom: 0, mode: 'dominant', parent: 'mother', kids: null, children: 4, exam: 'target', gene: 'FMR1', read: false, who: 'me', answers: {} });
+	const first = () => ({ zoom: 0, mode: 'dominant', parent: 'mother', kids: null, children: 4, exam: 'target', gene: 'FMR1', panel: GENE_PANELS[0].id, who: 'me', answers: {} });
 	let S = first();
 
 	// ---------- drawings ----------
@@ -288,9 +288,11 @@
 				(mode === 'denovo' ? '' : `<p>${t.chance}</p>`) + (mode === 'x' ? `<p class="note">${t.fragileX}</p>` : '') + (rare && mode === 'dominant' ? `<p>${t.varies}</p>` : '')];
 		},
 		test() {
-			const known = path === 'family', t = T.test[path];
-			return [`<div class="genes${S.read && !paper ? ' run' : ''}">${PANEL.map((g, i) => `<span style="--i:${known ? 0 : i}"${known && g !== 'BRCA2' ? ' class="off"' : ''}>${g}</span>`).join('')}</div>` +
-				`<div class="row"><button type="button" data-do="read">${S.read ? T.test.again : T.test.run}</button><span class="note">${t.caption}</span></div>`, t.title,
+			// the genes of the indication in colour, the others pale; in a family, the only gene looked at
+			const known = path === 'family', t = T.test[path], panel = GENE_PANELS.find(p => p.id === S.panel), genes = known ? ['BRCA2'] : panel.genes;
+			return [`<div class="genes" role="img" aria-label="${genes.join(', ')}">${GENES.map(g => `<span class="${genes.includes(g) ? 'on' : 'off'}">${g}</span>`).join('')}</div>` +
+				(known || paper ? '' : `<div class="row" role="group" aria-label="${T.test.indication}"><span>${T.test.indication}</span>${choice('panel', S.panel, GENE_PANELS.map(p => [p.id, p.name[lang]]))}</div>`) +
+				(known ? '' : `<p aria-live="polite">${panel.name[lang]}${lang === 'fr' ? ' : ' : ': '}<b>${T.test.count.replace('{n}', genes.length)}</b></p>`) + `<p class="note">${t.caption}</p>`, t.title,
 			`<p class="lead">${t.lead}</p><ol class="steps">${t.steps.map(s => `<li>${s}</li>`).join('')}</ol><p>${t.end}</p>`];
 		},
 		results() {
@@ -471,7 +473,6 @@
 			return show();
 		}
 		if (d.do === 'draw') { drawFamily(); return show(); }
-		if (d.do === 'read') { S.read = false; show(); void $('ctStage').offsetWidth; S.read = true; return show(); }
 		if (d.answer) {
 			const order = ['me', 'child', 'family', 'childFamily', 'care', 'noCare'];
 			if (d.answer === 'whom' || d.answer === 'which') {
