@@ -1,7 +1,8 @@
 // docs/genetic-test.html: "Comprendre mon test génétique", information for the patient during or after the consultation.
 // Three situations (first person tested for a cancer, variant known in the family, rare disease), five or six screens each.
 // The texts are in lang/genetic-test.fr.js and lang/genetic-test.eng.js, and nowhere else: nothing typed or
-// received from outside is written in the page. Nothing is kept but the language, shared with the other pages.
+// received from outside is written in the page. Nothing is kept but the language, shared with
+// the other pages, and the choice of the light or dark colours.
 (function () {
 	'use strict';
 	const SITE = 'https://jimouse.github.io/GeneTree/docs/genetic-test.html';   // the address of data/images/qr/*.svg
@@ -13,6 +14,32 @@
 	const EXAMS = ['target', 'array', 'exome', 'genome'];
 	const PANEL = ['BRCA1', 'BRCA2', 'PALB2', 'RAD51C', 'RAD51D', 'TP53', 'PTEN', 'CDH1', 'MLH1', 'MSH2', 'MSH6', 'PMS2', 'EPCAM'];
 	const $ = id => document.getElementById(id);
+
+	// ---------- light or dark colours: automatic (the setting of the device), light, dark ----------
+	const THEMES = ['auto', 'light', 'dark'], device = window.matchMedia('(prefers-color-scheme: dark)');
+	const THEME_ICONS = {
+		auto: '<circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3.5A8.5 8.5 0 0 1 12 20.5Z" fill="currentColor"/>',
+		light: '<circle cx="12" cy="12" r="4.5" fill="currentColor"/><path d="M12 2V4.5M12 19.5V22M2 12H4.5M19.5 12H22M4.9 4.9L6.7 6.7M17.3 17.3L19.1 19.1M4.9 19.1L6.7 17.3M17.3 6.7L19.1 4.9" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+		dark: '<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4A7 7 0 0 0 20 14.5Z" fill="currentColor"/>'
+	};
+	let theme = 'auto';
+	try { theme = localStorage.getItem('genetic_test_theme') || 'auto'; } catch (e) { /* storage blocked */ }
+	if (!THEMES.includes(theme)) theme = 'auto';
+	const applyTheme = () => { document.documentElement.dataset.theme = theme === 'auto' ? (device.matches ? 'dark' : 'light') : theme; };
+	applyTheme();   // at once, before the page is drawn
+	if (device.addEventListener) device.addEventListener('change', applyTheme); else device.addListener(applyTheme);
+	function themeButton() {
+		const name = T.bar.themes[theme];
+		$('ctTheme').innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${THEME_ICONS[theme]}</svg><span>${name}</span>`;
+		$('ctTheme').title = T.bar.theme + ' ' + name;
+		$('ctTheme').setAttribute('aria-label', T.bar.theme + ' ' + name);
+	}
+	function nextTheme() {
+		theme = THEMES[(THEMES.indexOf(theme) + 1) % THEMES.length];
+		try { if (theme === 'auto') localStorage.removeItem('genetic_test_theme'); else localStorage.setItem('genetic_test_theme', theme); } catch (e) { /* storage blocked: for this page only */ }
+		applyTheme();
+		themeButton();
+	}
 
 	let lang = 'fr', T = null, path = null, screen = 'start', paper = false;
 	const first = () => ({ zoom: 0, mode: 'dominant', parent: 'mother', kids: null, children: 4, exam: 'target', gene: 'FMR1', read: false, who: 'me', answers: {} });
@@ -414,6 +441,7 @@
 		$('ctNav').setAttribute('aria-label', T.bar.screens);
 		$('ctPhoneCode').alt = T.phone.alt;
 		consultText();
+		themeButton();
 	}
 	function consultText() {
 		const on = document.body.classList.contains('consult');
@@ -466,6 +494,7 @@
 			try { localStorage.setItem('language', lang === 'fr' ? 'fr' : 'eng'); } catch (e) { /* storage blocked: for this page only */ }
 			show();
 		});
+		$('ctTheme').addEventListener('click', nextTheme);
 		$('ctConsult').addEventListener('click', () => {
 			const on = document.body.classList.toggle('consult');
 			consultText();

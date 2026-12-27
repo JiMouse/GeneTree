@@ -8,7 +8,8 @@ GENETIC_TEST_TEXT.en = {
 	sources: 'Sources (in French)',
 	bar: {
 		home: 'GeneTree home page', other: 'Français', change: 'Change situation', phone: 'On my phone', print: 'Print',
-		consult: 'Consultation mode', read: 'Reading mode', screens: 'Screens', previous: 'Previous', start: 'Start', next: 'Next', restart: 'Back to the beginning'
+		consult: 'Consultation mode', read: 'Reading mode', screens: 'Screens', previous: 'Previous', start: 'Start', next: 'Next', restart: 'Back to the beginning',
+		theme: 'Colours:', themes: { auto: 'Automatic', light: 'Light mode', dark: 'Dark mode' }
 	},
 	phone: {
 		title: 'Continue on my phone', text: 'Open the camera of the phone and point it at this square. The page opens at the beginning, with no information about you.',
