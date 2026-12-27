@@ -39,7 +39,7 @@ GENETIC_TEST_TEXT.fr = {
 			["L'ADN", "L'ADN est le support de l'information génétique", "C'est un très long filament, comme un texte que la cellule sait lire."],
 			['Le chromosome', "L'ADN est condensé sous forme de chromosomes, hérités de chacun des parents", 'Nous en avons 46 : 23 hérités de la mère, 23 hérités du père.'],
 			['Le gène', "Le gène est l'unité fonctionnelle : un gène = une fonction", "Un gène est un segment de l'ADN qui donne une instruction à la cellule. Nous en avons environ 20 000, chacun en deux copies le plus souvent."],
-			['Les lettres', "Une variation est une différence dans le texte de l'ADN", "L'ADN s'écrit avec quatre lettres : A, T, G, C. Ici, une seule a changé."]
+			['Les lettres', "Une variation est une différence dans le texte de l'ADN", "L'ADN s'écrit avec quatre lettres : A, T, G, C. Dans l'exemple, une seule a changé : le « G » présent dans l'ADN de référence est un « T » chez l'individu analysé."]
 		],
 		organs: ['cerveau', 'poumons', 'seins', 'cœur', 'foie', 'estomac', 'reins', 'intestin', 'ovaires', 'prostate'],
 		zoom: 'Zoomer encore', mother: 'hérité de la mère', father: 'hérité du père', same: 'même gène', gene: 'un gène', usual: 'Texte habituel', changed: 'Avec une variation',
