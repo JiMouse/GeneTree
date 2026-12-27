@@ -266,6 +266,8 @@
 			sort_by_birth: true,  // brothers and sisters by year of birth, the eldest on the left
 			draw_twice: true,     // a person drawn twice (Bennett) when that removes a crossing
 			show_legend: false,   // the legend of the diseases on the drawing
+			row_step: 0,          // between two generations, in symbol heights (0: after the height of the drawing area)
+			pregnancy_mark: true, // "P" in the symbol of an ongoing pregnancy (false: the sex may not be answered yet)
 			spacing: 1,           // horizontal spacing of the screen drawing (1: fitted to the width)
 			print_legend: false,  // legend at the foot of the printed page: people with a disease or a comment
 			show_comments: true,  // comments written under the symbols (false: hidden, or in the legend)
@@ -318,7 +320,21 @@
 		return out;
 	};
 
-	// the drawing of the tool page on the screen (js/view-settings.js, look): larger symbols, clearer lines, the partners closer
+	// the drawing on the screen, the same for the tool (js/view-settings.js) and the patient page (js/user-interface.js):
+	// larger symbols, clearer lines, the partners closer, the names under the symbols
+	// the lowest text under a symbol, from the centre of the symbol
+	ptree.text_depth = function(opts) {
+		var low = 0;
+		d3.select('#' + opts.targetDiv).selectAll('.diagram > g').each(function(d) {
+			if(!d || !d.data || d.data.hidden) return;
+			$(this).find('text').each(function() {
+				var b = this.getBBox();
+				if(b.width) low = Math.max(low, b.y + b.height);
+			});
+		});
+		return low;
+	};
+	ptree.screen_look = function() { return {roomy: true, symbol_size: 40, name_below: true, name_wrap: 14}; };
 	function roomy(opts) { return !!opts.roomy && !opts.compact; }
 
 	function draw_symbols(opts, node) {
@@ -364,7 +380,7 @@
 		var now = new Date().getFullYear();
 		people.filter(function(d) {
 			var p = d.data;
-			return !p.exclude && p.status != 1 && !(parseFloat(p.age) > 0) && !(parseInt(p.yob, 10) < now) &&
+			return opts.pregnancy_mark !== false && !p.exclude && p.status != 1 && !(parseFloat(p.age) > 0) && !(parseInt(p.yob, 10) < now) &&
 				family.isPregnancy(opts.dataset, p) && !family.childrenOf(opts.dataset, p.name).length;
 		}).append('text').attr('class', 'pregnancy-mark')
 			.attr('text-anchor', 'middle')
@@ -520,7 +536,8 @@
 		} else if(roomy(opts)) {	// the tool page: the same distances whatever the window, the zoom fits the family in it
 			unit = opts.symbol_size*1.65*(opts.spacing > 0 ? opts.spacing : 1);
 			offset = opts.symbol_size;
-			var step = Math.max(3.5*opts.symbol_size, Math.min(4.4*opts.symbol_size, (dims.height - 1.5*opts.symbol_size)/L.ngen));
+			var step = (opts.row_step ? opts.row_step*opts.symbol_size :
+				Math.max(3.5*opts.symbol_size, Math.min(4.4*opts.symbol_size, (dims.height - 1.5*opts.symbol_size)/L.ngen)));
 			vy = function(g) { return (g+1)*step; };
 		} else {	// the screen: as wide as the drawing area allows, within readable limits
 			unit = Math.min(Math.max(dims.width/Math.max(L.span, 1), opts.symbol_size), opts.symbol_size*3);
