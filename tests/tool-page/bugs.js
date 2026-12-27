@@ -306,7 +306,7 @@ test('12. text: deceased relatives ("est décédée à 49 ans d\'un cancer de l\
   for (const want of ['Sa grand-mère paternelle est décédée à 49 ans d\'un cancer de l\'estomac.',
                       'Son père est décédé d\'un lymphome.',
                       'un frère décédé d\'un cancer de l\'estomac, un frère décédé d\'un cancer du pancréas',
-                      'Sa mère est suivie pour un cancer du côlon et une tumeur cérébrale.'])
+                      'Sa mère a présenté un cancer du côlon et une tumeur cérébrale.'])
     expect(s.includes(want), 'missing: ' + want + '\n' + s);
   expect(!/était \(|\(\s*\)|undefined|\(décédée?\) suivie?|était suivie? pour/.test(s), s);
 });
@@ -319,12 +319,36 @@ test('12b. text: deceased relative with a year of birth or a "Nom Prénom"; livi
   Object.assign(rows[6], { Yob: '1950', Age: '50', Age1: '48' });
   rows[3].Deceased = '1';
   const s = await story(page, rows);
-  for (const want of ['Son grand-père paternel, né en 1930, est décédé à 80 ans. Il ne présentait pas de pathologie cancéreuse.',
+  for (const want of ['Son grand-père paternel, né en 1930, est décédé à 80 ans.',
                       'Son père, Monsieur DUPONT Jean, est décédé d\'un lymphome.',
-                      'un frère né en 1950, décédé à 50 ans d\'un cancer de l\'estomac diagnostiqué en 1998 à l\'âge de 48 ans',
-                      'un frère décédé d\'un cancer du côlon diagnostiqué à l\'âge de 45 ans',
-                      'Sa mère est née en 1935 (91 ans). Elle est suivie pour un cancer du côlon'])
+                      'un frère né en 1950, décédé à 50 ans d\'un cancer de l\'estomac diagnostiqué en 1998, à 48 ans',
+                      'un frère décédé d\'un cancer du côlon diagnostiqué à 45 ans',
+                      'Sa mère est née en 1935 (91 ans). Elle a présenté un cancer du côlon'])
     expect(s.includes(want), 'missing: ' + want + '\n' + s);
+  expect(!/grand-(père|mère)[^\n]*pas de pathologie/.test(s), s);
+});
+
+test('12d. text: a great-grandfather with a cancer is told; the grandparents without a cancer are not', 'fr', async (page) => {
+  const P = (id, name, sex, f, m, more) => Object.assign({ FamID: '1', Name: name, IndivID: String(id), FathID: String(f), MothID: String(m), Sex: sex, Affected: '1', Deceased: '0', Age: '', Yob: '', Option: '' }, more);
+  const s = await story(page, [P(1, 'Index', 'F', 2, 3, { proband: true }), P(2, 'Père', 'M', 4, 5), P(3, 'Mère', 'F', 6, 7), P(4, 'Grand-Père pat', 'M', 8, 9), P(5, 'Grand-Mère pat', 'F', 10, 11),
+    P(6, 'Grand-Père mat', 'M', 12, 13), P(7, 'Grand-Mère mat', 'F', 14, 15), ...[8, 9, 10, 11, 12, 13].map(n => P(n, '', n % 2 ? 'F' : 'M', 0, 0)),
+    P(14, '14', 'M', 0, 0, { Disease1: 'cancer_sein', Age1: '52', Disease2: 'cancer_sein2', Age2: '60' }), P(15, '', 'F', 0, 0)]);
+  const told = s.split('\n').filter(l => /grand-/.test(l));
+  expect(told.length === 1 && /^Son arrière-grand-père maternel \(père de sa grand-mère maternelle\) a présenté un cancer du sein à 52 ans et un cancer du sein controlatéral à 60 ans\.\s*$/.test(told[0]), s);
+});
+
+test('12e. text: "pathologie cancéreuse" in the mode Onco, "pathologie notable" in the mode HPO, changed with the boxes; a corrected text kept', 'fr', async (page) => {
+  const text = () => page.evaluate(() => document.getElementById('story').textContent);
+  const click = async (id) => { await page.evaluate(i => document.getElementById(i).click(), id); await page.waitForTimeout(600); };
+  await template(page, 'nuclear'); await page.waitForTimeout(400);
+  const seen = [await text()];
+  await click('myCheckHPO'); seen.push(await text());
+  await click('myCheckOnco'); seen.push(await text());
+  expect(/pas de pathologie cancéreuse/.test(seen[0]) && !/notable/.test(seen[0]) && seen[2] === seen[0], JSON.stringify(seen));
+  expect((seen[1].match(/de pathologie notable/g) || []).length === 3 && !/cancéreuse/.test(seen[1]), seen[1]);
+  await page.evaluate(() => { const e = document.getElementById('story'); e.innerHTML += ' NOTE PERSO'; e.dispatchEvent(new Event('input', { bubbles: true })); });
+  await click('myCheckHPO');
+  expect(/cancéreuse[^]*NOTE PERSO/.test(await text()), await text());
 });
 
 test('12c. same in English: "Her paternal grandmother died at the age of 49 of…", "Her father died of…"', 'eng', async (page) => {
@@ -342,12 +366,12 @@ const draw = async (page, rows) => {
   await page.evaluate(() => tableTreeSync.toTree()); await page.waitForTimeout(600);
 };
 
-test('13. same disease twice: "mélanome: 56, 62" on the drawing, "deux mélanomes diagnostiqués en 2016 et 2022 à l\'âge de 56 et 62 ans"', 'fr', async (page) => {
+test('13. same disease twice: "mélanome: 56, 62" on the drawing, "deux mélanomes diagnostiqués en 2016 et 2022, à 56 et 62 ans"', 'fr', async (page) => {
   await draw(page, courrier);
   const l = await labels(page);
   expect(l.includes('mélanome: 56, 62'), 'labels: ' + l.join(' | '));
   const s = await story(page, courrier);
-  expect(s.includes("dans le cadre de deux mélanomes diagnostiqués en 2016 et 2022 à l'âge de 56 et 62 ans et d'un carcinome basocellulaire de l'épaule."), s.split('\n')[0]);
+  expect(s.includes("dans le cadre de deux mélanomes diagnostiqués en 2016 et 2022, à 56 et 62 ans et d'un carcinome basocellulaire de l'épaule."), s.split('\n')[0]);
 });
 
 test('13b. same disease twice: edited on the drawing then loaded back, two lines in the table; removed from the table, gone from the drawing', 'fr', async (page) => {
@@ -388,7 +412,7 @@ test('13c. same cancer twice, one age unknown: "56, ?"; CanRisk gets the first a
   const l = await labels(page);
   expect(l.some(x => /ovaire: 44, \?/.test(x)), 'labels: ' + l.join(' | '));
   const s = await story(page, await data(page));
-  expect(s.includes("dans le cadre de deux cancers de l'ovaire diagnostiqués à l'âge de 44 ans et à un âge inconnu."), s.split('\n')[0]);
+  expect(s.includes("dans le cadre de deux cancers de l'ovaire diagnostiqués à 44 ans et à un âge inconnu."), s.split('\n')[0]);
   const dl = page.waitForEvent('download');
   await page.evaluate(() => $('#save_canrisk_fromHot').click());
   const text = require('fs').readFileSync(await (await dl).path(), 'utf8');
@@ -430,9 +454,9 @@ test('15. text: built at load and after each change of the table; a typed text k
   const kept = await storyText(page);
   await page.evaluate(() => $('#loadStory').click()); await page.waitForTimeout(100);
   const rebuilt = await storyText(page);
-  expect(/consultation de génétique/.test(atLoad) && /Son père est suivi pour un lymphome/.test(afterEdit)
+  expect(/consultation de génétique/.test(atLoad) && /Son père a présenté un lymphome/.test(afterEdit)
     && /NOTE PERSO/.test(kept) && !/cancer du sein/.test(kept)
-    && !/NOTE PERSO/.test(rebuilt) && /Sa mère est suivie pour un cancer du sein/.test(rebuilt),
+    && !/NOTE PERSO/.test(rebuilt) && /Sa mère a présenté un cancer du sein/.test(rebuilt),
     JSON.stringify({ atLoad: atLoad.slice(0, 60), afterEdit, kept, rebuilt }));
 });
 

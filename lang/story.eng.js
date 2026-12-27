@@ -72,7 +72,7 @@ function getPatho(obj, i, text_neg, text_pos) {
     return obj.filter(function (p) {
       if (!p.letter || p.name == self || p.hasOwnProperty('noparents')) return false;
       let parent = father === undefined ? (p.father == mother || p.mother == mother) : (p.father == father || p.mother == mother);
-      return parent && (p.miscarriage || p.termination || p.stillbirth || p.ectopic || p.sex == 'U');
+      return parent && (p.miscarriage || p.termination || p.stillbirth || p.ectopic || isStoryPregnancy(p));
     }).map(function (p) {
       let kind = p.termination ? lang.termination : p.stillbirth ? lang.stillbirth : p.ectopic ? lang.ectopic : p.miscarriage ? lang.miscarriage : lang.pregnancy;
       return phenoText(p, {subject: 'A fetus (' + kind + ')', past: !!(p.termination || p.stillbirth || p.miscarriage || p.ectopic)}) + '.';
@@ -105,10 +105,13 @@ function getPatho(obj, i, text_neg, text_pos) {
     if (father !== undefined) text += '<br>' + dico.pronom2[sex] +" father" + textline(obj, father);
     if (mother !== undefined) text += '<br>' + dico.pronom2[sex] +" mother" + textline(obj, mother);
   
-    if(typeof(gpp) !== 'undefined') text += '<br>' + dico.pronom2[sex] +" paternal grandfather" + textline(obj, gpp);
-    if(typeof(gmp) !== 'undefined') text += '<br>' + dico.pronom2[sex] +" paternal grandmother" + textline(obj, gmp);
-    if(typeof(gpm) !== 'undefined') text += '<br>' + dico.pronom2[sex] +" maternal grandfather" + textline(obj, gpm);
-    if(typeof(gmm) !== 'undefined') text += '<br>' + dico.pronom2[sex] +" maternal grandmother" + textline(obj, gmm);
+    // a grandparent with nothing to tell has no line; "has no history of cancer" is not written for them
+    [[gpp, ' paternal grandfather'], [gmp, ' paternal grandmother'], [gpm, ' maternal grandfather'], [gmm, ' maternal grandmother']].forEach(function (g) {
+      let line = g[0] === undefined ? '' : textline(obj, g[0], 'grandparent');
+      if (line) text += '<br>' + dico.pronom2[sex] + g[1] + line;
+    });
+    // the more distant relatives, only those with a disease
+    distantRelatives(obj, indexID, hasSigns).forEach(function (r) { text += '<br>' + distantLabel(obj, r, dico.pronom2[sex]) + textline(obj, r.row, 'distant'); });
     
     if (obj.some(function (p) { return p.letter; })) text = text.split('<br>').map(function (line) { return GeneTreePhenotype.finishList(line, '; '); }).join('<br>');
     // Final polishing
@@ -118,6 +121,23 @@ function getPatho(obj, i, text_neg, text_pos) {
     return text;
   }
   
+  // "Her maternal great-grandfather (father of her maternal grandmother)", "A great-nephew", "A daughter of a paternal first cousin"
+  function distantLabel(obj, r, own) {
+    let sex = obj[r.row].sex, fem = sex == 'F', far = function (n) { return 'great-'.repeat(Math.max(n, 0)); },
+        pick = function (m, f, u) { return sex == 'M' ? m : fem ? f : u; },
+        side = !r.side ? '' : r.side == 'pat' ? 'paternal ' : 'maternal ',
+        gp = r.up < 3 ? '' : own.toLowerCase() + ' ' + side + (obj[r.line].sex == 'F' ? 'grandmother' : 'grandfather'),
+        branch = gp ? ' (through ' + gp + ')' : '';
+    if (r.down == 0) return own + ' ' + side + far(r.up - 2) + (fem ? 'grandmother' : 'grandfather')
+      + (r.up == 3 ? ' (' + (fem ? 'mother' : 'father') + ' of ' + gp + ')' : branch);
+    if (r.up == 0) return 'A ' + far(r.down - 2) + pick('grandson', 'granddaughter', 'grandchild');
+    if (r.up == 1) return 'A ' + far(r.down - 2) + pick('nephew', 'niece', 'nephew or niece');
+    if (r.up == 2) return 'A ' + (r.down == 3 ? pick('son', 'daughter', 'child') : 'descendant') + ' of a ' + side + 'first cousin';
+    if (r.down == 1) return 'A ' + side + far(r.up - 2) + pick('uncle', 'aunt', 'uncle or aunt') + branch;
+    if (r.up == 3 && r.down == 3) return 'A ' + side + 'second cousin' + branch;
+    return 'A distant ' + side + 'relative' + branch;
+  }
+
   // What the index case's own fields say, as in French (story.fr.js): the receptors of the tumour, the risk factors
   // of CanRisk, the positive genetic tests. " Sentence. Sentence."
   function indexDetails(p) {
@@ -165,7 +185,7 @@ function getPatho(obj, i, text_neg, text_pos) {
       result.index += " was seen for a genetic consultation to assess a possible familial predisposition";
       
       // motif de consultation
-      let text_neg = '. On the day of the consultation, ' + dico.pronom3[sex] + ' had no personal history of cancer',
+      let text_neg = '. On the day of the consultation, ' + dico.pronom3[sex] + (storyOnco() ? ' had no personal history of cancer' : ' had no notable medical history'),
           text_pos = " in the context of a personal history of ";
       if (hasSigns(obj[i])) text_neg = '';   // told by the sentence of the phenotype
       result.index += getPatho(obj, i,text_neg, text_pos)+'.';
@@ -185,7 +205,8 @@ function getPatho(obj, i, text_neg, text_pos) {
       return result.index + '<br>' + result.fratrie + '<br>' + result.child
   }
   
-  function textline(obj, i){
+  // kind 'grandparent': the absence of a cancer is not told ('' when there is nothing else to tell); 'distant': no sibship
+  function textline(obj, i, kind){
     let result = {'civil':'', 'patho':'', 'fratrie':''},
         sex = obj[i].sex,
         status = (obj[i].hasOwnProperty('status') ? 'décés' : 'vie'),
@@ -208,23 +229,35 @@ function getPatho(obj, i, text_neg, text_pos) {
     //patho
     // "Her father has no history of cancer", "Her grandfather had no history of cancer"
     let has = (result.civil != '' ? '. ' + dico.pronom[sex] : '') + ' ' + dico.presenter[status],
-        text_neg = has + ' no history of cancer',
+        text_neg = has + (storyOnco() ? ' no history of cancer' : ' no notable medical history'),
         text_pos = diedOf(obj[i]) ? ' of '   // "Her mother died at the age of 60 of breast cancer"
           : has + ' a history of ';
     let other = getPatho(obj, i, '', '#').indexOf('#') >= 0, signs = hasSigns(obj[i]);
-    if (signs && !other) text_neg = '';
+    if ((signs && !other) || kind == 'grandparent') text_neg = '';
     result.patho = getPatho(obj, i,text_neg, text_pos)+'.';
     // "Son père présente…", "Son père est né en 1950. Il présente…"
     if (obj[i].letter) {
-      let alone = signs && !other && result.civil == '';
+      let alone = (signs || kind == 'grandparent') && !other && result.civil == '';
       let words = phenoText(obj[i], {subject: alone ? '' : dico.pronom[sex], past: status == 'décés', also: other}) + '.';
       result.patho = alone ? result.patho.slice(0, -1) + words : result.patho + ' ' + words;
     }
   
     //fratrie
+    if (kind == 'distant') return name + result.civil + result.patho;
     let text_frat_neg = " " + dico.pronom[sex] + ' ' + dico.etre[status] + " an only child.";
     result.fratrie = spaced(getFratList(obj,i,text_frat_neg), obj[i].hasOwnProperty('noparents') || !obj[i].father ? '' : fetusText(obj, obj[i].father, obj[i].mother, obj[i].name));
   
+    if (kind == 'grandparent' && !other && !obj[i].letter) {
+      let comment = String(obj[i].comment == null ? '' : obj[i].comment).trim(), start = '',
+          frat = result.fratrie.trim() == text_frat_neg.trim() ? '' : result.fratrie.trim();
+      if (result.civil != '') start = name + result.civil + (comment ? ' (' + comment + ')' : '') + '.';
+      else if (name) start = ' is ' + name.replace(/^, |,$/g, '') + (comment ? ' (' + comment + ')' : '') + '.';   // only the name is known
+      else if (comment) start = ': ' + comment.replace(/\.$/, '') + '.';
+      if (start || !frat) return start + (frat ? ' ' + frat : '');
+      // "Her paternal grandfather is one of three children: …"
+      return frat.indexOf(dico.pronom[sex] + ' ') == 0 ? ' ' + frat.slice(dico.pronom[sex].length + 1) : ': ' + frat.charAt(0).toLowerCase() + frat.slice(1);
+    }
+
     //final
     return name + result.civil + result.patho  + ' ' + result.fratrie
   }
@@ -275,7 +308,7 @@ function lossKind(obj, k) {
   return ['miscarriage', 'termination', 'stillbirth', 'ectopic'].findIndex(function (o) { return checkOption(obj, k, o); });
 }
 // an ongoing pregnancy (unknown sex, not a loss) is not told among the children
-function isPregnancy(p) { return p.sex == 'U' && !p.stillbirth && !p.miscarriage && !p.termination && !p.ectopic; }
+function isPregnancy(p) { return isStoryPregnancy(p); }
 
   // The index case: "She has two children: a son (10 years old), a daughter. Other pregnancies: one miscarriage."
   // A relative (between brackets, no suffix): "mother of a son (10 years old), one miscarriage"

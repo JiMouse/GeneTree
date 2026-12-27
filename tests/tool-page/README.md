@@ -30,6 +30,10 @@ The free text is also read by the phenotype engine (`js/phenotype-core.js`) when
 
 11 tests of the Option column and the summary text, with `js/main.js` and `lang/story.*.js` read by Node: *MFIU* (stillbirth) in the table becomes a stillbirth in the drawing (deceased; Bennett: the symbol of the sex, struck through, "SB" under it) and back, also of unknown sex; an ongoing pregnancy stays *Grossesse*; the summary text tells the children, then the miscarriages, terminations and stillbirths apart ("un fils (10 ans), 1 fausse-couche, 2 MFIU"), also after the first child of a union, those of a second union, and without a child ("Elle n'a pas d'enfant. Grossesses : 2 fausses-couches, 1 GEU."), and the sibship ("Ses parents ont eu 1 MFIU."); the ectopic pregnancy (*GEU*, *ectopic*) both ways, not deceased, "1 GEU" after the children and in the sibship, "one ectopic pregnancy" in English; the ages in the French text ("Madame (35 ans) se présente", "Sa mère est âgée de 74 ans", "1 an").
 
+### The relatives of the clinical history (`story_relatives.js`, no browser)
+
+10 tests of `lang/story.*.js` and `distantRelatives` (`js/main.js`), in French and in English: a grandparent without a cancer has no "ne présente pas de pathologie cancéreuse" (the line keeps the year of birth, the age, the name, the comment and the sibship, and is left out when nothing is known); the blood relatives further away with a disease have a line each ("Son arrière-grand-père maternel (père de sa grand-mère maternelle)", "Un petit-neveu", "Une fille d'une cousine germaine paternelle", "Une petite-cousine maternelle (branche de…)"); each cancer told once; not the relatives by marriage; a relative of unknown sex with a cancer, not an ongoing pregnancy; related parents; in French, a cancer or an accident told in the past ("a présenté un cancer du sein en 1998, à 48 ans", "ayant présenté") and any other disease in the present ("présente une épilepsie diagnostiquée à 3 ans"); without the mode Onco, "pas de pathologie notable" / "no notable medical history". In the tool: tests 12d and 12e of `bugs.js`.
+
 ### The clinical history in English (`story_english.js`, no browser)
 
 10 tests of `lang/story.eng.js`, on whole sentences: the index case ("Ms Marie DUPONT, born in 1980 (46 years old), was seen…"), the parents (born, aged, deceased, named), the same disease twice ("two breast cancers diagnosed at the ages of 51 and 62"), the brothers and sisters (those with nothing to tell counted: "two other brothers"), the half-brothers and half-sisters ("on her father's side"), the children, the pregnancy losses apart ("Other pregnancies: two miscarriages"), a deceased index case, and none of the old wordings ("She a 1 child", "have follow-up for a", "a ovarian cancer", "42 year old").
@@ -209,6 +213,7 @@ node hpo_suggest.mjs                                               # no browser
 node phenotype.js http://localhost:8000/GeneTree/tool.html
 node pregnancy_outcomes.js                                        # no browser
 node story_english.js                                             # no browser
+node story_relatives.js                                           # no browser
 node layout.js http://localhost:8000/GeneTree/tool.html            # --update to write a new reference, --only 07,13, --mode a4
 node layout_engine.js                                              # the layout engine alone, no browser
 node icd10.js http://localhost:8000/GeneTree/tool.html             # ICD-10 codes (js/icd10.js); without the url: no browser
