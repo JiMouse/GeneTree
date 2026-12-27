@@ -2,7 +2,6 @@
 // (CCGE-BOADICEA, GPL-3.0); what remained of it was written again for GeneTree (docs/moteur-dessin.md, step 5d).
 (function(ptree, $) {
 	ptree.legends = {};		// legend of each drawing, for the print (see print_legend)
-	ptree.disease_keys = {};	// colours of the diseases of each drawing, for the print
 	ptree.build = function(options) {
 		if(options && options.a4 && !options.measure_only)
 			ptree.a4_apply(options);	// spacing chosen for an A4 page, again when the family changed
@@ -53,20 +52,25 @@
 		var name_mode = (opts.screen_names && !opts.compact ? 'name' : (opts.name_mode || 'name'));
 		// numbers and legend: the diseases are written in the legend, not under the symbols
 		var diseases_in_legend = (name_mode === 'number' && opts.print_legend && opts.legend_diseases !== false);
+		// the "DUPONT Marie" written under a symbol
+		var civil_name = function(d) {
+			return (!opts.hide_names && opts.labels.indexOf('civil_name') >= 0 && d.data.civil_name) || '';
+		};
 		// names of individuals
 		var name_text = function(d) {
 			if(opts.DEBUG)
 				return ('display_name' in d.data ? d.data.display_name : d.data.name) + '  ' + d.data.id;
-			if(name_mode === 'none' || (name_mode === 'name' && opts.hide_names)) return '';
+			if(name_mode === 'none') return '';
 			if(name_mode === 'number') return bennett_numbers[d.data.name] || '';
-			var n = 'display_name' in d.data ? d.data.display_name : '';
+			var n = ('display_name' in d.data && !opts.hide_names ? d.data.display_name : '');
 			if(opts.hide_default_names && typeof isDefaultName === 'function' && isDefaultName(n, {IndivID: d.data.name}))
-				return '';
-			return n;
+				n = '';
+			// on the page, a person of the legend without a name on the drawing is found by his/her number
+			return n || (opts.compact && in_legend(d) && !civil_name(d) ? bennett_numbers[d.data.name] || '' : '');
 		};
 		// Bennett numbering: generation in roman numerals, individuals numbered left to right
 		var bennett_numbers = {};
-		if(name_mode === 'number') {
+		if(name_mode === 'number' || (name_mode === 'name' && opts.print_legend)) {
 			var roman = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
 			var bygen = {};
 			flattenNodes.forEach(function(d) { if(!d.data.hidden && !d.data.no_children) (bygen[d.depth] = bygen[d.depth] || []).push(d); });
@@ -80,8 +84,9 @@
 		var show_comments = (opts.show_comments !== false);
 		// Legend at the foot of the printed page: only the people with a disease or a comment (shown on the
 		// drawing or hidden), so that it stays short. Each one by the label of the drawing (number
-		// or name), with the name when the label is a number, and the comment when it is hidden
-		// from the drawing. A comment shown on the drawing is never taken off it by the legend.
+		// or name; the number when no name is shown), with the name when the labels are numbers, the
+		// diseases, and the comment when it is hidden from the drawing. With the names, the diseases stay
+		// under the symbols too. A comment shown on the drawing is never taken off it by the legend.
 		var legend = [];
 		var disease_text = function(d) {	// "ca. sein: 40, ca. ovaire: 49", as under the symbols
 			var out = [];
@@ -91,15 +96,19 @@
 			}
 			return out.join(', ');
 		};
+		// with the names: a person whose legend would only repeat what is on the drawing is left out
+		var in_legend = function(d) {
+			return !!opts.print_legend && !d.data.hidden && !d.data.no_children &&
+				!!(disease_text(d) || ((name_mode === 'number' || !show_comments) && comment_on_drawing(d.data)));
+		};
 		if(opts.print_legend && name_mode !== 'none') {
-			flattenNodes.filter(function(d) { return !d.data.hidden && !d.data.no_children; })
+			flattenNodes.filter(in_legend)
 				.sort(function(a, b) { return a.depth - b.depth || a.x - b.x; })
 				.forEach(function(d) {
-					var key = (name_mode === 'number' ? bennett_numbers[d.data.name] : name_text(d));
+					var key = name_text(d) || civil_name(d) || bennett_numbers[d.data.name];
 					if(!key) return;
 					// the term of a stillbirth alone ("26") is written on the drawing: not a comment
 					var note = comment_on_drawing(d.data);
-					if(!disease_text(d) && !note) return;
 					var name = '';
 					if(name_mode === 'number' && !opts.hide_names) {
 						name = 'display_name' in d.data ? String(d.data.display_name || '') : '';
@@ -107,15 +116,12 @@
 							name = '';
 					}
 					var comment = (show_comments ? '' : note);
-					var diseases = (diseases_in_legend ? disease_text(d) : '');
-					if(name || comment || diseases) legend.push({key: key, name: name, diseases: diseases, comment: comment});
+					var diseases = (opts.legend_diseases !== false ? disease_text(d) : '');
+					if(name || comment || diseases)
+						legend.push({key: key, name: name, diseases: diseases, comment: comment, numbered: key === bennett_numbers[d.data.name]});
 				});
 		}
 		ptree.legends[opts.targetDiv] = legend;
-		// key of the colours of the diseases present in the family (for the print)
-		ptree.disease_keys[opts.targetDiv] = opts.diseases.filter(function(dis) {
-			return opts.dataset.some(function(p) { return (dis.type+'_diagnosis_age') in p; });
-		}).map(function(dis) { return {label: dis.type.replace('_', ' ').replace('cancer', 'ca.'), colour: opts._fills[dis.type] || dis.colour}; });
 
 		var name_lines = {};	// lines of each name under its symbol (name_below)
 		var name_lh = parseFloat(text_px(opts.font_size))*1.1 + 1;	// height of a line of text under a symbol
@@ -1140,34 +1146,32 @@
 		}));
 	}
 
-	// Legend at the foot of the printed page: 4 columns (3 beside the colours of the diseases). Its text is
+	// Legend at the foot of the printed page: 4 columns. Its text is
 	// as large as the page allows, 12 pt for most families, smaller for a large one (over about 30 people).
 	// sizes: [text (pt), height (mm) the legend may take at that size], the last one whatever its height
 	ptree.LEGEND = {columns: 4, gap_mm: 5, margin_mm: 4, sizes: [[12, 62], [11, 62], [10, 70], [9, 80], [8, Infinity]]};
-	// keys: colours of the diseases, in a column on the left of the legend (one line each)
-	ptree.legend_layout = function(entries, keys) {
-		var L = ptree.LEGEND, nkeys = (keys ? keys.length : 0), columns = L.columns - (nkeys ? 1 : 0), layout;
+	ptree.legend_layout = function(entries) {
+		var L = ptree.LEGEND, columns = L.columns, layout;
 		for(var i=0; i<L.sizes.length; i++) {
 			var pt = L.sizes[i][0], line_mm = Math.round(pt*42.5)/100, char_mm = 0.2*pt;	// a wide average character
-			var keys_mm = (nkeys ? Math.min(60, Math.max.apply(null, keys.map(function(k) { return String(k.label).length; }))*char_mm + 6) + L.gap_mm : 0);
-			var chars = Math.floor(((ptree.A4.width - keys_mm - (columns-1)*L.gap_mm)/columns)/char_mm), lines = 0;
+			var chars = Math.floor(((ptree.A4.width - (columns-1)*L.gap_mm)/columns)/char_mm), lines = 0;
 			(entries || []).forEach(function(e) {
 				var len = e.key.length + 1 + e.name.length + (e.diseases ? e.diseases.length + 3 : 0) + (e.comment ? e.comment.length + 3 : 0);
 				lines += Math.max(1, Math.ceil(len/chars));
 			});
-			var rows = Math.max(Math.ceil(lines/columns), nkeys ? nkeys + 1 : 0);
+			var rows = Math.ceil(lines/columns);
 			layout = {pt: pt, line_mm: line_mm, columns: columns, mm: rows*line_mm + L.margin_mm};
 			if(layout.mm <= L.sizes[i][1]) break;
 		}
 		return layout;
 	};
 	// height (mm) of the legend, 0 without legend: the drawing gets what is left
-	ptree.legend_mm = function(entries, keys) {
-		return (entries && entries.length ? ptree.legend_layout(entries, keys).mm : 0);
+	ptree.legend_mm = function(entries) {
+		return (entries && entries.length ? ptree.legend_layout(entries).mm : 0);
 	};
 	// height left to the drawing on the printed page (never less than half the page)
-	ptree.drawing_mm = function(entries, keys) {
-		return Math.max(ptree.A4.height/2, ptree.A4.height - ptree.legend_mm(entries, keys));
+	ptree.drawing_mm = function(entries) {
+		return Math.max(ptree.A4.height/2, ptree.A4.height - ptree.legend_mm(entries));
 	};
 
 	// Draw the family off screen with the given settings and measure it: size of the drawing,
@@ -1214,10 +1218,10 @@
 			for(var j=i+1; j<texts.length; j++) count(texts[i], texts[j]);
 			for(var k=0; k<syms.length; k++) count(texts[i], syms[k]);
 		}
-		var legend = ptree.legends.a4_measure || [], keys = ptree.disease_keys.a4_measure || [];
-		delete ptree.legends.a4_measure; delete ptree.disease_keys.a4_measure;
+		var legend = ptree.legends.a4_measure || [];
+		delete ptree.legends.a4_measure;
 		div.empty();
-		return {width: x1-x0, height: y1-y0, overlaps: overlaps, same_generation: same, below: below, page_height: ptree.drawing_mm(legend, keys),
+		return {width: x1-x0, height: y1-y0, overlaps: overlaps, same_generation: same, below: below, page_height: ptree.drawing_mm(legend),
 				generations: Object.keys(depths).length, symbol_size: s};
 	}
 

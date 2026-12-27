@@ -1325,7 +1325,10 @@ $(document).ready(function() {
             if (!bb || !text) { info.text('').removeClass('a4-small'); return; }
             var px = parseFloat(window.getComputedStyle(text).fontSize);
             var legend = opts.print_legend ? (ptree.legends[opts.targetDiv] || []) : [];
-            var pt = ptree.paper_text_pt(px, bb.width, bb.height, opts.symbol_size / 2, ptree.drawing_mm(legend));
+            var height = ptree.drawing_mm(legend), key = null;
+            // the family made smaller to leave a corner to the legend of the diseases
+            if (opts.a4) try { key = gtExport.keyPlace(opts, height); } catch (e) {}
+            var pt = ptree.paper_text_pt(px, bb.width, bb.height, opts.symbol_size / 2, height) * (key ? key.k : 1);
             var shown = pt.toFixed(1).replace('.', lang.a4_decimal || '.');
             var msg = lang.a4_info.replace('{pt}', shown) + (pt < 7 ? ' (' + lang.a4_warn + ')' : '');
             info.text(msg).toggleClass('a4-small', pt < 7).attr('data-pt', pt.toFixed(2));

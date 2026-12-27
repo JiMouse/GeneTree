@@ -114,8 +114,8 @@ async function test(name, fn) {
     const before = await page.evaluate(() => JSON.stringify(opts.diseases));
     await page.click('#viewMenu'); await page.check('#viewPanel input[data-gt-draw="use_patterns"]'); await page.waitForTimeout(300);
     const r = await page.evaluate(() => { gtExport.printRender(opts); return { legend: [...document.querySelectorAll('.gt-legend-colour')].map(e => e.style.fill),
-      drawn: [...document.querySelectorAll('#pedigree .pienode')].filter(e => /url/.test(e.style.fill)).length, print: ptree.disease_keys.print_render.map(k => patterns().includes(k.colour)), same: JSON.stringify(opts.diseases) }; });
-    assert.ok(r.legend.length === 3 && new Set(r.legend).size === 3 && r.legend.every(f => /url/.test(f)) && r.drawn >= 5 && r.print.every(x => x), JSON.stringify(r));
+      drawn: [...document.querySelectorAll('#pedigree .pienode')].filter(e => /url/.test(e.style.fill)).length, print: gtExport.keyPlace(Object.assign({}, opts, { targetDiv: 'print_render' })).entries.map(e => /url/.test(e.fill)), same: JSON.stringify(opts.diseases) }; });
+    assert.ok(r.legend.length === 3 && new Set(r.legend).size === 3 && r.legend.every(f => /url/.test(f)) && r.drawn >= 5 && r.print.length === 3 && r.print.every(x => x), JSON.stringify(r));
     assert.strictEqual(r.same, before, 'the colours are kept');
     await page.uncheck('#viewPanel input[data-gt-draw="use_patterns"]'); await page.waitForTimeout(300);
     assert.strictEqual(await page.evaluate(() => [...document.querySelectorAll('#pedigree .pienode')].filter(e => /url/.test(e.style.fill)).length), 0);
