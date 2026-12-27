@@ -34,7 +34,7 @@ GENETIC_TEST_TEXT.en = {
 		levels: [
 			['The body', 'Our body is made of cells', 'The human body is made of trillions of cells.'],
 			['The cell', 'Inside every living cell, there is DNA', 'Almost every cell has a nucleus. This is where the DNA is.'],
-			['DNA', 'DNA carries the genetic information', 'It is a very long thread, like a text that the cell can read.'],
+			['DNA', 'DNA carries the genetic information', 'It is a very long thread, wound up in each chromosome, like a text that the cell can read.'],
 			['The chromosome', 'DNA is condensed into chromosomes, inherited from each parent', 'We have 46 of them: 23 inherited from the mother, 23 inherited from the father.'],
 			['The gene', 'The gene is the functional unit: one gene = one function', 'A gene is a segment of DNA that gives the cell an instruction. We have about 20,000 of them, most in two copies.'],
 			['The letters', 'A variant is a difference in the text of DNA', 'DNA is written with four letters: A, T, G, C. In the example, only one has changed: the “G” of the reference DNA is a “T” in the person tested.']
