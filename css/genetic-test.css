@@ -1,12 +1,14 @@
 /* docs/genetic-test.html, information for the patient. The page has its own stylesheet, without Bootstrap.
    Colours of GeneTree (#173753, #337ab7, #dbe9f5). The coral (--variant) means one thing everywhere: the variant. */
 :root {
-	color-scheme: light dark;
+	color-scheme: light;
 	--bg: #fff; --ink: #173753; --soft: #47607a; --field: #dbe9f5; --line: #b9cde0; --rod: #b3cde4; --blue: #337ab7;
 	--button: #2f71aa; --variant: #d2432a; --paper: #fff; --on-variant: #fff; --blood: #8f1d2c; --cap: #7a4fa3; --hair: #173753;   /* the tube and the person of the first screen */
 }
-@media screen and (prefers-color-scheme: dark) {
-	:root {
+/* data-theme is set by js/genetic-test.js: the choice of the reader, else the setting of the device. On paper, always light. */
+@media screen {
+	:root[data-theme="dark"] {
+		color-scheme: dark;
 		--bg: #0e2031; --ink: #e9f2fa; --soft: #a9c1d6; --field: #173753; --line: #34567a; --rod: #2d5175; --blue: #6fb0e6;
 		--variant: #ff8468; --paper: #12293f; --on-variant: #0e2031; --blood: #a82a3b; --cap: #9b78c4; --hair: #6fb0e6;
 	}
@@ -35,6 +37,8 @@ button.on { background: var(--button); border-color: var(--button); color: #fff;
 .ct-tools { margin-left: auto; display: flex; flex-wrap: wrap; gap: 6px; }
 .ct-tools button { background: transparent; border-color: #5b7d9d; color: #fff; font-size: 15px; padding: 6px 12px; }
 .ct-tools button.on { background: var(--button); }
+#ctTheme { display: inline-flex; align-items: center; gap: 8px; }
+#ctTheme svg { flex: none; width: 20px; height: 20px; }
 #ctNav { display: flex; overflow-x: auto; padding: 0 16px; padding: 0 max(3vw, 16px); border-bottom: 1px solid var(--line); }
 #ctNav button { flex: none; border: 0; border-bottom: 4px solid transparent; border-radius: 0; background: none; padding: 10px 14px; color: var(--soft); font-size: 16px; }
 #ctNav button[aria-current] { color: var(--ink); font-weight: 600; border-color: var(--button); }
@@ -112,6 +116,7 @@ dialog img { max-width: 100%; }
 	.facts { gap: 0; }
 	.facts dd { margin-bottom: 10px; }
 }
+@media (max-width: 1320px) { .ct-bar > span { display: none; } }
 /* a phone: the title before the drawing; the first screen goes straight to the situations, its drawing comes below */
 @media (max-width: 820px) {
 	#ctStage { grid-template-columns: minmax(0, 1fr); min-height: 0; }
@@ -120,8 +125,13 @@ dialog img { max-width: 100%; }
 	#ctPicture > h1.small { display: block; }
 	#ctStage:not(.start) #ctText h1 { display: none; }
 	#ctStage.start #ctPicture { order: 2; }
-	.ct-bar > span, #ctPhone, #ctConsult { display: none; }
+	.ct-bar { gap: 8px; }
+	#ctPhone, #ctConsult, #ctTheme span { display: none; }
+	.ct-tools { display: contents; }   /* the colours and the language beside the name, the rest below */
 	.ct-tools button { padding: 6px 10px; }
+	#ctTheme { order: 1; margin-left: auto; }
+	#ctLang { order: 2; }
+	#ctChange, #ctPrint { order: 3; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 

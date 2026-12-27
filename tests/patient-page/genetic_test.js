@@ -190,6 +190,26 @@ const plain = s => s.replace(/\u00a0/g, ' ');
     await ctx.close();
   });
 
+  await test('9b. the colours: automatic follows the device, light and dark are kept, the paper is always light', async () => {
+    for (const device of ['light', 'dark']) {
+      const { ctx, page, errors } = await open('onco');
+      await page.emulateMedia({ colorScheme: device });
+      await page.waitForFunction(d => document.documentElement.dataset.theme === d, device);   // followed without a reload
+      const seen = () => page.evaluate(() => [document.documentElement.dataset.theme, getComputedStyle(document.body).backgroundColor, document.getElementById('ctTheme').getAttribute('aria-label').replace(/\u00a0/g, ' '), localStorage.getItem('genetic_test_theme')]);
+      const WHITE = 'rgb(255, 255, 255)', NIGHT = 'rgb(14, 32, 49)', T = TEXT.fr.bar, name = t => T.theme + ' ' + T.themes[t];
+      const auto = [device, device === 'dark' ? NIGHT : WHITE, name('auto'), null];
+      assert.deepStrictEqual(await seen(), auto);
+      await page.click('#ctTheme'); assert.deepStrictEqual(await seen(), ['light', WHITE, name('light'), 'light']);
+      await page.click('#ctTheme'); assert.deepStrictEqual(await seen(), ['dark', NIGHT, name('dark'), 'dark']);
+      await page.reload({ waitUntil: 'networkidle' }); assert.deepStrictEqual(await seen(), ['dark', NIGHT, name('dark'), 'dark']);
+      await page.emulateMedia({ media: 'print' }); assert.strictEqual((await seen())[1], WHITE);
+      await page.emulateMedia({ media: 'screen' });
+      await page.click('#ctTheme'); assert.deepStrictEqual(await seen(), auto);
+      assert.ok(!errors.length, errors.join());
+      await ctx.close();
+    }
+  });
+
   await test('10. consultation mode, arrows of the keyboard, and the whole situation on A4 paper', async () => {
     const { ctx, page, errors } = await open('rare');
     await page.click('#ctConsult');
