@@ -62,7 +62,6 @@ button.on { background: var(--button); border-color: var(--button); color: #fff;
 /* the screens */
 .situations { display: grid; gap: 10px; }
 .situations button { padding: 14px 18px; text-align: left; font-size: 18px; font-weight: 600; }
-.situations small { display: block; font-weight: 400; font-size: 15px; color: var(--soft); }
 .zoom { animation: ct-zoom .5s ease-out; transform-origin: center; }
 @keyframes ct-zoom { from { transform: scale(.8); opacity: 0; } }
 .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }

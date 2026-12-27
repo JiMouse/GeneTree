@@ -21,9 +21,9 @@ GENETIC_TEST_TEXT.fr = {
 	start: {
 		lead: "Quelques écrans pour comprendre ce que l'on cherche, ce que le résultat peut dire, et ce que vous pouvez choisir.",
 		paths: {
-			onco: ['Suspicion de prédisposition génétique au cancer', 'Je suis la première personne testée dans ma famille'],
-			rare: ['Suspicion de maladie génétique rare', 'Pour moi ou pour mon enfant'],
-			family: ["Recherche d'une variation génétique familiale", "Une variation a été identifiée dans ma famille : on cherche si j'en ai hérité"]
+			onco: 'Suspicion de prédisposition génétique au cancer',
+			rare: 'Suspicion de maladie génétique rare',
+			family: "Recherche d'une variation génétique familiale"
 		},
 		steps: ['individu', 'prise de sang', 'ADN', 'séquençage et analyse', 'résultat'],
 		caption: "Le principe d'un test génétique est d'analyser une partie de votre ADN et de vérifier la présence ou l'absence d'une variation qui peut avoir un impact sur votre santé.",

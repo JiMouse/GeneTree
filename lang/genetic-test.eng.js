@@ -19,9 +19,9 @@ GENETIC_TEST_TEXT.en = {
 	start: {
 		lead: 'A few screens to understand what is looked for, what the result can say, and what you can choose.',
 		paths: {
-			onco: ['Suspected genetic predisposition to cancer', 'I am the first person tested in my family'],
-			rare: ['Suspected rare genetic disease', 'For me or for my child'],
-			family: ['Search for a family genetic variant', 'A variant was identified in my family: the test shows whether I inherited it']
+			onco: 'Suspected genetic predisposition to cancer',
+			rare: 'Suspected rare genetic disease',
+			family: 'Search for a family genetic variant'
 		},
 		steps: ['individual', 'blood sample', 'DNA', 'sequencing and analysis', 'result'],
 		caption: 'The principle of a genetic test is to analyse a part of your DNA and to check whether a variant that may affect your health is present or absent.',

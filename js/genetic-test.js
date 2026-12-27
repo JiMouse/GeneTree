@@ -167,7 +167,7 @@
 	const SCREENS = {
 		start() {
 			const t = T.start;
-			return [introduction(), T.title, `<p class="lead">${t.lead}</p><div class="situations">${Object.keys(PATHS).map(p => `<button type="button" data-go="${p}">${t.paths[p][0]}<small>${t.paths[p][1]}</small></button>`).join('')}</div>`];
+			return [introduction(), T.title, `<p class="lead">${t.lead}</p><div class="situations">${Object.keys(PATHS).map(p => `<button type="button" data-go="${p}">${t.paths[p]}</button>`).join('')}</div>`];
 		},
 		dna() {
 			const t = T.dna, z = paper ? LEVELS.length - 1 : S.zoom;
