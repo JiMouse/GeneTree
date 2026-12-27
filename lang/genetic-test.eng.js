@@ -116,7 +116,7 @@ GENETIC_TEST_TEXT.en = {
 		titles: { onco: 'Three possible results', family: 'A clear answer, and the right not to know', rare: 'Three possible results' },
 		onco: {
 			found: ['A responsible variant is identified', 'It increases the risk of certain cancers.', 'You are offered an adapted follow-up, and sometimes preventive measures or a treatment.', 'Your relatives can have a targeted test.'],
-			none: ['No responsible variant is identified', 'This does not fully rule out a predisposition.', 'Your follow-up depends on your personal and family history.', 'No targeted test is possible. Surveillance may still be advised for them.'],
+			none: ['No responsible variant is identified', 'This does not rule out a genetic predisposition.', 'Your follow-up depends on your personal and family history.', 'No targeted test is possible. Surveillance may still be advised for them.'],
 			unsure: ['A variant of uncertain significance', 'We see a difference, but we do not know yet whether it has an effect.', 'Your follow-up is not changed because of it alone. Its interpretation may change.', 'It is not used to decide on the follow-up of your relatives. They can sometimes be studied to understand it better.']
 		},
 		familyKnown: {

@@ -119,7 +119,7 @@ GENETIC_TEST_TEXT.fr = {
 		titles: { onco: 'Trois résultats possibles', family: 'Une réponse claire, et le droit de ne pas savoir', rare: 'Trois résultats possibles' },
 		onco: {
 			found: ['Une variation responsable est mise en évidence', "Elle augmente le risque de certains cancers.", 'Un suivi adapté vous est proposé, et parfois des mesures de prévention ou un traitement.', 'Vos proches peuvent faire un test ciblé.'],
-			none: ["Aucune variation responsable n'est identifiée", "Cela n'exclut pas tout à fait une prédisposition.", 'Votre suivi dépend de votre histoire personnelle et familiale.', 'Pas de test ciblé possible. Une surveillance peut quand même leur être conseillée.'],
+			none: ["Aucune variation responsable n'est identifiée", "Cela n'exclut pas une prédisposition génétique.", 'Votre suivi dépend de votre histoire personnelle et familiale.', 'Pas de test ciblé possible. Une surveillance peut quand même leur être conseillée.'],
 			unsure: ['Une variation de signification incertaine', 'On voit une différence, mais on ne sait pas encore si elle a un effet.', 'On ne change pas votre suivi pour elle seule. Son interprétation peut évoluer.', 'Elle ne sert pas à décider du suivi de vos proches. On peut parfois les étudier pour mieux la comprendre.']
 		},
 		familyKnown: {
