@@ -383,14 +383,17 @@
 	}
 
 	// the address: #rare-results, or #rare for the first screen of the situation
+	let shown = null;   // the address on screen
 	function route() {
+		shown = location.hash;
 		const [p, s] = location.hash.slice(1).split('-'), known = Object.prototype.hasOwnProperty.call(PATHS, p) ? p : null;
 		if (known !== path) S = first();
 		path = known;
 		screen = path ? (PATHS[path].includes(s) ? s : PATHS[path][0]) : 'start';
 		show(true);
 	}
-	function go(address) { if (location.hash.slice(1) === address) route(); else location.hash = address; }
+	// drawn at once, without waiting for the browser's "hashchange": the next key pressed starts from the right screen
+	function go(address) { location.hash = address; route(); }
 	function step(by) {
 		if (!path) return;
 		const list = PATHS[path], i = list.indexOf(screen) + by;
@@ -482,7 +485,7 @@
 		});
 		window.addEventListener('beforeprint', writePaper);
 		window.addEventListener('afterprint', clearPaper);
-		window.addEventListener('hashchange', route);
+		window.addEventListener('hashchange', () => { if (location.hash !== shown) route(); });
 		route();
 	});
 })();

@@ -197,6 +197,11 @@ const plain = s => s.replace(/\u00a0/g, ' ');
     await page.click('#ctConsult');
     await page.keyboard.press('ArrowRight'); await page.waitForFunction(() => location.hash === '#rare-rare');
     await page.keyboard.press('ArrowLeft'); await page.waitForFunction(() => location.hash === '#rare-dna');
+    // keys pressed in quick succession: none is lost
+    const quick = keys => page.evaluate(list => { list.forEach(key => document.dispatchEvent(new KeyboardEvent('keydown', { key }))); return [location.hash, document.querySelector('#ctNav [aria-current]').dataset.go]; }, keys);
+    assert.deepStrictEqual(await quick(['ArrowRight', 'ArrowLeft']), ['#rare-dna', 'rare-dna']);
+    assert.deepStrictEqual(await quick(['ArrowRight', 'ArrowRight', 'ArrowRight']), ['#rare-results', 'rare-results']);
+    await page.goBack(); await page.waitForFunction(() => document.querySelector('#ctNav [aria-current]').dataset.go === 'rare-transmission');
     for (const p of Object.keys(SCREENS)) {
       await page.goto(url + '#' + p);
       await page.evaluate(() => window.dispatchEvent(new Event('beforeprint')));
