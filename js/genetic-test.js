@@ -72,6 +72,15 @@
 		return steps + strand(a, 'var(--ink)') + strand(b, 'var(--blue)');
 	}
 
+	// one person, head and shoulders in a round frame: the outline of the human body (bodies), with hair and a T-shirt
+	function portrait(x, y) {
+		return `<defs><clipPath id="ctFrame"><circle cx="${x}" cy="${y}" r="63"/></clipPath><clipPath id="ctShirt"><path d="M-130 97H-21Q0 124 21 97H130V260H-130Z"/></clipPath></defs>` +
+			`<circle cx="${x}" cy="${y}" r="63" fill="var(--paper)"/><g clip-path="url(#ctFrame)"><g transform="translate(${x} ${y - 53}) scale(.66)"><path d="${outline(MAN)}" fill="var(--rod)"/>` +
+			`<path d="M-14 84Q0 96 14 84L15 92Q0 103 -15 92Z" fill="var(--ink)" fill-opacity=".16"/><g clip-path="url(#ctShirt)"><path d="${outline(MAN)}" fill="var(--button)"/></g>` +
+			`<path d="M-61 172V240M61 172V240" stroke="var(--ink)" stroke-opacity=".35" stroke-width="3" stroke-linecap="round"/><path d="M-31 50C-39 12 -26 -7 2 -5C30 -5 38 16 30 50C28 41 27 34 22 27C8 31 -7 27 -14 18C-17 28 -27 33 -31 50Z" fill="var(--hair)"/></g></g>` +
+			`<circle cx="${x}" cy="${y}" r="63" fill="none" stroke="var(--ink)" stroke-width="4"/>`;
+	}
+
 	// the steps of an analysis: the person, the blood sample, the DNA, then below the sequencing and the result, back under the person
 	function introduction() {
 		const t = T.start, [who, sample, dna, analysis, result] = t.steps;
@@ -84,8 +93,8 @@
 		const lens = '<circle cx="413.5" cy="311" r="28.5" fill="none" stroke="var(--ink)" stroke-width="5"/><path d="M435 333L455 354" stroke="var(--ink)" stroke-width="10" stroke-linecap="round"/>';
 		const sheet = '<path d="M48 252H112L136 276V370H48Z" fill="var(--paper)" stroke="var(--ink)" stroke-width="4" stroke-linejoin="round"/><path d="M112 252V276H136" fill="none" stroke="var(--ink)" stroke-width="4" stroke-linejoin="round"/>' +
 			'<path d="M62 294H122M62 312H122M62 330H122M62 348H98" stroke="var(--blue)" stroke-width="5" stroke-linecap="round"/>';
-		return `<svg viewBox="0 0 560 412" role="img" aria-label="${t.alt}">${person(42, 30, 5, 'var(--button)')}${tube}${helix(100, 46, 58, 416, 532)}${letters}${lens}${sheet}` +
-			arrow('M162 100H218', 'M206 88L218 100L206 112') + arrow('M334 100H390', 'M378 88L390 100L378 112') + arrow('M474 220V258', 'M462 246L474 258L486 246') + arrow('M254 311H168', 'M180 299L168 311L180 323') +
+		return `<svg viewBox="0 0 560 412" role="img" aria-label="${t.alt}">${portrait(92, 100)}${tube}${helix(100, 46, 58, 416, 532)}${letters}${lens}${sheet}` +
+			arrow('M174 100H224', 'M212 88L224 100L212 112') + arrow('M334 100H390', 'M378 88L390 100L378 112') + arrow('M474 220V258', 'M462 246L474 258L486 246') + arrow('M254 311H168', 'M180 299L168 311L180 323') +
 			name(92, 204, who) + name(280, 204, sample) + name(474, 204, dna) + name(394, 400, analysis) + name(92, 400, result) + `</svg><p>${t.caption}</p>`;
 	}
 
@@ -95,6 +104,7 @@
 		[99, 402, 92, 402, 85, 402], [83, 320, 79, 260, 73, 225], [69, 200, 63, 187, 61, 170], [61, 200, 53, 225, 52, 255], [52, 280, 59, 300, 60, 330], [61, 352, 60, 378, 58, 402], [41, 402, 24, 402, 7, 402], [7, 392, 5, 382, 0, 376]];
 	const WOMAN = [12, [19, 12, 26, 27, 25, 46], [24, 60, 18, 69, 12, 76], [12, 86, 12, 92, 15, 98], [29, 107, 54, 105, 65, 122], [76, 142, 75, 180, 81, 215], [86, 250, 94, 300, 97, 402],
 		[91, 402, 85, 402, 78, 402], [76, 320, 69, 262, 63, 225], [59, 203, 55, 190, 53, 172], [55, 198, 43, 214, 42, 240], [42, 268, 63, 286, 66, 326], [67, 352, 64, 378, 62, 402], [43, 402, 24, 402, 5, 402], [5, 392, 4, 384, 0, 378]];
+	const MAN_HAIR = 'M-29 41C-36 1 36 1 29 41C28 31 25 24 19 20C8 15 -8 15 -19 20C-25 24 -28 31 -29 41Z';
 	function outline([top, ...curves]) {
 		const ends = [[0, top], ...curves.map(c => c.slice(4))];
 		return `M0 ${top}` + curves.map(c => 'C' + c.join(' ')).join('') +
@@ -134,7 +144,7 @@
 			const pointer = (from, x, to) => `<path d="M${from} ${y - 6}L${x} ${to}" stroke="var(--ink)" stroke-width="1.3" stroke-opacity=".7"/><circle cx="${x}" cy="${to}" r="3.4" fill="var(--ink)" stroke="var(--paper)" stroke-width="1.4"/>`;
 			return (m ? pointer(middle - half, man + m[0], m[1]) : '') + (w ? pointer(middle + half, woman + w[0], w[1]) : '') + `<text x="${middle}" y="${y}" text-anchor="middle" font-size="19">${name}</text>`;
 		}).join('');
-		const hair = { man: 'M-29 41C-36 1 36 1 29 41C28 31 25 24 19 20C8 15 -8 15 -19 20C-25 24 -28 31 -29 41Z', woman: 'M0 1C27 1 36 20 35 45C35 64 42 80 36 98C26 104 16 98 12 88H-12C-16 98 -26 104 -36 98C-42 80 -35 64 -35 45C-36 20 -27 1 0 1Z' };
+		const hair = { man: MAN_HAIR, woman: 'M0 1C27 1 36 20 35 45C35 64 42 80 36 98C26 104 16 98 12 88H-12C-16 98 -26 104 -36 98C-42 80 -35 64 -35 45C-36 20 -27 1 0 1Z' };
 		const figure = (x, curves, isWoman) => `<g transform="translate(${x} 0)">${isWoman ? `<path d="${hair.woman}" fill="var(--button)"/>` : ''}<path d="${outline(curves)}" fill="url(#ctBody)"/>${isWoman ? '' : `<path d="${hair.man}" fill="var(--button)"/>`}${organs(isWoman)}</g>`;
 		return '<defs><linearGradient id="ctBody" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="402"><stop offset=".86" stop-color="var(--rod)"/><stop offset="1" stop-color="var(--rod)" stop-opacity="0"/></linearGradient></defs>' +
 			figure(man, MAN, false) + figure(woman, WOMAN, true) + labels;
