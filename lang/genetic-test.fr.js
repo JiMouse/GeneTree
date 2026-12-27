@@ -116,7 +116,7 @@ GENETIC_TEST_TEXT.fr = {
 	// une carte : [titre, ce que ça veut dire, pour moi, pour ma famille]
 	results: {
 		me: 'Pour moi', meOrChild: 'Pour moi ou mon enfant', family: 'Pour ma famille',
-		titles: { onco: 'Trois réponses possibles', family: 'Une réponse claire, et le droit de ne pas savoir', rare: 'Trois réponses possibles' },
+		titles: { onco: 'Trois résultats possibles', family: 'Une réponse claire, et le droit de ne pas savoir', rare: 'Trois résultats possibles' },
 		onco: {
 			found: ['Une variation responsable est trouvée', "Elle augmente le risque de certains cancers.", 'Un suivi adapté vous est proposé, et parfois des mesures de prévention ou un traitement.', 'Vos proches peuvent faire un test ciblé.'],
 			none: ["Aucune variation responsable n'est identifiée", "Cela n'exclut pas tout à fait une prédisposition.", 'Votre suivi dépend de votre histoire personnelle et familiale.', 'Pas de test ciblé possible. Une surveillance peut quand même leur être conseillée.'],
