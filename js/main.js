@@ -680,6 +680,26 @@ function canriskCancers(p) {
     return affected;
 }
 
+// A disease typed, pasted or read in a file: the key of the cancer of the list when it is only its name ("Cancer du sein",
+// "K sein" -> "cancer_sein"), in the language of the page; anything else as it is. Without it, the cancer was in the
+// clinical history but not in the CanRisk file.
+function diseaseCell(value) {
+    if (typeof value !== 'string' || value.trim() === '') return value;
+    var words = function (s) { return String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[_\s]+/g, ' ').replace(/[’]/g, "'").trim(); };
+    var names = (typeof dicoD === 'function' ? dicoD() : {}), t = words(value), k;
+    for (k in names) if (words(k) === t || words(names[k]) === t) return k;
+    var id = window.cancerIdOf ? cancerIdOf(value) : null;
+    return id && window.cancerKeyPairs[id] ? window.cancerKeyPairs[id][window.GT_LANG === 'eng' ? 1 : 0] : value;
+}
+
+// The diseases of the drawing's data that look like a cancer used by CanRisk but are not one of the list ("cancer sein
+// droit"): the CanRisk file does not hold them. Returns their names.
+function canriskCancersUnread(p) {
+    if (!window.canriskCancerIn) return [];
+    return Object.keys(p).filter(isDiagnosisKey).map(function (k) { return k.replace(/_diagnosis_age$/, ''); })
+        .filter(function (d) { return !(d in cancers_canrisk) && canriskCancerIn(d); });
+}
+
 // BOADICEA / CanRisk check: every family member with a cancer used by CanRisk (breast,
 // contralateral breast, ovary, prostate, pancreas; other cancers are not checked) needs
 // a valid age: an age and a year of birth that agree with each other, and no age at
@@ -1328,7 +1348,10 @@ function familyInLanguage(rows, diseases, from, to, oldTexts) {
 // not a breast cancer for the page in English, and CanRisk was given a family without cancer.
 function rowsInPageLanguage(rows) {
     var to = window.GT_LANG === 'eng' ? 'eng' : 'fr';
-    return familyInLanguage(rows, [], to === 'eng' ? 'fr' : 'eng', to, {}).rows;
+    return familyInLanguage(rows, [], to === 'eng' ? 'fr' : 'eng', to, {}).rows.map(function (r) {
+        ['Disease1', 'Disease2', 'Disease3'].forEach(function (c) { if (r[c]) r[c] = diseaseCell(r[c]); });
+        return r;
+    });
 }
 function coloursInPageLanguage(colours) {
     var to = window.GT_LANG === 'eng' ? 1 : 0, pairs = $.extend({}, window.cancerKeyPairs || {}, window.gtNeurodev ? gtNeurodev.keyPairs() : {}), out = {};

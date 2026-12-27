@@ -4032,9 +4032,44 @@
         return { rows: obj, lines: lines, unhandled: unhandled };
     }
 
+    // A disease cell or field holding only the name of a cancer of the list: "Cancer du sein", "K sein", "cancer ovaire",
+    // "Breast cancer" -> its id ("breast"). null for anything more ("cancer du sein droit"): kept as written.
+    var CANCER_NAMES = {
+        breast: 'seins?|mammaire', ovary: 'ovaires?|ovarien', prostate: 'prostate|prostatique', pancreas: 'pancreas|pancreatique',
+        colon: 'colon|colique', stomach: 'estomac|gastrique', lung: 'poumons?|pulmonaire|bronchique', uterus: 'uterus|uterin', kidney: 'reins?|renal',
+        liver: 'foie|hepatique', orl: 'orl'
+    }, CANCER_NAMES_EN = {
+        breast: 'breast', ovary: 'ovarian|ovary', prostate: 'prostate', pancreas: 'pancreatic|pancreas', colon: 'colon', stomach: 'stomach|gastric',
+        lung: 'lung', uterus: 'uterus|uterine', kidney: 'kidney|renal', liver: 'liver'
+    };
+    function cancerIdOf(text) {
+        var t = cancerWords(text), id;
+        for (id in CANCER_NAMES)
+            if (new RegExp('^(?:cancers?|k|ca\\.?|neo|neoplasie)\\s+(?:(?:du|de la|de l\\s*|de|des|d\\s*)\\s*)?(?:' + CANCER_NAMES[id] + ')$').test(t)) return id;
+        for (id in CANCER_NAMES_EN)
+            if (new RegExp('^(?:' + CANCER_NAMES_EN[id] + ')\\s+(?:cancer|ca)$|^cancer of the (?:' + CANCER_NAMES_EN[id] + ')$').test(t)) return id;
+        return null;
+    }
+    // The cancer used by CanRisk that a disease written in words seems to be ("cancer sein droit", "carcinome mammaire"),
+    // for a warning only. null for a metastasis, a surgery, another organ.
+    function canriskCancerIn(text) {
+        var t = cancerWords(text), alone = cancerIdOf('cancer ' + t);      // "sein" alone in a column of diseases
+        if (alone) return /^(?:breast|ovary|prostate|pancreas)$/.test(alone) ? alone : null;
+        if (!/\b(?:cancers?|k|ca|neo|neoplasies?|carcinomes?|adenocarcinomes?|adk|tumeurs? malignes?|carcinomas?|adenocarcinomas?|cci[st]?)\b/.test(t) || /\b(?:metasta\w*|meta|pas de|sans|no)\b/.test(t)) return null;
+        for (var i = 0; i < ORGANS.length; i++)
+            if (ORGANS[i].re.test(t)) return /^(?:breast|ovary|prostate|pancreas)$/.test(ORGANS[i].id || '') ? ORGANS[i].id : null;
+        return null;
+    }
+    function cancerWords(text) {
+        return String(text === undefined || text === null ? '' : text).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+            .replace(/[_'’\s]+/g, ' ').trim();
+    }
+
+    root.cancerIdOf = cancerIdOf;
+    root.canriskCancerIn = canriskCancerIn;
     root.parseFamilyText = parseFamilyText;
     root.planFamilyText = planFamilyText;
     root.textFamilyUpdated = UPDATED;
     root.cancerKeyPairs = CANCER_KEYS;     // {breast: ['cancer_sein', 'breast_cancer'], ...}: French, English
-    if (typeof module !== 'undefined' && module.exports) module.exports = { parseFamilyText: parseFamilyText, planFamilyText: planFamilyText, updated: UPDATED };
+    if (typeof module !== 'undefined' && module.exports) module.exports = { parseFamilyText: parseFamilyText, planFamilyText: planFamilyText, cancerIdOf: cancerIdOf, canriskCancerIn: canriskCancerIn, updated: UPDATED };
 })(typeof window !== 'undefined' ? window : this);

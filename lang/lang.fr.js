@@ -562,6 +562,8 @@ var lang = {
     demo_comment:"Famille fictive",
     barPrivacyText:"Aucune donnée envoyée",
     canrisk_saved:"Fichier CanRisk enregistré.",
+    canrisk_colon:" : ",
+    canrisk_cancer_unread:"Attention : ces cancers ne sont pas dans le fichier. CanRisk ne lit que ceux de la liste ; choisissez-y le cancer et mettez les détails en commentaire :",
     canrisk_index_missing:"L'âge ou l'année de naissance du cas index manque : CanRisk les demande avant tout calcul.",
     canrisk_left_out:"Personnes laissées de côté, car CanRisk n'accepte que des hommes et des femmes ayant un lien biologique avec le cas index :",
     print_blocked:"Le navigateur a bloqué la fenêtre d'impression. Autorisez les fenêtres pour ce site, puis recommencez.",

@@ -446,6 +446,12 @@ $(document).ready(function(){
         clearTimeout(drawTimer);
         drawTimer = setTimeout(function () { if (window.drawPatientPedigree) drawPatientPedigree(); }, 300);
     }
+    // a download asked for just after an answer: the family drawn with it first (the last answer was not in the file)
+    document.addEventListener('click', function (e) {
+        if (!e.target.closest || !e.target.closest('#exportPatientFile, #png_download')) return;
+        clearTimeout(drawTimer);
+        if (window.drawPatientPedigree) drawPatientPedigree();
+    }, true);
     [hotCancer].concat(allRelatives()).forEach(function (t) { t.addHook('afterChange', schedulePedigree); });
     $('#questionnaire_col').on('change input', 'input, textarea, select', schedulePedigree);
     $(window).on('resize', schedulePedigree);

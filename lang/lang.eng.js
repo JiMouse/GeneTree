@@ -558,6 +558,8 @@ var lang = {
     demo_comment:"Fictional family",
     barPrivacyText:"No data sent",
     canrisk_saved:"CanRisk file saved.",
+    canrisk_colon:": ",
+    canrisk_cancer_unread:"Warning: these cancers are not in the file. CanRisk only reads those of the list; choose the cancer there and put the details in the comment:",
     canrisk_index_missing:"The age or the year of birth of the index case is missing: CanRisk needs both before it computes anything.",
     canrisk_left_out:"These people were left out, because CanRisk only takes men and women biologically related to the index case:",
     print_blocked:"The browser blocked the print window. Allow pop-up windows for this site, then try again.",

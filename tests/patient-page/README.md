@@ -12,7 +12,7 @@ The tests drive the patient interface (`docs/patient.html`) in a real browser, t
 
 ## 3. Live pedigree (`live.js`)
 
-14 tests: the pedigree is drawn at load and follows the answers without any button, every relative is joined to his/her parents (also in the file opened in the tool), it is drawn as in the tool (names under the symbols, no text on a line), the legend of the diseases is under it, no alert while typing, it is a preview (no editing buttons), a whole family fits in the drawing, on a wide screen the page takes the whole width and the pedigree column (with its buttons) fits the screen, at the top and while scrolling, on a phone it is below with a "Voir l'arbre" button, and a single file, the GeneTree file, is downloaded, named after the patient (accents removed).
+15 tests: the pedigree is drawn at load and follows the answers without any button, every relative is joined to his/her parents (also in the file opened in the tool), it is drawn as in the tool (names under the symbols, no text on a line), the legend of the diseases is under it, no alert while typing, it is a preview (no editing buttons), a whole family fits in the drawing, on a wide screen the page takes the whole width and the pedigree column (with its buttons) fits the screen, at the top and while scrolling, on a phone it is below with a "Voir l'arbre" button, and a single file, the GeneTree file, is downloaded, named after the patient (accents removed), with the last answer even when the download is asked for at once.
 
 ## 4. Information for the patient (`genetic_test.js`)
 

@@ -355,17 +355,67 @@ $(document).ready(function(){
 
     //on 'OK' click, add other value
     $(document).on("click","#validOtherCancer", function() {
-        cancerType = $('#other_cancer').val();
-        updateDiseasecol(hotSelectedTable, selectedRow, selectedColumn, cancerType);
+        cancerType = $('#other_cancer').val().trim();
+        if (cancerType === '') { dialogCancerList.dialog( "close" ); return; }   // nothing typed: the cell unchanged
+        updateDiseasecol(hotSelectedTable, selectedRow, selectedColumn, siteTyped(cancerType));
         dialogCancerList.dialog( "close" );
     });
+    // "Localisation du cancer": "sein" alone is the cancer of the list
+    function siteTyped(text) {
+        let onco = document.getElementById('myCheckOnco');
+        return onco && onco.checked && window.cancerIdOf && cancerIdOf('cancer ' + text) ? 'cancer ' + text : text;
+    }
 
-    //if press enter on other input field
-    $(document).on("keydown", "input[id='other_cancer']", function search(e) {
-        if(e.keyCode == 13) {
+    // The list opens as soon as a disease cell is selected: what is typed then is the disease, as in any other cell. The
+    // focus is in "Autre" (with a mouse; on a touch screen its keyboard would hide the list). It was on the first cancer:
+    // the first letters were lost, and the space bar chose "Cancer du sein".
+    // Enter and Tab: what is typed is written (nothing typed: the cell unchanged), then the cell below / beside.
+    // Arrows: from one cancer to the next, without choosing; Space or Enter chooses.
+    function leaveList(typed, dRow, dCol) {
+        dialogCancerList.dialog("close");
+        if (typed) hotSelectedTable.setDataAtRowProp(selectedRow, selectedColumn, siteTyped(typed));
+        let columns = hotSelectedTable.settings.columns.map(function (c) { return c.data; });
+        let row = Math.max(0, Math.min(hotSelectedTable.countRows() - 1, selectedRow + dRow));
+        hotSelectedTable.selectCell(row, columns[Math.max(0, columns.indexOf(selectedColumn) + dCol)]);
+        if (!dialogCancerList.dialog("isOpen")) hotSelectedTable._focus();
+    }
+    dialogCancerList.on("keydown", function (e) {
+        let field = document.getElementById('other_cancer'), inField = e.target === field;
+        let radios = dialogCancerList.find('input[name="cancerListradio"]').get(), at = radios.indexOf(e.target);
+        // copy, cut, undo, redo: those of the table while nothing is typed
+        if ((e.ctrlKey || e.metaKey) && !e.altKey && /^[cxzy]$/i.test(e.key) && !field.value) {
+            dialogCancerList.dialog("close");
+            hotSelectedTable._focus();
+            hotSelectedTable._gridKey(e.originalEvent);
+        } else if (e.key === 'Enter' && (inField || at >= 0)) {
             e.preventDefault();
-           $("#validOtherCancer").click();
+            if (at >= 0) radios[at].click();
+            else if (field.value.trim()) leaveList(field.value.trim(), 0, 1);
+            else leaveList('', 1, 0);
+        } else if (e.key === 'Tab' && inField) {
+            e.preventDefault(); e.stopPropagation();
+            leaveList(field.value.trim(), 0, e.shiftKey ? -1 : 1);
+        } else if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && (inField || at >= 0) && radios.length) {
+            e.preventDefault();
+            let step = e.key === 'ArrowDown' ? 1 : -1;
+            radios[at < 0 ? (step > 0 ? 0 : radios.length - 1) : (at + step + radios.length) % radios.length].focus();
+        } else if (inField && !field.value && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+            e.preventDefault();
+            leaveList('', 0, e.key === 'ArrowLeft' ? -1 : 1);
+        } else if (inField && !field.value && e.key === 'Delete') {
+            $('#removeDisease').click();
+        } else if (at >= 0 && e.key.length === 1 && e.key !== ' ' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+            field.focus();      // a letter typed on the list goes in "Autre"
         }
+    });
+
+    // cells pasted from Excel: in the table, from the selected cell
+    dialogCancerList.on("paste", function (e) {
+        let field = document.getElementById('other_cancer'), clip = e.originalEvent.clipboardData;
+        if (!clip || (e.target === field && field.value) || !clip.getData('text/plain')) return;
+        hotSelectedTable._paste(e.originalEvent);
+        dialogCancerList.dialog("close");       // the cells pasted, selected, open it again
+        hotSelectedTable._focus();
     });
 
     //remove the disease of the selected cell, with its age at diagnosis (one undo step)
@@ -427,7 +477,7 @@ $(document).ready(function(){
                 + "<div class='row'>"
                 +       "<div class='form-check col-md-8'>"
                 +            "<label class='form-check-label font-normal'>"
-                +               "<input type='text' id='other_cancer' autocomplete='off' class='form-control'"  
+                +               "<input type='text' id='other_cancer' autocomplete='off' class='form-control'"
                 +						"aria-invalid='false' placeholder='" + esc(lang.disease_list_other) + "'>"
                 +            "</label>"
                 +        "</div>"
@@ -451,6 +501,7 @@ $(document).ready(function(){
         
                 dialogCancerList.html(removeButton + html_cancerListDialog);
                 dialogCancerList.dialog('open');
+                if (!(window.matchMedia && matchMedia('(pointer: coarse)').matches)) $('#other_cancer').trigger('focus');
             }
             preventScrolling.value = true;
         }

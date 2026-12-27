@@ -232,16 +232,30 @@
 
 	// the values of a person changed elsewhere (table, "Fiche détaillée") or by a button of the editor (a genetic test, a
 	// disease…): shown again in the open editor, made again where it was scrolled to
-	gtNodes.refreshEditor = function(opts, name) {
+	// typing: the field being typed in keeps the focus and what is typed, saved when it is left (the table drawn meanwhile)
+	gtNodes.refreshEditor = function(opts, name, typing) {
 		var $ed = $('#node_properties');
 		if (!$ed.hasClass('ui-dialog-content') || !$ed.dialog('isOpen')) return;
 		var g = $('#' + opts.targetDiv + ' .diagram > g').filter(function () {
 			return this.__data__ && this.__data__.data && String(this.__data__.data.name) === String(name);
 		}).get(0);
 		if (!g) { $ed.dialog('close'); return; }
+		var field = document.activeElement;
+		typing = typing && field && field.id && $.contains($ed.get(0), field) && /^(?:text|number|textarea)$/.test(field.type) ? field.id : null;
+		var typed = typing && field.value !== field.defaultValue ? field.value : null;
 		var top = $ed.scrollTop();
 		openEditDialog(opts, g.__data__);
 		$ed.scrollTop(top);
+		if (typing && document.getElementById(typing)) {
+			field = document.getElementById(typing);
+			field.focus({preventScroll: true});
+			if (typed !== null) {
+				var changed = false;
+				field.value = typed;
+				if (field.setSelectionRange && field.type !== 'number') field.setSelectionRange(typed.length, typed.length);
+				$(field).trigger('input').one('change', function () { changed = true; }).one('blur', function () { if (!changed) $(field).trigger('change'); });
+			}
+		}
 	};
 
 	// the buttons CanRisk and NeuroDev, each hidden with its tab in the menu "Affichage"
@@ -342,9 +356,9 @@
 		     "<input class='nm-input' type='text' id='id_dbirth' name='dbirth' placeholder='" + esc(lang.ed_dbirth_hint) + "' value='" + esc(p.dbirth) + "'></label>";
 		h += "<div class='nm-grid2'>" +
 		     "<label class='nm-field'><span id='id_age_label'>" + esc(String(p.status) === '1' ? lang.ed_age_death : lang.age) + "</span>" +
-		     "<input class='nm-input' type='number' id='id_age' min='0' max='2100' name='age' value='" + esc(p.age) + "'></label>" +
+		     "<input class='nm-input' type='" + (isNumber(p.age) ? "number" : "text") + "' id='id_age' min='0' max='2100' name='age' value='" + esc(p.age) + "'></label>" +
 		     "<label class='nm-field'><span>" + esc(lang.yob) + "</span>" +
-		     "<input class='nm-input' type='number' id='id_yob' min='1900' max='2050' name='yob' value='" + esc(p.yob) + "'></label>" +
+		     "<input class='nm-input' type='" + (isNumber(p.yob) ? "number" : "text") + "' id='id_yob' min='1900' max='2050' name='yob' value='" + esc(p.yob) + "'></label>" +
 		     "</div>";
 		h += "<div class='nm-warn' id='id_identity_warn' role='alert' style='display:none'></div>";
 
@@ -403,8 +417,9 @@
 			     dot(v, name) +
 			     "<span>" + esc(name) + "</span>" +
 			     "<input class='nm-input' id='id_" + esc(v.type) + "_diagnosis_age_0' max='2100' min='0' name='" + esc(v.type) + "_diagnosis_age_0' type='" +
-			     // the same disease twice ("56, 62") does not fit a number field
-			     (filled && String(diagnosis_age).indexOf(',') >= 0 ? "text" : "number") + "' value='" + esc(filled ? diagnosis_age : "") + "'" +
+			     // the same disease twice ("56, 62") or an age in words ("vers 50") does not fit a number field: it would
+			     // look empty, and the disease was erased when the editor saved
+			     (filled && !isNumber(diagnosis_age) ? "text" : "number") + "' value='" + esc(filled ? diagnosis_age : "") + "'" +
 			     (noage ? " data-noage='1' placeholder='?'" : "") + ">" +
 			     // a disease of the person, with or without an age: taken off in one click
 			     (mine ? "<button type='button' class='gt-icon-btn nm-dx-del' data-type='" + esc(v.type) + "'" +
@@ -929,6 +944,9 @@
 		return out;
 	};
 
+	// a value that a number field can show ("" included)
+	function isNumber(v) { return v === undefined || v === null || /^\s*(?:-?\d+(?:\.\d+)?)?\s*$/.test(String(v)); }
+
 	// ---------- diseases typed in the editor ----------
 
 	function plain(s) {
@@ -1013,7 +1031,8 @@
 			window.gtNeurodev ? [].concat.apply([], Object.keys(gtNeurodev.keyPairs()).map(function (f) { return gtNeurodev.keyPairs()[f]; })) : []);
 		for (var i = 0; i < known.length; i++)
 			if (plain(known[i]) === t || (names[known[i]] && plain(names[known[i]]) === t)) return known[i];
-		return null;
+		var cell = typeof diseaseCell === 'function' ? diseaseCell(String(text)) : text;		// "K sein", as in the table
+		return cell !== String(text) ? cell : null;
 	};
 
 	// the diseases written for someone of the family ("<key>_diagnosis_age")
