@@ -385,7 +385,7 @@
 		// diseases first, then the others of the legend
 		var exclude = ["children", "name", "parent_node", "top_level", "id", "noparents",
 			           "level", "age", "sex", "status", "display_name", "mother", "father",
-			           "yob", "mztwin", "dztwin", "famid", "civil_name", "last_name", "first_name", "dbirth", "comment", "pregnancy", "death_cause"];
+			           "yob", "mztwin", "dztwin", "famid", "civil_name", "last_name", "first_name", "dbirth", "comment", "death_cause"];
 		h += "<div class='nm-section'>" + esc(lang.ed_diseases) + "</div>";
 		// fields without a name: neither read by personForm.read nor saved by the change of a field (see below)
 		h += "<div class='nm-dx-add'>" +
@@ -431,12 +431,12 @@
 		h += "<div class='nm-warn' id='id_dx_warn' role='alert' style='display:none'></div>";
 
 		// pregnancy and adoption: chips
-		var switches = ["adopted_in", "adopted_out", "miscarriage", "stillbirth", "termination", "ectopic"];
+		var switches = ["adopted_in", "adopted_out", "miscarriage", "stillbirth", "termination", "ectopic", "ongoing", "only_child"];
 		h += "<div class='nm-section'>" + esc(lang.ed_pregnancy) + "</div><div class='nm-chips'>";
 		for(var iswitch=0; iswitch<switches.length; iswitch++){
 			var attr = switches[iswitch];
 			h += "<label class='nm-chip'><input type='checkbox' id='id_" + attr + "' name='" + attr + "' value='0'" +
-			     (p[attr] ? " checked" : "") + "><span>" + esc(switches_fr[iswitch]) + "</span></label>";
+			     ((attr === 'ongoing' ? family.isPregnancy(gtHistory.current(opts) || opts.dataset || [], p) : p[attr]) ? " checked" : "") + "><span>" + esc(switches_fr[iswitch]) + "</span></label>";
 		}
 		h += "</div>";
 
@@ -541,7 +541,7 @@
 		// other details (those of a file, without a field above). Not the fields of the CanRisk form, shown there in words
 		// rather than as codes, nor the Option column, which only the table uses: their values are kept (personForm.read)
 		$.merge(exclude, CANRISK_FORM);
-		exclude.push('Option');
+		exclude.push('Option', 'ongoing', 'only_child', 'Year1');
 		var other = "";
 		$.each(p, function(k, v) {
 			// a genetic test ({type, result}) has its own box: shown as text here, it would be overwritten
@@ -616,6 +616,15 @@
 				gtNodes.refreshEditor(opts, rows[i].IndivID);
 			}, function () { box.checked = false; });
 		});
+		// "Grossesse en cours": of unknown sex, not a loss; a boy or a girl is no longer one
+		$('#id_ongoing').on('change', function () {
+			if (!this.checked) return;
+			if (family.childrenOf(gtHistory.current(opts) || [], p.name).length) { this.checked = false; return; }
+			$('#id_sex input').prop('checked', false).filter('[value="U"]').prop('checked', true);
+			$('#id_miscarriage, #id_stillbirth, #id_termination, #id_ectopic').prop('checked', false);
+		});
+		$('#id_miscarriage, #id_stillbirth, #id_termination, #id_ectopic').on('change', function () { if (this.checked) $('#id_ongoing').prop('checked', false); });
+		$('#id_sex input').on('change', function () { if (this.value !== 'U') $('#id_ongoing').prop('checked', false); });
 		// the sex of someone who has children: the partner and the children follow after the same question as in
 		// the table (the family could not be drawn otherwise). Returns true when it is dealt with here.
 		function changeSex(sex) {
@@ -672,7 +681,13 @@
 				else if (death < yob || death - yob > 120 || death > new Date().getFullYear()) { bad = true; warn.push(lang.ed_death_year_bad); }
 				else $('#id_age').val(death - yob);
 			}
+			// neither an age nor a year of birth: said, and not saved
+			$('#id_age').val(ageCell($('#id_age').val()));
+			if (!bad && isBadAge($('#id_age').val())) { bad = true; warn.push(lang.ui_v_age); }
 			$('#id_age').data('invalid', bad);
+			var badYob = isBadBirthCell($('#id_yob').val());
+			if (badYob) warn.push(lang.ui_v_yob);
+			$('#id_yob').data('invalid', badYob);
 			$('#id_identity_warn').text(warn.join(' ')).toggle(warn.length > 0);
 		}
 		// the year of a diagnosis ("2021"): the age is worked out from the year of birth, as in the table. When it cannot

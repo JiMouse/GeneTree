@@ -1,6 +1,6 @@
 # Résultats du corpus texte libre
 
-`js/text-family.js` du 2026-12-23. 297/297 textes justes · personnes 2201/2201 (100 %) · détails 2720/2720 (100 %) · en trop 0 · signalés 75/75.
+`js/text-family.js` du 2026-12-27. 298/298 textes justes · personnes 2209/2209 (100 %) · détails 2749/2749 (100 %) · en trop 0 · signalés 77/77.
 
 | Texte | | Personnes | Détails | En trop | Signalés |
 |---|---|---|---|---|---|
@@ -20,7 +20,7 @@
 | 103-descendants | OK | 5/5 | 7/7 | 0 |  |
 | 104-pregnancies | OK | 5/5 | 3/3 | 0 |  |
 | 105-rare-disease | OK | 7/7 | 9/9 | 0 | 1/1 |
-| 106-en-consultation-hboc | OK | 12/12 | 14/14 | 0 |  |
+| 106-en-consultation-hboc | OK | 12/12 | 15/15 | 0 |  |
 | 107-en-phone-brca-abbrev | OK | 9/9 | 10/10 | 0 |  |
 | 108-en-gp-colon | OK | 9/9 | 13/13 | 0 |  |
 | 109-en-pdf-brca1 | OK | 8/8 | 14/14 | 0 |  |
@@ -55,7 +55,7 @@
 | 135-en-phone-tall-stature | OK | 6/6 | 8/8 | 0 |  |
 | 136-en-fragile-x | OK | 6/6 | 10/10 | 0 |  |
 | 137-en-pdf-half-sister | OK | 5/5 | 9/9 | 0 |  |
-| 138-en-paternal-half-siblings | OK | 5/5 | 8/8 | 0 |  |
+| 138-en-paternal-half-siblings | OK | 5/5 | 9/9 | 0 |  |
 | 139-en-phone-ck-elevated | OK | 8/8 | 10/10 | 0 |  |
 | 14-anglais | OK | 9/9 | 7/7 | 0 | 1/1 |
 | 140-en-epilepsy-family | OK | 9/9 | 10/10 | 0 |  |
@@ -112,14 +112,14 @@
 | 187-en-sma-carrier-couple | OK | 4/4 | 7/7 | 0 |  |
 | 188-en-email-colleague | OK | 4/4 | 7/7 | 0 |  |
 | 189-en-developmental-school | OK | 6/6 | 11/11 | 0 |  |
-| 19-histoire-longue-mixte | OK | 13/13 | 16/16 | 0 |  |
+| 19-histoire-longue-mixte | OK | 13/13 | 17/17 | 0 |  |
 | 190-en-negated-family | OK | 6/6 | 9/9 | 0 |  |
 | 191-en-uk-letter-first-names | OK | 8/8 | 12/12 | 0 |  |
 | 192-en-dictation-comma-less | OK | 6/6 | 9/9 | 0 |  |
 | 193-en-patient-message | OK | 9/9 | 11/11 | 0 |  |
 | 194-en-table-commas | OK | 7/7 | 9/9 | 0 |  |
 | 195-en-great-aunts | OK | 10/10 | 9/9 | 0 |  |
-| 196-en-mother-sibship | OK | 9/9 | 5/5 | 0 |  |
+| 196-en-mother-sibship | OK | 9/9 | 6/6 | 0 |  |
 | 197-en-year-only | OK | 6/6 | 10/10 | 0 |  |
 | 198-en-step-half-family | OK | 6/6 | 8/8 | 0 |  |
 | 199-en-typos-quick | OK | 8/8 | 8/8 | 0 |  |
@@ -171,7 +171,7 @@
 | 240-en-melanoma-informal | OK | 6/6 | 9/9 | 0 |  |
 | 241-en-letter-pancreas | OK | 8/8 | 12/12 | 0 |  |
 | 242-en-gp-letter-man | OK | 9/9 | 8/8 | 0 |  |
-| 243-en-dictation-breast | OK | 8/8 | 8/8 | 0 |  |
+| 243-en-dictation-breast | OK | 8/8 | 9/9 | 0 |  |
 | 244-en-patient-email | OK | 8/8 | 10/10 | 0 |  |
 | 245-en-table-tabs-uk | OK | 6/6 | 9/9 | 0 |  |
 | 246-en-neuro-fshd | OK | 7/7 | 10/10 | 0 |  |
@@ -229,8 +229,9 @@
 | 294-en-pmc3-hocm-list | OK | 6/6 | 5/5 | 0 |  |
 | 295-en-pmc3-retinoblastoma | OK | 5/5 | 8/8 | 0 |  |
 | 296-en-pmc3-myotonic-anticipation | OK | 4/4 | 5/5 | 0 | 1/1 |
-| 297-oncogenetique-pere-de-et-deux-seins | OK | 15/15 | 23/23 | 0 |  |
-| 298-tante-et-sa-fille | OK | 18/18 | 19/19 | 0 |  |
+| 297-oncogenetique-pere-de-et-deux-seins | OK | 15/15 | 24/24 | 0 |  |
+| 298-fratrie-de-qui-porteuse-recepteurs | OK | 8/8 | 13/13 | 0 | 2/2 |
+| 299-tante-et-sa-fille | OK | 18/18 | 19/19 | 0 |  |
 | 30-petits-enfants-ambigu | OK | 4/4 | 0/0 | 0 | 1/1 |
 | 31-unions-du-cas-index | OK | 5/5 | 6/6 | 0 |  |
 | 32-monsieur-en-milieu-de-texte | OK | 4/4 | 6/6 | 0 |  |
@@ -262,7 +263,7 @@
 | 58-anglais-cousins | OK | 7/7 | 1/1 | 0 | 1/1 |
 | 59-jumelle-de-la-mere-beau-pere | OK | 4/4 | 3/3 | 0 | 1/1 |
 | 60-dpi-branches-tirets | OK | 6/6 | 4/4 | 0 |  |
-| 61-oncogenetique-structure | OK | 16/16 | 20/20 | 0 |  |
+| 61-oncogenetique-structure | OK | 16/16 | 21/21 | 0 |  |
 | 62-mail-confrere-telegraphique | OK | 13/13 | 18/18 | 0 |  |
 | 63-note-coordination-grossesses-jumeaux | OK | 11/11 | 16/16 | 0 | 1/1 |
 | 64-neurogenetique-dominante | OK | 13/13 | 16/16 | 0 |  |
@@ -283,17 +284,17 @@
 | 79-entete-de-formulaire | OK | 5/5 | 8/8 | 0 |  |
 | 80-atcd-cousine-sans-branche | OK | 4/4 | 5/5 | 0 | 2/2 |
 | 81-atcd-cousine-maternelle | OK | 8/8 | 10/10 | 0 |  |
-| 82-courrier-colle-sans-retours | OK | 21/21 | 24/24 | 0 |  |
-| 83-courrier-colle-entete-court | OK | 15/15 | 23/23 | 0 |  |
-| 84-courrier-colle-mots-accoles | OK | 13/13 | 28/28 | 0 |  |
-| 85-courrier-word-pere-des-enfants | OK | 13/13 | 28/28 | 0 |  |
-| 86-courrier-colle-tirets-parentheses | OK | 26/26 | 36/36 | 0 |  |
-| 87-courrier-colle-mutation-tumorale | OK | 19/19 | 28/28 | 0 |  |
+| 82-courrier-colle-sans-retours | OK | 21/21 | 25/25 | 0 |  |
+| 83-courrier-colle-entete-court | OK | 15/15 | 24/24 | 0 |  |
+| 84-courrier-colle-mots-accoles | OK | 13/13 | 30/30 | 0 |  |
+| 85-courrier-word-pere-des-enfants | OK | 13/13 | 29/29 | 0 |  |
+| 86-courrier-colle-tirets-parentheses | OK | 26/26 | 37/37 | 0 |  |
+| 87-courrier-colle-mutation-tumorale | OK | 19/19 | 29/29 | 0 |  |
 | 88-courrier-word-mutation-tumorale | OK | 19/19 | 28/28 | 0 |  |
 | 89-courrier-colle-homme-colon | OK | 14/14 | 26/26 | 0 |  |
-| 90-courrier-colle-mere-d-abord | OK | 15/15 | 21/21 | 0 |  |
+| 90-courrier-colle-mere-d-abord | OK | 15/15 | 22/22 | 0 |  |
 | 91-courrier-word-grands-oncles | OK | 13/13 | 23/23 | 0 |  |
-| 92-date-intervention-seule | OK | 3/3 | 7/7 | 0 |  |
+| 92-date-intervention-seule | OK | 3/3 | 8/8 | 0 |  |
 | 93-diagnostic-et-chirurgies | OK | 2/2 | 6/6 | 0 |  |
 | 94-interventions-sans-rapport | OK | 2/2 | 6/6 | 0 |  |
 | 95-homme-opere-hors-sujet | OK | 2/2 | 5/5 | 0 |  |

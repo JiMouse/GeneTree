@@ -237,10 +237,10 @@ test('"Décédé(e)" ticked after the year of birth: the age of today is not sen
   expect(r[0].Yob === 1950 && !r[0].Age && r[1].Age === 70 && !r[1].Yob, JSON.stringify(r.map(x => [x.Age, x.Yob])));
 });
 
-test('the year of a diagnosis without the year of birth is sent in the comment; "92 ans" is an age', 'fr', async (page) => {
+test('the year of a diagnosis without the year of birth is sent as a year, for each cancer; "92 ans" is an age', 'fr', async (page) => {
   await addRelatives(page, 'siblings', [{ sex: 'F', d1: 'cancer_ovaire', a1: '2001', d2: 'cancer_sein', a2: '2010' }, { age: '92 ans' }]);
-  const p = await pedigree(page), a = p.find(r => r.Name === 'Sœur 1'), b = p.find(r => r.Sex === 'U');
-  expect(a.comment === "cancer de l'ovaire : diagnostic en 2001, cancer du sein : diagnostic en 2010" && a.Age1 === undefined, JSON.stringify(a));
+  const p = await pedigree(page), a = p.find(r => r.Name === 'Sœur 1'), b = p.find(r => r.Sex === 'U' && !r.proband);
+  expect(a.Age1 === 2001 && a.Age2 === 2010 && !a.comment, JSON.stringify(a));
   expect(b.Age === 92 && b.Yob === 2026 - 92, JSON.stringify(b));
 });
 

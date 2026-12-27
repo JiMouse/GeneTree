@@ -168,6 +168,10 @@ Les attendus du corpus suivent ces règles.
 - **D41. Deux conjoints présentés ensemble, chacun avec sa famille** (« Peter's brother… Laura's uncle… Peter and Laura met… ») : le premier nommé est le cas index ; la famille de l'autre est signalée. D29 reste la règle quand une grossesse est racontée. Confirmé le 23/12/2026.
 - **D42. Personne de la famille sans lien écrit** (« One individual presented with… This individual died at 44 ») : signalée, jamais donnée au cas index. Confirmé le 23/12/2026.
 - **D43. Anomalies d'un enfant mort-né** (« stillbirth at 28 weeks with multiple congenital anomalies ») : en commentaire de la ligne MFIU, comme D33 pour une IMG. Confirmé le 23/12/2026.
+- **D44. Frère ou sœur de qui ?** (« sa grand-mère a eu un cancer du sein et sa sœur un cancer de l'ovaire », « son père a eu un cancer du côlon et ses deux frères aussi ») : la phrase ne dit pas si c'est la sœur du cas index ou de la personne citée juste avant. Signalé, personne d'ajouté. Pas après un frère ou une sœur du cas index, ni dans « sa mère et sa sœur ont eu… ». Décidé le 27/12/2026.
+- **D45. Porteur sans gène** (« sa tante est porteuse », « n'est pas porteur du variant familial ») : le gène nommé dans le texte, s'il n'y en a qu'un ; sinon les mots vont en commentaire et le passage est signalé. 27/12/2026, à confirmer.
+- **D46. Récepteurs d'une tumeur du sein** (« triple négatif », « RH+ HER2- », « RO 90 % », « ER-positive ») : dans les champs des récepteurs (CanRisk), montrés dans l'aperçu. HER2 2+ n'est pas saisi. « RH+ » sans cancer du sein est un groupe sanguin. 27/12/2026, à confirmer.
+- **D47. Enfant unique** (« fille unique », « ni frère ni sœur ») : la case de la fiche, écrite dans l'histoire clinique. « Elle n'a pas de sœur » n'ajoute personne. 27/12/2026, à confirmer.
 - **D5. Facteurs de risque** (« fumeur », « (tabac) ») : pas encore décidé ; aucun attendu ne les compte.
 
 ## 8. Passages
@@ -678,11 +682,21 @@ L'année du diagnostic écrite dans le courrier est gardée (`<maladie>_diagnosi
 
 Mesure : 296/296 textes justes. Non-régression : 5 049 textes et phrases du dépôt, en français et en anglais, comparés à master ; deux seulement changent, tous deux sur un jumeau monozygote. D4 : les 23 textes nouveaux appliqués deux fois ne changent personne.
 
-Reste : « sa grand-mère a eu un cancer et sa sœur un cancer de l'ovaire » (la sœur du cas index, comme avant) ; « sa tante est porteuse » sans gène ; les récepteurs de la tumeur (« triple négatif ») ne sont pas repris dans les champs CanRisk.
+### 27/12/2026, suite : D44 à D47 (texte 298)
+
+Master `29fe67d` se trompait sans le signaler, en plus des trois points laissés au passage précédent :
+
+1. **Résultat génétique inversé** : « non porteuse du variant familial de BRCA2 » donnait BRCA2+.
+2. **Personnes en trop** : « elle n'a pas de sœur », « ni frère ni sœur » ajoutaient une sœur, un frère.
+3. **Âge faux** : « sa mère et sa sœur ont eu un cancer du sein à 45 et 38 ans » donnait 45 ans aux deux (juste quand les âges montaient, et en anglais).
+
+Mesure : 297/297 textes justes ; 16 attendus complétés (récepteurs, enfant unique), aucun détail retiré. Non-régression : 5 155 textes et phrases comparés à master ; les seuls changements viennent de ces règles, relus un à un. D4 : 24 textes appliqués deux fois ne changent personne.
+
+Reste : « Fils unique, 30 ans. » et « Aucun frère ni sœur. », sans sujet, ne sont pas repris.
 
 ### 27/12/2026, deuxième série de consultations simulées
 
-Un courrier inventé (298) et dix tournures. Master `29fe67d` se trompait sans le signaler :
+Un courrier inventé (299) et dix tournures. Master `29fe67d` se trompait sans le signaler :
 
 1. « Elle a 3 filles, dont l'aînée a eu un cancer » : les trois filles atteintes. De même « dont le plus jeune », « dont le cadet ».
 2. « Sa tante maternelle a eu un cancer du sein à 47 ans et sa fille un cancer de l'ovaire à 41 ans » : le cancer de l'ovaire à la fille du cas index. De même « sa sœur a eu… et son fils… », « la fille de cette tante ».
@@ -692,5 +706,3 @@ Règles : le rang (« l'aînée », « la plus jeune », « le second ») désig
 « décédé d'un X » est gardé (`death_cause`) pour l'histoire clinique, qui n'écrit plus de cause de décès que personne n'a donnée.
 
 Mesure : 297/297 textes justes. Non-régression : 17 542 lectures (textes, phrases et chaînes des tests, en français et en anglais) comparées à master ; un seul texte change (67, « deux fils de 20 et 22 ans dont l'aîné est suivi en cardiologie »), sans différence dans l'aperçu.
-
-Reste : « sa grand-mère a eu un cancer et sa sœur un cancer de l'ovaire » (la sœur du cas index, comme avant).

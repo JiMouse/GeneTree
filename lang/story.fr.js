@@ -3,6 +3,16 @@
 if (typeof GT_LANG === 'undefined' || GT_LANG === 'fr') {
 // "0 an", "1 an", "2 ans"
 function enAns(age) { return age + (Number(age) < 2 ? ' an' : ' ans'); }
+// The age of a person: "8 mois" (from the date of birth, before two years: storyPeople), "moins d'un an", "12 ans"
+function ageWords(p) {
+  if (given(p.months)) return p.months < 1 ? "moins d'un mois" : p.months + ' mois';
+  return Number(p.age) === 0 ? "moins d'un an" : enAns(p.age);
+}
+function given(v) { return v !== undefined && v !== null && String(v) !== ''; }
+// "à 45 ans", "avant 1 an" (an age of 0)
+function atAge(age) { return Number(age) === 0 ? 'avant 1 an' : 'à ' + enAns(age); }
+// "Madame DUPONT"; a child has no title
+function titled(p) { return (storyMinor(p) ? '' : dico.civil[p.sex] + ' ') + p.civil_name; }
 
 // The diseases of a person. text_pos: words ending with "d'un " ("dans le cadre d'un ", "décédé d'un "), or {past, present}:
 // "a présenté un cancer du sein à 52 ans" for what is over (a cancer, an accident: storyPastDisease), "présente une
@@ -27,13 +37,19 @@ function getPatho(obj, i,text_neg, text_pos, keys) {
     result = !of ? det + ' ' + label
       : det == 'des' ? (/^[aeiouyàâéèêëîïôœ]/i.test(label) ? "d'" : 'de ') + label
       : (/^une?$/.test(det) ? "d'" : 'de ') + det + ' ' + label;
-    let known = ages.filter(function (a) { return a !== '' && a != null; });
+    // the ages; a year alone (no year of birth): "en 2001"; the words typed: "vers 50 ans", " (âge : enfance)"
+    let told = storyDiagnosisAges(ages), known = told.ages, unknown = n - known.length - told.years.length - told.words.length, when = [];
     if (known.length) {
+      let hasYob = (obj[i].yob != "" && obj[i].yob != null), year = '';
+      if (hasYob && known.length == n) year = " en " + joinEt(known.map(function (a) { return known.length == 1 ? storyDiagnosisYear(obj[i], out, a) : Number(obj[i].yob) + Number(a); })) + ',';
+      when.push(year + ' ' + (known.length > 1 ? 'à ' + joinEt(known) + " ans" : atAge(known[0])));
+    }
+    if (told.years.length) when.push(' en ' + joinEt(told.years));
+    told.words.forEach(function (w) { when.push(/^(?:vers|environ|avant|après|entre)\s.*\d$/i.test(w) ? ' ' + w + ' ans' : ' (âge : ' + w + ')'); });
+    if (when.length) {
       if (of || !over) result += " diagnostiqué" + (fem ? 'e' : '') + (plural ? 's' : '');
-      let hasYob = (obj[i].yob != "" && obj[i].yob != null);
-      if (hasYob && known.length == n) result += " en " + joinEt(known.map(function (a) { return known.length == 1 ? storyDiagnosisYear(obj[i], out, a) : Number(obj[i].yob) + Number(a); })) + ',';
-      result += " à " + (known.length > 1 ? joinEt(known) + " ans" : enAns(known[0]));
-      if (known.length < n) result += (n - known.length > 1 ? ' et à des âges inconnus' : ' et à un âge inconnu');
+      result += when.join(' et');
+      if (unknown > 0) result += (unknown > 1 ? ' et à des âges inconnus' : ' et à un âge inconnu');
     }
     (of || over || allPast ? past : present).push(result);
   });
@@ -98,30 +114,33 @@ function deathDiseases(obj, i, had) {
 
 // A list of relatives: "un frère né en 1981 (45 ans), une sœur". words: dico.fratrie or dico.enfant; suffix: " de père";
 // more: what follows each one (the children of a brother). Those whose sex is not given and of whom nothing is known are
-// counted at the end: "deux frères ou sœurs", "un autre enfant" (their brothers and sisters: shortFrat)
-function relativesList(obj, list, words, suffix, more) {
+// counted at the end; self: the person whose brothers and sisters these are, for "une sœur jumelle dizygote". The count: "deux frères ou sœurs", "un autre enfant" (their brothers and sisters: shortFrat)
+function relativesList(obj, list, words, suffix, more, self) {
   let told = [], unknown = 0, other = false, children = words === dico.enfant;
   list.forEach(function (k) {
     let ill = diedIll(obj[k]), civil = textCivil(obj, k, ill),
         details = civil + (ill ? deathText(obj, k, civil) + deathDiseases(obj, k, ', ayant présenté ')
           : getPatho(obj, k, '', {past: ' ayant présenté ', present: ' présentant '}))
-          + phenoInline(obj[k]) + genesInline(obj[k]) + (more ? more(k) : '');
+          + phenoInline(obj[k]) + genesInline(obj[k]) + (more ? more(k) : ''),
+        twin = self ? storyTwin(self, obj[k]) : '';
+    if (twin) {
+      told.push(({M: 'un frère jumeau', F: 'une sœur jumelle'}[obj[k].sex] || 'un jumeau ou une jumelle') + (twin == 'mztwin' ? ' monozygote' : ' dizygote') + (suffix || '') + details);
+      return;
+    }
     if (obj[k].sex == 'U' && !details && !suffix) { unknown++; return; }
     if (obj[k].sex == 'U') other = true;
-    told.push((obj[k].sex == 'U' ? words.U.replace('une sœur', 'une\u00a0sœur') : words[obj[k].sex]) + (suffix || '') + details);
+    told.push(words[obj[k].sex] + (suffix || '') + details);
   });
-  // (the no-break space keeps "un frère ou une sœur" out of the count of the sisters: relativesDone)
   if (unknown) told.push(unknown > 1 ? inWords(unknown) + (children ? (other ? ' autres' : '') + ' enfants' : ' frères ou sœurs')
-    : children ? (other ? 'un autre enfant' : 'un enfant') : 'un frère ou une\u00a0sœur');
+    : children ? (other ? 'un autre enfant' : 'un enfant') : words.U);
   return told.join(', ');
 }
-function relativesDone(text) { return text.replace(/un frère ou une\u00a0sœur/g, 'un frère ou une sœur'); }
 
 // ", décédée à 45 ans" / " décédé", written after the year of birth (textCivil(..., true))
 function deathText(obj, k, civil) {
   let sex = obj[k].sex;
   return (civil.trim() != '' ? ',' : '') + ' ' + dico.décés[sex]
-    + (obj[k].age != '' && obj[k].age != null ? ' à ' + enAns(obj[k].age) : '');
+    + (obj[k].age != '' && obj[k].age != null ? ' ' + atAge(obj[k].age) : '');
 }
 
   // ---------- phenotype (HPO, Orphanet): js/phenotype-letter.js ----------
@@ -170,7 +189,7 @@ function deathText(obj, k, civil) {
   }
 
 function buildStoryText(obj) { //Meta function to build story
-    obj = withPhenotypes(obj);
+    obj = withPhenotypes(typeof storyPeople === 'function' ? storyPeople(obj) : obj);
   // No index case ticked (a file from another program): person 1, else the first row
   let indexRow = getIndexRow(obj);
   if (indexRow === undefined) indexRow = getRowPedigreeJS(obj, 1);
@@ -246,7 +265,7 @@ function textIndex(obj, i){
   // motif de consultation
   let text_neg = '. ' + dico.pronom[sex] + ' ne présente pas, au jour de la consultation, de pathologie ' + (storyOnco() ? 'cancéreuse' : 'notable'),
       text_pos = " dans le cadre d'un ";
-  if (hasSigns(obj[i])) text_neg = '';   // told by the sentence of the phenotype
+  if (hasSigns(obj[i]) || storyCancerUnsure(obj[i])) text_neg = '';   // told by the sentence of the phenotype
   result.index += getPatho(obj, i,text_neg, text_pos)+'.';
 
   //add anapath fields
@@ -337,15 +356,27 @@ function textIndex(obj, i){
   if (obj[i].letter) result.index += ' ' + phenoText(obj[i], {subject: dico.pronom[sex], past: status == 'décés', also: hasPatho(obj[i])}) + '.';
 
   //fratrie
-  let text_frat_neg = "" + dico.pronom[sex] + ' ' + dico.etre[status] + " enfant unique.";
+  let text_frat_neg = onlyChild(obj[i]);
   result.fratrie = spaced(getFratList(obj,i,text_frat_neg), obj[i].hasOwnProperty('noparents') || !obj[i].father ? '' : fetusText(obj, obj[i].father, obj[i].mother, obj[i].name));
 
   //enfant & conjoint
-  let text_child_neg = "" + dico.pronom[sex] + " n'a pas d'enfant.";
-  result.child = spaced(getChildList(obj,i,text_child_neg), fetusText(obj, undefined, obj[i].name));  
+  let text_child_neg = storyChild(obj[i]) ? '' : "" + dico.pronom[sex] + " n'a pas d'enfant.";
+  result.child = spaced(getChildList(obj,i,text_child_neg), fetusText(obj, undefined, obj[i].name));
 
   //final
-  return result.index + '<br>' + result.fratrie + '<br>' + result.child
+  return [result.index, result.fratrie, result.child].filter(function (t) { return t.trim(); }).join('<br>')
+}
+
+// "Elle est enfant unique.": only when it is said (the box of the person's sheet, the free text, the patient's
+// answers), not because no brother or sister was typed
+function onlyChild(p) {
+  return p.only_child ? dico.pronom[p.sex] + ' ' + dico.etre[p.hasOwnProperty('status') ? 'décés' : 'vie'] + ' enfant unique.' : '';
+}
+// "grossesse en cours", "grossesse en cours (12 SA)", "grossesse en cours (2 fœtus)"
+function ongoingText(list) {
+  let term = list.map(function (g) { return g.term; }).filter(Boolean)[0],
+      said = [list.length > 1 ? list.length + ' fœtus' : '', term ? term + ' SA' : ''].filter(Boolean).join(', ');
+  return list.length ? 'grossesse en cours' + (said ? ' (' + said + ')' : '') : '';
 }
 
 // kind 'grandparent': the absence of a cancer is not told ('' when there is nothing else to tell); 'distant': no sibship
@@ -355,7 +386,7 @@ function textline(obj, i, kind){
       status = (obj[i].hasOwnProperty('status') ? 'décés' : 'vie');
 
   //nom
-  let name = (keyExist(obj[i],'civil_name') ? ', ' + dico.civil[sex] + ' ' + obj[i].civil_name + ',' :'')
+  let name = (keyExist(obj[i],'civil_name') ? ', ' + titled(obj[i]) + ',' :'')
   
   //civil
   if (status == 'décés') {
@@ -366,9 +397,9 @@ function textline(obj, i, kind){
     if (name != '') parts.push(name.replace(/^, /, '').replace(/,$/, ''));
     if (born != '') parts.push(born);
     name = (parts.length ? ', ' + parts.join(', ') + ',' : '');
-    result.civil = ' est ' + dico.décés[sex] + (obj[i].age != '' && obj[i].age != null ? ' à ' + enAns(obj[i].age) : '');
+    result.civil = ' est ' + dico.décés[sex] + (obj[i].age != '' && obj[i].age != null ? ' ' + atAge(obj[i].age) : '');
   } else if (!keyExist(obj[i],'dbirth') && (obj[i].yob == '' || obj[i].yob == null) && obj[i].age != '' && obj[i].age != null) {
-    result.civil = ' est âgé' + dico.accord[sex] + ' de ' + enAns(obj[i].age);   // "Sa mère est âgée de 74 ans."
+    result.civil = ' est âgé' + dico.accord[sex] + ' de ' + ageWords(obj[i]);   // "Sa mère est âgée de 74 ans."
   } else {
     result.civil = textCivil(obj,i)
     if(result.civil!='') {result.civil = ' ' + dico.etre[status] + ' ' + result.civil}
@@ -379,7 +410,7 @@ function textline(obj, i, kind){
       text_pos = ({past: (result.civil!='' ? '. ' + dico.pronom[sex] : '') + ' a présenté ',
            present: (result.civil!='' && !storyDiseases(obj[i]).some(storyPastKey) ? '. ' + dico.pronom[sex] : '') + ' présente '});
   let other = hasPatho(obj[i]), signs = hasSigns(obj[i]);
-  if ((signs && !other) || kind == 'grandparent' || (kind == 'distant' && !other)) text_neg = '';   // told for a sign or a test
+  if ((signs && !other) || storyCancerUnsure(obj[i]) || kind == 'grandparent' || (kind == 'distant' && !other)) text_neg = '';   // told for a sign or a test
   // "Sa mère est décédée à 60 ans. Elle avait présenté un cancer du sein à 45 ans."
   result.patho = (diedIll(obj[i]) ? deathDiseases(obj, i, '. ' + dico.pronom[sex] + ' avait présenté ') : getPatho(obj, i,text_neg, text_pos))+'.';
   // "Son père présente…", "Son père est né en 1950. Il présente…"
@@ -394,12 +425,12 @@ function textline(obj, i, kind){
   //fratrie
   if (kind == 'distant' && !other && !obj[i].letter && genes && result.civil == '') return name.replace(/,$/, '') + ' : test génétique, ' + genes + '.';
   if (kind == 'distant') return name + result.civil + result.patho;
-  let text_frat_neg = " " + dico.pronom[sex] + ' ' + dico.etre[status] + " enfant unique.";
+  let text_frat_neg = spaced('', onlyChild(obj[i]));
   result.fratrie = spaced(getFratList(obj,i,text_frat_neg), obj[i].hasOwnProperty('noparents') || !obj[i].father ? '' : fetusText(obj, obj[i].father, obj[i].mother, obj[i].name));
 
   if (kind == 'grandparent' && !other && !obj[i].letter) {
     let comment = String(obj[i].comment == null ? '' : obj[i].comment).trim(), start = '',
-        frat = result.fratrie.trim() == text_frat_neg.trim() ? '' : result.fratrie.trim();
+        frat = result.fratrie.trim();
     if (result.civil != '') start = name + result.civil + (comment ? ' (' + comment + ')' : '') + '.';
     else if (name != '') start = ' est ' + name.replace(/^, |,$/g, '') + (comment ? ' (' + comment + ')' : '') + '.';   // only the name is known
     else if (comment) start = ' : ' + comment.replace(/\.$/, '') + '.';
@@ -420,7 +451,7 @@ function textCivil(obj,i,noDeath){  //extra space at the end
       status = (obj[i].hasOwnProperty('status') ? 'décés' : 'vie');
 
   let out = (obj[i].proband == true ? 
-      dico.civil[sex] + ' '
+      (storyMinor(obj[i]) ? "L'enfant" : dico.civil[sex]) + ' '
       // add name
       + (keyExist(obj[i],'civil_name') ? obj[i].civil_name + ' ' :'')
       + (born ? dico.etre[status] : '')
@@ -431,7 +462,7 @@ function textCivil(obj,i,noDeath){  //extra space at the end
     out += (obj[i].yob != '' && obj[i].yob != null ? ' ' + dico.naissance[sex] + ' en ' + obj[i].yob : '');
   }
   if (noDeath && status == 'décés') {}
-  else if (obj[i].age != '' && obj[i].age != null) out += ' (' + (status == 'décés' ? dico.décés[sex] + " à " : "") + enAns(obj[i].age) + ')';
+  else if (obj[i].age != '' && obj[i].age != null) out += ' (' + (status == 'décés' ? dico.décés[sex] + ' ' + atAge(obj[i].age) : ageWords(obj[i])) + ')';
   else if (status == 'décés') out += ' (' + dico.décés[sex] + ')';
   if(obj[i].proband == true && born) out += ' et '
   
@@ -497,11 +528,18 @@ function getChildList(obj,i,text_child_neg, suffixe='.') {
   //if no child and/or no miscariage
   // the losses of all the unions together (those of a second union were not told)
   fcs1 += fcs2; img1 += img2; mfiu1 += mfiu2; geu1 += geu2;
-  if(child1 =='' && fcs1 == 0 && img1 == 0 && mfiu1 == 0 && geu1 == 0) return text_child_neg
+  // "Grossesse en cours (12 SA)." after the children of the index case; ", grossesse en cours (12 SA)" for a relative
+  let ongoing = ongoingText(storyOngoing(obj, function (p) { return p.father == obj[i].name || p.mother == obj[i].name; })),
+      index = obj[i].proband == true;
+  let withOngoing = function (text) {
+    if (!ongoing) return text;
+    return index ? spaced(text, ongoing.charAt(0).toUpperCase() + ongoing.slice(1) + '.') : (text.replace(/\.$/, '') ? text.replace(/\.$/, '') + ', ' : '') + ongoing + suffixe;
+  };
+  if(child1 =='' && fcs1 == 0 && img1 == 0 && mfiu1 == 0 && geu1 == 0) return withOngoing(text_child_neg)
   // losses without a child: "Elle n'a pas d'enfant. Grossesses : 1 fausse-couche, 1 GEU." ; a sister: "(1 fausse-couche)"
   if (!child1.length) {
     let losses = storyLosses(': ', [[fcs1,'fausses-couches','fausse-couche'],[img1,'IMG','IMG'],[mfiu1,'MFIU','MFIU'],[geu1,'GEU','GEU']]);
-    return (obj[i].proband == true ? text_child_neg + ' Grossesse' + (fcs1 + img1 + mfiu1 + geu1 > 1 ? 's' : '') + ' : ' : '') + losses + suffixe;
+    return withOngoing((index ? text_child_neg + ' Grossesse' + (fcs1 + img1 + mfiu1 + geu1 > 1 ? 's' : '') + ' : ' : '') + losses + suffixe);
   }
 
   function childText(child) { return relativesList(obj, child, dico.enfant); }
@@ -539,7 +577,7 @@ function getChildList(obj,i,text_child_neg, suffixe='.') {
   child=shortFrat(child, pattern1, replace1);
   child=shortFrat(child, pattern2, replace2);
   
-  return child;
+  return withOngoing(child);
 }
 
 function getFratList(obj,i,text_frat_neg) { 
@@ -592,13 +630,22 @@ function getFratList(obj,i,text_frat_neg) {
   mfiu = Number(mfiu1)+Number(mfiu2)+Number(mfiu3)
   geu = Number(geu1)+Number(geu2)+Number(geu3)
 
+  // a pregnancy of the parents, together or with someone else
+  function withOngoing(text) {
+    let with_ = function (test) { return ongoingText(storyOngoing(obj, function (p) { return p !== obj[i] && test(p); })); },
+        both = with_(function (p) { return p.father == fath && p.mother == moth; }),
+        his = with_(function (p) { return p.father == fath && p.mother != moth; }),
+        hers = with_(function (p) { return p.father != fath && p.mother == moth; });
+    return text + (both ? ' Ses parents : ' + both + '.' : '') + (his ? ' Autre union de son père : ' + his + '.' : '') + (hers ? ' Autre union de sa mère : ' + hers + '.' : '');
+  }
+
   //if no siblings and no miscarriage
-  if(fratpm == '' && fratp == '' && fratm == '' && fcs == 0 && img == 0 && mfiu == 0 && geu == 0) return text_frat_neg
+  if(fratpm == '' && fratp == '' && fratm == '' && fcs == 0 && img == 0 && mfiu == 0 && geu == 0) return withOngoing(text_frat_neg)
   
   function fratText(frat, suf) {
     return relativesList(obj, frat, dico.fratrie, suf, function (k) {   // the children of a brother or a sister
       return getChildList(obj, k, '') != '' ? ' (' + getChildList(obj, k, '', '') + ')' : '';
-    });
+    }, obj[i]);
   }
   
   //text
@@ -643,10 +690,14 @@ function getFratList(obj,i,text_frat_neg) {
     frat += '.';
   }
   frat += lostWith('sa mère', [fcs3, img3, mfiu3, geu3]);
-  return relativesDone(frat);
+  return withOngoing(frat);
 }
 
 shortFrat = function(text, pattern, replace) {
+  // "un frère ou une sœur" is neither "un frère" nor "une sœur"
+  return shortKnown(text.split(dico.fratrie['U']).join('\u0007'), pattern, replace).split('\u0007').join(dico.fratrie['U']);
+}
+function shortKnown(text, pattern, replace) {
   let addPoint=false, count, countFull;
   var re = new RegExp(pattern+', |'+pattern+'\\.'+'|'+pattern+'$', "g");
   count = (text.match(re, "regex") || []).length;

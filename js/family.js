@@ -10,6 +10,7 @@
 //   family.realParents(ds, p)        [father, mother] names, or null
 //   family.childrenOf(ds, name)      the real children
 //   family.partnersOf(ds, name)      the names of his/her partners (a couple: a child in common)
+//   family.relation(ds, from, to)    how they are related by blood: {up, down, side, full}, or null
 //   family.addChild / addSibling / addParents / addPartner
 //   family.deletePlan(ds, name)      {remove, extra, locked}: as the table deletes (js/hotTable.js)
 //   family.remove(ds, names)         the dataset without them, twins checked
@@ -129,11 +130,33 @@
 		checkTwins(ds);
 		return null;
 	}
-	// an ongoing pregnancy ("Grossesse"): said to be one (the key pregnancy), of unknown sex, not a loss. A brother, a
-	// child... whose sex is not given is not a pregnancy
+	// an ongoing pregnancy ("Grossesse"): of unknown sex, not a loss (ongoing false: a brother, a child...
+	// whose sex is not given)
 	function isPregnancy(ds, p) {
-		return !!p && !!p.pregnancy && p.sex === 'U' && !p.no_children && !p.hidden && !!realParents(ds, p) &&
+		return !!p && p.sex === 'U' && p.ongoing !== false && !p.no_children && !p.hidden && !!realParents(ds, p) &&
 			!p.miscarriage && !p.termination && !p.stillbirth && !p.ectopic;
+	}
+
+	// How a person is related to another one by blood: {up, down, side, full}: `up` generations from `from` to the common
+	// ancestor, `down` from there; side 'pat' / 'mat'; full: both parents of the line in common. null: not by blood
+	function relation(ds, from, to) {
+		function above(name) {
+			var out = {}, todo = [{name: name, up: 0, side: ''}];
+			out[name] = todo[0];
+			while (todo.length) {
+				var n = todo.shift(), pr = realParents(ds, get(ds, n.name));
+				if (pr) pr.forEach(function (a, i) {
+					if (out[a]) return;
+					out[a] = {name: a, up: n.up + 1, side: n.side || (i ? 'mat' : 'pat')};
+					todo.push(out[a]);
+				});
+			}
+			return out;
+		}
+		var A = above(from), B = above(to), best = null, shared = Object.keys(A).filter(function (n) { return B[n]; });
+		shared.forEach(function (n) { if (!best || A[n].up + B[n].up < best.up + best.down) best = {up: A[n].up, down: B[n].up, side: A[n].side}; });
+		if (best) best.full = shared.filter(function (n) { return A[n].up === best.up && B[n].up === best.down; }).length > 1;
+		return best;
 	}
 
 	// the index case: proband set and not false
@@ -355,7 +378,7 @@
 		siblingsOf: siblingsOf, ancestors: ancestors, consanguineous: consanguineous, indexLine: indexLine,
 		addSibling: addSibling, addChild: addChild, addParents: addParents, addPartner: addPartner,
 		deletePlan: deletePlan, remove: remove, checkTwins: checkTwins, makeTwins: makeTwins, syncTwins: syncTwins,
-		linkTwins: linkTwins, twinOf: twinOf, isPregnancy: isPregnancy,
+		linkTwins: linkTwins, twinOf: twinOf, isPregnancy: isPregnancy, relation: relation,
 		isProband: isProband, probandIndex: probandIndex
 	};
 }));

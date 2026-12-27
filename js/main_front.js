@@ -21,7 +21,8 @@ var cols = [
     uncheckedTemplate: '0'
     }, {
     data: 'Age',
-    type: 'numeric'
+    type: 'numeric',
+    expand: function (v) { return {Age: ageCell(v)}; }     // "72 ans" -> 72 (js/main.js)
     }, {
     data: 'Yob',   // a year or a full date (js/main.js)
     type: 'numeric',
@@ -37,21 +38,24 @@ var cols = [
     expand: function (v) { return {Disease1: diseaseCell(v)}; }   // "Cancer du sein" -> the cancer of the list (js/main.js)
     }, {
     data: 'Age1',
-    type: 'numeric'
+    type: 'numeric',
+    expand: function (v) { return {Age1: ageCell(v)}; }     // "72 ans" -> 72 (js/main.js)
     }, {
     data: 'Disease2',
     renderer: autRenderer,
     expand: function (v) { return {Disease2: diseaseCell(v)}; }   // "Cancer du sein" -> the cancer of the list (js/main.js)
     }, {
     data: 'Age2',
-    type: 'numeric'
+    type: 'numeric',
+    expand: function (v) { return {Age2: ageCell(v)}; }     // "72 ans" -> 72 (js/main.js)
     }, {
     data: 'Disease3',
     renderer: autRenderer,
     expand: function (v) { return {Disease3: diseaseCell(v)}; }   // "Cancer du sein" -> the cancer of the list (js/main.js)
     }, {
     data: 'Age3',
-    type: 'numeric'
+    type: 'numeric',
+    expand: function (v) { return {Age3: ageCell(v)}; }     // "72 ans" -> 72 (js/main.js)
     }, {
     data: 'comment',
     type: 'text'
@@ -251,7 +255,25 @@ var fileColours = null;
 
 //---Load table functions ---
 $(document).ready(function() {
-    loadFile = function (file) {
+    // The family shown as it was last saved (JSON, folder) or loaded: another one takes its place without a question
+    // when nothing has changed since. Kept for the tab, so that a reload does not forget it.
+    var SAVED = 'genetree_saved';
+    function familyKey(rows) {
+        return JSON.stringify(rows.map(function (r) {
+            let out = {};
+            Object.keys(r).sort().forEach(function (k) { if (!['level', 'Affected', 'Position'].includes(k) && r[k] !== null && r[k] !== undefined && r[k] !== '' && r[k] !== false) out[k] = typeof r[k] === 'object' ? r[k] : String(r[k]); });
+            return out;
+        }));
+    }
+    familySaved = function () { try { sessionStorage.setItem(SAVED, familyKey(hot.getSourceData())); } catch (e) {} };
+    mayReplaceFamily = function () {
+        if (typeof hot === 'undefined' || !document.getElementById('dataTable')) return true;
+        let now = familyKey(hot.getSourceData()), known = [myDataSafe, myDataExtended1Safe, myDataExtended2Safe].map(function (t) { return familyKey(JSON.parse(t)); });
+        try { known.push(sessionStorage.getItem(SAVED)); } catch (e) {}
+        return known.includes(now) || window.confirm(lang.replace_family);
+    };
+
+    loadFile = function (file, asked) {
         var reader = new FileReader();
         reader.onload = function(event) {
             let data, colours = null;
@@ -286,9 +308,12 @@ $(document).ready(function() {
             } catch (e) {
                 // the family shown stays as it is
                 console.error(e);
-                alert(lang.file_unreadable.replace('{file}', () => file.name) + '\n' + (e.message || e));
+                alert(lang.file_unreadable.replace('{file}', () => file.name)
+                    // the reason found by GeneTree's own readers (the version of a CanRisk file, a missing column), not the browser's
+                    + (e.name === 'Error' && e.message !== 'no family member found' ? '\n' + e.message : ''));
                 return;
             }
+            if (!asked && !mayReplaceFamily()) return;
             // a file saved on the page in the other language: its cancers and its options in the words of this page
             data = rowsInPageLanguage(data);
             if (colours) colours = coloursInPageLanguage(colours);
@@ -297,6 +322,7 @@ $(document).ready(function() {
             fileColours = colours;
             try { loadFromHot(); } finally { fileColours = null; } //draw the family
             loadStory(); //load text
+            familySaved();
         };
         reader.readAsText(file); //bug ?
     }
@@ -397,7 +423,8 @@ $(document).ready(function() {
     }
 
     // another family: "Fiche détaillée" (js/indexWidgets.js) closes and is emptied
-    $( "#nuclear, #extended1, #extended2, #submitCustomFam" ).click(function() {
+    $( "#nuclear, #extended1, #extended2, #submitCustomFam" ).click(function(e) {
+        if (!mayReplaceFamily()) { e.stopImmediatePropagation(); return; }
         $(document).trigger('gtFamilyReplaced');
     });
     $( "#nuclear" ).click(function() {
@@ -503,7 +530,7 @@ $(document).ready(function() {
         if (dates.length) freeTextJoin($('<div>').css({'color': '#a94442', 'padding-top': '3px'}).text(lang.freeTextDateOrder).appendTo($out), dates, ' ; ');
         unhandled = unhandled.filter(function (u) { return u.reason !== 'dateOrder'; });
         if (!unhandled.length) return;
-        var reasons = {side: lang.ft_reason_side, sex: lang.ft_reason_sex, sibship: lang.ft_reason_sibship, hpo: lang.ft_reason_hpo, suspected: lang.ft_reason_suspected};
+        var reasons = {side: lang.ft_reason_side, sex: lang.ft_reason_sex, sibship: lang.ft_reason_sibship, hpo: lang.ft_reason_hpo, suspected: lang.ft_reason_suspected, whose: lang.ft_reason_whose, gene: lang.ft_reason_gene};
         freeTextJoin($('<div>').css({'color': '#a94442', 'padding-top': '3px'}).text(lang.freeTextUnhandled).appendTo($out), unhandled.map(function (u) {
             return { text: u.text + (reasons[u.reason] ? ' (' + reasons[u.reason] + ')' : ''), places: u.places };
         }), ' ; ');
@@ -606,6 +633,7 @@ $(document).ready(function() {
         });
 
         createFamily(famObj);
+        familySaved();       // nothing typed in it yet
         loadFromHot();
         $('#dropdownFam').removeClass('open'); // the menu stays open on its own clicks
     });
@@ -1552,7 +1580,10 @@ $(document).ready(function() {
         setCivilName(indObj[indexRow], $('#civil_last').val(), $('#civil_first').val());
         // the name typed takes the place of "Index", as in the tool
         if (indObj[indexRow]['civil_name']) indObj[indexRow]['Name'] = indObj[indexRow]['civil_name'];
-        indObj[indexRow]['Sex'] = $('input[name="index_sex"]:checked').val();
+        // not answered yet: drawn as a diamond (a parent must be a man or a woman to be drawn); the file asks for it
+        indObj[indexRow]['Sex'] = $('input[name="index_sex"]:checked').val() || (patientRelatives('children').length ? 'F' : 'U');
+        if (indObj[indexRow]['Sex'] === 'U') indObj[indexRow]['ongoing'] = false;
+        if ($('input[name=siblings_radio]:checked').val() === 'siblings_No') indObj[indexRow]['only_child'] = true;
         addKeyToObject(indObj, indexRow, 'comment', 'form_id_comment');
 
         //year of birth and age
@@ -1573,6 +1604,10 @@ $(document).ready(function() {
 
         // index cancer
         $.extend(indObj[indexRow], patientCancers());
+        if (indObj[indexRow].cancerNote) {
+            indObj[indexRow].comment = [indObj[indexRow].comment, indObj[indexRow].cancerNote].filter(Boolean).join(', ');
+            delete indObj[indexRow].cancerNote;
+        }
 
         //Add parents and grandparents
         var famObj = indObj.concat(patientRelatives('parents'))

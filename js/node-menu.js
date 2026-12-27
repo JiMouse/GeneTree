@@ -106,7 +106,7 @@
 	function addFetus(type, weeks) {
 		apply(function (dataset, node) {
 			var c = family.addChild(dataset, node.name, 'U', 1)[0];
-			if (type === 'pregnancy') c.pregnancy = true;
+			if (type === 'pregnancy') c.ongoing = true;
 			if (type === 'miscarriage') c.miscarriage = true;
 			if (type === 'ectopic') c.ectopic = true;
 			if (type === 'termination') { c.termination = true; c.status = 1; }
@@ -118,8 +118,13 @@
 	// ... and what became of it (as in GenoTree): born, a boy or a girl, the
 	// term taken off the comment; or a loss, the term kept
 	NodeMenu.endPregnancy = function (dataset, c, outcome) {
-		delete c.pregnancy;
-		if (/^(grossesse|pregnancy)\d*$/i.test(String(c.display_name || ''))) c.display_name = '';
+		// "Grossesse" is no longer his/her name: the one of what he/she is now
+		var named = !c.display_name || isDefaultName(c.display_name, {IndivID: c.name}), known = dataset.filter(function (p) { return p !== c; }).map(function (p) { return p.name; });
+		end(dataset, c, outcome);
+		if (named) { c.display_name = ''; nameAdded(dataset, known, (family.realParents(dataset, c) || [])[1]); }
+	};
+	function end(dataset, c, outcome) {
+		delete c.ongoing;
 		if (outcome === 'M' || outcome === 'F') {
 			c.sex = outcome;
 			var note = String(c.comment || '').replace(/(^|[\s,;]+)\d{1,2}\s*(?:SA|sem\w*|wk|weeks?|w|GA)(?=$|[\s,;.])/i, '').replace(/^[\s,;]+/, '').trim();
@@ -129,7 +134,7 @@
 		}
 		c[outcome] = true;
 		if (outcome !== 'miscarriage') c.status = 1;
-	};
+	}
 	function endPregnancy(outcome) {
 		apply(function (dataset, node) { NodeMenu.endPregnancy(dataset, node, outcome); }, true);
 		var opts = state.opts;		// the editor open on this person: its new sex and status
@@ -204,7 +209,7 @@
 		}
 		endLink();
 		// as the partner line of the drawing: a child of unknown sex ties the couple
-		var child = {name: family.makeId(dataset), sex: 'U',
+		var child = {name: family.makeId(dataset), sex: 'U', ongoing: true,
 			mother: from.sex === 'F' ? from.name : other.name,
 			father: from.sex === 'F' ? other.name : from.name};
 		var known = dataset.map(function (p) { return p.name; });
@@ -486,9 +491,24 @@
 			var sr = side.getBoundingClientRect();
 			if (sr.width && sr.top < vh && sr.bottom > 0 && sr.left > r.right) vw = Math.min(vw, sr.left);
 		}
-		var left = r.right + 12, top = r.top - 8;
-		if (left + w > vw - 8) left = r.left - w - 12;    // no room on the right: on the left
-		left += state.dx; top += state.dy;
+		// beside the person, on the side where the card hides the fewest people (the partner is often on the right); the
+		// same side afterwards, while the page scrolls
+		var places = [[r.right + 12, r.top - 8], [r.left - w - 12, r.top - 8], [r.left - w / 2 + r.width / 2, r.bottom + 12], [r.left - w / 2 + r.width / 2, r.top - h - 12],
+			[r.left - w - 12, r.top - h - 12], [r.right + 12, r.top - h - 12], [r.left - w - 12, r.bottom + 12], [r.right + 12, r.bottom + 12]];
+		if (state.place === undefined) {
+			var drawing = document.getElementById(state.opts.targetDiv), zone = drawing ? drawing.getBoundingClientRect() : {left: 0, top: 0, right: vw, bottom: vh};
+			var others = $('#' + state.opts.targetDiv + ' .diagram > g').filter(function () { return this !== a && this.__data__ && this.__data__.data && !this.__data__.data.hidden; })
+				.map(function () { return this.getBoundingClientRect(); }).get()
+				.filter(function (b) { return b.width && b.right > zone.left && b.left < zone.right && b.bottom > zone.top && b.top < zone.bottom; });
+			var best = Infinity;
+			places.forEach(function (at, i) {
+				var x = Math.max(8, Math.min(at[0], vw - w - 8)), y = Math.max(8, Math.min(at[1], vh - h - 8));
+				var over = function (b) { return b.left < x + w && b.right > x && b.top < y + h && b.bottom > y; };
+				var cost = others.filter(over).length + (over(r) ? 100 : 0) + i * 0.1;       // never on the person
+				if (cost < best) { best = cost; state.place = i; }
+			});
+		}
+		var left = places[state.place][0] + state.dx, top = places[state.place][1] + state.dy;
 		left = Math.max(8, Math.min(left, vw - w - 8));
 		top = Math.max(8, Math.min(top, vh - h - 8));
 		menu.style.left = left + 'px';

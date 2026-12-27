@@ -47,13 +47,13 @@ test('an ongoing pregnancy (unknown sex, no loss) is still "Grossesse"', () => {
     { name: '3', display_name: 'Grossesse', sex: 'U', father: '2', mother: '1' }]).find(r => r.Name === 'Grossesse');
   expect(back.Option === 'Grossesse', JSON.stringify(back));
 });
-test('unknown sex alone is not "Grossesse" (a child whose sex is not given); the key pregnancy, or a term alone, is', () => {
+test('unknown sex alone is not "Grossesse" (a child whose sex is not given); the key ongoing, or a term alone, is', () => {
   const kid = (more) => fr.FormatToTable([{ name: '1', display_name: 'Index', sex: 'F', proband: true, top_level: true }, { name: '2', display_name: 'Conjoint', sex: 'M', top_level: true },
     Object.assign({ name: '3', display_name: 'Enfant', sex: 'U', father: '2', mother: '1' }, more)])[2];
   expect(kid({}).Option === '' && kid({ age: '12', yob: '2014' }).Option === '' && kid({ comment: 'né à 34 SA' }).Option === '', JSON.stringify(kid({})));
-  expect(kid({ pregnancy: true }).Option === 'Grossesse' && !('pregnancy' in kid({ pregnancy: true })) && kid({ comment: '14 SA' }).Option === 'Grossesse', JSON.stringify(kid({ pregnancy: true })));
+  expect(kid({ ongoing: true }).Option === 'Grossesse' && !('ongoing' in kid({ ongoing: true })) && kid({ comment: '14 SA' }).Option === 'Grossesse', JSON.stringify(kid({ ongoing: true })));
   const o = [{ Option: 'Grossesse', Sex: 'U' }]; fr.UpdateOptions(o, 0);
-  expect(o[0].pregnancy === true && o[0].sex === 'U', JSON.stringify(o[0]));
+  expect(o[0].ongoing === true && o[0].sex === 'U', JSON.stringify(o[0]));
 });
 test('the Option list has MFIU after IMG, then GEU; the miscarriage button still uses the first one (FCS)', () => {
   expect(JSON.stringify(fr.optionList().slice(0, 5)) === '["FCS","IMG","MFIU","GEU","Grossesse"]', fr.optionList().join());
@@ -114,7 +114,7 @@ test('the sibship: "Ses parents ont eu 1 MFIU." (with its space)', () => {
 // the ages in the French letter
 test('the ages: "Madame (35 ans) se présente", "Sa mère est âgée de 74 ans", "une fille (1 an)", "une leucémie à 1 an"', () => {
   const P = (name, sex, father, mother, more) => Object.assign({ name, display_name: 'P' + name, sex, yob: '', age: '' }, father ? { father, mother } : { top_level: true }, more);
-  const told = (index, father, mother, ...others) => fr.buildStoryText([P('1', 'F', '2', '3', Object.assign({ proband: true }, index)), P('2', 'M', 0, 0, father), P('3', 'F', 0, 0, mother), ...others])
+  const told = (index, father, mother, ...others) => fr.buildStoryText([P('1', 'F', '2', '3', Object.assign({ proband: true, only_child: true }, index)), P('2', 'M', 0, 0, father), P('3', 'F', 0, 0, mother), ...others])
     .split('<br>').map(s => s.trim());
   let t = told({ age: '35' }, { age: '1', status: '1' }, { age: '74' }, P('4', 'M'), P('5', 'F', '4', '1', { age: '1', 'leucémie_diagnosis_age': '1' }), P('6', 'M', '4', '1', { age: '2' }));
   expect(/^Madame \(35 ans\) se présente en consultation/.test(t[0]), t[0]);

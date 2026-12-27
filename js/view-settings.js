@@ -246,6 +246,15 @@ var gtView = (function ($) {
 			c[this.getAttribute('data-gt-view')] = this.checked;
 			set(c);
 		});
+		// the diseases proposed (Onco, HPO): the two boxes above the table, which the drawing mode hides
+		var showDiseases = function () {
+			$('#viewPanel input[data-gt-diseases]').each(function () { this.checked = $('#' + this.getAttribute('data-gt-diseases')).prop('checked') === true; });
+		};
+		$('#viewPanel input[data-gt-diseases]').on('change', function () {
+			document.getElementById(this.getAttribute('data-gt-diseases')).click();
+			showDiseases();
+		});
+		$('#dropdownView').on('show.bs.dropdown', showDiseases);
 		$('#viewDrawMode').on('change', function () { set({draw: this.checked}); });
 		// the bar: the other language, "Maladies et couleurs…"
 		$('#barLanguage').on('click', function () { $(window.GT_LANG === 'eng' ? '#LangSetterFr' : '#LangSetterEng').trigger('click'); });

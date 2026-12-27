@@ -36,8 +36,8 @@ $(document).ready(function(){
 	withBirthDates = function(dataset) {
 		return (dataset || []).map(function(p) {
 			let born = readBirthDate(p.dbirth);
-			if(!born || (p.yob && String(p.yob) !== String(born.year))) return p;
-			return $.extend({}, p, {yob: String(born.year)}, String(p.status) === '1' ? {} : {age: String(born.age)});
+			if(!born || (p.yob && String(p.yob) !== String(born.year))) return withDiagnosisAges(p);
+			return withDiagnosisAges($.extend({}, p, {yob: String(born.year)}, String(p.status) === '1' ? {} : {age: String(born.age)}));
 		});
 	};
 
@@ -193,18 +193,26 @@ $(document).ready(function(){
 		if(notes.length) alert((lang.canrisk_saved + '\n\n' + notes.join('\n\n')).replace(/CanRisk/g, format || 'CanRisk'));
 	};
 
-	// The CanRisk file, after the checks. The years of birth missing for deceased members are asked for, with an
-	// estimate: they go in the file only, not in the table.
+	// The CanRisk file, after the checks
 	downloadCanRisk = function(dataset) {
-		dataset = withBirthDates(dataset);
+		askMissingYob(withBirthDates(dataset), canriskErrors, function(dataset) {
+			if(!canrisk_check(dataset)) return;
+			saveCanRisk(dataset);
+			tellAfterSaving(dataset);
+		});
+	};
+
+	// done(dataset), once the years of birth missing for deceased members have been asked for, with an estimate: they
+	// go in the file only (CanRisk's or BOADICEA's), not in the table. Not asked when something else blocks the file
+	// (errorsOf): done tells it.
+	askMissingYob = function(dataset, errorsOf, done, format) {
+		let T = function(k) { return format ? lang[k].replace(/CanRisk/g, format) : lang[k]; };
 		let missing = deceasedWithoutYob(canriskMembers(dataset).people);
-		// everything else first: no estimate is asked for a file that is blocked anyway
 		let names = missing.map(function(p) { return p.name; });
-		if(!canrisk_check(dataset.filter(function(p) { return names.indexOf(p.name) < 0; }))) return;
-		if(!missing.length) { saveCanRisk(dataset); tellAfterSaving(dataset); return; }
+		if(!missing.length || errorsOf(dataset.filter(function(p) { return names.indexOf(p.name) < 0; })).length) { done(dataset); return; }
 
 		let thisYear = new Date().getFullYear(), $box = $('<div class="nm-form" id="canrisk_yob"></div>');
-		$box.append($('<p>').text(lang.canrisk_yob_text));
+		$box.append($('<p>').text(T('canrisk_yob_text')));
 		missing.forEach(function(p) {
 			let guess = estimateYob(dataset, p.name);
 			$box.append($('<label class="nm-field"></label>')
@@ -213,7 +221,7 @@ $(document).ready(function(){
 		});
 		$box.append($('<div class="nm-warn" role="alert"></div>').hide());
 		$box.dialog({
-			title: lang.canrisk_yob_title,
+			title: T('canrisk_yob_title'),
 			width: Math.min(440, $(window).width() - 30),
 			maxHeight: $(window).height() - 40,
 			modal: true,
@@ -228,11 +236,9 @@ $(document).ready(function(){
 						years[p.name] = String(y);
 					});
 					if(bad.length) { $box.find('.nm-warn').text(lang.canrisk_yob_bad + ' ' + bad.join(', ')).show(); return; }
-					dataset = dataset.map(function(p) { return p.name in years ? $.extend({}, p, {yob: years[p.name]}) : p; });
-					if(!canrisk_check(dataset)) return;
+					dataset = dataset.map(function(p) { return p.name in years ? withDiagnosisAges($.extend({}, p, {yob: years[p.name]})) : p; });
 					$(this).dialog('close');
-					saveCanRisk(dataset);
-					tellAfterSaving(dataset);
+					done(dataset);
 				}
 			}, {text: lang.cancel, 'class': 'gt-tb-btn', click: function() { $(this).dialog('close'); }}],
 			close: function() { $(this).dialog('destroy').remove(); }

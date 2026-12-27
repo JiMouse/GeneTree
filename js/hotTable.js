@@ -94,6 +94,8 @@ document.addEventListener("DOMContentLoaded", function() {
                     if ((col == 'Age' || col == 'Yob') && (dead != 1)) {
                         newValue = changes[0][3];
                         if(newValue=="" || newValue==null) {return;}
+                        // not an age, not a year of birth ("2015" in Âge, "2030" in Ddn): the cell is marked, nothing is worked out from it
+                        if (col == 'Age' ? isBadAge(newValue) : isBadBirthCell(newValue)) {return;}
                         if (!setter) rememberAgeTyped(this.getDataAtRowProp(row, 'IndivID'), col == 'Age' ? 'age' : 'yob', newValue);
                         // full date of birth known: its age today changes nothing; another age replaces the
                         // date by a year (dbirth emptied with it: js/main.js, birthCellChanges)
@@ -159,6 +161,20 @@ document.addEventListener("DOMContentLoaded", function() {
             }
         }
     );
+    // a year of diagnosis that waited for the year of birth ("2001"): its age, once the year of birth is there
+    hot.addHook('afterChange', function (changes, source) {
+        if (!changes || /^UndoRedo/.test(source)) return;
+        let batch = [], rows = this.getSourceData();
+        changes.forEach(function (c) {
+            if (c[1] !== 'Yob' || !rows[c[0]] || isBadBirthCell(rows[c[0]].Yob)) return;
+            colsAges.forEach(function (k) {
+                if (!isDiagnosisYear(rows[c[0]][k])) return;
+                let read = diagnosisAge(rows[c[0]][k], rows[c[0]].Yob);
+                if (!read.error && read.value !== String(rows[c[0]][k])) batch.push([c[0], k, read.value]);
+            });
+        });
+        if (batch.length) hot.setDataAtRowProp(batch, 'GeneTree.defaults');
+    });
     hot.addHook('beforeRemoveRow', // a person with children: their descendants (and partners left alone) go too, after confirmation
         function(index, amount, physicalRows, source) {
             let rows = JSON.parse(JSON.stringify(hot.getSourceData())),

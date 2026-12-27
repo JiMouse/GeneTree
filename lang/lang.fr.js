@@ -35,6 +35,8 @@ var lang = {
     viewReport:"Compte rendu",
     viewModeTitle:"Mode",
     viewDrawModeText:"Mode dessin",
+    viewOnco:"Cancers proposés (Onco)",
+    viewHpo:"Maladies et signes proposés (HPO)",
     viewDrawModeHint:"L'arbre seul, sur toute la hauteur de la fenêtre ; la fiche de la personne cliquée s'ouvre à droite. Le texte libre et l'histoire clinique (avec le compte rendu, s'il est coché) s'ouvrent en fenêtre par les boutons au-dessus de l'arbre. Les exports restent sous l'arbre.",
     chk_title:"Contrôles",
     chk_hint:"Un clic sur une ligne ouvre la personne. Rien n'est modifié.",
@@ -117,6 +119,10 @@ var lang = {
     freeTextSee:"Voir ces mots dans le texte",
     freeTextSeeHint:"Cliquez sur un élément pour voir d'où il vient dans le texte.",
     ft_reason_side:"côté paternel ou maternel ?",
+    ft_only:"enfant unique",
+    ft_reason_gene:"porteur de quel gène ?",
+    ft_rec_er:"RO", ft_rec_pr:"RP", ft_rec_her2:"HER2",
+    ft_reason_whose:"frère ou sœur de qui : du cas index, ou de la personne citée juste avant ?",
     ft_reason_sex:"sexe à préciser",
     ft_reason_sibship:"plus de frères et sœurs cités que comptés : la personne index est-elle l\'une d\'elles ?",
     ft_reason_hpo:"signe HPO : de qui, ou présent ? À saisir dans la fenêtre Phénotype HPO",
@@ -361,6 +367,7 @@ var lang = {
     mht_use_yes:"Yes",
     mht_use_no:"No",
     years: "Années",
+    age_unit_one: "an", age_unit_month: "mois",
     age_unit: "ans",          // after the age under a symbol: "40 ans"
     mht_use_5_txt: "Avez-vous eu recours à un THS au cours des 5 dernières années ?",
     mht_use_type_txt: "A quel type de THS avez-vous eu recours ?",
@@ -558,6 +565,7 @@ var lang = {
     demoHpoText:"Maladie rare, trio",
     demoHpoHint:"Un enfant et ses parents : signes HPO présents et exclus, hypothèse Orphanet, pour le Phenopacket.",
     demoHpoLoad:"Cliquer pour charger",
+    replace_family:"La famille affichée a changé depuis son dernier enregistrement. La remplacer ?",
     demo_replace:"L'exemple remplace la famille affichée. Continuer ?",
     demo_comment:"Famille fictive",
     barPrivacyText:"Aucune donnée envoyée",
@@ -588,7 +596,7 @@ var lang = {
     canrisk_yob_bad:"Année de naissance manquante ou incompatible avec l'âge au décès :",
     ed_sex:"Sexe",
     ed_status:"Statut",
-    ed_pregnancy:"Grossesse et adoption",
+    ed_pregnancy:"Grossesse, adoption, fratrie",
     neurodevTab:"NeuroDev",
     // consultant(e) and carriers (Bennett): js/nodes.js, js/pedigree.js
     ed_marks:"Consultant et porteur",
@@ -659,12 +667,16 @@ var lang = {
     diagnosticAge:"Âge au diagnostic",
 
     //user-interface.html
-    ui_introduction_txt: 'Cette page a pour but de proposer une interface simplifiée permettant de préparer sa consultation en faisant' 
-    + ' le recueil de son histoire familiale et personnelle (arbre généalogique) en lien avec des pathologies oncologiques.' 
-    + " Elle ne se substitue pas à une consultation d'oncogénétique mais peut vous permettre de la préparer."
-    + " Vous pouvez sauvegarder l'arbre sous forme d'images ou les données brutes dans la dernière section de cette page."
-    + ' À chaque section, vous pouvez remplir les âges ou les dates de naissance et symétriquement les années ou dates de diagnostic'
-    + ' des pathologies concernées.',
+    ui_introduction_txt: "Ce questionnaire prépare votre consultation d'oncogénétique : il rassemble votre histoire et celle de votre famille. Il ne remplace pas la consultation."
+    + " Répondez à ce que vous savez, le reste peut rester vide. Pour une naissance comme pour un cancer, un âge ou une année suffit."
+    + " À la fin, téléchargez le fichier et envoyez-le à votre médecin. Vos réponses restent dans cet onglet et sont effacées quand vous le fermez.",
+    ui_dont_know: "Je ne sais pas",
+    ui_untyped_cancer:"cancer, type non précisé",
+    ui_unknown_cancer: "cancer : ne sait pas",
+    ui_unknown_siblings: "frères et sœurs : ne sait pas",
+    ui_clear: "Effacer mes réponses",
+    ui_clear_confirm: "Toutes vos réponses seront effacées. Continuer ?",
+    ui_need_sex: "Indiquez votre sexe : il manque dans le fichier pour votre médecin.",
     ui_history: 'Votre histoire personnelle',
     ui_name:'Nom Prénom',
     ui_dbirth:'Date de naissance',
@@ -677,7 +689,7 @@ var lang = {
     ui_breast_cancer2:'Cancer du sein controlatéral',
     ui_ov_cancer: " Cancer de l'ovaire",
     ui_prostate_cancer: " Cancer de la prostate",
-    ui_colon_cancer: " Cancer du colon",
+    ui_colon_cancer: " Cancer du côlon",
     ui_cancer_poumon:" Cancer du poumon",
     ui_pan_cancer: " Cancer du pancréas",
     ui_uterus_cancer: " Cancer de l'utérus",
@@ -719,7 +731,6 @@ var lang = {
     ui_another_cancer:"Avez-vous eu un autre cancer ?",
     ui_f_name:"Nom", ui_f_sex:"Sexe", ui_f_deceased:"Décédé(e)", ui_f_age:"Âge", ui_f_age_death:"Âge au décès",
     ui_f_yob:"Année de naissance", ui_f_loc:"Localisation du cancer", ui_f_loc2:"Localisation de l'autre cancer",
-    ui_dx_year:"{disease} : diagnostic en {year}",
     ui_f_dx:"Âge ou année du diagnostic", ui_f_comment:"Commentaire",
     ui_q_cancer_children_M:"Cet enfant a-t-il eu un cancer ?", ui_q_cancer_children_F:"Cet enfant a-t-il eu un cancer ?", ui_q_cancer_children_U:"Cet enfant a-t-il eu un cancer ?",
     ui_q_cancer_siblings_M:"Ce frère a-t-il eu un cancer ?", ui_q_cancer_siblings_F:"Cette sœur a-t-elle eu un cancer ?", ui_q_cancer_siblings_U:"Ce frère ou cette sœur a-t-il (elle) eu un cancer ?",
@@ -733,6 +744,7 @@ var lang = {
     ui_v_age:"L'âge doit être compris entre 0 et 120 ans.",
     ui_v_number:"Indiquez un nombre (âge ou année).",
     ui_v_dbirth:"Date invalide : jj/mm/aaaa, année entre 1900 et %Y.",
+    ui_v_yob:"Année de naissance à vérifier : quatre chiffres, pas dans le futur.",
     ui_v_ddn:"Année (1978) ou date complète existante (07/07/1978).",
     ui_v_dx_birth:"Le diagnostic ne peut pas précéder la naissance.",
     ui_v_dx_future:"Le diagnostic ne peut pas être dans le futur.",
@@ -939,7 +951,7 @@ var dataset = [
     {"famid":"1","display_name":"Mère","name":"3","sex":"F","top_level":"true"}
 ];
 
-var switches_fr = ["Adopté (dans)", "Adopté (hors)", "Fausse-couche", "Mort-né", "IMG", "GEU"];
+var switches_fr = ["Adopté (dans)", "Adopté (hors)", "Fausse-couche", "Mort-né", "IMG", "GEU", "Grossesse en cours", "Enfant unique"];
 
 var optionList = function(){
     return ['FCS', 'IMG', 'MFIU', 'GEU', 'Grossesse','JumMZ', 'JumDZ', 'Adopté', 'SansEnfant'];

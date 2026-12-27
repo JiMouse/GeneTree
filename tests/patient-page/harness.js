@@ -13,7 +13,8 @@ async function openPage(browser, url, lang='fr', viewport={width:1300,height:900
   }, [lang, FIXED.getTime()]);
   const errors = [], answers = { confirm: false };   // a test sets answers.confirm = true to accept the next confirm()
   page.on('pageerror', e => errors.push(e.message));
-  page.on('dialog', d => { errors.push('alert: ' + d.message()); if (d.type() === 'confirm' && answers.confirm) d.accept(); else d.dismiss(); });
+  page.on('dialog', d => { if (d.type() === 'beforeunload') return d.accept();      // leaving the page before the download is asked for
+    errors.push('alert: ' + d.message()); if (d.type() === 'confirm' && answers.confirm) d.accept(); else d.dismiss(); });
   await page.goto(url, {waitUntil:'networkidle'});
   await page.evaluate(() => {
     const orig = window.FormatToPedigreeJS;

@@ -10,6 +10,7 @@ $(document).ready(function () {
 			// class yes and no
 			$('.lang.lang-yes').text(lang["yes"]);
 			$('.lang.lang-no').text(lang["no"]);
+			$('.lang.lang-dont-know').text(lang["ui_dont_know"]);
 			$('.lang.lang-unknown').text(lang["unknown"]);
 			$('.lang.lang-pos').text(lang["pos"]);
 			$('.lang.lang-neg').text(lang["neg"]);

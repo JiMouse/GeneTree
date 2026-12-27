@@ -10,7 +10,7 @@
 // Columns stored in the cards but not sent to the pedigree: K1 / K2 (yes / no to the
 // cancer questions), Dx1 / Dx2 (age or year of diagnosis as typed), NameAuto (the name
 // is still the default one). relativeForPedigree() turns them into Disease1, Age1,
-// Year1, Disease2, Age2, the fields the tool reads (a year without an age: also in the comment).
+// Year1, Disease2, Age2, the fields the tool reads.
 $(document).ready(function(){
 
     var uiPages = ["/GeneTree/docs/patient.html", "/docs/patient.html"];
@@ -41,7 +41,7 @@ $(document).ready(function(){
         if (isNaN(v)) return {age: value};                 // text: kept as typed
         var hasYob = y !== null && !isNaN(y);
         if (v <= 200) return hasYob ? {age: v, year: y + v} : {age: v};
-        return hasYob ? {age: v - y, year: v} : {year: v};
+        return hasYob ? {age: v - y, year: v} : {age: v, year: v};       // no year of birth: the year as it is, the tool shows it
     };
 
     // year of birth of the patient, from the date of birth (dd/mm/yyyy)
@@ -134,6 +134,8 @@ $(document).ready(function(){
     /* ---------- tables ---------- */
 
     var yesNo = [{value: '1', label: function () { return L('yes'); }}, {value: '0', label: function () { return L('no'); }}];
+    // "Je ne sais pas": in the comment for the doctor. Nothing is ticked in advance: an answer not given is not a "no"
+    var yesNoUnknown = yesNo.concat([{value: '?', label: function () { return L('ui_dont_know'); }}]);
     var sexes = [{value: 'M', label: function () { return L('ui_man'); }}, {value: 'F', label: function () { return L('ui_woman'); }}];
 
     function relativeColumns(group, fixedSex) {
@@ -147,7 +149,7 @@ $(document).ready(function(){
             {data: 'Age', type: 'numeric', validate: vAge,
                 label: function (r) { return L(r.Deceased == '1' ? 'ui_f_age_death' : 'ui_f_age'); }},
             {data: 'Yob', type: 'numeric', validate: vYob(group), label: function () { return L('ui_f_yob'); }},
-            {data: 'K1', type: 'radio', options: yesNo, wide: true,
+            {data: 'K1', type: 'radio', options: yesNoUnknown, wide: true,
                 label: function (r) { return L('ui_q_cancer_' + group + '_' + sexOf(r)); }},
             {data: 'Disease1', visible: cancer1, label: function () { return L('ui_f_loc'); }},
             {data: 'Dx1', type: 'numeric', visible: cancer1, validate: vDx, label: function () { return L('ui_f_dx'); }},
@@ -161,10 +163,10 @@ $(document).ready(function(){
 
     function newRelative(group, k) {
         return {FamID: '1', Name: relativeLabel(group) + ' ' + k, NameAuto: true, Sex: null, Deceased: '0', Age: null, Yob: null,
-            K1: '0', Disease1: null, Dx1: null, K2: '0', Disease2: null, Dx2: null, comment: null};
+            K1: null, Disease1: null, Dx1: null, K2: null, Disease2: null, Dx2: null, comment: null};
     }
     function withQuestions(rows) {
-        return rows.map(function (r) { return $.extend({K1: '0', K2: '0'}, r); });
+        return rows.map(function (r) { return $.extend({K1: null, K2: null}, r); });
     }
 
     function makeTable(id, group, data, fixedSex) {
@@ -178,7 +180,7 @@ $(document).ready(function(){
     // the patient's own cancers: one block, then "Have you had another cancer?"
     window.hotCancer = new PersonTable(document.getElementById('hotCancer'), {
         layout: 'rows', diseaseProps: ['Cancer'],
-        data: [{Cancer: null, Dx: null, More: '0'}],
+        data: [{Cancer: null, Dx: null, More: null}],
         columns: [
             {data: 'Cancer', label: function () { return L('ui_f_loc'); }},
             {data: 'Dx', type: 'numeric', validate: vDxIndex, label: function () { return L('ui_f_dx'); }},
@@ -244,7 +246,7 @@ $(document).ready(function(){
         var row = changes[0][0], data = hotCancer.getSourceData();
         if (changes[0][3] === '1') {
             if (row === data.length - 1) {
-                data.push({Cancer: null, Dx: null, More: '0'});
+                data.push({Cancer: null, Dx: null, More: null});
                 hotCancer.loadData(data);
             }
         } else {
@@ -259,7 +261,7 @@ $(document).ready(function(){
     /* ---------- number of relatives ---------- */
 
     function isFilled(r) {
-        return r.NameAuto === false || r.Deceased == '1' || r.K1 === '1' ||
+        return r.NameAuto === false || r.Deceased == '1' || r.K1 === '1' || r.K1 === '?' ||
             ['Sex', 'Age', 'Yob', 'Disease1', 'Dx1', 'Disease2', 'Dx2', 'comment'].some(function (k) { return !isEmpty(r[k]); });
     }
 
@@ -302,29 +304,35 @@ $(document).ready(function(){
         var radio = $('input[name=' + group + '_radio]');
         if (radio.length && radio.filter(':checked').val() !== group + '_Yes') return [];
         var table = groups[group] ? window[groups[group].table] : {parents: hotParents, gpp: hotGpp, gpm: hotGpm}[group];
-        return table.getSourceData().map(relativeForPedigree);
+        var rows = table.getSourceData().map(relativeForPedigree);
+        // the brothers and sisters of a parent: none ("enfant unique"), or not known
+        if (group === 'parents') ['fatherSiblings', 'motherSiblings'].forEach(function (g, i) {
+            var answer = $('input[name=' + g + '_radio]:checked').val();
+            if (answer === g + '_No') rows[i].only_child = true;
+            if (answer === g + '_Unknown') addNote(rows[i], L('ui_unknown_siblings'));
+        });
+        return rows;
     };
+    function addNote(r, text) { r.comment = isEmpty(r.comment) ? text : r.comment + ', ' + text; }
 
-    // The year of a diagnosis without the year of birth: no age can be worked out, and the tool has no column for the year.
-    // Written in the comment, which the practitioner reads in the table, on the drawing and in the clinical history
-    function yearNote(comment, disease, d) {
-        if (d.age !== undefined || d.year === undefined || isEmpty(disease)) return comment;
-        return (isEmpty(comment) ? '' : comment + ', ') + L('ui_dx_year').replace('{disease}', cleanDiseaseText(String(disease))).replace('{year}', d.year);
-    }
+    function untypedCancer(dx) { return L('ui_untyped_cancer') + (isEmpty(dx) ? '' : ' (' + String(dx).trim() + ')'); }
 
     function relativeForPedigree(r) {
         if (r.K1 === '1') {
             var d1 = diagnosisFrom(r.Dx1, r.Yob);
             if (d1.age !== undefined) r.Age1 = d1.age;
             if (d1.year !== undefined) r.Year1 = d1.year;
-            r.comment = yearNote(r.comment, r.Disease1, d1);
-        } else { delete r.Disease1; }
+            // "Oui" without the cancer chosen: said in the comment, not lost
+            if (isEmpty(r.Disease1)) { addNote(r, untypedCancer(r.Dx1)); delete r.Age1; delete r.Year1; }
+        } else {
+            delete r.Disease1;
+            if (r.K1 === '?') addNote(r, L('ui_unknown_cancer'));
+        }
         if (r.K1 === '1' && r.K2 === '1') {
             var d2 = diagnosisFrom(r.Dx2, r.Yob);
             if (d2.age !== undefined) r.Age2 = d2.age;
-            r.comment = yearNote(r.comment, r.Disease2, d2);
         } else { delete r.Disease2; }
-        if (r.Sex !== 'M' && r.Sex !== 'F') r.Sex = 'U';
+        if (r.Sex !== 'M' && r.Sex !== 'F') { r.Sex = 'U'; r.ongoing = false; }    // not known, not a pregnancy
         ['K1', 'K2', 'Dx1', 'Dx2', 'NameAuto'].forEach(function (k) { delete r[k]; });
         return r;
     }
@@ -332,16 +340,16 @@ $(document).ready(function(){
     // the patient's own cancers, as Disease1 / Age1, Disease2 / Age2...
     window.patientCancers = function () {
         if ($('input[name=cancer_radio]:checked').val() !== 'cancer_Yes') return {};
-        var out = {}, k = 0, iy = indexYob(), comment = $('#form_id_comment').val(), typed = comment;
+        var out = {}, k = 0, iy = indexYob(), untyped = '';
         hotCancer.getSourceData().forEach(function (r) {
-            if (isEmpty(r.Cancer)) return;
+            if (isEmpty(r.Cancer)) { if (!isEmpty(r.Dx)) untyped = untypedCancer(r.Dx); return; }
             k++;
             var d = diagnosisFrom(r.Dx, iy);
             out['Disease' + k] = r.Cancer;
             out['Age' + k] = d.age !== undefined ? d.age : null;
-            comment = yearNote(comment, r.Cancer, d);
         });
-        if (comment !== typed) out.comment = comment;
+        // "Oui" without the cancer chosen (js/main_front.js, createPed: with the comment)
+        if (!k || untyped) out.cancerNote = untyped || untypedCancer('');
         return out;
     };
 
@@ -463,13 +471,87 @@ $(document).ready(function(){
     function schedulePedigree() {
         clearTimeout(drawTimer);
         drawTimer = setTimeout(function () { if (window.drawPatientPedigree) drawPatientPedigree(); }, 300);
+        keepAnswers();
     }
+
+    /* ---------- the answers kept in the tab ---------- */
+
+    // A page reloaded, or closed by the phone while the patient looks something up, no longer loses the answers. They
+    // are kept by the browser for this tab only (sessionStorage), as the tool does, and erased with it.
+    var ANSWERS = 'patient_answers', TABLES = ['hotCancer', 'hotChildren', 'hotSiblings', 'hotParents', 'hotGpp', 'hotGpm', 'hotFatherSiblings', 'hotMotherSiblings'];
+    var FIELDS = ['civil_last', 'civil_first', 'dbirth', 'form_id_comment'], QUESTIONS = ['index_sex', 'cancer_radio'].concat(Object.keys(groups).map(function (g) { return g + '_radio'; }));
+    var restoring = false, blank = null, downloaded = null;
+    function answers() {
+        var a = {fields: {}, questions: {}, tables: {}};
+        FIELDS.forEach(function (id) { a.fields[id] = $('#' + id).val(); });
+        QUESTIONS.forEach(function (n) { a.questions[n] = $('input[name="' + n + '"]:checked').val() || null; });
+        TABLES.forEach(function (t) { a.tables[t] = window[t].getSourceData(); });
+        return a;
+    }
+    function answersKey() { return JSON.stringify(answers()); }
+    function keepAnswers() {
+        if (restoring || blank === null) return;
+        try {
+            var now = answersKey();
+            if (now === blank) sessionStorage.removeItem(ANSWERS);
+            else sessionStorage.setItem(ANSWERS, JSON.stringify({lang: window.GT_LANG, names: defaultNames, answers: JSON.parse(now)}));
+        } catch (e) { /* no storage: as before */ }
+    }
+    function restoreAnswers() {
+        var kept = null;
+        try { kept = JSON.parse(sessionStorage.getItem(ANSWERS)); } catch (e) {}
+        if (!kept || !kept.answers) return;
+        restoring = true;
+        try {
+            var a = kept.answers;
+            FIELDS.forEach(function (id) { if (a.fields[id]) $('#' + id).val(a.fields[id]); });
+            QUESTIONS.forEach(function (n) { if (a.questions[n]) $('input[name="' + n + '"][value="' + a.questions[n] + '"]').prop('checked', true).trigger('change'); });
+            TABLES.forEach(function (t) { if (Array.isArray(a.tables[t]) && (a.tables[t].length || t !== 'hotCancer')) window[t].loadData(a.tables[t]); });
+            Object.keys(groups).forEach(function (g) {
+                var n = window[groups[g].table].countRows();
+                if (n) $('#' + g + '_input').val(n);
+                $('#' + g + '_table_div').toggle(n > 0 && a.questions[g + '_radio'] === g + '_Yes');
+            });
+            if (kept.lang !== window.GT_LANG && kept.names) { defaultNames = kept.names; window.onLanguageChanged(); }
+        } finally { restoring = false; }
+        refreshAll();
+    }
+    // the last answer typed, when the phone puts the page away
+    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') keepAnswers(); });
+    window.addEventListener('pagehide', keepAnswers);
+    // closing the tab erases the answers: a question first, while they are not in a file
+    var clearing = false;
+    window.addEventListener('beforeunload', function (e) {
+        if (clearing || blank === null) return;
+        var now = answersKey();
+        if (now === blank || now === downloaded) return;
+        e.preventDefault(); e.returnValue = 'Sure?';
+    });
+    $('#patient_clear').on('click', function () {
+        if (!confirm(L('ui_clear_confirm'))) return;
+        clearing = true; blank = null;
+        try { sessionStorage.removeItem(ANSWERS); } catch (e) {}
+        window.location.reload();
+    });
     // a download asked for just after an answer: the family drawn with it first (the last answer was not in the file)
     document.addEventListener('click', function (e) {
-        if (!e.target.closest || !e.target.closest('#exportPatientFile, #png_download')) return;
+        var button = e.target.closest && e.target.closest('#exportPatientFile, #png_download');
+        if (!button) return;
         clearTimeout(drawTimer);
         if (window.drawPatientPedigree) drawPatientPedigree();
+        if (button.id !== 'exportPatientFile') return;
+        // the sex of the patient is not guessed: asked for before the file is made
+        if (!$('input[name="index_sex"]:checked').length) {
+            e.preventDefault(); e.stopPropagation();
+            $('#index_sex_msg').text(L('ui_need_sex')).show();
+            $('#collapse1').collapse('show');
+            document.getElementById('index_id_sex_0').focus({preventScroll: true});
+            document.getElementById('index_sex_msg').scrollIntoView({behavior: 'smooth', block: 'center'});
+            return;
+        }
+        downloaded = answersKey();
     }, true);
+    $('input[name="index_sex"]').on('change', function () { $('#index_sex_msg').hide(); });
     [hotCancer].concat(allRelatives()).forEach(function (t) { t.addHook('afterChange', schedulePedigree); });
     $('#questionnaire_col').on('change input', 'input, textarea, select', schedulePedigree);
     $(window).on('resize', schedulePedigree);
@@ -516,4 +598,7 @@ $(document).ready(function(){
         schedulePedigree();
     };
     defaultNames = currentDefaultNames();
+    blank = answersKey();
+    restoreAnswers();
+    schedulePedigree();
 });
