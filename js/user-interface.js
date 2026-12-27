@@ -448,7 +448,7 @@ $(document).ready(function(){
     }
     // a download asked for just after an answer: the family drawn with it first (the last answer was not in the file)
     document.addEventListener('click', function (e) {
-        if (!e.target.closest || !e.target.closest('#exportPedigreejsCanRisk, #png_download')) return;
+        if (!e.target.closest || !e.target.closest('#exportPatientFile, #png_download')) return;
         clearTimeout(drawTimer);
         if (window.drawPatientPedigree) drawPatientPedigree();
     }, true);

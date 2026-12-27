@@ -164,7 +164,7 @@ test('one file, the GeneTree file, named after the patient', async (page) => {
 test('the last answer, then the download at once: in the file', async (page) => {
   await addRelatives(page, 'motherSiblings', [{ sex: 'F', d1: 'cancer_sein' }]);
   await page.click('#hotMotherSiblings [data-row="0"] [id$="-r0-Dx1"]'); await page.keyboard.type('50'); await page.waitForTimeout(800);
-  const d = page.waitForEvent('download'); await page.click('#exportPedigreejsCanRisk');
+  const d = page.waitForEvent('download'); await page.click('#exportPatientFile');
   const data = JSON.parse(require('fs').readFileSync(await (await d).path(), 'utf8'));
   expect(data.some(p => p.cancer_sein_diagnosis_age === '50'), JSON.stringify(data.filter(p => /Tante/.test(p.display_name))));
 }, WIDE);
