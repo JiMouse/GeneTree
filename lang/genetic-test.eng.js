@@ -3,7 +3,7 @@
 var GENETIC_TEST_TEXT = window.GENETIC_TEST_TEXT || {};
 GENETIC_TEST_TEXT.en = {
 	title: 'Understanding my genetic test',
-	draft: 'Trial version: these texts are still being reviewed.',
+	draft: '',
 	scope: 'This page gives explanations about genetic analyses in general. It replaces neither the consultation nor the consent form. None of your answers is saved or sent.',
 	sources: 'Sources (in French)',
 	bar: {
@@ -96,9 +96,9 @@ GENETIC_TEST_TEXT.en = {
 	},
 
 	test: {
-		run: 'Start reading', again: 'Read again',
+		indication: 'Indication:', count: '{n} genes analysed',
 		onco: {
-			title: 'One blood sample, several genes read at the same time', caption: 'Example of a panel. The list of genes analysed depends on the analysis prescribed.',
+			title: 'One blood sample, several genes read at the same time', caption: 'Example, from the recommendations of the French Genetics and Cancer Group (GGC, Unicancer). The list of genes analysed depends on the analysis prescribed and on the laboratory.',
 			lead: 'A specialist of the genetics laboratory analyses a gene or a set of genes (<b>panel</b>) known to matter for your situation.',
 			steps: ['Consultation: your personal and family history, your pedigree, the principle of the genetic analysis and what it involves, your questions', 'Your written consent, then the blood sample', 'The genes are sequenced, then interpreted', 'The result is given and explained in a consultation'],
 			end: 'It often takes months.'

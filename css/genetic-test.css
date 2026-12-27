@@ -79,11 +79,10 @@ details p, details ul { margin: 8px 0 0; }
 .scale { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-bottom: 6px; }
 .scale i { height: 10px; background: var(--rod); border-radius: 3px; }
 .scale i.on { background: var(--button); }
-.genes { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; }
-.genes span { padding: 12px 4px; border-radius: 6px; background: var(--rod); text-align: center; font-weight: 600; font-size: 15px; font-style: italic; }
-.genes .off { opacity: .35; }
-.genes.run span:not(.off) { background: var(--button); color: #fff; animation: ct-read .45s both; animation-delay: calc(var(--i) * .16s); }
-@keyframes ct-read { from { background: var(--paper); color: transparent; } }
+.genes { display: grid; grid-template-columns: repeat(auto-fill, minmax(74px, 1fr)); gap: 8px; }
+.genes span { transition: opacity .25s, background-color .25s; padding: 12px 2px; border-radius: 6px; background: var(--rod); text-align: center; font-weight: 600; font-size: 15px; font-style: italic; }
+.genes .on { background: var(--button); color: #fff; }
+.genes .off { opacity: .4; }
 .steps { list-style: none; margin: 0; padding: 0; }
 .steps li { position: relative; padding: 0 0 12px 24px; border-left: 3px solid var(--line); }
 .steps li::before { content: ""; position: absolute; left: -9px; top: 7px; width: 15px; height: 15px; border-radius: 50%; background: var(--button); }
@@ -129,6 +128,7 @@ dialog img { max-width: 100%; }
 	#ctPhone, #ctConsult, #ctTheme span { display: none; }
 	.ct-tools { display: contents; }   /* the colours and the language beside the name, the rest below */
 	.ct-tools button { padding: 6px 10px; }
+	.genes { grid-template-columns: repeat(3, 1fr); }
 	#ctTheme { order: 1; margin-left: auto; }
 	#ctLang { order: 2; }
 	#ctChange, #ctPrint { order: 3; }

@@ -5,7 +5,7 @@ var GENETIC_TEST_TEXT = window.GENETIC_TEST_TEXT || {};
 GENETIC_TEST_TEXT.fr = {
 	title: 'Comprendre mon test génétique',
 	// bandeau du pied de page tant que les textes ne sont pas relus ; '' pour l'enlever
-	draft: "Version d'essai : textes en cours de relecture.",
+	draft: '',
 	scope: "Cette page donne des explications sur les analyses génétiques en général. Elle ne remplace ni la consultation, ni le formulaire de consentement. Aucune de vos réponses n'est enregistrée ni envoyée.",
 	sources: 'Sources',
 	bar: {
@@ -98,9 +98,9 @@ GENETIC_TEST_TEXT.fr = {
 	},
 
 	test: {
-		run: 'Lancer la lecture', again: 'Relire',
+		indication: 'Indication :', count: '{n} gènes analysés',
 		onco: {
-			title: 'Une prise de sang, plusieurs gènes lus en même temps', caption: "Exemple de panel. La liste des gènes analysés dépend de l'analyse prescrite.",
+			title: 'Une prise de sang, plusieurs gènes lus en même temps', caption: "Exemple, d'après les recommandations du Groupe Génétique et Cancer (Unicancer). La liste des gènes analysés dépend de l'analyse prescrite et du laboratoire.",
 			lead: "Un biologiste du laboratoire de génétique analyse un gène ou un ensemble de gènes (<b>panel</b>) dont on sait qu'ils comptent pour votre situation.",
 			steps: ["Consultation : votre histoire personnelle et familiale, votre arbre, le principe et l'explication de l'analyse génétique, vos questions", 'Votre accord écrit, puis la prise de sang', 'Séquençage des gènes, puis interprétation', 'Résultat restitué et expliqué en consultation'],
 			end: 'Le délai se compte souvent en mois.'
