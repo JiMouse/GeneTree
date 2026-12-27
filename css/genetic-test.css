@@ -3,12 +3,12 @@
 :root {
 	color-scheme: light dark;
 	--bg: #fff; --ink: #173753; --soft: #47607a; --field: #dbe9f5; --line: #b9cde0; --rod: #b3cde4; --blue: #337ab7;
-	--button: #2f71aa; --variant: #d2432a; --paper: #fff; --on-variant: #fff; --blood: #8f1d2c; --cap: #7a4fa3;   /* the tube of the first screen */
+	--button: #2f71aa; --variant: #d2432a; --paper: #fff; --on-variant: #fff; --blood: #8f1d2c; --cap: #7a4fa3; --hair: #173753;   /* the tube and the person of the first screen */
 }
 @media screen and (prefers-color-scheme: dark) {
 	:root {
 		--bg: #0e2031; --ink: #e9f2fa; --soft: #a9c1d6; --field: #173753; --line: #34567a; --rod: #2d5175; --blue: #6fb0e6;
-		--variant: #ff8468; --paper: #12293f; --on-variant: #0e2031; --blood: #a82a3b; --cap: #9b78c4;
+		--variant: #ff8468; --paper: #12293f; --on-variant: #0e2031; --blood: #a82a3b; --cap: #9b78c4; --hair: #6fb0e6;
 	}
 }
 * { box-sizing: border-box; min-width: 0; }
@@ -62,7 +62,6 @@ button.on { background: var(--button); border-color: var(--button); color: #fff;
 /* the screens */
 .situations { display: grid; gap: 10px; }
 .situations button { padding: 14px 18px; text-align: left; font-size: 18px; font-weight: 600; }
-.situations small { display: block; font-weight: 400; font-size: 15px; color: var(--soft); }
 .zoom { animation: ct-zoom .5s ease-out; transform-origin: center; }
 @keyframes ct-zoom { from { transform: scale(.8); opacity: 0; } }
 .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }

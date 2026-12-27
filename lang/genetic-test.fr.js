@@ -21,9 +21,9 @@ GENETIC_TEST_TEXT.fr = {
 	start: {
 		lead: "Quelques écrans pour comprendre ce que l'on cherche, ce que le résultat peut dire, et ce que vous pouvez choisir.",
 		paths: {
-			onco: ['Suspicion de prédisposition génétique au cancer', 'Je suis la première personne testée dans ma famille'],
-			rare: ['Suspicion de maladie génétique rare', 'Pour moi ou pour mon enfant'],
-			family: ["Recherche d'une variation génétique familiale", "Une variation a été identifiée dans ma famille : on cherche si j'en ai hérité"]
+			onco: 'Suspicion de prédisposition génétique au cancer',
+			rare: 'Suspicion de maladie génétique rare',
+			family: "Recherche d'une variation génétique familiale"
 		},
 		steps: ['individu', 'prise de sang', 'ADN', 'séquençage et analyse', 'résultat'],
 		caption: "Le principe d'un test génétique est d'analyser une partie de votre ADN et de vérifier la présence ou l'absence d'une variation qui peut avoir un impact sur votre santé.",
@@ -33,13 +33,14 @@ GENETIC_TEST_TEXT.fr = {
 	dna: {
 		// [bouton, titre, texte]
 		levels: [
-			['Le corps', 'Notre corps est constitué de cellules', 'Il en compte des milliers de milliards.'],
+			['Le corps', 'Notre corps est constitué de cellules', 'Le corps humain est constitué de milliers de milliards de cellules.'],
 			['La cellule', "Au sein de chaque cellule vivante, il y a de l'ADN", "Presque chaque cellule a un noyau. C'est là que se trouve l'ADN."],
 			["L'ADN", "L'ADN est le support de l'information génétique", "C'est un très long filament, comme un texte que la cellule sait lire."],
 			['Le chromosome', "L'ADN est condensé sous forme de chromosomes, hérités de chacun des parents", 'Nous en avons 46 : 23 hérités de la mère, 23 hérités du père.'],
 			['Le gène', "Le gène est l'unité fonctionnelle : un gène = une fonction", "Un gène est un segment de l'ADN qui donne une instruction à la cellule. Nous en avons environ 20 000, chacun en deux copies le plus souvent."],
 			['Les lettres', "Une variation est une différence dans le texte de l'ADN", "L'ADN s'écrit avec quatre lettres : A, T, G, C. Ici, une seule a changé."]
 		],
+		organs: ['cerveau', 'poumons', 'seins', 'cœur', 'foie', 'estomac', 'reins', 'intestin', 'ovaires', 'prostate'],
 		zoom: 'Zoomer encore', mother: 'hérité de la mère', father: 'hérité du père', same: 'même gène', gene: 'un gène', usual: 'Texte habituel', changed: 'Avec une variation',
 		examples: [['poisson', 'poison', 'Une lettre en moins, et le sens change.'], ['clé', 'clef', 'Le mot change, le sens reste le même.']],
 		end: "Nous avons tous des millions de variations. La plupart n'ont pas d'impact. Quelques-unes peuvent provoquer une maladie ou en augmenter le risque."

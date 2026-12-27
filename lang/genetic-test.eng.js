@@ -19,9 +19,9 @@ GENETIC_TEST_TEXT.en = {
 	start: {
 		lead: 'A few screens to understand what is looked for, what the result can say, and what you can choose.',
 		paths: {
-			onco: ['Suspected genetic predisposition to cancer', 'I am the first person tested in my family'],
-			rare: ['Suspected rare genetic disease', 'For me or for my child'],
-			family: ['Search for a family genetic variant', 'A variant was identified in my family: the test shows whether I inherited it']
+			onco: 'Suspected genetic predisposition to cancer',
+			rare: 'Suspected rare genetic disease',
+			family: 'Search for a family genetic variant'
 		},
 		steps: ['individual', 'blood sample', 'DNA', 'sequencing and analysis', 'result'],
 		caption: 'The principle of a genetic test is to analyse a part of your DNA and to check whether a variant that may affect your health is present or absent.',
@@ -31,13 +31,14 @@ GENETIC_TEST_TEXT.en = {
 	dna: {
 		// [button, title, text]
 		levels: [
-			['The body', 'Our body is made of cells', 'There are trillions of them.'],
+			['The body', 'Our body is made of cells', 'The human body is made of trillions of cells.'],
 			['The cell', 'Inside every living cell, there is DNA', 'Almost every cell has a nucleus. This is where the DNA is.'],
 			['DNA', 'DNA carries the genetic information', 'It is a very long thread, like a text that the cell can read.'],
 			['The chromosome', 'DNA is condensed into chromosomes, inherited from each parent', 'We have 46 of them: 23 inherited from the mother, 23 inherited from the father.'],
 			['The gene', 'The gene is the functional unit: one gene = one function', 'A gene is a segment of DNA that gives the cell an instruction. We have about 20,000 of them, most in two copies.'],
 			['The letters', 'A variant is a difference in the text of DNA', 'DNA is written with four letters: A, T, G, C. Here, only one has changed.']
 		],
+		organs: ['brain', 'lungs', 'breasts', 'heart', 'liver', 'stomach', 'kidneys', 'bowel', 'ovaries', 'prostate'],
 		zoom: 'Zoom in', mother: 'from the mother', father: 'from the father', same: 'same gene', gene: 'a gene', usual: 'Usual text', changed: 'With a variant',
 		examples: [['cold', 'gold', 'One letter changes, and so does the meaning.'], ['grey', 'gray', 'The word changes, the meaning stays the same.']],
 		end: 'We all have millions of variants. Most of them have no impact. A few can cause a disease or increase its risk.'
