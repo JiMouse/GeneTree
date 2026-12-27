@@ -110,7 +110,7 @@ var gtView = (function ($) {
 	}
 	// the drawing on the screen, the same in the drawing mode and on the whole page. Format A4 has its own sizes
 	// (js/main_front.js, A4_SCREEN when it is turned off)
-	function look() { return {roomy: true, symbol_size: 40, name_below: true, name_wrap: 14}; }
+	function look() { return ptree.screen_look(); }
 	function showDrawing() {
 		$('#viewPanel input[data-gt-draw]').each(function () {
 			var k = this.getAttribute('data-gt-draw');
