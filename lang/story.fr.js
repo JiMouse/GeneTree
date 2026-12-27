@@ -4,39 +4,40 @@ if (typeof GT_LANG === 'undefined' || GT_LANG === 'fr') {
 // "0 an", "1 an", "2 ans"
 function enAns(age) { return age + (Number(age) < 2 ? ' an' : ' ans'); }
 
+// The diseases of a person. text_pos: words ending with "d'un " ("dans le cadre d'un ", "décédé d'un "), or {past, present}:
+// "a présenté un cancer du sein à 52 ans" for what is over (a cancer, an accident: storyPastDisease), "présente une
+// épilepsie diagnostiquée à 3 ans" for the others
 function getPatho(obj, i,text_neg, text_pos) {
-  let keys = Object.keys(obj[i]).filter(function (k) { return /_diagnosis_age$/.test(k) && k !== 'approx_diagnosis_age'; }),
-      tag = '_diagnosis_age',
-      result = '';
-  
-  let comment = (String(obj[i].comment == null ? '' : obj[i].comment).trim() ? ' ('+obj[i].comment+')' : '')   // an empty comment: no "()"
+  let keys = storyDiseases(obj[i]), tag = '_diagnosis_age',
+      comment = (String(obj[i].comment == null ? '' : obj[i].comment).trim() ? ' ('+obj[i].comment+')' : '')   // an empty comment: no "()"
   if (!keys.length) return text_neg + comment
 
-  // "suivi pour un" + "une tumeur", "deux mélanomes", "des polypes"; "dans le cadre d'un" -> "d'une tumeur", "de deux mélanomes", "de polypes"
-  let of = / d'un $/.test(text_pos), told = [];
-  for (var j = 0; j < keys.length; j++) {
-    let out = keys[j].substring(0, keys[j].length - tag.length),
-        ages = splitDiagnosisAges(obj[i][keys[j]]),            // the same disease twice: "56, 62"
+  let of = typeof text_pos === 'string', past = [], present = [];
+  keys.forEach(function (key) {
+    let out = key.substring(0, key.length - tag.length),
+        ages = splitDiagnosisAges(obj[i][key]),            // the same disease twice: "56, 62"
         n = ages.length,
-        label = cleanDiseaseText(out), noun = nounOf(label),
+        label = cleanDiseaseText(out), noun = nounOf(label), over = storyPastDisease(out) || storyPastDisease(label),
         fem = noun.fem, plural = n > 1 || noun.art == 'des',
-        det = (n > 1 ? inWords(n) : noun.art);
+        det = (n > 1 ? inWords(n) : noun.art), result;
     if (n > 1) label = pluralDisease(label);
+    // "d'une tumeur", "de deux mélanomes", "de polypes"
     result = !of ? det + ' ' + label
       : det == 'des' ? (/^[aeiouyàâéèêëîïôœ]/i.test(label) ? "d'" : 'de ') + label
       : (/^une?$/.test(det) ? "d'" : 'de ') + det + ' ' + label;
     let known = ages.filter(function (a) { return a !== '' && a != null; });
     if (known.length) {
-      result += " diagnostiqué" + (fem ? 'e' : '') + (plural ? 's' : '');
+      if (of || !over) result += " diagnostiqué" + (fem ? 'e' : '') + (plural ? 's' : '');
       let hasYob = (obj[i].yob != "" && obj[i].yob != null);
-      if (hasYob && known.length == n) result += " en " + joinEt(known.map(function (a) { return Number(obj[i].yob) + Number(a); }));
-      result += " à l'âge de " + (known.length > 1 ? joinEt(known) + " ans" : enAns(known[0]));
+      if (hasYob && known.length == n) result += " en " + joinEt(known.map(function (a) { return Number(obj[i].yob) + Number(a); })) + ',';
+      result += " à " + (known.length > 1 ? joinEt(known) + " ans" : enAns(known[0]));
       if (known.length < n) result += (n - known.length > 1 ? ' et à des âges inconnus' : ' et à un âge inconnu');
     }
-    told.push(result);
-  }
-  result = text_pos.replace(/(d'|)un $/, '') + told.join(' et ');
-  return result + comment
+    (of || over ? past : present).push(result);
+  });
+  if (of) return text_pos.replace(/d'un $/, '') + joinEt(past) + comment
+  return [past.length ? text_pos.past + joinEt(past) : '', present.length ? text_pos.present + joinEt(present) : '']
+    .filter(Boolean).join(' et') + comment
 }
 
 // "56", "56 et 62", "45, 56 et 62"
@@ -115,7 +116,9 @@ function deathText(obj, k, civil) {
   // in a list of brothers, sisters or children: " présentant…"
   function phenoInline(p) {
     if (!p.letter) return '';
-    return phenoText(p, {inline: true, past: p.hasOwnProperty('status'), after: hasPatho(p), comma: GeneTreePhenotype.letterComma});
+    let words = phenoText(p, {inline: true, past: p.hasOwnProperty('status'), after: hasPatho(p), comma: GeneTreePhenotype.letterComma});
+    // "présentant une épilepsie et une scoliose", not "présentant une épilepsie et présentant une scoliose"
+    return !p.hasOwnProperty('status') && !storyDiseases(p).every(storyPastKey) ? words.replace(/^ et présentant /, ' et ') : words;
   }
   // the pregnancies are only counted in the letter: those with signs are told after the count
   function fetusText(obj, father, mother, self) {
@@ -204,7 +207,7 @@ function textIndex(obj, i){
   result.index += " se présente en consultation de génétique pour évaluation d'une éventuelle prédisposition familiale";
   
   // motif de consultation
-  let text_neg = '. ' + dico.pronom[sex] + ' ne présente pas, au jour de la consultation, de pathologie cancéreuse',
+  let text_neg = '. ' + dico.pronom[sex] + ' ne présente pas, au jour de la consultation, de pathologie ' + (storyOnco() ? 'cancéreuse' : 'notable'),
       text_pos = " dans le cadre d'un ";
   if (hasSigns(obj[i])) text_neg = '';   // told by the sentence of the phenotype
   result.index += getPatho(obj, i,text_neg, text_pos)+'.';
@@ -342,9 +345,10 @@ function textline(obj, i, kind){
   }
   
   //patho
-  let text_neg = (result.civil!='' ? '. ' + dico.pronom[sex] : '')  + ' ne '+ dico.presenter[status] + ' pas de pathologie cancéreuse',
+  let text_neg = (result.civil!='' ? '. ' + dico.pronom[sex] : '')  + ' ne '+ dico.presenter[status] + ' pas de pathologie ' + (storyOnco() ? 'cancéreuse' : 'notable'),
       text_pos = (diedOf(obj[i]) ? " d'un "   // "Sa mère est décédée à 60 ans d'un cancer du sein"
-        : (result.civil!='' ? '. ' + dico.pronom[sex] : '')  + ' ' + dico.etre[status] + " suivi" + dico.accord[sex] + " pour un "); //" et" + 
+        : {past: (result.civil!='' ? '. ' + dico.pronom[sex] : '') + ' a présenté ',
+           present: (result.civil!='' && !storyDiseases(obj[i]).some(storyPastKey) ? '. ' + dico.pronom[sex] : '') + ' présente '});
   let other = hasPatho(obj[i]), signs = hasSigns(obj[i]);
   if ((signs && !other) || kind == 'grandparent') text_neg = '';
   result.patho = getPatho(obj, i,text_neg, text_pos)+'.';
@@ -477,7 +481,7 @@ function getChildList(obj,i,text_child_neg, suffixe='.') {
       //patho
       let text_neg = '',
           sex = obj[k].sex,
-          text_pos = (died ? " d'un " : " suivi" + dico.accord[sex] + " pour un "); //" suivi pour un ";
+          text_pos = (died ? " d'un " : {past: ' ayant présenté ', present: ' présentant '});
       result += getPatho(obj, k,text_neg, text_pos) + phenoInline(obj[k]);
     }
     return result
@@ -583,7 +587,7 @@ function getFratList(obj,i,text_frat_neg) {
       //patho
       let text_neg = '',
           sex = obj[k].sex,
-          text_pos = (died ? " d'un " : " suivi" + dico.accord[sex] + " pour un "); //" suivi pour un ";
+          text_pos = (died ? " d'un " : {past: ' ayant présenté ', present: ' présentant '});
       result += getPatho(obj, k,text_neg, text_pos) + phenoInline(obj[k]);
 
       //child

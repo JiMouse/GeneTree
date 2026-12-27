@@ -703,6 +703,9 @@ $(document).ready(function() {
         hot.setDataAtRowProp([[selectedRow+1, 'Name', 'FCS'],[selectedRow+1, 'Sex', 'U'],[selectedRow+1, 'Option', optionList()[0]]]);
     });
     
+    // the clinical history says "pathologie cancéreuse" or "pathologie notable" (storyOnco)
+    $('#myCheckOnco, #myCheckHPO').on('change', autoStory);
+
     $( "#myCheckOnco" ).click(function() {
         var checkBox = document.getElementById("myCheckOnco");
         if (checkBox.checked == true){

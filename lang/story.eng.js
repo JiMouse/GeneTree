@@ -185,7 +185,7 @@ function getPatho(obj, i, text_neg, text_pos) {
       result.index += " was seen for a genetic consultation to assess a possible familial predisposition";
       
       // motif de consultation
-      let text_neg = '. On the day of the consultation, ' + dico.pronom3[sex] + ' had no personal history of cancer',
+      let text_neg = '. On the day of the consultation, ' + dico.pronom3[sex] + (storyOnco() ? ' had no personal history of cancer' : ' had no notable medical history'),
           text_pos = " in the context of a personal history of ";
       if (hasSigns(obj[i])) text_neg = '';   // told by the sentence of the phenotype
       result.index += getPatho(obj, i,text_neg, text_pos)+'.';
@@ -229,7 +229,7 @@ function getPatho(obj, i, text_neg, text_pos) {
     //patho
     // "Her father has no history of cancer", "Her grandfather had no history of cancer"
     let has = (result.civil != '' ? '. ' + dico.pronom[sex] : '') + ' ' + dico.presenter[status],
-        text_neg = has + ' no history of cancer',
+        text_neg = has + (storyOnco() ? ' no history of cancer' : ' no notable medical history'),
         text_pos = diedOf(obj[i]) ? ' of '   // "Her mother died at the age of 60 of breast cancer"
           : has + ' a history of ';
     let other = getPatho(obj, i, '', '#').indexOf('#') >= 0, signs = hasSigns(obj[i]);

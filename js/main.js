@@ -1529,6 +1529,18 @@ var STORY_CANCER = /cancer|carcinom|m[ée]lanom|lymphom|leuc[ée]mi|leuk[ae]*mi|
 function storyDiseases(p) {
     return Object.keys(p).filter(function (k) { return /_diagnosis_age$/.test(k) && k !== 'approx_diagnosis_age'; });
 }
+// A disease told in the past ("a présenté un cancer du sein à 52 ans"): a cancer, polyps, an accident (a stroke, a
+// thrombosis...). The others are told in the present ("présente une épilepsie")
+var STORY_EVENT = /^(polypes?|ad[ée]nomes?|avc|ait|idm|accident|infarctus|embolie|phl[ée]bite|thrombose|fracture|rupture|dissection|h[ée]morragie|m[ée]ningite|enc[ée]phalite|pneumonie|pneumothorax|septic[ée]mie|convulsions?|tentative)(?![a-zà-ÿ])/i;
+function storyPastDisease(name) { name = String(name).replace(/_/g, ' '); return STORY_CANCER.test(name) || STORY_EVENT.test(name); }
+function storyPastKey(key) { key = key.replace(/_diagnosis_age$/, ''); return storyPastDisease(key) || storyPastDisease(cleanDiseaseText(key)); }
+
+// The mode of the diseases (the boxes Onco / HPO above the table): without a disease, "pas de pathologie cancéreuse"
+// in the mode Onco (also on the pages without the boxes), "pas de pathologie notable" otherwise
+function storyOnco() {
+    var box = document.getElementById('myCheckOnco');
+    return !box || box.checked !== false;
+}
 function isStoryLoss(p) { return !!(p.miscarriage || p.termination || p.stillbirth || p.ectopic); }
 
 // An ongoing pregnancy is a person of unknown sex, so it is left out of the lists of relatives; with a cancer, it is

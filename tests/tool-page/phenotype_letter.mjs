@@ -69,12 +69,12 @@ test('the gender of the diseases typed most often (the clinical history: "d\'une
 test('the diseases without an HPO record: article, agreement, two diseases, a plural, an acronym', () => {
   const told = (diseases, more) => tool('fr').buildStoryText([{ name: '1', sex: 'M', proband: true, father: '2', mother: '3', yob: '', age: '' },
     { name: '2', sex: 'M', yob: '', age: '', ...Object.fromEntries(diseases.map(([k, a]) => [k + '_diagnosis_age', a])), ...more }, { name: '3', sex: 'F', yob: '', age: '' }]).split('<br>').find((l) => /^Son père/.test(l)).trim();
-  assert.equal(told([['épilepsie', '3']]), "Son père est suivi pour une épilepsie diagnostiquée à l'âge de 3 ans.");
+  assert.equal(told([['épilepsie', '3']]), "Son père présente une épilepsie diagnostiquée à 3 ans.");
   assert.equal(told([['cancer_colon', '60'], ['hypertension', ''], ['polypes', '50']]),
-    "Son père est suivi pour un cancer du côlon diagnostiqué à l'âge de 60 ans et une hypertension et des polypes diagnostiqués à l'âge de 50 ans.");
+    "Son père a présenté un cancer du côlon à 60 ans et des polypes à 50 ans et présente une hypertension.");
   assert.equal(told([['leucémie', '10, 14'], ['polypes', ''], ['anomalies cardiaques', '']], { status: '1' }),
-    "Son père est décédé de deux leucémies diagnostiquées à l'âge de 10 et 14 ans et de polypes et d'anomalies cardiaques.");
-  assert.equal(told([['SEP', '30'], ['TDAH', '']]), "Son père est suivi pour une SEP diagnostiquée à l'âge de 30 ans et un TDAH.");
+    "Son père est décédé de deux leucémies diagnostiquées à 10 et 14 ans, de polypes et d'anomalies cardiaques.");
+  assert.equal(told([['SEP', '30'], ['TDAH', '']]), "Son père présente une SEP diagnostiquée à 30 ans et un TDAH.");
 });
 test('half-brothers and half-sisters only: not "enfant unique"', () => {
   const P = (name, sex, father, mother, more) => ({ name, sex, yob: '', age: '', ...(father ? { father, mother } : {}), ...more });
