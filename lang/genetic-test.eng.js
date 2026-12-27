@@ -46,7 +46,7 @@ GENETIC_TEST_TEXT.en = {
 	},
 
 	cancer: {
-		title: 'Most cancers are not hereditary',
+		title: 'Most cancers are not linked to a genetic (or hereditary) predisposition',
 		alt: 'Out of 100 cancers, 5 to 10 are linked to a hereditary alteration',
 		caption: '<b>100 cancers.</b> Between <b class="v">5 and 10</b> are linked to a hereditary genetic alteration (estimate of the French National Cancer Institute, INCa).',
 		lead: 'Most often, a cancer comes from variants that appeared during life, in a few cells only. They are not passed on to children.',

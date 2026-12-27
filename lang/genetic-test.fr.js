@@ -48,7 +48,7 @@ GENETIC_TEST_TEXT.fr = {
 	},
 
 	cancer: {
-		title: 'La plupart des cancers ne sont pas héréditaires',
+		title: 'La plupart des cancers ne sont pas liés à une prédisposition génétique (ou héréditaire)',
 		alt: 'Sur 100 cancers, 5 à 10 sont liés à une altération héréditaire',
 		caption: '<b>100 cancers.</b> Entre <b class="v">5 et 10</b> sont liés à une altération génétique héréditaire (estimation de l\'INCa).',
 		lead: 'Le plus souvent, un cancer vient de variations apparues au cours de la vie, dans quelques cellules seulement. Elles ne se transmettent pas aux enfants.',
