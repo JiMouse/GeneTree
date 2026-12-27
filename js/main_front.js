@@ -33,19 +33,22 @@ var cols = [
     source: optionList()
     }, {
     data: 'Disease1',
-    renderer: autRenderer
+    renderer: autRenderer,
+    expand: function (v) { return {Disease1: diseaseCell(v)}; }   // "Cancer du sein" -> the cancer of the list (js/main.js)
     }, {
     data: 'Age1',
     type: 'numeric'
     }, {
     data: 'Disease2',
-    renderer: autRenderer
+    renderer: autRenderer,
+    expand: function (v) { return {Disease2: diseaseCell(v)}; }   // "Cancer du sein" -> the cancer of the list (js/main.js)
     }, {
     data: 'Age2',
     type: 'numeric'
     }, {
     data: 'Disease3',
-    renderer: autRenderer
+    renderer: autRenderer,
+    expand: function (v) { return {Disease3: diseaseCell(v)}; }   // "Cancer du sein" -> the cancer of the list (js/main.js)
     }, {
     data: 'Age3',
     type: 'numeric'
@@ -1378,10 +1381,13 @@ $(document).ready(function() {
     if (document.getElementById('dataTable') && typeof hot !== 'undefined') {
         tableTreeSync = (function () {
             var TABLE_DELAY = 300, TREE_DELAY = 100;
+            var READS_FAMILY = '.exportJson, [id^="export"], #boadicea_download, #save_canrisk, #save_canrisk_fromHot, #png_download, ' +
+                '#svg_download, #print, #folderSave, #reportCreate, #copyToClip, #icdCodes';
             var tableTimer = null, treeTimer = null,
                 lastRows = null,    // the table as last drawn or as last written from the drawing
                 lastTree = null,    // the drawing as last written in the table or drawn from it
                 lastOk = true,      // the last drawing of the table succeeded
+                idInTable = {},     // name in the drawing -> Id. of the table, once written there
                 busy = false;       // one side is being written from the other
             function rowsKey() { return JSON.stringify(hot.getSourceData()); }
             function treeKey() { try { return JSON.stringify(gtHistory.current(opts)); } catch (e) { return null; } }
@@ -1409,6 +1415,10 @@ $(document).ready(function() {
                 lastTree = treeKey();
                 if (lastOk) hideProblem(); else showProblem(problem || '');
                 clearTimeout(treeTimer); treeTimer = null;   // the drawing comes from the table: nothing to write back
+                // the editor beside the drawing shows the person as he/she is now (another family opened, a cell typed, a
+                // text added): left as it was, its next change wrote the former person back over this one
+                if (lastOk && window.gtNodes) { let shown = $('#id_name').val(); gtNodes.refreshEditor(opts, idInTable[shown] || shown, true); }
+                if (lastOk) idInTable = {};
                 return lastOk;
             }
             // the drawing written in the table now
@@ -1419,7 +1429,11 @@ $(document).ready(function() {
                 lastTree = key;
                 busy = true;
                 try {
-                    hot.loadData(FormatToTable(JSON.parse(key)));
+                    let people = JSON.parse(key), rows = FormatToTable(JSON.parse(key));
+                    // the table numbers its rows again: the Id. of each person of the drawing, for the open editor
+                    idInTable = {};
+                    if (rows.length === people.length) people.forEach(function (p, i) { idInTable[p.name] = String(rows[i].IndivID); });
+                    hot.loadData(rows);
                 } finally {
                     busy = false;
                 }
@@ -1460,6 +1474,14 @@ $(document).ready(function() {
                 return out;
             };
             $(document).on('fhChange', treeChanged);
+
+            // A button that saves, exports or prints, clicked just after a change: the side changed is written in the
+            // other one now, before the button reads it (a quick click saved the family without the last field typed)
+            document.addEventListener('click', function (e) {
+                if (waiting() || !e.target.closest || !e.target.closest(READS_FAMILY)) return;
+                if (tableTimer !== null && rowsKey() !== lastRows) toTree();
+                else if (treeTimer !== null) toTable();
+            }, true);
 
             return {toTree: toTree, toTable: toTable};
         })();

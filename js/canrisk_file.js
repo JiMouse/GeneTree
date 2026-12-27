@@ -184,6 +184,10 @@ $(document).ready(function(){
 		if(members.left.length) notes.push(lang.canrisk_left_out + '\n   - ' + members.left.map(function(p) { return p.display_name || p.name; }).join('\n   - '));
 		let triplets = canriskTwinsLeft(members.people);
 		if(triplets.length) notes.push(lang.canrisk_triplets + '\n   - ' + triplets.map(function(p) { return p.display_name || p.name; }).join('\n   - '));
+		// first: a cancer that CanRisk would use is missing from the file
+		let unread = [];
+		members.people.forEach(function(p) { canriskCancersUnread(p).forEach(function(d) { unread.push((p.display_name || p.name) + lang.canrisk_colon + d); }); });
+		if(unread.length) notes.unshift(lang.canrisk_cancer_unread + '\n   - ' + unread.join('\n   - '));
 		let inComment = canriskGenesInComments(members.people, format);
 		if(inComment.length) notes.push(lang.canrisk_gene_comment + '\n   - ' + inComment.join('\n   - '));
 		if(notes.length) alert((lang.canrisk_saved + '\n\n' + notes.join('\n\n')).replace(/CanRisk/g, format || 'CanRisk'));
