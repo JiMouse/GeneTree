@@ -94,6 +94,7 @@ document.addEventListener("DOMContentLoaded", function() {
                     if ((col == 'Age' || col == 'Yob') && (dead != 1)) {
                         newValue = changes[0][3];
                         if(newValue=="" || newValue==null) {return;}
+                        if (!setter) rememberAgeTyped(this.getDataAtRowProp(row, 'IndivID'), col == 'Age' ? 'age' : 'yob', newValue);
                         // full date of birth known: its age today changes nothing; another age replaces the
                         // date by a year (dbirth emptied with it: js/main.js, birthCellChanges)
                         let dbirth = this.getDataAtRowProp(row, 'dbirth');
@@ -117,6 +118,11 @@ document.addEventListener("DOMContentLoaded", function() {
                         } else {
                             setter = false;
                         }
+                    }
+                    if (col == 'Deceased') {
+                        let me = this.getSourceData()[row], change = deathChanges(dead == 1, {age: me.Age, yob: me.Yob, dbirth: me.dbirth}, ageTyped[me.IndivID]);
+                        if ('age' in change) this.setDataAtRowProp(row, 'Age', change.age, 'GeneTree.death');
+                        if ('yob' in change) this.setDataAtRowProp(row, 'Yob', change.yob, 'GeneTree.death');
                     }
                     if (col == "Age1" || col == "Age2" || col == "Age3" || ((col == 'Age') && (dead == 1))) {
                         // calculate age from year for disease or if dead

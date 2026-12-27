@@ -28,14 +28,21 @@ unit('the parents given to a partner (noparents) are not his/her parents', () =>
   expect(F.partnersOf(ds, 'on').join() === 'ta' && F.partnersOf(ds, 'ix').length === 0, 'partners');
   expect(F.siblingsOf(ds, F.get(ds, 'pa')).map(p => p.name).join() === 'on', 'siblings');
 });
-unit('a son for the index case: a partner (married in, no parents) on the left, then the son', () => {
+unit('a son for the index case: the son, then a partner (married in, no parents), after her as in the table', () => {
   const ds = family();
   const [c] = F.addChild(ds, 'ix', 'M', 1);
   const partner = F.get(ds, c.father);
   expect(c.mother === 'ix' && partner.sex === 'M' && partner.noparents && !partner.father && !partner.mother, JSON.stringify([c, partner]));
-  expect(F.idx(ds, partner.name) === F.idx(ds, 'ix') - 1 && F.idx(ds, c.name) === F.idx(ds, 'ix') + 1, names(ds));
+  expect(F.idx(ds, c.name) === F.idx(ds, 'ix') + 1 && F.idx(ds, partner.name) === F.idx(ds, 'ix') + 2, names(ds));
   const [d] = F.addChild(ds, 'ix', 'F', 1);
   expect(d.father === partner.name && F.childrenOf(ds, 'ix').length === 2 && F.partnersOf(ds, 'ix').length === 1, 'the same partner');
+});
+unit('the Ids.: the highest number of the family + 1, as in the table (no more random letters)', () => {
+  const ds = [{ name: '1', sex: 'F', father: '2', mother: '3', proband: true }, { name: '2', sex: 'M', top_level: true }, { name: '12', sex: 'F', top_level: true }];
+  ds[0].mother = '12';
+  const s = F.addSibling(ds, '1', 'M'), [fa, mo] = F.addParents(ds, '2'), [q, c] = F.addPartner(ds, '1');
+  expect([s, fa, mo, q, c].map(p => p.name).join() === '13,14,15,16,17', [s, fa, mo, q, c].map(p => p.name).join());
+  expect(ds[0].name === '1', 'the index case is no longer first: ' + names(ds));
 });
 unit('twins: a pair of children, or a twin for someone, with the same id; a twin alone loses it', () => {
   const ds = family();
@@ -143,6 +150,22 @@ if (url) (async () => {
     expect(await page.locator('#node_menu .nm-btn', { hasText: 'Ajouter les parents' }).count() === 0, 'still offered');
     const drawn = await page.evaluate(n => $('#pedigree .diagram > g').filter(function () { const x = this.__data__; return x && x.data && !x.data.hidden && (x.data.name === n.f || x.data.name === n.p); }).map(function () { return this.__data__.y; }).get(), { f: p2.father, p: p2.name });
     expect(drawn.length === 2 && drawn[0] !== drawn[1], 'the parents drawn on another generation: ' + JSON.stringify(drawn));
+  });
+  test('people added on the drawing: the same Ids., names and order as with the buttons of the table; the Ids. kept', async (page) => {
+    const table = () => page.evaluate(() => hot.getSourceData().map(r => [r.IndivID, r.Name, r.FathID, r.MothID, r.Sex, r.Option || ''].join('|')));
+    const steps = [['2', 'parents', 'Ajouter les parents'], ['2', 'brother', 'Frère'], ['2', 'brother', 'Frère'], ['1', 'sister', 'Sœur'], ['1', 'daughter', 'Fille'], ['1', 'son', 'Fils'], ['1', 'son', 'Fils'], ['6', 'son', 'Fils']];
+    const start = async () => { await page.evaluate(() => { $('#nuclear').click(); tableTreeSync.toTree(); }); await page.waitForTimeout(600); };
+    await start();
+    for (const [id, add] of steps) { await page.evaluate(([id, add]) => { hot.selectCell(hot.getSourceData().findIndex(r => String(r.IndivID) === id), 0); $('#add-' + add).click(); }, [id, add]); await page.waitForTimeout(450); }
+    const wanted = await table();
+    await start();
+    for (const [id, , label] of steps) { await page.keyboard.press('Escape'); await click(page, id); await menu(page, label); }
+    const got = await table();
+    expect(JSON.stringify(got) === JSON.stringify(wanted), '\n     drawing ' + got.join(' ') + '\n     table   ' + wanted.join(' '));
+    expect(got.some(r => /^7\|Oncle pat2\|/.test(r)) && got.some(r => /\|Fils2-Index\|/.test(r)) && got.some(r => /\|Fils-Oncle pat\|/.test(r)), got.join(' '));
+    await page.keyboard.press('Escape'); await click(page, '1'); await page.click('#node_menu .nm-fetus > .nm-btn'); await page.click('#node_menu .nm-confirm'); await page.waitForTimeout(600);
+    const after = await table();
+    expect(got.every(r => after.includes(r)) && after.length === got.length + 1 && after.some(r => /\|Grossesse\|.*\|U\|Grossesse$/.test(r)), 'Ids. changed: ' + after.join(' '));
   });
   for (const t of tests) {
     const { ctx, page, errors } = await openTool(b, url, 'fr');

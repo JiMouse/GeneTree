@@ -47,6 +47,14 @@ test('an ongoing pregnancy (unknown sex, no loss) is still "Grossesse"', () => {
     { name: '3', display_name: 'Grossesse', sex: 'U', father: '2', mother: '1' }]).find(r => r.Name === 'Grossesse');
   expect(back.Option === 'Grossesse', JSON.stringify(back));
 });
+test('unknown sex alone is not "Grossesse" (a child whose sex is not given); the key pregnancy, or a term alone, is', () => {
+  const kid = (more) => fr.FormatToTable([{ name: '1', display_name: 'Index', sex: 'F', proband: true, top_level: true }, { name: '2', display_name: 'Conjoint', sex: 'M', top_level: true },
+    Object.assign({ name: '3', display_name: 'Enfant', sex: 'U', father: '2', mother: '1' }, more)])[2];
+  expect(kid({}).Option === '' && kid({ age: '12', yob: '2014' }).Option === '' && kid({ comment: 'né à 34 SA' }).Option === '', JSON.stringify(kid({})));
+  expect(kid({ pregnancy: true }).Option === 'Grossesse' && !('pregnancy' in kid({ pregnancy: true })) && kid({ comment: '14 SA' }).Option === 'Grossesse', JSON.stringify(kid({ pregnancy: true })));
+  const o = [{ Option: 'Grossesse', Sex: 'U' }]; fr.UpdateOptions(o, 0);
+  expect(o[0].pregnancy === true && o[0].sex === 'U', JSON.stringify(o[0]));
+});
 test('the Option list has MFIU after IMG, then GEU; the miscarriage button still uses the first one (FCS)', () => {
   expect(JSON.stringify(fr.optionList().slice(0, 5)) === '["FCS","IMG","MFIU","GEU","Grossesse"]', fr.optionList().join());
   expect(eng.optionList()[2] === 'stillbirth' && eng.optionList()[3] === 'ectopic', eng.optionList().join());

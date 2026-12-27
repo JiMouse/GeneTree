@@ -143,7 +143,7 @@ $(document).ready(function(){
 	function childrenRows(rows, i) {
 		return rows.filter(function(r) {
 			if(r.FathID != rows[i].IndivID && r.MothID != rows[i].IndivID) return false;
-			return r.Sex != "U" && !/^(miscarriage|termination|stillbirth|ectopic|pregnancy|no_children|adopted_in)$/.test(optionKind(r.Option));
+			return !/^(miscarriage|termination|stillbirth|ectopic|pregnancy|no_children|adopted_in)$/.test(optionKind(r.Option));
 		});
 	}
 	function year(v) { let n = Number(v); return /^\s*\d{4}\s*$/.test(String(v)) ? n : null; }

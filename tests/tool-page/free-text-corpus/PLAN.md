@@ -679,3 +679,18 @@ L'année du diagnostic écrite dans le courrier est gardée (`<maladie>_diagnosi
 Mesure : 296/296 textes justes. Non-régression : 5 049 textes et phrases du dépôt, en français et en anglais, comparés à master ; deux seulement changent, tous deux sur un jumeau monozygote. D4 : les 23 textes nouveaux appliqués deux fois ne changent personne.
 
 Reste : « sa grand-mère a eu un cancer et sa sœur un cancer de l'ovaire » (la sœur du cas index, comme avant) ; « sa tante est porteuse » sans gène ; les récepteurs de la tumeur (« triple négatif ») ne sont pas repris dans les champs CanRisk.
+
+### 27/12/2026, deuxième série de consultations simulées
+
+Un courrier inventé (298) et dix tournures. Master `29fe67d` se trompait sans le signaler :
+
+1. « Elle a 3 filles, dont l'aînée a eu un cancer » : les trois filles atteintes. De même « dont le plus jeune », « dont le cadet ».
+2. « Sa tante maternelle a eu un cancer du sein à 47 ans et sa fille un cancer de l'ovaire à 41 ans » : le cancer de l'ovaire à la fille du cas index. De même « sa sœur a eu… et son fils… », « la fille de cette tante ».
+
+Règles : le rang (« l'aînée », « la plus jeune », « le second ») désigne une personne du groupe, d'après les âges donnés juste avant, sinon dans l'ordre ; « et la plus jeune » n'est lu qu'après « dont l'aînée ». « et sa fille », « et son fils » après ce qui est dit d'un seul apparenté (sœur, frère, oncle, tante) est son enfant ; après deux apparentés cités (« son frère…, sa sœur… et sa fille… »), ou sans rien entre les deux (« sa sœur et sa fille vont bien »), c'est l'enfant du cas index, comme avant ; après la mère ou le père aussi.
+
+« décédé d'un X » est gardé (`death_cause`) pour l'histoire clinique, qui n'écrit plus de cause de décès que personne n'a donnée.
+
+Mesure : 297/297 textes justes. Non-régression : 17 542 lectures (textes, phrases et chaînes des tests, en français et en anglais) comparées à master ; un seul texte change (67, « deux fils de 20 et 22 ans dont l'aîné est suivi en cardiologie »), sans différence dans l'aperçu.
+
+Reste : « sa grand-mère a eu un cancer et sa sœur un cancer de l'ovaire » (la sœur du cas index, comme avant).

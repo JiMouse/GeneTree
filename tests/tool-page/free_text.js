@@ -913,6 +913,17 @@ same('Mère : ca sein 47a puis 60a, vivante 72a.', '~Mère: cancer sein (47 ans)
 same('Il a un frère jumeau monozygote.', '~Index: homme, jumeau/jumelle monozygote / +Frère: jumeau/jumelle monozygote');
 same('Madame Durand a un frère jumeau monozygote.', '+Frère: jumeau/jumelle dizygote / ~Index: jumeau/jumelle dizygote ! Frère : jumeau/jumelle monozygote [sex]');
 same('Une sœur mort-née à 37 SA.', '+Sœur: MFIU (37 SA)');
+// "dont l'aînée", "dont le plus jeune": one of them, by the ages said, else by the order; "et sa fille" after what a relative had
+same("Elle a 3 filles (35, 32 et 28 ans), dont l'aînée a eu un cancer de l'endomètre à 34 ans.", '+Conjoint(e) / +Fille: cancer utérus (34 ans), 35 ans / +Fille2: 32 ans / +Fille3: 28 ans');
+same("Elle a 3 filles dont l'aînée a eu un cancer du sein à 34 ans.", '+Conjoint(e) / +Fille: cancer sein (34 ans) / +Fille2 / +Fille3');
+same('Elle a 2 frères de 50 et 47 ans, dont le plus jeune a eu un cancer du côlon à 40 ans.', '+Frère: 50 ans / +Frère2: cancer colon (40 ans), 47 ans');
+same('Elle a trois sœurs (40, 52 et 47 ans) dont la plus âgée a eu un cancer du sein à 50 ans et la plus jeune un mélanome.', '+Sœur: mélanome, 40 ans / +Sœur2: cancer sein (50 ans), 52 ans / +Sœur3: 47 ans');
+same('Elle a deux fils, dont le cadet est décédé à 3 ans.', '+Conjoint(e) / +Fils / +Fils2: décédé(e) (3 ans)');
+same("Sa tante maternelle a eu un cancer du sein à 47 ans et sa fille un cancer de l'ovaire à 41 ans.", GPM + '+Tante mat: cancer sein (47 ans) / +Conjoint(e) de Tante mat / +Cousine: cancer ovaire (41 ans)');
+same("Sa tante maternelle a eu un cancer du sein à 47 ans ; la fille de cette tante a eu un cancer de l'ovaire à 41 ans.", GPM + '+Tante mat: cancer sein (47 ans) / +Conjoint(e) de Tante mat / +Cousine: cancer ovaire (41 ans)');
+same('Sa sœur a eu un cancer du sein à 40 ans et son fils une leucémie à 6 ans.', '+Sœur: cancer sein (40 ans) / +Conjoint(e) de Sœur / +Neveu: leucémie (6 ans)');
+same('Sa sœur et sa fille sont en bonne santé.', '+Sœur / +Conjoint(e) / +Fille');
+same('Son frère a eu un cancer du côlon, sa sœur un cancer du sein et sa fille une leucémie.', '+Frère: cancer colon / +Sœur: cancer sein / +Conjoint(e) / +Fille: leucémie');
 same('Sa mère a eu un cancer du sein il y a 10 ans, elle a 70 ans.', '~Mère: cancer sein (60 ans), 70 ans');
 unit('the year of a diagnosis as it is written, kept for the clinical history', () => {
   const r = planFamilyText(fr.D, parseFamilyText('Madame DURAND Anne, née le 12/04/1981, cancer du sein diagnostiqué en mars 2026.'), { L: fr.L, cancerKeys: fr.K, year: 2026, today: new Date('2026-11-11') }).rows[0];

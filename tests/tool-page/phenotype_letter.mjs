@@ -73,7 +73,7 @@ test('the diseases without an HPO record: article, agreement, two diseases, a pl
   assert.equal(told([['cancer_colon', '60'], ['hypertension', ''], ['polypes', '50']]),
     "Son père a présenté un cancer du côlon à 60 ans et des polypes à 50 ans et présente une hypertension.");
   assert.equal(told([['leucémie', '10, 14'], ['polypes', ''], ['anomalies cardiaques', '']], { status: '1' }),
-    "Son père est décédé de deux leucémies diagnostiquées à 10 et 14 ans, de polypes et d'anomalies cardiaques.");
+    "Son père est décédé. Il avait présenté deux leucémies à 10 et 14 ans, des polypes et des anomalies cardiaques.");
   assert.equal(told([['SEP', '30'], ['TDAH', '']]), "Son père présente une SEP diagnostiquée à 30 ans et un TDAH.");
 });
 test('half-brothers and half-sisters only: not "enfant unique"', () => {

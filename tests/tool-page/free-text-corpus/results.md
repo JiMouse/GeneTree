@@ -1,6 +1,6 @@
 # Résultats du corpus texte libre
 
-`js/text-family.js` du 2026-12-23. 296/296 textes justes · personnes 2183/2183 (100 %) · détails 2701/2701 (100 %) · en trop 0 · signalés 75/75.
+`js/text-family.js` du 2026-12-23. 297/297 textes justes · personnes 2201/2201 (100 %) · détails 2720/2720 (100 %) · en trop 0 · signalés 75/75.
 
 | Texte | | Personnes | Détails | En trop | Signalés |
 |---|---|---|---|---|---|
@@ -230,6 +230,7 @@
 | 295-en-pmc3-retinoblastoma | OK | 5/5 | 8/8 | 0 |  |
 | 296-en-pmc3-myotonic-anticipation | OK | 4/4 | 5/5 | 0 | 1/1 |
 | 297-oncogenetique-pere-de-et-deux-seins | OK | 15/15 | 23/23 | 0 |  |
+| 298-tante-et-sa-fille | OK | 18/18 | 19/19 | 0 |  |
 | 30-petits-enfants-ambigu | OK | 4/4 | 0/0 | 0 | 1/1 |
 | 31-unions-du-cas-index | OK | 5/5 | 6/6 | 0 |  |
 | 32-monsieur-en-milieu-de-texte | OK | 4/4 | 6/6 | 0 |  |

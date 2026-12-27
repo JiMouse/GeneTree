@@ -714,6 +714,7 @@ var lang = {
     ui_confirm_remove:"The last cards, already filled in, will be removed. Continue?",
     ui_another_cancer:"Have you had another cancer?",
     ui_f_name:"Name", ui_f_sex:"Sex", ui_f_deceased:"Deceased", ui_f_age:"Age", ui_f_age_death:"Age at death",
+    ui_dx_year:"{disease}: diagnosed in {year}",
     ui_f_yob:"Year of birth", ui_f_loc:"Cancer site", ui_f_loc2:"Site of the other cancer",
     ui_f_dx:"Age or year of diagnosis", ui_f_comment:"Comment",
     ui_q_cancer_children_M:"Has this child had cancer?", ui_q_cancer_children_F:"Has this child had cancer?", ui_q_cancer_children_U:"Has this child had cancer?",

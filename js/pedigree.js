@@ -375,13 +375,11 @@
 				});
 		});
 
-		// an ongoing pregnancy (Bennett): a "P" in the symbol. A child of unknown sex who is alive, without an age, a past
-		// year of birth or children: someone else of unknown sex has none
-		var now = new Date().getFullYear();
+		// an ongoing pregnancy (Bennett): a "P" in the symbol. Someone whose sex is not given has none
 		people.filter(function(d) {
 			var p = d.data;
-			return opts.pregnancy_mark !== false && !p.exclude && p.status != 1 && !(parseFloat(p.age) > 0) && !(parseInt(p.yob, 10) < now) &&
-				family.isPregnancy(opts.dataset, p) && !family.childrenOf(opts.dataset, p.name).length;
+			return opts.pregnancy_mark !== false && !p.exclude && p.status != 1 && family.isPregnancy(opts.dataset, p) &&
+				!family.childrenOf(opts.dataset, p.name).length;
 		}).append('text').attr('class', 'pregnancy-mark')
 			.attr('text-anchor', 'middle')
 			.attr('y', function(d) { return (d.data.carrier || d.data.obligate ? -0.22 : 0.14)*S; })		// above the mark of a carrier

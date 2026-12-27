@@ -6,13 +6,15 @@ function enAns(age) { return age + (Number(age) < 2 ? ' an' : ' ans'); }
 
 // The diseases of a person. text_pos: words ending with "d'un " ("dans le cadre d'un ", "décédé d'un "), or {past, present}:
 // "a présenté un cancer du sein à 52 ans" for what is over (a cancer, an accident: storyPastDisease), "présente une
-// épilepsie diagnostiquée à 3 ans" for the others
-function getPatho(obj, i,text_neg, text_pos) {
-  let keys = storyDiseases(obj[i]), tag = '_diagnosis_age',
+// épilepsie diagnostiquée à 3 ans" for the others; {past} alone (someone deceased): all in the past
+// keys (optional): these diseases only
+function getPatho(obj, i,text_neg, text_pos, keys) {
+  keys = keys || storyDiseases(obj[i]);
+  let tag = '_diagnosis_age',
       comment = (String(obj[i].comment == null ? '' : obj[i].comment).trim() ? ' ('+obj[i].comment+')' : '')   // an empty comment: no "()"
   if (!keys.length) return text_neg + comment
 
-  let of = typeof text_pos === 'string', past = [], present = [];
+  let of = typeof text_pos === 'string', allPast = !of && text_pos.present === undefined, past = [], present = [];
   keys.forEach(function (key) {
     let out = key.substring(0, key.length - tag.length),
         ages = splitDiagnosisAges(obj[i][key]),            // the same disease twice: "56, 62"
@@ -33,7 +35,7 @@ function getPatho(obj, i,text_neg, text_pos) {
       result += " à " + (known.length > 1 ? joinEt(known) + " ans" : enAns(known[0]));
       if (known.length < n) result += (n - known.length > 1 ? ' et à des âges inconnus' : ' et à un âge inconnu');
     }
-    (of || over ? past : present).push(result);
+    (of || over || allPast ? past : present).push(result);
   });
   if (of) return text_pos.replace(/d'un $/, '') + joinEt(past) + comment
   return [past.length ? text_pos.past + joinEt(past) : '', present.length ? text_pos.present + joinEt(present) : '']
@@ -81,11 +83,39 @@ function hasPatho(o) {
   return Object.keys(o).some(function (k) { return /_diagnosis_age$/.test(k) && k !== 'approx_diagnosis_age'; });
 }
 
-// A deceased relative with a disease: "décédée d'un cancer du sein" (not "(décédée) suivie
-// pour un cancer du sein"). A deceased relative without a disease keeps "(décédé)".
-function diedOf(o) {
+// A deceased relative with a disease, in a list: ", décédée à 57 ans, ayant présenté un cancer de l'ovaire à 54 ans"; "décédé
+// à 80 ans d'un infarctus" when it was found at the age of death (storyDeathCause, js/main.js). Without a disease: "(décédé)"
+function diedIll(o) {
   return o.hasOwnProperty('status') && hasPatho(o);
 }
+// what follows the death: the cause, then the other diseases, introduced by `had`
+function deathDiseases(obj, i, had) {
+  let cause = storyDeathCause(obj[i]), others = storyDiseases(obj[i]).filter(function (k) { return cause.indexOf(k) < 0; }), silent = [Object.assign({}, obj[i], {comment: ''})];
+  if (!cause.length) return getPatho(obj, i, '', {past: had});
+  if (!others.length) return getPatho(obj, i, '', " d'un ");
+  return getPatho(silent, 0, '', " d'un ", cause) + getPatho(obj, i, '', {past: had}, others);
+}
+
+// A list of relatives: "un frère né en 1981 (45 ans), une sœur". words: dico.fratrie or dico.enfant; suffix: " de père";
+// more: what follows each one (the children of a brother). Those whose sex is not given and of whom nothing is known are
+// counted at the end: "deux frères ou sœurs", "un autre enfant" (their brothers and sisters: shortFrat)
+function relativesList(obj, list, words, suffix, more) {
+  let told = [], unknown = 0, other = false, children = words === dico.enfant;
+  list.forEach(function (k) {
+    let ill = diedIll(obj[k]), civil = textCivil(obj, k, ill),
+        details = civil + (ill ? deathText(obj, k, civil) + deathDiseases(obj, k, ', ayant présenté ')
+          : getPatho(obj, k, '', {past: ' ayant présenté ', present: ' présentant '}))
+          + phenoInline(obj[k]) + genesInline(obj[k]) + (more ? more(k) : '');
+    if (obj[k].sex == 'U' && !details && !suffix) { unknown++; return; }
+    if (obj[k].sex == 'U') other = true;
+    told.push((obj[k].sex == 'U' ? words.U.replace('une sœur', 'une\u00a0sœur') : words[obj[k].sex]) + (suffix || '') + details);
+  });
+  // (the no-break space keeps "un frère ou une sœur" out of the count of the sisters: relativesDone)
+  if (unknown) told.push(unknown > 1 ? inWords(unknown) + (children ? (other ? ' autres' : '') + ' enfants' : ' frères ou sœurs')
+    : children ? (other ? 'un autre enfant' : 'un enfant') : 'un frère ou une\u00a0sœur');
+  return told.join(', ');
+}
+function relativesDone(text) { return text.replace(/un frère ou une\u00a0sœur/g, 'un frère ou une sœur'); }
 
 // ", décédée à 45 ans" / " décédé", written after the year of birth (textCivil(..., true))
 function deathText(obj, k, civil) {
@@ -346,12 +376,12 @@ function textline(obj, i, kind){
   
   //patho
   let text_neg = (result.civil!='' ? '. ' + dico.pronom[sex] : '')  + ' ne '+ dico.presenter[status] + ' pas de pathologie ' + (storyOnco() ? 'cancéreuse' : 'notable'),
-      text_pos = (diedOf(obj[i]) ? " d'un "   // "Sa mère est décédée à 60 ans d'un cancer du sein"
-        : {past: (result.civil!='' ? '. ' + dico.pronom[sex] : '') + ' a présenté ',
+      text_pos = ({past: (result.civil!='' ? '. ' + dico.pronom[sex] : '') + ' a présenté ',
            present: (result.civil!='' && !storyDiseases(obj[i]).some(storyPastKey) ? '. ' + dico.pronom[sex] : '') + ' présente '});
   let other = hasPatho(obj[i]), signs = hasSigns(obj[i]);
   if ((signs && !other) || kind == 'grandparent' || (kind == 'distant' && !other)) text_neg = '';   // told for a sign or a test
-  result.patho = getPatho(obj, i,text_neg, text_pos)+'.';
+  // "Sa mère est décédée à 60 ans. Elle avait présenté un cancer du sein à 45 ans."
+  result.patho = (diedIll(obj[i]) ? deathDiseases(obj, i, '. ' + dico.pronom[sex] + ' avait présenté ') : getPatho(obj, i,text_neg, text_pos))+'.';
   // "Son père présente…", "Son père est né en 1950. Il présente…"
   if (obj[i].letter) {
     let alone = (signs || kind == 'grandparent') && !other && result.civil == '';
@@ -474,22 +504,7 @@ function getChildList(obj,i,text_child_neg, suffixe='.') {
     return (obj[i].proband == true ? text_child_neg + ' Grossesse' + (fcs1 + img1 + mfiu1 + geu1 > 1 ? 's' : '') + ' : ' : '') + losses + suffixe;
   }
 
-  function childText(child) {
-    let result = [];
-    for (var c = 0; c < child.length; c++) {
-      let k = child[c]
-      result = (result == '' ? result : result + ', ') + dico.enfant[obj[k].sex]
-      let died = diedOf(obj[k]), civil = textCivil(obj, k, died);
-      result += civil + (died ? deathText(obj, k, civil) : '');
-
-      //patho
-      let text_neg = '',
-          sex = obj[k].sex,
-          text_pos = (died ? " d'un " : {past: ' ayant présenté ', present: ' présentant '});
-      result += getPatho(obj, k,text_neg, text_pos) + phenoInline(obj[k]) + genesInline(obj[k]);
-    }
-    return result
-  }
+  function childText(child) { return relativesList(obj, child, dico.enfant); }
   // text
   if(child2!="") {
     child = (child1.length>0 ? inWords(child1.length) : 'aucun') + (child1.length>1 ? ' enfants' : ' enfant') + " d'une première union : ";
@@ -500,8 +515,9 @@ function getChildList(obj,i,text_child_neg, suffixe='.') {
     //child += '.'; //suffixe
     child += storyLosses(child, [[fcs2,'fausses-couches','fausse-couche'],[img2,'IMG','IMG'],[mfiu2,'MFIU','MFIU'],[geu2,'GEU','GEU']]);   // "un fils (10 ans), 2 fausses-couches, 1 MFIU"
   } else {
-    child = (child1.length>0 ? inWords(child1.length):'aucun') + (child1.length>1 ? ' enfants' : ' enfant') + ' : ';
-    child += childText(child1);
+    child = (child1.length>0 ? inWords(child1.length):'aucun') + (child1.length>1 ? ' enfants' : ' enfant');
+    // "deux enfants", of whom nothing else is known
+    if (childText(child1) != child) child += ' : ' + childText(child1);
     child += storyLosses(child, [[fcs1,'fausses-couches','fausse-couche'],[img1,'IMG','IMG'],[mfiu1,'MFIU','MFIU'],[geu1,'GEU','GEU']]);   // "un fils (10 ans), 2 fausses-couches, 1 MFIU"
   }
   if(obj[i].proband == true) child = dico.pronom[sex]+ " a " + child
@@ -580,25 +596,9 @@ function getFratList(obj,i,text_frat_neg) {
   if(fratpm == '' && fratp == '' && fratm == '' && fcs == 0 && img == 0 && mfiu == 0 && geu == 0) return text_frat_neg
   
   function fratText(frat, suf) {
-    let result = [];
-    for (var f = 0; f < frat.length; f++) {
-      let k = frat[f]
-      result = (result == '' ? result : result + ', ') + dico.fratrie[obj[k].sex]
-      if(typeof(suf) !== 'undefined') result += suf
-      let died = diedOf(obj[k]), civil = textCivil(obj, k, died);
-      result += civil + (died ? deathText(obj, k, civil) : '');
-
-      //patho
-      let text_neg = '',
-          sex = obj[k].sex,
-          text_pos = (died ? " d'un " : {past: ' ayant présenté ', present: ' présentant '});
-      result += getPatho(obj, k,text_neg, text_pos) + phenoInline(obj[k]) + genesInline(obj[k]);
-
-      //child
-      let text_child_neg = "";
-      if(getChildList(obj,k,text_child_neg) != "") result += ' (' + getChildList(obj,k,text_child_neg,'') +')';
-    }
-    return result
+    return relativesList(obj, frat, dico.fratrie, suf, function (k) {   // the children of a brother or a sister
+      return getChildList(obj, k, '') != '' ? ' (' + getChildList(obj, k, '', '') + ')' : '';
+    });
   }
   
   //text
@@ -643,7 +643,7 @@ function getFratList(obj,i,text_frat_neg) {
     frat += '.';
   }
   frat += lostWith('sa mère', [fcs3, img3, mfiu3, geu3]);
-  return frat;
+  return relativesDone(frat);
 }
 
 shortFrat = function(text, pattern, replace) {

@@ -44,7 +44,7 @@ test('a grandparent with a cancer, and the brother of another one', () => {
 });
 test('the great-grandparents with a disease, by which grandparent', () => {
   const f = (k) => family({ 14: k('52'), 9: { status: '1', age: '70', ...k('') }, 12: { status: '1', age: '80' } });
-  same(after(fr, f(K)), ["Son arrière-grand-mère paternelle (mère de son grand-père paternel) est décédée à 70 ans d'un cancer du côlon.",
+  same(after(fr, f(K)), ["Son arrière-grand-mère paternelle (mère de son grand-père paternel) est décédée à 70 ans. Elle avait présenté un cancer du côlon.",
     "Son arrière-grand-père maternel (père de sa grand-mère maternelle) a présenté un cancer du côlon à 52 ans."]);
   same(after(eng, f(KE))[1].replace(/ has .*/, ''), 'Her maternal great-grandfather (father of her maternal grandmother)');
 });
@@ -73,9 +73,28 @@ test('each cancer of the blood relatives told once; a relative by marriage and a
   });
 });
 test('a relative of unknown sex with a cancer is told; an ongoing pregnancy is not', () => {
-  const f = () => family({}, P(20, 'U', 2, 3, K('20')), P(21, 'U', 2, 3), P(22, 'U', 14, 15), P(23, 'M', 8, 9), P(24, 'F'), P(25, 'M', 23, 24), P(26, 'F'), P(27, 'U', 25, 26, K('9')));
+  const f = () => family({}, P(20, 'U', 2, 3, K('20')), P(21, 'U', 2, 3, { pregnancy: true }), P(22, 'U', 14, 15, { pregnancy: true }), P(23, 'M', 8, 9), P(24, 'F'), P(25, 'M', 23, 24), P(26, 'F'), P(27, 'U', 25, 26, K('9')));
   same(lines(fr, f())[1], "Elle est issue d'une fratrie de deux enfants : un frère ou une sœur ayant présenté un cancer du côlon à 20 ans.");
   same(after(fr, f()).slice(-1), "Un(e) petit(e)-cousin(e) du côté paternel (branche de son grand-père paternel) a présenté un cancer du côlon à 9 ans.");
+});
+test('unknown sex, not a pregnancy: brothers, sisters and children counted and told', () => {
+  const kid = (n, more) => P(n, 'U', 30, 1, more), him = P(30, 'M');
+  const told = (t, ...others) => lines(t, family({}, ...others)).slice(1, 3);
+  same(told(fr, him, kid(31), kid(32)), ['Elle est enfant unique.', 'Elle a deux enfants.']);
+  same(told(fr, him, kid(31)), ['Elle est enfant unique.', 'Elle a un enfant.']);
+  same(told(fr, P(20, 'U', 2, 3), him, kid(31, { yob: '2014', age: '12' }), kid(32)), ["Elle est issue d'une fratrie de deux enfants : un frère ou une sœur.", 'Elle a deux enfants : un enfant né(e) en 2014 (12 ans), un autre enfant.']);
+  same(told(fr, P(20, 'U', 2, 3), P(21, 'U', 2, 3), P(22, 'F', 2, 3), P(23, 'M', 2, 3), him, P(33, 'M', 30, 1), kid(31), kid(32)),
+    ["Elle est issue d'une fratrie de cinq enfants : deux frères ou sœurs, un frère, une sœur.", 'Elle a trois enfants : deux enfants, un fils.']);
+  same(told(eng, P(20, 'U', 2, 3), him, kid(31), kid(32)), ['She is one of two children: a sibling.', 'She has two children.']);
+});
+test('the cause of a death: only when it is written, or found at the age of death', () => {
+  const father = (t, p) => lines(t, family({ 2: Object.assign({ status: '1' }, p) }))[4].replace(/ (Il était enfant unique|He was an only child)\./, '');
+  same(father(fr, { age: '86', yob: '1930', polypes_diagnosis_age: '50' }), 'Son père, né en 1930, est décédé à 86 ans. Il avait présenté des polypes en 1980, à 50 ans.');
+  same(father(fr, { age: '80', infarctus_diagnosis_age: '80', cancer_prostate_diagnosis_age: '70' }), "Son père est décédé à 80 ans d'un infarctus diagnostiqué à 80 ans. Il avait présenté un cancer de la prostate à 70 ans.");
+  same(father(fr, { ...K(''), death_cause: 'cancer_colon' }), "Son père est décédé d'un cancer du côlon.");
+  same(father(fr, { age: '50', ...K('48'), death_cause: 'cancer_colon', comment: 'non opéré' }), "Son père est décédé à 50 ans d'un cancer du côlon diagnostiqué à 48 ans (non opéré).");
+  same(father(eng, { age: '80', stroke_diagnosis_age: '80', prostate_cancer_diagnosis_age: '70' }), 'Her father died at the age of 80 of stroke diagnosed at the age of 80. He had a history of prostate cancer diagnosed at the age of 70.');
+  same(lines(fr, family({}, P(20, 'F', 2, 3, { status: '1', age: '57', yob: '1963', ...K('54') })))[1], "Elle est issue d'une fratrie de deux enfants : une sœur née en 1963, décédée à 57 ans, ayant présenté un cancer du côlon en 2017, à 54 ans.");
 });
 test('parents who are related (a loop in the family): each told once', () => {
   const f = family({ 6: { father: '8', mother: '9' }, 8: K('66') });
@@ -88,7 +107,7 @@ test('French: a cancer or an accident in the past, another disease in the presen
   same(mother({ 'mélanome': '56, 62' }), 'Sa mère a présenté deux mélanomes à 56 et 62 ans.');
   same(mother({ 'épilepsie': '3' }), 'Sa mère présente une épilepsie diagnostiquée à 3 ans.');
   same(mother({ 'épilepsie': '3', cancer_colon: '60', AVC: '70' }, { age: '74' }), 'Sa mère est âgée de 74 ans. Elle a présenté un cancer du côlon à 60 ans et un AVC à 70 ans et présente une épilepsie diagnostiquée à 3 ans.');
-  same(mother({ cancer_colon: '68', diabète: '' }, { age: '70', status: '1' }), "Sa mère est décédée à 70 ans d'un cancer du côlon diagnostiqué à 68 ans et d'un diabète.");
+  same(mother({ cancer_colon: '68', diabète: '' }, { age: '70', status: '1' }), "Sa mère est décédée à 70 ans. Elle avait présenté un cancer du côlon à 68 ans et un diabète.");
   same(lines(fr, family({}, P(20, 'M', 2, 3, { age: '30', 'épilepsie_diagnosis_age': '3', ...K('25') })))[1], "Elle est issue d'une fratrie de deux enfants : un frère (30 ans) ayant présenté un cancer du côlon à 25 ans et présentant une épilepsie diagnostiquée à 3 ans.");
 });
 test('without the mode Onco: "pathologie notable", "notable medical history"', () => {

@@ -71,7 +71,9 @@
 		var node = family.get(dataset, name);
 		var moved = {dx: state.dx, dy: state.dy};
 		NodeMenu.close();
+		var known = dataset.map(function (p) { return p.name; });
 		change(dataset, node, opts);
+		nameAdded(dataset, known, name);		// "Frère2", "Oncle pat"…, as the buttons of the table (js/main.js)
 		opts.dataset = dataset;
 		ptree.rebuild(opts);
 		$(document).trigger('fhChange', [opts]);
@@ -104,6 +106,7 @@
 	function addFetus(type, weeks) {
 		apply(function (dataset, node) {
 			var c = family.addChild(dataset, node.name, 'U', 1)[0];
+			if (type === 'pregnancy') c.pregnancy = true;
 			if (type === 'miscarriage') c.miscarriage = true;
 			if (type === 'ectopic') c.ectopic = true;
 			if (type === 'termination') { c.termination = true; c.status = 1; }
@@ -111,11 +114,12 @@
 			if (weeks) c.comment = weeks + ' ' + t('stillbirth_term');
 		}, true);
 	}
-	// an ongoing pregnancy ("Grossesse"): a child of unknown sex who is not a loss
 	NodeMenu.isPregnancy = family.isPregnancy;
-	// ... and what became of it (as in GenoTree): born, a boy or a girl (GeneTree's unknown sex is a pregnancy), the
+	// ... and what became of it (as in GenoTree): born, a boy or a girl, the
 	// term taken off the comment; or a loss, the term kept
 	NodeMenu.endPregnancy = function (dataset, c, outcome) {
+		delete c.pregnancy;
+		if (/^(grossesse|pregnancy)\d*$/i.test(String(c.display_name || ''))) c.display_name = '';
 		if (outcome === 'M' || outcome === 'F') {
 			c.sex = outcome;
 			var note = String(c.comment || '').replace(/(^|[\s,;]+)\d{1,2}\s*(?:SA|sem\w*|wk|weeks?|w|GA)(?=$|[\s,;.])/i, '').replace(/^[\s,;]+/, '').trim();
@@ -203,7 +207,9 @@
 		var child = {name: family.makeId(dataset), sex: 'U',
 			mother: from.sex === 'F' ? from.name : other.name,
 			father: from.sex === 'F' ? other.name : from.name};
+		var known = dataset.map(function (p) { return p.name; });
 		dataset.splice(family.idx(dataset, from.name) + 1, 0, child);
+		nameAdded(dataset, known, from.name);
 		opts.dataset = dataset;
 		ptree.rebuild(opts);
 		$(document).trigger('fhChange', [opts]);

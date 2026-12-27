@@ -10,7 +10,7 @@
 // Columns stored in the cards but not sent to the pedigree: K1 / K2 (yes / no to the
 // cancer questions), Dx1 / Dx2 (age or year of diagnosis as typed), NameAuto (the name
 // is still the default one). relativeForPedigree() turns them into Disease1, Age1,
-// Year1, Disease2, Age2, the fields the tool reads.
+// Year1, Disease2, Age2, the fields the tool reads (a year without an age: also in the comment).
 $(document).ready(function(){
 
     var uiPages = ["/GeneTree/docs/patient.html", "/docs/patient.html"];
@@ -213,9 +213,16 @@ $(document).ready(function(){
             if (!changes || source !== 'edit') return;
             var row = changes[0][0], prop = changes[0][1], value = changes[0][3], r = table.data[row];
             if (!r) return;
+            // "Décédé(e)" ticked after the age or the year of birth: the age of today is not the age at death (js/main.js)
+            if (prop === 'Deceased') {
+                var change = deathChanges(value == '1', {age: r.Age, yob: r.Yob}, ageTyped[group + row]);
+                if ('age' in change) table.setDataAtRowProp(row, 'Age', change.age, 'sync');
+                if ('yob' in change) table.setDataAtRowProp(row, 'Yob', change.yob, 'sync');
+            }
             // Age <-> year of birth (not for a deceased person: the age is the age at death)
             if ((prop === 'Age' || prop === 'Yob') && r.Deceased != '1') {
                 var n = num(value), Y = thisYear();
+                rememberAgeTyped(group + row, prop === 'Age' ? 'age' : 'yob', n);
                 if (prop === 'Age' && n !== null && !isNaN(n) && n >= 0 && n <= 120) table.setDataAtRowProp(row, 'Yob', Y - n, 'sync');
                 if (prop === 'Yob' && validYear(n)) table.setDataAtRowProp(row, 'Age', Y - n, 'sync');
             }
@@ -298,15 +305,24 @@ $(document).ready(function(){
         return table.getSourceData().map(relativeForPedigree);
     };
 
+    // The year of a diagnosis without the year of birth: no age can be worked out, and the tool has no column for the year.
+    // Written in the comment, which the practitioner reads in the table, on the drawing and in the clinical history
+    function yearNote(comment, disease, d) {
+        if (d.age !== undefined || d.year === undefined || isEmpty(disease)) return comment;
+        return (isEmpty(comment) ? '' : comment + ', ') + L('ui_dx_year').replace('{disease}', cleanDiseaseText(String(disease))).replace('{year}', d.year);
+    }
+
     function relativeForPedigree(r) {
         if (r.K1 === '1') {
             var d1 = diagnosisFrom(r.Dx1, r.Yob);
             if (d1.age !== undefined) r.Age1 = d1.age;
             if (d1.year !== undefined) r.Year1 = d1.year;
+            r.comment = yearNote(r.comment, r.Disease1, d1);
         } else { delete r.Disease1; }
         if (r.K1 === '1' && r.K2 === '1') {
             var d2 = diagnosisFrom(r.Dx2, r.Yob);
             if (d2.age !== undefined) r.Age2 = d2.age;
+            r.comment = yearNote(r.comment, r.Disease2, d2);
         } else { delete r.Disease2; }
         if (r.Sex !== 'M' && r.Sex !== 'F') r.Sex = 'U';
         ['K1', 'K2', 'Dx1', 'Dx2', 'NameAuto'].forEach(function (k) { delete r[k]; });
@@ -316,14 +332,16 @@ $(document).ready(function(){
     // the patient's own cancers, as Disease1 / Age1, Disease2 / Age2...
     window.patientCancers = function () {
         if ($('input[name=cancer_radio]:checked').val() !== 'cancer_Yes') return {};
-        var out = {}, k = 0, iy = indexYob();
+        var out = {}, k = 0, iy = indexYob(), comment = $('#form_id_comment').val(), typed = comment;
         hotCancer.getSourceData().forEach(function (r) {
             if (isEmpty(r.Cancer)) return;
             k++;
             var d = diagnosisFrom(r.Dx, iy);
             out['Disease' + k] = r.Cancer;
             out['Age' + k] = d.age !== undefined ? d.age : null;
+            comment = yearNote(comment, r.Cancer, d);
         });
+        if (comment !== typed) out.comment = comment;
         return out;
     };
 

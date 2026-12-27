@@ -661,9 +661,9 @@ var lang = {
     //user-interface.html
     ui_introduction_txt: 'Cette page a pour but de proposer une interface simplifiée permettant de préparer sa consultation en faisant' 
     + ' le recueil de son histoire familiale et personnelle (arbre généalogique) en lien avec des pathologies oncologiques.' 
-    + " Il ne se substitut pas à une consultation d'oncogénétique mais peut vous permettre de la préparer."
-    + " Vous pouvez sauvegarder l'arbre sous forme d'images ou les données bruts dans la dernière section de cette page."
-    + ' A chaque section, vous pouvez remplir les âges ou les dates de naissance et symétriquement les années ou dates de diagnostics'
+    + " Elle ne se substitue pas à une consultation d'oncogénétique mais peut vous permettre de la préparer."
+    + " Vous pouvez sauvegarder l'arbre sous forme d'images ou les données brutes dans la dernière section de cette page."
+    + ' À chaque section, vous pouvez remplir les âges ou les dates de naissance et symétriquement les années ou dates de diagnostic'
     + ' des pathologies concernées.',
     ui_history: 'Votre histoire personnelle',
     ui_name:'Nom Prénom',
@@ -691,11 +691,11 @@ var lang = {
     ui_other: " Autre",
     ui_children: "Vos enfants",
     ui_children_q: "Avez-vous des enfants ?",
-    ui_children_cb:"Combien d'enfants avez-vous?",
+    ui_children_cb:"Combien d'enfants avez-vous ?",
     ui_children_qd:"Quand sont nés vos enfants ?",
     ui_siblings: "Vos frères et sœurs",
     ui_siblings_q:"Avez-vous des frères et sœurs ?",
-    ui_siblings_cb: "Combien de frères et sœurs avez-vous?",
+    ui_siblings_cb: "Combien de frères et sœurs avez-vous ?",
     ui_siblings_qd: "Quand sont nés vos frères et sœurs ?",
     ui_parents: "Vos parents",
     ui_parents_q: "Vos parents.",
@@ -719,6 +719,7 @@ var lang = {
     ui_another_cancer:"Avez-vous eu un autre cancer ?",
     ui_f_name:"Nom", ui_f_sex:"Sexe", ui_f_deceased:"Décédé(e)", ui_f_age:"Âge", ui_f_age_death:"Âge au décès",
     ui_f_yob:"Année de naissance", ui_f_loc:"Localisation du cancer", ui_f_loc2:"Localisation de l'autre cancer",
+    ui_dx_year:"{disease} : diagnostic en {year}",
     ui_f_dx:"Âge ou année du diagnostic", ui_f_comment:"Commentaire",
     ui_q_cancer_children_M:"Cet enfant a-t-il eu un cancer ?", ui_q_cancer_children_F:"Cet enfant a-t-il eu un cancer ?", ui_q_cancer_children_U:"Cet enfant a-t-il eu un cancer ?",
     ui_q_cancer_siblings_M:"Ce frère a-t-il eu un cancer ?", ui_q_cancer_siblings_F:"Cette sœur a-t-elle eu un cancer ?", ui_q_cancer_siblings_U:"Ce frère ou cette sœur a-t-il (elle) eu un cancer ?",
