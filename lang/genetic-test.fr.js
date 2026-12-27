@@ -33,7 +33,7 @@ GENETIC_TEST_TEXT.fr = {
 	dna: {
 		// [bouton, titre, texte]
 		levels: [
-			['Le corps', 'Notre corps est constitué de cellules', 'Il en compte des milliers de milliards.'],
+			['Le corps', 'Notre corps est constitué de cellules', 'Le corps humain est constitué de milliers de milliards de cellules.'],
 			['La cellule', "Au sein de chaque cellule vivante, il y a de l'ADN", "Presque chaque cellule a un noyau. C'est là que se trouve l'ADN."],
 			["L'ADN", "L'ADN est le support de l'information génétique", "C'est un très long filament, comme un texte que la cellule sait lire."],
 			['Le chromosome', "L'ADN est condensé sous forme de chromosomes, hérités de chacun des parents", 'Nous en avons 46 : 23 hérités de la mère, 23 hérités du père.'],

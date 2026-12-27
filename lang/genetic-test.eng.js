@@ -31,7 +31,7 @@ GENETIC_TEST_TEXT.en = {
 	dna: {
 		// [button, title, text]
 		levels: [
-			['The body', 'Our body is made of cells', 'There are trillions of them.'],
+			['The body', 'Our body is made of cells', 'The human body is made of trillions of cells.'],
 			['The cell', 'Inside every living cell, there is DNA', 'Almost every cell has a nucleus. This is where the DNA is.'],
 			['DNA', 'DNA carries the genetic information', 'It is a very long thread, like a text that the cell can read.'],
 			['The chromosome', 'DNA is condensed into chromosomes, inherited from each parent', 'We have 46 of them: 23 inherited from the mother, 23 inherited from the father.'],
