@@ -43,7 +43,7 @@ GENETIC_TEST_TEXT.fr = {
 		],
 		organs: ['cerveau', 'poumons', 'seins', 'cœur', 'foie', 'estomac', 'reins', 'intestin', 'ovaires', 'prostate'],
 		zoom: 'Zoomer encore', mother: 'hérité de la mère', father: 'hérité du père', same: 'même gène', gene: 'un gène', usual: 'ADN de référence', changed: "ADN de l'individu analysé",
-		meaning: "Nous avons tous des millions de variations. Le changement (variation) n'est pas forcément pathologique, c'est même souvent le contraire. Le travail du biologiste est de déterminer si la fonction du gène est altérée à cause de cette variation. On parle alors de variation pathogène ou mutation.",
+		meaning: "Nous avons tous des millions de variations. Le changement (variation) n'est pas forcément pathologique, c'est même souvent le contraire. Le travail du biologiste est de déterminer si la fonction du gène est altérée à cause de cette variation. Si c'est le cas, on parle de variation pathogène ou mutation.",
 		examples: [['poisson', 'poison', 'Une lettre en moins, et le sens change.'], ['clé', 'clef', 'Le mot change, le sens reste le même.']]
 	},
 
