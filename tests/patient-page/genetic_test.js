@@ -80,6 +80,17 @@ const plain = s => s.replace(/\u00a0/g, ' ');
     await ctx.close();
   });
 
+  await test('4b. the human body: a man and a woman, the ten organs named, in both languages, none over another', async () => {
+    for (const [lang, key] of [['fr', 'fr'], ['eng', 'en']]) {
+      const { ctx, page, errors } = await open('onco-dna', { lang, width: 360, height: 740 });
+      assert.deepStrictEqual(await page.locator('#ctPicture svg text').allTextContents(), TEXT[key].dna.organs);
+      const boxes = await page.evaluate(() => [...document.querySelectorAll('#ctPicture svg text')].map(t => t.getBoundingClientRect()).map(b => [b.top, b.bottom]));
+      assert.ok(boxes.every((b, i) => !i || b[0] >= boxes[i - 1][1] - 3), JSON.stringify(boxes));
+      assert.ok(!errors.length, errors.join());
+      await ctx.close();
+    }
+  });
+
   await test('5. rare diseases: the four tests, FMR1 and CFTR', async () => {
     const { ctx, page } = await open('rare-rare');
     for (const [k, e] of Object.entries(TEXT.fr.rare.exams)) {

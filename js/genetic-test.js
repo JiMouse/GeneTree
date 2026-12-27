@@ -89,9 +89,60 @@
 			name(92, 204, who) + name(280, 204, sample) + name(474, 204, dna) + name(394, 400, analysis) + name(92, 400, result) + `</svg><p>${t.caption}</p>`;
 	}
 
+	// ---------- a man and a woman, down to the thighs, with their main organs ----------
+	// half an outline, from the top of the head (0, y) to the crotch: curves [x1, y1, x2, y2, x, y]; the other half is its mirror
+	const MAN = [10, [20, 10, 29, 26, 28, 46], [27, 60, 21, 70, 15, 77], [15, 87, 15, 93, 19, 98], [36, 107, 66, 104, 79, 122], [91, 142, 89, 180, 95, 215], [99, 250, 104, 300, 106, 402],
+		[99, 402, 92, 402, 85, 402], [83, 320, 79, 260, 73, 225], [69, 200, 63, 187, 61, 170], [61, 200, 53, 225, 52, 255], [52, 280, 59, 300, 60, 330], [61, 352, 60, 378, 58, 402], [41, 402, 24, 402, 7, 402], [7, 392, 5, 382, 0, 376]];
+	const WOMAN = [12, [19, 12, 26, 27, 25, 46], [24, 60, 18, 69, 12, 76], [12, 86, 12, 92, 15, 98], [29, 107, 54, 105, 65, 122], [76, 142, 75, 180, 81, 215], [86, 250, 94, 300, 97, 402],
+		[91, 402, 85, 402, 78, 402], [76, 320, 69, 262, 63, 225], [59, 203, 55, 190, 53, 172], [55, 198, 43, 214, 42, 240], [42, 268, 63, 286, 66, 326], [67, 352, 64, 378, 62, 402], [43, 402, 24, 402, 5, 402], [5, 392, 4, 384, 0, 378]];
+	function outline([top, ...curves]) {
+		const ends = [[0, top], ...curves.map(c => c.slice(4))];
+		return `M0 ${top}` + curves.map(c => 'C' + c.join(' ')).join('') +
+			curves.map((c, i) => `C${-c[2]} ${c[3]} ${-c[0]} ${c[1]} ${-ends[i][0]} ${ends[i][1]}`).reverse().join('') + 'Z';
+	}
+	const ORGANS = { brain: '#c77fb0', lungs: '#e7a3b4', heart: '#a81f3d', vessel: '#5b7fc4', liver: '#8b4a3a', stomach: '#dfa53a', pancreas: '#f0d27a', kidneys: '#7d3f78', bowel: '#d99a7c', small: '#f1c7a8', bladder: '#e8d15c', breasts: '#f3c9da', womb: '#b06bc0', ovaries: '#7b3fa0', prostate: '#2f9c8c' };
+
+	function organs(woman) {
+		const o = ORGANS, line = 'stroke="#1b2b3c" stroke-opacity=".45" stroke-width="1.3" stroke-linejoin="round"', fold = 'fill="none" stroke="#1b2b3c" stroke-opacity=".35" stroke-width="1.3" stroke-linecap="round"';
+		const both = d => d + `<g transform="scale(-1 1)">${d}</g>`;
+		const brain = `<path d="M0 17C6 13 14 14 17 19C23 21 25 28 23 33C25 40 20 46 14 46C10 50 4 50 0 47C-4 50 -10 50 -14 46C-20 46 -25 40 -23 33C-25 28 -23 21 -17 19C-14 14 -6 13 0 17Z" fill="${o.brain}" ${line}/>` +
+			`<path d="M0 17V47M5 21Q11 21 10 26T17 29M6 33Q12 31 14 36T8 42M-5 21Q-11 21 -10 26T-17 29M-6 33Q-12 31 -14 36T-8 42" ${fold}/>`;
+		const airway = '<path d="M0 84V128M0 126L-14 142M0 126L14 142" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/><path d="M0 84V128M0 126L-14 142M0 126L14 142" fill="none" stroke="#7fa6c9" stroke-width="7" stroke-linecap="butt" stroke-dasharray="2 4"/>';
+		const lungs = both(`<path d="M9 134C14 116 30 113 38 130C46 148 49 178 47 203C38 208 24 206 12 199C8 180 7 154 9 134Z" fill="${o.lungs}" ${line}/><path d="M14 142Q26 146 30 160M22 147Q32 150 38 162M16 160Q28 168 32 184" ${fold}/>`);
+		const heart = `<path d="M3 164V152C3 143 15 143 15 153" fill="none" stroke="${o.heart}" stroke-width="6" stroke-linecap="round"/><path d="M-5 166V150" stroke="${o.vessel}" stroke-width="6" stroke-linecap="round"/>` +
+			`<path d="M-9 168C-7 160 2 160 6 164C13 159 24 163 25 174C26 187 17 199 10 204C-2 198 -13 184 -9 168Z" fill="${o.heart}" ${line}/><path d="M6 164Q9 176 5 186M9 180Q15 184 14 192" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.6" stroke-linecap="round"/>`;
+		const kidneys = both(`<path d="M37 245C48 242 50 270 39 272C31 273 29 265 33 261C35 259 35 257 33 255C29 251 30 246 37 245Z" fill="${o.kidneys}" ${line}/>`);
+		const liver = `<path d="M-46 214C-34 205 0 205 21 213C18 224 2 227 -10 236C-22 246 -42 250 -46 238C-48 229 -48 220 -46 214Z" fill="${o.liver}" ${line}/><path d="M-6 208Q-9 220 -12 235" ${fold}/>`;
+		const stomach = `<path d="M10 206C11 212 14 214 20 211C31 206 44 212 44 226C44 241 30 252 16 251C8 251 1 247 -1 242C5 238 15 238 17 229C18 222 7 218 6 206Z" fill="${o.stomach}" ${line}/><path d="M25 218Q35 224 29 238M32 216Q41 225 35 238" ${fold}/>`;
+		const pancreas = `<path d="M-16 254C-4 246 14 258 33 249C37 256 20 265 5 263C-7 264 -17 262 -16 254Z" fill="${o.pancreas}" ${line}/>`;
+		const tube = (d, colour, width) => `<path d="${d}" fill="none" stroke="#1b2b3c" stroke-opacity=".45" stroke-width="${width + 2.4}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${colour}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round"/>`;
+		const colon = 'M-33 322V285Q-33 276 -24 277Q0 285 24 277Q34 275 34 286V314Q34 326 22 327Q9 327 8 338';
+		const bowel = tube('M-15 296H14Q21 296 21 302T14 308H-14Q-21 308 -21 314T-14 320H8', o.small, 8) + tube(colon, o.bowel, 11) + `<path d="${colon}" fill="none" stroke="#1b2b3c" stroke-opacity=".28" stroke-width="11" stroke-dasharray="1.3 7"/>`;
+		const breasts = both(`<path d="M13 172C16 158 40 156 45 172C47 187 36 195 27 194C18 193 12 184 13 172Z" fill="${o.breasts}" fill-opacity=".72" ${line}/><path d="M28 177L20 168M28 177L28 164M28 177L36 168M28 177L18 178M28 177L39 178" ${fold}/><circle cx="28" cy="178" r="3.2" fill="#c9819f"/>`);
+		const female = `<path d="M0 337C-8 331 -20 330 -26 337M0 337C8 331 20 330 26 337" fill="none" stroke="${o.womb}" stroke-width="4" stroke-linecap="round"/><path d="M-10 336C-9 330 9 330 10 336C10 345 5 349 4 357H-4C-5 349 -10 345 -10 336Z" fill="${o.womb}" ${line}/>` +
+			both(`<ellipse cx="28" cy="341" rx="6.5" ry="5" fill="${o.ovaries}" ${line}/>`) + `<path d="M-9 366C-9 358 9 358 9 366C9 373 -9 373 -9 366Z" fill="${o.bladder}" ${line}/>`;
+		const male = `<path d="M-13 350C-13 339 13 339 13 350C13 359 5 361 0 361C-5 361 -13 359 -13 350Z" fill="${o.bladder}" ${line}/><ellipse cx="0" cy="366" rx="8" ry="5.5" fill="${o.prostate}" ${line}/>`;
+		return brain + `<g${woman ? ' transform="scale(.9 1)"' : ''}>${airway}${kidneys}${lungs}${heart}${pancreas}${liver}${stomach}${bowel}${woman ? female + breasts : male}</g>`;
+	}
+
+	// names: brain, lungs, breasts, heart, liver, stomach, kidneys, bowel, ovaries, prostate; each one points at the man (x, y), the woman, or both
+	function bodies(names) {
+		const man = 118, woman = 452, middle = 285;
+		const POINTS = [[[20, 33], [-20, 33]], [[43, 160], [-39, 142]], [null, [-32, 172]], [[18, 178], null], [null, [-36, 222]], [[38, 226], null], [[42, 262], null], [[34, 300], [-30, 300]], [null, [-28, 341]], [[7, 366], null]];
+		const labels = names.map((name, i) => {
+			const y = 38 + i * 37, [m, w] = POINTS[i], half = name.length * 5.4 + 9;
+			const pointer = (from, x, to) => `<path d="M${from} ${y - 6}L${x} ${to}" stroke="var(--ink)" stroke-width="1.3" stroke-opacity=".7"/><circle cx="${x}" cy="${to}" r="3.4" fill="var(--ink)" stroke="var(--paper)" stroke-width="1.4"/>`;
+			return (m ? pointer(middle - half, man + m[0], m[1]) : '') + (w ? pointer(middle + half, woman + w[0], w[1]) : '') + `<text x="${middle}" y="${y}" text-anchor="middle" font-size="19">${name}</text>`;
+		}).join('');
+		const hair = { man: 'M-29 41C-36 1 36 1 29 41C28 31 25 24 19 20C8 15 -8 15 -19 20C-25 24 -28 31 -29 41Z', woman: 'M0 1C27 1 36 20 35 45C35 64 42 80 36 98C26 104 16 98 12 88H-12C-16 98 -26 104 -36 98C-42 80 -35 64 -35 45C-36 20 -27 1 0 1Z' };
+		const figure = (x, curves, isWoman) => `<g transform="translate(${x} 0)">${isWoman ? `<path d="${hair.woman}" fill="var(--button)"/>` : ''}<path d="${outline(curves)}" fill="url(#ctBody)"/>${isWoman ? '' : `<path d="${hair.man}" fill="var(--button)"/>`}${organs(isWoman)}</g>`;
+		return '<defs><linearGradient id="ctBody" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="402"><stop offset=".86" stop-color="var(--rod)"/><stop offset="1" stop-color="var(--rod)" stop-opacity="0"/></linearGradient></defs>' +
+			figure(man, MAN, false) + figure(woman, WOMAN, true) + labels;
+	}
+
 	// from the body to the letters
 	const LEVELS = [
-		() => person(150, 20, 9, 'var(--button)') + [[228, 150], [246, 178], [212, 196], [262, 214], [232, 232]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="10" fill="var(--field)"/><circle cx="${x}" cy="${y}" r="4" fill="var(--ink)"/>`).join(''),
+		t => bodies(t.organs),
 		() => '<path d="M70 160C60 60 190 10 300 36S440 150 410 230 260 320 160 290 78 240 70 160Z" fill="var(--rod)"/><circle cx="250" cy="165" r="84" fill="var(--button)"/>' +
 			[[205, 125, 20], [245, 110, -15], [290, 130, 30], [210, 175, -30], [255, 165, 10], [300, 180, -20], [235, 215, 35], [280, 218, -5]].map(([x, y, a]) =>
 				`<path d="M${x - 9} ${y - 13}q9 13 0 26M${x + 9} ${y - 13}q-9 13 0 26" transform="rotate(${a} ${x} ${y})" stroke="#fff" stroke-width="6" stroke-linecap="round" fill="none"/>`).join(''),
@@ -106,7 +157,7 @@
 				`<text x="${34 + i * 46}" y="${95 + r * 120}" text-anchor="middle" font-size="25" font-weight="700"${variant ? ' style="fill:var(--on-variant)"' : ''}>${letter}</text>`;
 		}).join('')).join('') + `<text x="14" y="46" font-size="18">${t.usual}</text><text x="14" y="166" font-size="18">${t.changed}</text>`
 	];
-	const level = z => `<svg class="zoom" viewBox="0 0 480 324" role="img" aria-label="${T.dna.levels[z][0]}">${LEVELS[z](T.dna)}</svg>`;
+	const level = z => `<svg class="zoom" viewBox="${z ? '0 0 480 324' : '0 0 570 402'}" role="img" aria-label="${T.dna.levels[z][0]}">${LEVELS[z](T.dna)}</svg>`;
 
 	// ---------- a family drawn at random ----------
 	// a person: the two copies of the gene, 1 for the changed one, 'Y' for a boy's other chromosome in the X-linked mode

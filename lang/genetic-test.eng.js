@@ -38,6 +38,7 @@ GENETIC_TEST_TEXT.en = {
 			['The gene', 'The gene is the functional unit: one gene = one function', 'A gene is a segment of DNA that gives the cell an instruction. We have about 20,000 of them, most in two copies.'],
 			['The letters', 'A variant is a difference in the text of DNA', 'DNA is written with four letters: A, T, G, C. Here, only one has changed.']
 		],
+		organs: ['brain', 'lungs', 'breasts', 'heart', 'liver', 'stomach', 'kidneys', 'bowel', 'ovaries', 'prostate'],
 		zoom: 'Zoom in', mother: 'from the mother', father: 'from the father', same: 'same gene', gene: 'a gene', usual: 'Usual text', changed: 'With a variant',
 		examples: [['cold', 'gold', 'One letter changes, and so does the meaning.'], ['grey', 'gray', 'The word changes, the meaning stays the same.']],
 		end: 'We all have millions of variants. Most of them have no impact. A few can cause a disease or increase its risk.'
