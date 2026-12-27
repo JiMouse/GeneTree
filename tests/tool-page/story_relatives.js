@@ -101,5 +101,26 @@ test('without the mode Onco: "pathologie notable", "notable medical history"', (
   same(told(fr)[4], 'Son père ne présente pas de pathologie cancéreuse. Il est enfant unique.');
 });
 
+
+const T = (gene, result) => ({ [gene + '_gene_test']: { type: 'S', result } });
+test('the genetic tests of the relatives: parents, sibship, grandparents, more distant (a positive one only); not twice when the comment has it', () => {
+  const f = family({ 1: T('brca1', 'N'), 3: Object.assign({ yob: '1958', age: '68' }, T('brca1', 'P'), T('brca2', 'N')), 7: T('brca1', 'P'), 15: T('brca1', 'P'), 9: T('brca1', 'N') },
+    P(20, 'F', 2, 3, Object.assign({ yob: '1988', age: '38' }, T('brca1', 'N'))), P(21, 'M', 2, 3, Object.assign({ comment: 'BRCA1+' }, T('brca1', 'P'))), P(22, 'M', 2, 3));
+  const l = lines(fr, f), e = lines(eng, f);
+  same(l[0].match(/ Test génétique.*$/)[0], ' Test génétique : négatif pour BRCA1.');
+  same(l[1], "Elle est issue d'une fratrie de quatre enfants : une sœur née en 1988 (38 ans, négatif pour BRCA1), un frère (BRCA1+), un autre frère.");
+  same(l.filter(x => /^(Sa|Son) .*Test génétique|: test génétique/.test(x)), [
+    'Sa mère est née en 1958 (68 ans). Elle ne présente pas de pathologie cancéreuse. Test génétique : BRCA1+, négatif pour BRCA2. Elle est enfant unique.',
+    'Sa grand-mère maternelle : test génétique, BRCA1+.',
+    'Son arrière-grand-mère maternelle (mère de sa grand-mère maternelle) : test génétique, BRCA1+.']);
+  same(e[0].match(/ Genetic test.*$/)[0], ' Genetic test: negative for BRCA1.');
+  same(e[1], 'She is one of four children: a sister born in 1988 (38 years old, negative for BRCA1), a brother (BRCA1+), another brother.');
+  same(e.filter(x => /^Her mother/.test(x)), 'Her mother was born in 1958 (68 years old). She has no history of cancer. Genetic test: BRCA1+, negative for BRCA2. She is an only child.');
+});
+test('the year of a diagnosis written in the letter, when it agrees with the age; else year of birth + age', () => {
+  const at = more => lines(fr, family({ 1: Object.assign({ yob: '1981', age: '45', cancer_sein_diagnosis_age: '44' }, more) }))[0].match(/diagnostiqué.*$/)[0];
+  same([at({ cancer_sein_diagnosis_year: '2026' }), at({}), at({ cancer_sein_diagnosis_year: '2019' })], ['diagnostiqué en 2026, à 44 ans.', 'diagnostiqué en 2025, à 44 ans.', 'diagnostiqué en 2025, à 44 ans.']);
+});
+
 console.log(failed ? failed + ' failed' : 'all passed');
 process.exit(failed ? 1 : 0);

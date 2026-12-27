@@ -138,8 +138,16 @@ function getPatho(obj, i, text_neg, text_pos) {
     return 'A distant ' + side + 'relative' + branch;
   }
 
+  // "BRCA1+", "negative for BRCA2 and PALB2", "BRCA1+, negative for BRCA2"
+  function genesText(genes) {
+    let neg = genes.neg.length < 2 ? genes.neg.join('') : genes.neg.slice(0, -1).join(', ') + ' and ' + genes.neg[genes.neg.length - 1];
+    return genes.pos.map(function (g) { return g + '+'; }).concat(neg ? ['negative for ' + neg] : []).join(', ');
+  }
+  // after a relative in a list: " (BRCA1+)"
+  function genesInline(p) { let words = genesText(storyGenes(p)); return words ? ' (' + words + ')' : ''; }
+
   // What the index case's own fields say, as in French (story.fr.js): the receptors of the tumour, the risk factors
-  // of CanRisk, the positive genetic tests. " Sentence. Sentence."
+  // of CanRisk, the genetic tests. " Sentence. Sentence."
   function indexDetails(p) {
     let who = dico.pronom[p.sex], poss = ({M: 'His', F: 'Her'})[p.sex] || 'Their', out = [], known = function (k) { return p[k] !== undefined && p[k] !== null && p[k] !== ''; };
     let receptors = [['er', 'oestrogen receptor'], ['pr', 'progesterone receptor'], ['her2', 'HER2'], ['ck14', 'CK14'], ['ck56', 'CK5/6']]
@@ -167,9 +175,8 @@ function getPatho(obj, i, text_neg, text_pos) {
     if (known('mdensity')) out.push(poss + ' BI-RADS score (breast density) is "' + p.mdensity + '" (' + lang.mdensity[p.mdensity] + ')');
     if (known('tl')) out.push(who + (p.tl === 'N' ? ' has not had' : ' has had') + ' a tubal ligation');
     if (known('endo')) out.push(who + (p.endo === 'N' ? ' does not have' : ' has') + ' endometriosis');
-    let tests = ['brca1', 'brca2', 'palb2', 'atm', 'chek2', 'bard1', 'rad51d', 'rad51c', 'brip1', 'hoxb13']
-      .filter(function (g) { return p[g + '_gene_test'] && p[g + '_gene_test'].result === 'P'; }).map(function (g) { return g.toUpperCase() + '+'; });
-    if (tests.length) out.push('Genetic test: ' + tests.join(', '));
+    let genes = genesText(storyGenes(p, true));
+    if (genes) out.push('Genetic test: ' + genes);
     return out.map(function (t) { return ' ' + t + '.'; }).join('');
   }
 
@@ -233,7 +240,7 @@ function getPatho(obj, i, text_neg, text_pos) {
         text_pos = diedOf(obj[i]) ? ' of '   // "Her mother died at the age of 60 of breast cancer"
           : has + ' a history of ';
     let other = getPatho(obj, i, '', '#').indexOf('#') >= 0, signs = hasSigns(obj[i]);
-    if ((signs && !other) || kind == 'grandparent') text_neg = '';
+    if ((signs && !other) || kind == 'grandparent' || (kind == 'distant' && !other)) text_neg = '';   // told for a sign or a test
     result.patho = getPatho(obj, i,text_neg, text_pos)+'.';
     // "Son père présente…", "Son père est né en 1950. Il présente…"
     if (obj[i].letter) {
@@ -241,8 +248,11 @@ function getPatho(obj, i, text_neg, text_pos) {
       let words = phenoText(obj[i], {subject: alone ? '' : dico.pronom[sex], past: status == 'décés', also: other}) + '.';
       result.patho = alone ? result.patho.slice(0, -1) + words : result.patho + ' ' + words;
     }
+    let genes = genesText(storyGenes(obj[i]));
+    if (genes) result.patho += ' Genetic test: ' + genes + '.';
   
     //fratrie
+    if (kind == 'distant' && !other && !obj[i].letter && genes && result.civil == '') return name.replace(/,$/, '') + ': genetic test, ' + genes + '.';
     if (kind == 'distant') return name + result.civil + result.patho;
     let text_frat_neg = " " + dico.pronom[sex] + ' ' + dico.etre[status] + " an only child.";
     result.fratrie = spaced(getFratList(obj,i,text_frat_neg), obj[i].hasOwnProperty('noparents') || !obj[i].father ? '' : fetusText(obj, obj[i].father, obj[i].mother, obj[i].name));
@@ -253,6 +263,7 @@ function getPatho(obj, i, text_neg, text_pos) {
       if (result.civil != '') start = name + result.civil + (comment ? ' (' + comment + ')' : '') + '.';
       else if (name) start = ' is ' + name.replace(/^, |,$/g, '') + (comment ? ' (' + comment + ')' : '') + '.';   // only the name is known
       else if (comment) start = ': ' + comment.replace(/\.$/, '') + '.';
+      if (genes) start += start ? ' Genetic test: ' + genes + '.' : ': genetic test, ' + genes + '.';
       if (start || !frat) return start + (frat ? ' ' + frat : '');
       // "Her paternal grandfather is one of three children: …"
       return frat.indexOf(dico.pronom[sex] + ' ') == 0 ? ' ' + frat.slice(dico.pronom[sex].length + 1) : ': ' + frat.charAt(0).toLowerCase() + frat.slice(1);
@@ -286,7 +297,7 @@ function getPatho(obj, i, text_neg, text_pos) {
     list.forEach(function (k) {
       let p = obj[k], died = diedOf(p), civil = textCivil(obj, k, died),
           details = civil + (died ? deathText(obj, k, civil) : '')
-            + getPatho(obj, k, '', died ? ' of ' : ' with a history of ') + phenoInline(p) + (more ? more(k) : '');
+            + getPatho(obj, k, '', died ? ' of ' : ' with a history of ') + phenoInline(p) + genesInline(p) + (more ? more(k) : '');
       if (details) { told.push(words[p.sex] + side + details); seen[p.sex] = true; }
       else plain[p.sex] = (plain[p.sex] || 0) + 1;
     });

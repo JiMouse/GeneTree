@@ -531,6 +531,7 @@
 		$.each(p, function(k, v) {
 			// a genetic test ({type, result}) has its own box: shown as text here, it would be overwritten
 			if(v !== null && typeof v === 'object') return;
+			if(/_diagnosis_year$/.test(k)) return;		// with the age at diagnosis (storyDiagnosisYear, js/main.js)
 			if($.inArray(k, exclude) == -1 && k.length > 0) {
 				if(v === true || v === false) {
 					// only the "…cancer" yes/no are saved (personForm.save): the others are shown, read-only

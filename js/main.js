@@ -1308,8 +1308,8 @@ function familyInLanguage(rows, diseases, from, to, oldTexts) {
     var out = JSON.parse(JSON.stringify(rows || [])).map(function (r) {
         var q = {};
         Object.keys(r).forEach(function (k) {
-            var m = k.match(/^(.*)_diagnosis_age$/);
-            q[m && map[m[1]] ? map[m[1]] + '_diagnosis_age' : k] = r[k];
+            var m = k.match(/^(.*)(_diagnosis_(?:age|year))$/);
+            q[m && map[m[1]] ? map[m[1]] + m[2] : k] = r[k];
         });
         colsDiseases.forEach(function (c) { if (map[q[c]]) q[c] = map[q[c]]; });
         if (typeof q.Name === 'string' && name[q.Name]) q.Name = name[q.Name];
@@ -1538,6 +1538,27 @@ var STORY_EVENT = /^(polypes?|ad[ée]nomes?|avc|ait|idm|accident|infarctus|embol
 function storyPastDisease(name) { name = String(name).replace(/_/g, ' '); return STORY_CANCER.test(name) || STORY_EVENT.test(name); }
 function storyPastKey(key) { key = key.replace(/_diagnosis_age$/, ''); return storyPastDisease(key) || storyPastDisease(cleanDiseaseText(key)); }
 
+// The genetic tests of a person ("<gene>_gene_test"), told in the clinical history: {pos: ['BRCA1'], neg: ['BRCA2']}.
+// Without a result: not told. A gene whose result is already in the comment ("BRCA1+") is not told twice.
+function storyGenes(p, evenInComment) {
+    var out = {pos: [], neg: []}, comment = evenInComment ? '' : String(p.comment == null ? '' : p.comment).toUpperCase();
+    Object.keys(p).forEach(function (k) {
+        var m = /^(.+)_gene_test$/.exec(k), t = p[k];
+        if (!m || !t || typeof t !== 'object' || (t.result !== 'P' && t.result !== 'N')) return;
+        var gene = m[1].toUpperCase();
+        if (new RegExp('(^|[^A-Z0-9])' + gene.replace(/[^A-Z0-9]/g, '\\$&') + '\\s*[+−-]').test(comment)) return;
+        out[t.result === 'P' ? 'pos' : 'neg'].push(gene);
+    });
+    return out;
+}
+
+// The year of a diagnosis: the one written in the letter ("<disease>_diagnosis_year", js/text-family.js) when it agrees with
+// the age, else year of birth + age. Born in April 1981, diagnosed in March 2026, at 44: 2026, not 2025.
+function storyDiagnosisYear(p, disease, age) {
+    var year = Number(p.yob) + Number(age), said = Number(p[disease + '_diagnosis_year']);
+    return said === year + 1 ? said : year;
+}
+
 // The mode of the diseases (the boxes Onco / HPO above the table): without a disease, "pas de pathologie cancéreuse"
 // in the mode Onco (also on the pages without the boxes), "pas de pathologie notable" otherwise
 function storyOnco() {
@@ -1593,7 +1614,7 @@ function distantRelatives(obj, index, hasSigns) {
 
     var mine = climb(index), father = rowOf[obj[index].father], out = [];
     obj.forEach(function (p, k) {
-        if (told[k] || isStoryLoss(p) || isStoryPregnancy(p) || !(storyDiseases(p).length || hasSigns(p))) return;
+        if (told[k] || isStoryLoss(p) || isStoryPregnancy(p) || !(storyDiseases(p).length || hasSigns(p) || storyGenes(p, true).pos.length)) return;
         var theirs = climb(k), best;
         Object.keys(theirs).forEach(function (a) {
             if (mine[a] && (!best || mine[a].length + theirs[a].length < best.up.length + best.down.length)) best = {up: mine[a], down: theirs[a]};

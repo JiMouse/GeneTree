@@ -663,3 +663,19 @@ Reste : le mode de transmission n'est ni déduit ni saisi ; l'âge en jours ou e
 Rien à écrire pour une nouvelle règle de `attributes()` : ce qui change au moment où une règle met ses mots dans `used` vient de ces mots (`track`). `settleSources` corrige ensuite un endroit qui ne contient pas l'âge ou l'année donnés (tableaux dont les colonnes sont lues dans un autre ordre, âge en lettres, décennie). Vérifié par `../free_text_places.js`.
 
 Mesure (corpus et fixtures) : 2 811 détails, 2 sans endroit, hors « homme » et « femme » (déduits). Limites : la date d'une intervention prise comme date du diagnostic (D25) n'est pas toujours montrée avec le cancer ; « Sœur » et « Sœur2 » d'une même fratrie comptée montrent les mêmes mots.
+
+### 27/12/2026, consultations simulées dans l'outil
+
+Un courrier inventé (297) et une vingtaine de tournures, passés par un navigateur comme le ferait un médecin. Master `12f3b29` se trompait sans le signaler :
+
+1. **Mauvaise personne** : « un frère de 48 ans, père d'un garçon » donnait un fils au cas index ; « son oncle maternel, père de 3 filles, a eu un cancer du côlon à 50 ans », trois filles du cas index atteintes, et rien à l'oncle ; « le grand-père paternel et deux de ses frères », deux frères du cas index ; « Mère de deux enfants, elle consulte pour un cancer », le cancer à la mère.
+2. **Âge ou décès faux** : « K sein D 47 ans, K sein G 60 ans », décédée à 47 ans ; « à 47 puis 60 ans », « droit à 50 ans puis gauche à 62 ans », le second âge pris pour l'âge actuel.
+3. **Perdu** : « il y a 10 ans » ; « mort-né » d'un frère nommé (D11 : option MFIU sur sa ligne) ; jumeaux monozygotes écrits dizygotes quand le sexe du cas index vient de la famille par défaut.
+
+Règles : l'enfant après « père de », « mère de » est à l'apparenté cité juste avant, et la suite de la phrase parle de cet apparenté ; « père de 5 enfants » dit du père ou d'un grand-parent est signalé, car le cas index ou son parent peut être compté. Vrais jumeaux de sexes différents : signalé. « et deux de ses frères » n'est lu ainsi qu'après un parent, un grand-parent, un oncle ou une tante.
+
+L'année du diagnostic écrite dans le courrier est gardée (`<maladie>_diagnosis_year`) pour l'histoire clinique.
+
+Mesure : 296/296 textes justes. Non-régression : 5 049 textes et phrases du dépôt, en français et en anglais, comparés à master ; deux seulement changent, tous deux sur un jumeau monozygote. D4 : les 23 textes nouveaux appliqués deux fois ne changent personne.
+
+Reste : « sa grand-mère a eu un cancer et sa sœur un cancer de l'ovaire » (la sœur du cas index, comme avant) ; « sa tante est porteuse » sans gène ; les récepteurs de la tumeur (« triple négatif ») ne sont pas repris dans les champs CanRisk.

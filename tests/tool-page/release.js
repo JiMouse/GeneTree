@@ -121,8 +121,8 @@ const PAGES = ['index.html', 'tool.html', 'phenotype.html', 'biometrie.html', 'd
 
     await test('7. clinical history: receptors told as they are, the pill of a CanRisk file, risk factors and positive tests, in both languages', async () => {
       for (const [lang, wanted, never] of [
-        ['fr', ['récepteurs aux œstrogènes négatifs', 'HER2 négatif', 'CK14 positif', 'pendant 5 ans', '«b» (densités fibroglandulaires dispersées)', 'Test génétique : BRCA1+, HOXB13+.'], /undefined|HER2 positif|CK5/],
-        ['eng', ['oestrogen receptor negative', 'HER2 negative', 'CK14 positive', 'pill for 5 years', '"b" (scattered fibroglandular densities)', 'Genetic test: BRCA1+, HOXB13+.'], /undefined|HER2 positive|CK5/]]) {
+        ['fr', ['récepteurs aux œstrogènes négatifs', 'HER2 négatif', 'CK14 positif', 'pendant 5 ans', '«b» (densités fibroglandulaires dispersées)', 'Test génétique : BRCA1+, HOXB13+, négatif pour BRCA2.'], /undefined|HER2 positif|CK5/],
+        ['eng', ['oestrogen receptor negative', 'HER2 negative', 'CK14 positive', 'pill for 5 years', '"b" (scattered fibroglandular densities)', 'Genetic test: BRCA1+, HOXB13+, negative for BRCA2.'], /undefined|HER2 positive|CK5/]]) {
         const { ctx, page } = await openTool(browser, url, lang);
         await page.evaluate(() => {
           const r = JSON.parse(JSON.stringify(hot.getSourceData()));
