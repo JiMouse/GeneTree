@@ -86,6 +86,10 @@ const plain = s => s.replace(/\u00a0/g, ' ');
       assert.deepStrictEqual(await page.locator('#ctPicture svg text').allTextContents(), TEXT[key].dna.organs);
       const boxes = await page.evaluate(() => [...document.querySelectorAll('#ctPicture svg text')].map(t => t.getBoundingClientRect()).map(b => [b.top, b.bottom]));
       assert.ok(boxes.every((b, i) => !i || b[0] >= boxes[i - 1][1] - 3), JSON.stringify(boxes));
+      // the DNA: the chromosome that comes undone, named, inside its frame
+      await page.click('[data-set="zoom"][data-value="2"]');
+      assert.deepStrictEqual(await page.locator('#ctPicture svg text').allTextContents(), [TEXT[key].dna.wound, TEXT[key].dna.unwound]);
+      assert.ok(await page.evaluate(() => { const svg = document.querySelector('#ctPicture svg'), f = svg.getBoundingClientRect(); return [...svg.querySelectorAll('path, text')].every(e => { const b = e.getBoundingClientRect(); return b.left >= f.left - 1 && b.right <= f.right + 1 && b.top >= f.top - 1 && b.bottom <= f.bottom + 1; }); }), 'out of the frame');
       assert.ok(!errors.length, errors.join());
       await ctx.close();
     }

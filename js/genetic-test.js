@@ -177,13 +177,47 @@
 			figure(man, MAN, false) + figure(woman, WOMAN, true) + labels;
 	}
 
+	// a chromosome whose end comes undone like a ball of wool: loops, looser and looser, then the double helix, larger and larger
+	function unwinding(t) {
+		const curve = ([ax, ay, bx, by, cx, cy, dx, dy]) => u => {
+			const v = 1 - u, p = [v * v * v, 3 * v * v * u, 3 * v * u * u, u * u * u];
+			const x = p[0] * ax + p[1] * bx + p[2] * cx + p[3] * dx, y = p[0] * ay + p[1] * by + p[2] * cy + p[3] * dy;
+			const tx = v * v * (bx - ax) + 2 * v * u * (cx - bx) + u * u * (dx - cx), ty = v * v * (by - ay) + 2 * v * u * (cy - by) + u * u * (dy - cy), n = Math.hypot(tx, ty);
+			return [x, y, tx / n, ty / n];
+		};
+		const line = points => 'M' + points.map(p => p.map(c => c.toFixed(1)).join(' ')).join('L');
+		// the thread, wound around a line that leaves the lower end of the chromosome
+		const loops = [], wool = curve([62, 218, 62, 306, 142, 326, 204, 256]);
+		for (let i = 0; i <= 420; i++) {
+			const u = i / 420, [x, y, tx, ty] = wool(u), r = 27 * Math.min(1, .45 + 9 * u) * Math.pow(1 - u, .75), turn = 2 * Math.PI * 9.5 * (1 - Math.pow(1 - u, 1.5));
+			loops.push([x - ty * r * Math.cos(turn) + tx * r * .45 * (1 - u) * Math.sin(turn), y + tx * r * Math.cos(turn) + ty * r * .45 * (1 - u) * Math.sin(turn)]);
+		}
+		// the double helix: the two strands cross at each half turn
+		const a = [], b = [], steps = [], axis = curve([204, 256, 256, 198, 320, 212, 432, 96]);
+		let phase = 0, last = null, since = 0;
+		for (let i = 0; i <= 400; i++) {
+			const u = i / 400, [x, y, tx, ty] = axis(u), size = 5 + 43 * Math.pow(u, .8), length = last ? Math.hypot(x - last[0], y - last[1]) : 0;
+			phase += length * Math.PI / (12 + 58 * u); since += length; last = [x, y];
+			const s = size * Math.sin(phase);
+			a.push([x - ty * s, y + tx * s]); b.push([x + ty * s, y - tx * s]);
+			if (since > 4 + 8 * u && Math.abs(s) > 6) { since = 0; steps.push(`<path d="${line([a[i], b[i]])}" stroke="var(--rod)" stroke-width="${(1.5 + 4 * u).toFixed(1)}"/>`); }
+		}
+		// strands thinner at the beginning: drawn in pieces
+		const strand = (points, colour) => [0, 80, 160, 240, 320].map((from, i) => `<path d="${line(points.slice(from, from + 81))}" fill="none" stroke="${colour}" stroke-width="${3 + i}" stroke-linecap="round" stroke-linejoin="round"/>`).join('');
+		const arm = (y, h) => `<rect x="34" y="${y}" width="56" height="${h}" rx="26" fill="var(--button)"/>` +
+			Array.from({ length: Math.floor((h - 22) / 11) }, (x, i) => `<path d="M39 ${y + 14 + i * 11}q23 11 46 0" fill="none" stroke="var(--field)" stroke-opacity=".45" stroke-width="2.4" stroke-linecap="round"/>`).join('');
+		return `<path d="${line(loops)}" fill="none" stroke="var(--button)" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>${arm(12, 84)}${arm(100, 136)}` +
+			steps.join('') + strand(a, 'var(--ink)') + strand(b, 'var(--blue)') +
+			`<text x="104" y="40" font-size="20">${t.wound}</text><text x="352" y="288" text-anchor="middle" font-size="20">${t.unwound}</text>`;
+	}
+
 	// from the body to the letters
 	const LEVELS = [
 		t => bodies(t.organs),
 		() => '<path d="M70 160C60 60 190 10 300 36S440 150 410 230 260 320 160 290 78 240 70 160Z" fill="var(--rod)"/><circle cx="250" cy="165" r="84" fill="var(--button)"/>' +
 			[[205, 125, 20], [245, 110, -15], [290, 130, 30], [210, 175, -30], [255, 165, 10], [300, 180, -20], [235, 215, 35], [280, 218, -5]].map(([x, y, a]) =>
 				`<path d="M${x - 9} ${y - 13}q9 13 0 26M${x + 9} ${y - 13}q-9 13 0 26" transform="rotate(${a} ${x} ${y})" stroke="#fff" stroke-width="6" stroke-linecap="round" fill="none"/>`).join(''),
-		() => helix(162, 70, 92, 20, 460),
+		t => unwinding(t),
 		t => [[145, 'var(--button)', t.mother], [335, 'var(--ink)', t.father]].map(([x, colour, text]) =>
 			`<rect x="${x - 22}" y="24" width="44" height="105" rx="22" fill="${colour}"/><rect x="${x - 22}" y="133" width="44" height="140" rx="22" fill="${colour}"/><rect x="${x - 22}" y="190" width="44" height="22" fill="var(--rod)"/>` +
 			`<text x="${x}" y="306" text-anchor="middle" font-size="19">${text}</text>`).join('') + `<text x="240" y="207" text-anchor="middle" font-size="17">${t.same}</text>`,
