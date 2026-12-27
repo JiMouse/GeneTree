@@ -233,7 +233,7 @@ same('Elle a des jumeaux de 5 ans.', '+Conjoint(e) / +Enfant: 5 ans, jumeau/jume
 same('Ses deux fils sont jumeaux monozygotes.', '+Conjoint(e) / +Fils: jumeau/jumelle monozygote / +Fils2: jumeau/jumelle monozygote');
 same('Elle a un fils et une fille jumeaux.', '+Conjoint(e) / +Fils: jumeau/jumelle dizygote / +Fille: jumeau/jumelle dizygote');
 same('Son père a un frère jumeau.', '+Grand-Père pat / +Grand-Mère pat / +Oncle pat: jumeau/jumelle dizygote / ~Père: jumeau/jumelle dizygote');
-same('Elle a un frère jumeau monozygote.', '+Frère: jumeau/jumelle dizygote / ~Index: jumeau/jumelle dizygote');
+same('Elle a un frère jumeau monozygote.', '+Frère: jumeau/jumelle dizygote / ~Index: jumeau/jumelle dizygote ! Frère : jumeau/jumelle monozygote [sex]');
 same('She has an identical twin sister.', '+Sister: identical twin / ~Index: identical twin', eng);
 same('She has twin daughters.', '+Partner / +Daughter: fraternal twin / +Daughter2: fraternal twin', eng);
 unit('twins: "JumDZ" / "JumMZ" in the Option column', () => {
@@ -887,6 +887,37 @@ same('A 33-year-old woman and her 35-year-old husband were seen. Her mother had 
   '~Index: 33 ans / ~Mère: cancer sein (50 ans)');
 same('Her father died of a stroke at 60. Her brother died of the same disease at 41.',
   '+Frère: stroke (41 ans), décédé(e) (41 ans) / ~Père: stroke (60 ans), décédé(e) (60 ans)');
+
+// 27/12/2026, simulated consultations: "père de", "mère de" after a relative (the children are his or hers, and what follows is said
+// of the parent), "et deux de ses frères", the side of an organ ("K sein D 47 ans", not a death), "à 47 puis 60 ans", identical
+// twins of an index case whose sex the table gives by default, "mort-né", "il y a 10 ans"
+const GPM = '+Grand-Père mat / +Grand-Mère mat / ', GPP = '+Grand-Père pat / +Grand-Mère pat / ';
+same('Elle a un frère de 48 ans, bien portant, père d\'un garçon, et une sœur.', '+Frère: 48 ans / +Conjoint(e) de Frère / +Neveu / +Sœur');
+same('Un frère de 48 ans, père d\'un garçon et d\'une fille, et deux sœurs.', '+Frère: 48 ans / +Conjoint(e) de Frère / +Neveu / +Nièce / +Sœur / +Sœur2');
+same('Une sœur de 50 ans, mère d\'un fils de 20 ans et d\'une fille de 18 ans, a eu un cancer du sein à 45 ans.', '+Sœur: cancer sein (45 ans), 50 ans / +Conjoint(e) de Sœur / +Neveu: 20 ans / +Nièce: 18 ans');
+same('Son oncle maternel, père de 3 filles, a eu un cancer du côlon à 50 ans.', GPM + '+Oncle mat: cancer colon (50 ans) / +Conjoint(e) de Oncle mat / +Cousine / +Cousine2 / +Cousine3');
+same('Sa tante paternelle, mère de 2 garçons, est décédée d\'un cancer du sein à 45 ans.', GPP + '+Tante pat: cancer sein (45 ans), décédé(e) (45 ans) / +Conjoint(e) de Tante pat / +Cousin / +Cousin2');
+same('Son père, 70 ans, père de 5 enfants, a eu un mélanome.', '~Père: mélanome, 70 ans ! 5 enfants [relative]');
+same('Cousin maternel, père de 2 enfants, cancer du rein à 40 ans.', ' ! Cousin maternel cancer du rein à 40 ans [relative] | 2 enfants [relative]');
+same('Madame Durand, mère de 2 enfants, 45 ans.', '+Conjoint(e) / +Enfant / +Enfant2 / ~Index: 45 ans');
+same('Mère de deux enfants, elle consulte pour un cancer du sein à 40 ans.', '+Conjoint(e) / +Enfant / +Enfant2 / ~Index: cancer sein (40 ans)');
+same('Mère : 70 ans, père de 80 ans.', '~Mère: 70 ans / ~Père: 80 ans');
+same('His brother, father of two girls, had prostate cancer at 51.', '+Brother: prostate cancer (51 y) / +Partner of Brother / +Niece / +Niece2', eng);
+same('Le grand-père paternel et deux de ses frères ont eu un cancer de la prostate.', '+Grand-Père pat: cancer prostate / +Grand-Mère pat / +Arrière-grand-père pat / +Arrière-grand-mère pat / +Grand-oncle pat: cancer prostate / +Grand-oncle pat2: cancer prostate');
+same('Son oncle paternel et une de ses sœurs ont eu un cancer du côlon.', GPP + '+Oncle pat: cancer colon / +Tante pat: cancer colon');
+same('Mère K sein D 47 ans, K sein G 60 ans.', '~Mère: cancer sein (47 ans), cancer sein2 (60 ans)');
+same('Sa mère : K ovaire D 60 ans, D 62 ans.', '~Mère: cancer ovaire (60 ans), décédé(e) (62 ans)');
+same('Mère née en 1950, cancer du sein droit à 50 ans puis gauche à 62 ans.', '~Mère: cancer sein (50 ans), cancer sein2 (62 ans), né(e) en 1950');
+same('Une tante maternelle a eu un cancer du sein à 47 puis 60 ans.', GPM + '+Tante mat: cancer sein (47 ans), cancer sein2 (60 ans)');
+same('Mère : ca sein 47a puis 60a, vivante 72a.', '~Mère: cancer sein (47 ans), cancer sein2 (60 ans), 72 ans');
+same('Il a un frère jumeau monozygote.', '~Index: homme, jumeau/jumelle monozygote / +Frère: jumeau/jumelle monozygote');
+same('Madame Durand a un frère jumeau monozygote.', '+Frère: jumeau/jumelle dizygote / ~Index: jumeau/jumelle dizygote ! Frère : jumeau/jumelle monozygote [sex]');
+same('Une sœur mort-née à 37 SA.', '+Sœur: MFIU (37 SA)');
+same('Sa mère a eu un cancer du sein il y a 10 ans, elle a 70 ans.', '~Mère: cancer sein (60 ans), 70 ans');
+unit('the year of a diagnosis as it is written, kept for the clinical history', () => {
+  const r = planFamilyText(fr.D, parseFamilyText('Madame DURAND Anne, née le 12/04/1981, cancer du sein diagnostiqué en mars 2026.'), { L: fr.L, cancerKeys: fr.K, year: 2026, today: new Date('2026-11-11') }).rows[0];
+  expect(String(r.Age1) === '44' && r.cancer_sein_diagnosis_year === '2026', JSON.stringify(r));
+});
 
 // the corpus of invented histories (free-text-corpus/, plan in PLAN.md): every text read as a clinician expects
 unit('free-text corpus: every text read as expected (free-text-corpus/run.js)', () => {

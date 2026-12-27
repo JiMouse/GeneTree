@@ -29,7 +29,7 @@ function getPatho(obj, i,text_neg, text_pos) {
     if (known.length) {
       if (of || !over) result += " diagnostiqué" + (fem ? 'e' : '') + (plural ? 's' : '');
       let hasYob = (obj[i].yob != "" && obj[i].yob != null);
-      if (hasYob && known.length == n) result += " en " + joinEt(known.map(function (a) { return Number(obj[i].yob) + Number(a); })) + ',';
+      if (hasYob && known.length == n) result += " en " + joinEt(known.map(function (a) { return known.length == 1 ? storyDiagnosisYear(obj[i], out, a) : Number(obj[i].yob) + Number(a); })) + ',';
       result += " à " + (known.length > 1 ? joinEt(known) + " ans" : enAns(known[0]));
       if (known.length < n) result += (n - known.length > 1 ? ' et à des âges inconnus' : ' et à un âge inconnu');
     }
@@ -39,6 +39,13 @@ function getPatho(obj, i,text_neg, text_pos) {
   return [past.length ? text_pos.past + joinEt(past) : '', present.length ? text_pos.present + joinEt(present) : '']
     .filter(Boolean).join(' et') + comment
 }
+
+// "BRCA1+", "négatif pour BRCA2 et PALB2", "BRCA1+, négatif pour BRCA2"
+function genesText(genes) {
+  return genes.pos.map(function (g) { return g + '+'; }).concat(genes.neg.length ? ['négatif pour ' + joinEt(genes.neg)] : []).join(', ');
+}
+// after a relative in a list: " (BRCA1+)"
+function genesInline(p) { let words = genesText(storyGenes(p)); return words ? ' (' + words + ')' : ''; }
 
 // "56", "56 et 62", "45, 56 et 62"
 function joinEt(list) {
@@ -290,16 +297,9 @@ function textIndex(obj, i){
   msg = msg.replace(/\.{2,}/g, '.');
   if(msg === '.') msg = '';   // nothing to add
 
-  // // add genetic test if positive
-  let tests = ['brca1', 'brca2', 'palb2', 'atm', 'chek2', 'bard1', 'rad51d', 'rad51c', 'brip1', 'hoxb13'];
-  let msg_test=''
-  for (let j = 0; j < tests.length; j++) {
-    if(obj[i].hasOwnProperty(tests[j]+'_gene_test') && obj[i][tests[j]+'_gene_test']['result'] == 'P') {
-      msg_test = (msg_test === '' ? tests[j].toUpperCase() + '+' : msg_test + ', '+tests[j].toUpperCase() + '+') ;	
-    }
-  };
-  if(msg_test != '')
-    msg += (msg === '' ? '.' : '') + ' Test génétique : ' + msg_test + '.';
+  // the genetic tests, positive then negative
+  let genes = genesText(storyGenes(obj[i], true));
+  if (genes) msg += (msg === '' ? '.' : '') + ' Test génétique : ' + genes + '.';
 
   if(msg !== undefined && msg != '')
     result.index = result.index.slice(0, -1) + msg;
@@ -350,7 +350,7 @@ function textline(obj, i, kind){
         : {past: (result.civil!='' ? '. ' + dico.pronom[sex] : '') + ' a présenté ',
            present: (result.civil!='' && !storyDiseases(obj[i]).some(storyPastKey) ? '. ' + dico.pronom[sex] : '') + ' présente '});
   let other = hasPatho(obj[i]), signs = hasSigns(obj[i]);
-  if ((signs && !other) || kind == 'grandparent') text_neg = '';
+  if ((signs && !other) || kind == 'grandparent' || (kind == 'distant' && !other)) text_neg = '';   // told for a sign or a test
   result.patho = getPatho(obj, i,text_neg, text_pos)+'.';
   // "Son père présente…", "Son père est né en 1950. Il présente…"
   if (obj[i].letter) {
@@ -358,8 +358,11 @@ function textline(obj, i, kind){
     let words = phenoText(obj[i], {subject: alone ? '' : dico.pronom[sex], past: status == 'décés', also: other}) + '.';
     result.patho = alone ? result.patho.slice(0, -1) + words : result.patho + ' ' + words;
   }
+  let genes = genesText(storyGenes(obj[i]));
+  if (genes) result.patho += ' Test génétique : ' + genes + '.';
 
   //fratrie
+  if (kind == 'distant' && !other && !obj[i].letter && genes && result.civil == '') return name.replace(/,$/, '') + ' : test génétique, ' + genes + '.';
   if (kind == 'distant') return name + result.civil + result.patho;
   let text_frat_neg = " " + dico.pronom[sex] + ' ' + dico.etre[status] + " enfant unique.";
   result.fratrie = spaced(getFratList(obj,i,text_frat_neg), obj[i].hasOwnProperty('noparents') || !obj[i].father ? '' : fetusText(obj, obj[i].father, obj[i].mother, obj[i].name));
@@ -370,6 +373,7 @@ function textline(obj, i, kind){
     if (result.civil != '') start = name + result.civil + (comment ? ' (' + comment + ')' : '') + '.';
     else if (name != '') start = ' est ' + name.replace(/^, |,$/g, '') + (comment ? ' (' + comment + ')' : '') + '.';   // only the name is known
     else if (comment) start = ' : ' + comment.replace(/\.$/, '') + '.';
+    if (genes) start += start ? ' Test génétique : ' + genes + '.' : ' : test génétique, ' + genes + '.';
     if (start || !frat) return start + (frat ? ' ' + frat : '');
     // "Son grand-père paternel est issu d'une fratrie de…"
     return ' ' + (frat.indexOf(dico.pronom[sex] + ' ') == 0 ? frat.slice(dico.pronom[sex].length + 1) : ': ' + frat.charAt(0).toLowerCase() + frat.slice(1));
@@ -482,7 +486,7 @@ function getChildList(obj,i,text_child_neg, suffixe='.') {
       let text_neg = '',
           sex = obj[k].sex,
           text_pos = (died ? " d'un " : {past: ' ayant présenté ', present: ' présentant '});
-      result += getPatho(obj, k,text_neg, text_pos) + phenoInline(obj[k]);
+      result += getPatho(obj, k,text_neg, text_pos) + phenoInline(obj[k]) + genesInline(obj[k]);
     }
     return result
   }
@@ -588,7 +592,7 @@ function getFratList(obj,i,text_frat_neg) {
       let text_neg = '',
           sex = obj[k].sex,
           text_pos = (died ? " d'un " : {past: ' ayant présenté ', present: ' présentant '});
-      result += getPatho(obj, k,text_neg, text_pos) + phenoInline(obj[k]);
+      result += getPatho(obj, k,text_neg, text_pos) + phenoInline(obj[k]) + genesInline(obj[k]);
 
       //child
       let text_child_neg = "";
