@@ -143,6 +143,7 @@ var folderStorage = (function () {
             var w = await fh.createWritable();
             await w.write(JSON.stringify(withDiseaseColours(hot.getSourceData())));
             await w.close();
+            familySaved();
             $('#folderSaved').text(t('folder_saved') + name).show();
         } catch (err) {
             alert(t('folder_error') + err.message);

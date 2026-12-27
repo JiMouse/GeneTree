@@ -14,7 +14,7 @@
 +Oncle/tante pat
 +Grand-Père pat: décédé(e)
 +Grand-Mère pat: décédé(e), typhoïde
-~Mère: CORDIER Jeanne Lucie, né(e) en 1917, décédé(e) (91 ans) en 2008
+~Mère: CORDIER Jeanne Lucie, né(e) en 1917, décédé(e) (91 ans) en 2008, enfant unique
 +Grand-Père mat: décédé(e)
 +Grand-Mère mat: décédé(e)
 # la même fille, citée deux fois

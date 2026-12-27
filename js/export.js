@@ -11,6 +11,12 @@
 (function(gtExport, $) {
 
 	function stamp() { return getFormattedTime(); }
+	// "GeneTree_arbre_DUPONT_Marie_2026-12-27.jpg": named after the index case, as the other files
+	function pictureName(opts, ext) {
+		var id = '';
+		try { id = familyIdentifier(gtHistory.current(opts)); } catch(e) {}
+		return 'GeneTree_' + lang.pedigree + '_' + (id ? id + '_' : '') + stamp() + ext;
+	}
 	function download(href, filename) {
 		var a = document.createElement('a');
 		a.href = href;
@@ -25,20 +31,20 @@
 	gtExport.add = function(opts) {
 		$('#boadicea_download').on('click', function() { ExportBOADICEv4(JSON.stringify(gtHistory.current(opts))); });
 		$('#print').on('click', function() { gtExport.printPedigree(opts); });
-		$('#svg_download').on('click', function() { gtExport.svgDownload(gtExport.exportSvg(opts)); });
+		$('#svg_download').on('click', function() { gtExport.svgDownload(gtExport.exportSvg(opts), opts); });
 		$('#png_download').on('click', function() {
 			var svg = gtExport.exportSvg(opts);
 			if(!svg) return;
 			gtExport.addHeading(svg, gtExport.patientName(opts));
 			setTimeout(function() {
-				gtExport.jpeg(svg).then(function(url) { download(url, 'GeneTree_' + lang.pedigree + '_' + stamp() + '.jpg'); });
+				gtExport.jpeg(svg).then(function(url) { download(url, pictureName(opts, '.jpg')); });
 			}, 400);
 		});
 	};
 
-	gtExport.svgDownload = function(svg) {
+	gtExport.svgDownload = function(svg, opts) {
 		if(!svg) return;
-		download('data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svgText(svg)))), 'GeneTree_' + lang.pedigree + '_' + stamp() + '.svg');
+		download('data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svgText(svg)))), pictureName(opts, '.svg'));
 	};
 
 	// The SVG drawn on a white canvas: a JPEG, 5 pixels for one (fewer for a very wide family: the browsers

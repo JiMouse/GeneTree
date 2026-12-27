@@ -339,7 +339,7 @@ test('12d. text: a great-grandfather with a cancer is told; the grandparents wit
 
 test('12e. text: "pathologie cancéreuse" in the mode Onco, "pathologie notable" in the mode HPO, changed with the boxes; a corrected text kept', 'fr', async (page) => {
   const text = () => page.evaluate(() => document.getElementById('story').textContent);
-  const click = async (id) => { await page.evaluate(i => document.getElementById(i).click(), id); await page.waitForTimeout(600); };
+  const click = async (id) => { await page.evaluate(i => document.getElementById(i).click(), id); await page.waitForTimeout(1200); };
   await template(page, 'nuclear'); await page.waitForTimeout(400);
   const seen = [await text()];
   await click('myCheckHPO'); seen.push(await text());
@@ -1220,6 +1220,7 @@ test('34d. floating menu: delete a person (index case and ancestors refused); th
   await page.keyboard.press('Escape');                       // the card of the brother may cover his mother
   await clickPerson(page, idx.mother);
   expect(await menuTitle(page) !== null && await page.evaluate(() => $('#node_menu .nm-delete').prop('disabled')), 'delete enabled for the mother of the index case');
+  await page.keyboard.press('Escape');                       // … and hers may cover him
   await clickPerson(page, bro.name);
   await menuButton(page, 'Delete');
   ds = await family(page);

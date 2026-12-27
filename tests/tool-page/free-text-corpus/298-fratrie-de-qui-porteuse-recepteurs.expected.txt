@@ -1,0 +1,13 @@
+# D44 : « sa grand-mère a eu… et sa sœur… », « son père a eu… et ses deux frères aussi » : de qui ? Signalé, personne d'ajouté
+# D45 : « est porteuse » sans gène : celui du texte, quand il n'y en a qu'un
+# D46 : les récepteurs de la tumeur du sein
+~Index: FONTANEL Léa, cancer sein (40 ans), RO+ RP- HER2-, 41 ans
++Frère: BRCA2-
++Grand-Père mat
++Grand-Mère mat: cancer sein (60 ans)
++Tante mat: cancer sein (38 ans), RO- RP- HER2-
++Sœur: cancer sein (36 ans), RO- RP- HER2-
+~Mère: BRCA2+, 68 ans
+~Père: cancer colon (70 ans)
+! sa sœur un cancer de l'ovaire [whose]
+! deux frères [whose]

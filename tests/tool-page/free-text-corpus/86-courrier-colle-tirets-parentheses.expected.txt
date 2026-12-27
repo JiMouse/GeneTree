@@ -1,6 +1,6 @@
 # Courrier réel réécrit : retours à la ligne perdus, tirets en guise de parenthèses, cas index sans « Mme ».
 # Cancer bilatéral : droit en 2007, gauche en 2021 ; le type histologique n'est pas un troisième cancer.
-~Index: DELAUNOIS Martine, né(e) le 17/02/1953 (73 ans), cancer sein (54 ans), cancer sein2 (68 ans), tumorectomie, mastectomie
+~Index: DELAUNOIS Martine, né(e) le 17/02/1953 (73 ans), cancer sein (54 ans), cancer sein2 (68 ans), tumorectomie, mastectomie, RO+ RP+
 ~Père: PERRIN Jacques, né(e) en 1927, avc (73 ans), décédé(e) (73 ans)
 +Tante pat: né(e) en 1922
 +Tante pat: né(e) en 1925, décédé(e) (88 ans)

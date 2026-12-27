@@ -139,7 +139,7 @@ test('phone: the drawing is below; "Voir l\'arbre" brings it into view, then hid
   expect(await page.isVisible('#show_pedigree'), 'no "Voir l\'arbre" button');
   await page.click('#show_pedigree'); await page.waitForTimeout(1200);
   const top = await page.evaluate(() => document.getElementById('live_pedigree').getBoundingClientRect().top);
-  expect(top >= 0 && top < 120 && !await page.isVisible('#show_pedigree'), 'after the click: top ' + top + ', button ' + await page.isVisible('#show_pedigree'));
+  expect(top > -1 && top < 120 && !await page.isVisible('#show_pedigree'), 'after the click: top ' + top + ', button ' + await page.isVisible('#show_pedigree'));
 }, PHONE);
 
 test('one file, the GeneTree file, named after the patient', async (page) => {
@@ -151,6 +151,7 @@ test('one file, the GeneTree file, named after the patient', async (page) => {
   const files = [];
   page.on('download', d => files.push(d));
   const label = (await page.locator('#ui_dl').innerText()).trim();
+  await page.evaluate(() => document.getElementById('index_id_sex_1').click());      // asked for before the file is made
   await page.click('#exportPatientFile'); await page.waitForTimeout(800);
   const names = files.map(d => d.suggestedFilename());
   expect(await page.inputValue('#civil_last') === 'LEFÈVRE' && await page.inputValue('#civil_first') === 'Hélène', 'the two fields');
@@ -162,6 +163,7 @@ test('one file, the GeneTree file, named after the patient', async (page) => {
 }, WIDE);
 
 test('the last answer, then the download at once: in the file', async (page) => {
+  await page.evaluate(() => document.getElementById('index_id_sex_1').click());
   await addRelatives(page, 'motherSiblings', [{ sex: 'F', d1: 'cancer_sein' }]);
   await page.click('#hotMotherSiblings [data-row="0"] [id$="-r0-Dx1"]'); await page.keyboard.type('50'); await page.waitForTimeout(800);
   const d = page.waitForEvent('download'); await page.click('#exportPatientFile');

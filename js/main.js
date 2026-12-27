@@ -366,10 +366,12 @@ function UpdateOptions(o,i) {
         return;
     }
     var kind = optionKind(o[i][ "Option" ]);
+    // a person of unknown sex: an ongoing pregnancy only when the table says so (Option "Grossesse")
+    if (o[i][ "sex" ] === 'U' && 'Option' in o[i]) o[i][ "ongoing" ] = (kind === 'pregnancy');
     if (!kind) return;
     delete o[i][ "Option" ];
     if (kind === 'mztwin' || kind === 'dztwin') o[i][kind] = "1";
-    else if (kind === 'pregnancy') o[i][ "sex" ] = "U";
+    else if (kind === 'pregnancy') { o[i][ "sex" ] = "U"; o[i][ "ongoing" ] = true; }
     else {
         o[i][kind] = true;
         // a stillbirth (MFIU), as Bennett draws it: the symbol of the sex (a diamond if unknown), struck through, "SB" under it
@@ -402,7 +404,8 @@ function FormatToTable(JSONData) {
             if(obj[i].hasOwnProperty('mztwin')) opt =  lang.mztwin;
             if(obj[i].hasOwnProperty('dztwin')) opt =  lang.dztwin;
             // an ongoing pregnancy: a person of unknown sex who is not a pregnancy loss (a miscarriage is of unknown sex too)
-            if(obj[i].sex == 'U' && !obj[i].miscarriage && !obj[i].termination && !obj[i].stillbirth && !obj[i].ectopic) opt =  lang.pregnancy;
+            // (ongoing false: someone whose sex is not known)
+            if(obj[i].sex == 'U' && obj[i].ongoing !== false && !obj[i].miscarriage && !obj[i].termination && !obj[i].stillbirth && !obj[i].ectopic) opt =  lang.pregnancy;
             if(obj[i].stillbirth) opt = lang.stillbirth;
             if(obj[i].ectopic) opt = lang.ectopic;   // ectopic pregnancy (GEU)
             if(obj[i].no_children) opt = lang.no_children;
@@ -428,7 +431,7 @@ function FormatToTable(JSONData) {
         //save all other fields in other object
         const toRemove = new Set(['famid','display_name','name','father','mother','sex', 'affected', 'status','yob','age'
                                     ,'proband','top_level','noparents','miscarriage','termination','adopted_in','mztwin','dztwin','ectopic'
-                                    , 'Option', 'level', 'no_children']);
+                                    , 'Option', 'level', 'no_children', 'ongoing']);
         let otherKeys = keys.filter( x => !toRemove.has(x) && !isDiagnosisKey(x) );
         let otherObj = {};
         // more diseases than the table's columns: the others stay in the drawing's form
@@ -465,6 +468,17 @@ function FormatToTable(JSONData) {
             obj[i][colsDiseases[c]]=patho[c];
             obj[i][colsAges[c]]=age[c];
         }
+        // the patient's questionnaire: a year of diagnosis without a year of birth, once in a key of its own (Year1), is
+        // the age until the year of birth is known; with it, the age
+        if (patho.length && otherObj.Year1 !== undefined) {
+            if (isDiagnosisYear(otherObj.Year1) && (age[0] === '' || age[0] == null)) obj[i][colsAges[0]] = String(otherObj.Year1);
+            delete otherObj.Year1;
+        }
+        colsAges.forEach(function (k) {
+            if (!isDiagnosisYear(obj[i][k])) return;
+            let read = diagnosisAge(obj[i][k], obj[i].Yob);
+            if (!read.error) obj[i][k] = read.value;
+        });
 
         //Add misc. fields
         if (otherKeys != '') {
@@ -639,6 +653,7 @@ function ExportJSON(obj, identifier) {
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
+    if (typeof familySaved === 'function') familySaved();
 }
 
 function GetChild(o,i) {
@@ -816,10 +831,30 @@ function birthCellChanges(value, row) {
     }
     return out;
 }
-// neither a year nor a date that exists ("31/02/1978"): the cell is marked
+// neither a year of birth (four figures, not after this year) nor a date that exists ("31/02/1978"): the cell is marked, and the year is
+// not used (age, clinical history). "0" is a year not known, in a file.
 function isBadBirthCell(value) {
     let v = String(value === undefined || value === null ? '' : value).trim();
-    return v !== '' && !/^\d{1,4}$/.test(v);
+    return v !== '' && v !== '0' && !(/^[12]\d{3}$/.test(v) && +v <= new Date().getFullYear());
+}
+// An age typed "72 ans", "45a", "3 years": the number. Anything else as it is.
+function ageCell(value) {
+    let m = typeof value === 'string' && /^\s*(\d{1,3})\s*(?:ans?|a|years?|yrs?|yo|y)\.?\s*$/i.exec(value);
+    return m ? m[1] : value;
+}
+// not an age (a year, a text): the cell is marked, and the age is not used
+function isBadAge(value) {
+    let v = String(value === undefined || value === null ? '' : value).trim();
+    return v !== '' && !(/^\d{1,3}(?:[.,]\d+)?$/.test(v) && parseFloat(v) <= 120);
+}
+// A year of diagnosis that waits for the year of birth ("2001", from the patient's questionnaire)
+function isDiagnosisYear(value) { return /^\s*(?:18[5-9]|19\d|20\d)\d\s*$/.test(String(value === undefined || value === null ? '' : value)); }
+// The age of a living child under two, in months: from the full date of birth. null for the others.
+function ageInMonths(p) {
+    let born = String(p.status) === '1' ? null : readBirthDate(p.dbirth), today = new Date();
+    if (!born || (p.yob && String(p.yob) !== String(born.year))) return null;
+    let d = born.date.split('/'), months = (today.getFullYear() - d[2]) * 12 + today.getMonth() + 1 - d[1] - (today.getDate() < +d[0] ? 1 : 0);
+    return months >= 0 && months < 24 ? months : null;
 }
 
 // Person editor of the drawing: the age and the year of birth of a living person follow each
@@ -844,7 +879,12 @@ function canriskAgeMessage(errors) {
 // The people are those of the CanRisk file (canriskMembers, js/canrisk_file.js): BOADICEA refuses a whole file for a
 // pregnancy or a person of unknown sex, and someone adopted into the family has no blood link with it.
 function ExportBOADICEv4(JSONData) {
-    var family = typeof JSONData != 'object' ? JSON.parse(JSONData) : JSONData,
+    var asked = withBirthDates(typeof JSONData != 'object' ? JSON.parse(JSONData) : JSONData);
+    // the same questions as for the CanRisk file: a year of birth missing for someone deceased with a cancer
+    askMissingYob(asked, canriskErrors, saveBOADICEv4, 'BOADICEA');
+}
+function saveBOADICEv4(family) {
+    var
         arrData = canriskMembers(family).people,
         twins = canriskTwins(arrData),
         CSV = '',   
@@ -1491,6 +1531,44 @@ function storyEscaped(obj) {
 // rebuilt by itself after each change of the table (autoStory); the button rebuilds it at once.
 var storyEdited = false;  // the user has typed in the text: kept until the button is clicked, or another family is opened
 $(document).on('gtFamilyReplaced', function () { storyEdited = false; });
+// The people told by the clinical history: without an age or a year of birth that is not one ("née en 2030 (-4 ans)",
+// "72 ans ans"), which stay marked in the table; `months` for a child under two.
+function storyPeople(obj) {
+    return obj.map(function (p) {
+        let q = Object.assign({}, p), age = ageCell(q.age === undefined || q.age === null ? '' : String(q.age)), months;
+        if (q.age !== undefined && q.age !== null) q.age = isBadAge(age) ? '' : age;
+        if (q.yob !== undefined && q.yob !== null) q.yob = isBadBirthCell(q.yob) || String(q.yob) === '0' ? '' : q.yob;
+        if ((months = ageInMonths(q)) !== null) q.months = months;
+        return q;
+    });
+}
+// in the clinical history, a child is not "Madame" (before 18), and "n'a pas d'enfant" is not written (before 15)
+function storyYounger(p, age) { return p.age !== '' && p.age !== undefined && p.age !== null && Number(p.age) < age; }
+function storyMinor(p) { return storyYounger(p, 18); }
+function storyChild(p) { return storyYounger(p, 15); }
+// the patient's questionnaire: "Je ne sais pas" or "Oui" without the cancer, in the comment (js/user-interface.js). "ne
+// présente pas de pathologie cancéreuse" would say the contrary
+function storyCancerUnsure(p) { return /cancer ?: ne sait pas|cancer: does not know|cancer, type non précisé|cancer, type not given/i.test(p.comment || ''); }
+// a twin of the person among the brothers and sisters: 'mztwin', 'dztwin' or ''
+function storyTwin(p, q) { return ['mztwin', 'dztwin'].filter(function (t) { return p[t] && String(p[t]) === String(q[t]); })[0] || ''; }
+// the ongoing pregnancies ("Grossesse" in the Option column), those kept by the test: [{term: '12'}], from "12 SA" in the comment
+function storyOngoing(obj, test) {
+    return obj.filter(function (p) { return p.ongoing === true && isStoryPregnancy(p) && !p.hasOwnProperty('noparents') && test(p); })
+        .map(function (p) { let t = /\b(\d{1,2})\s*(?:SA|sem\w*|weeks?|wk)\b/i.exec(p.comment || ''); return {term: t ? t[1] : ''}; });
+}
+// The ages at diagnosis known, sorted: {ages: ['44'], years: ['2001'] (no year of birth), words: ['vers 50', 'je ne sais pas']}
+function storyDiagnosisAges(ages) {
+    let out = {ages: [], years: [], words: []};
+    ages.forEach(function (a) {
+        a = String(ageCell(String(a === undefined || a === null ? '' : a))).trim();
+        if (a === '') return;
+        if (isDiagnosisYear(a)) out.years.push(a);
+        else if (!isBadAge(a)) out.ages.push(a);
+        else if (!/^\d+$/.test(a) && !/ne sa(?:is|it) pas|inconnu|unknown|don'?t know|^nsp$/i.test(a)) out.words.push(a);   // "150": not an age, marked in the table
+    });
+    return out;
+}
+
 function loadStory(){
     let myDeepClone = JSON.stringify(hot.getSourceData()),
         obj = withoutNoChildren(FormatToPedigreeJS(JSON.parse(myDeepClone)));
@@ -1593,6 +1671,7 @@ function isStoryLoss(p) { return !!(p.miscarriage || p.termination || p.stillbir
 // An ongoing pregnancy is a person of unknown sex, so it is left out of the lists of relatives; with a cancer, it is
 // a relative whose sex was not given
 function isStoryPregnancy(p) {
+    if (p.ongoing === false) return false;       // someone whose sex is not known (Option empty in the table)
     return p.sex == 'U' && !isStoryLoss(p) && !storyDiseases(p).some(function (k) { return STORY_CANCER.test(k); });
 }
 
@@ -1674,6 +1753,8 @@ var DEFAULT_NAME_KEYS = ['index', 'brother', 'sister', 'sibling', 'child', 'son'
     'halfBrotherPat', 'halfSisterPat', 'halfSiblingPat', 'halfBrotherMat', 'halfSisterMat', 'halfSiblingMat',
     'parentSiblingPat', 'parentSiblingMat', 'nephew', 'niece', 'nephewNiece', 'grandson', 'granddaughter', 'grandchild',
     'cousinM', 'cousinF', 'cousinU', 'ft_partner', 'ft_otherPartnerP', 'ft_otherPartnerM',
+    'halfUnclePat', 'halfAuntPat', 'halfUncleAuntPat', 'halfUncleMat', 'halfAuntMat', 'halfUncleAuntMat',
+    'pregnancy', 'miscarriage', 'termination', 'stillbirth', 'ectopic',
     'father', 'mother', 'unclePat', 'uncleMat', 'auntPat', 'auntMat', 'gpp', 'gmp', 'gpm', 'gmm',
     'ui_name_father', 'ui_name_mother', 'ui_rel_children', 'ui_rel_children_M', 'ui_rel_children_F',
     'ui_rel_siblings', 'ui_rel_siblings_M', 'ui_rel_siblings_F',
@@ -1698,7 +1779,7 @@ function isDefaultName(name, row) {
     // a child added from the family structure: "Fils2-Tante pat9", "Fille-Frère3", "Enfant-Index"
     // (lang.son / daughter / child, a number when there are several, "-", the parent's name)
     var childWords = ['fils', 'fille', 'enfant', 'son', 'daughter', 'child'];
-    ['son', 'daughter', 'child'].forEach(function (k) { if (typeof L[k] === 'string') childWords.push(norm(L[k])); });
+    ['son', 'daughter', 'child', 'father', 'mother'].forEach(function (k) { if (typeof L[k] === 'string') childWords.push(norm(L[k])); });
     var composite = n.match(/^(.+?)\s*\d*\s*-\s*(.+)$/);
     if (composite && childWords.indexOf(composite[1]) >= 0) return true;
     // "Conjoint(e) de Frère"
@@ -1782,6 +1863,17 @@ function splitDiagnosisAges(value) {
     var s = String(value);
     if (s.indexOf(',') < 0) return [s.trim() === '?' ? '' : s.trim()];
     return s.split(',').map(function (a) { a = a.trim(); return a === '?' ? '' : a; });
+}
+
+// The ages at diagnosis typed as a year ("2001"), once the year of birth is known: a copy of the person with the ages
+function withDiagnosisAges(p) {
+    var out = null;
+    Object.keys(p).forEach(function (k) {
+        if (!/_diagnosis_age$/.test(k) || !/\d{4}/.test(String(p[k]))) return;
+        var read = diagnosisAge(p[k], p.yob);
+        if (!read.error && read.value !== String(p[k])) (out = out || Object.assign({}, p))[k] = read.value;
+    });
+    return out || p;
 }
 
 // The earliest known age at diagnosis, for BOADICEA / CanRisk ('' if none is known).

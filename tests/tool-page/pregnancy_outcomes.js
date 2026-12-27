@@ -106,7 +106,7 @@ test('the sibship: "Ses parents ont eu 1 MFIU." (with its space)', () => {
 // the ages in the French letter
 test('the ages: "Madame (35 ans) se présente", "Sa mère est âgée de 74 ans", "une fille (1 an)", "une leucémie à 1 an"', () => {
   const P = (name, sex, father, mother, more) => Object.assign({ name, display_name: 'P' + name, sex, yob: '', age: '' }, father ? { father, mother } : { top_level: true }, more);
-  const told = (index, father, mother, ...others) => fr.buildStoryText([P('1', 'F', '2', '3', Object.assign({ proband: true }, index)), P('2', 'M', 0, 0, father), P('3', 'F', 0, 0, mother), ...others])
+  const told = (index, father, mother, ...others) => fr.buildStoryText([P('1', 'F', '2', '3', Object.assign({ proband: true, only_child: true }, index)), P('2', 'M', 0, 0, father), P('3', 'F', 0, 0, mother), ...others])
     .split('<br>').map(s => s.trim());
   let t = told({ age: '35' }, { age: '1', status: '1' }, { age: '74' }, P('4', 'M'), P('5', 'F', '4', '1', { age: '1', 'leucémie_diagnosis_age': '1' }), P('6', 'M', '4', '1', { age: '2' }));
   expect(/^Madame \(35 ans\) se présente en consultation/.test(t[0]), t[0]);

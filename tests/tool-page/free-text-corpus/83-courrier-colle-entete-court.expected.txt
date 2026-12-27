@@ -7,7 +7,7 @@
 +Oncle/tante pat
 +Grand-Père pat: décédé(e)
 +Grand-Mère pat: décédé(e), tuberculose
-~Mère: BESNIER Louise, né(e) en 1919, décédé(e) (82 ans) en 2001
+~Mère: BESNIER Louise, né(e) en 1919, décédé(e) (82 ans) en 2001, enfant unique
 +Grand-Père mat: décédé(e)
 +Grand-Mère mat: décédé(e)
 +Fille: TARRAGON Claire Agnès
