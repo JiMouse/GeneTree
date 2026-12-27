@@ -36,7 +36,7 @@ GENETIC_TEST_TEXT.fr = {
 		levels: [
 			['Le corps', 'Notre corps est constitué de cellules', 'Le corps humain est constitué de milliers de milliards de cellules.'],
 			['La cellule', "Au sein de chaque cellule vivante, il y a de l'ADN", "Presque chaque cellule a un noyau. C'est là que se trouve l'ADN."],
-			["L'ADN", "L'ADN est le support de l'information génétique", "C'est un très long filament, comme un texte que la cellule sait lire."],
+			["L'ADN", "L'ADN est le support de l'information génétique", "C'est un très long filament, enroulé dans chaque chromosome, comme un texte que la cellule sait lire."],
 			['Le chromosome', "L'ADN est condensé sous forme de chromosomes, hérités de chacun des parents", 'Nous en avons 46 : 23 hérités de la mère, 23 hérités du père.'],
 			['Le gène', "Le gène est l'unité fonctionnelle : un gène = une fonction", "Un gène est un segment de l'ADN qui donne une instruction à la cellule. Nous en avons environ 20 000, chacun en deux copies le plus souvent."],
 			['Les lettres', "Une variation est une différence dans le texte de l'ADN", "L'ADN s'écrit avec quatre lettres : A, T, G, C. Dans l'exemple, une seule a changé : le « G » présent dans l'ADN de référence est un « T » chez l'individu analysé."]
