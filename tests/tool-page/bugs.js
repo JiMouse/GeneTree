@@ -294,7 +294,8 @@ test('11c. a name typed by the user is kept; an empty "Nom Prénom" changes noth
 // summary text of a deceased relative: "Sa grand-mère paternelle est décédée à 49 ans",
 // not "était (décédée à 49 ans)"; a death without an age is written too. A deceased relative
 // with a disease: "décédé d'un lymphome", not "(décédé) suivi pour un lymphome"
-// The letter says what they died of: the free text keeps it (death_cause); without it, no cause is written (12f)
+// The same family with the cause of each death written (death_cause, as the free text keeps "décédé d'un lymphome"); without it,
+// as in the letter ("a eu un lymphome. Il est décédé."), no cause is told (12f)
 const letterRows = require('./fixtures/courrier-oncogenetique.json');
 const courrier = letterRows.map(r => r.Deceased === '1' && r.Disease1 ? Object.assign({}, r, { death_cause: r.Disease1 }) : r);
 const story = async (page, rows) => {

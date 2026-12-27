@@ -137,6 +137,23 @@ async function test(name, fn) {
     assert.ok(await page.isVisible('#disease_table') && !(await page.isVisible('#viewPanel')));
     await end(t);
   });
+  await test('9. someone added on the drawing is still drawn after entering and leaving the drawing mode', async () => {
+    const t = await open(), { page } = t;
+    const drawn = () => page.evaluate(() => [...document.querySelectorAll('#pedigree .diagram > g')].map(g => g.__data__ && g.__data__.data && g.__data__.data.name).filter(n => /^\d+$/.test(n)).length);
+    const family_ = () => page.evaluate(() => gtHistory.current(opts).length);
+    const add = async (label) => {
+      await page.keyboard.press('Escape');
+      const at = await page.evaluate(() => { const g = [...document.querySelectorAll('#pedigree .diagram > g')].find(g => g.__data__ && g.__data__.data && g.__data__.data.proband); g.scrollIntoView({ block: 'center' }); const r = g.querySelector('.indi_rect').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
+      await page.mouse.click(...at); await page.waitForTimeout(300);
+      await page.locator('#node_menu .nm-btn', { hasText: label }).first().click(); await page.waitForTimeout(500);
+    };
+    const n = await family_(), mode = async (draw) => { await page.evaluate(d => gtView.set({ draw: d }), draw); await page.waitForTimeout(500); };
+    await add('Frère'); await mode(await page.evaluate(() => !gtView.drawMode()));
+    assert.strictEqual(await family_(), n + 1); assert.strictEqual(await drawn(), n + 1, 'first change of mode');
+    await add('Sœur'); await mode(await page.evaluate(() => !gtView.drawMode()));
+    assert.strictEqual(await drawn(), n + 2, 'second change of mode');
+    await end(t);
+  });
   await browser.close();
   console.log(`\n${pass} passed, ${fail} failed`);
   process.exit(fail ? 1 : 0);

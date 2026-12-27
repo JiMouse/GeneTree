@@ -203,10 +203,10 @@
 	function addParents(ds, name) {
 		var p = get(ds, name);
 		if (realParents(ds, p)) return null;
-		var fa = {name: makeId(ds), sex: 'M', top_level: true}, mo;
+		var mo = {name: makeId(ds), sex: 'F', top_level: true}, fa;		// the mother numbered first, as in the table
+		ds.splice(idx(ds, name) + 1, 0, mo);
+		fa = {name: makeId(ds), sex: 'M', top_level: true};
 		ds.splice(idx(ds, name) + 1, 0, fa);
-		mo = {name: makeId(ds), sex: 'F', top_level: true};
-		ds.splice(idx(ds, name) + 2, 0, mo);
 		p.father = fa.name;
 		p.mother = mo.name;
 		delete p.noparents;

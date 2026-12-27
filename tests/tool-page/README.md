@@ -125,7 +125,7 @@ Round trip of 28 families (`fixtures/`, `fixtures/layout/` and the two examples 
 
 ## 0m. The layout of the drawing mode, colours and patterns (`drawing_mode.js`)
 
-8 tests: one bar and the size of the drawing in a laptop window; the size of the symbols and the names under them; the wheel without Ctrl; the family kept in view when the editor opens; the colour changed by a click (legend, editor); the patterns, the colours kept; Format A4 on and off; the language and the list of diseases.
+10 tests: one bar and the size of the drawing in a laptop window; the size of the symbols and the names under them; the wheel without Ctrl; the family kept in view when the editor opens; the colour changed by a click (legend, editor); the patterns, the colours kept; Format A4 on and off; the language and the list of diseases; the people added on the drawing still drawn after a change of mode.
 
 ## 0l. What replaces GenoTree's page (`one_tool.js`)
 

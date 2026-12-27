@@ -41,7 +41,7 @@ unit('the Ids.: the highest number of the family + 1, as in the table (no more r
   const ds = [{ name: '1', sex: 'F', father: '2', mother: '3', proband: true }, { name: '2', sex: 'M', top_level: true }, { name: '12', sex: 'F', top_level: true }];
   ds[0].mother = '12';
   const s = F.addSibling(ds, '1', 'M'), [fa, mo] = F.addParents(ds, '2'), [q, c] = F.addPartner(ds, '1');
-  expect([s, fa, mo, q, c].map(p => p.name).join() === '13,14,15,16,17', [s, fa, mo, q, c].map(p => p.name).join());
+  expect([s, fa, mo, q, c].map(p => p.name).join() === '13,15,14,16,17', [s, fa, mo, q, c].map(p => p.name).join());
   expect(ds[0].name === '1', 'the index case is no longer first: ' + names(ds));
 });
 unit('twins: a pair of children, or a twin for someone, with the same id; a twin alone loses it', () => {
