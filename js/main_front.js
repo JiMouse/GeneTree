@@ -1254,7 +1254,7 @@ $(document).ready(function() {
             } catch (e) {}
         };
         var showA4Controls = function () {
-            $('#a4_toggle').toggleClass('active', !!opts.a4).attr('aria-pressed', opts.a4 ? 'true' : 'false');
+            $('#a4_toggle').prop('checked', !!opts.a4);
             $('#a4_name_mode').val(opts.name_mode || 'name');
             $('#a4_hide_default_box').prop('checked', !!opts.hide_default_names)
                 .prop('disabled', (opts.name_mode || 'name') === 'none');
@@ -1316,18 +1316,19 @@ $(document).ready(function() {
                 if (opts.a4) redrawA4(keepZoom);
             });
         };
-        // size of the text of the drawing once printed on an A4 page in landscape (gtExport.printPedigree)
+        // size of the text of the drawing once printed on an A4 page in landscape (gtExport.printPedigree): with the
+        // preview only, the usual drawing is not the one that is printed
         window.updateA4Info = function () {
             var info = $('#a4_info'), live = $('#' + opts.targetDiv + ' .diagram').get(0);
             var text = $('#' + opts.targetDiv + ' text.ped_label').filter(function () { return $(this).text().trim() !== ''; }).get(0);
             var bb = null;
             try { bb = live && gtExport.drawnBounds(live); } catch (e) {}
-            if (!bb || !text) { info.text('').removeClass('a4-small'); return; }
+            if (!opts.a4 || !bb || !text) { info.text('').removeClass('a4-small').removeAttr('data-pt'); return; }
             var px = parseFloat(window.getComputedStyle(text).fontSize);
             var legend = opts.print_legend ? (ptree.legends[opts.targetDiv] || []) : [];
             var height = ptree.drawing_mm(legend), key = null;
             // the family made smaller to leave a corner to the legend of the diseases
-            if (opts.a4) try { key = gtExport.keyPlace(opts, height); } catch (e) {}
+            try { key = gtExport.keyPlace(opts, height); } catch (e) {}
             var pt = ptree.paper_text_pt(px, bb.width, bb.height, opts.symbol_size / 2, height) * (key ? key.k : 1);
             var shown = pt.toFixed(1).replace('.', lang.a4_decimal || '.');
             var msg = lang.a4_info.replace('{pt}', shown) + (pt < 7 ? ' (' + lang.a4_warn + ')' : '');
@@ -1336,9 +1337,10 @@ $(document).ready(function() {
         ptree.onbuilt = function () { setTimeout(window.updateA4Info, 0); };
         showA4Controls();
 
-        $('#a4_toggle').on('click', function () {
-            if (window.a4Busy) return;                 // still measuring
-            opts.a4 = !opts.a4;
+        // the box of the menu Affichage: the layout of the print on the screen (the print always has it)
+        $('#a4_toggle').on('change', function () {
+            if (window.a4Busy) { showA4Controls(); return; }                 // still measuring
+            opts.a4 = this.checked;
             saveA4Prefs(); showA4Controls(); redrawWithLoading(true);
         });
         // comments written under the symbols, or hidden (then in the legend when it is ticked)

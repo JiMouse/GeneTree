@@ -510,35 +510,39 @@ const defaultNames = require('./fixtures/famille-noms-par-defaut.json');   // 57
 // the A4 spacing is measured behind a loading box: wait until it is done
 const a4Idle = (page) => page.waitForFunction(() => !window.a4Busy, null, { timeout: 30000 }).then(() => page.waitForTimeout(100));
 const a4Info = async (page) => (await a4Idle(page), page).evaluate(() => ({ text: $('#a4_info').text(), pt: +$('#a4_info').attr('data-pt'), small: $('#a4_info').hasClass('a4-small'),
-  active: $('#a4_toggle').hasClass('active'), steps: gtHistory.size(opts) }));
+  active: $('#a4_toggle').prop('checked'), steps: gtHistory.size(opts) }));
 const printed = async (page) => {
   await a4Idle(page);
   await page.evaluate(() => { const real = window.open; window.open = function () { const w = real.apply(this, arguments); w.print = function () {}; w.close = function () {}; return w; }; });
   const [pop] = await Promise.all([page.waitForEvent('popup'), page.evaluate(() => $('#print').click())]);
   await pop.setViewportSize({ width: 1123, height: 794 }); await pop.waitForTimeout(500);
-  return pop.evaluate(() => {
+  const seen = await pop.evaluate(() => {
     const svg = document.querySelector('svg.print-pedigree'), t = [...svg.querySelectorAll('text.ped_label')].filter(e => e.textContent.trim());
     const r = t.map(e => e.getBoundingClientRect()); let overlaps = 0;
     for (let i = 0; i < r.length; i++) for (let j = i + 1; j < r.length; j++)
       if (r[i].left < r[j].right - 1 && r[j].left < r[i].right - 1 && r[i].top < r[j].bottom - 1 && r[j].top < r[i].bottom - 1) overlaps++;
     return { names: [...svg.querySelectorAll('text.ped_name')].map(e => e.textContent).filter(Boolean), overlaps };
   });
+  await pop.close();                        // a second print opens a new window
+  return seen;
 };
 const loadDefaultNames = async (page) => { await page.evaluate(r => { hot.loadData(r); tableTreeSync.toTree(); }, defaultNames); await page.waitForTimeout(500); };
 
-test('19. Format A4: the text on paper goes from under 4 pt to 7 pt or more, no label overlapping, off again, kept after reloading', 'fr', async (page) => {
+test('19. Format A4, in the menu Affichage: the text on paper 7 pt or more, no label overlapping, off again (no size announced: the usual drawing is not the one printed), kept after reloading; printed the same without it', 'fr', async (page) => {
   await loadDefaultNames(page);
   await page.evaluate(() => $('#a4_name_mode').val('name').trigger('change')); await page.waitForTimeout(400);   // names (the default)
-  const before = await a4Info(page);
+  const before = await a4Info(page), usual = await printed(page);
+  expect(await page.evaluate(() => !$('#pedigreeButtons #a4_toggle').length && $('#viewPanel #a4_toggle').length === 1 && $('#viewA4').text() === "Format A4 (aperçu de l'impression)"), 'in the menu Affichage, not among the buttons');
   await page.evaluate(() => $('#a4_toggle').click()); await page.waitForTimeout(500);
   const on = await a4Info(page), print = await printed(page);
   await page.evaluate(() => $('#a4_toggle').click()); await page.waitForTimeout(500);
   const off = await a4Info(page);
-  expect(before.pt < 4 && before.small && /^Texte sur A4 : 3,\d pt/.test(before.text), 'before: ' + JSON.stringify(before));   // the exact size depends on the layout
+  expect(!before.active && before.text === '' && !before.small, 'before: ' + JSON.stringify(before));
+  expect(usual.overlaps === 0 && JSON.stringify(usual.names) === JSON.stringify(print.names), 'printed the same with and without the preview: ' + JSON.stringify([usual, print]).slice(0, 300));
   expect(on.active && on.pt >= 7 && !on.small && on.text === 'Texte sur A4 : ' + on.pt.toFixed(1).replace('.', ',') + ' pt', 'A4: ' + JSON.stringify(on));
   expect(on.steps === before.steps && off.steps === before.steps, 'no Undo step: ' + JSON.stringify([before.steps, on.steps, off.steps]));
   expect(print.overlaps === 0 && print.names.some(n => n.startsWith('Grand-')), 'print: ' + JSON.stringify(print).slice(0, 300));
-  expect(!off.active && Math.abs(off.pt - before.pt) < 0.05, 'off: ' + JSON.stringify(off));
+  expect(!off.active && off.text === '', 'off: ' + JSON.stringify(off));
   await page.evaluate(() => $('#a4_toggle').click()); await page.waitForTimeout(300);
   await page.evaluate(() => sessionStorage.setItem('__keep', '1')); await page.reload({ waitUntil: 'networkidle' }); await page.waitForTimeout(1200);
   await loadDefaultNames(page);

@@ -343,6 +343,7 @@
 									<label class="gt-view-item gt-view-range"><span id="viewSpacing" class="lang"></span>
 										<input type="range" min="60" max="200" step="10" data-gt-draw="spacing" aria-labelledby="viewSpacing">
 										<span id="viewSpacingValue"></span></label>
+									<label class="gt-view-item"><input type="checkbox" id="a4_toggle"><span id="viewA4" class="lang"></span></label>
 									<button id="fh_edit_settings" type="button" class="nm-btn nm-full"><i class="fa fa-tint" aria-hidden="true"></i><span class="lang" id="legend"></span></button>
 									<div class="nm-section"><span id="viewTabsTitle" class="lang"></span></div>
 									<label class="gt-view-item"><input type="checkbox" data-gt-tab="canrisk"><span id="viewTabCanrisk" class="lang"></span></label>
@@ -1230,7 +1231,6 @@
 				<div class="btnDivider"></div>
 
 				<button id="comments_toggle" class='btn btn-default lang' type="button" aria-pressed="true"></button>
-				<button id="a4_toggle" class='btn btn-default lang' type="button" aria-pressed="false"></button>
 				<div class="btn-group dropup" id="print_group">
 					<button id="print" class='btn btn-primary lang' type="button"></button>
 					<button id="a4_options" class="btn btn-primary dropdown-toggle lang" type="button" data-toggle="dropdown"
@@ -1252,6 +1252,7 @@
 						</label>
 					</div>
 				</div>
+				<!-- with the preview of the print only (menu Affichage) -->
 				<span id="a4_info" class="a4-info"></span>
 				<div id="a4_loading" class="a4-loading" role="status" aria-live="polite" style="display:none;">
 					<div class="a4-loading-box"><i class="fa fa-spinner fa-spin" aria-hidden="true"></i>
