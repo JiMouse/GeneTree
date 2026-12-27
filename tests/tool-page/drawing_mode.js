@@ -123,7 +123,8 @@ async function test(name, fn) {
   });
   await test('7. Format A4 turned on and off in the drawing mode: the drawing of the mode is back', async () => {
     const t = await open(), { page } = t;
-    const toggle = async () => { await page.click('#a4_toggle'); await page.waitForFunction(() => !window.a4Busy); await page.waitForTimeout(400); };
+    await page.click('#viewMenu');
+    const toggle = async () => { await page.click('#viewA4'); await page.waitForFunction(() => !window.a4Busy); await page.waitForTimeout(400); };
     await toggle(); assert.ok(await page.evaluate(() => opts.a4 && opts.compact));
     await toggle(); assert.deepStrictEqual(await page.evaluate(() => [opts.compact, opts.symbol_size, opts.name_below]), [false, 40, true]);
     await end(t);
