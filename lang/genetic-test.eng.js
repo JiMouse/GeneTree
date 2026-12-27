@@ -37,16 +37,16 @@ GENETIC_TEST_TEXT.en = {
 			['DNA', 'DNA carries the genetic information', 'It is a very long thread, like a text that the cell can read.'],
 			['The chromosome', 'DNA is condensed into chromosomes, inherited from each parent', 'We have 46 of them: 23 inherited from the mother, 23 inherited from the father.'],
 			['The gene', 'The gene is the functional unit: one gene = one function', 'A gene is a segment of DNA that gives the cell an instruction. We have about 20,000 of them, most in two copies.'],
-			['The letters', 'A variant is a difference in the text of DNA', 'DNA is written with four letters: A, T, G, C. Here, only one has changed.']
+			['The letters', 'A variant is a difference in the text of DNA', 'DNA is written with four letters: A, T, G, C. In the example, only one has changed: the “G” of the reference DNA is a “T” in the person tested.']
 		],
 		organs: ['brain', 'lungs', 'breasts', 'heart', 'liver', 'stomach', 'kidneys', 'bowel', 'ovaries', 'prostate'],
-		zoom: 'Zoom in', mother: 'from the mother', father: 'from the father', same: 'same gene', gene: 'a gene', usual: 'Usual text', changed: 'With a variant',
-		examples: [['cold', 'gold', 'One letter changes, and so does the meaning.'], ['grey', 'gray', 'The word changes, the meaning stays the same.']],
-		end: 'We all have millions of variants. Most of them have no impact. A few can cause a disease or increase its risk.'
+		zoom: 'Zoom in', mother: 'from the mother', father: 'from the father', same: 'same gene', gene: 'a gene', usual: 'Reference DNA', changed: 'DNA of the person tested',
+		meaning: 'We all have millions of variants. The change (variant) does not necessarily cause a disease: most often, it does not. The work of the laboratory specialist is to determine whether the function of the gene is altered because of this variant. If so, it is called a pathogenic variant, or mutation.',
+		examples: [['cold', 'gold', 'One letter changes, and so does the meaning.'], ['grey', 'gray', 'The word changes, the meaning stays the same.']]
 	},
 
 	cancer: {
-		title: 'Most cancers are not hereditary',
+		title: 'Most cancers are not linked to a genetic (or hereditary) predisposition',
 		alt: 'Out of 100 cancers, 5 to 10 are linked to a hereditary alteration',
 		caption: '<b>100 cancers.</b> Between <b class="v">5 and 10</b> are linked to a hereditary genetic alteration (estimate of the French National Cancer Institute, INCa).',
 		lead: 'Most often, a cancer comes from variants that appeared during life, in a few cells only. They are not passed on to children.',
@@ -79,7 +79,7 @@ GENETIC_TEST_TEXT.en = {
 	transmission: {
 		alt: 'Pedigree: two parents and four children', father: 'father', mother: 'mother',
 		modes: {
-			dominant: { name: 'Dominant', title: 'A one in two risk for each child', lead: 'Each parent gives only one of their two copies. So the child inherits the changed copy, or the other one, like tossing a coin.' },
+			dominant: { name: 'Dominant', title: 'A one in two risk for each child', lead: 'Each parent gives only one of their two copies of each chromosome, and so of each gene. The child inherits the changed copy, or the other one, like tossing a coin.' },
 			recessive: { name: 'Recessive', title: 'A one in four risk at each pregnancy', lead: 'Each parent has one changed copy and is not ill. The child is ill if both are inherited.' },
 			x: { name: 'X-linked', title: 'The risk depends on the sex of the child', lead: 'The mother has a changed copy on one of her two X chromosomes. A boy who inherits it is usually ill, because he has only one X. A girl may have signs, often milder.' },
 			denovo: { name: 'New variant', title: 'Sometimes, the variant is new', lead: 'It appeared by chance, through nothing the parents did. The risk for another pregnancy is low, but not zero.' }
@@ -113,10 +113,10 @@ GENETIC_TEST_TEXT.en = {
 
 	results: {
 		me: 'For me', meOrChild: 'For me or my child', family: 'For my family',
-		titles: { onco: 'Three possible answers', family: 'A clear answer, and the right not to know', rare: 'Three possible answers' },
+		titles: { onco: 'Three possible results', family: 'A clear answer, and the right not to know', rare: 'Three possible results' },
 		onco: {
-			found: ['A responsible variant is found', 'It increases the risk of certain cancers.', 'You are offered an adapted follow-up, and sometimes preventive measures or a treatment.', 'Your relatives can have a targeted test.'],
-			none: ['No responsible variant is identified', 'This does not fully rule out a predisposition.', 'Your follow-up depends on your personal and family history.', 'No targeted test is possible. Surveillance may still be advised for them.'],
+			found: ['A responsible variant is identified', 'It increases the risk of certain cancers.', 'You are offered an adapted follow-up, and sometimes preventive measures or a treatment.', 'Your relatives can have a targeted test.'],
+			none: ['No responsible variant is identified', 'This does not rule out a genetic predisposition.', 'Your follow-up depends on your personal and family history.', 'No targeted test is possible. Surveillance may still be advised for them.'],
 			unsure: ['A variant of uncertain significance', 'We see a difference, but we do not know yet whether it has an effect.', 'Your follow-up is not changed because of it alone. Its interpretation may change.', 'It is not used to decide on the follow-up of your relatives. They can sometimes be studied to understand it better.']
 		},
 		familyKnown: {
@@ -125,7 +125,7 @@ GENETIC_TEST_TEXT.en = {
 			unsure: ['I prefer not to know', 'You can decline the test, or the result, even after the blood sample.', 'You can change your mind later. Surveillance can be discussed in the meantime.', 'Your relatives keep their own freedom of choice.']
 		},
 		rare: {
-			found: ['The cause is found', 'A variant probably explains the disease. It can be given a name.', 'This can guide the follow-up, avoid other tests and, sometimes, open the way to a treatment.', 'The risk can be specified for brothers and sisters and for a plan to have a child.'],
+			found: ['The cause is identified', 'A variant probably explains the disease. It can be given a name.', 'This can guide the follow-up, avoid other tests and, sometimes, open the way to a treatment.', 'The risk can be specified for brothers and sisters and for a plan to have a child.'],
 			none: ['No responsible variant is identified', 'The disease is not explained today. A genetic cause remains possible.', 'The follow-up goes on. Another test, or a new reading of the data later, may bring an answer.', 'The risk for another pregnancy is discussed in a consultation.'],
 			unsure: ['A variant of uncertain significance', 'We see a difference, but we do not know whether it causes the disease.', 'Other tests can help. Its interpretation may change over time.', 'Testing the parents, sometimes other relatives, often helps to decide.']
 		}

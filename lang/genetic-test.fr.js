@@ -39,16 +39,16 @@ GENETIC_TEST_TEXT.fr = {
 			["L'ADN", "L'ADN est le support de l'information génétique", "C'est un très long filament, comme un texte que la cellule sait lire."],
 			['Le chromosome', "L'ADN est condensé sous forme de chromosomes, hérités de chacun des parents", 'Nous en avons 46 : 23 hérités de la mère, 23 hérités du père.'],
 			['Le gène', "Le gène est l'unité fonctionnelle : un gène = une fonction", "Un gène est un segment de l'ADN qui donne une instruction à la cellule. Nous en avons environ 20 000, chacun en deux copies le plus souvent."],
-			['Les lettres', "Une variation est une différence dans le texte de l'ADN", "L'ADN s'écrit avec quatre lettres : A, T, G, C. Ici, une seule a changé."]
+			['Les lettres', "Une variation est une différence dans le texte de l'ADN", "L'ADN s'écrit avec quatre lettres : A, T, G, C. Dans l'exemple, une seule a changé : le « G » présent dans l'ADN de référence est un « T » chez l'individu analysé."]
 		],
 		organs: ['cerveau', 'poumons', 'seins', 'cœur', 'foie', 'estomac', 'reins', 'intestin', 'ovaires', 'prostate'],
-		zoom: 'Zoomer encore', mother: 'hérité de la mère', father: 'hérité du père', same: 'même gène', gene: 'un gène', usual: 'Texte habituel', changed: 'Avec une variation',
-		examples: [['poisson', 'poison', 'Une lettre en moins, et le sens change.'], ['clé', 'clef', 'Le mot change, le sens reste le même.']],
-		end: "Nous avons tous des millions de variations. La plupart n'ont pas d'impact. Quelques-unes peuvent provoquer une maladie ou en augmenter le risque."
+		zoom: 'Zoomer encore', mother: 'hérité de la mère', father: 'hérité du père', same: 'même gène', gene: 'un gène', usual: 'ADN de référence', changed: "ADN de l'individu analysé",
+		meaning: "Nous avons tous des millions de variations. Le changement (variation) n'est pas forcément pathologique, c'est même souvent le contraire. Le travail du biologiste est de déterminer si la fonction du gène est altérée à cause de cette variation. Si c'est le cas, on parle de variation pathogène ou mutation.",
+		examples: [['poisson', 'poison', 'Une lettre en moins, et le sens change.'], ['clé', 'clef', 'Le mot change, le sens reste le même.']]
 	},
 
 	cancer: {
-		title: 'La plupart des cancers ne sont pas héréditaires',
+		title: 'La plupart des cancers ne sont pas liés à une prédisposition génétique (ou héréditaire)',
 		alt: 'Sur 100 cancers, 5 à 10 sont liés à une altération héréditaire',
 		caption: '<b>100 cancers.</b> Entre <b class="v">5 et 10</b> sont liés à une altération génétique héréditaire (estimation de l\'INCa).',
 		lead: 'Le plus souvent, un cancer vient de variations apparues au cours de la vie, dans quelques cellules seulement. Elles ne se transmettent pas aux enfants.',
@@ -81,7 +81,7 @@ GENETIC_TEST_TEXT.fr = {
 	transmission: {
 		alt: 'Arbre : deux parents et quatre enfants', father: 'père', mother: 'mère',
 		modes: {
-			dominant: { name: 'Dominante', title: 'Un risque sur deux à chaque enfant', lead: "Chaque parent donne une seule de ses deux copies. L'enfant hérite donc de la copie modifiée, ou de l'autre, comme à pile ou face." },
+			dominant: { name: 'Dominante', title: 'Un risque sur deux à chaque enfant', lead: "Chaque parent donne une seule de ses deux copies de chaque chromosome, et donc de chaque gène. L'enfant hérite de la copie modifiée, ou de l'autre, comme à pile ou face." },
 			recessive: { name: 'Récessive', title: 'Un risque sur quatre à chaque grossesse', lead: "Chaque parent a une copie modifiée et n'est pas malade. L'enfant est malade s'il hérite des deux." },
 			x: { name: "Liée à l'X", title: "Le risque dépend du sexe de l'enfant", lead: "La mère a une copie modifiée sur l'un de ses deux X. Un garçon qui en hérite est en général malade, car il n'a qu'un X. Une fille peut avoir des signes, souvent plus légers." },
 			denovo: { name: 'Nouvelle variation', title: 'Parfois, la variation est nouvelle', lead: 'Elle est apparue par hasard, sans que les parents aient fait quoi que ce soit. Le risque pour une autre grossesse est faible, mais pas nul.' }
@@ -116,10 +116,10 @@ GENETIC_TEST_TEXT.fr = {
 	// une carte : [titre, ce que ça veut dire, pour moi, pour ma famille]
 	results: {
 		me: 'Pour moi', meOrChild: 'Pour moi ou mon enfant', family: 'Pour ma famille',
-		titles: { onco: 'Trois réponses possibles', family: 'Une réponse claire, et le droit de ne pas savoir', rare: 'Trois réponses possibles' },
+		titles: { onco: 'Trois résultats possibles', family: 'Une réponse claire, et le droit de ne pas savoir', rare: 'Trois résultats possibles' },
 		onco: {
-			found: ['Une variation responsable est trouvée', "Elle augmente le risque de certains cancers.", 'Un suivi adapté vous est proposé, et parfois des mesures de prévention ou un traitement.', 'Vos proches peuvent faire un test ciblé.'],
-			none: ["Aucune variation responsable n'est identifiée", "Cela n'exclut pas tout à fait une prédisposition.", 'Votre suivi dépend de votre histoire personnelle et familiale.', 'Pas de test ciblé possible. Une surveillance peut quand même leur être conseillée.'],
+			found: ['Une variation responsable est mise en évidence', "Elle augmente le risque de certains cancers.", 'Un suivi adapté vous est proposé, et parfois des mesures de prévention ou un traitement.', 'Vos proches peuvent faire un test ciblé.'],
+			none: ["Aucune variation responsable n'est identifiée", "Cela n'exclut pas une prédisposition génétique.", 'Votre suivi dépend de votre histoire personnelle et familiale.', 'Pas de test ciblé possible. Une surveillance peut quand même leur être conseillée.'],
 			unsure: ['Une variation de signification incertaine', 'On voit une différence, mais on ne sait pas encore si elle a un effet.', 'On ne change pas votre suivi pour elle seule. Son interprétation peut évoluer.', 'Elle ne sert pas à décider du suivi de vos proches. On peut parfois les étudier pour mieux la comprendre.']
 		},
 		familyKnown: {
@@ -128,7 +128,7 @@ GENETIC_TEST_TEXT.fr = {
 			unsure: ['Je préfère ne pas savoir', 'Vous pouvez renoncer au test, ou au résultat, même après la prise de sang.', "Vous pourrez changer d'avis plus tard. Une surveillance peut être discutée en attendant.", 'Vos proches gardent leur propre liberté de choix.']
 		},
 		rare: {
-			found: ['La cause est trouvée', 'Une variation explique probablement la maladie. On peut lui donner un nom.', "Cela peut guider le suivi, éviter d'autres examens et, parfois, ouvrir un traitement.", "On peut préciser le risque pour les frères et sœurs et pour un projet d'enfant."],
+			found: ['La cause est mise en évidence', 'Une variation explique probablement la maladie. On peut lui donner un nom.', "Cela peut guider le suivi, éviter d'autres examens et, parfois, ouvrir un traitement.", "On peut préciser le risque pour les frères et sœurs et pour un projet d'enfant."],
 			none: ["Aucune variation responsable n'est identifiée", "On n'explique pas la maladie aujourd'hui. Une cause génétique reste possible.", 'Le suivi continue. Un autre examen, ou une nouvelle lecture des données plus tard, peut apporter une réponse.', 'Le risque pour une autre grossesse se discute en consultation.'],
 			unsure: ['Une variation de signification incertaine', 'On voit une différence, mais on ne sait pas si elle cause la maladie.', "D'autres examens peuvent aider. Son interprétation peut évoluer avec le temps.", "Tester les parents, parfois d'autres proches, aide souvent à trancher."]
 		}
