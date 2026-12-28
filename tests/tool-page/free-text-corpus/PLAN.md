@@ -184,6 +184,9 @@ Les attendus du corpus suivent ces règles.
 - **D57. Organe seul, suivi de l'âge** (« Mère : sein 45 ans », « GMM : pancréas 70 ans, DCD 71 ans ») : le cancer de cet organe. Rein, foie, thyroïde et vessie, dont d'autres maladies sont fréquentes, sont écrits tels quels, avec l'âge. Pas après une intervention ou un examen (« ovariectomie, ovaire 45 ans »). Confirmé le 28/12/2026.
 - **D58. « L'une…, l'autre… »** (aussi « une autre », « la première…, la seconde… ») : une personne chacune, même dans la phrase suivante. « L'une et l'autre » : les deux. Confirmé le 28/12/2026.
 - **D59. « Un oncle maternel a deux filles »** : les siennes, comme après « Son oncle maternel ». « Il » ou « Elle » dans la phrase suivante : l'apparenté si le cas index est de l'autre sexe, sinon le cas index, comme avant. Confirmé le 28/12/2026.
+- **D60. « Porteuse du variant BRCA2 identifié chez sa mère »** : la patiente et sa mère. « N'est pas porteuse du variant… identifié chez sa mère » : négative, et la mère positive. « Sa fille est porteuse du variant… identifié chez sa mère » : la fille, et le passage est signalé, car la mère peut être la patiente. 28/12/2026, à confirmer.
+- **D61. « Neveu (fils de la sœur décédée) : cancer… »** : la parenthèse parle de la sœur, la suite du neveu. Sans parenthèse, l'accord décide (« le fils de sa sœur décédée », « … décédé ») ; du même sexe, « son frère décédé a 20 ans » : le frère est décédé, « son frère décédé à 20 ans » : le neveu, comme avant. 28/12/2026, à confirmer.
+- **D62. « Sa mère a 80 ans, HTA »** : 80 ans est l'âge actuel. « À 50 ans, cancer du sein » : l'âge au diagnostic, comme avant. Dans un texte écrit sans aucun accent, « a 50 ans » reste lu comme « à ». 28/12/2026, à confirmer.
 - **D5. Facteurs de risque** (« fumeur », « (tabac) ») : pas encore décidé ; aucun attendu ne les compte.
 
 ## 8. Passages
@@ -754,4 +757,16 @@ Master `80de3c7` se trompait sans le signaler :
 
 Mesure : 320/320 textes justes, après fusion des textes 301 à 320. Non-régression, avant cette fusion : 8 254 lectures (textes, lignes, phrases et chaînes des tests, en français et en anglais) comparées à master ; quatre changent, sur deux bouts de phrase (« prostate à 71 ans. » seul est maintenant signalé).
 
-Reste : « Neveu (fils de la sœur décédée) » décédé à tort ; « Sa mère a 80 ans, HTA » ; fausse couche racontée dans la fratrie d'un enfant ; « porteuse du variant familial BRCA2 identifié chez sa mère » ; ascendance ashkénaze.
+Reste : voir la fin de la partie suivante.
+
+### 28/12/2026 : D60 à D62 (texte 322)
+
+Master `ca9a84f` se trompait sans le signaler :
+
+1. **Résultat génétique à la mauvaise personne** : « porteuse du variant BRCA2 identifié chez sa mère » ne donnait rien à la patiente ; « n'est pas porteuse du variant BRCA2 identifié chez sa mère » donnait la mère **négative**.
+2. **Maladie à la mauvaise personne** : « Neveu (fils de la sœur) : cancer du pancréas à 39 ans » donnait le cancer à la sœur ; « (fils de la sœur décédée) » donnait le neveu décédé ; « Nièce, fille du frère » donnait une fille au cas index. « Nephew (son of her sister) » de même.
+3. **Âge faux** : « Sa mère a 80 ans, HTA » donnait une HTA à 80 ans et pas d'âge actuel ; de même pour un cancer.
+
+Mesure : 321/321 textes justes. Non-régression : 8 774 lectures d'avant (textes, lignes, phrases et chaînes des tests, en français et en anglais) comparées à master, aucune ne change.
+
+Reste : « Les enfants de sa sœur décédée ont 20 et 22 ans » (âge donné à la sœur, enfants non ajoutés) et « Les deux fils de son frère » (donnés au cas index) ; « HTA à 60 ans, 80 ans » lu comme deux HTA ; « la même mutation que sa mère », « héritée de sa mère » (rien chez la mère, non signalé) ; « Porteuse BRCA2. » seul après la phrase d'un apparenté (perdu) ; fausse couche racontée dans la fratrie d'un enfant ; ascendance ashkénaze.

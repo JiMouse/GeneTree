@@ -1,0 +1,12 @@
+# D60 : « porteuse du variant X identifié chez sa mère » : les deux ; non porteuse : la mère l'a quand même
+# D61 : « Neveu (fils du frère décédé) : … » : le frère est décédé, la maladie est celle du neveu
+# D62 : « Sa mère a 63 ans, cancer… » : son âge actuel
+~Index: VALMIER Estelle, BRCA2+, 34 ans
+~Mère: cancer sein (51 ans), HTA, BRCA2+, 63 ans
+~Père: diabète de type 2, 66 ans
++Sœur: Lucie, BRCA2-, 31 ans
++Frère: décédé(e)
++Neveu: leucémie (9 ans)
++Grand-Père mat
++Grand-Mère mat
++Tante mat: hypothyroïdie, 70 ans
