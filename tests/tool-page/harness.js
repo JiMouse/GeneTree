@@ -27,9 +27,9 @@ async function openTool(browser, url, lang = 'fr') {
   await page.goto(url, { waitUntil: 'networkidle' });
   await page.waitForTimeout(1200);
   await page.evaluate(() => {
-    const orig = window.FormatToPedigreeJS;
+    const orig = window.FormatToDrawing;
     window.__ped = [];
-    window.FormatToPedigreeJS = function (obj, ...rest) { const r = orig.call(this, obj, ...rest); window.__ped.push(JSON.parse(JSON.stringify(r))); return r; };
+    window.FormatToDrawing = function (obj, ...rest) { const r = orig.call(this, obj, ...rest); window.__ped.push(JSON.parse(JSON.stringify(r))); return r; };
   });
   return { ctx, page, errors, alerts };
 }

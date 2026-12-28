@@ -192,20 +192,20 @@ function buildStoryText(obj) { //Meta function to build story
     obj = withPhenotypes(typeof storyPeople === 'function' ? storyPeople(obj) : obj);
   // No index case ticked (a file from another program): person 1, else the first row
   let indexRow = getIndexRow(obj);
-  if (indexRow === undefined) indexRow = getRowPedigreeJS(obj, 1);
+  if (indexRow === undefined) indexRow = getRowByName(obj, 1);
   if (indexRow === undefined) indexRow = 0;
   if (!obj[indexRow]) return '';
   // An index case without parents is tied to stand-in parents (noparents): none written
   let noParents = obj[indexRow].hasOwnProperty('noparents'),
       text,
-      father = noParents ? undefined : getRowPedigreeJS(obj, obj[indexRow].father),
-      mother = noParents ? undefined : getRowPedigreeJS(obj, obj[indexRow].mother);
+      father = noParents ? undefined : getRowByName(obj, obj[indexRow].father),
+      mother = noParents ? undefined : getRowByName(obj, obj[indexRow].mother);
 
   // An index case or a parent without parents in the table (a GEDCOM file): lines left out
-  if(father !== undefined && !obj[father].hasOwnProperty('noparents')) var gpp = getRowPedigreeJS(obj, obj[father].father);
-  if(father !== undefined && !obj[father].hasOwnProperty('noparents')) var gmp = getRowPedigreeJS(obj, obj[father].mother);
-  if(mother !== undefined && !obj[mother].hasOwnProperty('noparents')) var gpm = getRowPedigreeJS(obj, obj[mother].father);
-  if(mother !== undefined && !obj[mother].hasOwnProperty('noparents')) var gmm = getRowPedigreeJS(obj, obj[mother].mother);
+  if(father !== undefined && !obj[father].hasOwnProperty('noparents')) var gpp = getRowByName(obj, obj[father].father);
+  if(father !== undefined && !obj[father].hasOwnProperty('noparents')) var gmp = getRowByName(obj, obj[father].mother);
+  if(mother !== undefined && !obj[mother].hasOwnProperty('noparents')) var gpm = getRowByName(obj, obj[mother].father);
+  if(mother !== undefined && !obj[mother].hasOwnProperty('noparents')) var gmm = getRowByName(obj, obj[mother].mother);
   
   text = textIndex(obj, indexRow);
   // neurodevelopment of the index case (js/neurodev.js)

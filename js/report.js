@@ -31,11 +31,11 @@
   // ------------------------------------------------------------------ what the tree knows
 
   function people() {
-    try { return withoutNoChildren(FormatToPedigreeJS(JSON.parse(JSON.stringify(hot.getSourceData())))); } catch (e) { return []; }
+    try { return withoutNoChildren(FormatToDrawing(JSON.parse(JSON.stringify(hot.getSourceData())))); } catch (e) { return []; }
   }
   function indexOf(list) {
     var i = getIndexRow(list);
-    if (i === undefined) i = getRowPedigreeJS(list, 1);
+    if (i === undefined) i = getRowByName(list, 1);
     return list[i === undefined ? 0 : i];
   }
 

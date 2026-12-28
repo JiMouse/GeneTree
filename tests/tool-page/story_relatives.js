@@ -20,7 +20,7 @@ function tool(code) {
 }
 const fr = tool('fr'), eng = tool('eng');
 
-// the drawing's data (pedigreejs); every person invented. 1 the index case, 2-3 the parents, 4-7 the grandparents, 8-15 the great-grandparents
+// the drawing's data; every person invented. 1 the index case, 2-3 the parents, 4-7 the grandparents, 8-15 the great-grandparents
 const P = (name, sex, father, mother, more) => Object.assign({ name: String(name), sex, yob: '', age: '' }, father ? { father: String(father), mother: String(mother) } : { top_level: true }, more);
 const K = (age) => ({ cancer_colon_diagnosis_age: age }), KE = (age) => ({ colorectal_cancer_diagnosis_age: age });
 const ONLY = { only_child: true };   // "enfant unique": the box of the person's sheet

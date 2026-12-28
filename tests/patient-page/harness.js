@@ -17,9 +17,9 @@ async function openPage(browser, url, lang='fr', viewport={width:1300,height:900
     errors.push('alert: ' + d.message()); if (d.type() === 'confirm' && answers.confirm) d.accept(); else d.dismiss(); });
   await page.goto(url, {waitUntil:'networkidle'});
   await page.evaluate(() => {
-    const orig = window.FormatToPedigreeJS;
+    const orig = window.FormatToDrawing;
     window.__createPedOut = [];
-    window.FormatToPedigreeJS = function(obj, ...rest) { window.__createPedOut.push(JSON.parse(JSON.stringify(obj))); return orig.call(this, obj, ...rest); };
+    window.FormatToDrawing = function(obj, ...rest) { window.__createPedOut.push(JSON.parse(JSON.stringify(obj))); return orig.call(this, obj, ...rest); };
   });
   return {ctx, page, errors, answers};
 }
@@ -40,7 +40,7 @@ async function runTests(tests, url) {
   console.log(`${tests.length - failed}/${tests.length} passed`); await b.close(); process.exit(failed ? 1 : 0);
 }
 
-// The family the page sends to the pedigree (input of FormatToPedigreeJS)
+// The family the page sends to the pedigree (input of FormatToDrawing)
 async function pedigree(page) {
   await page.evaluate(() => drawPatientPedigree()); await page.waitForTimeout(200);
   return page.evaluate(() => window.__createPedOut[window.__createPedOut.length - 1]);

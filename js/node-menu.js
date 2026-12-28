@@ -3,8 +3,7 @@
 // A click on a person opens a small card beside him/her, as in GenoTree:
 // edit the details, add parents,
 // a partner, a brother or sister, a son or daughter, a twin, a pregnancy (ongoing,
-// FCS, MFIU, IMG), link to an existing partner, delete. It replaced the small icons
-// pedigreejs showed on hover.
+// FCS, MFIU, IMG), link to an existing partner, delete.
 //
 // Each button uses the functions of js/family.js, then rebuilds the
 // drawing and triggers fhChange: undo/redo and the table work as before.
@@ -357,7 +356,7 @@
 
 		var add = el('div', 'nm-section' + (docked && !pregnancy ? ' nm-first' : ''), t('nm_add'));
 		m.appendChild(add);
-		// (js/family.js: the parents given by pedigreejs to a partner, noparents, are not his/her parents)
+		// (js/family.js: the parents given to a partner to place him/her, noparents, are not his/her parents)
 		if (!family.realParents(dataset, p))
 			m.appendChild(button('nm-full', 'fa-level-up', t('nm_parents'), addParents));
 		var partners = family.partnersOf(dataset, p.name).length;

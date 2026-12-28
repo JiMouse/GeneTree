@@ -9,7 +9,7 @@ const L = require('../../js/layout.js');
 const FIX = path.join(__dirname, 'fixtures', 'layout');
 const index = require(path.join(FIX, 'index.json'));
 
-// GeneTree rows to the pedigreejs dataset (as main.js does: names = IndivID, options to flags)
+// GeneTree rows to the data of the drawing (as main.js does: names = IndivID, options to flags)
 function toDataset(rows) {
   return rows.map(r => {
     const p = { name: r.IndivID, sex: r.Option === 'SansEnfant' ? 'U' : r.Sex, yob: r.Yob };

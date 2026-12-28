@@ -1,5 +1,5 @@
 // GeneTree: history of the family drawn, for Undo and Redo, and the view of the drawing (pan, zoom).
-// Written for GeneTree (it replaces pedigreejs's pedcache). Kept in sessionStorage, so that a reload of the
+// Kept in sessionStorage, so that a reload of the
 // page finds the family and its history again; one history per toolbar (opts.btn_target).
 //
 //   gtHistory.add(opts)       opts.dataset becomes the newest state (the states that Redo would give are dropped)

@@ -19,7 +19,7 @@ const read = f => JSON.parse(fs.readFileSync(f, 'utf8'));
 const by = (list, field, value) => list.find(p => p[field] === value);
 
 (async () => {
-  await test('1. the format is recognised: {individuals}, {dataset}, a bare list with conditions; not GeneTree\'s rows nor pedigreejs', () => {
+  await test('1. the format is recognised: {individuals}, {dataset}, a bare list with conditions; not GeneTree\'s rows nor the data of the drawing', () => {
     assert.ok(gt.isDataset(read(path.join(EX, '21-complex-pedigree.json'))));
     assert.ok(gt.isDataset(read(MCP)));
     assert.ok(gt.isDataset(read(MCP).dataset));

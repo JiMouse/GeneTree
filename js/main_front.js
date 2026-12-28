@@ -849,17 +849,17 @@ $(document).ready(function() {
 
     $( "#exportBOADICEA" ).click(function() {
         let myDeepClone = JSON.stringify(hot.getSourceData()),
-            Tdata = withoutNoChildren(FormatToPedigreeJS(JSON.parse(myDeepClone)));
+            Tdata = withoutNoChildren(FormatToDrawing(JSON.parse(myDeepClone)));
         ExportBOADICEv4(Tdata);
     });
-    $( "#exportPedigreejs" ).click(function() {
+    $( "#exportDrawing" ).click(function() {
         let myDeepClone = JSON.stringify(hot.getSourceData()),
-            obj = withoutNoChildren(FormatToPedigreeJS(JSON.parse(myDeepClone)));
+            obj = withoutNoChildren(FormatToDrawing(JSON.parse(myDeepClone)));
         ExportJSON(obj, familyIdentifier(obj));
     });
     $( "#exportGEDCOM" ).click(function() {
         let myDeepClone = JSON.stringify(hot.getSourceData()),
-            Tdata = withoutNoChildren(FormatToPedigreeJS(JSON.parse(myDeepClone)));
+            Tdata = withoutNoChildren(FormatToDrawing(JSON.parse(myDeepClone)));
         ExportGEDCOM(Tdata);
     });
     $( "#exportGenoTree" ).click(function() {
@@ -1202,7 +1202,7 @@ $(document).ready(function() {
         let myDeepClone = JSON.stringify(hotData);
         var obj = JSON.parse(myDeepClone);
         try {
-            obj = FormatToPedigreeJS(obj, true); //without
+            obj = FormatToDrawing(obj, true); //without
         } catch (error) { // inconsistent table (e.g. a parent's row deleted): say so, keep the drawing
             warn(pedigreeErrorMessage(JSON.parse(myDeepClone), error));
             return false;
@@ -1242,7 +1242,7 @@ $(document).ready(function() {
             else new_diseases.push({'type': type, 'colour': fileColours[type]});
         });
 
-        // a family that pedigreejs refuses (a mother not marked as a woman, a parent missing…) is
+        // a family that cannot be drawn (a mother not marked as a woman, a parent missing…) is
         // not drawn at all: neither an empty drawing nor an Undo step that could not be drawn again
         try {
             ptree.validate_pedigree({validate: true, dataset: JSON.parse(JSON.stringify(obj))});

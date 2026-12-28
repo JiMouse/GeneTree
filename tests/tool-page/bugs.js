@@ -446,7 +446,7 @@ test('14. Enregistrer: GeneTree_data_<index case>_<date>.json; without a name Ge
   await page.evaluate(() => $('#exportJson0').click());
   const named = (await dl).suggestedFilename();
   dl = page.waitForEvent('download');
-  await page.evaluate(() => $('#exportPedigreejs').click());
+  await page.evaluate(() => $('#exportDrawing').click());
   const ped = (await dl).suggestedFilename();
   expect(plain === 'GeneTree_data_2026-11-11.json' && named === 'GeneTree_data_Lefevre_Helene_2026-11-11.json' && ped === named, [plain, named, ped].join(', '));
 });
@@ -797,7 +797,7 @@ test('27. SansEnfant: a bar under each couple and no symbol; left out of the sto
   // the story is the one of the family without these rows and without the partners tied only by them
   await page.evaluate(() => $('#loadStory').click());
   const story = await page.evaluate(() => document.getElementById('story').innerText);
-  const plain = await page.evaluate(() => { const o = withoutNoChildrenRows(hot.getSourceData()); return [o.length, buildStoryText(FormatToPedigreeJS(JSON.parse(JSON.stringify(o))))]; });
+  const plain = await page.evaluate(() => { const o = withoutNoChildrenRows(hot.getSourceData()); return [o.length, buildStoryText(FormatToDrawing(JSON.parse(JSON.stringify(o))))]; });
   const plainText = await page.evaluate(h => { const e = document.createElement('div'); e.innerHTML = h; document.body.appendChild(e); const t = e.innerText; e.remove(); return t; }, plain[1]);
   expect(plain[0] === 19 && story === plainText && !/sans enfant/i.test(story), 'story: ' + story.slice(0, 200));
   // CanRisk: 19 people, none named "Sans enfant", no lone partner

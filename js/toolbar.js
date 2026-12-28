@@ -1,5 +1,5 @@
 // GeneTree: the buttons above the drawing (Undo, Redo, New family, Centre, Full screen, Rearrange).
-// Written for GeneTree (it replaces pedigreejs's pbuttons); the history is js/history.js.
+// The history is js/history.js.
 //
 //   gtToolbar.add(opts)            the buttons, in #opts.btn_target, and what they do
 //   gtToolbar.update(opts)         Undo and Redo greyed out when there is nothing to undo or redo

@@ -21,7 +21,7 @@ function tool(code) {
 }
 const fr = tool('fr'), eng = tool('eng');
 
-// the drawing's data (pedigreejs): the index case, her partner, a son, a stillborn girl, a stillbirth of unknown sex, a miscarriage
+// the drawing's data: the index case, her partner, a son, a stillborn girl, a stillbirth of unknown sex, a miscarriage
 const family = () => [
   { name: '1', display_name: 'Index', sex: 'F', proband: true, top_level: true }, { name: '2', display_name: 'Conjoint', sex: 'M', top_level: true },
   { name: '3', display_name: 'Fils', sex: 'M', father: '2', mother: '1', age: '10' },

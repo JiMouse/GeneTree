@@ -15,7 +15,7 @@ const eng = { console, window: any, document: any, $: any, jQuery: any, navigato
 vm.createContext(eng);
 for (const f of ['lang/lang.eng.js', 'lang/story.eng.js', 'js/main.js']) vm.runInContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), eng, { filename: f });
 
-// the drawing's data (pedigreejs); every person invented
+// the drawing's data; every person invented
 const P = (name, sex, father, mother, more) => Object.assign({ name: String(name), display_name: 'P' + name, sex, yob: '', age: '' },
   father ? { father: String(father), mother: String(mother) } : { top_level: true }, more);
 const dead = { status: '1' };

@@ -1,4 +1,4 @@
-// Editing a family without pedigreejs's tree (js/family.js): add parents, a partner, siblings, children, twins;
+// Editing a family on its list of people (js/family.js): add parents, a partner, siblings, children, twins;
 // delete as the table does. Without a url: the functions alone; with it, also the floating menu of the tool.
 //   node family_edit.js [http://localhost:8000/GeneTree/tool.html]
 const path = require('path');
@@ -9,7 +9,7 @@ const units = [];
 const unit = (name, fn) => units.push({ name, fn });
 
 // grandparents, parents, the index case; a paternal uncle with his wife (married in) and two cousins.
-// As pedigreejs reads it: the wife "noparents", given the parents of her husband (not hers)
+// As the drawing reads it: the wife "noparents", given the parents of her husband (not hers)
 const family = () => [
   { name: 'gp', sex: 'M', top_level: true }, { name: 'gm', sex: 'F', top_level: true },
   { name: 'pa', sex: 'M', father: 'gp', mother: 'gm' },

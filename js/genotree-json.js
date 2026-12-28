@@ -2,7 +2,7 @@
 // (https://github.com/zzgael/pedigree-mcp, its "dataset": the same list of people, a few fields named otherwise),
 // read into GeneTree's table and written from it.
 //
-// Both come from pedigreejs: a person per entry, "name" the id, "father" / "mother" the ids of the parents, the
+// A person per entry, "name" the id, "father" / "mother" the ids of the parents, the
 // diseases as a list of conditions ({name, age}). pedigree-mcp 2.0 reads only OPX XML: this is its version 1.
 //
 // Read (fromDataset): the conditions become the table's diseases (a cancer of the list by its name, in either
@@ -16,10 +16,10 @@
 // (gene_copy_number, art_type, gender, obligate_carrier, terminated_age, pregnancy_outcome,
 // no_children_by_choice, {gene}_gene_test), so that the list of people is read by both.
 //
-//   gtGenoTree.isDataset(data)           an object (or list) in this format, not GeneTree's table nor pedigreejs's
+//   gtGenoTree.isDataset(data)           an object (or list) in this format, not GeneTree's table nor its drawing's data
 //   gtGenoTree.fromDataset(data, env)    -> people in the drawing's format (FormatToTable turns them into rows)
 //   gtGenoTree.coloursOf(data, env)      the colours of its diseases: {key of the table: "#rrggbb"}
-//   gtGenoTree.toDataset(people, env)    people in the drawing's format (FormatToPedigreeJS(rows, false)) ->
+//   gtGenoTree.toDataset(people, env)    people in the drawing's format (FormatToDrawing(rows, false)) ->
 //                                        {familyId, individuals, _positions?}
 // env: {lang: 'fr' | 'en' (the keys of the table), diseaseKey(name) -> key of the table | null,
 //      diseaseName(key) -> label | null, diseaseColour(key) -> "#rrggbb" | null, term: "SA" | "wk"}
@@ -42,7 +42,7 @@
 		if (!data) return null;
 		if (Array.isArray(data.individuals)) return data.individuals;
 		if (Array.isArray(data.dataset)) return data.dataset;
-		// a bare list (pedigree-mcp's dataset): conditions as a list, or its own fields; pedigreejs's lists have none
+		// a bare list (pedigree-mcp's dataset): conditions as a list, or its own fields; the drawing's lists have none
 		if (Array.isArray(data) && data.length && data[0] && !('FathID' in data[0]) &&
 			data.some(function (p) { return p && (Array.isArray(p.conditions) || Array.isArray(p.gene_tests) || 'terminated_type' in p || 'art_type' in p || 'gene_copy_number' in p); }))
 			return data;
@@ -239,7 +239,7 @@
 		var famid = str(data.familyId || data.famid || (all[0] && all[0].famid) || '1');
 		var keyOf = keyWith(env);
 
-		// the ids: numbers, the index case 1 (FormatToPedigreeJS finds his/her parents by it), then in the order of the file
+		// the ids: numbers, the index case 1 (FormatToDrawing finds his/her parents by it), then in the order of the file
 		var src = all.filter(function (p) { return p && has(p.name); });
 		var proband = src.filter(function (p) { return p.proband; })[0];
 		var order = proband ? [proband].concat(src.filter(function (p) { return p !== proband; })) : src;
@@ -305,7 +305,7 @@
 			var donor = DONOR[str(s.donor_type || s.art_type)];
 			if (donor) p.donor_type = donor;
 			if (num(s.ashkenazi) === 1 || s.ashkenazi === true) p.ashkenazi = 1;
-			// gene tests: GeneTree's "<gene>_gene_test" ({type, result}), as pedigreejs and pedigree-mcp
+			// gene tests: GeneTree's "<gene>_gene_test" ({type, result}), as pedigree-mcp
 			list(s.gene_tests).forEach(function (g) {
 				if (g && has(g.gene)) p[str(g.gene).toLowerCase().replace(/[^a-z0-9]+/g, '') + '_gene_test'] = {type: str(g.type || '-') || '-', result: str(g.result || '-') || '-'};
 			});
@@ -492,7 +492,7 @@
 			if (/^(TM|TF|NB|GNC)$/.test(str(p.gender_identity))) { o.gender_identity = p.gender_identity; o.gender = p.gender_identity; }
 			if (DONOR_MCP[p.donor_type]) { o.donor_type = p.donor_type; o.art_type = DONOR_MCP[p.donor_type]; }
 			if (num(p.ashkenazi) === 1) o.ashkenazi = 1;
-			// gene tests: GenoTree's list, and the "<gene>_gene_test" of pedigreejs and pedigree-mcp kept beside it
+			// gene tests: GenoTree's list, and the "<gene>_gene_test" of pedigree-mcp kept beside it
 			var tests = [];
 			Object.keys(p).forEach(function (k) {
 				var m = /^(.+)_gene_test$/.exec(k);
