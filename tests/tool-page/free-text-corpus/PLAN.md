@@ -175,9 +175,9 @@ Les attendus du corpus suivent ces règles.
 - **D48. CCI, CLI, CCIS** (« CCI sein D 41 ans », « CLI », « CCIS ») : carcinome canalaire ou lobulaire infiltrant, canalaire in situ : saisis comme un cancer du sein. In situ, abrégé ou en toutes lettres (« DCIS » aussi) : comme le cancer, avec « carcinome canalaire in situ » en commentaire. Le CCI d'une chimiothérapie (« pose d'un CCI ») n'est pas un cancer. Confirmé le 28/12/2026.
 - **D49. « x2 »** (« Tante mat x2 dont une… ») : deux personnes, comme « 2 tantes mat ». Confirmé le 28/12/2026.
 - **D50. Abréviations non reprises** : « TM », « TP », « OM », « OP » (tante, oncle), « K ut », « K thyr », « K oes », « K ov », jamais rencontrées. Décidé le 28/12/2026.
-- **D51. Organe seul, suivi de l'âge** (« Mère : sein 45 ans », « GMM : pancréas 70 ans, DCD 71 ans ») : le cancer de cet organe. Rein, foie, thyroïde et vessie, dont d'autres maladies sont fréquentes, sont écrits tels quels, avec l'âge. Pas après une intervention ou un examen (« ovariectomie, ovaire 45 ans »). 28/12/2026, à confirmer.
-- **D52. « L'une…, l'autre… »** (aussi « une autre », « la première…, la seconde… ») : une personne chacune, même dans la phrase suivante. « L'une et l'autre » : les deux.
-- **D53. « Un oncle maternel a deux filles »** : les siennes, comme après « Son oncle maternel ». « Il » ou « Elle » dans la phrase suivante : l'apparenté si le cas index est de l'autre sexe, sinon le cas index, comme avant.
+- **D57. Organe seul, suivi de l'âge** (« Mère : sein 45 ans », « GMM : pancréas 70 ans, DCD 71 ans ») : le cancer de cet organe. Rein, foie, thyroïde et vessie, dont d'autres maladies sont fréquentes, sont écrits tels quels, avec l'âge. Pas après une intervention ou un examen (« ovariectomie, ovaire 45 ans »). 28/12/2026, à confirmer.
+- **D58. « L'une…, l'autre… »** (aussi « une autre », « la première…, la seconde… ») : une personne chacune, même dans la phrase suivante. « L'une et l'autre » : les deux.
+- **D59. « Un oncle maternel a deux filles »** : les siennes, comme après « Son oncle maternel ». « Il » ou « Elle » dans la phrase suivante : l'apparenté si le cas index est de l'autre sexe, sinon le cas index, comme avant.
 - **D5. Facteurs de risque** (« fumeur », « (tabac) ») : pas encore décidé ; aucun attendu ne les compte.
 
 ## 8. Passages
@@ -725,7 +725,7 @@ Mesure : 299/299 textes justes ; un attendu complété (115, « DCIS » en comme
 
 Reste : un âge sans « ans » suivi d'une virgule est perdu (« Mère K sein 45, sœur K sein 40 » : l'âge de la mère).
 
-### 28/12/2026 : D51 à D53 (texte 301)
+### 28/12/2026 : D57 à D59 (texte 321)
 
 Master `80de3c7` se trompait sans le signaler :
 

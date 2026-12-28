@@ -234,9 +234,9 @@
 | 299-tante-et-sa-fille | OK | 18/18 | 19/19 | 0 |  |
 | 30-petits-enfants-ambigu | OK | 4/4 | 0/0 | 0 | 1/1 |
 | 300-histologie-abregee | OK | 15/15 | 16/16 | 0 |  |
-| 301-l-une-l-autre-et-organe-seul | OK | 15/15 | 14/14 | 0 |  |
 | 31-unions-du-cas-index | OK | 5/5 | 6/6 | 0 |  |
 | 32-monsieur-en-milieu-de-texte | OK | 4/4 | 6/6 | 0 |  |
+| 321-l-une-l-autre-et-organe-seul | OK | 15/15 | 14/14 | 0 |  |
 | 33-fautes-de-frappe | OK | 3/3 | 3/3 | 0 |  |
 | 34-anglais-abrege | OK | 6/6 | 5/5 | 0 |  |
 | 35-maladies-rares | OK | 3/3 | 4/4 | 0 |  |

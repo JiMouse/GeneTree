@@ -1987,7 +1987,7 @@
                 stop = addDisease(s2, e2, o2);
             }
         }
-        // D51: "Mère : sein 45 ans", "GMM : pancréas 70 ans, DCD 71 ans": the organ alone, then its age, in a note: the cancer. Another
+        // D57: "Mère : sein 45 ans", "GMM : pancréas 70 ans, DCD 71 ans": the organ alone, then its age, in a note: the cancer. Another
         // organ ("thyroïde 45 ans") is written as it is. Not after an operation or an examination ("ovariectomie, ovaire 45 ans").
         BARE_ORGAN.lastIndex = 0;
         while (!/\b(?:\w*ectomie|chirurgie|ablation|biopsie|irm|echo\w*|mammo\w*|scanner|surveillance|depistage|kystes?|douleurs?)\b/.test(s) && (m = BARE_ORGAN.exec(s)) !== null) {

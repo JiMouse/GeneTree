@@ -1,5 +1,5 @@
-# D51 : l'organe seul suivi de l'âge (« sein 45 ans ») est le cancer
-# D52 : « l'une…, l'autre… » : une personne chacune ; « un oncle maternel… ; il a deux filles » : les siennes
+# D57 : l'organe seul suivi de l'âge (« sein 45 ans ») est le cancer
+# D58 : « l'une…, l'autre… » : une personne chacune ; « un oncle maternel… ; il a deux filles » : les siennes
 ~Index: ORVEAU Claudine, cancer sein (49 ans), 52 ans
 +Sœur: cancer sein (44 ans)
 +Sœur

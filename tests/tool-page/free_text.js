@@ -943,21 +943,21 @@ same('Her mother had ductal carcinoma in situ at 48.', '~Mère: cancer sein (48 
 same('Tante mat x2 dont une cancer du sein à 45 ans', GPM + '+Tante mat: cancer sein (45 ans) / +Tante mat2');
 same('Sœurs x3 dont une CCI 41 ans', '+Sœur: cancer sein (41 ans) / +Sœur2 / +Sœur3');
 same('Oncle pat x3 dont 1 DCD à 50 ans', GPP + '+Oncle pat: décédé(e) (50 ans) / +Oncle pat2 / +Oncle pat3');
-// an organ alone, then its age: the cancer (D51)
+// an organ alone, then its age: the cancer (D57)
 same('Mère : sein 45 ans', '~Mère: cancer sein (45 ans)');
 same('Mère : sein bilatéral 45 et 58 ans, BRCA2+', '~Mère: cancer sein (45 ans), cancer sein2 (58 ans), BRCA2+');
 same('GMM : pancréas 70 ans, DCD 71 ans', GPM.replace(/ \/ $/, '') + ': cancer pancréas (70 ans), décédé(e) (71 ans)');
 same('Mère : thyroïde 45 ans', '~Mère: thyroïde (45 ans)');
 same('Mère : ovariectomie, ovaire 45 ans', '~Mère: ovariectomie, 45 ans');
 same('Père : adénome de la prostate à 65 ans', '~Père: 65 ans');
-// "l'une…, l'autre…", "la première…, la seconde…": one person each (D52)
+// "l'une…, l'autre…", "la première…, la seconde…": one person each (D58)
 same("Il a deux sœurs : l'une a eu un cancer du sein à 44 ans, l'autre va bien.", '+Sœur: cancer sein (44 ans) / +Sœur2');
 same("Elle a deux frères : l'un a eu un cancer du côlon à 50 ans et l'autre un cancer de la prostate à 60 ans.", '+Frère: cancer colon (50 ans) / +Frère2: cancer prostate (60 ans)');
 same("Elle a deux sœurs. L'une a eu un cancer du sein à 44 ans, l'autre va bien.", '+Sœur: cancer sein (44 ans) / +Sœur2');
 same("Trois sœurs : l'une a eu un cancer du sein à 44 ans, une autre un cancer de l'ovaire à 50 ans, la dernière va bien.", '+Sœur: cancer sein (44 ans) / +Sœur2: cancer ovaire (50 ans) / +Sœur3');
 same('Il a deux filles : la première a eu un cancer du sein à 40 ans, la seconde va bien.', '+Conjoint(e) / +Fille: cancer sein (40 ans) / +Fille2');
 same("Deux sœurs atteintes d'un cancer du sein, l'une et l'autre décédées.", '+Sœur: cancer sein, décédé(e) / +Sœur2: cancer sein, décédé(e)');
-// "Un oncle maternel a deux filles": his, as after "Son oncle maternel" (D53)
+// "Un oncle maternel a deux filles": his, as after "Son oncle maternel" (D59)
 same('Un oncle maternel a deux filles.', GPM + '+Oncle mat / +Conjoint(e) de Oncle mat / +Cousine / +Cousine2');
 same("Un oncle maternel a eu un cancer de la prostate à 66 ans ; il a deux filles dont l'une a eu un cancer du sein à 41 ans.", GPM + '+Oncle mat: cancer prostate (66 ans) / +Conjoint(e) de Oncle mat / +Cousine: cancer sein (41 ans) / +Cousine2');
 same('Une sœur, 45 ans, a deux enfants.', '+Sœur: 45 ans / +Conjoint(e) de Sœur / +Neveu/nièce / +Neveu/nièce2');
