@@ -678,6 +678,30 @@ var lang = {
     ui_introduction_txt: "This questionnaire prepares your cancer genetics consultation: it brings together your history and your family's. It does not replace the consultation."
     + " Answer what you know, the rest can be left empty. For a birth as for a cancer, an age or a year is enough."
     + " At the end, download the file and send it to your doctor. Your answers stay in this tab and are erased when you close it.",
+    // the questionnaire of a general genetics consultation: the texts that change (js/user-interface.js, consultation)
+    ui_consultation:"Your consultation is about:",
+    ui_consultation_onco:"a risk of cancer",
+    ui_consultation_general:"another reason (rare disease, child, pregnancy…)",
+    ui_general:{
+        ui_introduction_txt:"This questionnaire prepares your genetics consultation: it brings together your history and your family's. It does not replace the consultation."
+        + " If it is about your child, answer for him or her: \"you\" is the child."
+        + " Answer what you know, the rest can be left empty. A serious health problem: a disease, a birth defect, a disability, learning difficulties. An age or a year is enough."
+        + " At the end, download the file and send it to your doctor. Your answers stay in this tab and are erased when you close it.",
+        ui_untyped_cancer:"disease, not given", ui_unknown_cancer:"disease: does not know", ui_unanswered_cancer:"disease: not answered",
+        ui_cancer_type:"Fill in the disease, and the age or the year it began",
+        ui_f_loc:"Health problem", ui_f_loc2:"Other health problem", ui_f_dx:"Age or year it began",
+        ui_cancer_list:"Health problem", ui_other_example:"e.g. sickle cell disease"
+    },
+    ui_general_words:[["had another cancer", "had another serious health problem"], ["had cancer", "had a serious health problem"]],
+    ui_general_list:["epilepsy", "developmental delay", "intellectual disability", "autism", "hearing loss", "vision loss", "birth defect", "heart disease", "muscle disease", "kidney disease", "neurological disease", "diabetes"],
+    ui_losses:"Have you or your partner had miscarriages? How many?",
+    ui_losses_hint:"A termination for medical reasons, a stillborn child: to be written in \"Comment\".",
+    ui_related:"Are your parents related (cousins, for example)?",
+    ui_related_unknown:"parents related: does not know",
+    ui_same_parents_M:"Does he have the same parents as you?", ui_same_parents_F:"Does she have the same parents as you?", ui_same_parents_U:"Does he or she have the same parents as you?",
+    ui_same_father:"Same father only", ui_same_mother:"Same mother only",
+    ui_other_partner_father:"Other partner of the father", ui_other_partner_mother:"Other partner of the mother",
+    ui_next:"Next:",
     ui_dont_know: "I don't know",
     ui_untyped_cancer:"cancer, type not given",
     ui_unknown_cancer: "cancer: does not know",

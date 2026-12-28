@@ -151,6 +151,12 @@
 					<h3 class='h3-lightblue'>Introduction</h3>
 				</div>
 			</div>
+			<!-- cancer, or another reason: the questions change (js/user-interface.js); ?consultation=generale opens the second -->
+			<div class="patient-consultation" role="radiogroup" aria-labelledby="ui_consultation">
+				<span class="lang" id="ui_consultation"></span>
+				<label class="radio-inline" for="consultation_onco"><input type="radio" name="consultation" id="consultation_onco" value="onco" checked><span class="lang" id="ui_consultation_onco"></span></label>
+				<label class="radio-inline" for="consultation_general"><input type="radio" name="consultation" id="consultation_general" value="generale"><span class="lang" id="ui_consultation_general"></span></label>
+			</div>
 			<div class="patient-intro">
 				<span class="lang" id="ui_introduction_txt"></span>
 			</div>
@@ -262,6 +268,11 @@
 									</div>
 					
                                 </div>
+                                <div id="losses_div" class="col-xs-12 patient-general">
+									<label class="question" for="losses_input"><span class="lang" id="ui_losses"></span></label>
+									<input id="losses_input" name="losses_input" type="number" class="form-control" placeholder="--" min="0" max="15" step="1">
+									<p class="small"><span class="lang" id="ui_losses_hint"></span></p>
+                                </div>
                             </div>
                         </div>
 					</div>
@@ -322,6 +333,12 @@
 					<div class="panel-body">
 						<div id="acc_parents_div">
 							<div class="row" style="padding: 0px 20px;">
+								<div id="related_div" class="patient-general">
+									<p class='question'><span class="lang" id="ui_related"></span></p>
+									<label class="radio-inline" for="related_Yes"><input type="radio" name="related_radio" id="related_Yes" value="related_Yes"><span class="lang lang-yes"></span></label>
+									<label class="radio-inline" for="related_No"><input type="radio" name="related_radio" id="related_No" value="related_No"><span class="lang lang-no"></span></label>
+									<label class="radio-inline" for="related_Unknown"><input type="radio" name="related_radio" id="related_Unknown" value="related_Unknown"><span class="lang lang-dont-know"></span></label>
+								</div>
 								<div id="parents_table_div">
 									<p class='question'><span class="lang" id="ui_parents_q"></span></p>
 				

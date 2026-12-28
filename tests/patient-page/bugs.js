@@ -56,11 +56,11 @@ test('4. text in an age field does not erase the year of birth, and is flagged',
   expect(await page.locator('#hotParents [id$="-r1-Age"]').evaluate(e => e.classList.contains('pt-invalid')), 'age field not marked invalid');
 });
 
-test('5. clicking the words "Homme", "Femme" and "Oui" selects the right button', 'fr', async (page) => {
+test('5. clicking the words "Homme", "Fille" and "Oui" selects the right button', 'fr', async (page) => {
   await page.locator('label[for="index_id_sex_0"]').click();
   expect(await page.isChecked('#index_id_sex_0'), 'clicking "Homme" does not select the patient as a man');
   await addRelatives(page, 'children', [{}]);
-  await page.locator('#hotChildren [data-prop=Sex] label', { hasText: 'Femme' }).click();
+  await page.locator('#hotChildren [data-prop=Sex] label', { hasText: 'Fille' }).click();
   await page.locator('#hotChildren [data-prop=K1] label', { hasText: 'Oui' }).click();
   const c = (await rows(page, 'hotChildren'))[0];
   expect(c.Sex === 'F' && c.K1 === '1', 'clicking the words gave ' + JSON.stringify([c.Sex, c.K1]));
@@ -94,7 +94,7 @@ test('8. deceased relative: the age is the age at death, the year of birth is no
 });
 
 test('9. nothing answered for the patient; the file asks for the sex; "Je ne sais pas" and a cancer without its type are said', 'fr', async (page) => {
-  expect(await page.evaluate(() => $('#questionnaire_col input[type=radio]:checked').filter(function () { return !/-Sex$/.test(this.name); }).length) === 0, 'an answer already ticked');
+  expect(await page.evaluate(() => $('#questionnaire_col input[type=radio]:checked').filter(function () { return !/-Sex$|^consultation$/.test(this.name); }).length) === 0, 'an answer already ticked');
   let got = false; page.on('download', () => { got = true; });
   await page.click('#exportPatientFile'); await page.waitForTimeout(600);
   expect(!got && await page.isVisible('#index_sex_msg'), 'downloaded without the sex');
