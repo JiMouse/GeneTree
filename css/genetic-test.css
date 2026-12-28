@@ -5,7 +5,7 @@
 	--bg: #fff; --ink: #173753; --soft: #47607a; --field: #dbe9f5; --line: #b9cde0; --rod: #b3cde4; --blue: #337ab7;
 	--button: #2f71aa; --variant: #d2432a; --paper: #fff; --on-variant: #fff; --blood: #8f1d2c; --cap: #7a4fa3; --hair: #173753;   /* the tube and the person of the first screen */
 }
-/* data-theme is set by js/genetic-test.js: the choice of the reader, else the setting of the device. On paper, always light. */
+/* data-theme is set by js/theme.js: the choice of the reader, else the setting of the device. On paper, always light. */
 @media screen {
 	:root[data-theme="dark"] {
 		color-scheme: dark;

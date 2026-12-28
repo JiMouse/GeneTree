@@ -93,7 +93,7 @@ jobs:
           case "${{ matrix.group }}" in
             bugs)    run tool-page/bugs.js "$TOOL" ;;
             drawing) run tool-page/layout.js "$TOOL"; run tool-page/free_text.js "$TOOL"; run tool-page/move.js "$TOOL" ;;
-            tool)    for t in audit release i18n view_settings drawing_settings drawing_mode person_extras one_tool panel_gaps genotree_json consultand_carrier fhir merge neurodev selection_keyboard disease_entry person_form person_panel data_safety entry_and_menu history family_edit complex_families grid_features folder_csp phenotype icd10 voice free_text_hpo text_file report guide gedcom other_language exports_and_letter; do run tool-page/$t.js "$TOOL"; done; run tool-page/biometry.js "$SITE"biometrie.html; run tool-page/biometry_own.js "$SITE"biometrie.html; run tool-page/biometry_prenatal.js "$SITE"biometrie.html; run former_addresses.js "$SITE" ;;
+            tool)    for t in audit release i18n view_settings theme drawing_settings drawing_mode person_extras one_tool panel_gaps genotree_json consultand_carrier fhir merge neurodev selection_keyboard disease_entry person_form person_panel data_safety entry_and_menu history family_edit complex_families grid_features folder_csp phenotype icd10 voice free_text_hpo text_file report guide gedcom other_language exports_and_letter; do run tool-page/$t.js "$TOOL"; done; run tool-page/biometry.js "$SITE"biometrie.html; run tool-page/biometry_own.js "$SITE"biometrie.html; run tool-page/biometry_prenatal.js "$SITE"biometrie.html; run former_addresses.js "$SITE" ;;
             patient) for t in bugs questionnaire live; do run patient-page/$t.js "$PATIENT"; done; run patient-page/genetic_test.js "$SITE"; run language/language.js "$SITE" ;;
           esac
           exit $failed
@@ -146,7 +146,7 @@ jobs:
         run: |
           failed=0
           run() { echo "::group::$*"; if ! node "$@"; then failed=1; echo "::error::$* failed"; fi; echo "::endgroup::"; }
-          for t in entry_and_menu person_form person_panel selection_keyboard drawing_mode family_edit history merge move free_text report exports_and_letter text_file other_language view_settings disease_entry release guide; do run tool-page/$t.js "$TOOL"; done
+          for t in entry_and_menu person_form person_panel selection_keyboard drawing_mode family_edit history merge move free_text report exports_and_letter text_file other_language view_settings theme disease_entry release guide; do run tool-page/$t.js "$TOOL"; done
           for t in questionnaire live bugs; do run patient-page/$t.js "$PATIENT"; done
           exit $failed
 

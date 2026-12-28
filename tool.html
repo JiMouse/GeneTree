@@ -15,7 +15,9 @@
 	<link rel="preload" href="package/vendor/jquery-ui/themes/cupertino/jquery-ui.css" as="style">
 	<link rel="preload" href="package/bootstrap.min.css" as="style">
 	<link rel="preload" href="package/font-awesome-4.7.0/css/font-awesome.min.css" as="style">
+	<link rel="preload" href="js/theme.js" as="script">
 	<link rel="preload" href="css/colours.css" as="style">
+	<link rel="preload" href="css/dark.css" as="style">
 	<link rel="preload" href="css/main.css" as="style">
 	<link rel="preload" href="css/drawing.css" as="style">
 	<link rel="preload" href="css/data-grid.css" as="style">
@@ -85,6 +87,9 @@
 	     'wasm-unsafe-eval' only lets the dictation run its speech model (WebAssembly, from GeneTree's
 	     own folder); it allows no other site and no inline script. -->
 	<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self'; object-src 'none'; form-action 'none'; base-uri 'self'">
+
+	<!-- light or dark colours: first, before anything is drawn -->
+	<script src="js/theme.js" data-default="light"></script>
 
 
 	<!-- libraries of the drawing and the page: jquery, bootstrap, font-awesome, d3 -->
@@ -168,6 +173,7 @@
 
 	<!-- main css -->
 	<link rel="stylesheet" type="text/css" href="css/colours.css">
+	<link rel="stylesheet" type="text/css" href="css/dark.css">
 	<link rel="stylesheet" type="text/css" href="css/main.css">
 	<link rel="stylesheet" type="text/css" href="css/drawing.css">
 
@@ -275,7 +281,7 @@
 									text-overflow: ellipsis;
 									height: 34px;
 									color: var(--text-page);
-									background-color: var(--bg-surface);
+									background-color: var(--bg-button);
 									border-color: var(--line-grey);
 									cursor: pointer !important;
 									border:1px solid var(--line-grey);
@@ -332,6 +338,13 @@
 									<label class="gt-view-item"><input type="checkbox" data-gt-view="pedigree"><span id="viewPedigree" class="lang"></span></label>
 									<label class="gt-view-item"><input type="checkbox" data-gt-view="story"><span id="viewStory" class="lang"></span></label>
 									<label class="gt-view-item"><input type="checkbox" data-gt-view="report"><span id="viewReport" class="lang"></span></label>
+									<div class="nm-section"><span id="viewThemeTitle" class="lang"></span></div>
+									<div class="nm-seg gt-view-theme" role="radiogroup" aria-labelledby="viewThemeTitle">
+										<label class="nm-seg-item"><input type="radio" name="gtTheme" value="light"><span id="viewThemeLight" class="lang"></span></label>
+										<label class="nm-seg-item"><input type="radio" name="gtTheme" value="dark"><span id="viewThemeDark" class="lang"></span></label>
+										<label class="nm-seg-item"><input type="radio" name="gtTheme" value="auto"><span id="viewThemeAuto" class="lang"></span></label>
+									</div>
+									<p class="gt-view-hint gt-view-theme-hint"><span id="viewThemeHint" class="lang"></span></p>
 									<div class="nm-section"><span id="viewModeTitle" class="lang"></span></div>
 									<label class="gt-view-item"><input type="checkbox" data-gt-diseases="myCheckOnco"><span id="viewOnco" class="lang"></span></label>
 									<label class="gt-view-item"><input type="checkbox" data-gt-diseases="myCheckHPO"><span id="viewHpo" class="lang"></span></label>

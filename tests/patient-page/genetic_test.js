@@ -219,7 +219,7 @@ const plain = s => s.replace(/\u00a0/g, ' ');
       const { ctx, page, errors } = await open('onco');
       await page.emulateMedia({ colorScheme: device });
       await page.waitForFunction(d => document.documentElement.dataset.theme === d, device);   // followed without a reload
-      const seen = () => page.evaluate(() => [document.documentElement.dataset.theme, getComputedStyle(document.body).backgroundColor, document.getElementById('ctTheme').getAttribute('aria-label').replace(/\u00a0/g, ' '), localStorage.getItem('genetic_test_theme')]);
+      const seen = () => page.evaluate(() => [document.documentElement.dataset.theme, getComputedStyle(document.body).backgroundColor, document.getElementById('ctTheme').getAttribute('aria-label').replace(/\u00a0/g, ' '), localStorage.getItem('genetree_theme')]);
       const WHITE = 'rgb(255, 255, 255)', NIGHT = 'rgb(14, 32, 49)', T = TEXT.fr.bar, name = t => T.theme + ' ' + T.themes[t];
       const auto = [device, device === 'dark' ? NIGHT : WHITE, name('auto'), null];
       assert.deepStrictEqual(await seen(), auto);
@@ -228,7 +228,7 @@ const plain = s => s.replace(/\u00a0/g, ' ');
       await page.reload({ waitUntil: 'networkidle' }); assert.deepStrictEqual(await seen(), ['dark', NIGHT, name('dark'), 'dark']);
       await page.emulateMedia({ media: 'print' }); assert.strictEqual((await seen())[1], WHITE);
       await page.emulateMedia({ media: 'screen' });
-      await page.click('#ctTheme'); assert.deepStrictEqual(await seen(), auto);
+      await page.click('#ctTheme'); assert.deepStrictEqual(await seen(), [...auto.slice(0, 3), 'auto']);   // kept too: another page may be light by default (js/theme.js)
       assert.ok(!errors.length, errors.join());
       await ctx.close();
     }

@@ -69,5 +69,5 @@
 }
 .dg-option { padding: 4px 10px; cursor: pointer; white-space: nowrap; }
 .dg-option:hover { background: var(--grid-list-hover); }
-.dg-option-active { background: var(--grid-active); color: var(--on-solid); }
-.dg-option-active:hover { background: var(--grid-active); }
+.dg-option-active { background: var(--grid-option-on); color: var(--on-solid); }
+.dg-option-active:hover { background: var(--grid-option-on); }
