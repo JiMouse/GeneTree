@@ -75,12 +75,18 @@
 		change(dataset, node, opts);
 		nameAdded(dataset, known, name);		// "Frère2", "Oncle pat"…, as the buttons of the table (js/main.js)
 		opts.dataset = dataset;
-		ptree.rebuild(opts);
+		redraw(opts);
 		$(document).trigger('fhChange', [opts]);
 		if (keepOpen) {
 			var g = findNode(opts, name);
 			if (g) { NodeMenu.open(opts, g.__data__, g); state.dx = moved.dx; state.dy = moved.dy; NodeMenu.reposition(); }
 		}
+	}
+
+	// drawn again; someone added outside the drawing area: the whole family fitted in it, unless the user placed it
+	function redraw(opts) {
+		ptree.rebuild(opts);
+		if (window.gtZoom && !gtZoom.userMoved && !opts.a4 && !gtZoom.fitsInView(opts)) gtZoom.fit(opts, 0, 1);
 	}
 
 	function findNode(opts, name) {
@@ -94,18 +100,31 @@
 	function addParents() {
 		apply(function (dataset, node) { family.addParents(dataset, node.name); }, true);
 	}
-	function addPartner() {
-		apply(function (dataset, node) { family.addPartner(dataset, node.name); }, true);
+	function addPartner(without) {
+		apply(function (dataset, node) {
+			var added = family.addPartner(dataset, node.name, without);
+			if (without) added[1].display_name = t('no_children_name');
+			chosen = {name: node.name, partner: added[0].name};		// the next child is with this partner
+		}, true);
+	}
+	// with whom is the next child, for someone who has had several partners: chosen in the card, or just added, else the first
+	var chosen = null;
+	function withPartner(dataset, name) {
+		var list = family.partnersOf(dataset, name);
+		return chosen && chosen.name === name && list.indexOf(chosen.partner) >= 0 ? chosen.partner : list[0];
 	}
 	function addSibling(sex, twin) {
-		apply(function (dataset, node) { family.addSibling(dataset, node.name, sex, false, twin); }, true);
+		apply(function (dataset, node) {
+			if (!family.realParents(dataset, node)) family.addParents(dataset, node.name);		// as the buttons of the table
+			family.addSibling(dataset, node.name, sex, false, twin);
+		}, true);
 	}
 	function addChild(sex) {
-		apply(function (dataset, node) { family.addChild(dataset, node.name, sex, 1); }, true);
+		apply(function (dataset, node) { family.addChild(dataset, node.name, sex, 1, undefined, withPartner(dataset, node.name)); }, true);
 	}
 	function addFetus(type, weeks) {
 		apply(function (dataset, node) {
-			var c = family.addChild(dataset, node.name, 'U', 1)[0];
+			var c = family.addChild(dataset, node.name, 'U', 1, undefined, withPartner(dataset, node.name))[0];
 			if (type === 'pregnancy') c.ongoing = true;
 			if (type === 'miscarriage') c.miscarriage = true;
 			if (type === 'ectopic') c.ectopic = true;
@@ -146,7 +165,7 @@
 		NodeMenu.close();
 		ptree.delete_person(opts, dataset, name, function (opts, dataset) {
 			opts.dataset = dataset;
-			ptree.rebuild(opts);
+			redraw(opts);
 			$(document).trigger('fhChange', [opts]);
 		});
 	}
@@ -208,15 +227,17 @@
 			return;
 		}
 		endLink();
-		// as the partner line of the drawing: a child of unknown sex ties the couple
-		var child = {name: family.makeId(dataset), sex: 'U', ongoing: true,
-			mother: from.sex === 'F' ? from.name : other.name,
-			father: from.sex === 'F' ? other.name : from.name};
+		// already a couple: nothing to add
+		if (family.partnersOf(dataset, from.name).indexOf(other.name) >= 0) return;
+		// tied by a "SansEnfant" row, which leaves with their first child: not a pregnancy, which the clinical history would tell
+		var child = family.noChildren(dataset, from.name, other.name);
+		child.display_name = t('no_children_name');
+		chosen = {name: from.name, partner: other.name};
 		var known = dataset.map(function (p) { return p.name; });
 		dataset.splice(family.idx(dataset, from.name) + 1, 0, child);
 		nameAdded(dataset, known, from.name);
 		opts.dataset = dataset;
-		ptree.rebuild(opts);
+		redraw(opts);
 		$(document).trigger('fhChange', [opts]);
 	};
 
@@ -299,7 +320,7 @@
 					var $ed = $('#node_properties');
 					if ($ed.hasClass('ui-dialog-content') && $ed.dialog('isOpen')) $ed.dialog('close');
 					opts.dataset = merged;
-					ptree.rebuild(opts);
+					redraw(opts);
 					$(document).trigger('fhChange', [opts]);
 				}}
 			]
@@ -360,16 +381,36 @@
 		// (js/family.js: the parents given by pedigreejs to a partner, noparents, are not his/her parents)
 		if (!family.realParents(dataset, p))
 			m.appendChild(button('nm-full', 'fa-level-up', t('nm_parents'), addParents));
-		var partners = family.partnersOf(dataset, p.name).length;
-		if (partners <= 1)
-			m.appendChild(button('nm-full', 'fa-user-plus', t('nm_partner'), addPartner));
+		var partners = family.partnersOf(dataset, p.name);
+		if (partners.length < 5) {
+			m.appendChild(button('nm-full', 'fa-user-plus', t('nm_partner'), function () { addPartner(false); }, t('nm_partner_title')));
+			m.appendChild(button('nm-full nm-nochild', 'fa-user-plus', t('nm_partner_nochild'), function () { addPartner(true); }, t('nm_partner_nochild_title')));
+		}
 
 		var hasParents = !!family.realParents(dataset, p);
-		if (hasParents) {
-			var sib = el('div', 'nm-row');
-			sib.appendChild(button('nm-m', 'fa-user-plus', t('nm_brother'), function () { addSibling('M'); }));
-			sib.appendChild(button('nm-f', 'fa-user-plus', t('nm_sister'), function () { addSibling('F'); }));
-			m.appendChild(sib);
+		// (someone without parents in the tree: they are added too, two empty symbols)
+		var sib = el('div', 'nm-row'), withThem = hasParents ? undefined : t('nm_sibling_parents');
+		sib.appendChild(button('nm-m', 'fa-user-plus', t('nm_brother'), function () { addSibling('M'); }, withThem));
+		sib.appendChild(button('nm-f', 'fa-user-plus', t('nm_sister'), function () { addSibling('F'); }, withThem));
+		m.appendChild(sib);
+		// several unions: with whom the son, the daughter or the pregnancy is
+		if (partners.length > 1) {
+			var unions = el('div', 'nm-choices nm-with'), now = withPartner(dataset, p.name);
+			unions.appendChild(el('span', 'nm-with-label', t('nm_with')));
+			partners.forEach(function (n) {
+				var q = family.get(dataset, n), b = button('nm-choice' + (n === now ? ' nm-on' : ''), null, q.display_name || q.civil_name || n, function () {
+					chosen = {name: p.name, partner: n};
+					$(unions).children('.nm-choice').removeClass('nm-on').attr('aria-pressed', 'false');
+					$(b).addClass('nm-on').attr('aria-pressed', 'true');
+				});
+				b.setAttribute('aria-pressed', n === now ? 'true' : 'false');
+				b.setAttribute('data-partner', n);
+				// which one on the drawing: outlined while the mouse is on the button
+				b.addEventListener('mouseenter', function () { $(findNode(opts, n)).addClass('nm-selected'); });
+				b.addEventListener('mouseleave', function () { $(findNode(opts, n)).removeClass('nm-selected'); });
+				unions.appendChild(b);
+			});
+			m.appendChild(unions);
 		}
 		var kids = el('div', 'nm-row');
 		kids.appendChild(button('nm-m', 'fa-user-plus', t('nm_son'), function () { addChild('M'); }));
@@ -388,11 +429,11 @@
 
 		var fetus = el('div', 'nm-sub');
 		var types = el('div', 'nm-choices');
-		var chosen = 'pregnancy';
+		var outcome = 'pregnancy';
 		[['pregnancy', 'nm_fetus_ongoing'], ['miscarriage', 'nm_fetus_fcs'], ['stillbirth', 'nm_fetus_mfiu'], ['termination', 'nm_fetus_img'], ['ectopic', 'nm_fetus_geu']]
 			.forEach(function (o) {
-				var b = button('nm-choice' + (o[0] === chosen ? ' nm-on' : ''), null, t(o[1]), function () {
-					chosen = o[0];
+				var b = button('nm-choice' + (o[0] === outcome ? ' nm-on' : ''), null, t(o[1]), function () {
+					outcome = o[0];
 					$(types).children().removeClass('nm-on');
 					$(b).addClass('nm-on');
 				});
@@ -405,7 +446,7 @@
 		weeks.addEventListener('click', function (e) { e.stopPropagation(); });
 		fetus.appendChild(weeks);
 		fetus.appendChild(button('nm-full nm-confirm', null, t('nm_fetus_add'), function () {
-			addFetus(chosen, parseInt(weeks.value, 10) || null);
+			addFetus(outcome, parseInt(weeks.value, 10) || null);
 		}));
 		m.appendChild(toggle('fa-circle-o', t('nm_fetus'), fetus, 'nm-fetus'));
 

@@ -216,13 +216,13 @@ if (url) (async () => {
     await page.waitForFunction(() => /\(HPO\)/.test(document.querySelector('#freeTextResult').textContent), null, { timeout: 30000 });
     expect(/Seizure \(HPO\)/.test(await page.textContent('#freeTextResult')), await page.textContent('#freeTextResult'));
   });
-  test('GeneTree, drawing: the comment cut into lines (3 at most, "…"), its HPO signs counted; the table keeps it whole', 'fr', async (page) => {
+  test('GeneTree, drawing: the comment cut into lines (4 at most, "…"), its HPO signs counted; the table keeps it whole', 'fr', async (page) => {
     const lines = () => page.evaluate(() => [...document.querySelectorAll('#pedigrees .ped_comment')].map(t => [...t.querySelectorAll('tspan')].map(x => x.textContent)));
     const long = 'suivie en neurologie depuis 2015 pour des céphalées, IRM normale en 2019, bilan ophtalmologique prévu au printemps prochain';
     await page.evaluate(c => { hot.setDataAtRowProp([[0, 'comment', c]]); }, long);
     await page.waitForTimeout(600);
     let l = (await lines())[0];
-    expect(l.length === 3 && l.every(x => x.length <= 26) && /…$/.test(l[2]) && l[0] === 'suivie en neurologie', JSON.stringify(l));
+    expect(l.length === 4 && l.every(x => x.length <= 15) && /…$/.test(l[3]) && l[0] === 'suivie en', JSON.stringify(l));
     expect((await data(page))[0].comment === long, 'the table keeps the comment');
     // the clinical letter of the HPO corpus: three signs in the columns, the others counted
     await page.fill('#freeText', fs.readFileSync(path.join(__dirname, 'hpo-corpus/01-neuro-consultation.txt'), 'utf8'));
@@ -232,9 +232,9 @@ if (url) (async () => {
     await page.waitForTimeout(800);
     const idx = (await data(page)).find(r => r.proband === true || r.proband === 'true');
     const n = (String(idx.comment).match(/\(HPO\)/g) || []).length;
-    // the count on a last line of its own, never cut; the rest of the comment on two lines
+    // the count on a last line of its own, never cut; the rest of the comment on three lines
     l = (await lines()).find(x => x.join(' ').includes('signes HPO'));
-    expect(n === 7 && l && l.length === 3 && l[2] === '+ 7 signes HPO' && /…$/.test(l[1]) && !/Hyperréflexie/.test(l.join(' ')), JSON.stringify([idx.comment, l]));
+    expect(n === 7 && l && l.length === 4 && l[3] === '+ 7 signes HPO' && /…$/.test(l[2]) && !/Hyperréflexie/.test(l.join(' ')), JSON.stringify([idx.comment, l]));
   });
   test('GeneTree: the catalogue not reachable: the text read as before, no sign, no error', 'fr', async (page) => {
     await page.route('**/data/phenotype-catalog.json', r => r.abort());
