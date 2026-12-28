@@ -140,4 +140,50 @@ test('12. a question left without an answer is not a "no": said in the file, not
   expect(!/n'a pas d'enfant/.test(text) && /Son père ne présente pas de pathologie cancéreuse/.test(text) && !/Sa mère ne présente pas/.test(text), text);
 });
 
+// the file for the doctor, and what is written on the drawing
+const fileAndDrawing = async page => {
+  await page.waitForTimeout(700);
+  const labels = await page.evaluate(() => [...document.querySelectorAll('#pedigree .ped_label')].map(t => t.textContent));
+  const [d] = await Promise.all([page.waitForEvent('download'), page.click('#exportPatientFile')]);
+  const file = JSON.parse(require('fs').readFileSync(await d.path(), 'utf8'));
+  return { labels, file, of: n => file.find(p => p.name === n) };
+};
+
+test('13. a date of birth that cannot be true: neither on the drawing nor in the age; as typed in the comment for the doctor', 'fr', async (page) => {
+  await page.evaluate(() => document.getElementById('index_id_sex_1').click());
+  await page.click('#dbirth'); await page.keyboard.type('09099990'); await page.keyboard.press('Tab');
+  let r = await fileAndDrawing(page);
+  expect(!r.labels.some(l => /9990|-\d/.test(l)), 'drawn: ' + r.labels.join(' | '));
+  expect(!r.of('1').dbirth && !r.of('1').yob && !r.of('1').age && /à vérifier, tel que saisi : date de naissance « 09\/09\/9990 »$/.test(r.of('1').comment), JSON.stringify(r.of('1')));
+  expect(await page.isVisible('#dbirth_msg') && await page.inputValue('#dbirth') === '09/09/9990', 'the field is not left as typed, with its message');
+  // corrected: as before (the harness is on 9 November 2026: 45 years old until the 10th)
+  await page.click('#dbirth'); await page.keyboard.press('Control+a'); await page.keyboard.press('Delete'); await page.keyboard.press('Home'); await page.keyboard.type('10111980'); await page.keyboard.press('Tab');
+  r = await fileAndDrawing(page);
+  expect(r.of('1').dbirth === '10/11/1980' && String(r.of('1').yob) === '1980' && r.of('1').age === 45 && !/à vérifier/.test(r.of('1').comment), JSON.stringify(r.of('1')));
+  expect(r.labels.includes('10/11/1980') && r.labels.some(l => /^45/.test(l)), 'drawn: ' + r.labels.join(' | '));
+});
+
+test('14. impossible ages, years and diagnoses of the relatives: the same; an answer only unlikely is kept', 'fr', async (page) => {
+  await page.evaluate(() => document.getElementById('index_id_sex_1').click());
+  await addRelatives(page, 'siblings', [{ sex: 'F', yob: '3000', age: 'abc', d1: 'cancer_sein', a1: '44' }, { sex: 'M', age: '250' }, { sex: 'F', yob: '1980', d1: 'cancer_ovaire', a1: '2050' },
+    { sex: 'F', yob: '1980', d1: 'cancer_sein', a1: '1970' }, { sex: 'F', age: '40', d1: 'cancer_sein', a1: '45' }]);
+  const { labels, file, of } = await fileAndDrawing(page), said = n => ((of(n).comment || '').match(/à vérifier, tel que saisi : (.*)$/) || [])[1];
+  expect(!labels.some(l => /abc|3000|250|2050|1970|: -|: 70/.test(l)), 'drawn: ' + labels.join(' | '));
+  expect(said('8') === 'âge « abc », année de naissance « 3000 »' && said('9') === 'âge « 250 »', JSON.stringify([of('8'), of('9')]));
+  expect(!of('8').age && !of('8').yob && of('8').cancer_sein_diagnosis_age === '44' && !of('9').age, 'the right answers kept, the others not: ' + JSON.stringify([of('8'), of('9')]));
+  expect(said('10') === 'âge ou année du diagnostic « 2050 » (cancer ovaire)' && 'cancer_ovaire_diagnosis_age' in of('10') && !of('10').cancer_ovaire_diagnosis_age && of('10').yob === 1980, JSON.stringify(of('10')));
+  expect(said('11') === 'âge ou année du diagnostic « 1970 » (cancer sein)' && !of('11').cancer_sein_diagnosis_age, JSON.stringify(of('11')));
+  expect(of('12').cancer_sein_diagnosis_age === '45' && of('12').age === 40 && !said('12'), 'a diagnosis above the age, for the tool to point out: ' + JSON.stringify(of('12')));
+  expect(!/to_check|3044|"Year1":(1970|2050)/.test(JSON.stringify(file)), 'a mark or a year left in the file: ' + JSON.stringify(file));
+});
+
+test("15. the patient's own diagnosis before the birth; the wording in English", 'eng', async (page) => {
+  await page.evaluate(() => document.getElementById('index_id_sex_1').click());
+  await page.click('#dbirth'); await page.keyboard.type('10111980'); await page.keyboard.press('Tab');
+  await openPanel(page, 'cancer'); await page.check('#cancer_Yes'); await page.waitForTimeout(300);
+  await editField(page, 'cancer', 0, 'Cancer', 'cancer_sein'); await editField(page, 'cancer', 0, 'Dx', '1975');
+  const { of } = await fileAndDrawing(page), p = of('1');
+  expect(/to check, as typed: age or year of diagnosis “1975” \(breast cancer\)$/.test(p.comment) && !p.breast_cancer_diagnosis_age && p.age === 45, JSON.stringify(p));
+});
+
 runTests(tests, url);

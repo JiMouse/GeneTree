@@ -4,7 +4,7 @@ The tests drive the patient interface (`docs/patient.html`) in a real browser, t
 
 ## 1. Bug tests (`bugs.js`)
 
-14 tests, one per fixed bug: no carry-over between groups of relatives, a cancer answered "no" is not sent, correct ages and years of diagnosis, clearing an age, text in an age field, clickable labels, relatives' names, the English wording, deceased relatives, no answer ticked in advance and the sex asked for before the file is made, "Je ne sais pas" and a cancer without its type said in the comment, a year of diagnosis without a year of birth, the answers kept when the page is loaded again and *Effacer mes réponses*.
+18 tests, one per fixed bug: no carry-over between groups of relatives, a cancer answered "no" is not sent, correct ages and years of diagnosis, clearing an age, text in an age field, clickable labels, relatives' names, the English wording, deceased relatives, no answer ticked in advance and the sex asked for before the file is made, "Je ne sais pas" and a cancer without its type said in the comment, a year of diagnosis without a year of birth, the answers kept when the page is loaded again and *Effacer mes réponses*. The last three: a date, an age, a year or a diagnosis that cannot be true is neither on the drawing nor in the file as an age or a year; the comment gives it to the doctor as typed.
 
 ## 2. Questionnaire (`questionnaire.js`)
 

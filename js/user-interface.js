@@ -68,6 +68,31 @@ $(document).ready(function(){
         return hasYob ? {age: v - y, year: v} : {age: v, year: v};       // no year of birth: the year as it is, the tool shows it
     };
 
+    // An answer that cannot be true (text, 250 years, a birth in 3000, a diagnosis before the birth) is not drawn and is not
+    // written as an age or a year in the file. It is not lost: 'to_check' keeps it as typed, and the file says it to the
+    // doctor in the comment (js/main_front.js, #exportPatientFile). An answer only unlikely, a mother 10 years older than
+    // her child, a diagnosis above the age, is kept: the tool points it out.
+    function impossibleAge(v) { var n = num(v); return n !== null && !(n >= 0 && n <= 120); }
+    function impossibleYear(v) { var n = num(v); return n !== null && !validYear(n); }
+    function impossibleDiagnosis(v, yob) {
+        var n = num(v), y = num(yob);
+        if (n === null || (n >= 0 && n <= 120)) return false;
+        return !validYear(n) || (validYear(y) && n < y);
+    }
+    function toCheck(r, label, value, about) {
+        var text = label.charAt(0).toLowerCase() + label.slice(1) + ' ' + L('ui_as_typed').replace('%V', function () { return String(value).trim(); }) + (about ? ' (' + about + ')' : '');
+        r.to_check = r.to_check ? r.to_check + ', ' + text : text;
+    }
+    function diseaseText(key) { return String(key).replace(/_/g, ' '); }
+
+    // the date of birth of the patient, for the pedigree: {date, day, month, year}, or {} (none), or {to_check} (impossible)
+    window.patientBirth = function () {
+        var v = $('#dbirth').val() || '', year = indexYob(), out = {};
+        if (year !== null) return {date: v, day: Number(v.slice(0, 2)), month: Number(v.slice(3, 5)), year: year};
+        if (/\d/.test(v)) toCheck(out, L('ui_dbirth'), v);
+        return out;
+    };
+
     // year of birth of the patient, from the date of birth (dd/mm/yyyy)
     function indexYob() {
         var m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec($('#dbirth').val() || '');
@@ -361,6 +386,14 @@ $(document).ready(function(){
     function untypedCancer(dx) { return L('ui_untyped_cancer') + (isEmpty(dx) ? '' : ' (' + String(dx).trim() + ')'); }
 
     function relativeForPedigree(r) {
+        if (impossibleAge(r.Age)) { toCheck(r, L(r.Deceased == '1' ? 'ui_f_age_death' : 'ui_f_age'), r.Age); r.Age = null; }
+        if (impossibleYear(r.Yob)) { toCheck(r, L('ui_f_yob'), r.Yob); r.Yob = null; }
+        ['1', '2'].forEach(function (k) {
+            // (without the cancer chosen, what was typed is in the comment already: untypedCancer)
+            if (r.K1 !== '1' || (k === '2' && r.K2 !== '1') || isEmpty(r['Disease' + k]) || !impossibleDiagnosis(r['Dx' + k], r.Yob)) return;
+            toCheck(r, L('ui_f_dx'), r['Dx' + k], diseaseText(r['Disease' + k]));
+            r['Dx' + k] = null;
+        });
         if (r.K1 === '1') {
             var d1 = diagnosisFrom(r.Dx1, r.Yob);
             if (d1.age !== undefined) r.Age1 = d1.age;
@@ -388,6 +421,7 @@ $(document).ready(function(){
         hotCancer.getSourceData().forEach(function (r) {
             if (isEmpty(r.Cancer)) { if (!isEmpty(r.Dx)) untyped = untypedCancer(r.Dx); return; }
             k++;
+            if (impossibleDiagnosis(r.Dx, iy)) { toCheck(out, L('ui_f_dx'), r.Dx, diseaseText(r.Cancer)); r.Dx = null; }
             var d = diagnosisFrom(r.Dx, iy);
             out['Disease' + k] = r.Cancer;
             out['Age' + k] = d.age !== undefined ? d.age : null;

@@ -716,6 +716,8 @@ var lang = {
     ui_unknown_cancer: "cancer : ne sait pas",
     ui_unanswered_cancer: "cancer : sans réponse",
     ui_unanswered_children: "enfants : sans réponse",
+    ui_to_check: "à vérifier, tel que saisi :",
+    ui_as_typed: "« %V »",
     ui_unknown_siblings: "frères et sœurs : ne sait pas",
     ui_clear: "Effacer mes réponses",
     ui_clear_confirm: "Toutes vos réponses seront effacées. Continuer ?",
