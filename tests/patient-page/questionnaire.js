@@ -289,6 +289,40 @@ test('half-brothers and half-sisters: the children of one other partner of the f
   expect(!p.some(r => 'Parents' in r), 'the answer is in the file');
 });
 
+test('before one year: "3 mois" typed as an age, or 0 then what is more precise; in the comment for the doctor', 'fr', async (page) => {
+  await page.click('label[for=consultation_general]'); await page.click('label[for=index_id_sex_1]');
+  await page.check('#cancer_Yes'); await page.locator('#hotCancer [id$="-r0-Cancer"]').click(); await page.waitForTimeout(300); await page.locator('#cancerList2 input[value="épilepsie"]').click();
+  await page.locator('#hotCancer [id$="-r0-Dx"]').fill('3 mois'); await page.keyboard.press('Tab');
+  await addRelatives(page, 'siblings', [{ sex: 'M', dead: true, yob: '2023' }, { sex: 'F', age: '18 mois' }, { sex: 'F', age: '7' }]);
+  const box = '#hotSiblings [data-row="0"]', label = () => page.locator(`${box} [data-prop=Age] .pt-label`).innerText();
+  expect(await label() === 'Âge au décès (0 avant 1 an)' && !await visible(page, `${box} [data-prop=AgeP]`), await label());
+  await editField(page, 'siblings', 0, 'Age', '0'); expect(await visible(page, `${box} [data-prop=AgeP]`), 'nothing to be more precise');
+  await editField(page, 'siblings', 0, 'AgeP', '2');                     // a number alone: months
+  const said = (await pedigree(page)), by = n => said.find(r => r.Name === n);
+  expect(!await page.evaluate(() => [...document.querySelectorAll('.pt-msg')].some(m => m.textContent)), 'an age in months refused');
+  expect(String(said[0].Age1) === '0' && said[0].comment === 'début à 3 mois', JSON.stringify(said[0]));
+  expect(by('Frère 1').Age === 0 && /décès à 2 mois/.test(by('Frère 1').comment), JSON.stringify(by('Frère 1')));
+  expect(by('Sœur 1').Age === 1 && by('Sœur 1').Yob === 2025 && /âge : 18 mois/.test(by('Sœur 1').comment), JSON.stringify(by('Sœur 1')));
+  expect(!said.some(r => 'AgeP' in r || 'Dx1P' in r), 'the answer as typed is in the file');
+  await editField(page, 'siblings', 0, 'Age', '4');
+  expect(!await visible(page, `${box} [data-prop=AgeP]`) && !/mois/.test((await pedigree(page)).find(r => r.Name === 'Frère 1').comment || ''), 'months kept beside 4 years');
+});
+
+test('general genetics: an ongoing pregnancy, the miscarriages of the parents; the pregnancy of the mother for a child only', 'fr', async (page) => {
+  expect(!await page.isVisible('#pregnancy_div'), 'asked for a cancer consultation');
+  await page.click('label[for=consultation_general]'); await page.click('label[for=index_id_sex_1]');
+  await openPanel(page, 'children'); await page.click('label[for=pregnancy_Yes]'); await page.fill('#pregnancy_input', '13'); await page.keyboard.press('Tab');
+  await openPanel(page, 'siblings'); expect(!await page.isVisible('#parentPregnancy_div'), 'asked of an adult');
+  await page.fill('#parentLosses_input', '1'); await page.keyboard.press('Tab');
+  let p = await pedigree(page), g = p.find(r => r.Option === 'Grossesse'), lost = p.filter(r => r.Option === 'FCS');
+  expect(g && g.MothID == 1 && g.comment === '13 SA' && p.some(r => r.IndivID === g.FathID && r.Sex === 'M'), JSON.stringify(g));
+  expect(lost.length === 1 && lost[0].FathID === '2' && lost[0].MothID === '3', JSON.stringify(lost));
+  await openPanel(page, 'cancer'); await page.click('#dbirth'); await page.waitForTimeout(200); await page.keyboard.type('02032024'); await page.keyboard.press('Tab');
+  await openPanel(page, 'siblings'); await page.click('label[for=parentPregnancy_Yes]'); await page.fill('#parentPregnancy_input', '20'); await page.keyboard.press('Tab');
+  p = await pedigree(page); expect(p.some(r => r.Option === 'Grossesse' && r.MothID === '3' && r.comment === '20 SA'), JSON.stringify(p.filter(r => r.Option)));
+  expect(await page.evaluate(() => [...document.querySelectorAll('.pregnancy-mark')].length) === 2, 'the pregnancies are not marked on the drawing');
+});
+
 test('"Suite : …" opens the next part', 'fr', async (page) => {
   await page.locator('.pq-next:visible').click(); await page.waitForTimeout(900);
   const open = await page.evaluate(() => [...document.querySelectorAll('#accordion .panel-collapse.in')].map(e => e.id).join());

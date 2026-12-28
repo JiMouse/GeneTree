@@ -403,7 +403,7 @@
 		var now = new Date().getFullYear();
 		people.filter(function(d) {
 			var p = d.data;
-			return opts.pregnancy_mark !== false && !p.exclude && p.status != 1 && !(parseFloat(p.age) > 0) && !(parseInt(p.yob, 10) < now) &&
+			return (opts.pregnancy_mark !== false || p.ongoing === true) && !p.exclude && p.status != 1 && !(parseFloat(p.age) > 0) && !(parseInt(p.yob, 10) < now) &&
 				family.isPregnancy(opts.dataset, p) && !family.childrenOf(opts.dataset, p.name).length;
 		}).append('text').attr('class', 'pregnancy-mark')
 			.attr('text-anchor', 'middle')
