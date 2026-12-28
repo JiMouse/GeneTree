@@ -89,6 +89,52 @@ unit('clinical history: a father and his daughter', () => {
   expect(f.includes('Ses parents sont apparentés (père et fille).') && f.some(l => /une sœur de père \(mère du cas index\)/.test(l)) && f.some(l => /un frère de père \(le cas index\)/.test(l)), f.join('\n'));
   expect(story(eng, ds).includes('His parents are related (father and daughter).'), story(eng, ds).join('\n'));
 });
+unit('clinical history: the affected family of the partner, which no other line told', () => {
+  // 20 the partner: his father a carrier, his brother and his nephew with cystic fibrosis, a half-sister, a son of another union
+  const ds = base(P(20, 'M', 30, 31), P(21, 'M', 20, 1), P(30, 'M', 0, 0, { carrier: true }), P(31, 'F'), P(32, 'M', 30, 31, { status: '1', age: '24', 'mucoviscidose_diagnosis_age': '0' }),
+    P(33, 'F', 30, 31), P(34, 'M'), P(35, 'M', 34, 33, { age: '6', 'mucoviscidose_diagnosis_age': '' }), P(36, 'F', 30, 37, { comment: 'test négatif' }), P(37, 'F'), P(38, 'F'), P(39, 'M', 20, 38, { status: '1', age: '12', comment: 'mort subite' }));
+  same(story(fr, ds).filter(l => /conjoint/.test(l)).join('|'), ['Le père de son conjoint est porteur.', 'Un fils de son conjoint (autre union) est décédé à 12 ans (mort subite).',
+    'Un frère de son conjoint est décédé à 24 ans. Il avait présenté une mucoviscidose diagnostiquée avant 1 an.', 'Une sœur de père de son conjoint : test négatif.', 'Un neveu de son conjoint est âgé de 6 ans. Il présente une mucoviscidose.'].join('|'));
+  same(story(eng, ds).filter(l => /partner/.test(l)).length, 5);
+  expect(story(eng, ds).includes('The father of her partner is a carrier.'), story(eng, ds).join('\n'));
+  // related partners: the family they share is not told twice
+  const cousins = base(P(21, 'M', 8, 1)); cousins.find(p => p.name === '6')['mucoviscidose_diagnosis_age'] = '';
+  expect(!story(fr, cousins).some(l => /(?:père|oncle) .*de son conjoint/.test(l)), story(fr, cousins).join('\n'));
+});
+unit('clinical history: carriers, adoption, gamete donors, from the boxes of the sheet', () => {
+  const ds = base(P(9, 'M', 2, 3, { adopted_in: true, age: '2' }), P(10, 'M', 2, 3, { adopted_out: true }));
+  Object.assign(ds[0], { carrier: true, copy_number: 'het' }); Object.assign(ds[1], { donor_type: 'sperm' }); Object.assign(ds[2], { carrier: true, comment: 'conductrice DMD' }); Object.assign(ds[4], { obligate: true });
+  const f = story(fr, ds), e = story(eng, ds);
+  expect(/ Elle est porteuse à l'état hétérozygote\.$/.test(f[0]) && /un frère \(2 ans, adopté\), un frère \(confié à l'adoption\)/.test(f[1]), f.join('\n'));
+  expect(f.some(l => /^Son père .* Il est donneur de sperme\./.test(l)) && f.includes('Sa grand-mère paternelle est porteuse obligatoire.'), f.join('\n'));
+  expect(!/Elle est porteuse/.test(f.find(l => /^Sa mère/.test(l))), 'a carrier told twice: ' + f.join('\n'));
+  expect(/ She is a carrier \(heterozygous\)\.$/.test(e[0]) && e.some(l => /He is the sperm donor\./.test(l)) && e.includes('Her paternal grandmother is an obligate carrier.'), e.join('\n'));
+});
+unit('clinical history: two brothers married to two sisters: their child told once; double first cousins; twins of the family', () => {
+  const ds = [P(1, 'M', 2, 3, { proband: true }), P(2, 'M', 4, 5), P(3, 'F', 6, 7), P(4, 'M', 10, 11), P(5, 'F', 12, 13), P(6, 'M', 10, 11), P(7, 'F', 12, 13), P(10, 'M'), P(11, 'F'), P(12, 'M'), P(13, 'F'),
+    P(20, 'M', 4, 5), P(21, 'F', 6, 7), P(22, 'F', 20, 21, { age: '1', 'surdité_diagnosis_age': '0' }), P(23, 'M', 2, 3, { mztwin: '1' }), P(24, 'M', 2, 3, { mztwin: '1' })];
+  const f = story(fr, ds);
+  expect(f.includes('Ses parents sont apparentés (doubles cousins germains).') && story(eng, ds).includes('His parents are related (double first cousins).'), f.join('\n'));
+  same(f.join(' ').split('surdité').length - 1, 1); expect(/une fille \(déjà citée\)/.test(f.join(' ')) && /a daughter \(already mentioned\)/.test(story(eng, ds).join(' ')), f.join('\n'));
+  same(f[1], "Il est issu d'une fratrie de trois enfants : un frère (jumeau monozygote), un frère (jumeau monozygote).");
+});
+unit('clinical history: a disease found before one year is not said to be the cause of a death before one year, unless written', () => {
+  const ds = base(P(9, 'M', 2, 3, { status: '1', age: '0', 'épilepsie_diagnosis_age': '0' }));
+  expect(/un frère décédé avant 1 an, ayant présenté une épilepsie/.test(story(fr, ds)[1]) && /died before the age of 1, with a history of épilepsie/.test(story(eng, ds).join(' ')), story(fr, ds)[1] + story(eng, ds).join(' '));
+  ds[8].death_cause = 'épilepsie'; expect(/décédé avant 1 an d'une épilepsie/.test(story(fr, ds)[1]), story(fr, ds)[1]);
+});
+unit('clinical history: a parent of whom only a comment is known: a sentence, not a name and brackets', () => {
+  const ds = base(); ds[1].comment = 'maladie : sans réponse'; ds[2].comment = 'maladie : ne sait pas'; ds[2].age = '60';
+  const f = story(fr, ds), e = story(eng, ds.map(p => p.name === '2' ? Object.assign({}, p, { comment: 'disease: not answered' }) : p));
+  expect(f.some(l => /^Son père : maladie, sans réponse\. Il est issu/.test(l)) && f.includes('Sa mère est âgée de 60 ans (maladie : ne sait pas).') && e.some(l => /^Her father: disease, not answered\./.test(l)), f.concat(e).join('\n'));
+});
+unit('clinical history: the term and the reason of a termination or a stillbirth', () => {
+  const ds = base(P(20, 'M'), P(21, 'M', 20, 1), P(22, 'U', 20, 1, { termination: true, comment: '23 SA, trisomie 21', 'trisomie 21_diagnosis_age': '' }), P(23, 'U', 20, 1, { miscarriage: true }), P(24, 'U', 20, 1, { miscarriage: true, comment: '9 SA' }),
+    P(25, 'U', 2, 3, { stillbirth: true, comment: '32 SA' }));
+  same(story(fr, ds)[1], 'Ses parents ont eu 1 MFIU (32 SA).');
+  same(story(fr, ds)[2], 'Elle a un fils, 2 fausses-couches (dont 1 : 9 SA), 1 IMG (23 SA, trisomie 21).');
+  expect(/one termination \(23 SA, trisomie 21\)/.test(story(eng, ds).join(' ')) && /one stillbirth \(32 SA\)/.test(story(eng, ds).join(' ')), story(eng, ds).join('\n'));
+});
 const L = require(path.join(ROOT, 'js/layout.js'));
 unit('drawing: a parent and a child with a child together, on two generations; nobody where their line comes down', () => {
   const father = L.compute([P(1, 'M', 2, 3, { proband: true }), P(2, 'M'), P(3, 'F', 2, 4), P(4, 'F'), P(5, 'F', 2, 4, { yob: '1990' })]);
@@ -138,7 +184,7 @@ if (!url) { console.log(failed ? failed + ' failed' : 'all passed'); process.exi
   });
 
   await test('two unions: the partner of the next child chosen in the menu', async (page) => {
-    await click(page, '1'); await menu(page, 'Ajouter un conjoint'); await menu(page, 'Conjoint sans enfant');
+    await click(page, '1'); await menu(page, 'Conjoint et un enfant'); await menu(page, 'Conjoint sans enfant');
     const partners = await page.evaluate(() => $('#node_menu .nm-with .nm-choice').map(function () { return $(this).attr('data-partner') + ($(this).hasClass('nm-on') ? '*' : ''); }).get());
     const last = (await rows(page)).find(x => x.option === 'SansEnfant').father;
     expect(partners.length === 2 && partners.includes(last + '*'), 'the last one added is not chosen: ' + partners);
@@ -180,6 +226,20 @@ if (!url) { console.log(failed ? failed + ' failed' : 'all passed'); process.exi
     await page.waitForTimeout(600);
     const said = await page.innerText('#syncProblem');
     expect(/est son propre ascendant/.test(said) && !/stack|null/.test(said), said);
+  });
+
+  await test("the partner's family, entered with the mouse: named after the partner in the table, an ill brother told in the clinical history", async (page) => {
+    await click(page, '1'); await menu(page, 'Conjoint et un enfant'); await page.keyboard.press('Escape');
+    const partner = (await rows(page)).find(r => r.name === 'Conjoint(e)').id;
+    await click(page, partner); await menu(page, 'Frère'); await page.keyboard.press('Escape'); await page.waitForTimeout(400);
+    let r = await rows(page); const names = r.map(x => x.name);
+    expect(['Père-Conjoint(e)', 'Mère-Conjoint(e)', 'Frère-Conjoint(e)'].every(n => names.includes(n)), names.join());
+    const at = r.findIndex(x => x.name === 'Frère-Conjoint(e)');
+    await page.evaluate(i => { hot.setDataAtRowProp(i, 'Disease1', 'mucoviscidose'); }, at); await page.waitForTimeout(700);
+    expect(/Un frère de son conjoint présente une mucoviscidose\./.test(await told(page)), await told(page));
+    expect(await page.evaluate(() => isDefaultName('Frère-Conjoint(e)', {}) && isDefaultName('Mère-Conjoint(e)', {}) && !isDefaultName('Marie-Claude', {})), 'a default name shown on the drawing');
+    await page.evaluate(() => document.getElementById('barLanguage').click()); await page.waitForTimeout(900);
+    r = await rows(page); expect(r.some(x => x.name === 'Brother-Partner'), r.map(x => x.name).join());
   });
 
   await test('the mode HPO kept after a reload; PED and Phenopacket in view, BOADICEA and CanRisk in the menu', async (page) => {

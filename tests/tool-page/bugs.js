@@ -1160,7 +1160,7 @@ test('34. floating menu: son, daughter, brother, sister, partner, twin added; th
   expect(twin && me.dztwin && twin.dztwin === me.dztwin && twin.sex === 'F', 'twin: ' + JSON.stringify([me.dztwin, twin]));
 
   const n = ds.length;
-  await menuButton(page, 'Ajouter un conjoint');
+  await menuButton(page, 'Conjoint et un enfant');
   ds = await family(page);
   expect(ds.length === n + 2 && ds.some(p => p.noparents && p.sex === 'M' && !ds0.some(q => q.name === p.name)), 'partner: ' + (ds.length - n) + ' added');
 
