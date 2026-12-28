@@ -91,10 +91,10 @@ test('unknown sex, not a pregnancy: brothers, sisters and children counted and t
 test('the cause of a death: only when it is written, or found at the age of death', () => {
   const father = (t, p) => lines(t, family({ 2: Object.assign({ status: '1' }, p) }))[4].replace(/ (Il était enfant unique|He was an only child)\./, '');
   same(father(fr, { age: '86', yob: '1930', polypes_diagnosis_age: '50' }), 'Son père, né en 1930, est décédé à 86 ans. Il avait présenté des polypes en 1980, à 50 ans.');
-  same(father(fr, { age: '80', infarctus_diagnosis_age: '80', cancer_prostate_diagnosis_age: '70' }), "Son père est décédé à 80 ans d'un infarctus diagnostiqué à 80 ans. Il avait présenté un cancer de la prostate à 70 ans.");
+  same(father(fr, { age: '80', infarctus_diagnosis_age: '80', cancer_prostate_diagnosis_age: '70' }), "Son père est décédé à 80 ans d'un infarctus. Il avait présenté un cancer de la prostate à 70 ans.");
   same(father(fr, { ...K(''), death_cause: 'cancer_colon' }), "Son père est décédé d'un cancer du côlon.");
   same(father(fr, { age: '50', ...K('48'), death_cause: 'cancer_colon', comment: 'non opéré' }), "Son père est décédé à 50 ans d'un cancer du côlon diagnostiqué à 48 ans (non opéré).");
-  same(father(eng, { age: '80', stroke_diagnosis_age: '80', prostate_cancer_diagnosis_age: '70' }), 'Her father died at the age of 80 of stroke diagnosed at the age of 80. He had a history of prostate cancer diagnosed at the age of 70.');
+  same(father(eng, { age: '80', stroke_diagnosis_age: '80', prostate_cancer_diagnosis_age: '70' }), 'Her father died at the age of 80 of stroke. He had a history of prostate cancer diagnosed at the age of 70.');
   same(lines(fr, family({}, P(20, 'F', 2, 3, { status: '1', age: '57', yob: '1963', ...K('54') })))[1], "Elle est issue d'une fratrie de deux enfants : une sœur née en 1963, décédée à 57 ans, ayant présenté un cancer du côlon en 2017, à 54 ans.");
 });
 test('parents who are related (a loop in the family): each told once', () => {
@@ -114,10 +114,14 @@ test('French: a cancer or an accident in the past, another disease in the presen
 test('without the mode Onco: "pathologie notable", "notable medical history"', () => {
   const box = { checked: false }, told = (t) => { const was = t.document; t.document = { getElementById: () => box }; try { return lines(t, family({ 4: { age: '80' } })); } finally { t.document = was; } };
   const f = told(fr), e = told(eng);
-  same([f[0].replace(/.*familiale\. /, ''), f[4], f[5], f[6]], ['Elle ne présente pas, au jour de la consultation, de pathologie notable.', 'Son père ne présente pas de pathologie notable. Il est enfant unique.',
+  same([f[0].replace(/.*consultation de génétique\. /, ''), f[4], f[5], f[6]], ['Elle ne présente pas, au jour de la consultation, de pathologie notable.', 'Son père ne présente pas de pathologie notable. Il est enfant unique.',
     'Sa mère ne présente pas de pathologie notable. Elle est enfant unique.', 'Son grand-père paternel est âgé de 80 ans.']);
-  same([e[0].replace(/.*predisposition\. /, ''), e[4]], ['On the day of the consultation, she had no notable medical history.', 'Her father has no notable medical history. He is an only child.']);
+  same([e[0].replace(/.*genetic consultation\. /, ''), e[4]], ['On the day of the consultation, she had no notable medical history.', 'Her father has no notable medical history. He is an only child.']);
+  // the mode Onco, but the diseases of the family are not cancers: not "pathologie cancéreuse"
   box.checked = true;
+  const hd = (t, more) => { const was = t.document; t.document = { getElementById: () => box }; try { return lines(t, family({ 2: Object.assign({ 'maladie de Huntington_diagnosis_age': '45' }, more) })); } finally { t.document = was; } };
+  same(hd(fr)[0], 'Madame se présente en consultation de génétique. Elle ne présente pas, au jour de la consultation, de pathologie notable.');
+  same(hd(fr, K('50'))[0], "Madame se présente en consultation de génétique pour évaluation d'une éventuelle prédisposition familiale. Elle ne présente pas, au jour de la consultation, de pathologie cancéreuse.");
   same(told(fr)[4], 'Son père ne présente pas de pathologie cancéreuse. Il est enfant unique.');
 });
 
