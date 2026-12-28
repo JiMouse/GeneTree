@@ -1,6 +1,6 @@
 # Résultats du corpus texte libre
 
-`js/text-family.js` du 2026-12-28. 321/321 textes justes · personnes 2386/2386 (100 %) · détails 2966/2966 (100 %) · en trop 0 · signalés 87/87.
+`js/text-family.js` du 2026-12-28. 339/339 textes justes · personnes 2499/2499 (100 %) · détails 3126/3126 (100 %) · en trop 0 · signalés 97/97.
 
 | Texte | | Personnes | Détails | En trop | Signalés |
 |---|---|---|---|---|---|
@@ -235,17 +235,17 @@
 | 30-petits-enfants-ambigu | OK | 4/4 | 0/0 | 0 | 1/1 |
 | 300-histologie-abregee | OK | 15/15 | 16/16 | 0 |  |
 | 301-huntington-test-presymptomatique | OK | 8/8 | 10/10 | 0 |  |
-| 302-x-fragile-garcon-adresse | OK | 7/7 | 11/11 | 0 |  |
+| 302-x-fragile-garcon-adresse | OK | 7/7 | 12/12 | 0 |  |
 | 303-duchenne-conductrice | OK | 10/10 | 11/11 | 0 |  |
 | 304-cardiomyopathie-variant | OK | 8/8 | 14/14 | 0 |  |
 | 305-fausses-couches-translocation | OK | 10/10 | 4/4 | 0 | 1/1 |
 | 306-clarte-nucale-pere-du-foetus | OK | 6/6 | 8/8 | 0 |  |
 | 307-steinert | OK | 7/7 | 8/8 | 0 |  |
-| 308-surdite-jumelles | OK | 3/3 | 6/6 | 0 | 3/3 |
-| 309-marfan-adolescente | OK | 7/7 | 8/8 | 0 |  |
+| 308-surdite-jumelles | OK | 3/3 | 7/7 | 0 | 3/3 |
+| 309-marfan-adolescente | OK | 7/7 | 9/9 | 0 |  |
 | 31-unions-du-cas-index | OK | 5/5 | 6/6 | 0 |  |
 | 310-nf1-enfant | OK | 5/5 | 7/7 | 0 |  |
-| 311-retard-prenom-seul | OK | 12/12 | 11/11 | 0 | 1/1 |
+| 311-retard-prenom-seul | OK | 12/12 | 12/12 | 0 | 1/1 |
 | 312-steinert-notes-abregees | OK | 7/7 | 10/10 | 0 |  |
 | 313-amyotrophie-couple-enceinte | OK | 6/6 | 10/10 | 0 | 1/1 |
 | 314-hemophilie-transmission | OK | 7/7 | 6/6 | 0 |  |
@@ -258,8 +258,26 @@
 | 320-mucoviscidose-depistage | OK | 3/3 | 4/4 | 0 | 1/1 |
 | 321-l-une-l-autre-et-organe-seul | OK | 15/15 | 14/14 | 0 |  |
 | 322-porteuse-et-neveu | OK | 9/9 | 16/16 | 0 |  |
+| 323-duchenne-conductrice-enceinte | OK | 11/11 | 13/13 | 0 |  |
+| 324-enfant-prenom-cousins-germains | OK | 7/7 | 10/10 | 0 | 1/1 |
+| 325-couple-translocation-frere-de-monsieur | OK | 7/7 | 5/5 | 0 | 1/1 |
+| 326-di-legere-famille-recomposee | OK | 10/10 | 13/13 | 0 |  |
+| 327-huntington-frere-non-porteur | OK | 10/10 | 13/13 | 0 | 1/1 |
+| 328-nouveau-ne-jumeau-monochorial | OK | 5/5 | 9/9 | 0 |  |
+| 329-don-de-sperme-deux-meres | OK | 3/3 | 7/7 | 0 | 1/1 |
 | 33-fautes-de-frappe | OK | 3/3 | 3/3 | 0 |  |
+| 330-cardiomyopathie-mort-subite | OK | 10/10 | 13/13 | 0 |  |
+| 331-melas-transmission-maternelle | OK | 9/9 | 11/11 | 0 |  |
+| 332-couple-mucoviscidose-soeur-de-monsieur | OK | 3/3 | 4/4 | 0 | 1/1 |
+| 333-x-fragile-telegraphique | OK | 6/6 | 14/14 | 0 |  |
+| 334-adoptee-premiere-union | OK | 4/4 | 3/3 | 0 | 1/1 |
+| 335-petite-lina-surdite | OK | 6/6 | 8/8 | 0 |  |
+| 336-couple-sma-porteurs | OK | 1/1 | 2/2 | 0 | 2/2 |
+| 337-garcon-tdah-notes | OK | 9/9 | 11/11 | 0 |  |
+| 338-brugada-famille | OK | 4/4 | 9/9 | 0 | 1/1 |
+| 339-nourrisson-fiv-jumelles | OK | 6/6 | 8/8 | 0 |  |
 | 34-anglais-abrege | OK | 6/6 | 5/5 | 0 |  |
+| 340-monsieur-et-madame-ensemble | OK | 2/2 | 3/3 | 0 | 1/1 |
 | 35-maladies-rares | OK | 3/3 | 4/4 | 0 |  |
 | 36-annees-seules | OK | 2/2 | 4/4 | 0 |  |
 | 37-grande-famille | OK | 23/23 | 18/18 | 0 |  |

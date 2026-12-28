@@ -236,6 +236,19 @@ if (url) (async () => {
     l = (await lines()).find(x => x.join(' ').includes('signes HPO'));
     expect(n === 7 && l && l.length === 4 && l[3] === '+ 7 signes HPO' && /…$/.test(l[2]) && !/Hyperréflexie/.test(l.join(' ')), JSON.stringify([idx.comment, l]));
   });
+  test('GeneTree: a sign read in the name of a disease told once in the clinical history; the sign of someone not placed is not the index case\'s', 'fr', async (page) => {
+    const read = async (text) => {
+      await page.fill('#freeText', text);
+      await page.click('#freeTextAnalyse');
+      await page.waitForFunction(() => /\(HPO\)/.test(document.querySelector('#freeTextResult').textContent) && !document.querySelector('.freeTextHpoWait'), null, { timeout: 30000 });
+      await page.click('#freeTextApply');
+      await page.waitForTimeout(800);
+      return page.evaluate(() => document.getElementById('story').innerText);
+    };
+    const story = await read("Enfant de 4 ans, vu pour une surdité bilatérale. Il a un frère épileptique. Son premier enfant, issu d'une première union, a une fente palatine.");
+    expect(/surdité bilatérale/.test(story) && !/hypoacousie/i.test(story), story);
+    expect(/présentant une épilepsie/.test(story) && !/épileptique|fente/.test(story), story);
+  });
   test('GeneTree: the catalogue not reachable: the text read as before, no sign, no error', 'fr', async (page) => {
     await page.route('**/data/phenotype-catalog.json', r => r.abort());
     await page.evaluate(() => console.warn = () => {});
