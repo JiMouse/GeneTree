@@ -301,7 +301,9 @@
 	// a disease and its age at diagnosis, "ca. sein: 40"; the name alone when the age is not given
 	function disease_text_of(type, age) {
 		var a = (age === undefined || age === null ? '' : String(age).trim());
-		return disease_label(type) + (a === '' ? '' : ': ' + a);
+		// found before one year: "mucoviscidose: < 1 an", as the age under the symbol
+		var La = (typeof lang !== 'undefined' && lang) || {};
+		return disease_label(type) + (a === '' ? '' : ': ' + (a === '0' ? '< 1 ' + (La.age_unit_one || 'an') : a));
 	}
 	// the fill of a disease: its colour, or the pattern drawn for it ("Motifs")
 	function fill_of(colour) {
@@ -346,18 +348,50 @@
 	// cover the text of the person beside; the printed page (compact) finds the spacing its labels need
 	function disease_lines(opts, text) {
 		if(!roomy(opts) || !opts.name_below || !opts.disease_wrap || (/^ca\. /.test(text) && text.length < 18)) return [text];	// "ca. prostate: 66": one line
-		return wrap_name(text, opts.disease_wrap);
+		// ("< 1 an" on one line)
+		return wrap_name(text.replace(/< 1 (?=\S+$)/, '<\ue0001\ue000'), opts.disease_wrap).map(function(l) { return l.replace(/\ue000/g, ' '); });
 	}
-	// the texts under a symbol, in lines, before they are drawn: for the distance between two generations
-	function lines_under(opts, p) {
-		var n = (opts.hide_names ? 0 : wrap_name(p.display_name, opts.name_wrap).length);
-		(opts.labels || []).forEach(function(label) { if(label !== 'comment' && label !== 'civil_name' && detail_text(p, label)) n++; });
-		(opts.diseases || []).forEach(function(dis) { var k = dis.type + '_diagnosis_age'; if(k in p) n += disease_lines(opts, disease_text_of(dis.type, p[k])).length; });
+	// the texts under a symbol, in lines, before they are drawn: for the distance between two generations, and between
+	// two people side by side
+	// as_drawn: without the default names that are hidden, with the name of the person's sheet
+	function lines_under(opts, p, as_drawn) {
+		var hidden = opts.hide_names || (as_drawn && opts.hide_default_names && typeof isDefaultName === 'function' && isDefaultName(p.display_name, {IndivID: p.name}));
+		var out = (hidden ? [] : wrap_name(p.display_name, opts.name_wrap));
+		(opts.labels || []).forEach(function(label) {
+			var text = (label !== 'comment' && (label !== 'civil_name' || (as_drawn && !opts.hide_names)) ? detail_text(p, label) : '');
+			if(text) out.push(String(text));
+		});
+		(opts.diseases || []).forEach(function(dis) { var k = dis.type + '_diagnosis_age'; if(k in p) out = out.concat(disease_lines(opts, disease_text_of(dis.type, p[k]))); });
 		if(opts.show_comments !== false && (opts.labels || []).indexOf('comment') >= 0) {
 			var parts = comment_parts(p);
-			n += (parts.text ? comment_lines(parts.text, opts.comment_wrap, opts.comment_lines).length : 0) + (parts.hpo ? 1 : 0);
+			if(parts.text) out = out.concat(comment_lines(parts.text, opts.comment_wrap, opts.comment_lines));
+			if(parts.hpo) out.push(parts.hpo);
 		}
-		return n;
+		return out;
+	}
+	// the width of a text under a symbol, before it is drawn
+	var measure = null;
+	function text_width(opts, text) {
+		if(!measure) measure = document.createElement('canvas').getContext('2d');
+		if(!measure) return 0;
+		measure.font = (opts.font_weight || 'normal') + ' ' + parseFloat(text_px(opts.font_size)) + 'px ' + opts.font_family;
+		return measure.measureText(text).width;
+	}
+	// How much wider the drawing must be (1: as it is; MOST_WIDER at most) for the texts of two people side by side not to
+	// touch: "conductrice DMD" beside "myopathie de Duchenne". rows: {generation: [{x, lines}]}, x in the drawing
+	var MOST_WIDER = 1.3;
+	function wider_for_texts(opts, rows) {
+		var more = 1;
+		Object.keys(rows).forEach(function(g) {
+			var row = rows[g].sort(function(a, b) { return a.x - b.x; });
+			for(var i=1; i<row.length; i++) {
+				var a = row[i-1], b = row[i], far = b.x - a.x;
+				if(far < 1) continue;
+				for(var l=0; l<Math.min(a.lines.length, b.lines.length); l++)
+					more = Math.max(more, ((text_width(opts, a.lines[l]) + text_width(opts, b.lines[l]))/2 + 7)/far);
+			}
+		});
+		return Math.min(more, MOST_WIDER);
 	}
 
 	function draw_symbols(opts, node) {
@@ -440,7 +474,8 @@
 		// (TM, TF, NB, GNC), the ART role at its top right (E, S, Em, GC)
 		var BADGE = {copy_number: {het: 'Het', hom: 'Hom', compound_het: 'CH'}, donor_type: {egg: 'E', sperm: 'S', embryo: 'Em', surrogate: 'GC'}};
 		people.filter(function(d) { return BADGE.copy_number[d.data.copy_number]; }).append('text').attr('class', 'badge-copy')
-			.attr('text-anchor', 'middle').attr('y', -0.62*S).style('fill', '#16a34a').style('font-size', '9px').style('font-weight', 700)
+			.attr('text-anchor', 'start').attr('x', 3).attr('y', -0.62*S).style('fill', '#16a34a')		// beside the line to the parents, not over it
+			.style('font-size', '9px').style('font-weight', 700)
 			.text(function(d) { return BADGE.copy_number[d.data.copy_number]; });
 		people.filter(function(d) { return /^(TM|TF|NB|GNC)$/.test(d.data.gender_identity || ''); }).append('text').attr('class', 'badge-gender')
 			.attr('x', -0.62*S).attr('y', -0.56*S).attr('text-anchor', 'end').style('fill', '#7c3aed').style('font-size', '8px').style('font-weight', 700)
@@ -572,10 +607,19 @@
 			// a person with many diseases and a comment: the generations further apart, the line of the children under the text
 			if(!opts.row_step) {
 				var lh = parseFloat(text_px(opts.font_size))*1.1 + 2, most = 0;
-				opts.dataset.forEach(function(p) { if(!p.hidden && !p.no_children && family.childrenOf(opts.dataset, p.name).length) most = Math.max(most, lines_under(opts, p)); });
+				opts.dataset.forEach(function(p) { if(!p.hidden && !p.no_children && family.childrenOf(opts.dataset, p.name).length) most = Math.max(most, lines_under(opts, p).length); });
 				step = Math.max(step, Math.min(7*opts.symbol_size, (opts.symbol_size*0.5 + 8 + most*lh)/sibship_at(opts)));
 			}
 			vy = function(g) { return (g+1)*step; };
+			// two long texts side by side: the symbols further apart, unless the user has drawn them closer ("Espacement")
+			if(opts.name_below && !(opts.spacing < 1)) {
+				var rows_of = {};
+				opts.dataset.forEach(function(p) {
+					if(p.hidden || p.no_children || L.x[p.name] === undefined) return;
+					(rows_of[L.gen[p.name]] = rows_of[L.gen[p.name]] || []).push({x: L.x[p.name]*unit, lines: lines_under(opts, p, true)});
+				});
+				unit *= wider_for_texts(opts, rows_of);
+			}
 		} else {	// the screen: as wide as the drawing area allows, within readable limits
 			unit = Math.min(Math.max(dims.width/Math.max(L.span, 1), opts.symbol_size), opts.symbol_size*3);
 			unit *= (opts.spacing > 0 ? opts.spacing : 1);		// "Espacement" (menu Affichage): wider or tighter

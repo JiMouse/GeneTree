@@ -304,8 +304,9 @@ function relationshipGeometry(nodes, data, opts = {}) {
             else spans.push({ lo: x - dx, hi: x + dx });
         }
         spans.forEach(sp => { sp.y = top; });
-        // the whole line raised as well, so that it never lies on the line of another couple of the row
-        spans.lift = depth;
+        // the whole line raised as well, so that it never lies on the line of another couple of the row, and well apart from
+        // it: 4 px above, the two lines read as the double line of related partners. It still ends on the side of the symbols
+        spans.lift = Math.min(depth + 0.2 * S, 0.45 * S);
         return spans;
     };
 
