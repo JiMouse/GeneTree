@@ -1,6 +1,6 @@
 # Résultats du corpus texte libre
 
-`js/text-family.js` du 2026-12-28. 320/320 textes justes · personnes 2377/2377 (100 %) · détails 2950/2950 (100 %) · en trop 0 · signalés 87/87.
+`js/text-family.js` du 2026-12-28. 321/321 textes justes · personnes 2386/2386 (100 %) · détails 2966/2966 (100 %) · en trop 0 · signalés 87/87.
 
 | Texte | | Personnes | Détails | En trop | Signalés |
 |---|---|---|---|---|---|
@@ -257,6 +257,7 @@
 | 32-monsieur-en-milieu-de-texte | OK | 4/4 | 6/6 | 0 |  |
 | 320-mucoviscidose-depistage | OK | 3/3 | 4/4 | 0 | 1/1 |
 | 321-l-une-l-autre-et-organe-seul | OK | 15/15 | 14/14 | 0 |  |
+| 322-porteuse-et-neveu | OK | 9/9 | 16/16 | 0 |  |
 | 33-fautes-de-frappe | OK | 3/3 | 3/3 | 0 |  |
 | 34-anglais-abrege | OK | 6/6 | 5/5 | 0 |  |
 | 35-maladies-rares | OK | 3/3 | 4/4 | 0 |  |

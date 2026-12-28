@@ -964,6 +964,30 @@ same('Une sœur, 45 ans, a deux enfants.', '+Sœur: 45 ans / +Conjoint(e) de Sœ
 same('Une cousine paternelle a deux enfants.', ' ! Une cousine paternelle [relative] | deux enfants [relative]');
 same('Monsieur DUPONT Jean. Il a une sœur. Elle a trois enfants.', '~Index: homme, DUPONT Jean / +Sœur / +Conjoint(e) de Sœur / +Neveu/nièce / +Neveu/nièce2 / +Neveu/nièce3');
 same('Elle a une sœur. Elle a deux enfants.', '+Sœur / +Conjoint(e) / +Enfant / +Enfant2');
+// "porteuse du variant BRCA2 identifié chez sa mère": both; not carried: her mother still has it (D60)
+same('Mme B., 34 ans, porteuse du variant familial BRCA2 identifié chez sa mère.', '~Index: B., BRCA2+, 34 ans / ~Mère: BRCA2+');
+same("Mme B. n'est pas porteuse du variant BRCA2 identifié chez sa mère.", '~Index: B., BRCA2- / ~Mère: BRCA2+');
+same('Mme B. est porteuse du variant BRCA2 non retrouvé chez sa mère.', '~Index: B., BRCA2+ / ~Mère: BRCA2-');
+same('Mme B., 34 ans, HTA, porteuse du variant BRCA2, identifié chez sa mère.', '~Index: B., HTA, BRCA2+, 34 ans / ~Mère: BRCA2+');
+same('Mme B., 34 ans, dont le frère a eu un cancer du côlon à 40 ans, est porteuse du variant MLH1 identifié chez son père.', '~Index: B., MLH1+, 34 ans / +Frère: cancer colon (40 ans) / ~Père: MLH1+');
+same("Son frère n'est pas porteur du variant BRCA2 identifié chez sa mère.", '+Frère: BRCA2- / ~Mère: BRCA2+');
+same('Variant BRCA1 familial. Mme B. est porteuse du variant familial identifié chez sa mère.', '~Index: B., BRCA1+ / ~Mère: BRCA1+');
+same('Mme B., 34 ans, adressée pour recherche du variant familial BRCA2 identifié chez sa mère.', '~Index: B., 34 ans / ~Mère: BRCA2+');
+same('Son fils est porteur du variant BRCA2 identifié chez sa mère.', '+Conjoint(e) / +Fils: BRCA2+ ! du variant BRCA2 identifié chez sa mère [relative]');
+same('She carries the BRCA2 variant identified in her mother.', '~Index: BRCA2+ / ~Mother: BRCA2+', eng);
+// "Neveu (fils de la sœur décédée) : …": the bracket is about the sister, the rest about the nephew (D61)
+const SISTER = '+Sœur / +Conjoint(e) de Sœur / ', LOST = '+Sœur: décédé(e) / +Conjoint(e) de Sœur / ';
+same('Neveu (fils de la sœur) : cancer du pancréas à 39 ans.', SISTER + '+Neveu: cancer pancréas (39 ans)');
+same('Neveu (fils de la sœur décédée) : cancer du pancréas à 39 ans.', LOST + '+Neveu: cancer pancréas (39 ans)');
+same('Neveu (fils de la sœur, décédé à 39 ans).', SISTER + '+Neveu: décédé(e) (39 ans)');
+same('Nièce, fille du frère décédé, cancer du sein à 41 ans.', '+Frère: décédé(e) / +Conjoint(e) de Frère / +Nièce: cancer sein (41 ans)');
+same('Le fils de sa sœur décédée a 20 ans.', LOST + '+Neveu: 20 ans');
+same('Le fils de son frère décédé à 20 ans.', '+Frère / +Conjoint(e) de Frère / +Neveu: décédé(e) (20 ans)');
+same('Nephew (son of her sister): pancreatic cancer at 39.', '+Sister / +Partner of Sister / +Nephew: pancreatic cancer (39 y)', eng);
+// "Sa mère a 80 ans, HTA": her age today; "à 80 ans": at the diagnosis (D62)
+same('Sa mère a 80 ans, HTA.', '~Mère: HTA, 80 ans');
+same('Sa mère a 80 ans, cancer du sein à 50 ans.', '~Mère: cancer sein (50 ans), 80 ans');
+same('Sa mère, à 50 ans, cancer du sein.', '~Mère: cancer sein (50 ans)');
 // whose sister, whose brothers? listed, not placed (D44)
 same('Sa grand-mère maternelle a eu un cancer du sein et sa sœur un cancer de l\'ovaire.', "+Grand-Père mat / +Grand-Mère mat: cancer sein ! sa sœur un cancer de l'ovaire [whose]");
 same('Sa mère a eu un cancer du sein à 45 ans et son frère un cancer du côlon à 50 ans.', '~Mère: cancer sein (45 ans) ! son frère un cancer du côlon à 50 ans [whose]');
