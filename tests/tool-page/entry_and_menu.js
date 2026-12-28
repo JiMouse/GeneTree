@@ -177,6 +177,13 @@ const url = process.argv[2] || 'http://localhost:8000/GeneTree/tool.html';
     await load(page, text);
     assert.strictEqual(await order(), wanted);
   });
+  await test("the patient's questionnaire of general genetics: opened in the mode HPO, the user's own mode kept for the next time", 'fr', async page => {
+    const mode = () => page.evaluate(() => (document.getElementById('myCheckHPO').checked ? 'hpo' : 'onco') + ' ' + localStorage.getItem('genetree_diseases'));
+    const P = (name, sex, more) => Object.assign({ famid: '1', name, display_name: 'P' + name, sex, level: 1, top_level: true }, more);
+    const family_ = (more) => [P('1', 'F', Object.assign({ proband: true, father: '2', mother: '3', top_level: undefined, level: 0 }, more)), P('2', 'M'), P('3', 'F')];
+    await load(page, family_({})); assert.strictEqual(await mode(), 'onco null');
+    await load(page, family_({ consultation: 'generale' })); assert.strictEqual(await mode(), 'hpo null');
+  });
   await browser.close();
   console.log(`${pass}/${pass + fail} passed`);
   process.exit(fail ? 1 : 0);

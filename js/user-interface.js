@@ -10,7 +10,7 @@
 // Columns stored in the cards but not sent to the pedigree: K1 / K2 (yes / no to the
 // cancer questions), Dx1 / Dx2 (age or year of diagnosis as typed), NameAuto (the name
 // is still the default one). relativeForPedigree() turns them into Disease1, Age1,
-// Year1, Disease2, Age2, the fields the tool reads.
+// Year1, Disease2, Age2, the fields the tool reads. AgeP, Dx1P, Dx2P: an age before one year as the patient says it.
 $(document).ready(function(){
 
     var uiPages = ["/GeneTree/docs/patient.html", "/docs/patient.html"];
@@ -128,6 +128,34 @@ $(document).ready(function(){
         return lang['ui_rel_' + group] || group;
     }
 
+    /* ---------- before one year: months, weeks, days ---------- */
+
+    // An age before one year is 0 in the family, as in the tool; what the patient writes beside it ("3 mois", "5 jours") goes
+    // to the comment for the doctor, as the free text of the tool does ("décès à 3 mois"). "3 mois" typed in the field of
+    // the age, or "18 mois", is put there too. On a phone, the field of the age has a keyboard without letters: 0, then this one.
+    var PRECISE = {Age: 'AgeP', Dx: 'DxP', Dx1: 'Dx1P', Dx2: 'Dx2P'};
+    function beforeOneYear(text) {
+        var m = /^\s*(\d{1,3})\s*(mois|mth?s?|months?|semaines?|sem|weeks?|wks?|jours?|j|days?|d)\.?\s*$/i.exec(String(text == null ? '' : text));
+        if (!m) return null;
+        var days = Number(m[1]) * (/^m/i.test(m[2]) ? 30.44 : /^[sw]/i.test(m[2]) ? 7 : 1);
+        return {years: /^m/i.test(m[2]) ? Math.floor(Number(m[1]) / 12) : Math.floor(days / 365), born: new Date(Date.now() - days * 864e5).getFullYear()};
+    }
+    // "3" alone: months
+    function precise(value) { var v = String(value).trim(); return /^\d+$/.test(v) ? v + ' ' + L(Number(v) > 1 ? 'ui_months' : 'ui_month') : v; }
+    function preciseColumn(prop, visible) {
+        return {data: PRECISE[prop], type: 'text', label: function () { return L('ui_f_precise'); },
+            visible: function (r) { return (!visible || visible(r)) && (num(r[prop]) === 0 || !isEmpty(r[PRECISE[prop]])); }};
+    }
+    // after a change of the age: "3 mois" sorted out, what was said of another age emptied. True when it was "3 mois"
+    function sortPrecise(table, row, prop, value) {
+        if (!PRECISE[prop]) return false;
+        var said = beforeOneYear(value), r = table.data[row];
+        if (!said) { if (num(value) !== 0 && !isEmpty(r[PRECISE[prop]])) table.setDataAtRowProp(row, PRECISE[prop], null, 'sync'); return false; }
+        table.setDataAtRowProp(row, prop, said.years, 'sync');
+        table.setDataAtRowProp(row, PRECISE[prop], String(value).trim(), 'sync');
+        return true;
+    }
+
     /* ---------- validation (messages under the fields) ---------- */
 
     function vAge(v, r) {
@@ -195,6 +223,7 @@ $(document).ready(function(){
 
     function relativeColumns(group, fixedSex) {
         var cancer1 = function (r) { return r.K1 === '1'; };
+        var young = !fixedSex;          // not a parent nor a grandparent
         var cancer2 = function (r) { return r.K1 === '1' && r.K2 === '1'; };
         return [
             {data: 'Name', label: function () { return L('ui_f_name'); }},
@@ -202,18 +231,21 @@ $(document).ready(function(){
                 visible: function () { return !fixedSex; }},
             {data: 'Deceased', type: 'checkbox', checkedTemplate: '1', uncheckedTemplate: '0', label: function () { return L('ui_f_deceased'); }},
             {data: 'Age', type: 'numeric', validate: vAge,
-                label: function (r) { return L(r.Deceased == '1' ? 'ui_f_age_death' : 'ui_f_age'); }},
+                label: function (r) { return L(r.Deceased == '1' ? 'ui_f_age_death' : 'ui_f_age') + (general && young ? ' ' + L('ui_f_age_hint') : ''); }},
+            preciseColumn('Age'),
             {data: 'Yob', type: 'numeric', validate: vYob(group), label: function () { return L('ui_f_yob'); }},
             {data: 'K1', type: 'radio', options: yesNoUnknown, wide: true,
                 label: function (r) { return L('ui_q_cancer_' + group + '_' + sexOf(r)); }},
             {data: 'Disease1', visible: cancer1, label: function () { return L('ui_f_loc'); }},
             {data: 'Dx1', type: 'numeric', visible: cancer1, validate: vDx, label: function () { return L('ui_f_dx'); }},
+            preciseColumn('Dx1', cancer1),
             {data: 'K2', type: 'radio', options: yesNo, wide: true, visible: cancer1,
                 label: function (r) { return L('ui_q_another_' + sexOf(r)); }},
             {data: 'Disease2', visible: cancer2, label: function () { return L('ui_f_loc2'); }},
             {data: 'Dx2', type: 'numeric', visible: cancer2, validate: vDx, label: function () { return L('ui_f_dx'); }},
+            preciseColumn('Dx2', cancer2),
             {data: 'comment', type: 'text', label: function () { return L('ui_f_comment'); }}
-        ].concat(group !== 'siblings' ? [] : [{data: 'Parents', type: 'radio', options: sameParents, wide: true,
+        ].filter(function (c) { return young || c.data !== 'AgeP'; }).concat(group !== 'siblings' ? [] : [{data: 'Parents', type: 'radio', options: sameParents, wide: true,
                 label: function (r) { return L('ui_same_parents_' + sexOf(r)); }}]);
     }
 
@@ -240,6 +272,7 @@ $(document).ready(function(){
         columns: [
             {data: 'Cancer', label: function () { return L('ui_f_loc'); }},
             {data: 'Dx', type: 'numeric', validate: vDxIndex, label: function () { return L('ui_f_dx'); }},
+            preciseColumn('Dx'),
             {data: 'More', type: 'radio', options: yesNo, wide: true, label: function () { return L('ui_another_cancer'); }}
         ]
     });
@@ -271,6 +304,12 @@ $(document).ready(function(){
             if (!changes || source !== 'edit') return;
             var row = changes[0][0], prop = changes[0][1], value = changes[0][3], r = table.data[row];
             if (!r) return;
+            if (sortPrecise(table, row, prop, value)) {
+                if (prop === 'Age' && r.Deceased != '1') table.setDataAtRowProp(row, 'Yob', beforeOneYear(value).born, 'sync');
+                return;
+            }
+            // "8 mois" beside an age of 0: born last year, perhaps
+            if (prop === 'AgeP' && r.Deceased != '1' && beforeOneYear(precise(value || ''))) table.setDataAtRowProp(row, 'Yob', beforeOneYear(precise(value)).born, 'sync');
             // "Décédé(e)" ticked after the age or the year of birth: the age of today is not the age at death (js/main.js)
             if (prop === 'Deceased') {
                 var change = deathChanges(value == '1', {age: r.Age, yob: r.Yob}, ageTyped[group + row]);
@@ -296,6 +335,7 @@ $(document).ready(function(){
     addRelativeHooks(hotGpp, 'gpp');
     addRelativeHooks(hotGpm, 'gpm');
 
+    hotCancer.addHook('afterChange', function (changes, source) { if (changes && source === 'edit') sortPrecise(hotCancer, changes[0][0], changes[0][1], changes[0][3]); });
     // "Have you had another cancer?": yes adds a block, no removes the next ones
     hotCancer.addHook('afterChange', function (changes, source) {
         if (!changes || source !== 'edit' || changes[0][1] !== 'More') return;
@@ -377,11 +417,31 @@ $(document).ready(function(){
         }
         return rows;
     };
-    // the miscarriages of the patient and the partner
-    window.patientLosses = function () {
-        var n = general ? num($('#losses_input').val()) : null;
-        return n === null || isNaN(n) ? 0 : Math.max(0, Math.min(15, Math.round(n)));
+    // the pregnancies of the patient and the partner ('children'), of the parents ('siblings'): the miscarriages, then the
+    // ongoing one with its term, as rows of the family without their parents
+    window.patientPregnancies = function (group) {
+        if (!general) return [];
+        var of = {children: ['losses', 'pregnancy'], siblings: ['parentLosses', 'parentPregnancy']}[group], out = [];
+        if (!of) return out;
+        var row = function (option, name) { return {FamID: '1', Name: name, Sex: 'U', Affected: '1', Deceased: '0', Option: option}; };
+        var n = num($('#' + of[0] + '_input').val()), weeks = num($('#' + of[1] + '_input').val());
+        n = n === null || isNaN(n) ? 0 : Math.max(0, Math.min(15, Math.round(n)));
+        for (var i = 0; i < n; i++) out.push(row(optionList()[0], optionList()[0]));
+        if ($('input[name=' + of[1] + '_radio]:checked').val() === of[1] + '_Yes' && (group === 'children' || isMinor())) {
+            var p = row(lang.pregnancy, lang.pregnancy);
+            if (weeks !== null && weeks >= 1 && weeks <= 45) p.comment = Math.floor(weeks) + ' ' + lang.stillbirth_term;
+            out.push(p);
+        }
+        return out;
     };
+    // a child seen in consultation: the pregnancy of the mother is asked for
+    function isMinor() { var y = indexYob(); return y !== null && thisYear() - y < 18; }
+    function showPregnancies() {
+        ['pregnancy', 'parentPregnancy'].forEach(function (k) { $('#' + k + '_weeks').toggle($('input[name=' + k + '_radio]:checked').val() === k + '_Yes'); });
+        $('#parentPregnancy_div').toggleClass('patient-general', isMinor()).toggle(general && isMinor());
+    }
+    $('input[name=pregnancy_radio], input[name=parentPregnancy_radio]').on('change', showPregnancies);
+    $('#dbirth').on('change blur', showPregnancies);
     function addNote(r, text) { r.comment = isEmpty(r.comment) ? text : r.comment + ', ' + text; }
 
     function untypedCancer(dx) { return L('ui_untyped_cancer') + (isEmpty(dx) ? '' : ' (' + String(dx).trim() + ')'); }
@@ -394,6 +454,11 @@ $(document).ready(function(){
             if (r.K1 !== '1' || (k === '2' && r.K2 !== '1') || isEmpty(r['Disease' + k]) || !impossibleDiagnosis(r['Dx' + k], r.Yob)) return;
             toCheck(r, L('ui_f_dx'), r['Dx' + k], diseaseText(r['Disease' + k]));
             r['Dx' + k] = null;
+        });
+        if (!isEmpty(r.AgeP)) addNote(r, L(r.Deceased == '1' ? 'ui_note_death' : 'ui_note_age').replace('%V', function () { return precise(r.AgeP); }));
+        if (r.K1 === '1') ['1', '2'].forEach(function (k) {
+            if (isEmpty(r['Dx' + k + 'P']) || isEmpty(r['Disease' + k]) || (k === '2' && r.K2 !== '1')) return;
+            addNote(r, onsetNote(r['Dx' + k + 'P'], r.K2 === '1' && r['Disease' + k]));
         });
         if (r.K1 === '1') {
             var d1 = diagnosisFrom(r.Dx1, r.Yob);
@@ -410,25 +475,30 @@ $(document).ready(function(){
             if (d2.age !== undefined) r.Age2 = d2.age;
         } else { delete r.Disease2; }
         if (r.Sex !== 'M' && r.Sex !== 'F') { r.Sex = 'U'; r.ongoing = false; }    // not known, not a pregnancy
-        ['K1', 'K2', 'Dx1', 'Dx2', 'NameAuto'].forEach(function (k) { delete r[k]; });
+        ['K1', 'K2', 'Dx1', 'Dx2', 'NameAuto', 'AgeP', 'Dx1P', 'Dx2P'].forEach(function (k) { delete r[k]; });
         return r;
     }
+
+    // "début à 3 mois", "épilepsie : début à 3 mois" when there are two diseases
+    function onsetNote(said, disease) { return (disease ? diseaseText(disease) + L('ui_colon') : '') + L('ui_note_dx').replace('%V', function () { return precise(said); }); }
 
     // the patient's own cancers, as Disease1 / Age1, Disease2 / Age2...
     window.patientCancers = function () {
         if (!$('input[name=cancer_radio]:checked').length) return {cancer_unanswered: true};
         if ($('input[name=cancer_radio]:checked').val() !== 'cancer_Yes') return {};
-        var out = {}, k = 0, iy = indexYob(), untyped = '';
-        hotCancer.getSourceData().forEach(function (r) {
+        var out = {}, k = 0, iy = indexYob(), untyped = '', notes = [], all = hotCancer.getSourceData();
+        all.forEach(function (r) {
             if (isEmpty(r.Cancer)) { if (!isEmpty(r.Dx)) untyped = untypedCancer(r.Dx); return; }
             k++;
             if (impossibleDiagnosis(r.Dx, iy)) { toCheck(out, L('ui_f_dx'), r.Dx, diseaseText(r.Cancer)); r.Dx = null; }
             var d = diagnosisFrom(r.Dx, iy);
             out['Disease' + k] = r.Cancer;
             out['Age' + k] = d.age !== undefined ? d.age : null;
+            if (!isEmpty(r.DxP)) notes.push(onsetNote(r.DxP, all.length > 1 && r.Cancer));
         });
         // "Oui" without the cancer chosen (js/main_front.js, createPed: with the comment)
-        if (!k || untyped) out.cancerNote = untyped || untypedCancer('');
+        if (!k || untyped) notes.push(untyped || untypedCancer(''));
+        if (notes.length) out.cancerNote = notes.join(', ');
         return out;
     };
 
@@ -561,7 +631,7 @@ $(document).ready(function(){
     // A page reloaded, or closed by the phone while the patient looks something up, no longer loses the answers. They
     // are kept by the browser for this tab only (sessionStorage), as the tool does, and erased with it.
     var ANSWERS = 'patient_answers', TABLES = ['hotCancer', 'hotChildren', 'hotSiblings', 'hotParents', 'hotGpp', 'hotGpm', 'hotFatherSiblings', 'hotMotherSiblings'];
-    var FIELDS = ['civil_last', 'civil_first', 'dbirth', 'form_id_comment', 'losses_input'], QUESTIONS = ['index_sex', 'cancer_radio', 'related_radio'].concat(Object.keys(groups).map(function (g) { return g + '_radio'; }));
+    var FIELDS = ['civil_last', 'civil_first', 'dbirth', 'form_id_comment', 'losses_input', 'parentLosses_input', 'pregnancy_input', 'parentPregnancy_input'], QUESTIONS = ['index_sex', 'cancer_radio', 'related_radio', 'pregnancy_radio', 'parentPregnancy_radio'].concat(Object.keys(groups).map(function (g) { return g + '_radio'; }));
     var restoring = false, blank = null, downloaded = null;
     function answers() {
         var a = {fields: {}, questions: {}, tables: {}};
@@ -598,6 +668,7 @@ $(document).ready(function(){
             if (kept.lang !== window.GT_LANG && kept.names) { defaultNames = kept.names; window.onLanguageChanged(); }
         } finally { restoring = false; }
         checkBirth();
+        showPregnancies();
         refreshAll();
     }
     // the last answer typed, when the phone puts the page away
@@ -760,6 +831,7 @@ $(document).ready(function(){
         general = isGeneral;
         consultationTexts();
         populateText();
+        showPregnancies();
         refreshAll();
         dialogCancerList.dialog('option', 'title', L('ui_cancer_list'));
         buildCancerList();
@@ -788,6 +860,7 @@ $(document).ready(function(){
     defaultNames = currentDefaultNames();
     if (general && window.populateText) populateText();     // else js/populate-text.js does it, just after
     showNext();
+    showPregnancies();
     blank = answersKey();
     restoreAnswers();
     schedulePedigree();

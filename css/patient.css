@@ -23,8 +23,9 @@
 .patient-consultation > span { font-weight: 600; margin-right: 4px; }
 .patient-general { display: none; margin-bottom: 14px; }
 .patient-consultation-general .patient-general { display: block; }
-#losses_input { max-width: 100px; }
-#losses_div label { font-weight: normal; }
+#losses_input, #parentLosses_input, .patient-weeks input { max-width: 100px; }
+#losses_div label, #parentLosses_div label, .patient-weeks label { font-weight: normal; }
+.patient-weeks { margin-top: 8px; }
 /* to the next part, at the end of each */
 .pq-next { margin: 12px 0 0; }
 @media (max-width: 600px) { .patient-consultation .radio-inline { display: block; margin: 6px 0 0; } .pq-next { width: 100%; white-space: normal; } }

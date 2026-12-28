@@ -280,6 +280,15 @@
 									<input id="losses_input" name="losses_input" type="number" class="form-control" placeholder="--" min="0" max="15" step="1">
 									<p class="small"><span class="lang" id="ui_losses_hint"></span></p>
                                 </div>
+                                <div id="pregnancy_div" class="col-xs-12 patient-general">
+									<p class='question'><span class="lang" id="ui_pregnancy"></span></p>
+									<label class="radio-inline" for="pregnancy_Yes"><input type="radio" name="pregnancy_radio" id="pregnancy_Yes" value="pregnancy_Yes"><span class="lang lang-yes"></span></label>
+									<label class="radio-inline" for="pregnancy_No"><input type="radio" name="pregnancy_radio" id="pregnancy_No" value="pregnancy_No"><span class="lang lang-no"></span></label>
+									<div id="pregnancy_weeks" class="patient-weeks">
+										<label for="pregnancy_input"><span class="lang" id="ui_weeks"></span></label>
+										<input id="pregnancy_input" name="pregnancy_input" type="number" class="form-control" placeholder="--" min="1" max="45" step="1">
+									</div>
+                                </div>
                             </div>
                         </div>
 					</div>
@@ -321,6 +330,20 @@
 										</div>
 									</div>
 					
+                                </div>
+                                <div id="parentLosses_div" class="col-xs-12 patient-general">
+									<label class="question" for="parentLosses_input"><span class="lang" id="ui_parent_losses"></span></label>
+									<input id="parentLosses_input" name="parentLosses_input" type="number" class="form-control" placeholder="--" min="0" max="15" step="1">
+                                </div>
+                                <!-- for a child seen in consultation (js/user-interface.js, showPregnancies) -->
+                                <div id="parentPregnancy_div" class="col-xs-12" style="display: none">
+									<p class='question'><span class="lang" id="ui_parent_pregnancy"></span></p>
+									<label class="radio-inline" for="parentPregnancy_Yes"><input type="radio" name="parentPregnancy_radio" id="parentPregnancy_Yes" value="parentPregnancy_Yes"><span class="lang lang-yes"></span></label>
+									<label class="radio-inline" for="parentPregnancy_No"><input type="radio" name="parentPregnancy_radio" id="parentPregnancy_No" value="parentPregnancy_No"><span class="lang lang-no"></span></label>
+									<div id="parentPregnancy_weeks" class="patient-weeks">
+										<label for="parentPregnancy_input"><span class="lang" id="ui_parent_weeks"></span></label>
+										<input id="parentPregnancy_input" name="parentPregnancy_input" type="number" class="form-control" placeholder="--" min="1" max="45" step="1">
+									</div>
                                 </div>
                             </div>
                         </div>

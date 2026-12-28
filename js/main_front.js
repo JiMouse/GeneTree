@@ -318,6 +318,12 @@ $(document).ready(function() {
             data = rowsInPageLanguage(data);
             if (colours) colours = coloursInPageLanguage(colours);
             $(document).trigger('gtFamilyReplaced');
+            // the patient's questionnaire outside cancer genetics: the mode HPO for this family, not kept for the next time
+            let hpo = document.getElementById('myCheckHPO');
+            if (hpo && !hpo.checked && data.some(r => r.consultation === 'generale')) {
+                window.gtDemoOpening = true;
+                try { hpo.click(); } finally { window.gtDemoOpening = false; }
+            }
             hot.loadData(data);
             fileColours = colours;
             try { loadFromHot(); } finally { fileColours = null; } //draw the family
@@ -1617,7 +1623,7 @@ $(document).ready(function() {
         // the name typed takes the place of "Index", as in the tool
         if (indObj[indexRow]['civil_name']) indObj[indexRow]['Name'] = indObj[indexRow]['civil_name'];
         // not answered yet: drawn as a diamond (a parent must be a man or a woman to be drawn); the file asks for it
-        indObj[indexRow]['Sex'] = $('input[name="index_sex"]:checked').val() || (patientRelatives('children').length ? 'F' : 'U');
+        indObj[indexRow]['Sex'] = $('input[name="index_sex"]:checked').val() || (patientRelatives('children').concat(patientPregnancies('children')).length ? 'F' : 'U');
         if (indObj[indexRow]['Sex'] === 'U') indObj[indexRow]['ongoing'] = false;
         if (!$('input[name=children_radio]:checked').length) indObj[indexRow]['children_unanswered'] = true;
         if ($('input[name=siblings_radio]:checked').val() === 'siblings_No') indObj[indexRow]['only_child'] = true;
@@ -1654,7 +1660,7 @@ $(document).ready(function() {
 
         //children
         let childrenObj = patientRelatives('children');
-        for (let i = patientLosses(); i > 0; i--) childrenObj.push({"FamID": "1", "Name": optionList()[0], "Sex": "U", "Affected": "1", "Deceased": "0", "Option": optionList()[0]});
+        childrenObj = childrenObj.concat(patientPregnancies('children'));
         if (childrenObj.length>0) {
             let ind;
 
@@ -1680,7 +1686,7 @@ $(document).ready(function() {
 
         // siblings of the patient, of the father (grandparents 4 and 5), of the mother (6 and 7)
         [['siblings', '2', '3'], ['fatherSiblings', '4', '5'], ['motherSiblings', '6', '7']].forEach(function (g) {
-            let rows = patientRelatives(g[0]);
+            let rows = patientRelatives(g[0]).concat(patientPregnancies(g[0]));      // (the pregnancies of the parents)
             for (let i = 0; i < rows.length; i++) {
                 LastIndivID+=1
                 rows[i]["IndivID"]=LastIndivID;
