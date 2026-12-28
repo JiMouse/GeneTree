@@ -1,6 +1,6 @@
 # Résultats du corpus texte libre
 
-`js/text-family.js` du 2026-12-28. 339/339 textes justes · personnes 2499/2499 (100 %) · détails 3126/3126 (100 %) · en trop 0 · signalés 97/97.
+`js/text-family.js` du 2026-12-28. 347/347 textes justes · personnes 2530/2530 (100 %) · détails 3178/3178 (100 %) · en trop 0 · signalés 97/97.
 
 | Texte | | Personnes | Détails | En trop | Signalés |
 |---|---|---|---|---|---|
@@ -251,7 +251,7 @@
 | 314-hemophilie-transmission | OK | 7/7 | 6/6 | 0 |  |
 | 315-polykystose-dominante | OK | 6/6 | 9/9 | 0 | 1/1 |
 | 316-trisomie-21-libre | OK | 6/6 | 6/6 | 0 |  |
-| 317-lettre-pediatre-epilepsie | OK | 6/6 | 6/6 | 0 | 1/1 |
+| 317-lettre-pediatre-epilepsie | OK | 6/6 | 8/8 | 0 | 1/1 |
 | 318-ehlers-danlos-dictee | OK | 6/6 | 8/8 | 0 |  |
 | 319-cadasil-telegraphique | OK | 8/8 | 13/13 | 0 | 1/1 |
 | 32-monsieur-en-milieu-de-texte | OK | 4/4 | 6/6 | 0 |  |
@@ -278,6 +278,14 @@
 | 339-nourrisson-fiv-jumelles | OK | 6/6 | 8/8 | 0 |  |
 | 34-anglais-abrege | OK | 6/6 | 5/5 | 0 |  |
 | 340-monsieur-et-madame-ensemble | OK | 2/2 | 3/3 | 0 | 1/1 |
+| 341-steinert-signes-entre-parentheses | OK | 5/5 | 11/11 | 0 |  |
+| 342-mutation-nommee | OK | 4/4 | 7/7 | 0 |  |
+| 343-trisomie-sans-sujet | OK | 2/2 | 6/6 | 0 |  |
+| 344-deces-neonatal | OK | 5/5 | 4/4 | 0 |  |
+| 345-meme-tableau | OK | 3/3 | 8/8 | 0 |  |
+| 346-diagnostic-sans-sujet | OK | 2/2 | 3/3 | 0 |  |
+| 347-dialyse-entre-parentheses | OK | 6/6 | 8/8 | 0 |  |
+| 348-aussi-sans-maladie | OK | 4/4 | 3/3 | 0 |  |
 | 35-maladies-rares | OK | 3/3 | 4/4 | 0 |  |
 | 36-annees-seules | OK | 2/2 | 4/4 | 0 |  |
 | 37-grande-famille | OK | 23/23 | 18/18 | 0 |  |

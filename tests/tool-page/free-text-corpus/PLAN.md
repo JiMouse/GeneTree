@@ -193,6 +193,12 @@ Les attendus du corpus suivent ces règles.
 - **D66. Adjectifs** (« épileptique », « diabétique de type 2 », « hypertendu », « sourd ») : écrits avec le nom de la maladie, pour une seule couleur dans la légende et une phrase juste dans l'histoire clinique. 28/12/2026, à confirmer.
 - **D67. « Décédé subitement à 41 ans »** : décédé, « mort subite » en commentaire. Défibrillateur, pacemaker, « décédé in utero à 28 SA », « issu d'un don de sperme », « née par FIV », « porteuse d'une délétion de SMN1 » : en commentaire aussi. 28/12/2026, à confirmer.
 - **D68. Grossesse gémellaire monochoriale** : le jumeau est monozygote. 28/12/2026, à confirmer.
+- **D69. « Son frère aussi », « sa tante, 60 ans, également », « de même »** : la même maladie que la personne citée juste avant, si elle en a une seule. Si elle est décédée ou en a plusieurs, signalé. « Sa sœur va bien, son frère aussi » : rien. 28/12/2026, à confirmer.
+- **D70. « Le même tableau », « les mêmes troubles », « un tableau similaire »** : toutes les maladies de la personne citée juste avant, sans l'âge. Si rien n'a été dit avant, les mots sont écrits tels quels, comme avant. 28/12/2026, à confirmer.
+- **D71. « Est atteinte (cataracte à 40 ans, myotonie) »** : la maladie de la famille (D52) et ces signes, chacun avec son âge ; « (diagnostic à 52 ans) » : l'âge au diagnostic. Jamais l'âge actuel. 28/12/2026, à confirmer.
+- **D72. Une maladie seule dans une phrase, juste après les premiers mots** (« Petite fille de 3 ans. Syndrome de Williams. ») : au cas index, avant tout apparenté. « Exclu », « possible », « recherche de » : signalé. 28/12/2026, à confirmer.
+- **D73. Décès néonatal** (« en période néonatale », « à la naissance », « à J12 ») : 0 an, et les mots en commentaire, comme D55. 28/12/2026, à confirmer.
+- **D74. Mutation et type nommés** : « porteuse de la mutation F508del » est gardé en entier, sans demander le gène ; « amyotrophie spinale de type 1 », « dystrophie myotonique de type 2 » gardent leur type. 28/12/2026, à confirmer.
 - **D5. Facteurs de risque** (« fumeur », « (tabac) ») : pas encore décidé ; aucun attendu ne les compte.
 
 ## 8. Passages
@@ -793,3 +799,20 @@ Attendus complétés (aucun détail retiré) : 302, 308, 309, 311 ; libellé seu
 Non-régression : 5 300 lectures d'avant (textes, lignes, phrases et chaînes des tests) comparées à master ; 45 changent, relues une à une : 21 de libellé (D66) ou d'ordre, 11 gagnent un détail ou le rendent à la bonne personne, 13 signalent un passage qui ne l'était pas ou le citent en entier.
 
 Reste : la famille du conjoint n'a pas de place dans l'arbre ; « Son premier enfant, issu d'une première union » est signalé, non ajouté ; « Ses parents sont cousins germains » est signalé (D3), la case « Consanguins » reste à cocher ; « Il a une sœur » d'un homme qui n'est pas le cas index, hors du courrier d'un couple.
+
+### 28/12/2026 : D69 à D74 (textes 341 à 348)
+
+Huit courriers inventés de génétique générale, l'attendu écrit avant le premier passage. Master `ccbc1df` : 1/8 juste (348), aucune personne fausse, mais 12 détails sur 50 perdus ou faux. Sans le signaler :
+
+1. **Âge faux** : « Sa mère est atteinte (cataracte à 40 ans, myotonie) » donnait une mère de 40 ans à un patient de 41 ans.
+2. **Atteint perdu** : « son frère jumeau aussi », « sa tante, 60 ans, également » ; « un tableau similaire » chez une sœur décédée.
+3. **Type et mutation perdus** : « amyotrophie spinale de type 1 », « dystrophie myotonique de type 1 », « mutation F508del ».
+4. **Décès néonatal** sans âge ; « Enfant Maël, 9 mois, adopté » : fille.
+
+Signalé, maintenant saisi : une maladie seule dans une phrase (D72).
+
+Deux attendus corrigés après la mesure, sans rapport avec les règles : le sexe féminin d'un cas index n'est pas affiché (346, 347). Attendus complétés : 48 (« à la naissance »), 317 (les deux maladies de la sœur, D70). Libellé : une maladie en tête de phrase s'écrit sans majuscule, pour une seule couleur dans la légende.
+
+Non-régression : 3 043 lectures (textes, lignes, phrases et chaînes des tests) comparées à master ; 10 changent, relues une à une : 7 de majuscule, 3 gagnent un détail.
+
+Reste : « Il a deux enfants de deux unions différentes » donne un seul conjoint ; « Sa mère est décédée d'un cancer, sa sœur aussi » est signalé (D69).
