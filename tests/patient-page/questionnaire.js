@@ -244,4 +244,55 @@ test('the year of a diagnosis without the year of birth is sent as a year, for e
   expect(b.Age === 92 && b.Yob === 2026 - 92, JSON.stringify(b));
 });
 
+test('general genetics: no question speaks of cancer, the list of health problems, the address; the answers kept when it changes', 'fr', async (page) => {
+  await page.fill('#civil_first', 'Tom');
+  await page.click('label[for=consultation_general]'); await page.waitForTimeout(200);
+  expect(/consultation=generale/.test(page.url()) && await page.inputValue('#civil_first') === 'Tom', page.url());
+  const text = () => page.evaluate(() => document.getElementById('questionnaire_col').textContent.replace(/un risque de cancer/, ''));
+  expect(!/cancer/i.test(await text()), (await text()).match(/.{0,60}cancer.{0,30}/i));
+  await page.check('#cancer_Yes');
+  await page.locator('#hotCancer [id$="-r0-Cancer"]').click(); await page.waitForTimeout(300);
+  await page.locator('#cancerList2 input[value="épilepsie"]').click();
+  expect((await pedigree(page))[0].Disease1 === 'épilepsie', JSON.stringify((await pedigree(page))[0]));
+  await page.click('label[for=consultation_onco]'); await page.waitForTimeout(200);
+  expect(!/consultation=/.test(page.url()) && await page.innerText('#ui_cancer') === 'Avez-vous eu un cancer ?' && (await rows(page, 'hotCancer'))[0].Cancer === 'épilepsie', 'back to a cancer');
+});
+
+test('general genetics, opened by its address, in English; the other language keeps it', 'eng', async (page) => {
+  await page.goto(url + '?consultation=generale', { waitUntil: 'networkidle' }); await page.waitForTimeout(400);
+  expect(await page.innerText('#ui_cancer') === 'Have you ever had a serious health problem?', await page.innerText('#ui_cancer'));
+  await page.evaluate(() => document.getElementById('LangSetterFr').click()); await page.waitForTimeout(700);
+  expect(await page.innerText('#ui_cancer') === 'Avez-vous eu un problème de santé important ?' && /^Suite : Vos enfants$/.test(await page.locator('.pq-next').first().textContent()), await page.innerText('#ui_cancer'));
+});
+
+test('general genetics: miscarriages and related parents in the family; the file does not speak of a cancer consultation', 'fr', async (page) => {
+  await page.click('label[for=consultation_general]');
+  await page.click('label[for=index_id_sex_1]');
+  await openPanel(page, 'children'); await page.fill('#losses_input', '2'); await page.keyboard.press('Tab');
+  await openPanel(page, 'parents'); await page.click('label[for=related_Yes]');
+  const p = await pedigree(page), lost = p.filter(r => r.Option === 'FCS');
+  expect(lost.length === 2 && lost.every(r => r.MothID == 1 && p.some(q => q.IndivID === r.FathID && q.Sex === 'M')), JSON.stringify(lost));
+  expect(p.find(r => r.IndivID === '2').consanguineous === '3', JSON.stringify(p[1]));
+  const [file] = await Promise.all([page.waitForEvent('download'), page.click('#exportPatientFile')]);
+  const saved = JSON.parse(require('fs').readFileSync(await file.path(), 'utf8'));
+  expect(saved[0].consultation === 'generale' && /^maladie : sans réponse$/.test(saved.find(r => r.name === '3').comment), JSON.stringify(saved.slice(0, 3)));
+});
+
+test('half-brothers and half-sisters: the children of one other partner of the father, of the mother; no answer: the same parents', 'fr', async (page) => {
+  await addRelatives(page, 'siblings', [{ sex: 'M' }, { sex: 'F' }, { sex: 'F' }, { sex: 'M' }]);
+  const same = async (row, v) => { await page.locator(`#hotSiblings [data-row="${row}"] [id$="-Parents"] input[value="${v}"]`).click(); await page.waitForTimeout(100); };
+  await same(0, 'M'); await same(1, 'P'); await same(2, 'P');
+  const p = await pedigree(page), by = n => p.find(r => r.Name === n);
+  const her = by('Autre conjoint de la mère'), his = by('Autre conjointe du père');
+  expect(her.Sex === 'M' && his.Sex === 'F' && by('Frère 1').FathID === her.IndivID && by('Frère 1').MothID === '3', JSON.stringify(by('Frère 1')));
+  expect(['Sœur 1', 'Sœur 2'].every(n => by(n).MothID === his.IndivID && by(n).FathID === '2') && by('Frère 2').FathID === '2' && by('Frère 2').MothID === '3', JSON.stringify(p));
+  expect(!p.some(r => 'Parents' in r), 'the answer is in the file');
+});
+
+test('"Suite : …" opens the next part', 'fr', async (page) => {
+  await page.locator('.pq-next:visible').click(); await page.waitForTimeout(900);
+  const open = await page.evaluate(() => [...document.querySelectorAll('#accordion .panel-collapse.in')].map(e => e.id).join());
+  expect(open === 'collapse2' && await page.locator('.pq-next:visible').textContent() === 'Suite : Vos frères et sœurs', open);
+});
+
 runTests(tests, url);

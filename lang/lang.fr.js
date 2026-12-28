@@ -682,6 +682,30 @@ var lang = {
     ui_introduction_txt: "Ce questionnaire prépare votre consultation d'oncogénétique : il rassemble votre histoire et celle de votre famille. Il ne remplace pas la consultation."
     + " Répondez à ce que vous savez, le reste peut rester vide. Pour une naissance comme pour un cancer, un âge ou une année suffit."
     + " À la fin, téléchargez le fichier et envoyez-le à votre médecin. Vos réponses restent dans cet onglet et sont effacées quand vous le fermez.",
+    // the questionnaire of a general genetics consultation: the texts that change (js/user-interface.js, consultation)
+    ui_consultation:"Votre consultation concerne :",
+    ui_consultation_onco:"un risque de cancer",
+    ui_consultation_general:"une autre raison (maladie rare, enfant, grossesse…)",
+    ui_general:{
+        ui_introduction_txt:"Ce questionnaire prépare votre consultation de génétique : il rassemble votre histoire et celle de votre famille. Il ne remplace pas la consultation."
+        + " Si elle concerne votre enfant, répondez à sa place : « vous » est l'enfant."
+        + " Répondez à ce que vous savez, le reste peut rester vide. Un problème de santé important : une maladie, une malformation, un handicap, des difficultés d'apprentissage. Un âge ou une année suffit."
+        + " À la fin, téléchargez le fichier et envoyez-le à votre médecin. Vos réponses restent dans cet onglet et sont effacées quand vous le fermez.",
+        ui_untyped_cancer:"maladie, non précisée", ui_unknown_cancer:"maladie : ne sait pas", ui_unanswered_cancer:"maladie : sans réponse",
+        ui_cancer_type:"Renseigner la maladie, et l'âge ou l'année du début",
+        ui_f_loc:"Problème de santé", ui_f_loc2:"Autre problème de santé", ui_f_dx:"Âge ou année du début",
+        ui_cancer_list:"Problème de santé", ui_other_example:"ex. : drépanocytose"
+    },
+    ui_general_words:[["un autre cancer", "un autre problème de santé important"], ["un cancer", "un problème de santé important"]],
+    ui_general_list:["épilepsie", "retard de développement", "déficience intellectuelle", "autisme", "surdité", "malvoyance", "malformation de naissance", "maladie du cœur", "maladie musculaire", "maladie des reins", "maladie neurologique", "diabète"],
+    ui_losses:"Vous ou votre conjoint(e), avez-vous eu des fausses couches ? Combien ?",
+    ui_losses_hint:"Une interruption médicale de grossesse, un enfant mort-né : à écrire dans « Commentaire ».",
+    ui_related:"Vos parents ont-ils un lien de parenté (cousins, par exemple) ?",
+    ui_related_unknown:"parenté des parents : ne sait pas",
+    ui_same_parents_M:"A-t-il les mêmes parents que vous ?", ui_same_parents_F:"A-t-elle les mêmes parents que vous ?", ui_same_parents_U:"A-t-il (elle) les mêmes parents que vous ?",
+    ui_same_father:"Même père seulement", ui_same_mother:"Même mère seulement",
+    ui_other_partner_father:"Autre conjointe du père", ui_other_partner_mother:"Autre conjoint de la mère",
+    ui_next:"Suite :",
     ui_dont_know: "Je ne sais pas",
     ui_untyped_cancer:"cancer, type non précisé",
     ui_unknown_cancer: "cancer : ne sait pas",

@@ -1627,7 +1627,7 @@ function storyMinor(p) { return storyYounger(p, 18); }
 function storyChild(p) { return storyYounger(p, 15); }
 // the patient's questionnaire: "Je ne sais pas", no answer, or "Oui" without the cancer, in the comment (js/user-interface.js). "ne
 // présente pas de pathologie cancéreuse" would say the contrary
-function storyCancerUnsure(p) { return /cancer ?: ne sait pas|cancer: does not know|cancer ?: sans réponse|cancer: not answered|cancer, type non précisé|cancer, type not given/i.test(p.comment || ''); }
+function storyCancerUnsure(p) { return /(?:cancer|maladie) ?: ne sait pas|(?:cancer|disease): does not know|(?:cancer|maladie) ?: sans réponse|(?:cancer|disease): not answered|cancer, type non précisé|cancer, type not given|maladie, non précisée|disease, not given/i.test(p.comment || ''); }
 function storyChildrenUnsure(p) { return /enfants ?: sans réponse|children: not answered/i.test(p.comment || ''); }
 // "(mort subite)" in the comment of someone deceased: "ne présentait pas de pathologie notable" is not written before it
 function storySudden(p) { return p.hasOwnProperty('status') && /mort subite|sudden (?:cardiac |unexplained )?death/i.test(p.comment || ''); }
@@ -1787,6 +1787,8 @@ function storyOnco(obj) {
     if (box && box.checked === false) return false;
     if (!box || !Array.isArray(obj)) return true;
     var ill = false, cancer = false;
+    // the patient's questionnaire of a general genetics consultation (js/user-interface.js)
+    if (obj.some(function (p) { return p.consultation === 'generale'; })) ill = true;
     obj.forEach(function (p) {
         storyDiseases(p).forEach(function (k) { ill = true; if (STORY_CANCER.test(k) || /^(?:cancer_|polypes?|polyps)/i.test(k)) cancer = true; });
         if (p.letter) ill = true;

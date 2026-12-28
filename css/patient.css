@@ -18,6 +18,17 @@
 
 .patient-intro { padding: 0 6px; color: #3d5368; font-size: 13px; }
 
+/* cancer, or another reason; the questions of the second only */
+.patient-consultation { padding: 0 6px 8px; font-size: 14px; }
+.patient-consultation > span { font-weight: 600; margin-right: 4px; }
+.patient-general { display: none; margin-bottom: 14px; }
+.patient-consultation-general .patient-general { display: block; }
+#losses_input { max-width: 100px; }
+#losses_div label { font-weight: normal; }
+/* to the next part, at the end of each */
+.pq-next { margin: 12px 0 0; }
+@media (max-width: 600px) { .patient-consultation .radio-inline { display: block; margin: 6px 0 0; } .pq-next { width: 100%; white-space: normal; } }
+
 #live_pedigree { padding-top: 20px; }
 #live_pedigree .live-pedigree-help { padding: 0 6px; color: #3d5368; font-size: 13px; }
 #live_pedigree #pedigree svg { max-width: 100%; }

@@ -18,6 +18,30 @@ $(document).ready(function(){
 
     // (the language buttons: js/main_front.js)
 
+    /* ---------- the consultation: cancer, or another reason ---------- */
+
+    // General genetics: the same questionnaire, "un cancer" being "un problème de santé important". The texts that change take
+    // the place of the others in `lang` (lang.ui_general; ui_general_words in the questions), put back for a cancer.
+    // The address says which (?consultation=generale): the link the clinic gives to the patient.
+    var general = /[?&]consultation=g[eé]n[eé]ral/i.test(decodeURIComponent(window.location.search)), ownTexts = null;
+    function consultationTexts() {
+        if (ownTexts && ownTexts.of === lang) Object.keys(ownTexts.texts).forEach(function (k) { lang[k] = ownTexts.texts[k]; });
+        ownTexts = null;
+        document.body.classList.toggle('patient-consultation-general', general);
+        $('#consultation_general').prop('checked', general);
+        $('#consultation_onco').prop('checked', !general);
+        if (!general) return;
+        var texts = $.extend({}, lang.ui_general);
+        Object.keys(lang).forEach(function (k) {
+            if (texts[k] !== undefined || !/^ui_(?:q_|cancer$|another_cancer$)/.test(k)) return;
+            texts[k] = lang.ui_general_words.reduce(function (t, w) { return t.split(w[0]).join(w[1]); }, lang[k]);
+        });
+        ownTexts = {of: lang, texts: {}};
+        Object.keys(texts).forEach(function (k) { ownTexts.texts[k] = lang[k]; lang[k] = texts[k]; });
+    }
+    consultationTexts();
+    window.patientConsultation = function () { return general ? 'generale' : 'onco'; };
+
     /* ---------- helpers ---------- */
 
     function L(key) { return (typeof lang !== 'undefined' && lang[key] != null) ? lang[key] : key; }
@@ -138,12 +162,17 @@ $(document).ready(function(){
     var yesNoUnknown = yesNo.concat([{value: '?', label: function () { return L('ui_dont_know'); }}]);
     var sexes = [{value: 'M', label: function () { return L('ui_man'); }}, {value: 'F', label: function () { return L('ui_woman'); }}];
 
+    // a child is a son or a daughter, not a man or a woman
+    var childSexes = [{value: 'M', label: function () { return L('ui_rel_children_M'); }}, {value: 'F', label: function () { return L('ui_rel_children_F'); }}];
+    // half-brothers and half-sisters: Parents 'P' (same father only), 'M' (same mother only); no answer: the same two parents
+    var sameParents = [{value: '2', label: function () { return L('yes'); }}, {value: 'P', label: function () { return L('ui_same_father'); }}, {value: 'M', label: function () { return L('ui_same_mother'); }}];
+
     function relativeColumns(group, fixedSex) {
         var cancer1 = function (r) { return r.K1 === '1'; };
         var cancer2 = function (r) { return r.K1 === '1' && r.K2 === '1'; };
         return [
             {data: 'Name', label: function () { return L('ui_f_name'); }},
-            {data: 'Sex', type: 'radio', options: sexes, label: function () { return L('ui_f_sex'); },
+            {data: 'Sex', type: 'radio', options: group === 'children' ? childSexes : sexes, label: function () { return L('ui_f_sex'); },
                 visible: function () { return !fixedSex; }},
             {data: 'Deceased', type: 'checkbox', checkedTemplate: '1', uncheckedTemplate: '0', label: function () { return L('ui_f_deceased'); }},
             {data: 'Age', type: 'numeric', validate: vAge,
@@ -158,12 +187,13 @@ $(document).ready(function(){
             {data: 'Disease2', visible: cancer2, label: function () { return L('ui_f_loc2'); }},
             {data: 'Dx2', type: 'numeric', visible: cancer2, validate: vDx, label: function () { return L('ui_f_dx'); }},
             {data: 'comment', type: 'text', label: function () { return L('ui_f_comment'); }}
-        ];
+        ].concat(group !== 'siblings' ? [] : [{data: 'Parents', type: 'radio', options: sameParents, wide: true,
+                label: function (r) { return L('ui_same_parents_' + sexOf(r)); }}]);
     }
 
     function newRelative(group, k) {
         return {FamID: '1', Name: relativeLabel(group) + ' ' + k, NameAuto: true, Sex: null, Deceased: '0', Age: null, Yob: null,
-            K1: null, Disease1: null, Dx1: null, K2: null, Disease2: null, Dx2: null, comment: null};
+            K1: null, Disease1: null, Dx1: null, K2: null, Disease2: null, Dx2: null, comment: null, Parents: null};
     }
     function withQuestions(rows) {
         return rows.map(function (r) { return $.extend({K1: null, K2: null}, r); });
@@ -262,7 +292,7 @@ $(document).ready(function(){
 
     function isFilled(r) {
         return r.NameAuto === false || r.Deceased == '1' || r.K1 === '1' || r.K1 === '?' ||
-            ['Sex', 'Age', 'Yob', 'Disease1', 'Dx1', 'Disease2', 'Dx2', 'comment'].some(function (k) { return !isEmpty(r[k]); });
+            ['Sex', 'Age', 'Yob', 'Disease1', 'Dx1', 'Disease2', 'Dx2', 'comment', 'Parents'].some(function (k) { return !isEmpty(r[k]); });
     }
 
     function setCount(group, n) {
@@ -314,7 +344,17 @@ $(document).ready(function(){
             if (answer === g + '_No') rows[i].only_child = true;
             if (answer === g + '_Unknown') addNote(rows[i], L('ui_unknown_siblings'));
         });
+        if (group === 'parents' && general) {
+            var related = $('input[name=related_radio]:checked').val();
+            if (related === 'related_Yes') rows[0].consanguineous = '3';       // the box "Consanguins" of the couple, in the tool
+            if (related === 'related_Unknown') addNote(rows[0], L('ui_related_unknown'));
+        }
         return rows;
+    };
+    // the miscarriages of the patient and the partner
+    window.patientLosses = function () {
+        var n = general ? num($('#losses_input').val()) : null;
+        return n === null || isNaN(n) ? 0 : Math.max(0, Math.min(15, Math.round(n)));
     };
     function addNote(r, text) { r.comment = isEmpty(r.comment) ? text : r.comment + ', ' + text; }
 
@@ -396,7 +436,7 @@ $(document).ready(function(){
     // (e.g. "lymphome"). The typed words are stored as the cancer, as in the tool.
     function buildCancerList() {
         var html = "<form><fieldset>";
-        diseases = onco_full();
+        diseases = general ? lang.ui_general_list : onco_full();
         $.each(diseases, function (k) {
             html += "<div class='form-check'><label class='form-check-label font-normal'>"
                 + "<input type='radio' class='form-check-input' name='cancerListradio' value='" + diseases[k] + "'> "
@@ -419,7 +459,7 @@ $(document).ready(function(){
         $('input[name=cancerListradio][value=' + prostate + ']').attr("disabled", SelectedSex == 'F');
         // a cancer typed before is shown in the "Autre" field, ready to be corrected
         var current = hotSelectedTable ? hotSelectedTable.getDataAtRowProp(selectedRow, selectedColumn) : null;
-        var typed = !isEmpty(current) && onco_full().indexOf(current) < 0 && current !== 'Autre';
+        var typed = !isEmpty(current) && (general ? lang.ui_general_list : onco_full()).indexOf(current) < 0 && current !== 'Autre';
         $('#other_cancer_input').val(typed ? current : '');
         dialogCancerList.dialog( "open" );
     };
@@ -483,7 +523,7 @@ $(document).ready(function(){
     // A page reloaded, or closed by the phone while the patient looks something up, no longer loses the answers. They
     // are kept by the browser for this tab only (sessionStorage), as the tool does, and erased with it.
     var ANSWERS = 'patient_answers', TABLES = ['hotCancer', 'hotChildren', 'hotSiblings', 'hotParents', 'hotGpp', 'hotGpm', 'hotFatherSiblings', 'hotMotherSiblings'];
-    var FIELDS = ['civil_last', 'civil_first', 'dbirth', 'form_id_comment'], QUESTIONS = ['index_sex', 'cancer_radio'].concat(Object.keys(groups).map(function (g) { return g + '_radio'; }));
+    var FIELDS = ['civil_last', 'civil_first', 'dbirth', 'form_id_comment', 'losses_input'], QUESTIONS = ['index_sex', 'cancer_radio', 'related_radio'].concat(Object.keys(groups).map(function (g) { return g + '_radio'; }));
     var restoring = false, blank = null, downloaded = null;
     function answers() {
         var a = {fields: {}, questions: {}, tables: {}};
@@ -498,7 +538,7 @@ $(document).ready(function(){
         try {
             var now = answersKey();
             if (now === blank) sessionStorage.removeItem(ANSWERS);
-            else sessionStorage.setItem(ANSWERS, JSON.stringify({lang: window.GT_LANG, names: defaultNames, answers: JSON.parse(now)}));
+            else sessionStorage.setItem(ANSWERS, JSON.stringify({lang: window.GT_LANG, names: defaultNames, consultation: patientConsultation(), answers: JSON.parse(now)}));
         } catch (e) { /* no storage: as before */ }
     }
     function restoreAnswers() {
@@ -508,6 +548,7 @@ $(document).ready(function(){
         restoring = true;
         try {
             var a = kept.answers;
+            if (kept.consultation && kept.consultation !== patientConsultation()) setConsultation(kept.consultation === 'generale');
             FIELDS.forEach(function (id) { if (a.fields[id]) $('#' + id).val(a.fields[id]); });
             QUESTIONS.forEach(function (n) { if (a.questions[n]) $('input[name="' + n + '"][value="' + a.questions[n] + '"]').prop('checked', true).trigger('change'); });
             TABLES.forEach(function (t) { if (Array.isArray(a.tables[t]) && (a.tables[t].length || t !== 'hotCancer')) window[t].loadData(a.tables[t]); });
@@ -590,6 +631,9 @@ $(document).ready(function(){
         };
     }
     window.onLanguageChanged = function () {
+        consultationTexts();        // the texts of the other language
+        populateText();
+        showNext();
         hotCancer.updateHeaders([]);
         allRelatives().forEach(function (t) { t.updateHeaders([]); });
         Object.keys(groups).forEach(function (g) {
@@ -607,7 +651,40 @@ $(document).ready(function(){
         buildCancerList();
         schedulePedigree();
     };
+    // the other consultation: the answers are kept, the questions change
+    function setConsultation(isGeneral) {
+        if (general === isGeneral) return;
+        general = isGeneral;
+        consultationTexts();
+        populateText();
+        refreshAll();
+        dialogCancerList.dialog('option', 'title', L('ui_cancer_list'));
+        buildCancerList();
+        try {
+            var q = new URLSearchParams(window.location.search);
+            if (general) q.set('consultation', 'generale'); else q.delete('consultation');
+            history.replaceState(history.state, '', window.location.pathname + (q.toString() ? '?' + q : '') + window.location.hash);
+        } catch (e) {}
+        schedulePedigree();
+    }
+    $('input[name="consultation"]').on('change', function () { setConsultation(this.value === 'generale'); });
+
+    // "Suite : Vos enfants", at the end of each part: the next one opened, its title in view
+    $('#accordion > .panel').each(function () {
+        var next = $(this).next('.panel');
+        if (!next.length) return;
+        $('<button type="button" class="btn btn-default pq-next"></button>').appendTo($(this).find('.panel-body').first()).on('click', function () {
+            next.find('.panel-collapse').one('shown.bs.collapse', function () { next[0].scrollIntoView({behavior: 'smooth', block: 'start'}); });
+            next.find('.panel-title a').trigger('click').trigger('focus');
+        });
+    });
+    function showNext() {
+        $('.pq-next').each(function () { $(this).text(L('ui_next') + ' ' + L($(this).closest('.panel').next('.panel').find('.panel-title .lang').attr('id'))); });
+    }
+
     defaultNames = currentDefaultNames();
+    if (general && window.populateText) populateText();     // else js/populate-text.js does it, just after
+    showNext();
     blank = answersKey();
     restoreAnswers();
     schedulePedigree();

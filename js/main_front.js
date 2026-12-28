@@ -922,6 +922,8 @@ $(document).ready(function() {
                 delete p[k + '_unanswered'];
             });
         });
+        // general genetics: the clinical history says neither "prédisposition" nor "pathologie cancéreuse" (storyOnco, js/main.js)
+        if (window.patientConsultation && patientConsultation() === 'generale') obj[0].consultation = 'generale';
         ExportJSON(obj, familyIdentifier(obj));
     });
 
@@ -1633,6 +1635,7 @@ $(document).ready(function() {
                 age--;
             }
             indObj[indexRow]['Age'] = age;
+            if (age < 15) delete indObj[indexRow]['children_unanswered'];        // a child: not a question left without an answer
         };
 
         // index cancer
@@ -1649,6 +1652,7 @@ $(document).ready(function() {
 
         //children
         let childrenObj = patientRelatives('children');
+        for (let i = patientLosses(); i > 0; i--) childrenObj.push({"FamID": "1", "Name": optionList()[0], "Sex": "U", "Affected": "1", "Deceased": "0", "Option": optionList()[0]});
         if (childrenObj.length>0) {
             let ind;
 
@@ -1681,6 +1685,16 @@ $(document).ready(function() {
                 rows[i]["FathID"]= g[1];
                 rows[i]["MothID"]= g[2];
             }
+            // "même père seulement", "même mère seulement": children of one other partner of that parent
+            ['P', 'M'].forEach(function (side) {
+                let half = rows.filter(function (r) { return r.Parents === side; });
+                if (!half.length) return;
+                LastIndivID += 1;
+                famObj.push({"FamID": "1", "Name": side === 'P' ? lang.ui_other_partner_father : lang.ui_other_partner_mother, "IndivID": LastIndivID,
+                    "FathID": "0", "MothID": "0", "Sex": side === 'P' ? 'F' : 'M', "Affected": "1", "Deceased": "0"});
+                half.forEach(function (r) { r[side === 'P' ? 'MothID' : 'FathID'] = LastIndivID; });
+            });
+            rows.forEach(function (r) { delete r.Parents; });
             famObj = famObj.concat(rows);
         });
 
