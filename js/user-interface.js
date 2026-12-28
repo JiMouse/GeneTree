@@ -531,6 +531,12 @@ $(document).ready(function(){
         if (!confirm(L('ui_clear_confirm'))) return;
         clearing = true; blank = null;
         try { sessionStorage.removeItem(ANSWERS); } catch (e) {}
+        // Firefox puts back what was in the fields of a page reloaded: emptied first
+        $('input, textarea, select').each(function () {
+            if (/^(checkbox|radio)$/.test(this.type)) this.checked = false;
+            else if (!/^(button|submit|reset|hidden|file)$/.test(this.type)) this.value = '';
+            this.autocomplete = 'off';
+        });
         window.location.reload();
     });
     // a download asked for just after an answer: the family drawn with it first (the last answer was not in the file)

@@ -21,7 +21,8 @@ async function openTool(browser, url, lang = 'fr') {
     } catch (e) {}
   }, [lang, FIXED]);
   const errors = [], alerts = [];
-  page.on('pageerror', e => errors.push(e.message));
+  // (WebKit reports as an error what only puts off a ResizeObserver to the next frame)
+  page.on('pageerror', e => { if (BROWSER === 'chromium' || !/^ResizeObserver loop/.test(e.message)) errors.push(e.message); });
   page.on('dialog', d => { if (d.type() !== 'beforeunload') alerts.push(d.message()); d.accept(); });
   await page.goto(url, { waitUntil: 'networkidle' });
   await page.waitForTimeout(1200);

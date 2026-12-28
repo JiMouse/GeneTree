@@ -241,6 +241,7 @@ test('16. English', { lang: 'eng' }, async (page) => {
   if (url) b = await require('./harness').chromium.launch();
   for (const { name, opts, fn } of tests) {
     if (opts && !url) continue;
+    if (/^13b\./.test(name) && (process.env.BROWSER || 'chromium') !== 'chromium') { console.log('SKIP ' + name + ' (a drag needs Chromium)'); continue; }
     let t = null;
     try {
       if (opts) {

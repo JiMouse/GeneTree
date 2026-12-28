@@ -25,7 +25,7 @@ const FAMILY = [
   const edit = async (page, n) => {
     const s = await page.evaluate(n => { const g = $('#pedigree .diagram > g').filter(function () { const x = this.__data__; return x && x.data && !x.data.hidden && x.data.name === n; }).get(0); g.scrollIntoView({ block: 'center' }); const r = g.querySelector('path').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }, n);
     await page.mouse.dblclick(s.x, s.y);
-    await page.locator('#node_properties').waitFor({ state: 'visible' }); await page.waitForTimeout(300);
+    await page.waitForFunction(n => $('#node_properties').is(':visible') && $('#id_name').val() === n, n); await page.waitForTimeout(300);
   };
   const steps = (page) => page.evaluate(() => gtHistory.index(opts));
 
@@ -52,7 +52,8 @@ const FAMILY = [
     assert.ok(!('comment' in c), JSON.stringify(c));
     await edit(page, 'm');
     await page.evaluate(() => $('#id_cancer_sein_diagnosis_age_0').val('').change()); await page.waitForTimeout(300);
-    assert.ok(!('cancer_sein_diagnosis_age' in (await person(page, 'm'))));
+    const m = await person(page, 'm');
+    assert.ok(!('cancer_sein_diagnosis_age' in m), JSON.stringify(m));
   });
   test('editor: an identical twin follows the year of birth and the age of the other', async (page) => {
     await load(page);

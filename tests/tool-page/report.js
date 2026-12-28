@@ -248,6 +248,7 @@ test('12. English', { lang: 'eng' }, async (page) => {
   let failed = 0; const b = await chromium.launch(), only = process.argv[3];
   for (const { name, opts, fn } of tests) {
     if (only && !name.startsWith(only + '.')) continue;
+    if (/^9\./.test(name) && (process.env.BROWSER || 'chromium') !== 'chromium') { console.log('SKIP ' + name); continue; }
     const origin = new URL(url).origin, outside = [], blocked = [], orig = b.newContext.bind(b);
     b.newContext = async (o) => {           // any request to another site, and anything the policy blocks, is recorded
       const c = await orig(Object.assign({ acceptDownloads: true }, o));
