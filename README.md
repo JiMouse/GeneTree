@@ -122,6 +122,7 @@ GenoTree was a second pedigree editor, written in React (`genotree-src/`). Its f
 - `js/hpo-suggest.js`, `js/hpo-suggest-worker.js`: the HPO signs proposed "à vérifier" (typing mistakes, other wordings), in a Web Worker; `data/hpo-suggest.bin` (the model) and `data/hpo-suggest.json` (its filter) are made by `scripts/train-hpo-suggest.py` and `scripts/train-hpo-suggest-filter.mjs`. An expression added to `data/hpo-expressions.txt` is used at once, without training again.
 - `js/folder-storage.js`: the *Dossier* menu (saved trees read and written in a chosen folder).
 - `js/version.js`, `js/site-footer.js`: the version, and the foot of every page.
+- `css/colours.css`: the colours of the tool and of the patient page, as variables named after what they colour (`--bg-surface`, `--text-label`…); the other stylesheets, and the scripts that colour a message, use them. The pedigree keeps its own colours, on white, as printed and exported.
 - `js/home.js`, `css/home.css`: the home page (its texts in French and English are in `js/home.js`; it forwards old links of the tool, `/GeneTree/?…` or `/GeneTree/#…`, to `tool.html`).
 - `js/lang-loader.js`, `js/populate-text.js`, `js/grid-init.js`…: the tool page's start-up scripts (kept out of `index.html` for the Content-Security-Policy).
 - `js/user-interface.js`: the patient interface's logic.

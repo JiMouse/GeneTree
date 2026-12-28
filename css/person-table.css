@@ -4,13 +4,13 @@
 .pt-list { display: flex; flex-direction: column; gap: 12px; }
 
 .pt-card, .pt-row {
-  background: #fff;
-  border: 1px solid #c9dcee;
-  border-left: 4px solid #5b8fc7;
+  background: var(--bg-surface);
+  border: 1px solid var(--line-card);
+  border-left: 4px solid var(--line-card-side);
   border-radius: 6px;
   padding: 12px 14px;
 }
-.pt-row { border-left-color: #c9dcee; padding: 10px 14px; }
+.pt-row { border-left-color: var(--line-card); padding: 10px 14px; }
 
 .pt-grid {
   display: grid;
@@ -25,17 +25,17 @@
   margin: 0 0 3px;
   font-size: 12px;
   font-weight: 600;
-  color: #3d5368;
+  color: var(--text-patient);
   line-height: 1.25;
 }
 .pt-field .form-control { height: 34px; padding: 6px 10px; }
 .pt-wide { grid-column: 1 / -1; }
-.pt-field .form-control.pt-invalid { border-color: #c0392b; background: #fdf0ef; }
+.pt-field .form-control.pt-invalid { border-color: var(--line-invalid); background: var(--bg-invalid); }
 
 /* name heads the card */
 .pt-name { margin-bottom: 10px; }
-.pt-name label { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: #5b6f82; }
-.pt-name .form-control { font-weight: 600; font-size: 15px; color: #002e5d; }
+.pt-name label { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--text-patient-name); }
+.pt-name .form-control { font-weight: 600; font-size: 15px; color: var(--text-navy); }
 
 /* deceased tick box sits on the same baseline as the inputs */
 .pt-check { display: flex; align-items: center; gap: 8px; min-height: 34px; }
@@ -49,29 +49,29 @@
   margin: 0 0 3px;
   font-size: 12px;
   font-weight: 600;
-  color: #3d5368;
+  color: var(--text-patient);
   line-height: 1.25;
 }
 .pt-radios { display: flex; flex-wrap: wrap; gap: 6px 18px; min-height: 34px; align-items: center; }
 .pt-field .pt-radio { display: inline-flex; align-items: center; gap: 6px; margin: 0; font-weight: normal; font-size: 13px; cursor: pointer; }
 .pt-field .pt-radio input { width: 16px; height: 16px; margin: 0; }
 /* a yes / no question is a question: larger, on its own line */
-.pt-wide.pt-radio-field { border-top: 1px dashed #dbe6f1; padding-top: 8px; }
-.pt-wide.pt-radio-field .pt-label { font-size: 13px; color: #002e5d; }
+.pt-wide.pt-radio-field { border-top: 1px dashed var(--line-question); padding-top: 8px; }
+.pt-wide.pt-radio-field .pt-label { font-size: 13px; color: var(--text-navy); }
 
 .pt-field[data-prop=Sex], .pt-card .pt-disease-field { grid-column: span 2; }
 
 /* warning under a field: the value is kept */
-.pt-msg { margin-top: 3px; font-size: 12px; color: #b03a2e; line-height: 1.3; }
-#dbirth.pt-invalid { border-color: #c0392b; background: #fdf0ef; }
+.pt-msg { margin-top: 3px; font-size: 12px; color: var(--text-invalid); line-height: 1.3; }
+#dbirth.pt-invalid { border-color: var(--line-invalid); background: var(--bg-invalid); }
 
 /* cancer location: chosen from the list */
 .pt-disease[readonly] {
-  background: #f4f8fc url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6'><path d='M0 0l5 6 5-6z' fill='%235b8fc7'/></svg>") no-repeat right 10px center;
+  background: var(--bg-choice) url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6'><path d='M0 0l5 6 5-6z' fill='%235b8fc7'/></svg>") no-repeat right 10px center;
   cursor: pointer;
   padding-right: 26px;
 }
-.pt-disease[readonly]:focus { background-color: #fff; }
+.pt-disease[readonly]:focus { background-color: var(--bg-field); }
 
 @media (max-width: 480px) {
   .pt-card, .pt-row { padding: 10px 12px; }
@@ -87,7 +87,7 @@
 }
 
 /* cancer list of the patient page: "Autre, précisez :" with its field */
-.other-cancer { margin-top: 10px; padding-top: 8px; border-top: 1px solid #dbe6f1; }
+.other-cancer { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--line-question); }
 .other-cancer label { margin-bottom: 4px; }
 .other-cancer-row { display: flex; gap: 6px; }
 .other-cancer-row .form-control { flex: 1; min-width: 0; }

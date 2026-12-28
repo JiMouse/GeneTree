@@ -119,11 +119,11 @@
       $('#freeTextDictateInterim').text(interim);
     };
     r.onerror = function (ev) {
-      if (ev.error === 'not-allowed' || ev.error === 'audio-capture') { stopped = true; idle(L('dictNoMic'), '#a94442'); return; }
+      if (ev.error === 'not-allowed' || ev.error === 'audio-capture') { stopped = true; idle(L('dictNoMic'), 'var(--text-error)'); return; }
       if (ev.error === 'no-speech' || ev.error === 'aborted') return;
       // language pack or local service missing: Whisper takes over, unless text was already given
       stopped = true; localBroken = true;
-      if (!heard) { idle(); startWhisper(); } else idle(L('dictError') + ev.error, '#a94442');
+      if (!heard) { idle(); startWhisper(); } else idle(L('dictError') + ev.error, 'var(--text-error)');
     };
     r.onend = function () {            // Chrome ends after a silence: go on until the user stops
       $('#freeTextDictateInterim').text('');
@@ -155,11 +155,11 @@
 
   async function startWhisper() {
     if (!window.Worker || !window.MediaRecorder || !(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) {
-      status(L('dictUnsupported'), '#a94442'); return;
+      status(L('dictUnsupported'), 'var(--text-error)'); return;
     }
     var stream;
     try { stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true } }); }
-    catch (e) { idle(L('dictNoMic'), '#a94442'); return; }
+    catch (e) { idle(L('dictNoMic'), 'var(--text-error)'); return; }
     getWorker();
     var chunks = [], rec = new MediaRecorder(stream);
     rec.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
@@ -186,12 +186,12 @@
         });
         worker.__pending = null;
         $('#freeTextDictate').prop('disabled', false);
-        if (m.type === 'error') idle(L('dictError') + m.message, '#a94442');
+        if (m.type === 'error') idle(L('dictError') + m.message, 'var(--text-error)');
         else if (insert(m.text)) idle(L('dictDone'), 'green');
         else idle(L('dictNothing'), 'grey');
       } catch (e) {
         $('#freeTextDictate').prop('disabled', false);
-        idle(L('dictError') + (e && e.message || e), '#a94442');
+        idle(L('dictError') + (e && e.message || e), 'var(--text-error)');
       }
     };
     state = 'listening'; setButton(true);

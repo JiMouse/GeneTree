@@ -5,7 +5,7 @@
 
 /* the patient's own fields: surname, first name, date of birth, sex */
 .patient-identity { grid-template-columns: 1.3fr 1.3fr 1.2fr 1.4fr; align-items: start; }
-.patient-identity .pt-label { display: block; margin: 0 0 3px; font-size: 12px; font-weight: 600; color: #3d5368; }
+.patient-identity .pt-label { display: block; margin: 0 0 3px; font-size: 12px; font-weight: 600; color: var(--text-patient); }
 .patient-identity .pt-radios { min-height: 34px; }
 @media (max-width: 600px) { .patient-identity { grid-template-columns: 1fr 1fr; } }
 
@@ -16,7 +16,7 @@
 .pq-yesno .question { margin-bottom: 4px; }
 .pq-yesno .radio-inline:first-of-type { padding-left: 20px; }
 
-.patient-intro { padding: 0 6px; color: #3d5368; font-size: 13px; }
+.patient-intro { padding: 0 6px; color: var(--text-patient); font-size: 13px; }
 
 /* cancer, or another reason; the questions of the second only */
 .patient-consultation { padding: 0 6px 8px; font-size: 14px; }
@@ -30,12 +30,12 @@
 @media (max-width: 600px) { .patient-consultation .radio-inline { display: block; margin: 6px 0 0; } .pq-next { width: 100%; white-space: normal; } }
 
 #live_pedigree { padding-top: 20px; }
-#live_pedigree .live-pedigree-help { padding: 0 6px; color: #3d5368; font-size: 13px; }
+#live_pedigree .live-pedigree-help { padding: 0 6px; color: var(--text-patient); font-size: 13px; }
 #live_pedigree #pedigree svg { max-width: 100%; }
 /* the legend of the diseases, on one or more lines under the drawing */
 #pedigree_legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 16px; margin: 8px 6px 0; padding: 0; list-style: none; font-size: 13px; }
 #pedigree_legend li { display: inline-flex; align-items: center; gap: 6px; }
-#pedigree_legend svg { flex: none; width: 14px; height: 14px; border: 1px solid #555; border-radius: 3px; }
+#pedigree_legend svg { flex: none; width: 14px; height: 14px; border: 1px solid var(--line-legend); border-radius: 3px; }
 .live-pedigree-buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 12px 0 20px; }
 .live-pedigree-buttons .btn { white-space: normal; }
 /* a preview: only "centre" and "full screen" are kept */
@@ -55,7 +55,7 @@
 @media (max-width: 1199px) {
   #show_pedigree {
     position: fixed; right: 16px; bottom: 16px; z-index: 50;
-    border-radius: 22px; padding: 10px 16px; box-shadow: 0 2px 8px rgba(0, 46, 93, .35);
+    border-radius: 22px; padding: 10px 16px; box-shadow: 0 2px 8px var(--shadow-button);
   }
   #show_pedigree.pedigree-in-view { display: none; }
 }

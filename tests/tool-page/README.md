@@ -147,6 +147,10 @@ node tests/tool-page/one_tool.js http://localhost:8000/GeneTree/tool.html
 
 8 tests of the *Affichage* menu (`js/view-settings.js`): every part shown by default; one part hidden at a time, the menu kept open, the choice kept after reloading; the *Mode dessin* (the pedigree alone, no title nor footer, the drawing as tall as the window with nothing to scroll, also after reloading; the *Exporter …* menu under the drawing, a PED file saved from there); a click on a person opening the editor docked on the right, a son added from the floating menu reaching the hidden table and the clinical history; a part ticked ending the drawing mode, the *Exporter …* menu back under the table, the pedigree hidden then shown drawn and fitted again; the free text with the table hidden; the menu in English; the report hidden or shown on its own, on the page and in the window of the drawing mode, the choice kept.
 
+## 0r. The colours of the pages (`colours.js`)
+
+4 tests without a browser: no colour written in the stylesheets of the tool and of the patient page, but in `css/colours.css`; in the two pages, only the blue and navy buttons and bars; every variable used exists, and every one written is used; `css/colours.css` is on every page that needs it.
+
 ## 0b. The tool in English (`i18n.js`)
 
 3 tests in the tool, the person's editor and the floating menu open: loaded in English, then switched from French, no text of the French language file is left on the page (`lang`, `title`, `placeholder` texts that differ from the English ones), the buttons above the drawing on one line with English titles, the age under a symbol "40 y"; a change of language keeps the family (before, it was replaced by the default family, without warning): the diseases known in both languages (`cancer_sein` / `breast_cancer`…) and the names GeneTree gave ("Père" / "Father") translated, a disease typed freely kept, and back.
@@ -223,6 +227,7 @@ node phenotype_letter.mjs                                          # no browser
 node phenotype_engine.mjs                                          # no browser
 node hpo_suggest.mjs                                               # no browser
 node phenotype.js http://localhost:8000/GeneTree/tool.html
+node colours.js                                                    # no browser
 node pregnancy_outcomes.js                                        # no browser
 node story_english.js                                             # no browser
 node story_relatives.js                                           # no browser

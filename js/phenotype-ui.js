@@ -466,12 +466,12 @@
     var fr = isFr();
     var $body = $('#gtpBody');
     if (state.failed) {
-      $body.html('<div style="padding:40px;text-align:center;color:#be123c;">' +
+      $body.html('<div style="padding:40px;text-align:center;color:var(--text-rose-title);">' +
         (fr ? 'Le catalogue HPO / Orphanet n’a pas pu être chargé. Rechargez la page.' : 'The HPO / Orphanet catalogue could not be loaded. Reload the page.') + '</div>');
       return;
     }
     if (state.loading || !Engine.isLoaded()) {
-      $body.html('<div style="padding:40px;text-align:center;color:#64748b;">' +
+      $body.html('<div style="padding:40px;text-align:center;color:var(--text-muted);">' +
         (fr ? 'Chargement local du référentiel HPO & Orphanet...' : 'Loading local HPO & Orphanet catalog...') +
       '</div>');
       return;
@@ -585,7 +585,7 @@
     });
 
     if (!results.length) {
-      html += '<div style="padding:30px;text-align:center;color:#64748b;">' + (state.query.trim().length < 2
+      html += '<div style="padding:30px;text-align:center;color:var(--text-muted);">' + (state.query.trim().length < 2
         ? (fr ? 'Tapez un signe, une abréviation (DI, RCIU, CIA…), une maladie ou un code, ou choisissez un système.' : 'Type a sign, an abbreviation, a disease or a code, or choose a system.')
         : (fr ? 'Aucun résultat. Essayez le terme anglais : tous les signes HPO ne sont pas traduits.' : 'No matching terms.')) + '</div>';
       $list.html(html);
@@ -656,7 +656,7 @@
             '<span class="gtp-code gtp-code-orpha">' + esc(sd.id) + '</span>' +
             '<strong>' + esc(sd.label) + '</strong> ' +
             '<span class="gtp-pill gtp-pill-pres">' + sd.matchedHpoIds.length + '/' + presentIds.length + ' HPO (score ' + sd.score + ')</span>' +
-            (sd.contradicted && sd.contradicted.length ? '<div class="gtp-sub" style="color:#e11d48;">' + (fr ? 'Discordant : ' : 'Against: ') + esc(sd.contradicted.join(', ')) + '</div>' : '') +
+            (sd.contradicted && sd.contradicted.length ? '<div class="gtp-sub" style="color:var(--text-rose-against);">' + (fr ? 'Discordant : ' : 'Against: ') + esc(sd.contradicted.join(', ')) + '</div>' : '') +
           '</div>' +
           '<div class="gtp-actions">' +
             '<button type="button" class="gtp-btn" data-gtp-action="view-checklist" data-id="' + esc(sd.id) + '">' + (fr ? 'Voir checklist' : 'View checklist') + '</button>' +
@@ -748,7 +748,7 @@
       if ($('#gtpFreeTextarea').length) $('#gtpFreeTextarea').val(text).trigger('input');   // else another tab is shown: there on coming back
     },
     say: function (message, kind) {
-      $('#gtpFileStatus').text(message).css('color', { ok: '#047857', warn: '#8a5300', error: '#b91c1c' }[kind] || '#64748b');
+      $('#gtpFileStatus').text(message).css('color', { ok: 'var(--text-ok-hpo)', warn: 'var(--text-warning)', error: 'var(--text-red-strong)' }[kind] || 'var(--text-muted)');
     }
   };
 
@@ -953,10 +953,10 @@
     }
 
     if (excl.length) {
-      html += '<h4 class="gtp-card-title" style="margin-top:14px;color:#be123c;">' + (fr ? 'Signes HPO exclus / NOT (' : 'Excluded HPO signs (') + excl.length + ')</h4>';
+      html += '<h4 class="gtp-card-title" style="margin-top:14px;color:var(--text-rose-title);">' + (fr ? 'Signes HPO exclus / NOT (' : 'Excluded HPO signs (') + excl.length + ')</h4>';
       excl.forEach(function (h) {
         html += '<div class="gtp-row" style="padding:5px 0;">' +
-          '<div class="gtp-row-main" style="text-decoration:line-through;color:#64748b;"><span class="gtp-code" style="text-decoration:none;color:#be123c;">NOT ' + esc(h.id) + '</span>' + esc(fr ? (h.label || h.labelEn) : (h.labelEn || h.label)) + '</div>' +
+          '<div class="gtp-row-main" style="text-decoration:line-through;color:var(--text-muted);"><span class="gtp-code" style="text-decoration:none;color:var(--text-rose-title);">NOT ' + esc(h.id) + '</span>' + esc(fr ? (h.label || h.labelEn) : (h.labelEn || h.label)) + '</div>' +
           '<div class="gtp-actions">' +
             '<button type="button" class="gtp-btn" data-gtp-action="hpo-status" data-id="' + esc(h.id) + '" data-val="present">→ +</button>' +
             '<button type="button" class="gtp-btn" data-gtp-action="remove-hpo" data-id="' + esc(h.id) + '"><i class="fa fa-trash"></i></button>' +

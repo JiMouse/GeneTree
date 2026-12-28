@@ -365,12 +365,12 @@ $(document).ready(function() {
         var dropOverlay = document.createElement('div');
         dropOverlay.id = 'page-drop-overlay';
         dropOverlay.style.cssText = 'display:none;position:fixed;top:0;left:0;right:0;bottom:0;' +
-            'z-index:100000;background:rgba(228,191,159,0.55);border:6px dashed #b5845a;' +
+            'z-index:100000;background:var(--bg-drop);border:6px dashed var(--line-drop);' +
             'box-sizing:border-box;align-items:center;justify-content:center;' +
-            'font-size:28px;font-weight:bold;color:#5a3d22;';
+            'font-size:28px;font-weight:bold;color:var(--text-drop);';
         var dropLabel = document.createElement('div');
-        dropLabel.style.cssText = 'pointer-events:none;background:#fff;padding:20px 36px;' +
-            'border-radius:8px;box-shadow:0 2px 12px rgba(0,0,0,0.25);';
+        dropLabel.style.cssText = 'pointer-events:none;background:var(--bg-surface);padding:20px 36px;' +
+            'border-radius:8px;box-shadow:0 2px 12px var(--shadow-drop);';
         dropOverlay.appendChild(dropLabel);
         document.body.appendChild(dropOverlay);
 
@@ -527,11 +527,11 @@ $(document).ready(function() {
     function freeTextUnhandled($out, unhandled) {
         // a date read as day/month that could be month/day: it is in the table, to check
         var dates = unhandled.filter(function (u) { return u.reason === 'dateOrder'; });
-        if (dates.length) freeTextJoin($('<div>').css({'color': '#a94442', 'padding-top': '3px'}).text(lang.freeTextDateOrder).appendTo($out), dates, ' ; ');
+        if (dates.length) freeTextJoin($('<div>').css({'color': 'var(--text-error)', 'padding-top': '3px'}).text(lang.freeTextDateOrder).appendTo($out), dates, ' ; ');
         unhandled = unhandled.filter(function (u) { return u.reason !== 'dateOrder'; });
         if (!unhandled.length) return;
         var reasons = {side: lang.ft_reason_side, sex: lang.ft_reason_sex, sibship: lang.ft_reason_sibship, hpo: lang.ft_reason_hpo, suspected: lang.ft_reason_suspected, whose: lang.ft_reason_whose, gene: lang.ft_reason_gene};
-        freeTextJoin($('<div>').css({'color': '#a94442', 'padding-top': '3px'}).text(lang.freeTextUnhandled).appendTo($out), unhandled.map(function (u) {
+        freeTextJoin($('<div>').css({'color': 'var(--text-error)', 'padding-top': '3px'}).text(lang.freeTextUnhandled).appendTo($out), unhandled.map(function (u) {
             return { text: u.text + (reasons[u.reason] ? ' (' + reasons[u.reason] + ')' : ''), places: u.places };
         }), ' ; ');
     }
@@ -539,7 +539,7 @@ $(document).ready(function() {
         freeTextShow(freeTextPlan());
         if (freeTextEngine() || !window.GeneTreePhenotype) return;
         // the signs once the catalogue is there: the preview again, if it is still the one of this text
-        var text = $('#freeText').val(), $wait = $('<div>').addClass('freeTextHpoWait').css('color', 'grey').text(lang.freeTextLoadingHpo);
+        var text = $('#freeText').val(), $wait = $('<div>').addClass('freeTextHpoWait').css('color', 'var(--text-note)').text(lang.freeTextLoadingHpo);
         $('#freeTextResult').append($wait);
         freeTextLoad().then(function () {
             var still = $.contains(document, $wait[0]) && $('#freeText').val() === text;
@@ -551,18 +551,18 @@ $(document).ready(function() {
         var $out = $('#freeTextResult').empty();
         $('#freeTextApply').toggle(plan.lines.length > 0);
         if (plan.lines.length) {
-            $out.append($('<div>').css('font-weight', 'bold').text(lang.freeTextPreview).append($('<span>').css({'font-weight': 'normal', 'color': 'grey'}).text(' ' + lang.freeTextSeeHint)));
+            $out.append($('<div>').css('font-weight', 'bold').text(lang.freeTextPreview).append($('<span>').css({'font-weight': 'normal', 'color': 'var(--text-note)'}).text(' ' + lang.freeTextSeeHint)));
             var $list = $('<ul>').css({'padding-left': '18px', 'margin': '2px 0'});
             plan.lines.forEach(function (l) {
                 var $li = $('<li>').addClass('freeTextLine');
                 $li.append($('<span>').css('font-weight', l.isNew ? 'bold' : 'normal').append(freeTextSource(l.name, l.at)));
-                if (l.isNew) $li.append($('<span>').css('color', 'green').text(' (' + lang.freeTextNew + ')'));
+                if (l.isNew) $li.append($('<span>').css('color', 'var(--text-ok)').text(' (' + lang.freeTextNew + ')'));
                 if (l.details.length) freeTextJoin($li.append(document.createTextNode(' : ')), l.details.map(function (d, i) { return { text: String(d), places: l.sources[i] }; }), ', ');
                 $list.append($li);
             });
             $out.append($list);
         } else if (!plan.unhandled.length) {
-            $out.append($('<div>').css('color', 'grey').text(lang.freeTextNone));
+            $out.append($('<div>').css('color', 'var(--text-note)').text(lang.freeTextNone));
         }
         freeTextUnhandled($out, plan.unhandled);
     }
@@ -574,7 +574,7 @@ $(document).ready(function() {
             loadFromHot();
         }
         $(this).hide();
-        $('#freeTextResult').empty().append($('<div>').css('color', 'green').text(lang.freeTextDone));
+        $('#freeTextResult').empty().append($('<div>').css('color', 'var(--text-ok)').text(lang.freeTextDone));
         freeTextUnhandled($('#freeTextResult'), plan.unhandled);
     });
     // "Charger un courrier": the text of a PDF, a Word or a .txt file put in the box (js/text-file.js)
@@ -591,7 +591,7 @@ $(document).ready(function() {
             freeTextScroll(box, from);
         },
         say: function (message, kind) {
-            $('#freeTextFileStatus').text(message).css('color', { ok: 'green', warn: '#8a5300', error: '#a94442' }[kind] || 'grey');
+            $('#freeTextFileStatus').text(message).css('color', { ok: 'var(--text-ok)', warn: 'var(--text-warning)', error: 'var(--text-error)' }[kind] || 'var(--text-note)');
         }
     };
     $('#freeTextFile').click(function () { $('#freeTextFileInput').click(); });
