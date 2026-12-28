@@ -2,7 +2,7 @@
 // Three situations (first person tested for a cancer, variant known in the family, rare disease), five or six screens each.
 // The texts are in lang/genetic-test.fr.js and lang/genetic-test.eng.js, and nowhere else: nothing typed or
 // received from outside is written in the page. Nothing is kept but the language, shared with
-// the other pages, and the choice of the light or dark colours.
+// the other pages, and the choice of the light or dark colours (the button and its texts: js/theme.js).
 (function () {
 	'use strict';
 	const SITE = 'https://jimouse.github.io/GeneTree/docs/genetic-test.html';   // the address of data/images/qr/*.svg
@@ -14,23 +14,6 @@
 	const EXAMS = ['target', 'array', 'exome', 'genome'];
 	const GENES = [...new Set(GENE_PANELS.flatMap(p => p.genes))];   // js/gene-panels.js, each gene once
 	const $ = id => document.getElementById(id);
-
-	// ---------- light or dark colours: automatic (the setting of the device), light, dark: js/theme.js, one choice for every page ----------
-	const THEMES = ['auto', 'light', 'dark'];
-	const THEME_ICONS = {
-		auto: '<circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3.5A8.5 8.5 0 0 1 12 20.5Z" fill="currentColor"/>',
-		light: '<circle cx="12" cy="12" r="4.5" fill="currentColor"/><path d="M12 2V4.5M12 19.5V22M2 12H4.5M19.5 12H22M4.9 4.9L6.7 6.7M17.3 17.3L19.1 19.1M4.9 19.1L6.7 17.3M17.3 6.7L19.1 4.9" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
-		dark: '<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4A7 7 0 0 0 20 14.5Z" fill="currentColor"/>'
-	};
-	function themeButton() {
-		const theme = gtTheme.get(), name = T.bar.themes[theme];
-		$('ctTheme').innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${THEME_ICONS[theme]}</svg><span>${name}</span>`;
-		$('ctTheme').title = T.bar.theme + ' ' + name;
-		$('ctTheme').setAttribute('aria-label', T.bar.theme + ' ' + name);
-	}
-	function nextTheme() {
-		gtTheme.set(THEMES[(THEMES.indexOf(gtTheme.get()) + 1) % THEMES.length]);
-	}
 
 	let lang = 'fr', T = null, path = null, screen = 'start', paper = false;
 	const first = () => ({ zoom: 0, mode: 'dominant', parent: 'mother', kids: null, children: 4, exam: 'target', gene: 'FMR1', panel: GENE_PANELS[0].id, who: 'me', answers: {} });
@@ -468,7 +451,6 @@
 		$('ctNav').setAttribute('aria-label', T.bar.screens);
 		$('ctPhoneCode').alt = T.phone.alt;
 		consultText();
-		themeButton();
 	}
 	function consultText() {
 		const on = document.body.classList.contains('consult');
@@ -520,8 +502,6 @@
 			try { localStorage.setItem('language', lang === 'fr' ? 'fr' : 'eng'); } catch (e) { /* storage blocked: for this page only */ }
 			show();
 		});
-		$('ctTheme').addEventListener('click', nextTheme);
-		document.addEventListener('gtthemechange', themeButton);   // here, or in another page of GeneTree
 		$('ctConsult').addEventListener('click', () => {
 			const on = document.body.classList.toggle('consult');
 			consultText();

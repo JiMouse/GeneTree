@@ -305,6 +305,16 @@ p.big {
   border-radius: 0px;
 }
 
+/* the button of the light, dark or automatic colours (js/theme.js), in the bar of a page */
+.gt-theme-button { display: inline-flex; align-items: center; gap: 8px; height: 34px; margin: 8px 0; padding: 6px 12px;
+  border: 0; border-radius: 4px; background: none; color: var(--on-navy); }
+.gt-theme-button:hover { background: var(--bg-link-on); }
+.gt-theme-button:focus-visible { outline: 2px solid var(--on-navy); outline-offset: -2px; }
+.gt-theme-button svg { flex: none; width: 20px; height: 20px; }
+@media (max-width: 767px) {		/* the picture alone, beside the button of the menu */
+  .gt-theme-button { float: right; min-width: 44px; justify-content: center; margin-right: 6px; }
+  .gt-theme-button span { display: none; }
+}
 
 /* folder storage (js/folder-storage.js) */
 #folderPanel { padding: 10px; min-width: 420px; max-width: 520px; }

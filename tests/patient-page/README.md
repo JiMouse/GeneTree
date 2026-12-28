@@ -14,6 +14,10 @@ The tests drive the patient interface (`docs/patient.html`) in a real browser, t
 
 15 tests: the pedigree is drawn at load and follows the answers without any button, every relative is joined to his/her parents (also in the file opened in the tool), it is drawn as in the tool (names under the symbols, no text on a line), the legend of the diseases is under it, no alert while typing, it is a preview (no editing buttons), a whole family fits in the drawing, on a wide screen the page takes the whole width and the pedigree column (with its buttons) fits the screen, at the top and while scrolling, on a phone it is below with a "Voir l'arbre" button, and a single file, the GeneTree file, is downloaded, named after the patient (accents removed), with the last answer even when the download is asked for at once.
 
+## 3b. Light and dark (`theme.js`)
+
+6 tests: light until something is chosen, the button (light, dark, automatic), the choice kept and the answers too; the button in English and in the bar of a phone; the pedigree the same in both themes, the paper always light; in the dark theme, on a computer and on a phone, in every part, the menu, the list of cancers and the warnings, no text with a contrast under 4.5 (3 for a large one) and no part left pale (`tests/readable.js`, shared with the tool). `SHOTS=folder` keeps the pictures.
+
 ## 4. Information for the patient (`genetic_test.js`)
 
 16 tests of `docs/genetic-test.html`: the same texts in French and in English, the QR codes, every screen of the three situations at the width of a computer and of a phone (no error, nothing wider than the page, nothing missing), the title before the drawing on a phone, the organs of the human body, the genes of each indication, the share of children drawn, their number (1 to 5) and their labels, the questions of the consent form for an adult and for a child, nothing kept in the browser but the language (and the colours, once chosen) and no request to another site, the automatic, light and dark colours, the consultation mode, the keyboard, the A4 print, the box of the home page.
@@ -29,5 +33,6 @@ cd GeneTree/tests/patient-page
 node bugs.js http://localhost:8000/GeneTree/docs/patient.html
 node questionnaire.js http://localhost:8000/GeneTree/docs/patient.html
 node live.js http://localhost:8000/GeneTree/docs/patient.html
+node theme.js http://localhost:8000/GeneTree/docs/patient.html
 node genetic_test.js http://localhost:8000/GeneTree/
 ```

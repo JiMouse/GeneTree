@@ -11,6 +11,9 @@
 	     (the patient's answers stay in this page) -->
 	<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; connect-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self'; object-src 'none'; form-action 'none'; base-uri 'self'">
 
+	<!-- light or dark colours: first, before anything is drawn -->
+	<script src="../js/theme.js" data-default="light"></script>
+
 
 	<!-- libraries of the drawing and the page: jquery, bootstrap, font-awesome, d3 -->
 		<!-- css -->
@@ -55,6 +58,7 @@
 
 	<!-- main css -->
 	<link rel="stylesheet" type="text/css" href="../css/colours.css">
+	<link rel="stylesheet" type="text/css" href="../css/dark.css">
 	<link rel="stylesheet" type="text/css" href="../css/main.css">
 	<link rel="stylesheet" type="text/css" href="../css/drawing.css">
 
@@ -81,6 +85,8 @@
 					<span class="icon-bar" style="background-color: #dbe9f5"></span>
 					<span class="icon-bar" style="background-color: #dbe9f5"></span>
 				</button>
+				<!-- light, dark or automatic colours (js/theme.js); on a phone too, outside the folded menu -->
+				<button type="button" class="gt-theme-button" data-gt-theme></button>
 			</div>
 	
 			<!-- Collect the nav links, forms, and other content for toggling -->
