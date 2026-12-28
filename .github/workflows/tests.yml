@@ -148,6 +148,7 @@ jobs:
           run() { echo "::group::$*"; if ! node "$@"; then failed=1; echo "::error::$* failed"; fi; echo "::endgroup::"; }
           for t in entry_and_menu person_form person_panel selection_keyboard drawing_mode family_edit history merge move free_text report exports_and_letter text_file other_language view_settings disease_entry release guide; do run tool-page/$t.js "$TOOL"; done
           for t in questionnaire live bugs; do run patient-page/$t.js "$PATIENT"; done
+          for i in $(seq 12); do run tool-page/person_form.js "$TOOL"; done   # ESSAI
           exit $failed
 
   formats:
