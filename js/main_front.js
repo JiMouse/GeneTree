@@ -921,6 +921,9 @@ $(document).ready(function() {
                 if (p[k + '_unanswered']) p.comment = [p.comment, lang['ui_unanswered_' + k]].filter(Boolean).join(', ');
                 delete p[k + '_unanswered'];
             });
+            // what cannot be true, as the patient typed it
+            if (p.to_check) p.comment = [p.comment, lang.ui_to_check + ' ' + p.to_check].filter(Boolean).join(', ');
+            delete p.to_check;
         });
         // general genetics: the clinical history says neither "prédisposition" nor "pathologie cancéreuse" (storyOnco, js/main.js)
         if (window.patientConsultation && patientConsultation() === 'generale') obj[0].consultation = 'generale';
@@ -1610,7 +1613,6 @@ $(document).ready(function() {
             "proband": true}
         ];
 
-		addKeyToObject(indObj, indexRow, 'dbirth')
         setCivilName(indObj[indexRow], $('#civil_last').val(), $('#civil_first').val());
         // the name typed takes the place of "Index", as in the tool
         if (indObj[indexRow]['civil_name']) indObj[indexRow]['Name'] = indObj[indexRow]['civil_name'];
@@ -1622,16 +1624,14 @@ $(document).ready(function() {
         addKeyToObject(indObj, indexRow, 'comment', 'form_id_comment');
 
         //year of birth and age
-        let yob = $(dbirth).val().split('/')[2];
-        if(yob!=undefined) {
-            indObj[indexRow]['Yob'] = yob;
+        const born = patientBirth();        // a date that cannot be true is not drawn (js/user-interface.js)
+        if (born.year) {
+            indObj[indexRow]['dbirth'] = born.date;
+            indObj[indexRow]['Yob'] = String(born.year);
 
-            var month = Number($(dbirth).val().split('/')[1]) - 1;
-            var day = Number($(dbirth).val().split('/')[0]);
             var today = new Date();
-            var age = today.getFullYear() - yob;	
-
-            if (today.getMonth() < month || (today.getMonth() == month && today.getDate() < day)) {
+            var age = today.getFullYear() - born.year;
+            if (today.getMonth() + 1 < born.month || (today.getMonth() + 1 === born.month && today.getDate() < born.day)) {
                 age--;
             }
             indObj[indexRow]['Age'] = age;
@@ -1640,6 +1640,8 @@ $(document).ready(function() {
 
         // index cancer
         $.extend(indObj[indexRow], patientCancers());
+        const checks = [born.to_check, indObj[indexRow].to_check].filter(Boolean).join(', ');
+        if (checks) indObj[indexRow].to_check = checks;
         if (indObj[indexRow].cancerNote) {
             indObj[indexRow].comment = [indObj[indexRow].comment, indObj[indexRow].cancerNote].filter(Boolean).join(', ');
             delete indObj[indexRow].cancerNote;
