@@ -10,8 +10,7 @@ GENETIC_TEST_TEXT.fr = {
 	sources: 'Sources',
 	bar: {
 		home: 'Accueil de GeneTree', other: 'English', change: 'Changer de situation', phone: 'Sur mon téléphone', print: 'Imprimer',
-		consult: 'Mode consultation', read: 'Mode lecture', screens: 'Écrans', previous: 'Précédent', start: 'Accueil', next: 'Suivant', restart: 'Revenir au début',
-		theme: 'Couleurs :', themes: { auto: 'Automatique', light: 'Mode clair', dark: 'Mode sombre' }
+		consult: 'Mode consultation', read: 'Mode lecture', screens: 'Écrans', previous: 'Précédent', start: 'Accueil', next: 'Suivant', restart: 'Revenir au début'
 	},
 	phone: {
 		title: 'Continuer sur mon téléphone', text: "Ouvrez l'appareil photo du téléphone et visez ce carré. La page s'ouvre au début, sans aucune information sur vous.",

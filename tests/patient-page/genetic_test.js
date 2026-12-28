@@ -220,7 +220,7 @@ const plain = s => s.replace(/\u00a0/g, ' ');
       await page.emulateMedia({ colorScheme: device });
       await page.waitForFunction(d => document.documentElement.dataset.theme === d, device);   // followed without a reload
       const seen = () => page.evaluate(() => [document.documentElement.dataset.theme, getComputedStyle(document.body).backgroundColor, document.getElementById('ctTheme').getAttribute('aria-label').replace(/\u00a0/g, ' '), localStorage.getItem('genetree_theme')]);
-      const WHITE = 'rgb(255, 255, 255)', NIGHT = 'rgb(14, 32, 49)', T = TEXT.fr.bar, name = t => T.theme + ' ' + T.themes[t];
+      const WHITE = 'rgb(255, 255, 255)', NIGHT = 'rgb(14, 32, 49)', name = t => 'Couleurs : ' + { auto: 'Automatique', light: 'Mode clair', dark: 'Mode sombre' }[t];
       const auto = [device, device === 'dark' ? NIGHT : WHITE, name('auto'), null];
       assert.deepStrictEqual(await seen(), auto);
       await page.click('#ctTheme'); assert.deepStrictEqual(await seen(), ['light', WHITE, name('light'), 'light']);
