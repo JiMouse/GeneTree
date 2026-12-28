@@ -80,9 +80,10 @@ $(document).ready(function(){
         return !validYear(n) || (validYear(y) && n < y);
     }
     function toCheck(r, label, value, about) {
-        var text = label.charAt(0).toLowerCase() + label.slice(1) + ' ' + L('ui_as_typed').replace('%V', function () { return String(value).trim(); }) + (about ? ' (' + about + ')' : '');
+        var text = label.charAt(0).toLowerCase() + label.slice(1) + ' ' + asTyped(value) + (about ? ' (' + about + ')' : '');
         r.to_check = r.to_check ? r.to_check + ', ' + text : text;
     }
+    function asTyped(value) { return L('ui_as_typed').replace('%V', function () { return String(value).trim(); }); }
     function diseaseText(key) { return String(key).replace(/_/g, ' '); }
 
     // the date of birth of the patient, for the pedigree: {date, day, month, year}, or {} (none), or {to_check} (impossible)
@@ -436,12 +437,12 @@ $(document).ready(function(){
     $("#dbirth").inputmask({
         alias: "datetime", inputFormat: "dd/mm/yyyy", placeholder: "jj/mm/aaaa"
     });
-    $('#dbirth').on('change blur', function () {
-        var v = $(this).val(), bad = v !== '' && /\d/.test(v) && indexYob() === null;
+    function checkBirth() {
+        var v = $('#dbirth').val() || '', bad = /\d/.test(v) && indexYob() === null;
         $('#dbirth_msg').text(bad ? msg('ui_v_dbirth') : '').toggle(bad);
-        $(this).toggleClass('pt-invalid', bad);
-        refreshAll();
-    });
+        $('#dbirth').toggleClass('pt-invalid', bad);
+    }
+    $('#dbirth').on('change blur', function () { checkBirth(); refreshAll(); });
 
     $("#cancer_table_div").hide();
     $('input[type=radio][name=cancer_radio]').on('change', function () {
@@ -548,7 +549,10 @@ $(document).ready(function(){
     var drawTimer = null;
     function schedulePedigree() {
         clearTimeout(drawTimer);
-        drawTimer = setTimeout(function () { if (window.drawPatientPedigree) drawPatientPedigree(); }, 300);
+        drawTimer = setTimeout(function () {
+            if (!document.getElementById('export_checks').hidden) listChecks();        // corrected, or in the other language
+            if (window.drawPatientPedigree) drawPatientPedigree();
+        }, 300);
         keepAnswers();
     }
 
@@ -593,6 +597,7 @@ $(document).ready(function(){
             });
             if (kept.lang !== window.GT_LANG && kept.names) { defaultNames = kept.names; window.onLanguageChanged(); }
         } finally { restoring = false; }
+        checkBirth();
         refreshAll();
     }
     // the last answer typed, when the phone puts the page away
@@ -618,6 +623,69 @@ $(document).ready(function(){
         });
         window.location.reload();
     });
+    /* ---------- the answers to check, when the file is asked for ---------- */
+
+    // The messages under the fields may be in a part that is folded: the first click on the download lists them, each with a
+    // button to its field, and "Télécharger quand même". Nothing is imposed: what cannot be true is in the comment of the file.
+    var sendAnyway = false;
+    function answersToCheck() {
+        checkBirth();
+        var column = document.getElementById('questionnaire_col');
+        return $(column).find('.pt-msg').not('#index_sex_msg').filter(function () {
+            if (!this.textContent) return false;
+            // not in a part answered "Non" since, nor in a field hidden; folded does not count
+            for (var e = this; e !== column; e = e.parentElement)
+                if (!e.classList.contains('panel-collapse') && getComputedStyle(e).display === 'none') return false;
+            return true;
+        }).map(function () {
+            // <table>-r<row>-<field>-field (js/person-table.js): the name on the card; the patient's own fields have none
+            var at = /^(.+)-r(\d+)-/.exec(this.parentElement.id), field = this.parentElement.querySelector('input');
+            var table = at && allRelatives().filter(function (t) { return t.id === at[1]; })[0];
+            var who = table ? table.getDataAtRowProp(Number(at[2]), 'Name') : L('ui_you');
+            var label = this.id === 'dbirth_msg' ? L('ui_dbirth') : $(this.parentElement).find('.pt-label, label').first().text();
+            return {field: field, text: unbroken(who + ', ' + label.charAt(0).toLowerCase() + label.slice(1) + ' ' + asTyped(field.value) + L('ui_colon') + this.textContent)};
+        }).get();
+    }
+    // French: no line ends between a quotation mark or a colon and its word
+    function unbroken(text) { return text.replace(/« /g, '«\u00a0').replace(/ ([»:])/g, '\u00a0$1'); }
+    function showField(field) {
+        var part = field.closest('.panel-collapse'), go = function () {
+            field.focus({preventScroll: true});
+            field.scrollIntoView({behavior: 'smooth', block: 'center'});
+        };
+        if (part.classList.contains('in')) return go();
+        $(part).one('shown.bs.collapse', go).collapse('show');
+    }
+    // the list written again; false, and hidden, when there is nothing to check
+    function listChecks() {
+        var box = $('#export_checks').empty(), list = answersToCheck();
+        box.prop('hidden', !list.length);
+        if (!list.length) return false;
+        $('<p></p>').text(L(list.length > 1 ? 'ui_checks' : 'ui_check').replace('%N', list.length)).appendTo(box);
+        var lines = $('<ul></ul>').appendTo(box);
+        list.forEach(function (a) {
+            $('<li></li>').append($('<span></span>').text(a.text),
+                $('<button type="button" class="btn btn-default btn-sm"></button>').text(L('ui_correct')).attr('aria-label', L('ui_correct') + L('ui_colon') + a.text)
+                    .on('click', function () { showField(a.field); })).appendTo(lines);
+        });
+        $('<button type="button" id="export_anyway" class="btn btn-default"></button>').text(L('ui_send_anyway')).on('click', function () {
+            sendAnyway = true;
+            document.getElementById('exportPatientFile').click();
+            sendAnyway = false;
+            box.prop('hidden', true);
+            schedulePedigree();
+        }).appendTo(box);
+        return true;
+    }
+    function askChecks() {
+        if (!listChecks()) return false;
+        var box = document.getElementById('export_checks');
+        if (window.drawPatientPedigree) drawPatientPedigree();        // on a wide screen, the drawing leaves it the room
+        box.focus({preventScroll: true});
+        box.scrollIntoView({behavior: 'smooth', block: 'nearest'});
+        return true;
+    }
+
     // a download asked for just after an answer: the family drawn with it first (the last answer was not in the file)
     document.addEventListener('click', function (e) {
         var button = e.target.closest && e.target.closest('#exportPatientFile, #png_download');
@@ -634,6 +702,7 @@ $(document).ready(function(){
             document.getElementById('index_sex_msg').scrollIntoView({behavior: 'smooth', block: 'center'});
             return;
         }
+        if (!sendAnyway && askChecks()) { e.preventDefault(); e.stopPropagation(); return; }
         downloaded = answersKey();
     }, true);
     $('input[name="index_sex"]').on('change', function () { $('#index_sex_msg').hide(); });

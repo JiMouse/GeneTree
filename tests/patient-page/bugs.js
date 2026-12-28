@@ -123,6 +123,10 @@ test('11. a reload keeps the answers of this tab; "Effacer mes réponses" clears
   await tab.reload({ waitUntil: 'networkidle' }); await tab.waitForTimeout(400);
   const kept = await tab.evaluate(() => [$('#civil_last').val(), $('input[name=index_sex]:checked').val(), hotSiblings.getSourceData().map(r => [r.Sex, r.Disease1, String(r.Dx1)].join())]);
   expect(JSON.stringify(kept) === JSON.stringify(['DURAND', 'F', ['F,cancer_sein,38']]), JSON.stringify(kept));
+  if (!await tab.isVisible('#dbirth')) { await tab.click('#collapseCancer'); await tab.waitForTimeout(600); }
+  await tab.click('#dbirth'); await tab.keyboard.type('09099990'); await tab.keyboard.press('Tab'); await tab.waitForTimeout(500);
+  await tab.reload({ waitUntil: 'networkidle' }); await tab.waitForTimeout(400);
+  expect(await tab.evaluate(() => $('#dbirth').val() === '09/09/9990' && /Date invalide/.test($('#dbirth_msg').text()) && $('#dbirth_msg').css('display') !== 'none'), 'an invalid date no longer pointed out after a reload');
   await tab.click('#patient_clear'); await tab.waitForTimeout(1200);
   expect(await tab.evaluate(() => $('#civil_last').val() === '' && !$('input[name=index_sex]:checked').length && !$('input[name=siblings_radio]:checked').length), 'not cleared');
   await tab.context().close();
@@ -144,7 +148,11 @@ test('12. a question left without an answer is not a "no": said in the file, not
 const fileAndDrawing = async page => {
   await page.waitForTimeout(700);
   const labels = await page.evaluate(() => [...document.querySelectorAll('#pedigree .ped_label')].map(t => t.textContent));
-  const [d] = await Promise.all([page.waitForEvent('download'), page.click('#exportPatientFile')]);
+  // with answers to check, they are listed first (test 16)
+  const [d] = await Promise.all([page.waitForEvent('download'), (async () => {
+    await page.click('#exportPatientFile');
+    if (await page.locator('#export_anyway').isVisible()) await page.click('#export_anyway');
+  })()]);
   const file = JSON.parse(require('fs').readFileSync(await d.path(), 'utf8'));
   return { labels, file, of: n => file.find(p => p.name === n) };
 };
@@ -184,6 +192,36 @@ test("15. the patient's own diagnosis before the birth; the wording in English",
   await editField(page, 'cancer', 0, 'Cancer', 'cancer_sein'); await editField(page, 'cancer', 0, 'Dx', '1975');
   const { of } = await fileAndDrawing(page), p = of('1');
   expect(/to check, as typed: age or year of diagnosis “1975” \(breast cancer\)$/.test(p.comment) && !p.breast_cancer_diagnosis_age && p.age === 45, JSON.stringify(p));
+});
+
+test('16. answers to check, the file asked for: listed with the way to each field, corrected or sent as they are', 'fr', async (page) => {
+  let files = 0; page.on('download', () => files++);
+  const list = () => page.evaluate(() => { const b = document.getElementById('export_checks'); return b.hidden ? [] : [b.querySelector('p').textContent, ...[...b.querySelectorAll('li span')].map(s => s.textContent.replace(/\u00a0/g, ' '))]; });
+  await page.evaluate(() => document.getElementById('index_id_sex_1').click());
+  await page.click('#dbirth'); await page.keyboard.type('09099990'); await page.keyboard.press('Tab');
+  await addRelatives(page, 'children', [{ sex: 'M', yob: '3000' }]);
+  await page.check('#children_No');       // no children after all: nothing to check there
+  await addRelatives(page, 'siblings', [{ sex: 'F', age: '250' }]); await page.waitForTimeout(500);
+  await page.click('#png_download'); await page.waitForTimeout(700);
+  expect(!(await list()).length, 'asked for the picture too'); files = 0;
+  await page.click('#exportPatientFile'); await page.waitForTimeout(500);
+  const first = await list();
+  expect(files === 0 && JSON.stringify(first) === JSON.stringify(["2 réponses sont à vérifier avant d'envoyer le fichier :",
+    'Vous, date de naissance « 09/09/9990 » : Date invalide : jj/mm/aaaa, année entre 1900 et 2026.', "Sœur 1, âge « 250 » : L'âge doit être compris entre 0 et 120 ans."]), files + ' ' + JSON.stringify(first));
+  expect(await page.evaluate(() => document.getElementById('export_anyway').getBoundingClientRect().bottom <= innerHeight), 'the list does not fit the screen');
+  // the way to a field whose part is folded
+  expect(!await page.isVisible('#dbirth'), 'the part of the patient should be folded here');
+  await page.locator('#export_checks li button').first().click(); await page.waitForTimeout(900);
+  expect(await page.evaluate(() => { const f = document.activeElement, r = f.getBoundingClientRect(); return f.id === 'dbirth' && r.top >= 0 && r.bottom <= innerHeight; }), 'the field is not shown');
+  await page.keyboard.press('Control+a'); await page.keyboard.press('Delete'); await page.keyboard.press('Home'); await page.keyboard.type('10111980'); await page.keyboard.press('Tab'); await page.waitForTimeout(700);
+  const left = await list();
+  expect(left.length === 2 && left[0] === "Une réponse est à vérifier avant d'envoyer le fichier :" && /^Sœur 1/.test(left[1]), 'after the correction: ' + JSON.stringify(left));
+  await page.click('#export_anyway'); await page.waitForTimeout(500);
+  expect(files === 1 && !(await list()).length, 'sent as it is: ' + files);
+  // all corrected: straight to the file
+  await openPanel(page, 'siblings'); await editField(page, 'siblings', 0, 'Age', '50'); await page.waitForTimeout(500);
+  await page.click('#exportPatientFile'); await page.waitForTimeout(500);
+  expect(files === 2, 'files: ' + files);
 });
 
 runTests(tests, url);
