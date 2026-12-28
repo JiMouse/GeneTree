@@ -525,33 +525,34 @@
 	var OWN_WORDS = {height: ['la taille', 'height'], weight: ['le poids', 'weight'], hc: ['le périmètre crânien', 'head circumference']};
 	function ownKinds(form, results) {
 		return ['height', 'weight', 'hc'].filter(function (k) {
-			return results[k + 'SD'] != null && referenceFor(form, k).own && (k === 'hc' || results.bmi !== null);
+			return results[k + 'SD'] != null && referenceFor(form, k).own && (k === 'hc' || !!form[k]);
 		});
 	}
 
 	// the paragraph of the consultation letter, one sentence per line
+	// In French, as a letter writes it: "7 mois" (not "0 ans 7 mois"), "5,6 kg", "-2,8 DS". What is measured alone is told alone
+	function ageWords(years, months, isFr) {
+		var y = years ? years + (isFr ? (years > 1 ? ' ans' : ' an') : (years > 1 ? ' years' : ' year')) : '';
+		var m = months || !years ? months + (isFr ? ' mois' : (months === 1 ? ' month' : ' months')) : '';
+		return y && m ? y + ' ' + m : y || m;
+	}
 	function clinicalText(form, results, lang) {
 		var isFr = lang === 'fr', lines = [];
+		var french = function (t) { return isFr ? t.replace(/(\d)\.(\d)/g, '$1,$2') : t; };
 		if (results.ageDecimal == null || (form.sex !== 'M' && form.sex !== 'F')) return '';		// no letter without its SD scores
 		var sdStr = function (val) {
 			if (val === null || val === undefined || isNaN(val)) return '';
 			var r = Math.round(val * 10) / 10;
-			return (r >= 0 ? '+' : '') + r + (isFr ? ' ds' : ' SD');
+			return (r >= 0 ? '+' : '') + r + (isFr ? ' DS' : ' SD');
 		};
-		// ' (-1.2 ds)', nothing where the reference has no score (the weight after 10 years)
+		// ' (-1.2 DS)', nothing where the reference has no score (the weight after 10 years)
 		var inBrackets = function (val) { var t = sdStr(val); return t && ' (' + t + ')'; };
 		var bmi = results.bmi != null ? results.bmi.toFixed(1) : undefined;
-		if (results.bmi !== null && form.height && form.weight) {
-			lines.push(isFr
-				? "Ce jour, à l'âge de " + results.ageYears + ' ans ' + results.ageMonths + ' mois, ' +
-				  'la taille est de ' + form.height + ' cm' + inBrackets(results.heightSD) + ', ' +
-				  'le poids est de ' + form.weight + ' kg' + inBrackets(results.weightSD) + ', ' +
-				  'soit un IMC de ' + bmi + ' kg/m²' + inBrackets(results.bmiSD) + '.'
-				: 'Today, at age ' + results.ageYears + ' years ' + results.ageMonths + ' months, ' +
-				  'height is ' + form.height + ' cm' + inBrackets(results.heightSD) + ', ' +
-				  'weight is ' + form.weight + ' kg' + inBrackets(results.weightSD) + ', ' +
-				  'BMI is ' + bmi + ' kg/m²' + inBrackets(results.bmiSD) + '.');
-		}
+		var at = ageWords(results.ageYears, results.ageMonths, isFr), size = [];
+		if (form.height) size.push((isFr ? 'la taille est de ' : 'height is ') + form.height + ' cm' + inBrackets(results.heightSD));
+		if (form.weight) size.push((isFr ? 'le poids est de ' : 'weight is ') + form.weight + ' kg' + inBrackets(results.weightSD));
+		if (results.bmi !== null && size.length === 2) size.push((isFr ? 'soit un IMC de ' : 'BMI is ') + bmi + ' kg/m²' + inBrackets(results.bmiSD));
+		if (size.length) lines.push((isFr ? "Ce jour, à l'âge de " + (at === '0 mois' ? "moins d'un mois" : at) : 'Today, at age ' + at) + ', ' + size.join(', ') + '.');
 		// the reference is named: the score depends on it. Without a score (WHO after 5 years) the measurement alone
 		var hcRef = referenceFor(form, 'hc'), hcName = hcRef.own ? '' : ', ' + hcRef.name[isFr ? 'fr' : 'en'];
 		if (form.hc && results.hcSD === null)
@@ -592,13 +593,20 @@
 		if (form.systolic && form.diastolic)
 			lines.push(isFr ? 'La tension artérielle est de ' + form.systolic + '/' + form.diastolic + ' mmHg.'
 			                : 'Blood pressure is ' + form.systolic + '/' + form.diastolic + ' mmHg.');
-		return lines.join('\n');
+		// the puberty and the second bone age: typed, they were left out of the letter
+		var stage = [['S', form.sex === 'F' ? form.sStage : ''], ['P', form.pStage], ['A', form.aStage]].filter(function (x) { return x[1] !== undefined && x[1] !== null && String(x[1]).trim() !== ''; })
+			.map(function (x) { return x[0] + x[1]; });
+		if (stage.length) lines.push((isFr ? 'Le stade pubertaire (Tanner) est ' : 'Pubertal stage (Tanner) is ') + stage.join(' ') + '.');
+		var first = form.sex === 'F' && form.menarche && /^(\d{4})-(\d\d)-(\d\d)$/.exec(form.menarcheDate || '');
+		if (first) lines.push(isFr ? 'Les premières règles sont survenues le ' + first[3] + '/' + first[2] + '/' + first[1] + '.' : 'Menarche was on ' + first[0] + '.');
+		if (form.boneAgeRUS && results.ageDecimal) lines.push(isFr ? "L'âge osseux (RUS) est de " + form.boneAgeRUS + ' ans.' : 'Bone age (RUS) is ' + form.boneAgeRUS + ' years.');
+		return lines.map(function (l) { return /^Référence pour /.test(l) ? l : french(l); }).join('\n');
 	}
 
 	return {
 		REFS: REFS, HC_REFS: HC_REFS, hcReference: hcReference, referenceFor: referenceFor, interpolate: interpolate, valueAt: valueAt, computeSD: computeSD, formatSD: formatSD,
 		calcTMP: calcTMP, calcBSA: calcBSA, calcBMI: calcBMI, bmiGrade: bmiGrade, calcVelocity: calcVelocity,
 		calcSegments: calcSegments, footLengthToShoeSize: footLengthToShoeSize, calcAge: calcAge,
-		compute: compute, clinicalText: clinicalText
+		compute: compute, clinicalText: clinicalText, ageWords: ageWords
 	};
 });

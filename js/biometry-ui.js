@@ -15,7 +15,7 @@
 			dob: "Date de naissance",
 			dateConsult: "Date de consultation",
 			age: "Âge",
-			ageValue: "{years} ans {months} mois",
+			axisMonths: "Âge (mois)", rangeBaby: "0 à 3 ans", rangeFull: "Toute la courbe",
 			measurements: "Mensurations",
 			height: "Taille (cm)",
 			weight: "Poids (kg)",
@@ -114,7 +114,7 @@
 			noSex: "Choisir le sexe : les DS, la courbe et la taille cible en dépendent.",
 			noSexAge: "Choisir le sexe et saisir la date de naissance pour calculer les DS",
 			noSexOnly: "Choisir le sexe pour calculer les DS",
-			ds: "ds",
+			ds: "DS",
 			back: "Retour",
 			yr: "ans",
 			perYear: "cm/an",
@@ -129,7 +129,7 @@
 			dob: "Date of birth",
 			dateConsult: "Consultation date",
 			age: "Age",
-			ageValue: "{years} yr {months} mo",
+			axisMonths: "Age (months)", rangeBaby: "0 to 3 years", rangeFull: "Whole curve",
 			measurements: "Measurements",
 			height: "Height (cm)",
 			weight: "Weight (kg)",
@@ -252,7 +252,7 @@
 		return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
 	}
 	function reset() {
-		form = {sex: '', menarche: false, hcRef: 'nl'};		// the reference goes with the child: back to the default too
+		form = {sex: '', menarche: false, hcRef: 'nl'}; chartRange = 'baby'; chartRange = 'baby';		// the reference goes with the child: back to the default too
 		form.own = useOwn ? own : null;		// a file loaded stays: it is named at the top and in the letter
 		FIELDS.forEach(function (f) { form[f] = ''; });
 		form.dateConsult = today();
@@ -502,6 +502,15 @@
 			tabs.appendChild(b);
 		});
 		centre.appendChild(tabs);
+		// before 3 years: the first three years, as in the health booklet; the point of a baby was in a corner of 18 years
+		var zoom = el('div', 'bio-seg bio-tabs bio-range'); zoom.id = 'bio_range';
+		[['baby', 'rangeBaby'], ['full', 'rangeFull']].forEach(function (c) {
+			var b = el('button', 'bio-seg-btn', T(c[1]));
+			b.type = 'button'; b.setAttribute('data-range', c[0]);
+			b.addEventListener('click', function () { chartRange = c[0]; update(); });
+			zoom.appendChild(b);
+		});
+		centre.appendChild(zoom);
 		var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
 		svg.id = 'bio_svg'; svg.setAttribute('viewBox', '0 0 ' + CHART_W + ' ' + CHART_H);
 		svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', T('chartTitle'));
@@ -537,7 +546,8 @@
 	// the results shown again after each value typed (the fields are not built again: the cursor stays)
 	function update() {
 		var r = GTBio.compute(form), L = lang();
-		var sdText = function (v) { return v != null ? GTBio.formatSD(v, T('ds')) : ''; };
+		var dec = function (t) { return L === 'fr' ? String(t).replace('.', ',') : String(t); };
+		var sdText = function (v) { return v != null ? dec(GTBio.formatSD(v, T('ds'))) : ''; };
 		var setSD = function (name, v) {
 			var s = document.getElementById('bio_' + name + '_sd');
 			if (!s) return;
@@ -547,13 +557,13 @@
 		setSD('height', r.heightSD); setSD('weight', r.weightSD); setSD('hc', r.hcSD);
 
 		document.getElementById('bio_age').textContent = r.ageYears != null
-			? T('age') + ' : ' + T('ageValue').replace('{years}', r.ageYears).replace('{months}', r.ageMonths) : '';
+			? T('age') + ' : ' + GTBio.ageWords(r.ageYears, r.ageMonths, L === 'fr') : '';
 		document.getElementById('bio_tmp').textContent = r.tmp
 			? T('tmp') + ' : ' + Math.round(r.tmp) + ' cm (' + r.tmpRange[0].toFixed(0) + '–' + r.tmpRange[1].toFixed(0) + ' cm)' : '';
 		document.getElementById('bio_bone').textContent = r.boneAgeDelta
-			? T('boneAgeDelta') + ' : ' + (r.boneAgeDelta >= 0 ? '+' : '') + r.boneAgeDelta + ' ' + T('yr') : '';
+			? T('boneAgeDelta') + ' : ' + (r.boneAgeDelta >= 0 ? '+' : '') + dec(r.boneAgeDelta) + ' ' + T('yr') : '';
 		document.getElementById('bio_vel').textContent = r.velocity != null
-			? T('velocityResult') + ' : ' + r.velocity.toFixed(1) + ' ' + T('perYear') : '';
+			? T('velocityResult') + ' : ' + dec(r.velocity.toFixed(1)) + ' ' + T('perYear') : '';
 		document.getElementById('bio_nohc').textContent = noScore('hc', r, T('noHC'));
 		document.getElementById('bio_noheight').textContent = noScore('height', r, '');
 		document.getElementById('bio_noweight').textContent = noScore('weight', r, T('noWeight'));
@@ -571,15 +581,15 @@
 		};
 		if (r.heightSD != null) row(T('height'), sdText(r.heightSD), Math.abs(r.heightSD) > 2);
 		if (r.weightSD != null) row(T('weight'), sdText(r.weightSD), Math.abs(r.weightSD) > 2);
-		if (r.bmi != null) row(T('bmi'), r.bmi.toFixed(1) + (r.bmiSD != null ? ' (' + sdText(r.bmiSD) + ')' : ''), r.bmiGrade || (r.bmiSD && Math.abs(r.bmiSD) > 2));
+		if (r.bmi != null) row(T('bmi'), dec(r.bmi.toFixed(1)) + (r.bmiSD != null ? ' (' + sdText(r.bmiSD) + ')' : ''), r.bmiGrade || (r.bmiSD && Math.abs(r.bmiSD) > 2));
 		if (r.bmiGrade) row('', T(r.bmiGrade === 'obese' ? 'gradeObese' : 'gradeOver'), true);
 		if (r.hcSD != null) row(T('hc'), sdText(r.hcSD), Math.abs(r.hcSD) > 2);
-		if (r.bsa != null) row(T('bsa'), r.bsa.toFixed(3) + ' m²');
-		if (r.segments) { row(T('segInf'), r.segments.lowerSegment.toFixed(1) + ' cm'); row(T('ratioTAT'), r.segments.ratio.toFixed(2)); }
-		if (r.wingspanRatio) row(T('ratioEnv'), r.wingspanRatio);
+		if (r.bsa != null) row(T('bsa'), dec(r.bsa.toFixed(3)) + ' m²');
+		if (r.segments) { row(T('segInf'), dec(r.segments.lowerSegment.toFixed(1)) + ' cm'); row(T('ratioTAT'), dec(r.segments.ratio.toFixed(2))); }
+		if (r.wingspanRatio) row(T('ratioEnv'), dec(r.wingspanRatio));
 		if (r.shoeSize) row(T('shoeSize'), String(r.shoeSize));
 		if (r.tmp) row(T('tmp'), Math.round(r.tmp) + ' cm');
-		if (r.velocity != null) row(T('velocityResult'), r.velocity.toFixed(1) + ' ' + T('perYear'));
+		if (r.velocity != null) row(T('velocityResult'), dec(r.velocity.toFixed(1)) + ' ' + T('perYear'));
 
 		var text = GTBio.clinicalText(form, r, L);
 		document.getElementById('bio_text').textContent = text;
@@ -595,11 +605,17 @@
 	var SD_WIDTH = {'-3': 1, '-2': 1.5, '0': 2, '2': 1.5, '3': 1};
 	var UNITS = {height: 'cm', weight: 'kg', bmi: 'kg/m²', hc: 'cm'};
 
+	var chartRange = 'baby', BABY = 3;		// for a child under three
 	function drawChart(r) {
 		var svg = d3.select('#bio_svg');
 		svg.selectAll('*').remove();
-		if (!form.sex) return;
+		if (!form.sex) { $('#bio_range').hide(); return; }
 		var ref = GTBio.referenceFor(form, chartType), table = ref[form.sex];
+		var young = !!(form.sex && table && r.ageDecimal != null && r.ageDecimal < BABY && ref.years > BABY), baby = young && chartRange === 'baby';
+		$('#bio_range').toggle(young).children().each(function () {
+			var on = this.getAttribute('data-range') === chartRange;
+			$(this).toggleClass('bio-on', on).attr('aria-pressed', on ? 'true' : 'false');
+		});
 		if (!table || !table.length) return;
 		var value = {height: parseFloat(form.height) || null, weight: parseFloat(form.weight) || null,
 		             bmi: r.bmi, hc: parseFloat(form.hc) || null}[chartType];
@@ -607,21 +623,21 @@
 		var age = r.ageDecimal;
 
 		var w = CHART_W - MARGIN.left - MARGIN.right, h = CHART_H - MARGIN.top - MARGIN.bottom;
-		var maxAge = ref.years;
+		var maxAge = baby ? BABY : ref.years;
 		// a file of percentiles may stop at P1 and P99: no curve drawn past its last ones
 		var levels = !table[0].z ? SD_LEVELS : SD_LEVELS.filter(function (l) { return l >= table[0].z[0] && l <= table[0].z[table[0].z.length - 1]; });
 		var x = d3.scaleLinear().domain([0, maxAge]).range([0, w]);
 		var vals = [];
 		if (age != null && GTBio.interpolate(table, age) === null) value = null;		// no reference there
-		table.forEach(function (e) { levels.forEach(function (l) { vals.push(GTBio.valueAt(e, l)); }); });
+		var shown = table.filter(function (d) { return d.age <= maxAge; });
+		shown.forEach(function (e) { levels.forEach(function (l) { vals.push(GTBio.valueAt(e, l)); }); });
 		if (value) vals.push(value);
 		if (prevValue) vals.push(prevValue);
 		var y = d3.scaleLinear().domain([Math.max(0, d3.min(vals) - 2), d3.max(vals) + 2]).range([h, 0]);
-		var shown = table.filter(function (d) { return d.age <= maxAge; });
 
 		var g = svg.append('g').attr('transform', 'translate(' + MARGIN.left + ',' + MARGIN.top + ')');
 		g.append('rect').attr('width', w).attr('height', h).attr('fill', 'var(--chart-back)').attr('rx', 4);
-		g.append('g').attr('transform', 'translate(0,' + h + ')').call(d3.axisBottom(x).ticks(10)).selectAll('text').attr('font-size', '10px');
+		g.append('g').attr('transform', 'translate(0,' + h + ')').call(baby ? d3.axisBottom(x).tickValues(d3.range(0, 13).map(function (q) { return q / 4; })).tickFormat(function (y_) { return Math.round(y_ * 12); }) : d3.axisBottom(x).ticks(10)).selectAll('text').attr('font-size', '10px');
 		g.append('g').call(d3.axisLeft(y).ticks(8)).selectAll('text').attr('font-size', '10px');
 		g.append('g').attr('class', 'grid').selectAll('line').data(y.ticks(8)).enter().append('line')
 			.attr('x1', 0).attr('x2', w).attr('y1', function (d) { return y(d); }).attr('y2', function (d) { return y(d); })
@@ -643,7 +659,7 @@
 				.y0(function (d) { return y(GTBio.valueAt(d, -2)); }).y1(function (d) { return y(GTBio.valueAt(d, 2)); }).curve(d3.curveMonotoneX))
 			.attr('fill', 'var(--chart-median)').attr('opacity', 0.06);
 
-		if (chartType === 'height' && r.tmp) {
+		if (chartType === 'height' && r.tmp && !baby) {		// (the target height is an adult's)
 			g.append('rect').attr('x', 0).attr('width', w).attr('y', y(r.tmpRange[1])).attr('height', y(r.tmpRange[0]) - y(r.tmpRange[1]))
 				.attr('fill', 'var(--chart-target)').attr('opacity', 0.08);
 			g.append('line').attr('class', 'bio-tmp-line').attr('x1', 0).attr('x2', w).attr('y1', y(r.tmp)).attr('y2', y(r.tmp))
@@ -661,7 +677,7 @@
 				.attr('fill', 'var(--chart-point)').attr('stroke', 'var(--chart-point-ring)').attr('stroke-width', 2);
 		}
 		g.append('text').attr('x', w / 2).attr('y', h + 35).attr('text-anchor', 'middle').attr('font-size', '11px')
-			.attr('fill', 'var(--chart-text)').text(T('axisAge'));
+			.attr('fill', 'var(--chart-text)').text(T(baby ? 'axisMonths' : 'axisAge'));
 		g.append('text').attr('transform', 'rotate(-90)').attr('x', -h / 2).attr('y', -38).attr('text-anchor', 'middle')
 			.attr('font-size', '11px').attr('fill', 'var(--chart-text)').text(UNITS[chartType]);
 	}

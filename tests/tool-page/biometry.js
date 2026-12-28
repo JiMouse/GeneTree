@@ -75,8 +75,8 @@ const FORMS = [
   await test('1c2. the reference of the head circumference: Dutch by default, WHO to 5 years, named in the text', async () => {
     const f = (hcRef, dateConsult) => ({ sex: 'M', dob: '2026-01-15', dateConsult: dateConsult || '2026-10-15', hc: '42', hcRef });
     const text = (x, lang) => B.clinicalText(x, B.compute(x), lang);
-    assert.strictEqual(text(f(), 'fr'), 'Le périmètre crânien est mesuré à 42 cm (-2.8 ds, référence néerlandaise 1997).');
-    assert.strictEqual(text(f('who'), 'fr'), 'Le périmètre crânien est mesuré à 42 cm (-2.4 ds, référence OMS).');
+    assert.strictEqual(text(f(), 'fr'), 'Le périmètre crânien est mesuré à 42 cm (-2,8 DS, référence néerlandaise 1997).');
+    assert.strictEqual(text(f('who'), 'fr'), 'Le périmètre crânien est mesuré à 42 cm (-2,4 DS, référence OMS).');
     assert.strictEqual(text(f('who'), 'en'), 'Head circumference is 42 cm (-2.4 SD, WHO reference).');
     assert.strictEqual(B.compute(f('unknown')).hcSD, B.compute(f('nl')).hcSD);
     // WHO stops at 5 years: no score, and none of the other reference in its place
@@ -107,7 +107,7 @@ const FORMS = [
     assert.strictEqual(B.computeSD(B.REFS.bmi.F, 19, 21), null);
     assert.strictEqual(B.computeSD(B.REFS.height.F, 3, 0), null);
     const f = { sex: 'M', dob: '2012-01-01', dateConsult: '2026-01-01', height: '160', weight: '50' };
-    assert.match(B.clinicalText(f, B.compute(f), 'fr'), /le poids est de 50 kg, soit un IMC de 19\.5 kg\/m² \(\+0\.\d ds\)\./);
+    assert.match(B.clinicalText(f, B.compute(f), 'fr'), /le poids est de 50 kg, soit un IMC de 19,5 kg\/m² \(\+0,\d DS\)\./);
   });
 
   await test('1f. beyond 3 SD of a skewed distribution: the rule of WHO, there and back', async () => {
@@ -132,6 +132,19 @@ const FORMS = [
     assert.strictEqual(Math.round(r.tmp), 177);
     assert.strictEqual(r.velocity.toFixed(1), '5.7');
     assert.strictEqual(r.shoeSize, 32);
+  });
+
+  await test('3a. the letter in French: "7 mois", "5,6 kg", "-2,8 DS"; the height alone; the puberty and the two bone ages told', async () => {
+    const t = (f, l) => B.clinicalText(f, B.compute(f), l || 'fr');
+    const baby = { sex: 'F', dob: '2026-05-12', dateConsult: '2026-12-28', height: '62', weight: '5.6' };
+    assert.strictEqual(t(baby), "Ce jour, à l'âge de 7 mois, la taille est de 62 cm (-2,6 DS), le poids est de 5,6 kg (-2,8 DS), soit un IMC de 14,6 kg/m² (-1,7 DS).");
+    assert.strictEqual(t({ ...baby, weight: '' }), "Ce jour, à l'âge de 7 mois, la taille est de 62 cm (-2,6 DS).");
+    assert.strictEqual(t({ ...baby, height: '' }, 'en'), 'Today, at age 7 months, weight is 5.6 kg (-2.8 SD).');
+    assert.strictEqual(t({ ...baby, dateConsult: '2026-05-20', height: '' }), "Ce jour, à l'âge de moins d'un mois, le poids est de 5,6 kg (" + String(B.formatSD(B.compute({ ...baby, dateConsult: '2026-05-20' }).weightSD, 'DS')).replace('.', ',') + ').');
+    const girl = { sex: 'F', dob: '2013-01-10', dateConsult: '2026-01-10', height: '150', pStage: '3', sStage: '2', menarche: true, menarcheDate: '2025-06-03', boneAgeGP: '12.5', boneAgeRUS: '12' };
+    assert.match(t(girl), /^Ce jour, à l'âge de 13 ans, la taille est de 150 cm/);
+    assert.match(t(girl), /\(Greulich-Pyle\) est de 12,5 ans \(décalage : -0,5 ans\)\.\nLe stade pubertaire \(Tanner\) est S2 P3\.\nLes premières règles sont survenues le 03\/06\/2025\.\nL'âge osseux \(RUS\) est de 12 ans\.$/);
+    assert.ok(!/Tanner|règles/.test(t({ ...girl, sex: 'M', pStage: '' })), 'a boy: neither the S stage nor the menarche');
   });
 
   await test('3b. without the sex: no SD score, no grade, no target height, no letter; what does not depend on it is kept', async () => {
@@ -165,7 +178,7 @@ const FORMS = [
       assert.strictEqual(await p.evaluate(() => document.querySelectorAll('script:not([src])').length), 0);
       assert.ok(await p.isVisible('#bio_noage'), 'the hint while no date of birth');
       await fill(p, FORMS[0]);
-      assert.strictEqual(await p.textContent('#bio_height_sd'), '-2.1 ds');
+      assert.strictEqual(await p.textContent('#bio_height_sd'), '-2,1 DS');
       assert.match(await p.getAttribute('#bio_height_sd', 'class'), /bio-bad/);
       assert.strictEqual(await p.textContent('#bio_weight_sd'), '', 'no weight reference at 10 years 9 months');
       assert.match(await p.textContent('#bio_noweight'), /10 ans/);
@@ -231,7 +244,7 @@ const FORMS = [
       assert.strictEqual(await p.textContent('#bio_noage'), 'Choisir le sexe pour calculer les DS');
       assert.ok(await p.isVisible('#bio_nosex') && !(await p.isVisible('#bio_svg')) && !(await p.isVisible('#bio_report')));
       assert.deepStrictEqual([await p.textContent('#bio_height_sd'), await p.textContent('#bio_tmp'), await p.textContent('#bio_noweight')], ['', '', '']);
-      assert.ok(!/ ds/.test(await p.textContent('#bio_results')), await p.textContent('#bio_results'));
+      assert.ok(!/ DS/.test(await p.textContent('#bio_results')), await p.textContent('#bio_results'));
       await p.click('#bio_sex_F');
       assert.ok(await p.isVisible('#bio_svg') && await p.isVisible('#bio_report') && !(await p.locator('#bio_nosex').count()));
       assert.strictEqual(await p.evaluate(() => document.activeElement.id), 'bio_sex_F');
@@ -264,11 +277,13 @@ const FORMS = [
       await p.click('#bio_sex_M'); await p.fill('#bio_dob', '2026-01-15'); await p.fill('#bio_dateConsult', '2026-10-15'); await p.fill('#bio_hc', '42');
       await p.click('.bio-tabs [data-chart="hc"]');
       assert.strictEqual(await on(), 'nl');
+      assert.ok(await p.evaluate(() => [...document.querySelectorAll('#bio_svg .tick text')].some(t => t.textContent === '36')), 'a baby: the first three years');
+      await p.click('#bio_range [data-range="full"]');
       assert.ok(await top());
-      assert.match(await p.textContent('#bio_hc_sd'), /-2\.8/);
+      assert.match(await p.textContent('#bio_hc_sd'), /-2,8/);
       await p.click('[data-hcref="who"]');
       assert.strictEqual(await on(), 'who');
-      assert.match(await p.textContent('#bio_hc_sd'), /-2\.4/);
+      assert.match(await p.textContent('#bio_hc_sd'), /-2,4/);
       assert.match(await p.textContent('#bio_text'), /référence OMS/);
       assert.ok(!(await top()), 'the curve of WHO stops at 5 years');
       assert.strictEqual(await p.locator('#bio_svg circle.bio-point').count(), 1);
@@ -282,6 +297,20 @@ const FORMS = [
       assert.deepStrictEqual(errors, []);
       await p.setViewportSize({ width: 390, height: 900 });
       assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), 'on a phone');
+      await ctx.close();
+    });
+    await test('8. a child under three: the curve of the first three years, in months; the whole one at a click; not after three years', async () => {
+      const { ctx, p, errors } = await open('fr');
+      const ticks = () => p.evaluate(() => [...document.querySelectorAll('#bio_svg .tick text')].map(t => t.textContent)), x = () => p.evaluate(() => +document.querySelector('#bio_svg circle.bio-point').getAttribute('cx'));
+      await p.click('#bio_sex_F'); await p.fill('#bio_dob', '2026-05-12'); await p.fill('#bio_dateConsult', '2026-12-28'); await p.fill('#bio_height', '62');
+      assert.ok(await p.isVisible('#bio_range') && (await ticks()).includes('36') && await x() > 80, String(await x()));
+      assert.match(await p.textContent('#bio_svg'), /Âge \(mois\)/);
+      await p.click('#bio_range [data-range="full"]');
+      assert.ok((await ticks()).includes('18') && await x() < 30, String(await x()));
+      await p.fill('#bio_dob', '2023-12-30'); assert.ok(await p.isVisible('#bio_range') && await p.locator('#bio_svg circle.bio-point').count() === 1);
+      await p.click('#bio_range [data-range="baby"]'); assert.strictEqual(await p.locator('#bio_svg circle.bio-point').count(), 1, 'almost three: still on the curve');
+      await p.fill('#bio_dob', '2020-05-12'); assert.ok(!(await p.isVisible('#bio_range')) && (await ticks()).includes('18'));
+      assert.deepStrictEqual(errors, []);
       await ctx.close();
     });
     await browser.close();
