@@ -99,8 +99,8 @@ const form = (more) => ({ sex: 'M', dob: '2024-01-15', dateConsult: '2026-01-15'
     // 2 years: the date falls a day after the 24 months of the curves, hence the scores near -2, 0 and -2
     assert.match(text(f, 'fr'), /\nRéférence pour la taille, le poids et le périmètre crânien : courbes inventées\.$/);
     assert.match(text(f, 'en'), /\nReference for height, weight and head circumference: made-up curves\.$/);
-    assert.match(text(f, 'fr'), /mesuré à 45\.88 cm \(-2 ds\)\./);
-    assert.match(text(f, 'fr'), /la taille est de 82\.8 cm \(-2 ds\)/);
+    assert.match(text(f, 'fr'), /mesuré à 45,88 cm \(-2 DS\)\./);
+    assert.match(text(f, 'fr'), /la taille est de 82,8 cm \(-2 DS\)/);
     const a = B.compute(f), b = B.compute(form());
     for (const k in a) if (!/^(height|weight|hc)SD$/.test(k)) assert.deepStrictEqual(a[k], b[k], k);
     // out of the ages of the file: no score, never the one of the page in its place
@@ -135,7 +135,7 @@ const form = (more) => ({ sex: 'M', dob: '2024-01-15', dateConsult: '2026-01-15'
       const chooser = p.waitForEvent('filechooser'); await p.click('#bio_own_load'); await chooser;
       await choose(csv()); await p.waitForSelector('#bio_own_held');
       assert.match(await T('#bio_own_held'), /taille de 3 mois à 18 ans, poids de 3 mois à 8 ans, PC de 3 mois à 5 ans/);
-      assert.match(await T('#bio_height_sd'), /-2 ds/); assert.match(await T('#bio_hc_sd'), /-2 ds/);
+      assert.match(await T('#bio_height_sd'), /-2 DS/); assert.match(await T('#bio_hc_sd'), /-2 DS/);
       assert.match(await T('#bio_text'), /courbes inventées\.$/);
       assert.match(await T('#bio_refs'), /Votre fichier/);
       assert.strictEqual(await p.locator('[data-hcref]').count(), 0);
@@ -193,7 +193,7 @@ const form = (more) => ({ sex: 'M', dob: '2024-01-15', dateConsult: '2026-01-15'
       assert.strictEqual(await q.inputValue('#bio_height'), '');
       await q.click('#bio_sex_M');
       await q.fill('#bio_dob', '2024-01-15'); await q.fill('#bio_dateConsult', '2026-01-15'); await q.fill('#bio_height', '82.8');
-      assert.match(await q.textContent('#bio_height_sd'), /-2 ds/);
+      assert.match(await q.textContent('#bio_height_sd'), /-2 DS/);
       await q.click('[data-own="page"]'); await q.reload({ waitUntil: 'networkidle' });
       assert.strictEqual(await q.getAttribute('[data-own].bio-on', 'data-own'), 'page');
       // taken away: the box unticked, the file removed, or what is kept cannot be read
