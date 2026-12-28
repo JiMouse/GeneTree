@@ -292,7 +292,7 @@
 
   // ------------------------------------------------------------------ the section
 
-  function say(message, kind) { $('#reportStatus').text(message).css('color', { ok: 'green', warn: '#8a5300', error: '#a94442' }[kind] || 'grey'); }
+  function say(message, kind) { $('#reportStatus').text(message).css('color', { ok: 'var(--text-ok)', warn: 'var(--text-warning)', error: 'var(--text-error)' }[kind] || 'var(--text-note)'); }
   function braces(list) { return list.map(function (n) { return '{{' + n + '}}'; }).join(', '); }
 
   // The boxes of the template: its own names, and the facts that the tree does not have

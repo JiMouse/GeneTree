@@ -1,9 +1,9 @@
 // Hover colours of the "load a file" box.
 document.getElementById('file-selector').onmouseover = function(){
-	$("#file-selector").css("background-color","rgba(211,211,211,1)");
-	$("#file-selector").css("border-color","rgba(120,120,90,1)");
+	$("#file-selector").css("background-color","var(--bg-drag)");
+	$("#file-selector").css("border-color","var(--line-drag)");
 };
 document.getElementById('file-selector').onmouseleave = function(){
-	$("#file-selector").css("background-color","#fff");
-	$("#file-selector").css("border-color","#ccc");
+	$("#file-selector").css("background-color","var(--bg-surface)");
+	$("#file-selector").css("border-color","var(--line-grey)");
 };

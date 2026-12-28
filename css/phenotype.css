@@ -4,7 +4,7 @@
 	position: fixed;
 	inset: 0;
 	z-index: 10500;
-	background: rgba(15, 23, 42, 0.55);
+	background: var(--bg-backdrop);
 	display: flex;
 	align-items: center;
 	justify-content: center;
@@ -12,9 +12,9 @@
 }
 
 .gtp-modal {
-	background: #fff;
+	background: var(--bg-surface);
 	border-radius: 10px;
-	box-shadow: 0 20px 45px rgba(0, 0, 0, 0.28);
+	box-shadow: 0 20px 45px var(--shadow-modal);
 	width: 100%;
 	max-width: 940px;
 	height: 86vh;
@@ -28,8 +28,8 @@
 
 .gtp-header {
 	padding: 12px 18px;
-	background: #f8fafc;
-	border-bottom: 1px solid #e2e8f0;
+	background: var(--bg-subtle);
+	border-bottom: 1px solid var(--line-split);
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
@@ -40,11 +40,11 @@
 	margin: 0;
 	font-size: 16px;
 	font-weight: 700;
-	color: #0f172a;
+	color: var(--text-title);
 }
 
 .gtp-title-person {
-	color: #002e5d;
+	color: var(--text-navy);
 }
 
 .gtp-pill {
@@ -55,11 +55,11 @@
 	font-weight: 600;
 	margin-left: 6px;
 }
-.gtp-pill-orpha { background: #f3e8ff; color: #6b21a8; }
-.gtp-pill-pres  { background: #d1fae5; color: #065f46; }
-.gtp-pill-excl  { background: #ffe4e6; color: #9f1239; }
-.gtp-pill-en    { background: #fef3c7; color: #92400e; font-size: 10px; padding: 1px 5px; border-radius: 4px; }
-.gtp-pill-sys   { background: #eff6ff; color: #1d4ed8; font-size: 10px; padding: 1px 6px; border-radius: 4px; }
+.gtp-pill-orpha { background: var(--bg-violet); color: var(--text-violet); }
+.gtp-pill-pres  { background: var(--bg-emerald); color: var(--text-emerald); }
+.gtp-pill-excl  { background: var(--bg-rose); color: var(--text-rose); }
+.gtp-pill-en    { background: var(--bg-amber); color: var(--text-amber); font-size: 10px; padding: 1px 5px; border-radius: 4px; }
+.gtp-pill-sys   { background: var(--bg-blue); color: var(--text-blue); font-size: 10px; padding: 1px 6px; border-radius: 4px; }
 
 .gtp-tb-badge {
 	display: inline-block;
@@ -68,15 +68,15 @@
 	border-radius: 10px;
 	font-size: 11px;
 	font-weight: 700;
-	background: #002e5d;
-	color: #fff;
+	background: var(--solid-navy);
+	color: var(--on-solid);
 }
 
 .gtp-tabs {
 	display: flex;
 	flex-wrap: wrap;
-	border-bottom: 1px solid #e2e8f0;
-	background: #fff;
+	border-bottom: 1px solid var(--line-split);
+	background: var(--bg-surface);
 	padding: 0 12px;
 	gap: 4px;
 }
@@ -87,30 +87,30 @@
 	padding: 10px 12px;
 	font-size: 12px;
 	font-weight: 600;
-	color: #64748b;
+	color: var(--text-muted);
 	border-bottom: 2px solid transparent;
 	cursor: pointer;
 }
-.gtp-tab:hover { color: #0f172a; }
+.gtp-tab:hover { color: var(--text-title); }
 .gtp-tab.gtp-active {
-	color: #002e5d;
-	border-bottom-color: #002e5d;
-	background: #f0f6fc;
+	color: var(--text-navy);
+	border-bottom-color: var(--solid-navy);
+	background: var(--bg-tab-on);
 }
 
 .gtp-body {
 	flex: 1;
 	min-height: 0;
 	overflow-y: auto;
-	background: #f8fafc;
+	background: var(--bg-subtle);
 	display: flex;
 	flex-direction: column;
 }
 
 .gtp-search-bar {
 	padding: 12px 16px;
-	background: #fff;
-	border-bottom: 1px solid #e2e8f0;
+	background: var(--bg-surface);
+	border-bottom: 1px solid var(--line-split);
 }
 
 .gtp-filters {
@@ -123,22 +123,22 @@
 
 .gtp-seg {
 	display: inline-flex;
-	border: 1px solid #cbd5e1;
+	border: 1px solid var(--line-button);
 	border-radius: 6px;
 	overflow: hidden;
-	background: #f8fafc;
+	background: var(--bg-subtle);
 }
 .gtp-seg button {
 	border: none;
 	background: transparent;
 	padding: 4px 10px;
 	font-size: 12px;
-	color: #475569;
+	color: var(--text-label);
 	cursor: pointer;
 }
 .gtp-seg button.gtp-on {
-	background: #002e5d;
-	color: #fff;
+	background: var(--solid-navy);
+	color: var(--on-solid);
 	font-weight: 600;
 }
 
@@ -146,18 +146,18 @@
 	flex: 1;
 	min-height: 0;
 	overflow-y: auto;
-	background: #fff;
+	background: var(--bg-surface);
 }
 
 .gtp-row {
 	padding: 8px 16px;
-	border-bottom: 1px solid #f1f5f9;
+	border-bottom: 1px solid var(--line-row);
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
 	gap: 10px;
 }
-.gtp-row:hover { background: #f8fafc; }
+.gtp-row:hover { background: var(--bg-subtle); }
 
 .gtp-row-main { min-width: 0; flex: 1; }
 .gtp-code {
@@ -165,18 +165,18 @@
 	font-size: 11px;
 	padding: 1px 5px;
 	border-radius: 4px;
-	background: #f1f5f9;
-	color: #475569;
+	background: var(--bg-soft);
+	color: var(--text-label);
 	margin-right: 6px;
 }
 .gtp-code-orpha {
-	background: #f3e8ff;
-	color: #6b21a8;
+	background: var(--bg-violet);
+	color: var(--text-violet);
 	font-weight: 700;
 }
 .gtp-sub {
 	font-size: 11px;
-	color: #94a3b8;
+	color: var(--text-faint);
 	margin-top: 2px;
 	white-space: nowrap;
 	overflow: hidden;
@@ -191,34 +191,34 @@
 }
 
 .gtp-btn {
-	border: 1px solid #cbd5e1;
-	background: #fff;
-	color: #334155;
+	border: 1px solid var(--line-button);
+	background: var(--bg-surface);
+	color: var(--text-body);
 	border-radius: 5px;
 	padding: 3px 8px;
 	font-size: 11px;
 	font-weight: 600;
 	cursor: pointer;
 }
-.gtp-btn:hover { background: #f1f5f9; }
-.gtp-btn.gtp-on { background: #475569; border-color: #475569; color: #fff; }
-.gtp-btn-pres.gtp-on { background: #059669; border-color: #059669; color: #fff; }
-.gtp-btn-excl.gtp-on { background: #e11d48; border-color: #e11d48; color: #fff; }
-.gtp-btn-susp.gtp-on { background: #d97706; border-color: #d97706; color: #fff; }
-.gtp-btn-conf.gtp-on { background: #7c3aed; border-color: #7c3aed; color: #fff; }
-.gtp-btn-pin.gtp-on  { background: #dbeafe; border-color: #3b82f6; color: #1d4ed8; }
+.gtp-btn:hover { background: var(--bg-soft); }
+.gtp-btn.gtp-on { background: var(--solid-slate); border-color: var(--solid-slate); color: var(--on-solid); }
+.gtp-btn-pres.gtp-on { background: var(--solid-green); border-color: var(--solid-green); color: var(--on-solid); }
+.gtp-btn-excl.gtp-on { background: var(--solid-rose); border-color: var(--solid-rose); color: var(--on-solid); }
+.gtp-btn-susp.gtp-on { background: var(--solid-amber-hover); border-color: var(--solid-amber-hover); color: var(--on-solid); }
+.gtp-btn-conf.gtp-on { background: var(--solid-violet); border-color: var(--solid-violet); color: var(--on-solid); }
+.gtp-btn-pin.gtp-on  { background: var(--bg-blue-hover); border-color: var(--focus); color: var(--text-blue); }
 .gtp-btn-primary {
-	background: #002e5d;
-	border-color: #002e5d;
-	color: #fff;
+	background: var(--solid-navy);
+	border-color: var(--solid-navy);
+	color: var(--on-solid);
 	padding: 6px 14px;
 	font-size: 12px;
 }
-.gtp-btn-primary:hover { background: #004080; color: #fff; }
+.gtp-btn-primary:hover { background: var(--solid-navy-hover); color: var(--on-solid); }
 
 .gtp-card {
-	background: #fff;
-	border: 1px solid #e2e8f0;
+	background: var(--bg-surface);
+	border: 1px solid var(--line-split);
 	border-radius: 8px;
 	padding: 14px;
 	margin: 12px 16px;
@@ -227,14 +227,14 @@
 	font-size: 11px;
 	font-weight: 700;
 	text-transform: uppercase;
-	color: #64748b;
+	color: var(--text-muted);
 	margin: 0 0 10px 0;
 }
 
 .gtp-fam-bar {
 	padding: 10px 16px;
-	background: #eef2ff;
-	border-bottom: 1px solid #e0e7ff;
+	background: var(--bg-indigo);
+	border-bottom: 1px solid var(--line-indigo-soft);
 }
 .gtp-chip {
 	display: inline-block;
@@ -242,67 +242,67 @@
 	padding: 3px 9px;
 	border-radius: 999px;
 	font-size: 11px;
-	border: 1px solid #cbd5e1;
-	background: #fff;
+	border: 1px solid var(--line-button);
+	background: var(--bg-surface);
 	cursor: pointer;
 }
-.gtp-chip.gtp-on { background: #002e5d; color: #fff; border-color: #002e5d; }
+.gtp-chip.gtp-on { background: var(--solid-navy); color: var(--on-solid); border-color: var(--solid-navy); }
 
 .gtp-highlight-box {
 	margin-top: 10px;
 	padding: 10px 12px;
-	background: #f8fafc;
-	border: 1px solid #e2e8f0;
+	background: var(--bg-subtle);
+	border: 1px solid var(--line-split);
 	border-radius: 6px;
 	font-size: 13px;
 	line-height: 1.6;
 	white-space: pre-wrap;
 }
 .gtp-hl-pres {
-	background: #d1fae5;
-	color: #064e3b;
-	border-bottom: 2px solid #10b981;
+	background: var(--bg-emerald);
+	color: var(--text-emerald-strong);
+	border-bottom: 2px solid var(--line-emerald);
 	padding: 1px 3px;
 	border-radius: 3px;
 	font-weight: 600;
 }
 .gtp-hl-excl {
-	background: #ffe4e6;
-	color: #881337;
-	border-bottom: 2px solid #f43f5e;
+	background: var(--bg-rose);
+	color: var(--text-rose-strong);
+	border-bottom: 2px solid var(--line-rose);
 	text-decoration: line-through;
 	padding: 1px 3px;
 	border-radius: 3px;
 }
 
 .gtp-freq-head {
-	background: #f1f5f9;
+	background: var(--bg-soft);
 	padding: 5px 10px;
 	font-size: 11px;
 	font-weight: 700;
-	color: #334155;
-	border-top: 1px solid #e2e8f0;
+	color: var(--text-body);
+	border-top: 1px solid var(--line-split);
 }
 
 .gtp-footer {
 	padding: 10px 18px;
-	background: #fff;
-	border-top: 1px solid #e2e8f0;
+	background: var(--bg-surface);
+	border-top: 1px solid var(--line-split);
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
 }
-.gtp-hl-check { background: #fef3c7; color: #78350f; border-bottom: 2px dotted #d97706; padding: 1px 3px; border-radius: 3px; }
-.gtp-hl-sugg { background: #eff6ff; color: #1e3a8a; border-bottom: 2px dashed #3b82f6; padding: 1px 3px; border-radius: 3px; }
+.gtp-hl-check { background: var(--bg-amber); color: var(--text-amber-strong); border-bottom: 2px dotted var(--solid-amber-hover); padding: 1px 3px; border-radius: 3px; }
+.gtp-hl-sugg { background: var(--bg-blue); color: var(--text-blue-strong); border-bottom: 2px dashed var(--focus); padding: 1px 3px; border-radius: 3px; }
 .gtp-suggest-select { display: inline-block; width: auto; max-width: 100%; height: 26px; padding: 2px 6px; font-size: 12px; font-weight: 600; }
 .nm-menu .nm-pheno { width: auto; padding: 0 6px; font-size: 11px; font-weight: 600; white-space: nowrap; }
 
 /* the codes of the clinical history (js/main.js, storyCodes) */
 .story-no-codes .story-code { display: none; }
-.story-code { color: #64748b; font-size: 0.9em; }
+.story-code { color: var(--text-muted); font-size: 0.9em; }
 
 /* phenotype.html: the window as a page */
-.gtp-page .gtp-modal { max-width: none; height: auto; max-height: none; border: 1px solid #ccd6e0; border-radius: 4px; box-shadow: none; }
+.gtp-page .gtp-modal { max-width: none; height: auto; max-height: none; border: 1px solid var(--grid-line); border-radius: 4px; box-shadow: none; }
 .gtp-page .gtp-body { min-height: 360px; overflow: visible; }
 .gtp-page .gtp-list { max-height: 65vh; }
 .gtp-page #gtpFreeTextarea { resize: vertical; }

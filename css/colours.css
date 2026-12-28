@@ -1,0 +1,194 @@
+/* The colours of the pages, as variables: every other stylesheet uses them, so that a theme only has to change this file.
+   Loaded before css/main.css on each page. Named after what they colour (bg-, text-, line-, shadow-, solid-), not after
+   the colour. The pedigree does not use them: it is always drawn on white, as it is printed and exported.
+   css/genetic-test.css, css/home.css and css/biometry.css have their own colours. Test: tests/tool-page/colours.js */
+:root {
+	/* Backgrounds */
+	--bg-page: #fff;
+	--bg-surface: #fff;
+	--bg-field: #fff;
+	--bg-subtle: #f8fafc;
+	--bg-soft: #f1f5f9;
+	--bg-hover: #e2e8f0;
+	--bg-heading: #dbe9f5;
+	--bg-bar: #eef4fa;
+	--bg-tab-on: #f0f6fc;
+	--bg-quote: #f7fafc;
+	--bg-list: #f6f6f6;
+	--bg-list-hover: #eee;
+	--bg-pressed: #ddd;
+	--bg-switch-off: #ccc;
+	--bg-drag: rgba(211,211,211,1);
+	--bg-link-on: rgba(219, 233, 245, 0.15);
+	--bg-wait: rgba(255, 255, 255, 0.45);
+	--bg-backdrop: rgba(15, 23, 42, 0.55);
+	--bg-select-box: rgba(59, 130, 246, .08);
+	/* Text */
+	--text-title: #0f172a;
+	--text-strong: #1e293b;
+	--text-body: #334155;
+	--text-label: #475569;
+	--text-muted: #64748b;
+	--text-faint: #94a3b8;
+	--text-disabled: #b6c0cd;
+	--text-page: #333;
+	--text-dim: #555;
+	--text-grey: #888;
+	--text-note: grey;
+	--text-black: black;
+	--text-h1: #173753;
+	--text-navy: #002e5d;
+	--text-accent: #337ab7;
+	--text-link: #2e6da4;
+	--text-patient: #3d5368;
+	--text-patient-name: #5b6f82;
+	/* Borders and lines */
+	--line-soft: #eef1f5;
+	--line-row: #f1f5f9;
+	--line-split: #e2e8f0;
+	--line-panel: #dfe3ea;
+	--line-button: #cbd5e1;
+	--line-strong: #94a3b8;
+	--line-field: #8391a7;
+	--line-hover: #64748b;
+	--line-bar: #dbe9f5;
+	--line-navbar: #e7e7e7;
+	--line-list: #ddd;
+	--line-grey: #ccc;
+	--line-dotted: #888;
+	--line-legend: #555;
+	--line-dot: rgba(0, 0, 0, .25);
+	--line-card: #c9dcee;
+	--line-card-side: #5b8fc7;
+	--line-question: #dbe6f1;
+	--line-drag: rgba(120,120,90,1);
+	--focus: #3b82f6;
+	--focus-ring: rgba(59, 130, 246, .15);
+	/* Shadows */
+	--shadow-toolbar: rgba(30, 41, 59, .06);
+	--shadow-side: rgba(30, 41, 59, .08);
+	--shadow-bar: rgba(30, 41, 59, .12);
+	--shadow-menu: rgba(30, 41, 59, .14);
+	--shadow-box: rgba(30, 41, 59, .2);
+	--shadow-demo: rgba(15, 23, 42, .15);
+	--shadow-wait: rgba(0, 0, 0, 0.15);
+	--shadow-banner: rgba(0,0,0,.2);
+	--shadow-modal: rgba(0, 0, 0, 0.28);
+	--shadow-list: rgba(0, 46, 93, .18);
+	--shadow-button: rgba(0, 46, 93, .35);
+	--ring-dot: rgba(0, 0, 0, .08);
+	--ring-dot-button: rgba(0, 0, 0, .25);
+	/* Solid colours, under white or pale text: buttons, bars, badges */
+	--on-solid: #fff;
+	--on-navy: #dbe9f5;
+	--on-footer: #d9e7f7;
+	--solid-navy: #002e5d;
+	--solid-navy-hover: #004080;
+	--solid-blue: #337ab7;
+	--solid-blue-line: #2e6da4;
+	--solid-blue-hover: #286090;
+	--solid-blue-hover-line: #204d74;
+	--solid-slate: #475569;
+	--solid-dark: #1e293b;
+	--solid-dark-button: #334155;
+	--solid-hint: rgba(30, 41, 59, .82);
+	--solid-amber: #f59e0b;
+	--solid-amber-hover: #d97706;
+	--solid-green: #059669;
+	--solid-rose: #e11d48;
+	--solid-violet: #7c3aed;
+	--solid-brown: #8a5300;
+	--knob: #fff;
+	/* Blue: men, links, information */
+	--bg-blue: #eff6ff;
+	--bg-blue-hover: #dbeafe;
+	--line-blue: #93c5fd;
+	--text-blue: #1d4ed8;
+	--text-blue-strong: #1e3a8a;
+	--bg-indigo: #eef2ff;
+	--line-indigo: #c7d2fe;
+	--line-indigo-soft: #e0e7ff;
+	--text-indigo: #3730a3;
+	/* Pink: women */
+	--bg-pink: #fdf2f8;
+	--bg-pink-hover: #fce7f3;
+	--line-pink: #f9a8d4;
+	--text-pink: #be185d;
+	/* Amber and orange: a choice made, something to check */
+	--bg-amber: #fef3c7;
+	--bg-amber-soft: #fffbeb;
+	--line-amber: #f59e0b;
+	--line-amber-soft: #fde68a;
+	--text-amber: #92400e;
+	--text-amber-strong: #78350f;
+	--bg-orange: #fff7ed;
+	--line-orange: #fdba74;
+	--line-orange-strong: #ea580c;
+	--text-orange: #9a3412;
+	--text-a4-small: #b35900;
+	--text-warning: #8a5300;
+	--bg-source: #fff3cd;
+	--bg-source-selected: #ffd54f;
+	--text-source-selected: #000;
+	--bg-missing: #fff3a0;
+	--bg-drop: rgba(228,191,159,0.55);
+	--line-drop: #b5845a;
+	--text-drop: #5a3d22;
+	--shadow-drop: rgba(0,0,0,0.25);
+	/* Red: an error, something taken off, a sign that is absent */
+	--bg-red: #fef2f2;
+	--line-red: #fecaca;
+	--line-red-strong: #ef4444;
+	--text-red: #dc2626;
+	--text-red-strong: #b91c1c;
+	--text-error: #a94442;
+	--text-delete: #c0392b;
+	--bg-invalid: #fdf0ef;
+	--line-invalid: #c0392b;
+	--text-invalid: #b03a2e;
+	--bg-rose: #ffe4e6;
+	--line-rose: #f43f5e;
+	--text-rose: #9f1239;
+	--text-rose-strong: #881337;
+	--text-rose-title: #be123c;
+	--text-rose-against: #e11d48;
+	/* Green: done, a sign that is present */
+	--bg-green: #dcfce7;
+	--line-green: #86efac;
+	--text-green: #166534;
+	--text-ok: green;
+	--text-ok-hpo: #047857;
+	--bg-emerald: #d1fae5;
+	--bg-emerald-soft: #ecfdf5;
+	--line-emerald: #10b981;
+	--text-emerald: #065f46;
+	--text-emerald-strong: #064e3b;
+	--text-privacy: #2f5d3a;
+	--text-privacy-strong: #1d4026;
+	/* Violet: Orphanet */
+	--bg-violet: #f3e8ff;
+	--text-violet: #6b21a8;
+	/* Table of the family (css/data-grid.css) */
+	--grid-line: #ccd6e0;
+	--grid-rowhead: #f2f6fa;
+	--grid-rowhead-text: #4a6075;
+	--grid-handle: #9fb2c4;
+	--grid-delete: #b0bccb;
+	--grid-arrow: #8aa3bb;
+	--grid-red: red;
+	--grid-father: #d6e8fa;
+	--grid-mother: #fbdbe7;
+	--grid-over-age: #ffe0b2;
+	--grid-selected: #e3eefa;
+	--grid-red-selected: #ff6b6b;
+	--grid-father-selected: #bcd7f3;
+	--grid-mother-selected: #f3c3d5;
+	--grid-over-age-selected: #fdba74;
+	--grid-active: #2f6fb3;
+	--grid-list-line: #9fb6cc;
+	--grid-list-hover: #eef4fb;
+	/* Patient page */
+	--bg-choice: #f4f8fc;
+	/* The drawing, and the samples of its colours: white in both themes, as on paper */
+	--paper: #fff;
+}

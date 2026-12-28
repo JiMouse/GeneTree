@@ -1,179 +1,179 @@
 
 .disabled {
-	color: grey;
+	color: var(--text-note);
 }
 
 /* ---------- floating menu of a person (js/node-menu.js) ---------- */
 .nm-menu {
 	position: fixed; z-index: 1000; width: 236px;
-	background: #fff; border: 1px solid #dfe3ea; border-radius: 12px;
-	box-shadow: 0 8px 24px rgba(30, 41, 59, .14);
-	padding: 6px 8px 8px; font-size: 13px; color: #334155;
+	background: var(--bg-surface); border: 1px solid var(--line-panel); border-radius: 12px;
+	box-shadow: 0 8px 24px var(--shadow-menu);
+	padding: 6px 8px 8px; font-size: 13px; color: var(--text-body);
 	animation: nm-in .12s ease-out;
 }
 @keyframes nm-in { from { opacity: 0; transform: translateX(-4px); } to { opacity: 1; transform: none; } }
 .nm-head { display: flex; align-items: center; gap: 6px; cursor: move; padding: 2px 0 6px; user-select: none; }
-.nm-grip { color: #475569; }
-.nm-title { flex: 1; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: #475569;
+.nm-grip { color: var(--text-label); }
+.nm-title { flex: 1; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--text-label);
 	overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.nm-section { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: #475569;
-	margin: 8px 2px 4px; border-top: 1px solid #eef1f5; padding-top: 8px; }
-.nm-btn { display: inline-flex; align-items: center; gap: 7px; border: 1px solid #94a3b8; border-radius: 8px;
-	background: #f1f5f9; color: #334155; padding: 6px 9px; margin: 2px 0; cursor: pointer; font: inherit; line-height: 1.2; }
-.nm-btn:hover { background: #e2e8f0; }
-.nm-btn:focus-visible { outline: 2px solid #3b82f6; outline-offset: 1px; }
-.nm-btn .fa { width: 14px; text-align: center; color: #475569; }
+.nm-section { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--text-label);
+	margin: 8px 2px 4px; border-top: 1px solid var(--line-soft); padding-top: 8px; }
+.nm-btn { display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--line-strong); border-radius: 8px;
+	background: var(--bg-soft); color: var(--text-body); padding: 6px 9px; margin: 2px 0; cursor: pointer; font: inherit; line-height: 1.2; }
+.nm-btn:hover { background: var(--bg-hover); }
+.nm-btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+.nm-btn .fa { width: 14px; text-align: center; color: var(--text-label); }
 .nm-full { display: flex; width: 100%; }
 .nm-row, .nm-sub { display: flex; gap: 4px; }
 .nm-row .nm-btn { flex: 1; }
-.nm-m { background: #eff6ff; border-color: #93c5fd; color: #1d4ed8; }
-.nm-m:hover { background: #dbeafe; }
-.nm-f { background: #fdf2f8; border-color: #f9a8d4; color: #be185d; }
-.nm-f:hover { background: #fce7f3; }
-.nm-m .fa { color: #1d4ed8; } .nm-f .fa { color: #be185d; }
-.nm-edit { background: #eef2ff; border-color: #c7d2fe; color: #3730a3; font-weight: 600; }
-.nm-edit .fa { color: #3730a3; }
+.nm-m { background: var(--bg-blue); border-color: var(--line-blue); color: var(--text-blue); }
+.nm-m:hover { background: var(--bg-blue-hover); }
+.nm-f { background: var(--bg-pink); border-color: var(--line-pink); color: var(--text-pink); }
+.nm-f:hover { background: var(--bg-pink-hover); }
+.nm-m .fa { color: var(--text-blue); } .nm-f .fa { color: var(--text-pink); }
+.nm-edit { background: var(--bg-indigo); border-color: var(--line-indigo); color: var(--text-indigo); font-weight: 600; }
+.nm-edit .fa { color: var(--text-indigo); }
 .nm-grid2.nm-name-id { grid-template-columns: 7fr 3fr; }
 .nm-info-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .nm-info-tabs .nm-btn { margin: 0; font-size: 12px; min-width: 0; }
 textarea.nm-comment { height: auto; min-height: 30px; resize: vertical; field-sizing: content; max-height: 160px; }
 .nm-close { background: none; border-color: transparent; padding: 2px 4px; margin: 0; }
-.nm-close:hover { background: #f1f5f9; }
+.nm-close:hover { background: var(--bg-soft); }
 .nm-toggle .nm-sub { display: none; flex-wrap: wrap; padding: 4px 0 4px 10px; }
 .nm-toggle.nm-open .nm-sub { display: flex; }
-.nm-toggle.nm-open > .nm-btn { background: #fef3c7; border-color: #f59e0b; }
+.nm-toggle.nm-open > .nm-btn { background: var(--bg-amber); border-color: var(--line-amber); }
 .nm-sub .nm-btn { flex: 1 1 45%; font-size: 12px; }
 .nm-choices { display: flex; flex-wrap: wrap; gap: 4px; width: 100%; }
 .nm-with { align-items: center; margin-bottom: 4px; }
-.nm-with-label { flex: 0 0 100%; font-size: 11px; color: #475569; }
+.nm-with-label { flex: 0 0 100%; font-size: 11px; color: var(--text-label); }
 .nm-with .nm-choice { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-.nm-choice { flex: 1 1 40%; justify-content: center; background: #fff; border-color: #8391a7; }
-.nm-choice.nm-on { background: #fef3c7; border-color: #f59e0b; color: #92400e; }
+.nm-choice { flex: 1 1 40%; justify-content: center; background: var(--bg-surface); border-color: var(--line-field); }
+.nm-choice.nm-on { background: var(--bg-amber); border-color: var(--line-amber); color: var(--text-amber); }
 .nm-weeks { width: 100%; height: 28px; margin: 4px 0; font-size: 12px; }
-.nm-confirm { justify-content: center; background: #f59e0b; border-color: #d97706; color: #fff; }
-.nm-confirm:hover { background: #d97706; }
-.nm-delete { margin-top: 8px; background: #fff; color: #dc2626; border-color: #eef1f5 transparent transparent; border-radius: 0 0 8px 8px; }
-.nm-delete .fa { color: #dc2626; }
-.nm-delete:hover { background: #fef2f2; }
-.nm-delete:disabled { color: #64748b; cursor: not-allowed; background: #fff; }
-.nm-delete:disabled .fa { color: #64748b; }
+.nm-confirm { justify-content: center; background: var(--solid-amber); border-color: var(--solid-amber-hover); color: var(--on-solid); }
+.nm-confirm:hover { background: var(--solid-amber-hover); }
+.nm-delete { margin-top: 8px; background: var(--bg-surface); color: var(--text-red); border-color: var(--line-soft) transparent transparent; border-radius: 0 0 8px 8px; }
+.nm-delete .fa { color: var(--text-red); }
+.nm-delete:hover { background: var(--bg-red); }
+.nm-delete:disabled { color: var(--text-muted); cursor: not-allowed; background: var(--bg-surface); }
+.nm-delete:disabled .fa { color: var(--text-muted); }
 /* the person whose menu is open */
 .nm-selected .indi_rect { opacity: .35 !important; fill: #bfdbfe; }
 /* "Lier à un conjoint existant": waiting for the click on the partner */
 .nm-banner { position: fixed; z-index: 1001; top: 12px; left: 50%; transform: translateX(-50%);
-	background: #1e293b; color: #fff; border-radius: 10px; padding: 8px 10px 8px 14px; font-size: 13px;
-	display: flex; align-items: center; gap: 10px; box-shadow: 0 6px 18px rgba(0,0,0,.2); }
-.nm-banner .nm-btn { background: #334155; border-color: transparent; color: #fff; margin: 0; }
-.nm-banner .nm-btn .fa { color: #fff; }
+	background: var(--solid-dark); color: var(--on-solid); border-radius: 10px; padding: 8px 10px 8px 14px; font-size: 13px;
+	display: flex; align-items: center; gap: 10px; box-shadow: 0 6px 18px var(--shadow-banner); }
+.nm-banner .nm-btn { background: var(--solid-dark-button); border-color: transparent; color: var(--on-solid); margin: 0; }
+.nm-banner .nm-btn .fa { color: var(--on-solid); }
 .nm-linking .diagram > g { cursor: crosshair !important; }
 @media print { .nm-menu, .nm-banner { display: none !important; } }
 
 /* ---------- person editor (#node_properties), same look as the floating menu ---------- */
-.ui-dialog.nm-editor { padding: 0; border: 1px solid #dfe3ea; border-radius: 12px; background: #fff;
-	box-shadow: 0 8px 24px rgba(30, 41, 59, .14); font-size: 13px; color: #334155; overflow: hidden; }
-.nm-editor .ui-dialog-titlebar { background: #fff; border: 0; border-bottom: 1px solid #eef1f5; border-radius: 0;
+.ui-dialog.nm-editor { padding: 0; border: 1px solid var(--line-panel); border-radius: 12px; background: var(--bg-surface);
+	box-shadow: 0 8px 24px var(--shadow-menu); font-size: 13px; color: var(--text-body); overflow: hidden; }
+.nm-editor .ui-dialog-titlebar { background: var(--bg-surface); border: 0; border-bottom: 1px solid var(--line-soft); border-radius: 0;
 	padding: 9px 12px; cursor: move; }
-.nm-editor .ui-dialog-title { font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: #475569; }
+.nm-editor .ui-dialog-title { font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--text-label); }
 .nm-editor .ui-dialog-titlebar-close { background: none; border: 0; border-radius: 6px; right: 8px; width: 24px; height: 24px; margin-top: -12px; }
-.nm-editor .ui-dialog-titlebar-close:hover { background: #f1f5f9; }
-.nm-editor .ui-dialog-content { padding: 4px 12px 12px; background: #fff; }
+.nm-editor .ui-dialog-titlebar-close:hover { background: var(--bg-soft); }
+.nm-editor .ui-dialog-content { padding: 4px 12px 12px; background: var(--bg-surface); }
 .nm-form .nm-section { margin-top: 12px; }
 .nm-form .nm-section.nm-first { margin-top: 6px; border-top: 0; padding-top: 2px; }
 .nm-menu .nm-section.nm-first { margin-top: 2px; border-top: 0; padding-top: 2px; }
 .nm-field { display: block; margin: 0 0 8px; font-weight: normal; }
-.nm-field > span { display: block; font-size: 11px; color: #334155; margin: 0 0 3px 2px; }
-.nm-muted .nm-input { color: #475569; background: #f8fafc; }
-.nm-input { width: 100%; height: 30px; padding: 4px 8px; border: 1px solid #8391a7; border-radius: 8px; background: #fff;
-	font: inherit; color: #1e293b; box-shadow: none; }
-.nm-input::placeholder { color: #64748b; opacity: 1; }
-.nm-input:focus { outline: none; border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59, 130, 246, .15); }
+.nm-field > span { display: block; font-size: 11px; color: var(--text-body); margin: 0 0 3px 2px; }
+.nm-muted .nm-input { color: var(--text-label); background: var(--bg-subtle); }
+.nm-input { width: 100%; height: 30px; padding: 4px 8px; border: 1px solid var(--line-field); border-radius: 8px; background: var(--bg-field);
+	font: inherit; color: var(--text-strong); box-shadow: none; }
+.nm-input::placeholder { color: var(--text-muted); opacity: 1; }
+.nm-input:focus { outline: none; border-color: var(--focus); box-shadow: 0 0 0 3px var(--focus-ring); }
 .nm-grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
 .nm-grid3 .nm-input { padding-left: 6px; padding-right: 4px; }
-.nm-ds { display: block; min-height: 16px; font-size: 11px; font-weight: 600; color: #475569; }
-.nm-ds.nm-ds-out { color: #b91c1c; }
-.nm-ds-note { font-size: 11px; color: #64748b; }
+.nm-ds { display: block; min-height: 16px; font-size: 11px; font-weight: 600; color: var(--text-label); }
+.nm-ds.nm-ds-out { color: var(--text-red-strong); }
+.nm-ds-note { font-size: 11px; color: var(--text-muted); }
 .nm-row.nm-end .nm-btn { justify-content: center; }
 .nm-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 /* segmented buttons (sex, status) */
-.nm-seg { display: flex; gap: 4px; background: #f1f5f9; border-radius: 9px; padding: 3px; }
+.nm-seg { display: flex; gap: 4px; background: var(--bg-soft); border-radius: 9px; padding: 3px; }
 .nm-seg-item { flex: 1; margin: 0; font-weight: normal; position: relative; }
 .nm-seg-item input, .nm-chip input { position: absolute; opacity: 0; pointer-events: none; }
-.nm-seg-item span { display: block; text-align: center; padding: 4px 3px; border: 1px solid transparent; border-radius: 7px; cursor: pointer; color: #475569; }
-.nm-seg-item span:hover { background: #e2e8f0; }
-.nm-seg-item input:checked + span { background: #fff; border-color: #94a3b8; color: #1e293b; font-weight: 600; }
-.nm-seg-item.nm-seg-m input:checked + span { border-color: #93c5fd; color: #1d4ed8; }
-.nm-seg-item.nm-seg-f input:checked + span { border-color: #f9a8d4; color: #be185d; }
-.nm-seg-item.nm-dead input:checked + span { color: #0f172a; }
-.nm-seg-item input:focus-visible + span, .nm-chip input:focus-visible + span { outline: 2px solid #3b82f6; outline-offset: 1px; }
+.nm-seg-item span { display: block; text-align: center; padding: 4px 3px; border: 1px solid transparent; border-radius: 7px; cursor: pointer; color: var(--text-label); }
+.nm-seg-item span:hover { background: var(--bg-hover); }
+.nm-seg-item input:checked + span { background: var(--bg-surface); border-color: var(--line-strong); color: var(--text-strong); font-weight: 600; }
+.nm-seg-item.nm-seg-m input:checked + span { border-color: var(--line-blue); color: var(--text-blue); }
+.nm-seg-item.nm-seg-f input:checked + span { border-color: var(--line-pink); color: var(--text-pink); }
+.nm-seg-item.nm-dead input:checked + span { color: var(--text-title); }
+.nm-seg-item input:focus-visible + span, .nm-chip input:focus-visible + span { outline: 2px solid var(--focus); outline-offset: 1px; }
 /* chips (pregnancy, adoption, other yes/no) */
 .nm-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 4px; }
 .nm-chip { position: relative; margin: 0 5px 5px 0; font-weight: normal; }
 .nm-chips .nm-chip { margin: 0; }
-.nm-chip span { display: inline-block; padding: 4px 10px; border: 1px solid #8391a7; border-radius: 999px; cursor: pointer; color: #475569; background: #fff; }
-.nm-chip span:hover { background: #f1f5f9; }
-.nm-chip input:checked + span { background: #fef3c7; border-color: #f59e0b; color: #92400e; }
+.nm-chip span { display: inline-block; padding: 4px 10px; border: 1px solid var(--line-field); border-radius: 999px; cursor: pointer; color: var(--text-label); background: var(--bg-surface); }
+.nm-chip span:hover { background: var(--bg-soft); }
+.nm-chip input:checked + span { background: var(--bg-amber); border-color: var(--line-amber); color: var(--text-amber); }
 /* age at diagnosis */
 .nm-diseases { display: flex; flex-direction: column; gap: 2px; }
 .nm-disease { min-width: 0; display: flex; align-items: center; gap: 6px; margin: 0; font-weight: normal; padding: 2px 4px; border-radius: 8px; }
-.nm-disease span { flex: 1; font-size: 12px; color: #475569; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nm-disease span { flex: 1; font-size: 12px; color: var(--text-label); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .nm-disease .nm-input { width: 52px; flex: none; height: 26px; padding: 2px 6px; text-align: right; }
-.nm-disease.nm-filled { background: #f8fafc; }
-.nm-disease.nm-filled span { color: #1e293b; font-weight: 600; }
-.nm-disease.nm-dx-over-age { background: #fff7ed; }
-.nm-disease.nm-dx-over-age .nm-input { border-color: #ea580c; color: #9a3412; }
-.nm-disease.nm-dx-just { background: #ecfdf5; box-shadow: inset 0 0 0 1px #10b981; }
+.nm-disease.nm-filled { background: var(--bg-subtle); }
+.nm-disease.nm-filled span { color: var(--text-strong); font-weight: 600; }
+.nm-disease.nm-dx-over-age { background: var(--bg-orange); }
+.nm-disease.nm-dx-over-age .nm-input { border-color: var(--line-orange-strong); color: var(--text-orange); }
+.nm-disease.nm-dx-just { background: var(--bg-emerald-soft); box-shadow: inset 0 0 0 1px var(--line-emerald); }
 /* the field of the person editor that adds any disease (js/nodes.js), and the button that takes one off */
 .nm-dx-add { display: flex; gap: 6px; align-items: center; margin: 2px 0 6px; }
 .nm-dx-add #id_dx_new { flex: 1; min-width: 0; }
 .nm-dx-add #id_dx_new_age { width: 64px; flex: none; text-align: right; }
 .nm-dx-add .nm-btn { flex: none; margin: 0; padding: 4px 9px; }
 .nm-disease .nm-dx-del, .nm-disease .nm-dx-del-space { flex: none; width: 24px; padding: 2px 4px; text-align: center; }
-.nm-disease .nm-dx-del { border: 0; background: none; color: #94a3b8; border-radius: 6px; cursor: pointer; }
-.nm-disease .nm-dx-del:hover, .nm-disease .nm-dx-del:focus-visible { background: #fef2f2; color: #dc2626; }
-.nm-warn { margin: 6px 0 2px; padding: 6px 8px; border-radius: 8px; background: #fff7ed; border: 1px solid #fdba74; color: #9a3412; font-size: 12px; }
-.nm-dot { width: 9px; height: 9px; border-radius: 50%; flex: none; box-shadow: 0 0 0 1px rgba(0, 0, 0, .08); }
-.nm-dot-btn { width: 15px; height: 15px; padding: 0; border: 0; overflow: hidden; cursor: pointer; box-shadow: 0 0 0 1px rgba(0, 0, 0, .25); }
+.nm-disease .nm-dx-del { border: 0; background: none; color: var(--text-faint); border-radius: 6px; cursor: pointer; }
+.nm-disease .nm-dx-del:hover, .nm-disease .nm-dx-del:focus-visible { background: var(--bg-red); color: var(--text-red); }
+.nm-warn { margin: 6px 0 2px; padding: 6px 8px; border-radius: 8px; background: var(--bg-orange); border: 1px solid var(--line-orange); color: var(--text-orange); font-size: 12px; }
+.nm-dot { width: 9px; height: 9px; border-radius: 50%; flex: none; box-shadow: 0 0 0 1px var(--ring-dot); }
+.nm-dot-btn { width: 15px; height: 15px; padding: 0; border: 0; overflow: hidden; cursor: pointer; box-shadow: 0 0 0 1px var(--ring-dot-button); }
 .nm-dot-btn svg { width: 100%; height: 100%; display: block; }
-.nm-dot-btn:hover, .nm-dot-btn:focus-visible { outline: 2px solid #3b82f6; outline-offset: 2px; }
+.nm-dot-btn:hover, .nm-dot-btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .nm-chip.nm-ro span { cursor: default; opacity: .8; }
 .nm-chip.nm-ro span:hover { background: inherit; }
-.nm-chip.nm-ro input:checked + span { background: #f1f5f9; border-color: #94a3b8; color: #475569; }
+.nm-chip.nm-ro input:checked + span { background: var(--bg-soft); border-color: var(--line-strong); color: var(--text-label); }
 /* the couples of the person editor (divorced, consanguineous) and the genetic tests (js/nodes.js) */
 .nm-couple { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-bottom: 4px; }
-.nm-couple-name { flex: 1 1 100%; font-size: 12px; font-weight: 600; color: #1e293b; }
+.nm-couple-name { flex: 1 1 100%; font-size: 12px; font-weight: 600; color: var(--text-strong); }
 .nm-couple .nm-chip { margin: 0; }
 .nm-twin { display: flex; align-items: center; gap: 6px; margin: 0 0 4px; font-weight: normal; }
-.nm-twin span { flex: 1; min-width: 0; font-size: 12px; color: #1e293b; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nm-twin span { flex: 1; min-width: 0; font-size: 12px; color: var(--text-strong); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .nm-twin .nm-input { width: 130px; flex: none; height: 28px; padding: 2px 6px; }
 .nm-genes { display: flex; flex-direction: column; gap: 3px; }
-.nm-gene { display: flex; align-items: center; gap: 5px; padding: 2px 4px; border-radius: 8px; background: #f8fafc; }
-.nm-gene-name { flex: 1; min-width: 0; font-size: 12px; font-weight: 600; color: #1e293b; overflow: hidden; text-overflow: ellipsis; }
+.nm-gene { display: flex; align-items: center; gap: 5px; padding: 2px 4px; border-radius: 8px; background: var(--bg-subtle); }
+.nm-gene-name { flex: 1; min-width: 0; font-size: 12px; font-weight: 600; color: var(--text-strong); overflow: hidden; text-overflow: ellipsis; }
 .nm-gene .nm-input { flex: none; width: 92px; height: 26px; padding: 2px 4px; font-size: 12px; }
-.nm-gene .nm-gene-del { flex: none; width: 24px; border: 0; background: none; color: #94a3b8; border-radius: 6px; cursor: pointer; }
-.nm-gene .nm-gene-del:hover, .nm-gene .nm-gene-del:focus-visible { background: #fef2f2; color: #dc2626; }
+.nm-gene .nm-gene-del { flex: none; width: 24px; border: 0; background: none; color: var(--text-faint); border-radius: 6px; cursor: pointer; }
+.nm-gene .nm-gene-del:hover, .nm-gene .nm-gene-del:focus-visible { background: var(--bg-red); color: var(--text-red); }
 .nm-genes .nm-dx-add { margin: 2px 0 0; }
 .nm-genes #id_gene_new { flex: 1; min-width: 0; }
 #id_gene_panel { margin: 0 0 4px; font-size: 12px; }
 
 /* merging two people (js/node-menu.js, openMerge): the two people side by side, the details that differ */
-.nm-merge-intro, .nm-merge-note { font-size: 12px; color: #64748b; margin: 0 0 10px; }
+.nm-merge-intro, .nm-merge-note { font-size: 12px; color: var(--text-muted); margin: 0 0 10px; }
 .nm-merge-cards { display: flex; gap: 10px; margin-bottom: 10px; }
-.nm-merge-card { flex: 1 1 0; display: flex; flex-direction: column; gap: 2px; border: 2px solid #e2e8f0; border-radius: 10px;
+.nm-merge-card { flex: 1 1 0; display: flex; flex-direction: column; gap: 2px; border: 2px solid var(--line-split); border-radius: 10px;
   padding: 8px 10px; cursor: pointer; font-weight: normal; margin: 0; }
 .nm-merge-card input { display: none; }
-.nm-merge-card.nm-on { border-color: #3b82f6; background: #eff6ff; }
-.nm-merge-tag { font-size: 11px; color: #94a3b8; text-transform: uppercase; letter-spacing: .04em; }
-.nm-merge-name { font-size: 14px; color: #1e293b; }
-.nm-merge-meta { font-size: 12px; color: #64748b; }
+.nm-merge-card.nm-on { border-color: var(--focus); background: var(--bg-blue); }
+.nm-merge-tag { font-size: 11px; color: var(--text-faint); text-transform: uppercase; letter-spacing: .04em; }
+.nm-merge-name { font-size: 14px; color: var(--text-strong); }
+.nm-merge-meta { font-size: 12px; color: var(--text-muted); }
 .nm-merge-conflict { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px 8px; margin-bottom: 6px;
-  background: #fffbeb; border-radius: 8px; }
-.nm-merge-key { flex: 1 1 100%; font-size: 12px; font-weight: 600; color: #475569; }
+  background: var(--bg-amber-soft); border-radius: 8px; }
+.nm-merge-key { flex: 1 1 100%; font-size: 12px; font-weight: 600; color: var(--text-label); }
 /* the last row of the card: "Fusionner avec…" and "Supprimer" side by side */
-.nm-row.nm-last { margin-top: 8px; border-top: 1px solid #eef1f5; padding-top: 4px; }
+.nm-row.nm-last { margin-top: 8px; border-top: 1px solid var(--line-soft); padding-top: 4px; }
 .nm-row.nm-last .nm-delete { margin-top: 0; border-color: transparent; border-radius: 8px; }
 .nm-row.nm-last .nm-btn { flex: 1 1 auto; font-size: 12px; white-space: nowrap; padding: 6px 4px; gap: 3px; justify-content: center; }
 /* Shift + drag on the drawing: the box that selects people (js/nodes.js, boxSelect) */
-.gt-select-box { position: fixed; z-index: 1002; border: 1px dashed #3b82f6; background: rgba(59, 130, 246, .08); pointer-events: none; }
+.gt-select-box { position: fixed; z-index: 1002; border: 1px dashed var(--focus); background: var(--bg-select-box); pointer-events: none; }
 
 /* the cancers of the list, folded outside cancer genetics (js/nodes.js) */
-.nm-dx-more > summary { cursor: pointer; padding: 5px 2px; font-size: 12px; color: #3730a3; }
+.nm-dx-more > summary { cursor: pointer; padding: 5px 2px; font-size: 12px; color: var(--text-indigo); }
