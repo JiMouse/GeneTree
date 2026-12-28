@@ -185,6 +185,9 @@ if (!url) { console.log(failed ? failed + ' failed' : 'all passed'); process.exi
   await test('the mode HPO kept after a reload; PED and Phenopacket in view, BOADICEA and CanRisk in the menu', async (page) => {
     const seen = () => page.evaluate(() => ({ hpo: document.getElementById('myCheckHPO').checked, shown: $('[data-gt-section="table"] button:visible').map(function () { return $(this).text().trim(); }).get().filter(t => /^(BOADICEA|CanRisk|PED|Phenopacket)$/.test(t)).join() }));
     let s = await seen(); expect(!s.hpo && s.shown === 'BOADICEA,CanRisk', JSON.stringify(s));
+    await page.click('#export'); await page.waitForTimeout(200);
+    const cut = await page.evaluate(() => $('#exportMenu .dropdown-menu .btn:visible').filter(function () { return this.scrollWidth > this.clientWidth + 1; }).map(function () { return $(this).text().trim(); }).get());
+    expect(!cut.length, 'lines cut in the menu: ' + cut); await page.click('#export');
     await page.click('#dropdownView'); await page.click('#viewHpo'); await page.keyboard.press('Escape');
     s = await seen(); expect(s.hpo && s.shown === 'PED,Phenopacket', JSON.stringify(s));
     await page.reload({ waitUntil: 'networkidle' }); await page.waitForTimeout(1200);

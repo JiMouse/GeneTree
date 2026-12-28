@@ -346,9 +346,14 @@ p.big {
    on each side of the table and of the drawing. */
 .container.gt-wide { width: auto; max-width: 1920px; padding-left: 40px; padding-right: 40px; }
 @media (min-width: 1200px) { .container.gt-wide { padding-left: 64px; padding-right: 64px; } }
-@media (max-width: 600px) { .container.gt-wide { padding-left: 12px; padding-right: 12px; } }
+@media (max-width: 600px) { .container.gt-wide { padding-left: 15px; padding-right: 15px; } }
 /* the titles of the parts, all of one width */
 body:not(.gt-view-draw) .container.gt-wide > .gt-pedigree-heading, body:not(.gt-view-draw) #storyBlock { margin-left: 0; margin-right: 0; }
+
+/* the menu "Exporter ..." as wide as its longest line (they were cut), kept in a narrow window */
+#exportMenu { position: relative; }
+#exportMenu .dropdown-menu { min-width: 100%; left: auto; right: 0; }
+#exportMenu .dropdown-menu .btn { text-align: left; }
 
 /* the exports in view: those of the mode of the diseases, the others in the menu "Exporter ..." (js/main_front.js) */
 .gt-hpo-only, .gt-mode-hpo #exportBOADICEA, .gt-mode-hpo #save_canrisk_fromHot, .gt-mode-hpo #BoadiceaLink,
