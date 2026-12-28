@@ -8,6 +8,8 @@ function ageWords(p) {
   if (given(p.months)) return p.months < 1 ? "moins d'un mois" : p.months + ' mois';
   return Number(p.age) === 0 ? "moins d'un an" : enAns(p.age);
 }
+// the disease a person died of (text "d'un …"), found at the age of the death only
+function allDeath(p, ages) { return p.hasOwnProperty('status') && given(p.age) && ages.length === 1 && String(ages[0]).trim() === String(p.age).trim(); }
 function given(v) { return v !== undefined && v !== null && String(v) !== ''; }
 // "à 45 ans", "avant 1 an" (an age of 0)
 function atAge(age) { return Number(age) === 0 ? 'avant 1 an' : 'à ' + enAns(age); }
@@ -47,7 +49,9 @@ function getPatho(obj, i,text_neg, text_pos, keys) {
     if (told.years.length) when.push(' en ' + joinEt(told.years));
     told.words.forEach(function (w) { when.push(/^(?:vers|environ|avant|après|entre)\s.*\d$/i.test(w) ? ' ' + w + ' ans' : ' (âge : ' + w + ')'); });
     if (when.length) {
-      if (of || !over) result += " diagnostiqué" + (fem ? 'e' : '') + (plural ? 's' : '');
+      // "décédé à 62 ans d'une maladie de Huntington": the same age is not told twice, nor as the age of the diagnosis (a cancer: D1)
+      if (of && allDeath(obj[i], ages) && !STORY_CANCER.test(out) && !STORY_CANCER.test(label)) when = [];
+      else if (of || !over) result += " diagnostiqué" + (fem ? 'e' : '') + (plural ? 's' : '');
       result += when.join(' et');
       if (unknown > 0) result += (unknown > 1 ? ' et à des âges inconnus' : ' et à un âge inconnu');
     }
@@ -153,7 +157,7 @@ function deathText(obj, k, civil) {
       if (!p.phenotype) return p;
       let o = Object.assign({}, p), tag = '_diagnosis_age',
           keys = Object.keys(o).filter(function (k) { return /_diagnosis_age$/.test(k) && k !== 'approx_diagnosis_age'; }),
-          L = E.letterRecord(p.phenotype, keys.map(function (k) { return {name: k.slice(0, -tag.length), age: o[k]}; }));
+          L = E.letterRecord(p.phenotype, keys.map(function (k) { return {name: k.slice(0, -tag.length), age: o[k]}; }), p.comment);
       keys.forEach(function (k) { if (L.covers(k.slice(0, -tag.length))) delete o[k]; });
       if (L.record) o.letter = L.record;
       return o;
@@ -210,7 +214,8 @@ function buildStoryText(obj) { //Meta function to build story
   text = textIndex(obj, indexRow);
   // neurodevelopment of the index case (js/neurodev.js)
   if (typeof gtNeurodev !== 'undefined' && obj[indexRow].neurodev) text += ' ' + gtNeurodev.narrative(obj[indexRow].neurodev, 'fr');
-  text += '<br>';
+  text += partnersText(obj, indexRow) + '<br>';
+  if (obj[indexRow].related && obj[indexRow].related.parents) text += '<br>Ses parents sont apparentés' + kinWords(obj[indexRow].related.parents) + '.';
   if (father !== undefined) text += '<br>' + "Son père" + textline(obj, father);
   if (mother !== undefined) text += '<br>' + "Sa mère" + textline(obj, mother);
 
@@ -229,6 +234,26 @@ function buildStoryText(obj) { //Meta function to build story
   text = text.replace(/\) \(/g, ', '); //replace ) (  by ", "
   text = text.replace(/un enfant : /g, ''); //remove "un enfant : " 
   return text;
+}
+
+// " (cousins germains)", '' when only the box "Consanguins" says it, or for distant relatives
+function kinWords(k) {
+  let words = {'1-1': k.full ? 'frère et sœur' : 'demi-frère et demi-sœur', '1-2': k.elder == 'F' ? 'tante et neveu' : 'oncle et nièce',
+    '2-2': k.full ? 'cousins germains' : 'demi-cousins germains', '2-3': "cousins germains à une génération d'écart", '3-3': 'cousins issus de germains'}[k.up + '-' + k.down];
+  return words ? ' (' + words + ')' : '';
+}
+// The partners of the index case: related to him or her, a disease, a sign, a genetic test, a comment; none without
+// anything to tell. "Elle est apparentée à son conjoint (cousins germains). Son conjoint est né en 1994 (32 ans). Il présente…"
+function partnersText(obj, i) {
+  let p = obj[i], list = (p.partners || []).map(function (n) { return getRowByName(obj, n); }).filter(function (r) { return r !== undefined; }), out = '';
+  list.forEach(function (r) {
+    let q = obj[r], fem = q.sex == 'F', kin = p.related && p.related[q.name],
+        who = list.length > 1 ? (fem ? 'une de ses conjointes' : 'un de ses conjoints') : (fem ? 'sa conjointe' : 'son conjoint');
+    if (kin) out += '<br>' + dico.pronom[p.sex] + ' est apparenté' + ({M: '', F: 'e', U: '(e)'})[p.sex] + ' à ' + who + kinWords(kin) + '.';
+    if (hasPatho(q) || hasSigns(q) || genesText(storyGenes(q)) || String(q.comment == null ? '' : q.comment).trim())
+      out += '<br>' + who.charAt(0).toUpperCase() + who.slice(1) + textline(obj, r, hasPatho(q) || hasSigns(q) || genesText(storyGenes(q)) ? 'distant' : 'grandparent').replace(/ (?:Il|Elle) est issue? d'une fratrie.*$/, '');
+  });
+  return out;
 }
 
 // "Son arrière-grand-père maternel (père de sa grand-mère maternelle)", "Un petit-neveu", "Une fille d'un cousin germain paternel"
@@ -260,10 +285,10 @@ function textIndex(obj, i){
   
   //civil
   result.index = textCivil(obj,i).trim();   // "Madame", "Madame (35 ans)", "Madame est née en 1980 (46 ans) et"
-  result.index += " se présente en consultation de génétique pour évaluation d'une éventuelle prédisposition familiale";
+  result.index += " se présente en consultation de génétique" + (storyOnco(obj) ? " pour évaluation d'une éventuelle prédisposition familiale" : '');
   
   // motif de consultation
-  let text_neg = '. ' + dico.pronom[sex] + ' ne présente pas, au jour de la consultation, de pathologie ' + (storyOnco() ? 'cancéreuse' : 'notable'),
+  let text_neg = '. ' + dico.pronom[sex] + ' ne présente pas, au jour de la consultation, de pathologie ' + (storyOnco(obj) ? 'cancéreuse' : 'notable'),
       text_pos = " dans le cadre d'un ";
   if (hasSigns(obj[i]) || storyCancerUnsure(obj[i])) text_neg = '';   // told by the sentence of the phenotype
   result.index += getPatho(obj, i,text_neg, text_pos)+'.';
@@ -406,11 +431,11 @@ function textline(obj, i, kind){
   }
   
   //patho
-  let text_neg = (result.civil!='' ? '. ' + dico.pronom[sex] : '')  + ' ne '+ dico.presenter[status] + ' pas de pathologie ' + (storyOnco() ? 'cancéreuse' : 'notable'),
+  let text_neg = (result.civil!='' ? '. ' + dico.pronom[sex] : '')  + ' ne '+ dico.presenter[status] + ' pas de pathologie ' + (storyOnco(obj) ? 'cancéreuse' : 'notable'),
       text_pos = ({past: (result.civil!='' ? '. ' + dico.pronom[sex] : '') + ' a présenté ',
            present: (result.civil!='' && !storyDiseases(obj[i]).some(storyPastKey) ? '. ' + dico.pronom[sex] : '') + ' présente '});
   let other = hasPatho(obj[i]), signs = hasSigns(obj[i]);
-  if ((signs && !other) || storyCancerUnsure(obj[i]) || kind == 'grandparent' || (kind == 'distant' && !other)) text_neg = '';   // told for a sign or a test
+  if ((signs && !other) || storyCancerUnsure(obj[i]) || storySudden(obj[i]) || kind == 'grandparent' || (kind == 'distant' && !other)) text_neg = '';   // told for a sign or a test
   // "Sa mère est décédée à 60 ans. Elle avait présenté un cancer du sein à 45 ans."
   result.patho = (diedIll(obj[i]) ? deathDiseases(obj, i, '. ' + dico.pronom[sex] + ' avait présenté ') : getPatho(obj, i,text_neg, text_pos))+'.';
   // "Son père présente…", "Son père est né en 1950. Il présente…"
@@ -488,7 +513,6 @@ function storyLosses(before, parts) {
 function getChildList(obj,i,text_child_neg, suffixe='.') {
   let child,
       child1 = [],
-      child2 = [],
       fath,
       moth,
       sex = obj[i].sex;
@@ -543,15 +567,22 @@ function getChildList(obj,i,text_child_neg, suffixe='.') {
   }
 
   function childText(child) { return relativesList(obj, child, dico.enfant); }
+  // the unions of the index case with a living child, in the order of the table: "trois enfants de deux unions : un fils ; deux filles"
+  let unions = [];
+  if (index) child1.forEach(function (k) {
+    let couple = obj[k].father + '|' + obj[k].mother, u = unions.filter(function (x) { return x.couple === couple; })[0];
+    if (!u) unions.push(u = {couple: couple, list: []});
+    u.list.push(k);
+  });
   // text
-  if(child2!="") {
-    child = (child1.length>0 ? inWords(child1.length) : 'aucun') + (child1.length>1 ? ' enfants' : ' enfant') + " d'une première union : ";
-    child += childText(child1);
-    child += storyLosses(child, [[fcs1,'fausses-couches','fausse-couche'],[img1,'IMG','IMG'],[mfiu1,'MFIU','MFIU'],[geu1,'GEU','GEU']]);   // "un fils (10 ans), 2 fausses-couches, 1 MFIU"
-    child += ' ; ' + (child2.length>0 ? inWords(child2.length):'aucun') + (child2.length>1 ? ' enfants' : ' enfant') + " d'une seconde union : ";
-    child += childText(child2);
-    //child += '.'; //suffixe
-    child += storyLosses(child, [[fcs2,'fausses-couches','fausse-couche'],[img2,'IMG','IMG'],[mfiu2,'MFIU','MFIU'],[geu2,'GEU','GEU']]);   // "un fils (10 ans), 2 fausses-couches, 1 MFIU"
+  if(unions.length > 1) {
+    child = inWords(child1.length) + ' enfants de ' + inWords(unions.length) + ' unions : ' + unions.map(function (u) {
+      let words = ': ' + childText(u.list);        // (shortFrat expects the words before the list)
+      ['M', 'F'].forEach(function (x) { words = shortFrat(words, dico.enfant[x], dico.enfant[x].split(' ')[1]); });
+      return words.replace(/^[:,\s]+/, '');
+    }).join(' ; ');
+    child += storyLosses(child, [[fcs1,'fausses-couches','fausse-couche'],[img1,'IMG','IMG'],[mfiu1,'MFIU','MFIU'],[geu1,'GEU','GEU']]);
+    return withOngoing(dico.pronom[sex] + ' a ' + child + suffixe);
   } else {
     child = (child1.length>0 ? inWords(child1.length):'aucun') + (child1.length>1 ? ' enfants' : ' enfant');
     // "deux enfants", of whom nothing else is known

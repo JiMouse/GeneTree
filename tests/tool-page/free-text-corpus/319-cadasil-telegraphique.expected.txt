@@ -1,0 +1,9 @@
+~Index: homme, AVC (48 ans), migraines, aura, 52 ans
++Grand-Père mat
++Grand-Mère mat: AVC, décédé(e) (61 ans)
++Oncle mat: AVC (50 ans)
++Sœur: 49 ans
++Fille: 22 ans
++Fille: 19 ans
+~Mère: démence vasculaire, décédé(e) (66 ans)
+! NOTCH3 muté [orphan]

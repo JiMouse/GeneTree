@@ -196,10 +196,15 @@
 		return s;
 	}
 
-	// n children (a twin: 'mztwin' or 'dztwin'), with the partner of the first children, or a new partner
-	function addChild(ds, name, sex, n, twin) {
+	// n children (a twin: 'mztwin' or 'dztwin'), with the partner named (several unions), else the partner of the first
+	// children, else a new partner. The couple is no longer one with no children (its "SansEnfant" row goes)
+	function addChild(ds, name, sex, n, twin, withPartner) {
 		var p = get(ds, name), kids = childrenOf(ds, name), partner, at;
 		n = n || 1;
+		if (withPartner) {
+			var theirs = kids.filter(function (c) { return c.father === withPartner || c.mother === withPartner; });
+			if (theirs.length) kids = theirs;
+		}
 		if (!kids.length) {
 			var q = founder(p.sex === 'F' ? 'M' : 'F', p);
 			q.name = makeId(ds);
@@ -218,7 +223,14 @@
 			ds.splice(at, 0, c);
 			out.push(c);
 		}
+		for (var j = ds.length - 1; j >= 0; j--)
+			if (ds[j].no_children && ds[j].father === out[0].father && ds[j].mother === out[0].mother) ds.splice(j, 1);
 		return out;
+	}
+	// a couple with no children (Bennett: a barred line), the row that ties two partners: "SansEnfant" in the table
+	function noChildren(ds, a, b) {
+		var A = get(ds, a);
+		return {name: makeId(ds), sex: 'U', no_children: true, mother: A.sex === 'F' ? a : b, father: A.sex === 'F' ? b : a};
 	}
 
 	// (the people added come after the person, as in the table: the index case stays on its first row)
@@ -237,14 +249,15 @@
 		return [fa, mo];
 	}
 
-	// a partner, married in, and a son: a couple is drawn through a child (as in GenoTree)
-	function addPartner(ds, name) {
+	// a partner, married in, and a son: a couple is drawn through a child (as in GenoTree); without: true,
+	// a partner and no child
+	function addPartner(ds, name, without) {
 		var p = get(ds, name);
 		var q = founder(p.sex === 'F' ? 'M' : 'F', p);
 		q.name = makeId(ds);
 		if (q.top_level) { delete q.top_level; q.noparents = true; }
 		ds.splice(idx(ds, name) + 1, 0, q);
-		var c = {name: makeId(ds), sex: 'M',
+		var c = without ? noChildren(ds, name, q.name) : {name: makeId(ds), sex: 'M',
 			mother: p.sex === 'F' ? name : q.name, father: p.sex === 'F' ? q.name : name};
 		ds.splice(idx(ds, name) + 1, 0, c);
 		return [q, c];
@@ -376,7 +389,7 @@
 		mergePlan: mergePlan, merge: merge,
 		get: get, idx: idx, makeId: makeId, realParents: realParents, childrenOf: childrenOf, partnersOf: partnersOf,
 		siblingsOf: siblingsOf, ancestors: ancestors, consanguineous: consanguineous, indexLine: indexLine,
-		addSibling: addSibling, addChild: addChild, addParents: addParents, addPartner: addPartner,
+		addSibling: addSibling, addChild: addChild, addParents: addParents, addPartner: addPartner, noChildren: noChildren,
 		deletePlan: deletePlan, remove: remove, checkTwins: checkTwins, makeTwins: makeTwins, syncTwins: syncTwins,
 		linkTwins: linkTwins, twinOf: twinOf, isPregnancy: isPregnancy, relation: relation,
 		isProband: isProband, probandIndex: probandIndex

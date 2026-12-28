@@ -95,6 +95,24 @@ function addUnique(arr, val, excludeVal = '') {
   if (!arr.some((x) => x.toLowerCase() === low)) arr.push(clean);
 }
 
+// Slips of the French translation of HPO, put right in the labels shown: "Tâches café-au-lait" (a spot is "une tache"),
+// "prématuréé", two spaces; the usual word where the translation has another one ("Cataracte": its synonym)
+const FRENCH_LABELS = { '0000518': 'Cataracte' };
+function fixFrenchLabels(hpo) {
+  for (const [code, entry] of Object.entries(hpo)) {
+    if (!entry.fr) continue;
+    const before = entry.fr;
+    if (FRENCH_LABELS[code]) {
+      entry.fr = FRENCH_LABELS[code];
+      entry.sFr = [before, ...(entry.sFr || [])].filter((x, i, all) => x.toLowerCase() !== entry.fr.toLowerCase() && all.indexOf(x) === i);
+    } else {
+      entry.fr = before.replace(/([Tt])âche(s?)(?![a-zà-ÿ])/g, '$1ache$2').replace('prématuréé', 'prématurée').replace(/ {2,}/g, ' ');
+      if (entry.sFr) entry.sFr = entry.sFr.filter((x) => x.toLowerCase() !== entry.fr.toLowerCase());
+      if (entry.sFr && !entry.sFr.length) delete entry.sFr;
+    }
+  }
+}
+
 // 1. French terms of the CISMeF list, as synonyms only: the official translation and the current
 // terms of HPO come first, an obsolete code goes to its replacement, an unknown one is left out
 function addCismefSynonyms(hpoMap, replacedMap) {
@@ -480,6 +498,7 @@ async function main() {
     orpha: orphaOut,
   };
 
+  fixFrenchLabels(catalog.hpo);
   const serialized = JSON.stringify(catalog);
   writeFileSync(OUT, serialized, 'utf8');
   const mb = (Buffer.byteLength(serialized, 'utf8') / (1024 * 1024)).toFixed(2);

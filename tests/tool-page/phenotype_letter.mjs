@@ -130,6 +130,14 @@ test('GeneTree, French: each person, told once and not as a cancer', () => {
   hasNot(t, '[HP:'); has(plain(html, true), 'une arachnodactylie [HP:0001166]');
   hasNot(t, 'undefined'); hasNot(t, '\u0001'); assert.ok(obj[0].Scoliose_diagnosis_age === '12', 'the data given is changed');
 });
+test('a sign that is only a word of a disease of the person, or a sudden death already in the comment: not told again', () => {
+  const said = (p) => plain(tool('fr').buildStoryText([{ name: '1', sex: 'F', proband: true, father: '2', mother: '3', yob: '', age: '' },
+    { name: '2', sex: 'M', top_level: true, yob: '', ...p }, { name: '3', sex: 'F', top_level: true, yob: '', age: '' }]));
+  const myo = said({ age: '22', status: '1', 'myopathie de Duchenne_diagnosis_age': '', phenotype: { diseases: [], hpo: [h('0003198', 'Myopathie', 'Myopathy')] } });
+  has(myo, 'une myopathie de Duchenne'); hasNot(myo, 'une myopathie.'); hasNot(myo, 'présentait une myopathie');
+  const sudden = said({ age: '39', status: '1', comment: 'mort subite', phenotype: { diseases: [], hpo: [h('0001699', 'Mort subite', 'Sudden death')] } });
+  has(sudden, '(mort subite)'); hasNot(sudden, 'présentait une mort subite');
+});
 test('GeneTree, English', () => {
   const t = plain(tool('eng').buildStoryText(FAMILY()));
   if (SHOW) console.log(t);

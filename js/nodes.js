@@ -397,7 +397,9 @@
 		     "<datalist id='id_dx_list'></datalist></div>";
 		h += "<div class='nm-warn' id='id_dx_new_warn' role='alert' style='display:none'></div>";
 		h += "<div class='nm-diseases'>";
-		var rows = {filled: '', empty: ''}, fills = ptree.fills(opts);
+		// outside cancer genetics (mode HPO, or a family whose diseases are not cancers): the cancers nobody has are folded
+		var rows = {filled: '', family: '', empty: ''}, fills = ptree.fills(opts), people = gtHistory.current(opts) || opts.dataset || [],
+		    onco = typeof storyOnco !== 'function' || storyOnco(people), folded = 0;
 		// the colour of the disease, or its pattern: a click changes it (js/disease-colour.js)
 		function dot(v, name) {
 			var at = patterns().indexOf(fills[v.type]), label = esc((lang.colour_of || '') + ' ' + name);
@@ -412,7 +414,9 @@
 			// a disease without age ("" in the data): shown as the person's, kept when the editor saves
 			var noage = diagnosis_age === '';
 			var name = diseaseName(v.type), mine = filled || noage;
-			rows[mine ? 'filled' : 'empty'] += "<label class='nm-disease" + (mine ? " nm-filled" : "") + "'>" +
+			var had = !mine && people.some(function (q) { return (v.type + '_diagnosis_age') in q; }), fold = !onco && !mine && !had;
+			if (fold) folded++;
+			rows[mine ? 'filled' : had ? 'family' : 'empty'] += "<label class='nm-disease" + (mine ? " nm-filled" : "") + "'>" +
 			     dot(v, name) +
 			     "<span>" + esc(name) + "</span>" +
 			     "<input class='nm-input' id='id_" + esc(v.type) + "_diagnosis_age_0' max='2100' min='0' name='" + esc(v.type) + "_diagnosis_age_0' type='" +
@@ -426,7 +430,7 @@
 			             "<i class='fa fa-times' aria-hidden='true'></i></button>" : "<i class='nm-dx-del-space'></i>") +
 			     "</label>";
 		});
-		h += rows.filled + rows.empty + "</div>";
+		h += rows.filled + rows.family + (folded ? "<details class='nm-dx-more'><summary>" + esc(lang.ed_dx_others.replace('{n}', folded)) + "</summary>" + rows.empty + "</details>" : rows.empty) + "</div>";
 		h += "<div class='nm-warn' id='id_dx_warn' role='alert' style='display:none'></div>";
 
 		// pregnancy and adoption: chips
@@ -1074,17 +1078,13 @@
 	}
 
 	// a disease put in the legend (opts.diseases, kept for a reload) if it is not there: GenoTree's colour of a
-	// NeuroDev diagnosis, else a colour of the palette not yet used, else one at random as the table does
-	var PALETTE = ['#e6194b', '#3cb44b', '#4363d8', '#f58231', '#911eb4', '#42d4f4', '#f032e6', '#bfef45',
-	               '#469990', '#9a6324', '#800000', '#808000', '#000075', '#fabed4', '#dcbeff', '#aaffc3'];
+	// NeuroDev diagnosis, else the next one of the palette, as the table does (newDiseaseColour, js/main.js)
 	// fromEditor: added by the field of the editor, followed by Undo and Redo (gtNodes.syncLegend)
 	gtNodes.addToLegend = function (opts, type, fromEditor) {
 		if (opts.diseases.some(function (d) { return d.type === type; })) return false;
 		var added = editorDiseases();
-		var used = opts.diseases.map(function (d) { return String(d.colour).toLowerCase(); });
 		var colour = added[type] || (window.gtNeurodev && gtNeurodev.colourOf(type)) ||
-			PALETTE.filter(function (c) { return used.indexOf(c) < 0; })[0] ||
-			'#' + ('00000' + Math.floor(Math.random() * 16777215).toString(16)).slice(-6).toUpperCase();
+			newDiseaseColour(opts.diseases);
 		opts.diseases = opts.diseases.concat([{type: type, colour: colour}]);
 		shareDiseases(opts);
 		if (fromEditor) { added[type] = colour; store(EDITOR_KEY, added); }

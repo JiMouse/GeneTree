@@ -125,7 +125,8 @@
 
 		var name_lines = {};	// lines of each name under its symbol (name_below)
 		var name_lh = parseFloat(text_px(opts.font_size))*1.1 + 1;	// height of a line of text under a symbol
-		var under = opts.symbol_size*0.5 + (roomy(opts) ? 5 : 0);	// where the texts under a symbol start
+		// where the texts under a symbol start: lower under a square turned by 45° (an unknown sex, a pregnancy), whose foot is lower
+		var under = function(d) { return opts.symbol_size*(roomy(opts) && turn_of(d.data) ? 0.66 : 0.5) + (roomy(opts) ? 5 : 0); };
 		if(opts.name_below) {
 			node.filter(function (d) { return !d.data.hidden || opts.DEBUG; }).each(function(d) {
 				var lines = wrap_name(name_text(d), opts.name_wrap);
@@ -137,7 +138,7 @@
 					.attr("font-size", opts.font_size)
 					.attr("font-weight", opts.font_weight);
 				lines.forEach(function(l, i) {
-					t.append("tspan").attr("x", 0).attr("y", under + (i+1)*name_lh).text(l);
+					t.append("tspan").attr("x", 0).attr("y", under(d) + (i+1)*name_lh).text(l);
 				});
 			});
 		} else {
@@ -150,7 +151,7 @@
 		// their ages ("ca. sein: 40"); a line, font_size high
 		var font_size = parseInt(text_px(opts.font_size)) + 4;
 		var first_line = function(d, f) {
-			return opts.name_below ? under + ((name_lines[d.data.name] || 0) + 1)*name_lh : font_size*f;
+			return opts.name_below ? under(d) + ((name_lines[d.data.name] || 0) + 1)*name_lh : font_size*f;
 		};
 		var detail_x = (opts.name_below ? 0 : -0.7*opts.symbol_size);
 		node.filter(function(d) { return !d.data.hidden || opts.DEBUG; }).each(function(d) {
@@ -166,11 +167,18 @@
 			var dy = 0;
 			opts.diseases.forEach(function(dis) {
 				var key = dis.type + '_diagnosis_age';
-				if(!diseases_in_legend && key in d.data)
-					label_text(opts, g, 'indi_details ped_label', detail_x, (y ? y + font_size : first_line(d, 2.2)) + dy,
-						disease_text_of(dis.type, d.data[key]), true);
-				if(has_disease(dis.type, d.data)) dy += font_size - 1;
+				var lines = [''];
+				if(!diseases_in_legend && key in d.data) {
+					var at = (y ? y + font_size : first_line(d, 2.2)) + dy;
+					lines = disease_lines(opts, disease_text_of(dis.type, d.data[key]));
+					var t = label_text(opts, g, 'indi_details ped_label', detail_x, at, lines.length > 1 ? '' : lines[0]);
+					if(lines.length > 1) lines.forEach(function(l, i) {		// (a space at the end: the text read whole)
+						t.append('tspan').attr('x', detail_x).attr('y', at + i*(font_size - 1)).text(l + (i < lines.length - 1 ? ' ' : ''));
+					});
+				}
+				if(has_disease(dis.type, d.data)) dy += (font_size - 1)*lines.length;
 			});
+			d.disease_depth = dy;
 		});
 
 		// the comment: always the last lines, below the name, the age, the date of birth and the diseases; cut into
@@ -179,10 +187,8 @@
 			node.filter(function (d) { return (!d.data.hidden || opts.DEBUG) && comment_on_drawing(d.data); }).each(function(d) {
 				var parts = comment_parts(d.data), nmax = opts.comment_lines || 3;
 				var y = (d.y_offset ? d.y_offset+font_size :
-					(opts.name_below ? under + ((name_lines[d.data.name]||0)+1)*name_lh : font_size*2.2));
-				if(!diseases_in_legend) opts.diseases.forEach(function(dis) {
-					if(has_disease(dis.type, d.data)) y += font_size-1;
-				});
+					(opts.name_below ? under(d) + ((name_lines[d.data.name]||0)+1)*name_lh : font_size*2.2));
+				if(!diseases_in_legend) y += d.disease_depth || 0;
 				// the count of the HPO signs on a last line of its own, never cut
 				var lines = (parts.text ? comment_lines(parts.text, opts.comment_wrap, parts.hpo ? Math.max(nmax-1, 1) : nmax) : []);
 				if(parts.hpo) lines.push(parts.hpo);
@@ -334,8 +340,25 @@
 		});
 		return low;
 	};
-	ptree.screen_look = function() { return {roomy: true, symbol_size: 40, name_below: true, name_wrap: 14}; };
+	ptree.screen_look = function() { return {roomy: true, symbol_size: 40, name_below: true, name_wrap: 14, disease_wrap: 14, comment_wrap: 15, comment_lines: 4}; };
 	function roomy(opts) { return !!opts.roomy && !opts.compact; }
+	// "rupture d'anévrisme de l'aorte: 33": on the screen, lines of about disease_wrap characters, so that it does not
+	// cover the text of the person beside; the printed page (compact) finds the spacing its labels need
+	function disease_lines(opts, text) {
+		if(!roomy(opts) || !opts.name_below || !opts.disease_wrap || (/^ca\. /.test(text) && text.length < 18)) return [text];	// "ca. prostate: 66": one line
+		return wrap_name(text, opts.disease_wrap);
+	}
+	// the texts under a symbol, in lines, before they are drawn: for the distance between two generations
+	function lines_under(opts, p) {
+		var n = (opts.hide_names ? 0 : wrap_name(p.display_name, opts.name_wrap).length);
+		(opts.labels || []).forEach(function(label) { if(label !== 'comment' && label !== 'civil_name' && detail_text(p, label)) n++; });
+		(opts.diseases || []).forEach(function(dis) { var k = dis.type + '_diagnosis_age'; if(k in p) n += disease_lines(opts, disease_text_of(dis.type, p[k])).length; });
+		if(opts.show_comments !== false && (opts.labels || []).indexOf('comment') >= 0) {
+			var parts = comment_parts(p);
+			n += (parts.text ? comment_lines(parts.text, opts.comment_wrap, opts.comment_lines).length : 0) + (parts.hpo ? 1 : 0);
+		}
+		return n;
+	}
 
 	function draw_symbols(opts, node) {
 		var S = opts.symbol_size, people = node.filter(function(d) { return !d.data.hidden; });
@@ -546,6 +569,12 @@
 			offset = opts.symbol_size;
 			var step = (opts.row_step ? opts.row_step*opts.symbol_size :
 				Math.max(3.5*opts.symbol_size, Math.min(4.4*opts.symbol_size, (dims.height - 1.5*opts.symbol_size)/L.ngen)));
+			// a person with many diseases and a comment: the generations further apart, the line of the children under the text
+			if(!opts.row_step) {
+				var lh = parseFloat(text_px(opts.font_size))*1.1 + 2, most = 0;
+				opts.dataset.forEach(function(p) { if(!p.hidden && !p.no_children && family.childrenOf(opts.dataset, p.name).length) most = Math.max(most, lines_under(opts, p)); });
+				step = Math.max(step, Math.min(7*opts.symbol_size, (opts.symbol_size*0.5 + 8 + most*lh)/sibship_at(opts)));
+			}
 			vy = function(g) { return (g+1)*step; };
 		} else {	// the screen: as wide as the drawing area allows, within readable limits
 			unit = Math.min(Math.max(dims.width/Math.max(L.span, 1), opts.symbol_size), opts.symbol_size*3);
@@ -629,6 +658,11 @@
 			block.attr('transform', (o.dx || o.dy) ? 'translate(' + o.dx*S + ',' + o.dy*S + ')' : null);
 			if(!opts.edit || opts.preview || opts.measure_only) return;
 			block.style('cursor', 'move').attr('data-person', d.data.name);
+			// the whole block takes the mouse, also between its lines (nothing is drawn)
+			var box = block.node().getBBox();
+			if(box.width) block.insert('path', ':first-child').attr('class', 'gt-label-hit')		// (not a rect: the one of the person selected, js/nodes.js)
+				.attr('d', 'M' + box.x + ',' + box.y + 'h' + box.width + 'v' + box.height + 'h' + -box.width + 'z')
+				.style('fill', 'none').style('pointer-events', 'all');
 			var at = {x: o.dx*S, y: o.dy*S}, moved = false;
 			var save = function(dx, dy) {
 				var dataset = ptree.copy_dataset(gtHistory.current(opts));
@@ -638,6 +672,7 @@
 				if(Math.abs(dx) < 0.01 && Math.abs(dy) < 0.01) delete p.Labels;
 				else p.Labels = r(dx) + ',' + r(dy);
 				opts.dataset = dataset;
+				if(window.gtZoom) gtZoom.userMoved = true;		// placed by hand: the family is not fitted again, which would move it
 				ptree.rebuild(opts);
 			};
 			block.call(d3.drag()
@@ -829,6 +864,7 @@
 					if(p) ptree.setPosition(p, o.dx + s.dx/S, o.dy + s.dy/S);
 				});
 				opts.dataset = dataset;
+				if(window.gtZoom) gtZoom.userMoved = true;		// placed by hand: the family is not fitted again, which would move it
 				ptree.rebuild(opts);
 				$(document).trigger('fhChange', [opts]);
 			}));
