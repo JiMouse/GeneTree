@@ -23,7 +23,7 @@ $(document).ready(function(){
 	withoutTypedNames = function(dataset) {
 		if(riskFileNames()) return dataset;
 		let bare = function(s) { return String(s || '').toLowerCase().trim(); };
-		let typed = dataset.map(function(p) { return p.display_name; }).filter(function(n) { return n && !isDefaultName(n); }).map(bare);
+		let typed = dataset.filter(function(p) { return p.display_name && !isDefaultName(p.display_name, p); }).map(function(p) { return bare(p.display_name); });
 		let out = dataset.map(function(p) {
 			let n = bare(p.display_name);
 			// "Fils-Marie", "Conjoint(e) de Marie": a name GeneTree gave, with a typed one in it
