@@ -68,6 +68,10 @@ for (const [name, viewport] of [['a computer', { width: 1400, height: 1000 }], [
     await addRelatives(page, 'siblings', [{ sex: 'F', yob: '3000', age: 'abc', d1: 'cancer_sein', a1: '44' }]);
     expect(await page.locator('#hotSiblings .pt-msg:visible').count() > 0, 'no warning shown');
     await look('siblings, a warning');
+    if (await page.locator('#index_id_sex_1:not(:checked)').count()) await page.evaluate(() => document.getElementById('index_id_sex_1').click());
+    await page.click('#exportPatientFile'); await page.waitForTimeout(500);
+    expect(await page.isVisible('#export_checks'), 'the answers to check are not listed');
+    await look('answers to check'); await openPanel(page, 'siblings');
     await editField(page, 'siblings', 0, 'K2', '1');
     await page.locator('#hotSiblings [id$="-r0-Disease2"]').click(); await page.locator('#cancerList2').waitFor({ state: 'visible' });
     await look('list of cancers');

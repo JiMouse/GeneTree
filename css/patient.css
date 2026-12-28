@@ -38,6 +38,15 @@
 #pedigree_legend svg { flex: none; width: 14px; height: 14px; border: 1px solid var(--line-legend); border-radius: 3px; }
 .live-pedigree-buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 12px 0 20px; }
 .live-pedigree-buttons .btn { white-space: normal; }
+/* the answers to check before the file is made */
+.export-checks { max-width: 560px; margin: 0 auto 20px; padding: 12px 14px; text-align: left; font-size: 14px;
+  background: var(--bg-orange); color: var(--text-orange); border: 1px solid var(--line-orange); border-radius: 6px; }
+.export-checks:focus { outline: none; }
+.export-checks p { margin: 0 0 8px; font-weight: 600; }
+.export-checks ul { margin: 0 0 10px; padding: 0; list-style: none; max-height: 40vh; overflow-y: auto; }
+.export-checks li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 0; border-top: 1px solid var(--line-orange); }
+.export-checks li span { min-width: 0; overflow-wrap: anywhere; }
+.export-checks li .btn { flex: none; }
 /* a preview: only "centre" and "full screen" are kept */
 #pedigree_history .fa-undo, #pedigree_history .fa-repeat, #pedigree_history .fa-refresh { display: none; }
 
