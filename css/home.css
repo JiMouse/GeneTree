@@ -11,12 +11,12 @@
 
 /* section header, as "Table" on the tool page */
 .home-section {
-	background: #dbe9f5;
+	background: var(--bg-heading);
 	margin: 0 0 20px;
 	padding: 10px 15px;
 	font-size: 24px;
 	font-weight: 500;
-	color: #333;
+	color: var(--text-page);
 }
 .home-section + .tool-grid { margin-bottom: 30px; }
 
@@ -33,19 +33,19 @@
 	flex-direction: column;
 	gap: 12px;
 	padding: 20px;
-	background: #fff;
-	color: #333;
-	border: 1px solid #ccd6e0;
+	background: var(--bg-surface);
+	color: var(--text-page);
+	border: 1px solid var(--line-box);
 	border-radius: 4px;
-	box-shadow: 0 1px 1px rgba(0, 0, 0, 0.05);
+	box-shadow: 0 1px 1px var(--shadow-card);
 	text-decoration: none;
 	transition: border-color .15s, box-shadow .15s;
 }
 .tool-card:hover,
 .tool-card:focus {
-	border-color: #337ab7;
-	box-shadow: 0 2px 8px rgba(51, 122, 183, 0.18);
-	color: #333;
+	border-color: var(--solid-blue);
+	box-shadow: 0 2px 8px var(--shadow-card-hover);
+	color: var(--text-page);
 	text-decoration: none;
 }
 
@@ -56,8 +56,8 @@
 	width: 48px;
 	height: 48px;
 	border-radius: 4px;
-	background: #dbe9f5;
-	color: #337ab7;
+	background: var(--bg-heading);
+	color: var(--text-accent);
 	display: flex;
 	align-items: center;
 	justify-content: center;
@@ -68,42 +68,42 @@
 	font-size: 11px;
 	text-transform: uppercase;
 	letter-spacing: 0.05em;
-	color: #4a6075;
-	background: #f2f6fa;
-	border: 1px solid #ccd6e0;
+	color: var(--text-lead);
+	background: var(--bg-table-head);
+	border: 1px solid var(--line-box);
 	border-radius: 3px;
 	padding: 2px 7px;
 	text-align: right;
 }
 
-.tool-label { display: block; font-size: 18px; font-weight: 600; color: #173753; }
+.tool-label { display: block; font-size: 18px; font-weight: 600; color: var(--text-h1); }
 .tool-desc { display: block; flex: 1; }
 
 .tool-open {
 	align-self: flex-start;
-	background: #337ab7;
-	border: 1px solid #2e6da4;
-	color: #fff;
+	background: var(--solid-blue);
+	border: 1px solid var(--solid-blue-line);
+	color: var(--on-solid);
 	border-radius: 4px;
 	padding: 6px 12px;
 }
 .tool-card:hover .tool-open,
-.tool-card:focus .tool-open { background: #286090; }
+.tool-card:focus .tool-open { background: var(--solid-blue-hover); }
 
 /* documentation: smaller boxes, icon beside the text */
 .tool-card-small,
 .tool-card-small:link,
 .tool-card-small:visited { flex-direction: row; align-items: center; gap: 15px; padding: 15px; }
 .tool-card-small .tool-label { font-size: 16px; }
-.tool-card-small .tool-desc { color: #4a6075; }
+.tool-card-small .tool-desc { color: var(--text-lead); }
 
-.home-privacy { margin: 30px 0 0; color: #4a6075; }
+.home-privacy { margin: 30px 0 0; color: var(--text-lead); }
 
 .home-footer {
 	text-align: center;
-	border-top: 1px solid #ccd6e0;
+	border-top: 1px solid var(--line-box);
 	padding: 15px 0;
-	color: #4a6075;
+	color: var(--text-lead);
 	font-size: 12px;
 }
 
@@ -118,7 +118,7 @@ html[lang="fr"] .gt-formats main [lang="en"], html[lang="en"] .gt-formats main [
 .gt-formats section { margin-bottom: 30px; }
 .gt-formats section > p, .gt-formats section > ul { max-width: 900px; }
 .gt-formats section li { margin-bottom: 4px; }
-.gt-table > thead > tr > th { background: #f2f6fa; }
+.gt-table > thead > tr > th { background: var(--bg-table-head); }
 .gt-table > tbody > tr > th { font-weight: 600; }
 .gt-cite { font-size: 15px; }
 
@@ -127,8 +127,8 @@ html[lang="fr"] .gt-formats main [lang="en"], html[lang="en"] .gt-formats main [
 .gt-guide section > ol { max-width: 900px; }
 .gt-guide section .table { max-width: 1000px; }
 .gt-guide figure { margin: 15px 0 20px; }
-.gt-guide figure img { max-width: 100%; height: auto; border: 1px solid #dbe3ea; border-radius: 4px; }
-.gt-guide figcaption { margin-top: 6px; color: #4a6075; font-size: 13px; }
+.gt-guide figure img { max-width: 100%; height: auto; border: 1px solid var(--line-figure); border-radius: 4px; }
+.gt-guide figcaption { margin-top: 6px; color: var(--text-lead); font-size: 13px; }
 .gt-toc { margin-bottom: 25px; }
 .gt-toc ul { padding-left: 18px; columns: 2; max-width: 800px; }
 @media (max-width: 767px) { .gt-toc ul { columns: 1; } }
