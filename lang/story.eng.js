@@ -61,7 +61,7 @@ function getPatho(obj, i, text_neg, text_pos, keys) {
       if (!p.phenotype) return p;
       let o = Object.assign({}, p), tag = '_diagnosis_age',
           keys = Object.keys(o).filter(function (k) { return /_diagnosis_age$/.test(k) && k !== 'approx_diagnosis_age'; }),
-          L = E.letterRecord(p.phenotype, keys.map(function (k) { return {name: k.slice(0, -tag.length), age: o[k]}; }));
+          L = E.letterRecord(p.phenotype, keys.map(function (k) { return {name: k.slice(0, -tag.length), age: o[k]}; }), p.comment);
       keys.forEach(function (k) { if (L.covers(k.slice(0, -tag.length))) delete o[k]; });
       if (L.record) o.letter = L.record;
       return o;

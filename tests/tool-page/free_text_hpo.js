@@ -48,6 +48,8 @@ same('Hypotonie axiale, strabisme. Son oncle maternel avait une déficience inte
 same('Ses deux fils ont une macrocéphalie.', 'Fils: Macrocéphalie / Fils2: Macrocéphalie');
 same('Possible ptosis. Son père est en bonne santé.', ' ! ptosis');   // a doubt: the clinician decides
 same("deux sœurs décédées à 63 ans d'un diabète pour l'une, sans raison connue pour l'autre", 'Sœur: Diabète sucré');
+same("Deux sœurs jumelles de 5 ans, l'une sourde, l'autre entendante.", 'Sœur: Hypoacousie');   // one of the two
+same("Adolescente de 15 ans, scoliose. Son père a 45 ans.", 'Index: Scoliose');
 same('Sa mère a une sclérose en plaques.', '');   // a disease, not a sign
 same('Elle a eu une IMG à 22 SA pour hydrocéphalie et fente palatine. Elle a une épilepsie.', 'Index: Épilepsie');   // the signs of the fetus: in the comment of the IMG, not the woman's
 same('Her brother has epilepsy. She has hypotonia.', 'Index: Hypotonia / Brother: Seizure', 'en');
