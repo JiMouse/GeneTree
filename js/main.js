@@ -1175,6 +1175,22 @@ function namePartners(rows, known) {
         var name = lang.ft_partnerOf.replace('{name}', other.Name), taken = rows.map(function (q) { return q.Name; });
         r.Name = other.proband ? freeName(lang.ft_partner, taken) : taken.indexOf(name) >= 0 ? '' : name;
     });
+    nameKin(rows, known);
+}
+// The parents and the brothers and sisters added to someone who is no relative of the index case, a partner: "Père-Conjoint(e)",
+// "Sœur2-Conjoint(e)", as "Fils-Tante pat" (they had their Id. for a name)
+function nameKin(rows, known) {
+    rows.forEach(function (r) {
+        if (r.Name || known.indexOf(r.IndivID) >= 0) return;
+        var is = function (a, b) { return a && a != '0' && a == b; }, other = function (q) { return q !== r && q.Name && known.indexOf(q.IndivID) >= 0; },
+            child = rows.filter(function (q) { return other(q) && (is(q.FathID, r.IndivID) || is(q.MothID, r.IndivID)); })[0],
+            sibling = !child && rows.filter(function (q) { return other(q) && is(q.FathID, r.FathID) && is(q.MothID, r.MothID); })[0], of = child || sibling;
+        if (!of) return;
+        var word = child ? (r.Sex == 'F' ? lang.mother : lang.father) : r.Sex == 'M' ? lang.brother : r.Sex == 'F' ? lang.sister : lang.sibling,
+            taken = rows.map(function (q) { return q.Name; }), n = 1;
+        while (taken.indexOf(word + (n == 1 ? '' : n) + '-' + of.Name) >= 0) n++;
+        r.Name = word + (n == 1 ? '' : n) + '-' + of.Name;
+    });
 }
 // The people added on the drawing (js/node-menu.js) named as the table names them. known: the names (Ids.) before;
 // from: the Id. of the person they were added to
@@ -1438,7 +1454,7 @@ function familyInLanguage(rows, diseases, from, to, oldTexts) {
     var given = function (n) {
         if (name[n]) return name[n];
         var child = /^(.+?)(\d*)-(.+)$/.exec(n), m = /^(.+?)(\d+)$/.exec(n);
-        if (child && [oldTexts.son, oldTexts.daughter, oldTexts.child].indexOf(child[1]) >= 0) return (name[child[1]] || child[1]) + child[2] + '-' + given(child[3]);
+        if (child && [oldTexts.son, oldTexts.daughter, oldTexts.child, oldTexts.father, oldTexts.mother, oldTexts.brother, oldTexts.sister, oldTexts.sibling].indexOf(child[1]) >= 0) return (name[child[1]] || child[1]) + child[2] + '-' + given(child[3]);
         if (m && name[m[1]]) return name[m[1]] + m[2];
         var of = (oldTexts.ft_partnerOf || '').split('{name}');      // "Conjoint(e) de Frère"
         if (of.length === 2 && lang.ft_partnerOf && n.indexOf(of[0]) === 0 && n.length > of[0].length) return lang.ft_partnerOf.replace('{name}', given(n.slice(of[0].length)));
@@ -1662,7 +1678,7 @@ function storyFamily(dataset, F) {
         var p = F.get(dataset, a), q = F.get(dataset, b), says = function (x, o) { return x && x.consanguineous && x.consanguineous !== true && [].concat(x.consanguineous).map(String).indexOf(String(o)) >= 0; };
         if (!p || !q) return null;
         var r = F.relation(dataset, a, b);
-        if (r) return {up: Math.min(r.up, r.down), down: Math.max(r.up, r.down), full: r.full, elder: r.up <= r.down ? p.sex : q.sex};
+        if (r) return {up: Math.min(r.up, r.down), down: Math.max(r.up, r.down), full: r.full, double: r.double, elder: r.up <= r.down ? p.sex : q.sex};
         return says(p, b) || says(q, a) ? {} : null;
     };
     var parents = F.realParents(dataset, index), partners = F.partnersOf(dataset, index.name), related = {}, k;
@@ -1797,12 +1813,13 @@ function storyOnco(obj) {
     return cancer || !ill;
 }
 // The disease a deceased person died of: the one the free text says ("décédé d'un cancer du côlon": death_cause), else the
-// only one found at the age of death. Any other is not said to be the cause: nobody wrote it
+// only one found at the age of death (not before one year: too wide). Any other is not said to be the cause: nobody wrote it
 function storyDeathCause(p) {
     if (!p.hasOwnProperty('status')) return [];
     var said = p.death_cause && p.death_cause + '_diagnosis_age';
     if (said && storyDiseases(p).indexOf(said) >= 0) return [said];
     if (p.age === undefined || p.age === null || String(p.age).trim() === '') return [];
+    if (Number(p.age) === 0) return [];        // both before one year: a disease found at birth, a death at eleven months
     var found = storyDiseases(p).filter(function (k) {
         var ages = splitDiagnosisAges(p[k]);
         return ages.length === 1 && String(ages[0]).trim() === String(p.age).trim();
@@ -1817,19 +1834,48 @@ function isStoryPregnancy(p) {
     return p.sex == 'U' && !isStoryLoss(p) && !storyDiseases(p).some(function (k) { return STORY_CANCER.test(k); });
 }
 
-// The blood relatives with a disease (or a sign) that the lines of the index case, the parents and the grandparents do
-// not tell: great-grandparents, grandchildren, great-nephews, children of cousins...
-// [{row, up, down, side, line, chain}]: `up` generations from the index case to the common ancestor, `down` from there
-// to the relative; side 'pat' / 'mat'; line: the row of the grandparent it goes through; chain: the rows from the child
-// of the common ancestor down to the relative
-function distantRelatives(obj, index, hasSigns) {
+// What the boxes of the person's sheet say (js/nodes.js), told in the clinical history: {adopted: 'in' / 'out', carrier:
+// 'carrier' / 'obligate', copy: 'het' / 'hom' / 'compound_het', donor: 'sperm' / 'egg' / 'embryo' / 'surrogate'}. A carrier
+// whose comment says it already ("conductrice DMD", "porteuse F508del") is not told twice.
+function storyMarks(p) {
+    var out = {}, on = function (v) { return v === true || v === 1 || v === '1' || v === 'true'; };
+    if (on(p.adopted_in)) out.adopted = 'in'; else if (on(p.adopted_out)) out.adopted = 'out';
+    if (!/(^|[^a-zà-ÿ])(porteur|porteuse|conducteur|conductrice|carrier)/i.test(String(p.comment == null ? '' : p.comment).replace(/(?:non|not? an?|pas)[ -]+(?:porteu(?:r|se)|conduct(?:eur|rice)|carrier)/gi, ''))) {
+        if (on(p.obligate)) out.carrier = 'obligate'; else if (on(p.carrier)) out.carrier = 'carrier';
+        if (out.carrier && /^(het|hom|compound_het)$/.test(p.copy_number)) out.copy = p.copy_number;
+    }
+    if (/^(sperm|egg|embryo|surrogate)$/.test(p.donor_type)) out.donor = p.donor_type;
+    return out;
+}
+// Among brothers and sisters or children: the twin of another one of the list ('mztwin', 'dztwin'), told of both
+function storyTwinIn(obj, list, k) {
+    return list.map(function (j) { return j === k ? '' : storyTwin(obj[k], obj[j]); }).filter(Boolean)[0] || '';
+}
+// What is written about the pregnancies that ended (kind: 'miscarriage', 'termination'…) kept by the test: the term, the reason,
+// the disease of the fetus. ['23 SA, amyotrophie spinale', '9 SA']
+function storyLossNotes(obj, kind, test) {
+    return obj.filter(function (p) { return p[kind] == true && !p.hasOwnProperty('noparents') && test(p); }).map(function (p) {
+        var note = String(p.comment == null ? '' : p.comment).trim().replace(/\.$/, '');
+        storyDiseases(p).forEach(function (k) {
+            var name = cleanDiseaseText(k.replace(/_diagnosis_age$/, ''));
+            if (note.toLowerCase().indexOf(name.toLowerCase()) < 0) note += (note ? ', ' : '') + name;
+        });
+        return note;
+    }).filter(Boolean);
+}
+// Something to tell of a relative who is not close: a disease, a sign, a positive test, a carrier, a sudden death
+function storyNotable(p, hasSigns) {
+    return !!(storyDiseases(p).length || hasSigns(p) || storyGenes(p, true).pos.length || storyMarks(p).carrier || storySudden(p));
+}
+// The family by blood, by rows: parents(k), childrenOf(k), climb(k) (every ancestor of k, k included, by the shortest way:
+// {row: [k, ..., row]}), closest(a, b) (of two climbs, the ways to the closest common ancestor: {up, down})
+function storyBlood(obj) {
     var rowOf = {};
     obj.forEach(function (p, k) { rowOf[p.name] = k; });
     var parents = function (k) {
         if (obj[k].hasOwnProperty('noparents')) return [];
         return [rowOf[obj[k].father], rowOf[obj[k].mother]].filter(function (r) { return r !== undefined; });
     };
-    // every ancestor of k, k included, by the shortest way: {row: [k, ..., row]}
     var climb = function (k) {
         var ways = {}, next = [[k]];
         while (next.length) {
@@ -1840,7 +1886,41 @@ function distantRelatives(obj, index, hasSigns) {
         }
         return ways;
     };
-    var childrenOf = function (k) { return obj.map(function (p, r) { return r; }).filter(function (r) { return parents(r).indexOf(k) >= 0; }); };
+    return {rowOf: rowOf, parents: parents, climb: climb,
+        childrenOf: function (k) { return obj.map(function (p, r) { return r; }).filter(function (r) { return parents(r).indexOf(k) >= 0; }); },
+        closest: function (mine, theirs) {
+            var best;
+            Object.keys(theirs).forEach(function (a) {
+                if (mine[a] && (!best || mine[a].length + theirs[a].length < best.up.length + best.down.length)) best = {up: mine[a], down: theirs[a]};
+            });
+            return best;
+        }};
+}
+// The family of a partner of the index case, which no other line tells: half of the genes of their children. The relatives
+// by blood of the partner with something to tell (a comment is enough for a parent, a brother, a sister or a child), but
+// for those of the index case: [{row, up, down, side, half}], the closest first; half: 'pat' or 'mat', of a half-brother
+function partnerRelatives(obj, index, partner, hasSigns) {
+    var blood = storyBlood(obj), own = blood.climb(index), theirs = blood.climb(partner), out = [];
+    obj.forEach(function (p, k) {
+        if (k === partner || k === index || isStoryLoss(p) || isStoryPregnancy(p)) return;
+        var ways = blood.climb(k), best = blood.closest(theirs, ways);
+        if (!best || blood.closest(own, ways)) return;
+        var up = best.up.length - 1, down = best.down.length - 1, comment = String(p.comment == null ? '' : p.comment).trim();
+        if (!storyNotable(p, hasSigns) && !(up + down < 3 && up < 2 && down < 2 && comment)) return;
+        var same = up === 1 && down === 1 ? blood.parents(k).filter(function (r) { return blood.parents(partner).indexOf(r) >= 0; }) : [];
+        out.push({row: k, up: up, down: down, side: up < 2 ? '' : obj[best.up[1]].name == obj[partner].father ? 'pat' : 'mat',
+            half: same.length === 1 ? (obj[same[0]].name == obj[partner].father ? 'pat' : 'mat') : ''});
+    });
+    return out.sort(function (a, b) { return (a.up + a.down) - (b.up + b.down) || b.up - a.up || a.row - b.row; });
+}
+
+// The blood relatives with a disease (or a sign) that the lines of the index case, the parents and the grandparents do
+// not tell: great-grandparents, grandchildren, great-nephews, children of cousins...
+// [{row, up, down, side, line, chain}]: `up` generations from the index case to the common ancestor, `down` from there
+// to the relative; side 'pat' / 'mat'; line: the row of the grandparent it goes through; chain: the rows from the child
+// of the common ancestor down to the relative
+function distantRelatives(obj, index, hasSigns) {
+    var blood = storyBlood(obj), rowOf = blood.rowOf, parents = blood.parents, climb = blood.climb, childrenOf = blood.childrenOf;
 
     // told already: these people, their brothers and sisters, and the children of those
     var told = {}, core = [index].concat(parents(index));
@@ -1858,11 +1938,8 @@ function distantRelatives(obj, index, hasSigns) {
 
     var mine = climb(index), father = rowOf[obj[index].father], out = [];
     obj.forEach(function (p, k) {
-        if (told[k] || isStoryLoss(p) || isStoryPregnancy(p) || !(storyDiseases(p).length || hasSigns(p) || storyGenes(p, true).pos.length)) return;
-        var theirs = climb(k), best;
-        Object.keys(theirs).forEach(function (a) {
-            if (mine[a] && (!best || mine[a].length + theirs[a].length < best.up.length + best.down.length)) best = {up: mine[a], down: theirs[a]};
-        });
+        if (told[k] || isStoryLoss(p) || isStoryPregnancy(p) || !storyNotable(p, hasSigns)) return;
+        var best = blood.closest(mine, climb(k));
         if (!best) return;                                             // related by marriage only
         out.push({row: k, up: best.up.length - 1, down: best.down.length - 1,
             side: best.up.length < 2 ? '' : best.up[1] === father ? 'pat' : 'mat', line: best.up[2], chain: best.down.slice(0, -1).reverse()});
@@ -1930,8 +2007,8 @@ function isDefaultName(name, row) {
     if (labels.some(function (l) { var x = norm(l); return x !== '' && (x === n || x === bare); })) return true;
     // a child added from the family structure: "Fils2-Tante pat9", "Fille-Frère3", "Enfant-Index"
     // (lang.son / daughter / child, a number when there are several, "-", the parent's name)
-    var childWords = ['fils', 'fille', 'enfant', 'son', 'daughter', 'child'];
-    ['son', 'daughter', 'child', 'father', 'mother'].forEach(function (k) { if (typeof L[k] === 'string') childWords.push(norm(L[k])); });
+    var childWords = ['fils', 'fille', 'enfant', 'son', 'daughter', 'child', 'pere', 'mere', 'frere', 'sœur', 'soeur', 'father', 'mother', 'brother', 'sister'];
+    ['son', 'daughter', 'child', 'father', 'mother', 'brother', 'sister', 'sibling'].forEach(function (k) { if (typeof L[k] === 'string') childWords.push(norm(L[k])); });
     var composite = n.match(/^(.+?)\s*\d*\s*-\s*(.+)$/);
     if (composite && childWords.indexOf(composite[1]) >= 0) return true;
     // "Conjoint(e) de Frère"

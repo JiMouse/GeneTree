@@ -10,7 +10,7 @@
 //   family.realParents(ds, p)        [father, mother] names, or null
 //   family.childrenOf(ds, name)      the real children
 //   family.partnersOf(ds, name)      the names of his/her partners (a couple: a child in common)
-//   family.relation(ds, from, to)    how they are related by blood: {up, down, side, full}, or null
+//   family.relation(ds, from, to)    how they are related by blood: {up, down, side, full, double}, or null
 //   family.addChild / addSibling / addParents / addPartner
 //   family.deletePlan(ds, name)      {remove, extra, locked}: as the table deletes (js/hotTable.js)
 //   family.remove(ds, names)         the dataset without them, twins checked
@@ -155,7 +155,9 @@
 		}
 		var A = above(from), B = above(to), best = null, shared = Object.keys(A).filter(function (n) { return B[n]; });
 		shared.forEach(function (n) { if (!best || A[n].up + B[n].up < best.up + best.down) best = {up: A[n].up, down: B[n].up, side: A[n].side}; });
-		if (best) best.full = shared.filter(function (n) { return A[n].up === best.up && B[n].up === best.down; }).length > 1;
+		// how many ancestors in common, that far: a couple (full), one of them (half), two couples (double first cousins)
+		var common = best ? shared.filter(function (n) { return A[n].up === best.up && B[n].up === best.down; }).length : 0;
+		if (best) { best.full = common > 1; best.double = common > 3; }
 		return best;
 	}
 

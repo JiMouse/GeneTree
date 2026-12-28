@@ -137,7 +137,7 @@ if (url) (async () => {
   test('parents for a partner married in: added from the menu, the menu then offers them no more', async (page) => {
     await draw(page);
     const ix = (await ds(page)).find(p => p.proband);
-    await click(page, ix.name); await menu(page, 'Ajouter un conjoint'); await page.keyboard.press('Escape');
+    await click(page, ix.name); await menu(page, 'Conjoint et un enfant'); await page.keyboard.press('Escape');
     let d = await ds(page);
     const partner = d.find(p => F.partnersOf(d, ix.name).includes(p.name));
     expect(partner && !F.realParents(d, partner), 'partner: ' + JSON.stringify(partner));

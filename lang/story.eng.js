@@ -98,6 +98,7 @@ function getPatho(obj, i, text_neg, text_pos, keys) {
 
   function buildStoryText(obj) {
     obj = withPhenotypes(typeof storyPeople === 'function' ? storyPeople(obj) : obj);
+    toldWith = {};
     // the index case, as in French; none ticked (a file from another program): person 1, else the first row
     let indexID = getIndexRow(obj);
     if (indexID === undefined) indexID = getRowByName(obj,1);
@@ -142,7 +143,7 @@ function getPatho(obj, i, text_neg, text_pos, keys) {
   // " (first cousins)", '' when only the box "Consanguineous" says it, or for distant relatives
   function kinWords(k) {
     let words = {'0-1': k.elder == 'F' ? 'mother and son' : 'father and daughter', '0-2': k.elder == 'F' ? 'grandmother and grandson' : 'grandfather and granddaughter', '1-3': k.elder == 'F' ? 'great-aunt and great-nephew' : 'great-uncle and great-niece', '1-1': k.full ? 'brother and sister' : 'half-brother and half-sister', '1-2': k.elder == 'F' ? 'aunt and nephew' : 'uncle and niece',
-      '2-2': k.full ? 'first cousins' : 'half first cousins', '2-3': 'first cousins once removed', '3-3': 'second cousins'}[k.up + '-' + k.down];
+      '2-2': k.double ? 'double first cousins' : k.full ? 'first cousins' : 'half first cousins', '2-3': 'first cousins once removed', '3-3': 'second cousins'}[k.up + '-' + k.down];
     return words ? ' (' + words + ')' : '';
   }
   // The partners of the index case: related to him or her, a disease, a sign, a genetic test, a comment (as in French)
@@ -150,11 +151,28 @@ function getPatho(obj, i, text_neg, text_pos, keys) {
     let p = obj[i], list = (p.partners || []).map(function (n) { return getRowByName(obj, n); }).filter(function (r) { return r !== undefined; }), out = '';
     list.forEach(function (r) {
       let q = obj[r], who = list.length > 1 ? 'One of ' + dico.pronom2[p.sex].toLowerCase() + ' partners' : dico.pronom2[p.sex] + ' partner', kin = p.related && p.related[q.name],
-          ill = storyDiseases(q).length || hasSigns(q) || genesText(storyGenes(q));
+          ill = storyDiseases(q).length || hasSigns(q) || genesText(storyGenes(q)), line = '';
       if (kin) out += '<br>' + who + ' is a relative' + kinWords(kin) + '.';
-      if (ill || String(q.comment == null ? '' : q.comment).trim()) out += '<br>' + who + textline(obj, r, ill ? 'distant' : 'grandparent').replace(/ (?:He|She) (?:is|was) one of .*$/, '');
+      if (ill || marksList(q).length || String(q.comment == null ? '' : q.comment).trim()) line = '<br>' + who + textline(obj, r, ill ? 'distant' : 'grandparent').replace(/ (?:He|She) (?:is|was) one of .*$/, '');
+      out += line;
+      // the partner's own family; with several partners, "one of her partners", then "this partner"
+      partnerRelatives(obj, i, r, hasSigns).forEach(function (f, n) {
+        out += '<br>' + partnerLabel(obj, f, list.length > 1 && (line || n) ? 'This partner' : who) + textline(obj, f.row, 'distant');
+      });
     });
     return out;
+  }
+  // "Her partner's father", "A sister of her partner", "A maternal first cousin of his partner", "A son of her partner (other union)"
+  function partnerLabel(obj, r, who) {
+    let sex = obj[r.row].sex, pick = function (m, f, u) { return sex == 'M' ? m : sex == 'F' ? f : u; }, far = function (n) { return 'great-'.repeat(Math.max(n, 0)); },
+        side = !r.side ? '' : r.side == 'pat' ? 'paternal ' : 'maternal ', of = ' of ' + who.charAt(0).toLowerCase() + who.slice(1);
+    if (r.down == 0) return (r.up == 1 ? 'The ' : 'The ' + side) + (r.up == 1 ? pick('father', 'mother', 'parent') : far(r.up - 2) + pick('grandfather', 'grandmother', 'grandparent')) + of;
+    if (r.up == 0) return 'A ' + (r.down == 1 ? pick('son', 'daughter', 'child') : far(r.down - 2) + pick('grandson', 'granddaughter', 'grandchild')) + of + ' (other union)';
+    if (r.up == 1 && r.down == 1) return 'A ' + (r.half ? (r.half == 'pat' ? 'paternal ' : 'maternal ') + 'half-' : '') + pick('brother', 'sister', 'sibling') + of;
+    if (r.up == 1) return 'A ' + far(r.down - 2) + pick('nephew', 'niece', 'nephew or niece') + of;
+    if (r.down == 1) return 'A ' + side + far(r.up - 2) + pick('uncle', 'aunt', 'uncle or aunt') + of;
+    if (r.up == 2 && r.down == 2) return 'A ' + side + 'first cousin' + of;
+    return 'A distant ' + side + 'relative' + of;
   }
 
   // "Her maternal great-grandfather (father of her maternal grandmother)", "A great-nephew", "A daughter of a paternal first cousin"
@@ -235,6 +253,7 @@ function getPatho(obj, i, text_neg, text_pos, keys) {
       let inContext = result.index.indexOf(text_pos) > 0;
       result.index += indexDetails(obj[i]);
       if (obj[i].letter) result.index += ' ' + phenoText(obj[i], {subject: dico.pronom[sex], past: status == 'décés', also: inContext}) + '.';
+      if (marksText(obj[i])) result.index += ' ' + dico.pronom[sex] + marksText(obj[i]) + '.';
   
       //enfant & conjoint
       let text_child_neg = storyChild(obj[i]) || storyChildrenUnsure(obj[i]) ? '' : " " + dico.pronom[sex] + ' ' + dico.presenter[status] + " no children.";
@@ -297,7 +316,12 @@ function getPatho(obj, i, text_neg, text_pos, keys) {
       result.patho = alone ? result.patho.slice(0, -1) + words : result.patho + ' ' + words;
     }
     let genes = genesText(storyGenes(obj[i]));
+    let marks = marksText(obj[i]), said = String(obj[i].comment == null ? '' : obj[i].comment).trim();
+    // a relative of whom only this is known: "The mother of her partner is a carrier (tested in 2019).", "A brother of her partner: …"
+    if (kind == 'distant' && !other && !obj[i].letter && result.civil == '' && (marks || said))
+      return name + (marks ? marks + (said ? ' (' + said + ')' : '') : ': ' + said.replace(/\.$/, '')) + '.' + (genes ? ' Genetic test: ' + genes + '.' : '');
     if (genes) result.patho += ' Genetic test: ' + genes + '.';
+    if (marks) result.patho += ' ' + dico.pronom[sex] + marks + '.';
   
     //fratrie
     if (kind == 'distant' && !other && !obj[i].letter && genes && result.civil == '') return name.replace(/,$/, '') + ': genetic test, ' + genes + '.';
@@ -312,10 +336,14 @@ function getPatho(obj, i, text_neg, text_pos, keys) {
       else if (name) start = ' is ' + name.replace(/^, |,$/g, '') + (comment ? ' (' + comment + ')' : '') + '.';   // only the name is known
       else if (comment) start = ': ' + comment.replace(/\.$/, '') + '.';
       if (genes) start += start ? ' Genetic test: ' + genes + '.' : ': genetic test, ' + genes + '.';
+      if (marks) start += (start ? ' ' + dico.pronom[sex] : '') + marks + '.';
       if (start || !frat) return start + (frat ? ' ' + frat : '');
       // "Her paternal grandfather is one of three children: …"
       return frat.indexOf(dico.pronom[sex] + ' ') == 0 ? ' ' + frat.slice(dico.pronom[sex].length + 1) : ': ' + frat.charAt(0).toLowerCase() + frat.slice(1);
     }
+
+    // "Her father: disease, not answered.", as in French
+    if (result.civil == '' && !other && !text_neg && said && !obj[i].letter) result.patho = result.patho.replace(' (' + obj[i].comment + ')', ': ' + said.replace(/\.$/, '').replace(/: /g, ', '));
 
     //final
     return name + result.civil + result.patho  + ' ' + result.fratrie
@@ -342,15 +370,36 @@ function getPatho(obj, i, text_neg, text_pos, keys) {
   var DIRECT = {index: 'the index case', father: 'father of the index case', mother: 'mother of the index case', gpp: 'paternal grandfather of the index case', gmp: 'paternal grandmother of the index case',
     gpm: 'maternal grandfather of the index case', gmm: 'maternal grandmother of the index case'};
 
-  // A list of relatives. Those with nothing to tell are counted, after the others:
+  // What the boxes of the sheet say, as in French: "adopted", "an obligate carrier", "the sperm donor"
+  function marksList(p) {
+    let m = storyMarks(p), out = [];
+    if (m.adopted) out.push(m.adopted == 'in' ? 'adopted' : 'placed for adoption');
+    if (m.carrier) out.push((m.carrier == 'obligate' ? 'an obligate carrier' : 'a carrier') + ({het: ' (heterozygous)', hom: ' (homozygous)', compound_het: ' (compound heterozygous)'}[m.copy] || ''));
+    if (m.donor) out.push({sperm: 'the sperm donor', egg: 'the egg donor', embryo: 'the embryo donor', surrogate: 'the gestational carrier'}[m.donor]);
+    return out;
+  }
+  function marksText(p) { let list = marksList(p); return list.length ? (p.hasOwnProperty('status') ? ' was ' : ' is ') + andList(list) : ''; }
+  function marksInline(p, twin) {
+    let list = marksList(p).map(function (w) { return w.replace(/^(?:an?|the) /, ''); });
+    if (twin) list.push(twin === 'mztwin' ? 'monozygotic twin' : 'dizygotic twin');
+    return list.length ? ' (' + list.join(', ') + ')' : '';
+  }
+  // the children told with one of their parents: with the other one, in another line, they are not told as other people
+  var toldWith = {};
+
+  // A list of relatives. of: the row of the parent, for a list of children. Those with nothing to tell are counted, after the others:
   // "a sister (50 years old), another sister, two brothers"
-  function relativesText(obj, list, words, side, more, self) {
+  function relativesText(obj, list, words, side, more, self, of) {
     let told = [], plain = {}, seen = {};
     list.forEach(function (k) {
       if (obj[k].direct) { told.push(words[obj[k].sex] + side + ' (' + DIRECT[obj[k].direct] + ')'); seen[obj[k].sex] = true; return; }
       let p = obj[k], ill = diedIll(p), civil = textCivil(obj, k, ill),
-          details = civil + (ill ? deathText(obj, k, civil) + deathDiseases(obj, k, ', with a history of ') : getPatho(obj, k, '', ' with a history of ')) + phenoInline(p) + genesInline(p) + (more ? more(k) : ''),
-          twin = self ? storyTwin(self, p) : '';          // "a dizygotic twin sister"
+          twin = self ? storyTwin(self, p) : '',          // "a dizygotic twin sister"
+          details = civil + marksInline(p, twin ? '' : storyTwinIn(obj, list, k)) + (ill ? deathText(obj, k, civil) + deathDiseases(obj, k, ', with a history of ') : getPatho(obj, k, '', ' with a history of ')) + phenoInline(p) + genesInline(p) + (more ? more(k) : '');
+      if (of !== undefined && details) {
+        if (toldWith[p.name] === undefined) toldWith[p.name] = of;
+        else if (toldWith[p.name] !== of) { told.push(words[p.sex] + ' (already mentioned)'); seen[p.sex] = true; return; }
+      }
       if (twin) { told.push(words[p.sex].replace(/^an? /, twin === 'mztwin' ? 'a monozygotic twin ' : 'a dizygotic twin ') + side + details); seen[p.sex] = true; }
       else if (details) { told.push(words[p.sex] + side + details); seen[p.sex] = true; }
       else plain[p.sex] = (plain[p.sex] || 0) + 1;
@@ -365,9 +414,11 @@ function getPatho(obj, i, text_neg, text_pos, keys) {
   }
 
 // "two miscarriages", "one stillbirth"
-function lossesList(counts) {
-  let words = [['miscarriage', 'miscarriages'], ['termination', 'terminations'], ['stillbirth', 'stillbirths'], ['ectopic pregnancy', 'ectopic pregnancies']];
-  return words.map(function (w, j) { return counts[j] > 0 ? numberWord(counts[j]) + ' ' + w[counts[j] > 1 ? 1 : 0] : ''; }).filter(given);
+// test: whose they are, for what is written about them: "one termination (23 weeks, spinal muscular atrophy)"
+function lossesList(counts, obj, test) {
+  let words = [['miscarriage', 'miscarriages'], ['termination', 'terminations'], ['stillbirth', 'stillbirths'], ['ectopic pregnancy', 'ectopic pregnancies']],
+      note = function (j) { let n = storyLossNotes(obj, ['miscarriage', 'termination', 'stillbirth', 'ectopic'][j], test); return n.length ? ' (' + (n.length < counts[j] ? n.length + ' of them: ' : '') + n.join('; ') + ')' : ''; };
+  return words.map(function (w, j) { return counts[j] > 0 ? numberWord(counts[j]) + ' ' + w[counts[j] > 1 ? 1 : 0] + note(j) : ''; }).filter(given);
 }
 function lossKind(obj, k) {
   return ['miscarriage', 'termination', 'stillbirth', 'ectopic'].findIndex(function (o) { return checkOption(obj, k, o); });
@@ -385,13 +436,13 @@ function isPregnancy(p) { return isStoryPregnancy(p); }
       let kind = lossKind(obj, k);
       if (kind >= 0) losses[kind]++; else children.push(k);
     }
-    let lost = lossesList(losses),
+    let lost = lossesList(losses, obj, function (p) { return p.father == obj[i].name || p.mother == obj[i].name; }),
         ongoing = ongoingText(storyOngoing(obj, function (p) { return p.father == obj[i].name || p.mother == obj[i].name; }));
     if (obj[i].proband == true && ongoing) ongoing = ' ' + ongoing.charAt(0).toUpperCase() + ongoing.slice(1) + '.';
     else if (ongoing && !children.length && !lost.length) return ongoing + suffixe;
     if (!children.length && !lost.length) return text_child_neg + ongoing;
     // "a son (10 years old)" / "two children: a son, a daughter" / "two sons"
-    let list = relativesText(obj, children, dico.enfant, ''),
+    let list = relativesText(obj, children, dico.enfant, '', undefined, undefined, i),
         text = children.length > 1 && /, /.test(list) ? numberWord(children.length) + ' children: ' + list : list;
     if (obj[i].proband == true) {
       let has = dico.pronom[sex] + ' ' + dico.presenter[obj[i].hasOwnProperty('status') ? 'décés' : 'vie'] + ' ';
@@ -420,7 +471,8 @@ function isPregnancy(p) { return isStoryPregnancy(p); }
         pregnant = withOf(function (p) { return p.father == fath && p.mother == moth; }, own + ' parents')
           + withOf(function (p) { return p.father == fath && p.mother != moth; }, 'Other union of ' + own.toLowerCase() + ' father')
           + withOf(function (p) { return p.father != fath && p.mother == moth; }, 'Other union of ' + own.toLowerCase() + ' mother');
-    let lost = lossesList(losses), lostFather = lossesList(ofFather), lostMother = lossesList(ofMother), half = {M: 'a half-brother', F: 'a half-sister', U: 'a half-sibling'}, out = [];
+    let of = function (his, hers) { return function (p) { return p !== obj[i] && (p.father == fath) === his && (p.mother == moth) === hers; }; };
+    let lost = lossesList(losses, obj, of(true, true)), lostFather = lossesList(ofFather, obj, of(true, false)), lostMother = lossesList(ofMother, obj, of(false, true)), half = {M: 'a half-brother', F: 'a half-sister', U: 'a half-sibling'}, out = [];
     if (!full.length && !paternal.length && !maternal.length && !lost.length && !lostFather.length && !lostMother.length) return text_frat_neg + pregnant;
     // the children of a brother or a sister: " (mother of a son (10 years old))"
     let more = function (k) { let t = getChildList(obj, k, '', ''); return t ? ' (' + t + ')' : ''; };
