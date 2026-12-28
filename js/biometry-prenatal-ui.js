@@ -142,7 +142,7 @@
 
 	// ─── the curves: the lowest percentile, 10, 50, 90 and the highest one, and the fetus ───
 	var W = 520, H = 340, M = {top: 20, right: 44, bottom: 40, left: 50};
-	var OUTER = '#f87171', INNER = '#fb923c', MEDIAN = '#3b82f6';
+	var OUTER = 'var(--chart-2sd)', INNER = 'var(--chart-percentile)', MEDIAN = 'var(--chart-median)';
 
 	function draw(r) {
 		var svg = d3.select('#pre_svg'), table = chart === 'efw' ? (form.sex === 'M' ? 'efwM' : form.sex === 'F' ? 'efwF' : 'efw') : chart;
@@ -154,12 +154,12 @@
 		var x = d3.scaleLinear().domain([P.FIRST, P.LAST]).range([0, w]);
 		var y = d3.scaleLinear().domain([Math.max(0, Math.min(low, point || low) * 0.9), Math.max(top, point || 0) * 1.03]).range([h, 0]);
 		var g = svg.append('g').attr('transform', 'translate(' + M.left + ',' + M.top + ')');
-		g.append('rect').attr('width', w).attr('height', h).attr('fill', '#f8fafc').attr('rx', 4);
+		g.append('rect').attr('width', w).attr('height', h).attr('fill', 'var(--chart-back)').attr('rx', 4);
 		g.append('g').attr('transform', 'translate(0,' + h + ')').call(d3.axisBottom(x).ticks(13)).selectAll('text').attr('font-size', '10px');
 		g.append('g').call(d3.axisLeft(y).ticks(8).tickFormat(String)).selectAll('text').attr('font-size', '10px');
 		g.append('g').selectAll('line').data(y.ticks(8)).enter().append('line')
 			.attr('x1', 0).attr('x2', w).attr('y1', function (d) { return y(d); }).attr('y2', function (d) { return y(d); })
-			.attr('stroke', '#e2e8f0').attr('stroke-dasharray', '2,2');
+			.attr('stroke', 'var(--chart-grid)').attr('stroke-dasharray', '2,2');
 		var at = function (i) { return c.rows.map(function (row, k) { return [x(P.FIRST + k), y(row[i])]; }); };
 		var labels = [];
 		[0, c.p.indexOf(10), c.p.indexOf(50), c.p.indexOf(90), n - 1].forEach(function (i) {
@@ -172,10 +172,10 @@
 		for (var i = 1; i < labels.length; i++) labels[i].y = Math.min(labels[i].y, labels[i - 1].y - 10);
 		labels.forEach(function (l) { g.append('text').attr('x', w + 4).attr('y', l.y).attr('font-size', '9px').attr('fill', l.colour).text(l.text); });
 		if (point !== null) g.append('circle').attr('class', 'bio-point').attr('cx', x(r.ga)).attr('cy', y(point)).attr('r', 5)
-			.attr('fill', '#ef4444').attr('stroke', '#fff').attr('stroke-width', 2);
-		g.append('text').attr('x', w / 2).attr('y', h + 35).attr('text-anchor', 'middle').attr('font-size', '11px').attr('fill', '#64748b').text(T('axis'));
+			.attr('fill', 'var(--chart-point)').attr('stroke', 'var(--chart-point-ring)').attr('stroke-width', 2);
+		g.append('text').attr('x', w / 2).attr('y', h + 35).attr('text-anchor', 'middle').attr('font-size', '11px').attr('fill', 'var(--chart-text)').text(T('axis'));
 		g.append('text').attr('transform', 'rotate(-90)').attr('x', -h / 2).attr('y', -38).attr('text-anchor', 'middle')
-			.attr('font-size', '11px').attr('fill', '#64748b').text(chart === 'efw' ? 'g' : 'mm');
+			.attr('font-size', '11px').attr('fill', 'var(--chart-text)').text(chart === 'efw' ? 'g' : 'mm');
 	}
 
 	reset();

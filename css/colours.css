@@ -1,7 +1,7 @@
 /* The colours of the pages, as variables: every other stylesheet uses them, so that a theme only has to change this file.
    Loaded before css/main.css on each page. Named after what they colour (bg-, text-, line-, shadow-, solid-), not after
    the colour. The pedigree does not use them: it is always drawn on white, as it is printed and exported.
-   css/genetic-test.css, css/home.css and css/biometry.css have their own colours. Test: tests/tool-page/colours.js */
+   css/genetic-test.css has its own colours. Test: tests/tool-page/colours.js */
 :root {
 	color-scheme: light;
 	/* Backgrounds */
@@ -193,6 +193,28 @@
 	--grid-list-hover: #eef4fb;
 	/* Patient page */
 	--bg-choice: #f4f8fc;
+	/* Home page, guide, growth assessment */
+	--bg-table-head: #f2f6fa;
+	--text-lead: #4a6075;
+	--line-box: #ccd6e0;
+	--line-figure: #dbe3ea;
+	--shadow-card: rgba(0, 0, 0, .05);
+	--shadow-card-hover: rgba(51, 122, 183, .18);
+	--line-chosen: #60a5fa;
+	--text-mid: #ea580c;
+	--text-unusual: #d97706;
+	/* Growth curves (js/biometry-ui.js, js/biometry-prenatal-ui.js) */
+	--chart-back: #f8fafc;
+	--chart-grid: #e2e8f0;
+	--chart-text: #64748b;
+	--chart-median: #3b82f6;
+	--chart-2sd: #f87171;
+	--chart-3sd: #fca5a5;
+	--chart-percentile: #fb923c;
+	--chart-target: #10b981;
+	--chart-point: #ef4444;
+	--chart-point-ring: #fff;
+	--chart-before: #fca5a5;
 	/* The drawing, and the samples of its colours: white in both themes, as on paper */
 	--paper: #fff;
 }
@@ -215,5 +237,7 @@
 		--bg-violet: #3a2459; --text-violet: #dcc0fb;
 		--grid-line: #2d5175; --grid-rowhead: #152f48; --grid-rowhead-text: #a9c1d6; --grid-handle: #7f9ab4; --grid-delete: #7f9ab4; --grid-arrow: #8fb0cc; --grid-red: #8f1f1f; --grid-father: #1d4166; --grid-mother: #53304a; --grid-over-age: #5a3a17; --grid-selected: #1f4568; --grid-red-selected: #b23a3a; --grid-father-selected: #285b8c; --grid-mother-selected: #6d3f60; --grid-over-age-selected: #7a4e1e; --grid-active: #6fb0e6; --grid-list-line: #4a6c8e; --grid-list-hover: #1f4568;
 		--bg-choice: #152f48;
+		--bg-table-head: #1b3853; --text-lead: #b5cadd; --line-box: #34567a; --line-figure: #34567a; --shadow-card: rgba(0, 0, 0, .3); --shadow-card-hover: rgba(0, 0, 0, .5); --line-chosen: #6fb0e6; --text-mid: #f79a62; --text-unusual: #f0b35e;
+		--chart-back: #0e2031; --chart-grid: #284a6b; --chart-text: #a3bbd0; --chart-median: #6fb0e6; --chart-3sd: #c9777d; --chart-target: #3cc795; --chart-point: #ff6b6b;
 	}
 }

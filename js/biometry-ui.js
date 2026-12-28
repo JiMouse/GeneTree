@@ -590,7 +590,7 @@
 	// ─── the growth curve: the reference at -3, -2, M, +2, +3 SD, the child, the previous visit, TMP ───
 	var CHART_W = 520, CHART_H = 340, MARGIN = {top: 20, right: 30, bottom: 40, left: 50};
 	var SD_LEVELS = [-3, -2, 0, 2, 3];
-	var SD_COLORS = {'-3': '#fca5a5', '-2': '#f87171', '0': '#3b82f6', '2': '#f87171', '3': '#fca5a5'};
+	var SD_COLORS = {'-3': 'var(--chart-3sd)', '-2': 'var(--chart-2sd)', '0': 'var(--chart-median)', '2': 'var(--chart-2sd)', '3': 'var(--chart-3sd)'};
 	var SD_DASH = {'-3': '4,3', '-2': '6,3', '0': null, '2': '6,3', '3': '4,3'};
 	var SD_WIDTH = {'-3': 1, '-2': 1.5, '0': 2, '2': 1.5, '3': 1};
 	var UNITS = {height: 'cm', weight: 'kg', bmi: 'kg/m²', hc: 'cm'};
@@ -620,12 +620,12 @@
 		var shown = table.filter(function (d) { return d.age <= maxAge; });
 
 		var g = svg.append('g').attr('transform', 'translate(' + MARGIN.left + ',' + MARGIN.top + ')');
-		g.append('rect').attr('width', w).attr('height', h).attr('fill', '#f8fafc').attr('rx', 4);
+		g.append('rect').attr('width', w).attr('height', h).attr('fill', 'var(--chart-back)').attr('rx', 4);
 		g.append('g').attr('transform', 'translate(0,' + h + ')').call(d3.axisBottom(x).ticks(10)).selectAll('text').attr('font-size', '10px');
 		g.append('g').call(d3.axisLeft(y).ticks(8)).selectAll('text').attr('font-size', '10px');
 		g.append('g').attr('class', 'grid').selectAll('line').data(y.ticks(8)).enter().append('line')
 			.attr('x1', 0).attr('x2', w).attr('y1', function (d) { return y(d); }).attr('y2', function (d) { return y(d); })
-			.attr('stroke', '#e2e8f0').attr('stroke-dasharray', '2,2');
+			.attr('stroke', 'var(--chart-grid)').attr('stroke-dasharray', '2,2');
 
 		levels.forEach(function (level) {
 			var line = shown.map(function (d) { return {age: d.age, val: GTBio.valueAt(d, level)}; });
@@ -641,29 +641,29 @@
 		if (levels.indexOf(-2) >= 0 && levels.indexOf(2) >= 0) g.append('path').datum(shown)
 			.attr('d', d3.area().x(function (d) { return x(d.age); })
 				.y0(function (d) { return y(GTBio.valueAt(d, -2)); }).y1(function (d) { return y(GTBio.valueAt(d, 2)); }).curve(d3.curveMonotoneX))
-			.attr('fill', '#3b82f6').attr('opacity', 0.06);
+			.attr('fill', 'var(--chart-median)').attr('opacity', 0.06);
 
 		if (chartType === 'height' && r.tmp) {
 			g.append('rect').attr('x', 0).attr('width', w).attr('y', y(r.tmpRange[1])).attr('height', y(r.tmpRange[0]) - y(r.tmpRange[1]))
-				.attr('fill', '#10b981').attr('opacity', 0.08);
+				.attr('fill', 'var(--chart-target)').attr('opacity', 0.08);
 			g.append('line').attr('class', 'bio-tmp-line').attr('x1', 0).attr('x2', w).attr('y1', y(r.tmp)).attr('y2', y(r.tmp))
-				.attr('stroke', '#10b981').attr('stroke-width', 1.5).attr('stroke-dasharray', '6,4');
-			g.append('text').attr('x', 4).attr('y', y(r.tmp) - 4).attr('font-size', '9px').attr('fill', '#10b981').text('TMP');
+				.attr('stroke', 'var(--chart-target)').attr('stroke-width', 1.5).attr('stroke-dasharray', '6,4');
+			g.append('text').attr('x', 4).attr('y', y(r.tmp) - 4).attr('font-size', '9px').attr('fill', 'var(--chart-target)').text('TMP');
 		}
 		if (prevAge != null && prevValue != null && age != null && value != null) {
 			g.append('line').attr('x1', x(prevAge)).attr('y1', y(prevValue)).attr('x2', x(age)).attr('y2', y(value))
-				.attr('stroke', '#ef4444').attr('stroke-width', 1.5).attr('stroke-dasharray', '4,3');
+				.attr('stroke', 'var(--chart-point)').attr('stroke-width', 1.5).attr('stroke-dasharray', '4,3');
 			g.append('circle').attr('class', 'bio-prev').attr('cx', x(prevAge)).attr('cy', y(prevValue)).attr('r', 4)
-				.attr('fill', '#fca5a5').attr('stroke', '#ef4444').attr('stroke-width', 1.5);
+				.attr('fill', 'var(--chart-before)').attr('stroke', 'var(--chart-point)').attr('stroke-width', 1.5);
 		}
 		if (age != null && value != null) {
 			g.append('circle').attr('class', 'bio-point').attr('cx', x(age)).attr('cy', y(value)).attr('r', 5)
-				.attr('fill', '#ef4444').attr('stroke', '#fff').attr('stroke-width', 2);
+				.attr('fill', 'var(--chart-point)').attr('stroke', 'var(--chart-point-ring)').attr('stroke-width', 2);
 		}
 		g.append('text').attr('x', w / 2).attr('y', h + 35).attr('text-anchor', 'middle').attr('font-size', '11px')
-			.attr('fill', '#64748b').text(T('axisAge'));
+			.attr('fill', 'var(--chart-text)').text(T('axisAge'));
 		g.append('text').attr('transform', 'rotate(-90)').attr('x', -h / 2).attr('y', -38).attr('text-anchor', 'middle')
-			.attr('font-size', '11px').attr('fill', '#64748b').text(UNITS[chartType]);
+			.attr('font-size', '11px').attr('fill', 'var(--chart-text)').text(UNITS[chartType]);
 	}
 
 	reset();

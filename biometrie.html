@@ -14,7 +14,9 @@
 	     Every <script> and stylesheet of the page must be listed (checked by tests/tool-page/folder_csp.js). -->
 	<link rel="preload" href="package/bootstrap.min.css" as="style">
 	<link rel="preload" href="package/font-awesome-4.7.0/css/font-awesome.min.css" as="style">
+	<link rel="preload" href="js/theme.js" as="script">
 	<link rel="preload" href="css/colours.css" as="style">
+	<link rel="preload" href="css/dark.css" as="style">
 	<link rel="preload" href="css/main.css" as="style">
 	<link rel="preload" href="css/home.css" as="style">
 	<link rel="preload" href="css/biometry.css" as="style">
@@ -37,9 +39,13 @@
 	     nothing sent anywhere. Keep scripts in .js files (no inline <script>). -->
 	<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; connect-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self'; object-src 'none'; form-action 'none'; base-uri 'self'">
 
+	<!-- light or dark colours: first, before anything is drawn -->
+	<script src="js/theme.js" data-default="light"></script>
+
 	<link href="package/bootstrap.min.css" rel="stylesheet" type="text/css" media="all" />
 	<link href="package/font-awesome-4.7.0/css/font-awesome.min.css" rel="stylesheet" type="text/css" media="all" />
 	<link rel="stylesheet" type="text/css" href="css/colours.css">
+	<link rel="stylesheet" type="text/css" href="css/dark.css">
 	<link rel="stylesheet" type="text/css" href="css/main.css">
 	<link rel="stylesheet" type="text/css" href="css/home.css">
 	<link rel="stylesheet" type="text/css" href="css/biometry.css">
@@ -62,13 +68,14 @@
 	<nav class="navbar navbar-default header">
 		<div class="container-fluid">
 			<div class="navbar-header">
-				<button type="button" class="navbar-toggle collapsed" style="background-color:#002e5d;"
+				<button type="button" class="navbar-toggle collapsed" style="background-color:var(--solid-bar);"
 					data-toggle="collapse" data-target="#home-navbar-collapse" aria-expanded="false">
 					<span class="sr-only">Navigation</span>
 					<span class="icon-bar" style="background-color: #dbe9f5"></span>
 					<span class="icon-bar" style="background-color: #dbe9f5"></span>
 					<span class="icon-bar" style="background-color: #dbe9f5"></span>
 				</button>
+				<button type="button" class="gt-theme-button" data-gt-theme></button>
 			</div>
 
 			<div class="navbar-collapse collapse" id="home-navbar-collapse">
@@ -76,20 +83,20 @@
 					<li class="dropdown" style="display:inline;">
 						<button class="dropdown btn" type='button' id="LangSetter" data-toggle="dropdown"
 							aria-haspopup="true" aria-expanded="false"
-							style="margin-bottom:0px;margin-top:8px;background-color: #002e5d;color: #dbe9f5">
+							style="margin-bottom:0px;margin-top:8px;background-color: var(--solid-bar);color: #dbe9f5">
 							<img id="LangSetterImg" alt="Français" src="/GeneTree/data/images/fr.svg">
 							<span id="LangSetterText"></span>
 							<span class="caret"></span>
 						</button>
 						<div class="dropdown-menu" aria-labelledby="LangSetter"
-							style="width: 100% !important; min-width: 100%; max-width: 100%;padding:5px;background-color: #002e5d">
+							style="width: 100% !important; min-width: 100%; max-width: 100%;padding:5px;background-color: var(--solid-bar)">
 							<button class="btn btn-block" type='button' id="LangSetterFr"
-								style="background-color: #002e5d;color: #dbe9f5">
+								style="background-color: var(--solid-bar);color: #dbe9f5">
 								<img alt="Français" src="/GeneTree/data/images/fr.svg">
 								<span>Fr</span>
 							</button>
 							<button class="btn btn-block" type='button' id="LangSetterEng"
-								style="background-color: #002e5d;color: #dbe9f5">
+								style="background-color: var(--solid-bar);color: #dbe9f5">
 								<img alt="Anglais" src="/GeneTree/data/images/eng.svg">
 								<span>Eng</span>
 							</button>
