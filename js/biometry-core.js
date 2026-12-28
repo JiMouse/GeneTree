@@ -434,7 +434,7 @@
 
 	// target height (mid-parental): mean of the parents ± 6.5 cm, ± 10 cm around it
 	function calcTMP(fatherHeight, motherHeight, sex) {
-		if (!fatherHeight || !motherHeight) return null;
+		if (!fatherHeight || !motherHeight || (sex !== 'M' && sex !== 'F')) return null;
 		var tmp = (parseFloat(fatherHeight) + parseFloat(motherHeight)) / 2 + (sex === 'M' ? 6.5 : -6.5);
 		return {tmp: tmp, range: [tmp - 10, tmp + 10]};
 	}
@@ -485,7 +485,7 @@
 	// overweight and obesity as IOTF defines them, from 2 years: the curves that reach 25 and 30 kg/m² at 18 years. On its
 	// scale they start at about +1.3 and +2.2 SD: the SD score alone would let an overweight pass.  -> 'over' | 'obese' | null
 	function bmiGrade(sex, ageYears, bmi) {
-		if (bmi == null || ageYears == null || ageYears < 2) return null;
+		if (bmi == null || ageYears == null || ageYears < 2 || !REFS.bmi[sex]) return null;
 		var table = REFS.bmi[sex], z = computeSD(table, ageYears, bmi);
 		if (z === null) return null;
 		return z >= computeSD(table, 18, 30) ? 'obese' : z >= computeSD(table, 18, 25) ? 'over' : null;
@@ -493,13 +493,14 @@
 
 	function num(v) { var n = parseFloat(v); return n || null; }
 
-	// every result of the page, from its fields (the values typed, as strings)
+	// every result of the page, from its fields (the values typed, as strings). Without the sex: no SD score and no target
+	// height, never those of a boy by default
 	function compute(form) {
 		var age = calcAge(form.dob, form.dateConsult);
 		var ageDecimal = age ? age.decimal : null;
 		var h = num(form.height), w = num(form.weight), hc = num(form.hc);
-		var sex = form.sex === 'F' ? 'F' : 'M';
-		var sd = function (kind, v) { return ageDecimal != null && v ? computeSD(referenceFor(form, kind)[sex], ageDecimal, v) : null; };
+		var sex = form.sex === 'F' || form.sex === 'M' ? form.sex : null;
+		var sd = function (kind, v) { return sex && ageDecimal != null && v ? computeSD(referenceFor(form, kind)[sex], ageDecimal, v) : null; };
 		var bmi = calcBMI(w, h);
 		var tmp = calcTMP(num(form.fatherHeight), num(form.motherHeight), sex);
 		var ws = num(form.wingspan);
@@ -531,7 +532,7 @@
 	// the paragraph of the consultation letter, one sentence per line
 	function clinicalText(form, results, lang) {
 		var isFr = lang === 'fr', lines = [];
-		if (results.ageDecimal == null) return '';
+		if (results.ageDecimal == null || (form.sex !== 'M' && form.sex !== 'F')) return '';		// no letter without its SD scores
 		var sdStr = function (val) {
 			if (val === null || val === undefined || isNaN(val)) return '';
 			var r = Math.round(val * 10) / 10;

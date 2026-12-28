@@ -134,6 +134,15 @@ const FORMS = [
     assert.strictEqual(r.shoeSize, 32);
   });
 
+  await test('3b. without the sex: no SD score, no grade, no target height, no letter; what does not depend on it is kept', async () => {
+    for (const sex of ['', undefined]) {
+      const f = Object.assign({}, FORMS[0], { sex }), r = B.compute(f), boy = B.compute(FORMS[0]);
+      assert.deepStrictEqual([r.heightSD, r.weightSD, r.hcSD, r.bmiSD, r.bmiGrade, r.tmp, r.tmpRange], [null, null, null, null, null, null, null]);
+      for (const k of ['ageYears', 'bmi', 'bsa', 'velocity', 'segments', 'boneAgeDelta', 'shoeSize']) assert.deepStrictEqual(r[k], boy[k], k);
+      assert.strictEqual(B.clinicalText(f, r, 'fr') + B.clinicalText(f, r, 'en'), '');
+    }
+  });
+
   if (url) {
     const { chromium } = require('playwright');
     const browser = await chromium.launch();
@@ -148,7 +157,7 @@ const FORMS = [
       await p.goto(url, { waitUntil: 'networkidle' });
       return { ctx, p, errors, refused, outside };
     };
-    const fill = async (p, f) => { for (const [k, v] of Object.entries(f)) if (k !== 'sex' && v !== '') await p.fill('#bio_' + k, v); };
+    const fill = async (p, f) => { if (f.sex) await p.click('#bio_sex_' + f.sex); for (const [k, v] of Object.entries(f)) if (k !== 'sex' && v !== '') await p.fill('#bio_' + k, v); };
 
     await test('4. the page: policy, no inline script, the SD scores, the curve and the text as typed', async () => {
       const { ctx, p, errors, refused, outside } = await open('fr');
@@ -195,7 +204,7 @@ const FORMS = [
 
     await test('5. a girl: Tanner S stage and menarche shown; the values kept when the sex changes; Clear', async () => {
       const { ctx, p, errors } = await open('fr');
-      await fill(p, FORMS[1]);
+      await fill(p, Object.assign({}, FORMS[1], { sex: 'M' }));
       assert.ok(!(await p.isVisible('#bio_sStage')), 'S stage hidden for a boy');
       await p.click('#bio_sex_F');
       assert.ok(await p.isVisible('#bio_sStage') && await p.isVisible('#bio_menarche'));
@@ -209,6 +218,26 @@ const FORMS = [
       await p.click('#bio_reset');
       assert.strictEqual(await p.inputValue('#bio_height'), '');
       assert.ok(await p.isVisible('#bio_noage'));
+      assert.deepStrictEqual(errors, []);
+      await ctx.close();
+    });
+
+    await test('5b. the sex is not chosen in advance: asked for, no score, curve nor letter until then; Clear asks again', async () => {
+      const { ctx, p, errors } = await open('fr');
+      const chosen = () => p.locator('[id^="bio_sex_"][aria-pressed="true"]').count();
+      assert.strictEqual(await chosen(), 0);
+      assert.match(await p.textContent('#bio_noage'), /^Choisir le sexe et saisir la date de naissance/);
+      await fill(p, Object.assign({}, FORMS[1], { sex: '' }));
+      assert.strictEqual(await p.textContent('#bio_noage'), 'Choisir le sexe pour calculer les DS');
+      assert.ok(await p.isVisible('#bio_nosex') && !(await p.isVisible('#bio_svg')) && !(await p.isVisible('#bio_report')));
+      assert.deepStrictEqual([await p.textContent('#bio_height_sd'), await p.textContent('#bio_tmp'), await p.textContent('#bio_noweight')], ['', '', '']);
+      assert.ok(!/ ds/.test(await p.textContent('#bio_results')), await p.textContent('#bio_results'));
+      await p.click('#bio_sex_F');
+      assert.ok(await p.isVisible('#bio_svg') && await p.isVisible('#bio_report') && !(await p.locator('#bio_nosex').count()));
+      assert.strictEqual(await p.evaluate(() => document.activeElement.id), 'bio_sex_F');
+      await p.click('#bio_reset');
+      assert.strictEqual(await chosen(), 0);
+      assert.ok(await p.isVisible('#bio_nosex'));
       assert.deepStrictEqual(errors, []);
       await ctx.close();
     });
@@ -232,7 +261,7 @@ const FORMS = [
       const { ctx, p, errors } = await open('fr');
       const on = () => p.getAttribute('[data-hcref].bio-on', 'data-hcref');
       const top = () => p.evaluate(() => [...document.querySelectorAll('#bio_svg .tick text')].map(t => t.textContent).includes('18'));
-      await p.fill('#bio_dob', '2026-01-15'); await p.fill('#bio_dateConsult', '2026-10-15'); await p.fill('#bio_hc', '42');
+      await p.click('#bio_sex_M'); await p.fill('#bio_dob', '2026-01-15'); await p.fill('#bio_dateConsult', '2026-10-15'); await p.fill('#bio_hc', '42');
       await p.click('.bio-tabs [data-chart="hc"]');
       assert.strictEqual(await on(), 'nl');
       assert.ok(await top());

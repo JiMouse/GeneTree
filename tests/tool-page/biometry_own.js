@@ -129,6 +129,7 @@ const form = (more) => ({ sex: 'M', dob: '2024-01-15', dateConsult: '2026-01-15'
     const T = s => p.textContent(s);
 
     await test('7. in the page: the file chosen, the scores, the curves and the letter; back to the page and to the file', async () => {
+      await p.click('#bio_sex_M');
       const f = form(); for (const k of ['dob', 'dateConsult', 'height', 'weight', 'hc']) await p.fill('#bio_' + k, f[k]);
       const before = await T('#bio_text');
       const chooser = p.waitForEvent('filechooser'); await p.click('#bio_own_load'); await chooser;
@@ -190,6 +191,7 @@ const form = (more) => ({ sex: 'M', dob: '2024-01-15', dateConsult: '2026-01-15'
       assert.strictEqual(await q.getAttribute('[data-own].bio-on', 'data-own'), 'file');
       assert.strictEqual(await q.inputValue('#bio_own_name'), 'mes courbes');
       assert.strictEqual(await q.inputValue('#bio_height'), '');
+      await q.click('#bio_sex_M');
       await q.fill('#bio_dob', '2024-01-15'); await q.fill('#bio_dateConsult', '2026-01-15'); await q.fill('#bio_height', '82.8');
       assert.match(await q.textContent('#bio_height_sd'), /-2 ds/);
       await q.click('[data-own="page"]'); await q.reload({ waitUntil: 'networkidle' });
