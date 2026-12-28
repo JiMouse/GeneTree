@@ -925,6 +925,7 @@
 			levelStep: S*0.35,
 			// half way between the generations (lower with the names under the symbols, Format A4)
 			railY: function(f) { return f.midY + (f.kidY - f.midY) * sibship_at(opts); },
+			apart: function(a, b) { return byName[a].depth !== byName[b].depth; },
 			// partners related, or of two generations (a double line)
 			consanguineous: function(a, b) {
 				if(byName[a].depth !== byName[b].depth) return true;
@@ -1079,7 +1080,7 @@
 				first.push(family.get(ds, n));
 			});
 		});
-		return first.concat(ds.filter(function(p) { return !('top_level' in p && p.top_level); }));
+		return first.concat(ds.filter(function(p) { return !('top_level' in p && p.top_level) && !taken[p.name]; }));		// (a founder's partner may be his own daughter)
 	}
 
 	// a size of text in pixels ("0.75em", "12px", 12); an em measured once in the page

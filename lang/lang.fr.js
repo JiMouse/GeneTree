@@ -778,6 +778,7 @@ var lang = {
     alert_missing_parent:"La ligne de {name} indique un(e) {parent} (Id. {id}) qui n'est pas dans le tableau.\n\nAjoutez cette personne ou corrigez les colonnes Père / Mère de {name}.\n\nLe dessin précédent est conservé.",
     alert_no_children_parent:"{name} est marqué(e) « SansEnfant » dans la colonne Option, mais a des enfants dans le tableau.\n\n« SansEnfant » n'est pas une personne : c'est le trait barré qui montre qu'un couple n'a pas d'enfant. Retirez cette option, ou supprimez la ligne de {name}.\n\nLe dessin précédent est conservé.",
     alert_no_children_parents:"{name} (« SansEnfant ») doit avoir un père et une mère : c'est le couple sans enfant.\n\nRenseignez les colonnes Père / Mère de {name}.\n\nLe dessin précédent est conservé.",
+    alert_own_ancestor:"{name} est son propre ascendant dans le tableau.\n\nCorrigez les colonnes Père / Mère de {name}, de ses parents ou de ses enfants.\n\nLe dessin précédent est conservé.",
     alert_father:"père", alert_mother:"mère",
     index_first_row:"Le cas index doit être dans la première ligne.",
     alert_no_index:"La ligne du cas index (la personne qui consulte) n'est plus dans le tableau : l'arbre ne peut pas être dessiné.\n\nRechargez la famille depuis un fichier enregistré, ou recréez la ligne du cas index (en première ligne).\n\nLe dessin précédent est conservé.",

@@ -116,12 +116,17 @@ function deathDiseases(obj, i, had) {
   return getPatho(silent, 0, '', " d'un ", cause) + getPatho(obj, i, '', {past: had}, others);
 }
 
+// Related parents: "une sœur (mère du cas index)", who has a line of her own (storyFamily, js/main.js)
+var DIRECT = {index: 'le cas index', father: 'père du cas index', mother: 'mère du cas index', gpp: 'grand-père paternel du cas index', gmp: 'grand-mère paternelle du cas index',
+  gpm: 'grand-père maternel du cas index', gmm: 'grand-mère maternelle du cas index'};
+
 // A list of relatives: "un frère né en 1981 (45 ans), une sœur". words: dico.fratrie or dico.enfant; suffix: " de père";
 // more: what follows each one (the children of a brother). Those whose sex is not given and of whom nothing is known are
 // counted at the end; self: the person whose brothers and sisters these are, for "une sœur jumelle dizygote". The count: "deux frères ou sœurs", "un autre enfant" (their brothers and sisters: shortFrat)
 function relativesList(obj, list, words, suffix, more, self) {
   let told = [], unknown = 0, other = false, children = words === dico.enfant;
   list.forEach(function (k) {
+    if (obj[k].direct) { told.push(words[obj[k].sex] + (suffix || '') + ' (' + DIRECT[obj[k].direct] + ')'); return; }
     let ill = diedIll(obj[k]), civil = textCivil(obj, k, ill),
         details = civil + (ill ? deathText(obj, k, civil) + deathDiseases(obj, k, ', ayant présenté ')
           : getPatho(obj, k, '', {past: ' ayant présenté ', present: ' présentant '}))
@@ -238,7 +243,7 @@ function buildStoryText(obj) { //Meta function to build story
 
 // " (cousins germains)", '' when only the box "Consanguins" says it, or for distant relatives
 function kinWords(k) {
-  let words = {'1-1': k.full ? 'frère et sœur' : 'demi-frère et demi-sœur', '1-2': k.elder == 'F' ? 'tante et neveu' : 'oncle et nièce',
+  let words = {'0-1': k.elder == 'F' ? 'mère et fils' : 'père et fille', '0-2': k.elder == 'F' ? 'grand-mère et petit-fils' : 'grand-père et petite-fille', '1-3': k.elder == 'F' ? 'grand-tante et petit-neveu' : 'grand-oncle et petite-nièce', '1-1': k.full ? 'frère et sœur' : 'demi-frère et demi-sœur', '1-2': k.elder == 'F' ? 'tante et neveu' : 'oncle et nièce',
     '2-2': k.full ? 'cousins germains' : 'demi-cousins germains', '2-3': "cousins germains à une génération d'écart", '3-3': 'cousins issus de germains'}[k.up + '-' + k.down];
   return words ? ' (' + words + ')' : '';
 }

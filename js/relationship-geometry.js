@@ -182,6 +182,8 @@ function dropX(p1, p2) {
  *   symbolSize        the size of a symbol (NODE_SIZE)
  *   railY(f)          the usual height of a family's rail (default: under the parents' texts, labelLayout)
  *   levelStep         between two rails drawn one under the other (LEVEL_STEP)
+ *   apart(a, b)       whether the partners a and b (ids) are of two generations, a parent and a child: the line goes
+ *                     round, beside the younger one (default: never)
  *   consanguineous(a, b)  whether the partners a and b (ids) are related (default: a child marked consanguineous)
  */
 function relationshipGeometry(nodes, data, opts = {}) {
@@ -203,11 +205,12 @@ function relationshipGeometry(nodes, data, opts = {}) {
             const n = nodeMap.get(c.id);
             return { ...c, n: n && n.ghost ? { ...n, x: n.ghost.x, y: n.ghost.y } : n, ind: individualMap.get(c.id) };
         }).filter(k => k.n);
-        const midY = (p1.y + p2.y) / 2;
+        const apart = typeof opts.apart === 'function' && !!opts.apart(p1.id, p2.id);
+        const midY = apart ? Math.max(p1.y, p2.y) : (p1.y + p2.y) / 2;
         // divorced: true (GenoTree) or the name of the partner, or a list of names (GeneTree's tool.html)
         const div = (a, b) => a && (a.divorced === true || (b && [].concat(a.divorced ?? []).map(String).includes(String(b.name))));
         fams.push({
-            id: rel.id, partners: [p1, p2], kids,
+            id: rel.id, partners: [p1, p2], kids, apart,
             midX: kids.length ? dropX(p1, p2) : (p1.x + p2.x) / 2, midY,
             consanguineous: typeof opts.consanguineous === 'function' ? !!opts.consanguineous(p1.id, p2.id) : kids.some(k => k.ind && k.ind.consanguineous),
             divorced: !!(div(ind1, ind2) || div(ind2, ind1)),
@@ -327,8 +330,17 @@ function relationshipGeometry(nodes, data, opts = {}) {
             }
             add(`${kind}-${i}`, kind, x, y, b.x, y);
         };
-        line('partner', 0);
-        if (f.consanguineous) line('partner2', Math.abs(p1.y - p2.y) > 1 || spans.length ? -3 : 4);
+        // a parent and a child: from the elder to the side, down, and back to the younger one
+        const round = (kind, shift) => {
+            const [up, low] = p1.y < p2.y ? [p1, p2] : [p2, p1], side = f.midX < low.x ? -1 : 1;
+            const x = (side < 0 ? Math.min(2 * f.midX - low.x, up.x - S) : Math.max(2 * f.midX - low.x, up.x + S)) - side * shift;
+            add(`${kind}-0`, kind, up.x, up.y + shift, x, up.y + shift);
+            add(`${kind}-1`, kind, x, up.y + shift, x, low.y - shift);
+            add(`${kind}-2`, kind, x, low.y - shift, low.x, low.y - shift);
+        };
+        if (f.apart) { round('partner', 0); round('partner2', 4); }
+        else line('partner', 0);
+        if (f.consanguineous && !f.apart) line('partner2', Math.abs(p1.y - p2.y) > 1 || spans.length ? -3 : 4);
         f.segments = seg;
         f.overSpans = spans;
         if (!f.kids.length) continue;

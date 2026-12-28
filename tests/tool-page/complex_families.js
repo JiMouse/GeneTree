@@ -75,6 +75,34 @@ unit('colours: the diseases added are far from one another', () => {
   list.forEach((a, i) => list.slice(0, i).forEach(b => expect(far(a.colour, b.colour) > 60, a.colour + ' and ' + b.colour)));
 });
 
+unit('clinical history: related parents, a relative who is also a parent of the index case is named, not told again', () => {
+  // the father is the brother of the maternal grandmother
+  const ds = [P(1, 'M', 2, 3, { proband: true, age: '5', yob: '2021' }), P(2, 'M', 4, 5), P(3, 'F', 7, 6), P(4, 'M'), P(5, 'F'), P(6, 'F', 4, 5), P(7, 'M'), P(8, 'M', 2, 3)];
+  const f = story(fr, ds), e = story(eng, ds);
+  expect(f.includes('Ses parents sont apparentés (oncle et nièce).'), f.join('\n'));
+  expect(f.some(l => /^Sa grand-mère maternelle .* : un frère \(père du cas index\)\.$/.test(l)) && f.some(l => /^Son père .* : une sœur \(grand-mère maternelle du cas index\)\.$/.test(l)), f.join('\n'));
+  expect(e.some(l => /a brother \(father of the index case\)\./.test(l)), e.join('\n'));
+  expect(f.join(' ').split("L'enfant").length === 2, 'the index case told twice: ' + f.join('\n'));
+});
+unit('clinical history: a father and his daughter', () => {
+  const ds = [P(1, 'M', 2, 3, { proband: true, age: '4' }), P(2, 'M'), P(3, 'F', 2, 4), P(4, 'F'), P(5, 'F', 2, 4)], f = story(fr, ds);
+  expect(f.includes('Ses parents sont apparentés (père et fille).') && f.some(l => /une sœur de père \(mère du cas index\)/.test(l)) && f.some(l => /un frère de père \(le cas index\)/.test(l)), f.join('\n'));
+  expect(story(eng, ds).includes('His parents are related (father and daughter).'), story(eng, ds).join('\n'));
+});
+const L = require(path.join(ROOT, 'js/layout.js'));
+unit('drawing: a parent and a child with a child together, on two generations; nobody where their line comes down', () => {
+  const father = L.compute([P(1, 'M', 2, 3, { proband: true }), P(2, 'M'), P(3, 'F', 2, 4), P(4, 'F'), P(5, 'F', 2, 4, { yob: '1990' })]);
+  same([1, 2, 3, 4, 5].map(n => father.gen[n]).join(), '2,0,1,0,1');
+  expect(father.x[3] < father.x[5] && father.x[2] < father.x[4], JSON.stringify(father.x));
+  const mother = L.compute([P(1, 'F', 2, 3, { proband: true }), P(2, 'M', 9, 3), P(3, 'F', 4, 5), P(4, 'M'), P(5, 'F'), P(9, 'M'), P(10, 'F', 9, 3), P(11, 'M', 2, 3)]);
+  same([1, 2, 3, 4].map(n => mother.gen[n]).join(), '3,2,1,0');
+});
+unit('drawing: both parents married again, one of them twice: everyone beside his or her partner', () => {
+  const r = L.compute([P(1, 'M', 2, 3, { proband: true }), P(2, 'M'), P(3, 'F'), P(30, 'F'), P(31, 'F', 2, 30), P(33, 'F'), P(34, 'M', 2, 33), P(40, 'M'), P(41, 'M', 40, 3)]);
+  const row = r.order[0].find(b => b.length === 5), at = n => row.indexOf(String(n)), over = [[2, 3], [2, 30], [2, 33], [40, 3]].reduce((n, [a, b]) => n + Math.abs(at(a) - at(b)) - 1, 0);
+  same(over, 1);
+});
+
 if (!url) { console.log(failed ? failed + ' failed' : 'all passed'); process.exit(failed ? 1 : 0); }
 (async () => {
   const { chromium, openTool } = require('./harness');
@@ -142,6 +170,32 @@ if (!url) { console.log(failed ? failed + ' failed' : 'all passed'); process.exi
     expect(ed.folded === 14 && ed.open === 5 && !ed.shown, JSON.stringify(ed));
     expect(/pathologie notable/.test(await told(page)) && !/cancéreuse|prédisposition/.test(await told(page)), await told(page));
   });
+  const load = (page, list) => page.evaluate(l => { hot.loadData(l.map(r => ({ FamID: '1', IndivID: r[0], Name: r[1], FathID: r[2], MothID: r[3], Sex: r[4], Deceased: '0', Age: '', Yob: '', Disease1: '', Age1: '', proband: r[0] === '1' }))); tableTreeSync.toTree(); }, list);
+  await test('a father and his daughter: drawn, each person once; someone among his own ancestors: said by name', async (page) => {
+    await load(page, [['1', 'Index', '2', '3', 'M'], ['2', 'Père', '0', '0', 'M'], ['3', 'Mère', '2', '4', 'F'], ['4', 'GM', '0', '0', 'F']]);
+    await page.waitForTimeout(600);
+    const drawn = await page.evaluate(() => [...document.querySelectorAll('#pedigree .diagram > g')].filter(g => g.__data__ && !g.__data__.data.hidden).map(g => g.__data__.data.name).sort().join());
+    expect(drawn === '1,2,3,4' && !await page.isVisible('#syncProblem'), drawn);
+    await load(page, [['1', 'Index', '2', '3', 'M'], ['2', 'Paul', '1', '3', 'M'], ['3', 'Mère', '0', '0', 'F']]);
+    await page.waitForTimeout(600);
+    const said = await page.innerText('#syncProblem');
+    expect(/est son propre ascendant/.test(said) && !/stack|null/.test(said), said);
+  });
+
+  await test('the mode HPO kept after a reload; PED and Phenopacket in view, BOADICEA and CanRisk in the menu', async (page) => {
+    const seen = () => page.evaluate(() => ({ hpo: document.getElementById('myCheckHPO').checked, shown: $('[data-gt-section="table"] button:visible').map(function () { return $(this).text().trim(); }).get().filter(t => /^(BOADICEA|CanRisk|PED|Phenopacket)$/.test(t)).join() }));
+    let s = await seen(); expect(!s.hpo && s.shown === 'BOADICEA,CanRisk', JSON.stringify(s));
+    await page.click('#export'); await page.waitForTimeout(200);
+    const cut = await page.evaluate(() => $('#exportMenu .dropdown-menu .btn:visible').filter(function () { return this.scrollWidth > this.clientWidth + 1; }).map(function () { return $(this).text().trim(); }).get());
+    expect(!cut.length, 'lines cut in the menu: ' + cut); await page.click('#export');
+    await page.click('#dropdownView'); await page.click('#viewHpo'); await page.keyboard.press('Escape');
+    s = await seen(); expect(s.hpo && s.shown === 'PED,Phenopacket', JSON.stringify(s));
+    await page.reload({ waitUntil: 'networkidle' }); await page.waitForTimeout(1200);
+    s = await seen(); expect(s.hpo && s.shown === 'PED,Phenopacket', 'after a reload: ' + JSON.stringify(s));
+    const [file] = await Promise.all([page.waitForEvent('download'), page.locator('[data-gt-section="table"] [data-gt-export="savePed"]').click()]);
+    expect(/ped/i.test(file.suggestedFilename()), file.suggestedFilename());
+  });
+
   await b.close();
   console.log(failed ? failed + ' failed' : 'all passed');
   process.exit(failed ? 1 : 0);

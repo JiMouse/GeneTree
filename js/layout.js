@@ -34,6 +34,7 @@
 		var key = JSON.stringify([options, dataset.map(function (p) { return [p.name, p.sex, p.father, p.mother, p.noparents, p.yob, p.mztwin, p.dztwin, p.proband]; })]);
 		if (cache[key]) return cache[key];
 		var best = computeOne(dataset, options);
+		if (!best) throw new Error('loop');		// someone among his or her own ancestors
 		best.ghosts = {};
 		if (options.duplicate !== false) {
 			var byName = {};
@@ -61,6 +62,7 @@
 				cands.forEach(function (name) {
 					if (dups.indexOf(name) >= 0) return;
 					var r = computeOne(duplicated(dataset, dups.concat([name])), options);
+					if (!r) return;		// this one cannot be drawn twice
 					var cost = r.score + W_DUP * (dups.length + 1) + (line[name] ? 300 : 0);
 					var bestCost = (found ? found.cost : best.score + W_DUP * dups.length);
 					if (r.crossings < (found ? found.r : best).crossings && cost < bestCost) found = {name: name, r: r, cost: cost};
@@ -137,8 +139,18 @@
 		// a child below its parents, partners and siblings on the same generation (siblings: given up
 		// when a loop makes it impossible, e.g. an uncle married to his niece), then people without
 		// parents pulled down just above their children
-		var gen = generations(true) || generations(false);
-		function generations(siblings) {
+		// A parent and a child with a child together: on two generations, whatever the couple (the last call)
+		var above = {};		// ids -> everyone above them
+		function ancestorsOf(id) {
+			if (above[id]) return above[id];
+			var up = above[id] = {};
+			if (P[id].father) [P[id].father, P[id].mother].forEach(function (q) { up[q] = 1; Object.keys(ancestorsOf(q)).forEach(function (k) { up[k] = 1; }); });
+			return up;
+		}
+		function lineal(c) { return !!(ancestorsOf(c.f)[c.m] || ancestorsOf(c.m)[c.f]); }
+		var gen = generations(true) || generations(false) || generations(false, true);
+		if (!gen) return null;
+		function generations(siblings, apart) {
 			var gen = {}, n = ids.length, it, changed;
 			ids.forEach(function (id) { gen[id] = 0; });
 			function settle() {
@@ -157,6 +169,7 @@
 						if (gen[id] !== g || gen[o] !== g) { gen[id] = gen[o] = g; changed = true; }
 					});
 					couples.forEach(function (c) {
+						if (apart && lineal(c)) return;
 						var g = Math.max(gen[c.f], gen[c.m]);
 						if (gen[c.f] !== g || gen[c.m] !== g) { gen[c.f] = gen[c.m] = g; changed = true; }
 						if (siblings) {
@@ -177,6 +190,7 @@
 					var fixed = null, low = Infinity;
 					p.couples.forEach(function (c) {
 						var other = P[c.f === id ? c.m : c.f];
+						if (apart && lineal(c)) return;
 						if (other.father || otherHasParentPartner(other, id)) fixed = Math.max(fixed === null ? -Infinity : fixed, gen[other.id]);
 						c.children.forEach(function (k) { low = Math.min(low, gen[k] - 1); });
 					});
@@ -235,6 +249,8 @@
 				}
 				return line;
 			}
+			var trees = treeOrders(comp);
+			if (trees) return trees[0];
 			// one person with several partners (or a more tangled group): the first union on the left,
 			// the others on the right, in the order of their children
 			var center = comp.slice().sort(function (a, b) { return deg[b] - deg[a]; })[0];
@@ -245,6 +261,40 @@
 			return out;
 		}
 
+		// Both parents married again, one of them twice or more: a line from one end to the other, everyone else beside
+		// his or her partner. null for a simple line, a person with all the others as partners, or a loop of unions.
+		// All the orders, those where the fewest lines go over someone first
+		function treeOrders(comp) {
+			var near = {}, edges = 0;
+			comp.forEach(function (q) { near[q] = partnersOf(q); edges += near[q].length; });
+			if (edges / 2 !== comp.length - 1 || comp.some(function (q) { return near[q].length === comp.length - 1; }) || comp.every(function (q) { return near[q].length <= 2; })) return null;
+			var way = function (a, b, from) {		// the only way from a to b
+				if (a === b) return [a];
+				for (var i = 0; i < near[a].length; i++) {
+					var w = near[a][i] === from ? null : way(near[a][i], b, a);
+					if (w) return [a].concat(w);
+				}
+				return null;
+			};
+			var ends = comp.filter(function (q) { return near[q].length === 1; }), out = [];
+			ends.forEach(function (a, i) {
+				ends.slice(i + 1).forEach(function (b) {
+					[1, 0].forEach(function (after) {
+						var line = way(a, b, null), waiting = line.slice();
+						while (waiting.length) {
+							var q = waiting.shift();
+							var more = near[q].filter(function (x) { return line.indexOf(x) < 0; });
+							more.sort(function (x, y) { return (P[x].idx - P[y].idx) * (after ? 1 : -1); });
+							line.splice.apply(line, [line.indexOf(q) + after, 0].concat(more));
+							waiting = waiting.concat(more);
+						}
+						out.push({line: line, over: comp.reduce(function (n, q) { return n + near[q].reduce(function (m, x) { return m + Math.abs(line.indexOf(x) - line.indexOf(q)) - 1; }, 0); }, 0)});
+					});
+				});
+			});
+			return out.map(function (o, i) { o.i = i; return o; }).sort(function (a, b) { return a.over - b.over || a.i - b.i; }).slice(0, 60).map(function (o) { return o.line; });
+		}
+
 		// other orders of a block that is not a simple line (one person with 3 partners or more): each
 		// partner in turn on the left of the centre, the others on the right (a few dozen at most)
 		function alternatives(comp, line) {
@@ -252,7 +302,7 @@
 			var deg = {};
 			comp.forEach(function (q) { deg[q] = partnersOf(q).length; });
 			var center = comp.slice().sort(function (a, b) { return deg[b] - deg[a]; })[0];
-			if (deg[center] !== comp.length - 1) return null;   // only a person with all the others as partners
+			if (deg[center] !== comp.length - 1) return treeOrders(comp);   // not a person with all the others as partners
 			var others = comp.filter(function (q) { return q !== center; }), out = [];
 			permutations(others).slice(0, 120).forEach(function (perm) { out.push([perm[0], center].concat(perm.slice(1))); });
 			return out;
@@ -323,6 +373,19 @@
 			}
 			return (pos[c.f] + pos[c.m]) / 2;
 		}
+
+		// a parent and a child with a child together (two generations): the line comes from the side, and the line to
+		// the children leaves beside the younger one, away from the elder's other partners
+		function dropOf(c, pos) {
+			if (gen[c.f] === gen[c.m]) return coupleMid(c, pos);
+			return pos[youngerOf(c)] + sideOf(c) * 1.1;
+		}
+		function youngerOf(c) { return gen[c.f] > gen[c.m] ? c.f : c.m; }
+		function sideOf(c) {		// -1: the left
+			var up = youngerOf(c) === c.f ? c.m : c.f, line = P[up].block.members, others = partnersOf(up).map(function (q) { return line.indexOf(q); });
+			return others.length && avg(others) < line.indexOf(up) ? 1 : -1;
+		}
+		var apart = couples.filter(function (c) { return gen[c.f] !== gen[c.m]; });
 
 		function parentKey(b, pos) {
 			var ks = b.members.filter(function (m) { return P[m].father; }).map(function (m) { return coupleMid(parentCouple(P[m]), pos); });
@@ -453,6 +516,11 @@
 				});
 			});
 			layer.forEach(function (b) { s += W_SEX * sexScore(b.members); });
+			// a parent and a child with a child together: nobody on the side where their line comes down
+			apart.forEach(function (c) {
+				var low = youngerOf(c), side = sideOf(c);
+				if (pos[low] !== undefined) Object.keys(pos).forEach(function (m) { if ((pos[m] - pos[low]) * side > 1e-9) s += 3 * W_SIB; });
+			});
 			// a partner without parents in the drawing between someone and that person's siblings: the
 			// sibship is cut and the drawing spreads (worse than the woman on the left, not than birth order)
 			layer.forEach(function (b) {
@@ -536,7 +604,7 @@
 				b.members.forEach(function (m, k) { off[m] = k * o.partner; });
 				var ds = [], ws = [];
 				b.members.forEach(function (m) {   // under the parents
-					if (P[m].father) { ds.push(coupleMid(parentCouple(P[m]), X) - off[m]); ws.push(1); }
+					if (P[m].father) { ds.push(dropOf(parentCouple(P[m]), X) - off[m]); ws.push(1); }
 				});
 				b.members.forEach(function (m) {   // above the children
 					P[m].couples.forEach(function (c) {
@@ -557,7 +625,7 @@
 		var xmax = -Infinity;
 		ids.forEach(function (id) { X[id] -= xmin; xmax = Math.max(xmax, X[id]); });
 		var drop = {};
-		couples.forEach(function (c) { drop[c.key] = coupleMid(c, X); });
+		couples.forEach(function (c) { drop[c.key] = dropOf(c, X); });
 		var packs = packAll(), ncross = 0;
 		for (g = 0; g + 1 < ngen; g++) ncross += crossings(g, packs);
 		return {x: X, gen: gen, ngen: ngen, span: xmax, score: bestScore, crossings: ncross, drop: drop,

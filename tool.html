@@ -1127,6 +1127,13 @@
 					</button>
 
 					<div class="btnDivider"></div>
+					<!-- in the mode HPO: PED and Phenopacket here, BOADICEA and CanRisk in the menu (js/main_front.js) -->
+					<button type="button" class="btn btn-primary gt-hpo-only" data-gt-export="savePed">PED
+						<i class="fa fa-download"></i>
+					</button>
+					<button type="button" class="btn btn-primary gt-hpo-only" data-gt-export="exportPhenopacket">Phenopacket
+						<i class="fa fa-download"></i>
+					</button>
 					<button id="exportBOADICEA" class="btn btn-primary lang">BOADICEA
 						<i class="fa fa-download"></i>
 					</button>
@@ -1144,7 +1151,11 @@
 							<span class="caret"></span>
 						</button>
 						<div class="dropdown-menu" aria-labelledby="export"
-							style="width: 100% !important; min-width: 100%; max-width: 100%;padding:5px;background-color: #337ab7;">
+							style="padding:5px;background-color: #337ab7;">
+							<button type="button" class="btn btn-block gt-hpo-only" data-gt-export="exportBOADICEA"
+								style="color:#fff;background-color: #337ab7;">BOADICEA</button>
+							<button type="button" class="btn btn-block gt-hpo-only" data-gt-export="save_canrisk_fromHot"
+								style="color:#fff;background-color: #337ab7;">CanRisk</button>
 							<button id="export_file" class="btn btn-block lang"
 								style="color:#fff;background-color: #337ab7;">TSV</button>
 							<button id="savePed" class="btn btn-block lang"
@@ -1212,6 +1223,14 @@
 				</button>
 				<div class="btnDivider"></div>
 
+				<button type="button" class="btn btn-primary gt-hpo-only" data-gt-export="savePed">
+					<i class="fa fa-download"></i>
+					PED
+				</button>
+				<button type="button" class="btn btn-primary gt-hpo-only" data-gt-export="exportPhenopacket">
+					<i class="fa fa-download"></i>
+					Phenopacket
+				</button>
 				<button id="boadicea_download" class='btn btn-primary'>
 					<i class="fa fa-download"></i>
 					BOADICEA
