@@ -111,6 +111,9 @@
 			gradeObese: "obésité (IOTF)",
 			noWeight: "L'OMS ne donne pas de référence de poids après 10 ans : voir l'IMC",
 			noAge: "Saisir la date de naissance pour calculer les DS",
+			noSex: "Choisir le sexe : les DS, la courbe et la taille cible en dépendent.",
+			noSexAge: "Choisir le sexe et saisir la date de naissance pour calculer les DS",
+			noSexOnly: "Choisir le sexe pour calculer les DS",
 			ds: "ds",
 			back: "Retour",
 			yr: "ans",
@@ -222,6 +225,9 @@
 			gradeObese: "obesity (IOTF)",
 			noWeight: "WHO gives no weight reference after 10 years: see the BMI",
 			noAge: "Enter date of birth to compute SD scores",
+			noSex: "Choose the sex: the SD scores, the curve and the target height depend on it.",
+			noSexAge: "Choose the sex and enter the date of birth to compute SD scores",
+			noSexOnly: "Choose the sex to compute SD scores",
 			ds: "SD",
 			back: "Back",
 			yr: "yr",
@@ -246,7 +252,7 @@
 		return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
 	}
 	function reset() {
-		form = {sex: 'M', menarche: false, hcRef: 'nl'};		// the reference goes with the child: back to the default too
+		form = {sex: '', menarche: false, hcRef: 'nl'};		// the reference goes with the child: back to the default too
 		form.own = useOwn ? own : null;		// a file loaded stays: it is named at the top and in the letter
 		FIELDS.forEach(function (f) { form[f] = ''; });
 		form.dateConsult = today();
@@ -388,7 +394,7 @@
 	}
 	// what to do when the reference in use has no score at this age
 	function noScore(kind, r, otherwise) {
-		if (!form[kind] || r.ageDecimal == null || r[kind + 'SD'] != null) return '';
+		if (!form.sex || !form[kind] || r.ageDecimal == null || r[kind + 'SD'] != null) return '';
 		return GTBio.referenceFor(form, kind).own ? fillIn(T('ownMissing'), {range: ownRange(kind)}) : otherwise;
 	}
 
@@ -424,10 +430,13 @@
 			var b = el('button', 'bio-seg-btn' + (form.sex === s ? ' bio-on' : ''), T(s === 'M' ? 'male' : 'female'));
 			b.type = 'button'; b.id = 'bio_sex_' + s;
 			b.setAttribute('aria-pressed', form.sex === s ? 'true' : 'false');
-			b.addEventListener('click', function () { form.sex = s; build(); });
+			b.addEventListener('click', function () { form.sex = s; build(); document.getElementById('bio_sex_' + s).focus(); });
 			sexes.appendChild(b);
 		});
+		sexes.setAttribute('role', 'group'); sexes.setAttribute('aria-label', T('sex'));
 		left.appendChild(sexes);
+		// not chosen in advance: a girl was given the scores of a boy without a word
+		if (!form.sex) { var ns = el('div', 'bio-note bio-refnone', T('noSex')); ns.id = 'bio_nosex'; left.appendChild(ns); }
 		left.appendChild(field('dob', 'date'));
 		left.appendChild(field('dateConsult', 'date'));
 		var age = el('div', 'bio-note'); age.id = 'bio_age'; left.appendChild(age);
@@ -548,7 +557,10 @@
 		document.getElementById('bio_nohc').textContent = noScore('hc', r, T('noHC'));
 		document.getElementById('bio_noheight').textContent = noScore('height', r, '');
 		document.getElementById('bio_noweight').textContent = noScore('weight', r, T('noWeight'));
-		document.getElementById('bio_noage').style.display = r.ageDecimal ? 'none' : '';
+		var missing = document.getElementById('bio_noage');
+		missing.textContent = form.sex ? T('noAge') : T(r.ageDecimal == null ? 'noSexAge' : 'noSexOnly');
+		missing.style.display = r.ageDecimal && form.sex ? 'none' : '';
+		document.getElementById('bio_svg').style.display = form.sex ? '' : 'none';
 
 		var list = document.getElementById('bio_results');
 		list.innerHTML = '';
@@ -586,8 +598,8 @@
 	function drawChart(r) {
 		var svg = d3.select('#bio_svg');
 		svg.selectAll('*').remove();
-		var sex = form.sex === 'F' ? 'F' : 'M';
-		var ref = GTBio.referenceFor(form, chartType), table = ref[sex];
+		if (!form.sex) return;
+		var ref = GTBio.referenceFor(form, chartType), table = ref[form.sex];
 		if (!table || !table.length) return;
 		var value = {height: parseFloat(form.height) || null, weight: parseFloat(form.weight) || null,
 		             bmi: r.bmi, hc: parseFloat(form.hc) || null}[chartType];
