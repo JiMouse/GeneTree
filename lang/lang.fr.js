@@ -420,7 +420,7 @@ var lang = {
     ft_age:"{n} ans",
     ft_months:"{n} mois",
     ft_newborn:"moins d'un mois",
-    ft_deathAt:"décès à {age}",
+    ft_deathAt:"décès à {age}", ft_deathWhen:"décès {when}",
     ft_born:"né(e) le {date}",
     ft_bornIn:"né(e) en {year}",
     ft_inYear:"en {year}",

@@ -417,7 +417,7 @@ var lang = {
     ft_age:"{n} y",
     ft_months:"{n} months",
     ft_newborn:"under a month",
-    ft_deathAt:"died at {age}",
+    ft_deathAt:"died at {age}", ft_deathWhen:"death: {when}",
     ft_born:"born {date}",
     ft_bornIn:"born in {year}",
     ft_inYear:"in {year}",

@@ -376,7 +376,7 @@ same('Sa mere a eu un cancr du sein a 47ans. Elle a une soeure de 40 ans.', '+S�
 same('Sa mère a eu une annexectomie bilatérale prophylactique à 45 ans.', '~Mère: annexectomie bilatérale prophylactique (45 ans)');
 // D8: a miscarriage is an FCS row (child of the person, as the tool's button), not a comment
 same('Sa mère a fait deux fausses couches.', '+FCS / +FCS2');
-same('Elle a eu 3 grossesses : une fausse couche, un fils de 10 ans et une fille décédée à la naissance.', '+Conjoint(e) / +Fils: 10 ans / +Fille: décédé(e) / +FCS');
+same('Elle a eu 3 grossesses : une fausse couche, un fils de 10 ans et une fille décédée à la naissance.', '+Conjoint(e) / +Fils: 10 ans / +Fille: décédé(e) (à la naissance) / +FCS');
 same('Pas de fausse couche.', '');
 unit('FCS rows: children of both parents, sex unknown, option FCS, not added again', () => {
   const p = plan('Sa mère a fait deux fausses couches.'), f = row(p, 'FCS'), m = row(p, 'Mère'), d = row(p, 'Père');
@@ -814,7 +814,7 @@ same('Père décédé d\'un cancer du côlon à 81 ans, diabète chez la mère.'
 same('Patiente ayant eu un cancer du sein à 40 ans, cancer de l\'ovaire chez sa mère à 60 ans.',
   '~Index: cancer sein (40 ans) / ~Mère: cancer ovaire (60 ans)');
 same('Maladie de Raynaud chez sa mère. Neuropathie sensitive chez le père.',
-  '~Mère: Maladie de Raynaud / ~Père: Neuropathie sensitive');
+  '~Mère: maladie de Raynaud / ~Père: neuropathie sensitive');
 same('Il vit chez sa mère. Bilan normal chez le père. Pas de maladie connue chez les parents.',
   '');
 same('Mère asthmatique, père diabétique de type 2.',
@@ -1076,6 +1076,16 @@ unit('the year of a diagnosis as it is written, kept for the clinical history', 
   const r = planFamilyText(fr.D, parseFamilyText('Madame DURAND Anne, née le 12/04/1981, cancer du sein diagnostiqué en mars 2026.'), { L: fr.L, cancerKeys: fr.K, year: 2026, today: new Date('2026-11-11') }).rows[0];
   expect(String(r.Age1) === '44' && r.cancer_sein_diagnosis_year === '2026', JSON.stringify(r));
 });
+
+// general genetics, D69 to D74: what is said of someone by the one before, signs between brackets, a disease alone in a sentence
+same('Test présymptomatique de la maladie de Huntington. Son père est atteint (chorée depuis 5 ans, troubles cognitifs), son frère aussi.', '+Frère: maladie de Huntington / ~Père: maladie de Huntington, chorée, troubles cognitifs');
+same('Conseil génétique pour une myopathie facio-scapulo-humérale. Son père est atteint (diagnostic à 52 ans). Son frère, 40 ans, de même.', '+Frère: myopathie facio-scapulo-humérale, 40 ans / ~Père: myopathie facio-scapulo-humérale (52 ans)');
+same('Sa sœur va bien, son frère aussi.', '+Sœur / +Frère');
+same('Sa mère est décédée d\'un cancer du sein à 50 ans, sa sœur aussi.', '+Sœur / ~Mère: cancer sein (50 ans), décédé(e) (50 ans) ! sa sœur aussi [orphan]');
+same('Garçon de 5 mois. Amyotrophie spinale de type 1. Un frère de 3 ans, décédé à J12.', '~Index: homme, amyotrophie spinale de type 1, 5 mois / +Frère: décédé(e) (à J12)');
+same('Fille de 8 ans adressée pour petite taille. Syndrome de Turner exclu.', '~Index: 8 ans ! Syndrome de Turner exclu [orphan]');
+same('Sa mère est porteuse de la mutation R117H.', '~Mère: porteuse de la mutation R117H');
+same('Son frère a une dystrophie myotonique de type 2.', '+Frère: dystrophie myotonique de type 2');
 
 // the corpus of invented histories (free-text-corpus/, plan in PLAN.md): every text read as a clinician expects
 unit('free-text corpus: every text read as expected (free-text-corpus/run.js)', () => {

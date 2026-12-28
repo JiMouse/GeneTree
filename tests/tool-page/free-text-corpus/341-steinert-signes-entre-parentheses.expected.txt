@@ -1,0 +1,5 @@
+~Index: homme, GARNIER Paul, jumeau/jumelle monozygote, 41 ans
++Frère: maladie de Steinert, jumeau/jumelle monozygote
++Grand-Père mat
++Grand-Mère mat: trouble du rythme (58 ans), décédé(e) (58 ans)
+~Mère: maladie de Steinert, cataracte (40 ans), myotonie
