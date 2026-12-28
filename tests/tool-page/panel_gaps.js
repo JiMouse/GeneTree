@@ -172,7 +172,7 @@ const COLOURED = { conditions: [{ name: 'Breast cancer', age: 40, color: '#11223
     assert.match(colours.asthme, /^#[0-9A-F]{6}$/i);
     const fills = await page.evaluate(() => [...document.querySelectorAll('#pedigree .pienode')].map(e => e.style.fill));
     assert.ok(fills.includes('rgb(17, 34, 51)') && fills.includes('rgb(0, 170, 255)'), fills.join(' '));
-    const out = await page.evaluate(() => gtGenoTree.toDataset(FormatToPedigreeJS(JSON.parse(JSON.stringify(hot.getSourceData())), false), genoTreeEnv()).individuals.find(p => p.display_name === 'Claire').conditions.map(c => c.color));
+    const out = await page.evaluate(() => gtGenoTree.toDataset(FormatToDrawing(JSON.parse(JSON.stringify(hot.getSourceData())), false), genoTreeEnv()).individuals.find(p => p.display_name === 'Claire').conditions.map(c => c.color));
     assert.deepStrictEqual(out.slice(0, 2), ['#112233', '#00AAFF']);
     await done(t);
   });

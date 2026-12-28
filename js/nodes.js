@@ -1,6 +1,5 @@
 // GeneTree: the people of the drawing under the mouse (click, double-click, Ctrl+click to select several) and the
-// editor of a person (written for GeneTree; it replaces pedigreejs's widgets, whose icons shown on hover, popup and
-// line dragged between two people gave way to the floating menu, js/node-menu.js).
+// editor of a person. Adding and deleting people: the floating menu, js/node-menu.js.
 //
 //   gtNodes.add(opts, node)          the events of the people drawn (node: their d3 selection)
 //   gtNodes.editPerson(opts, d)      the editor of a person (d: node of the drawing), docked or floating

@@ -1,9 +1,9 @@
 // Editing a family on its list of people (GeneTree's tool.html, the pages of docs/): add parents, a partner,
 // a brother or sister, children, twins; delete a person with the branch that would be left hanging.
 //
-// No tree: pedigreejs's d3.hierarchy (ptree.roots) is no longer needed to edit. The list is the drawing's dataset
-// (pedigreejs's keys: name, sex, father, mother, mztwin, dztwin, proband...). Its "noparents" people may carry the
-// parents of their partner, given by pedigreejs to place them (FormatToPedigreeJS): those are not real parents, and
+// The list is the drawing's dataset
+// (keys: name, sex, father, mother, mztwin, dztwin, proband...). Its "noparents" people may carry the
+// parents of their partner, given to place them (FormatToDrawing): those are not real parents, and
 // every function here reads them as none. The people it adds have only real parents: a person without parents is
 // written top_level (the first generation) or noparents (married in), with no parents given.
 //
@@ -77,7 +77,7 @@
 		return Object.keys(A).some(function (n) { return B[n]; });
 	}
 
-	// a new id of twins (1..9, A), as pedigreejs gave them
+	// a new id of twins (1..9, A)
 	function twinId(ds, type) {
 		var ids = [1, 2, 3, 4, 5, 6, 7, 8, 9, 'A'];
 		ds.forEach(function (p) { if (p[type]) { var k = ids.indexOf(p[type]); if (k > -1) ids.splice(k, 1); } });
@@ -249,7 +249,7 @@
 		return [fa, mo];
 	}
 
-	// a partner, married in, and a son: a couple is drawn through a child (as pedigreejs and GenoTree do); without: true,
+	// a partner, married in, and a son: a couple is drawn through a child (as in GenoTree); without: true,
 	// a partner and no child
 	function addPartner(ds, name, without) {
 		var p = get(ds, name);

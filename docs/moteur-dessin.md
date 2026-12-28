@@ -1,52 +1,47 @@
-# Un seul moteur de dessin pour GeneTree (tool.html) et GenoTree
+# Le moteur de dessin de GeneTree
 
-But : pouvoir déplacer les individus dans GeneTree comme dans GenoTree, et retirer pedigreejs (`js/pedigree.js`, `js/pedcache.js`, `pedigree_util`, l'arbre `d3.tree()` à racine cachée).
+## Les modules
 
-## Où on en est
+| Module | Rôle |
+|---|---|
+| `js/main.js` | `FormatToDrawing` : les lignes du tableau deviennent les données du dessin ; `UpdateLevels` : les générations, les fondateurs et les conjoints venus d'ailleurs |
+| `js/layout.js` | La place de chacun : générations, ordre dans chaque génération, peu de croisements, copies de Bennett |
+| `js/relationship-geometry.js` | Les traits (couples, rails, enfants, jumeaux, « sans enfant »), calculés à partir des positions des personnes |
+| `js/pedigree.js` | `ptree.build` : symboles, textes, format A4, légende |
+| `js/family.js` | Ajouter ou supprimer des personnes, sur la liste seule (ni jQuery ni d3) |
+| `js/nodes.js`, `js/node-menu.js`, `js/person-form.js` | Clic, menu flottant et fiche d'une personne |
+| `js/history.js`, `js/toolbar.js`, `js/zoom.js` | Annuler et rétablir, boutons, déplacement et zoom du dessin |
+| `js/export.js`, `js/canrisk_file.js` | Image, SVG, impression ; fichier CanRisk |
 
-| | GeneTree (tool.html) | GenoTree | Commun |
-|---|---|---|---|
-| Positions automatiques (générations, ordre, peu de croisements, doublons de Bennett) | `js/layout.js` | `js/layout.js` (via `layoutEngine.js`) | oui, depuis décembre |
-| Traits (couples, rails, enfants, jumeaux, « sans enfant ») | pedigreejs (`ptree.build`, liens de `d3.hierarchy`) | `relationship-geometry.js` | **non** |
-| Positions déplacées à la main | impossibles | décalages `{dx, dy}` par personne (`_positions`) | non |
-| Symboles, textes sous les symboles, A4, impression, légende | `js/pedigree.js` | React (`PedigreeCanvas.jsx`) | non (et ce n'est pas nécessaire) |
+## Les données
 
-Les symboles et les textes peuvent rester propres à chaque outil. Pour déplacer un individu, il faut que **les traits soient calculés à partir des positions des personnes**, et non à partir de l'arbre de pedigreejs.
+- Une entrée par personne : `name` (l'Id.), `display_name`, `sex`, `father`, `mother`, `status`, `age`, `yob`, `top_level`, `noparents`, `mztwin`, `dztwin`, `proband`, et `<maladie>_diagnosis_age`.
+- Un conjoint venu d'ailleurs (`noparents`) reçoit les parents de son partenaire, pour être placé seulement : ils ne comptent jamais comme les siens (`family.realParents`).
+- Les personnes ajoutées par le dessin n'ont que leurs vrais parents.
+- Le dessin a un nœud par personne et un nœud caché par couple avec enfants (`flat_nodes`), sans arbre.
 
-## Étapes
+## Déplacer
 
-1. **Traits communs.**
-   - a. `js/relationship-geometry.js` : la géométrie des traits de GenoTree devient un module partagé, comme `js/layout.js`. GenoTree l'importe sans changement (tests `test:layout`, 42/42 familles). **Fait.**
-   - b. GeneTree dessine ses traits avec ce module, à partir des positions de ses personnes (`draw_lines` dans `js/pedigree.js`). **Fait.** Galerie `tests/tool-page/layout.js` : 42/42 sans régression ; 26 des 42 dessins identiques au pixel près, les autres changent par les choix ci-dessous.
-   - c. GeneTree place ses personnes avec `js/layout.js` seul : `d3.tree()` et `adjust_coords` ne servent plus (ils restent pour l'option `layout: 'tree'`, retirés à l'étape 4). L'arbre `d3.hierarchy` de pedigreejs reste construit, parce que les fonctions d'édition (ajouter des parents, un conjoint, supprimer) le parcourent encore : il disparaîtra à l'étape 3. Les éléments du dessin gardent la même forme (`d.data`, `d.x`, `d.y`). **Fait** : les 42 dessins identiques au pixel près à l'étape 1b.
-2. **Déplacer.** **Fait.** On glisse un individu sur le dessin, ou plusieurs choisis par Ctrl+clic ; les traits suivent pendant le glissement. Le décalage est la clé `Position` de la ligne, `"dx,dy"` en tailles de symbole depuis la place calculée : il est gardé dans le tableau (colonne cachée) et le fichier, appliqué à l'écran comme en Format A4, et lu par GenoTree comme ses décalages (`_positions`, 36 px par symbole), dans les deux sens. Un glissement = une étape d'Annuler. Le bouton « Réorganiser » (icône grille, à côté de Centrer) n'apparaît que si quelqu'un a été déplacé et remet tout le monde à sa place. Un clic sans mouvement ouvre toujours le menu ; un glissement sur le fond déplace tout le dessin. Tests : `tests/tool-page/move.js`, `genotree_link.js` test 5.
-3. **Éditer sans l'arbre.** **Fait.** Le dessin ne construit plus l'arbre `d3.hierarchy` de pedigreejs (`buildTree`, racine cachée) : un nœud par personne et un nœud caché par couple avec enfants (`flat_nodes`). Les fonctions d'édition sont dans `js/family.js` (sans jQuery ni d3, testé sans navigateur) : ajouter les parents, un conjoint (et un fils, comme avant et comme GenoTree), un frère ou une sœur, des enfants, des jumeaux. Les parents qu'attribuait pedigreejs à un conjoint (`noparents`) ne comptent pas comme ses parents ; les personnes ajoutées n'ont que leurs vrais parents. **Supprimer** depuis le dessin suit maintenant la règle du tableau (`js/hotTable.js`) : le cas index et ses ascendants refusés ; avec la personne, ses descendants et les conjoints sans parents qui n'ont plus d'enfant, après « Continuer » (la même fenêtre que le tableau). `pedcache` (annuler/rétablir) et `io` travaillaient déjà sur la liste. Tests : `tests/tool-page/family_edit.js` (7 sans navigateur, 3 dans l'outil).
-4. **Retirer** le code de pedigreejs devenu inutile. **Fait** (PR à part, facile à annuler). `js/pedigree.js` passe de 2 379 à 1 443 lignes : plus d'arbre (`buildTree`, `d3.hierarchy`, `d3.tree()`, `adjust_coords`, `ptree.roots`, l'option `layout: 'tree'`), plus d'ancienne édition (`addchild`, `addsibling`, `addparents`, `addpartner`, `delete_node_dataset`), ni les fonctions qui ne servaient qu'à elles (frères et sœurs, jumeaux, ancêtres, chevauchements, niveaux des rails remplacés par `relationship-geometry.js`). Les 44 dessins de la galerie sont identiques à l'octet près à l'étape 3.
+- On glisse une personne, ou plusieurs choisies par Ctrl+clic ; les traits suivent pendant le glissement.
+- Le décalage est la clé `Position` de la ligne, `"dx,dy"` en tailles de symbole depuis la place calculée. Il est gardé dans le tableau (colonne cachée) et le fichier, à l'écran comme en format A4.
+- Un glissement est une étape d'Annuler. « Réorganiser » remet tout le monde à sa place.
 
-5. **Remplacer ce qui reste de pedigreejs.** Mesuré le 20/12/2026 contre pedigreejs (août 2020 ; version actuelle pour les fichiers déplacés depuis), en lignes de code identiques : `pedigree_form.js` 95 %, `undo_redo_refresh.js` 87 %, `pedcache.js` 86 % (ce fichier n'était même plus chargé : `undo_redo_refresh.js` en contenait une seconde copie), `io.js` 69 %, `widgets.js` 49 %, `pedigree.js` 46 %, `canrisk_file.js` 44 %, `zoom.js` 24 %. Par morceaux, une PR chacun :
-   - a. **Historique et boutons.** **Fait.** `js/history.js` (`gtHistory` : annuler, rétablir, la vue du dessin) et `js/toolbar.js` (`gtToolbar`), écrits pour GeneTree, remplacent `pedcache` et `pbuttons` ; `js/pedcache.js` et `js/undo_redo_refresh.js` retirés. Différences : une modification après « Annuler » efface ce que « Rétablir » aurait rendu (avant, d'anciens états revenaient) ; au-delà de 25 états, les plus anciens partent (avant, un tampon circulaire) ; le plein écran par l'API standard ; la clé `keep_proband_on_reset` et les familles par défaut « extended » (sans bouton pour les choisir) retirées. Comme avant, « Réinitialiser » vide le sessionStorage de l'onglet. Tests : `tests/tool-page/history.js`.
-   - b. **Fiche et zoom.** **Fait.** `js/person-form.js` (`personForm`) enregistre l'éditeur d'une personne (`js/widgets.js`) ; `js/zoom.js` réécrit (`gtZoom` : `init`, `fit`, `zoomBy`, `fitsInView`, `setTransform`, `userMoved`) ; `js/pedigree_form.js` retiré, avec le formulaire de CanRisk qu'il gérait et que GeneTree n'a pas (tests génétiques, fréquences de mutations, « Ashkénaze », âge approché, changement d'index). La synchronisation des jumeaux passe dans `js/family.js` (`syncTwins`). Différences : enregistrer une personne ne retire plus l'origine ashkénaze de toute la famille (lue d'un fichier CanRisk, elle était effacée à chaque enregistrement) ni l'âge approché (`approx_diagnosis_age`) ; le sélecteur « tous les tests génétiques » ne réagit plus deux fois. Tests : `tests/tool-page/person_form.js`.
-   - c. **Personnes du dessin et exports.** **Fait.** `js/nodes.js` (`gtNodes` : clic, double-clic, Ctrl+clic, éditeur d'une personne) remplace `js/widgets.js` ; `js/export.js` (`gtExport` : image JPEG, fichier SVG, impression A4, enregistrement d'un fichier) remplace `js/io.js` et `utils`. Retirés car jamais visibles : les icônes au survol, leur fenêtre de choix du sexe et le trait à tirer entre deux personnes (le menu flottant les a remplacés ; les pages sans menu ne dessinent pas ou n'éditent pas). Retirés car jamais appelés : la lecture BOADICEA v2/v4 et PED de pedigreejs (GeneTree a les siennes, `js/main.js`, `js/main_front.js`), `io.save`, les PRS, l'ancienne copie SVG. L'image passe toujours par le canvas : le chemin Internet Explorer / Edge ancien (canvg) est retiré, et `package/vendor/canvg` supprimé ensuite. La lecture d'un fichier CanRisk n'appelle plus `process_ped` de pedigreejs : ce qu'il ajoutait (parents prêtés, `top_level`, `level`) était aussitôt ignoré par `FormatToTable`. Les 44 SVG de la galerie : seuls disparaissent les `<rect/>` vides que pedigreejs ajoutait aux nœuds cachés.
-   - d. **Symboles, textes et CanRisk.** **Fait.** Dans `js/pedigree.js`, réécrits : les options par défaut, le cadre et la vue, les symboles (formes, contour, parts de couleur des maladies, crochets d'adoption, trait de décès), les lignes sous le nom (âge, année, maladies), la flèche du cas index, la validation (mêmes messages), l'espace d'un dessin d'écran, l'ordre des fondateurs, `rebuild` et `copy_dataset` ; `pedigree_util` retiré (`family.isProband`, `family.probandIndex`, `family.get`, `family.idx` à la place) ; `ptree.unconnected` (un simple avertissement dans la console) retiré. `js/canrisk_file.js` : lecture et écriture du fichier CanRisk réécrites ; le sélecteur « tous les gènes » (`js/indexWidgets.js`) aussi. Vérifié : les 44 dessins de la galerie et 5 dessins de toutes les variantes de symboles identiques au pixel près ; la lecture et l'écriture CanRisk (versions 1 à 4, tabulations ou espaces, anonyme ou non, femme ou homme index, exclus, erreurs) identiques à l'octet près sur 58 cas. Un seul changement voulu : les enfants d'un père exclu du calcul sont écrits sans parents (avant, l'identifiant du père, absent du fichier, restait). Aucune suite d'au moins 3 lignes de `pedigree.js` ni de `canrisk_file.js` n'est plus identique à pedigreejs.
-   - e. **Tableau → dessin et BOADICEA.** **Fait.** Dans `js/main.js`, réécrits : `UpdateLevels` (les générations, les fondateurs et les conjoints venus d'ailleurs, adaptés de `io.js` de pedigreejs), la lecture du fichier BOADICEA (`Formatboadicea`) et les colonnes des tests génétiques et des récepteurs de son export. Vérifié : `UpdateLevels` identique à l'ancien sur 1 877 familles (les 120 des fixtures et du corpus de texte libre, et chacune privée d'une ligne, erreurs comprises) ; lecture et export BOADICEA identiques à l'octet près sur 178 cas, en français et en anglais. `css/pedigreejs.css` devient `css/drawing.css`.
+## Supprimer
 
-Bilan (20/12/2026) : comparé à pedigreejs (août 2020 et version actuelle), aucun fichier JS de GeneTree n'a plus de suite d'au moins 3 lignes identique, hormis deux idiomes génériques de 4 lignes (options d'une fenêtre jQuery UI dans `js/main_front.js`, téléchargement d'un fichier dans `js/phenotype-ui.js`). Le format de données de pedigreejs (clés `name`, `father`, `mother`, `noparents`, `top_level`...) reste celui du dessin, et pedigreejs reste cité dans le README et la page « À propos ».
+La règle est celle du tableau (`js/hotTable.js`) : le cas index et ses ascendants sont refusés. Avec la personne partent ses descendants et les conjoints sans parents qui n'ont plus d'enfant, après « Continuer ».
 
-Ce qui restait de pedigreejs après l'étape 4, et servait encore : `ptree.build` (symboles, textes, A4, impression, légende), `pedcache` (annuler/rétablir), `io` (images, fichiers), `widgets` et `pedigree_form` (boutons et fiche), et dans `pedigree_util` quelques fonctions de lecture de la liste (`getIdxByName`, `getNodeByName`, `getProbandIndex`, `getDepth`...). Ils travaillent sur la liste des personnes, sans arbre : les remplacer n'apporterait rien au dessin.
+## Choix de dessin (20/12/2026)
 
-## Différences entre les traits des deux outils
+| | Retenu |
+|---|---|
+| Trait de couple qui passe sur un symbole placé entre les conjoints | contourne le symbole par le haut, un peu relevé pour ne jamais se poser sur le trait d'un autre couple |
+| Enfant adopté dans la famille | trait en pointillés |
+| Divorce | deux barres au milieu du trait |
+| Deux rails à la même hauteur qui se chevauchent | seules les familles qui se chevauchent sont décalées |
+| Enfant unique presque sous le couple | trait droit, sans décrochement |
+| Jumeaux | V partant du rail ; barre des jumeaux monozygotes aux 2/3 du V |
+| Couple sans enfant (« SansEnfant ») | trait court sous le couple, barre de la largeur d'un symbole |
 
-Tranché le 20/12/2026, appliqué dans le module commun (donc aux deux outils) :
+## Tests
 
-| | Avant dans GeneTree | Avant dans GenoTree | Retenu |
-|---|---|---|---|
-| Trait de couple qui passe sur un symbole placé entre les conjoints | contourne le symbole par le haut | trait droit | contourner (et tout le trait un peu relevé, pour ne jamais se poser sur le trait d'un autre couple) |
-| Enfant adopté (adopté dans la famille) | trait vers l'enfant en pointillés | trait plein | pointillés |
-| Divorce | deux barres aux 2/3 du trait | deux barres au milieu | au milieu |
-| Deux rails à la même hauteur qui se chevauchent | toutes les familles de la génération décalées | seules les familles qui se chevauchent | GenoTree |
-| Enfant unique presque sous le couple | trait droit, sans petit décrochement | décrochement | trait droit |
-
-| Jumeaux | V partant du rail | petit trait vertical, puis V | V partant du rail ; la barre des jumeaux monozygotes aux 2/3 du V (au-dessous d'un rail voisin décalé) |
-| Couple sans enfant (« SansEnfant ») | trait court sous le couple, barre de la largeur d'un symbole | trait jusqu'à la génération suivante | trait court de GeneTree |
-
-Conséquence dans GenoTree (`test-layout-baseline.json`) : famille 05, plus de trait superposé ni de trait à travers un symbole (contournement) ; famille 20 sans copies, 8 croisements au lieu de 7 (le V des jumeaux part d'un rail placé au-dessus d'un autre rail décalé et le croise ; le trait vertical d'avant s'arrêtait juste sur ce rail).
+`tests/tool-page/` : `layout.js` (galerie), `layout_engine.js`, `move.js`, `family_edit.js`, `history.js`, `person_form.js`, `merge.js`.

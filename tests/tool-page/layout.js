@@ -8,7 +8,7 @@
 // A family fails when one of its defects is worse than in the baseline. The target (fixtures/layout/index.json,
 // target_crossings) is what a good layout should reach: it is reported, not enforced, until the layout meets it.
 //
-// The measure reads the SVG only through extract() below, written for the current drawing (pedigreejs: one <g> per
+// The measure reads the SVG only through extract() below, written for the current drawing (one <g> per
 // person, one <path> per couple and per link to a child). A new layout engine needs only its own extract().
 const fs = require('fs');
 const path = require('path');
@@ -77,7 +77,7 @@ function extract() {
     else if (d.source && d.target && d.source.data && d.source.data.mother && d.source.data.father)
       paths.push({ kind: 'child', couple: [d.source.data.father.name, d.source.data.mother.name], members: [d.target.data.name], d: p.getAttribute('d') });
   });
-  // pedigreejs gives a partner without parents the parents of their partner (noparents: true) to place them: not real parents
+  // UpdateLevels gives a partner without parents the parents of their partner (noparents: true) to place them: not real parents
   const dataset = opts.dataset.map(p => ({ id: p.name, sex: p.sex, father: (!p.noparents && p.father) || null, mother: (!p.noparents && p.mother) || null, yob: p.yob ? +p.yob : null,
     twin: p.mztwin ? 'mz' : (p.dztwin ? 'dz' : null) }));
   return { persons, labels, paths, dataset };

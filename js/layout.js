@@ -1,9 +1,9 @@
-// Layered layout of a pedigree (Sugiyama-style), replacing the positions given by d3.tree().
+// Layered layout of a pedigree (Sugiyama-style).
 //
 //   pedigree_layout.compute(dataset, options) -> {x: {name: units}, gen: {name: generation}, ngen, span, score}
 //
-// dataset: the pedigreejs dataset (name, sex, father, mother, yob, noparents, mztwin, dztwin, proband).
-// A partner with noparents has been given the parents of their partner by pedigreejs: not real parents.
+// dataset: the data of the drawing (name, sex, father, mother, yob, noparents, mztwin, dztwin, proband).
+// A partner with noparents has been given the parents of their partner by UpdateLevels (js/main.js): not real parents.
 //
 // 1. Generations: a child one generation below its parents, partners on the same generation, people
 //    without parents placed just above their children.

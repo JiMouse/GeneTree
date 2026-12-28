@@ -52,7 +52,7 @@
       .replace(/'/g, '&#39;');
   }
 
-  // Clean label for Vanilla Disease1..3 columns & pedigreejs legend
+  // Clean label for Vanilla Disease1..3 columns & the drawing's legend
   function sanitizeVanillaLabel(name) {
     return String(name || '')
       .replace(/'/g, '’')

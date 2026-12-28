@@ -68,10 +68,10 @@ function JSONToPEDConvertor(JSONData, toKeep) {
     }   
 }
 
-function FormatToPedigreeJS(JSONData, UpdateLevel=true) {
+function FormatToDrawing(JSONData, UpdateLevel=true) {
     var obj = typeof JSONData != 'object' ? JSON.parse(JSONData) : JSONData
 
-    // Update key and format JSON for pedigreeJS
+    // Update key and format the rows for the drawing
     var new_key = ['famid','display_name','name','father','mother','sex', 'affected', 'status','yob','age'],
         old_key  = ['FamID','Name','IndivID','FathID','MothID','Sex', 'Affected', 'Deceased','Yob', 'Age'];
 
@@ -89,13 +89,13 @@ function FormatToPedigreeJS(JSONData, UpdateLevel=true) {
 
         // adjust position of mother and father to avoid crossing branches
         //get index of mother and father of person 1, or of the index case when nobody has this number (a CanRisk file)
-        let at = getRowPedigreeJS(obj, 1);
+        let at = getRowByName(obj, 1);
         if(at === undefined) at = getIndexRow(obj);
         let person = obj[at === undefined ? 0 : at] || {},
             fatherID = person.father,
             motherID = person.mother,
-            fatherIndex = getRowPedigreeJS(obj, fatherID),
-            motherIndex = getRowPedigreeJS(obj, motherID);
+            fatherIndex = getRowByName(obj, fatherID),
+            motherIndex = getRowByName(obj, motherID);
         
         //move rows with the lower index
         if(Math.abs(fatherIndex-motherIndex)>1) {
@@ -121,7 +121,7 @@ function isNoChildrenOption(value) {
         || (typeof lang !== 'undefined' && lang.no_children && v === String(lang.no_children).toLowerCase()));
 }
 
-// pedigreejs dataset: a "SansEnfant" row must have both parents and no child of its own; when the
+// data of the drawing: a "SansEnfant" row must have both parents and no child of its own; when the
 // couple has children after all, or two such rows, the bar is not drawn (or drawn once)
 function checkNoChildren(obj) {
     if (!obj.some(function (p) { return p.no_children; })) return obj;
@@ -140,7 +140,7 @@ function checkNoChildren(obj) {
     });
 }
 
-// pedigreejs dataset without the "SansEnfant" rows, nor the partners tied to the family only by
+// data of the drawing without the "SansEnfant" rows, nor the partners tied to the family only by
 // one of them (a founder with no other child): for the clinical history and the exports
 function withoutNoChildren(dataset) {
     if (!dataset || !dataset.some(function (p) { return p.no_children; })) return dataset;
@@ -233,16 +233,16 @@ function UpdateNullKey(o,i) {
 
 }
 
-// The generations of the family for the drawing (the format the drawing reads, after FormatToPedigreeJS):
+// The generations of the family for the drawing (the format the drawing reads, after FormatToDrawing):
 //  - level: how many generations of ancestors a person has above him/her, the two parents of a couple on the
 //    same level (the higher one), counted twice over the family so that a level found late reaches the founders;
 //  - a person without a mother (rank 1, see motherRank) is a founder (top_level) on the highest level; otherwise
 //    a partner married in (noparents), who is given for the drawing the parents of his/her partner, or failing
 //    that those of a couple of the generation above (the last one found);
 //  - top_level is taken off the people who have a mother.
-// Written for GeneTree (it replaces code adapted from pedigreejs's io.js); the people are found by name with ==.
+// The people are found by name with ==.
 function UpdateLevels(obj) {
-    var rowOf = function (name) { return getRowPedigreeJS(obj, name); };
+    var rowOf = function (name) { return getRowByName(obj, name); };
 
     // raise the level of the two parents of the person at row r to at least level + 1, and so on up the family
     function raiseParents(r, level) {
@@ -611,7 +611,7 @@ function genoTreeEnv() {
 }
 
 function ExportGenoTree(rows, identifier) {
-    var people = FormatToPedigreeJS(JSON.parse(JSON.stringify(rows)), false);
+    var people = FormatToDrawing(JSON.parse(JSON.stringify(rows)), false);
     var data = gtGenoTree.toDataset(people, genoTreeEnv());
     var a = document.createElement("a");
     a.href = 'data:application/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(data, null, 1));
@@ -1655,7 +1655,7 @@ function storyFamily(dataset, F) {
     return rest;
 }
 function storyOfTable() {
-    return buildStoryText(storyEscaped(storyFamily(FormatToPedigreeJS(JSON.parse(JSON.stringify(hot.getSourceData()))))));
+    return buildStoryText(storyEscaped(storyFamily(FormatToDrawing(JSON.parse(JSON.stringify(hot.getSourceData()))))));
 }
 var storyWritten = null;    // the text as GeneTree wrote it, before what the user typed in it
 function loadStory(){
@@ -1711,7 +1711,7 @@ function textOption(opt,textOption1, textOption2,prefixe,suffixe) {
     }
 }
 
-function getRowPedigreeJS(obj, id) {
+function getRowByName(obj, id) {
     for (var j = 0; j < obj.length; j++) {
         if (obj[j].name == id) {
             return j;

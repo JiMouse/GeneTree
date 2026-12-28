@@ -1,5 +1,5 @@
 // GeneTree: saving the person editor of the drawing (js/nodes.js, #person_details) into the family.
-// Written for GeneTree (it replaces pedigreejs's pedigree_form). Each change of a field saves the whole editor:
+// Each change of a field saves the whole editor:
 // one step of Undo.
 //
 //   personForm.read(person, $form)   the person (an object of the family) updated from the fields of the editor

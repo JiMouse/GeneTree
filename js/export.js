@@ -1,5 +1,4 @@
 // GeneTree: the drawing exported (JPEG picture, SVG file, print on an A4 page) and files saved.
-// Written for GeneTree (it replaces pedigreejs's io and utils).
 //
 //   gtExport.add(opts)                      the buttons: picture, SVG, print, BOADICEA file
 //   gtExport.exportSvg(opts)                a copy of the drawing for the picture and the SVG file

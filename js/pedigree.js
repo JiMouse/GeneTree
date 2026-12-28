@@ -1,5 +1,5 @@
-// GeneTree's drawing of a family: symbols, texts, lines, Format A4, print legend. It started from pedigreejs
-// (CCGE-BOADICEA, GPL-3.0); what remained of it was written again for GeneTree (docs/moteur-dessin.md, step 5d).
+// GeneTree's drawing of a family: symbols, texts, lines, Format A4, print legend. See
+// docs/moteur-dessin.md.
 (function(ptree, $) {
 	ptree.legends = {};		// legend of each drawing, for the print (see print_legend)
 	ptree.build = function(options) {
@@ -215,7 +215,7 @@
 
 		// lines between people (couples, lines to the children, twins, "no children"): the geometry shared with
 		// GenoTree (js/relationship-geometry.js), from the positions of the people drawn. One path per couple and one
-		// per child, bound to the nodes as pedigreejs bound them ({mother, father}, {source, target}).
+		// per child, bound to the nodes ({mother, father}, {source, target}).
 		draw_lines(opts, ped, flattenNodes);
 		if(opts.edit && !opts.preview && !opts.measure_only)
 			add_move(opts, ped, node, flattenNodes);
@@ -870,8 +870,8 @@
 			}));
 	}
 
-	// The nodes of the drawing without pedigreejs's tree: {data: the person, x, y, depth} for each person, and for each
-	// couple with children {data: {name, hidden: true, father, mother}} (the parents given by pedigreejs to a partner,
+	// The nodes of the drawing: {data: the person, x, y, depth} for each person, and for each
+	// couple with children {data: {name, hidden: true, father, mother}} (the parents given to a partner,
 	// noparents, are not a couple of the family)
 	function flat_nodes(dataset) {
 		var byName = {}, out = [], seen = {};
@@ -925,7 +925,7 @@
 			levelStep: S*0.35,
 			// half way between the generations (lower with the names under the symbols, Format A4)
 			railY: function(f) { return f.midY + (f.kidY - f.midY) * sibship_at(opts); },
-			// partners related, or of two generations (as pedigreejs drew them: a double line)
+			// partners related, or of two generations (a double line)
 			consanguineous: function(a, b) {
 				if(byName[a].depth !== byName[b].depth) return true;
 				return family.consanguineous(opts.dataset, a, b) || marked_consanguineous(opts.dataset, a, b);

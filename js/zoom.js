@@ -1,4 +1,4 @@
-// GeneTree: moving and zooming the drawing (written for GeneTree; it replaces pedigreejs's pzoom).
+// GeneTree: moving and zooming the drawing.
 //
 //   gtZoom.init(opts, svg)               the drawing can be dragged, and zoomed with Ctrl (Cmd) + wheel or a pinch;
 //                                        it opens where it was left (js/history.js, view)
