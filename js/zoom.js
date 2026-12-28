@@ -63,7 +63,9 @@
 
 	function moved(opts) {
 		var e = d3.event, t = e.transform, k = t.k || 1;
-		if(e.sourceEvent) gtZoom.userMoved = true;
+		// the wheel, a drag, a pinch, a double-click: not a move made by the page while a click is dealt with (d3 gives it that
+		// click as its source), such as the drawing shifted when the editor opens: the family was never fitted again after it
+		if(e.sourceEvent && /^(?:wheel|mousemove|touch|pointer|dblclick)/.test(e.sourceEvent.type)) gtZoom.userMoved = true;
 		gtHistory.saveView(opts, t.x, t.y, k);		// kept also when back to 1
 		d3.select('#' + opts.targetDiv).select('.diagram').attr('transform', 'translate(' + t.x + ',' + t.y + ') scale(' + k + ')');
 		if(window.NodeMenu) NodeMenu.reposition();		// the floating menu follows its person

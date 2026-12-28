@@ -1612,6 +1612,8 @@ function storyChild(p) { return storyYounger(p, 15); }
 // présente pas de pathologie cancéreuse" would say the contrary
 function storyCancerUnsure(p) { return /cancer ?: ne sait pas|cancer: does not know|cancer ?: sans réponse|cancer: not answered|cancer, type non précisé|cancer, type not given/i.test(p.comment || ''); }
 function storyChildrenUnsure(p) { return /enfants ?: sans réponse|children: not answered/i.test(p.comment || ''); }
+// "(mort subite)" in the comment of someone deceased: "ne présentait pas de pathologie notable" is not written before it
+function storySudden(p) { return p.hasOwnProperty('status') && /mort subite|sudden (?:cardiac |unexplained )?death/i.test(p.comment || ''); }
 // a twin of the person among the brothers and sisters: 'mztwin', 'dztwin' or ''
 function storyTwin(p, q) { return ['mztwin', 'dztwin'].filter(function (t) { return p[t] && String(p[t]) === String(q[t]); })[0] || ''; }
 // the ongoing pregnancies ("Grossesse" in the Option column), those kept by the test: [{term: '12'}], from "12 SA" in the comment
@@ -1632,8 +1634,29 @@ function storyDiagnosisAges(ages) {
     return out;
 }
 
+// The family of the clinical history: without the "SansEnfant" rows, but with the partners of the index case, also those
+// without a child. On the index case, what the other rows no longer say: `partners` (their Ids.) and `related`, the
+// couples who are related, in the tree or by the box "Consanguins": {parents: kin, <Id. of a partner>: kin}
+function storyFamily(dataset, F) {
+    F = F || family;
+    var rest = withoutNoChildren(dataset), at = getIndexRow(dataset), index = dataset[at === undefined ? 0 : at];
+    if (!index) return rest;
+    var kin = function (a, b) {
+        var p = F.get(dataset, a), q = F.get(dataset, b), says = function (x, o) { return x && x.consanguineous && x.consanguineous !== true && [].concat(x.consanguineous).map(String).indexOf(String(o)) >= 0; };
+        if (!p || !q) return null;
+        var r = F.relation(dataset, a, b);
+        if (r) return {up: Math.min(r.up, r.down), down: Math.max(r.up, r.down), full: r.full, elder: r.up <= r.down ? p.sex : q.sex};
+        return says(p, b) || says(q, a) ? {} : null;
+    };
+    var parents = F.realParents(dataset, index), partners = F.partnersOf(dataset, index.name), related = {}, k;
+    if (parents && (k = kin(parents[0], parents[1]))) related.parents = k;
+    partners.forEach(function (n) { if ((k = kin(index.name, n))) related[n] = k; });
+    rest = rest.map(function (p) { return p.name === index.name ? Object.assign({}, p, {partners: partners, related: related}) : p; });
+    partners.forEach(function (n) { if (!F.get(rest, n)) rest.push(Object.assign({}, F.get(dataset, n), {noparents: true})); });
+    return rest;
+}
 function storyOfTable() {
-    return buildStoryText(storyEscaped(withoutNoChildren(FormatToPedigreeJS(JSON.parse(JSON.stringify(hot.getSourceData()))))));
+    return buildStoryText(storyEscaped(storyFamily(FormatToPedigreeJS(JSON.parse(JSON.stringify(hot.getSourceData()))))));
 }
 var storyWritten = null;    // the text as GeneTree wrote it, before what the user typed in it
 function loadStory(){
@@ -1732,9 +1755,18 @@ function storyDiagnosisYear(p, disease, age) {
 
 // The mode of the diseases (the boxes Onco / HPO above the table): without a disease, "pas de pathologie cancéreuse"
 // in the mode Onco (also on the pages without the boxes), "pas de pathologie notable" otherwise
-function storyOnco() {
+// The family itself says it too: diseases, and no cancer among them ("maladie de Huntington"), is not a cancer consultation
+function storyOnco(obj) {
     var box = document.getElementById('myCheckOnco');
-    return !box || box.checked !== false;
+    if (box && box.checked === false) return false;
+    if (!box || !Array.isArray(obj)) return true;
+    var ill = false, cancer = false;
+    obj.forEach(function (p) {
+        storyDiseases(p).forEach(function (k) { ill = true; if (STORY_CANCER.test(k) || /^(?:cancer_|polypes?|polyps)/i.test(k)) cancer = true; });
+        if (p.letter) ill = true;
+        if (/cancer|carcinom|BRCA|PALB2|MLH1|MSH[26]|PMS2/i.test(p.comment || '') || storyGenes(p, true).pos.concat(storyGenes(p, true).neg).length) cancer = true;
+    });
+    return cancer || !ill;
 }
 // The disease a deceased person died of: the one the free text says ("décédé d'un cancer du côlon": death_cause), else the
 // only one found at the age of death. Any other is not said to be the cause: nobody wrote it
@@ -1810,6 +1842,15 @@ function distantRelatives(obj, index, hasSigns) {
     // the descendants, the great-nephews, the father's side, the mother's side; in each, the closest first
     var rank = function (r) { return r.up < 2 ? r.up : r.side === 'pat' ? 2 : 3; };
     return out.sort(function (a, b) { return rank(a) - rank(b) || (a.up + a.down) - (b.up + b.down) || a.down - b.down || a.row - b.row; });
+}
+
+// The colour of a disease that has none yet: well apart from those of the family (white and near-white left out), the pale
+// ones last; only then one at random. The cancers of the list are always in the legend: their colours are taken
+var DISEASE_PALETTE = ['#e6194b', '#3cb44b', '#4363d8', '#f58231', '#911eb4', '#42d4f4', '#9a6324', '#f032e6', '#469990', '#800000',
+    '#000075', '#bfef45', '#ffe119', '#dcbeff', '#aaffc3', '#808000', '#fabed4'];
+function newDiseaseColour(diseases) {
+    var used = (diseases || []).map(function (d) { return String(d.colour).toLowerCase(); });
+    return DISEASE_PALETTE.filter(function (c) { return used.indexOf(c) < 0; })[0] || '#' + ('00000' + Math.floor(Math.random() * 16777215).toString(16)).slice(-6).toUpperCase();
 }
 
 function cleanDiseaseText(patho) {

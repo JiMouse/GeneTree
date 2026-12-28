@@ -1,0 +1,7 @@
+~Index: LEROY Sarah, né(e) le 14/02/1995 (31 ans)
++Conjoint(e): né(e) le 03/09/1992 (34 ans), enfant unique
++Enfant: amyotrophie spinale infantile (7 mois), Hugo, décédé(e) (7 mois)
++Frère: 28 ans
++Sœur: 25 ans
++Grossesse: 11 SA
+! Les deux parents sont porteurs hétérozygotes de la délétion de SMN1 [relative]

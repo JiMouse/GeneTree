@@ -1233,12 +1233,8 @@ $(document).ready(function() {
             
             //add disease if not included
             if(typeof(val) != 'undefined' && !new_diseaseList.includes(val) && val != '') {
-                const setBg = () => {
-                    const randomColor = Math.floor(Math.random()*16777215).toString(16);
-                    return "#" + ('00000' + randomColor).slice(-6).toUpperCase();
-                }
                 // a NeuroDev diagnosis (js/neurodev.js): GenoTree's colour
-                new_diseases.push({'type': val, 'colour': (window.gtNeurodev && gtNeurodev.colourOf(val)) || setBg()});
+                new_diseases.push({'type': val, 'colour': (window.gtNeurodev && gtNeurodev.colourOf(val)) || newDiseaseColour(new_diseases)});
             }
         }
 

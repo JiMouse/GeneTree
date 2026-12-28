@@ -44,6 +44,9 @@ textarea.nm-comment { height: auto; min-height: 30px; resize: vertical; field-si
 .nm-toggle.nm-open > .nm-btn { background: #fef3c7; border-color: #f59e0b; }
 .nm-sub .nm-btn { flex: 1 1 45%; font-size: 12px; }
 .nm-choices { display: flex; flex-wrap: wrap; gap: 4px; width: 100%; }
+.nm-with { align-items: center; margin-bottom: 4px; }
+.nm-with-label { flex: 0 0 100%; font-size: 11px; color: #475569; }
+.nm-with .nm-choice { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .nm-choice { flex: 1 1 40%; justify-content: center; background: #fff; border-color: #8391a7; }
 .nm-choice.nm-on { background: #fef3c7; border-color: #f59e0b; color: #92400e; }
 .nm-weeks { width: 100%; height: 28px; margin: 4px 0; font-size: 12px; }
@@ -171,3 +174,6 @@ textarea.nm-comment { height: auto; min-height: 30px; resize: vertical; field-si
 .nm-row.nm-last .nm-btn { flex: 1 1 auto; font-size: 12px; white-space: nowrap; padding: 6px 4px; gap: 3px; justify-content: center; }
 /* Shift + drag on the drawing: the box that selects people (js/nodes.js, boxSelect) */
 .gt-select-box { position: fixed; z-index: 1002; border: 1px dashed #3b82f6; background: rgba(59, 130, 246, .08); pointer-events: none; }
+
+/* the cancers of the list, folded outside cancer genetics (js/nodes.js) */
+.nm-dx-more > summary { cursor: pointer; padding: 5px 2px; font-size: 12px; color: #3730a3; }

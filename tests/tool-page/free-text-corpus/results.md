@@ -1,6 +1,6 @@
 # Résultats du corpus texte libre
 
-`js/text-family.js` du 2026-12-28. 300/300 textes justes · personnes 2239/2239 (100 %) · détails 2780/2780 (100 %) · en trop 0 · signalés 77/77.
+`js/text-family.js` du 2026-12-28. 320/320 textes justes · personnes 2377/2377 (100 %) · détails 2950/2950 (100 %) · en trop 0 · signalés 87/87.
 
 | Texte | | Personnes | Détails | En trop | Signalés |
 |---|---|---|---|---|---|
@@ -234,8 +234,28 @@
 | 299-tante-et-sa-fille | OK | 18/18 | 19/19 | 0 |  |
 | 30-petits-enfants-ambigu | OK | 4/4 | 0/0 | 0 | 1/1 |
 | 300-histologie-abregee | OK | 15/15 | 16/16 | 0 |  |
+| 301-huntington-test-presymptomatique | OK | 8/8 | 10/10 | 0 |  |
+| 302-x-fragile-garcon-adresse | OK | 7/7 | 11/11 | 0 |  |
+| 303-duchenne-conductrice | OK | 10/10 | 11/11 | 0 |  |
+| 304-cardiomyopathie-variant | OK | 8/8 | 14/14 | 0 |  |
+| 305-fausses-couches-translocation | OK | 10/10 | 4/4 | 0 | 1/1 |
+| 306-clarte-nucale-pere-du-foetus | OK | 6/6 | 8/8 | 0 |  |
+| 307-steinert | OK | 7/7 | 8/8 | 0 |  |
+| 308-surdite-jumelles | OK | 3/3 | 6/6 | 0 | 3/3 |
+| 309-marfan-adolescente | OK | 7/7 | 8/8 | 0 |  |
 | 31-unions-du-cas-index | OK | 5/5 | 6/6 | 0 |  |
+| 310-nf1-enfant | OK | 5/5 | 7/7 | 0 |  |
+| 311-retard-prenom-seul | OK | 12/12 | 11/11 | 0 | 1/1 |
+| 312-steinert-notes-abregees | OK | 7/7 | 10/10 | 0 |  |
+| 313-amyotrophie-couple-enceinte | OK | 6/6 | 10/10 | 0 | 1/1 |
+| 314-hemophilie-transmission | OK | 7/7 | 6/6 | 0 |  |
+| 315-polykystose-dominante | OK | 6/6 | 9/9 | 0 | 1/1 |
+| 316-trisomie-21-libre | OK | 6/6 | 6/6 | 0 |  |
+| 317-lettre-pediatre-epilepsie | OK | 6/6 | 6/6 | 0 | 1/1 |
+| 318-ehlers-danlos-dictee | OK | 6/6 | 8/8 | 0 |  |
+| 319-cadasil-telegraphique | OK | 8/8 | 13/13 | 0 | 1/1 |
 | 32-monsieur-en-milieu-de-texte | OK | 4/4 | 6/6 | 0 |  |
+| 320-mucoviscidose-depistage | OK | 3/3 | 4/4 | 0 | 1/1 |
 | 321-l-une-l-autre-et-organe-seul | OK | 15/15 | 14/14 | 0 |  |
 | 33-fautes-de-frappe | OK | 3/3 | 3/3 | 0 |  |
 | 34-anglais-abrege | OK | 6/6 | 5/5 | 0 |  |

@@ -992,6 +992,41 @@ same('Elle a une fille unique de 10 ans.', '+Conjoint(e) / +Fille: 10 ans');
 // one age each
 same('Sa mère et sa sœur ont eu un cancer du sein à 45 et 38 ans.', '+Sœur: cancer sein (38 ans) / ~Mère: cancer sein (45 ans)');
 same('Sa mère et sa sœur ont eu un cancer du sein, respectivement à 45 et 38 ans.', '+Sœur: cancer sein (38 ans) / ~Mère: cancer sein (45 ans)');
+
+// ---- outside cancer genetics (corpus 301 to 320): who the first words are about, an affected relative, a couple, numbers that are no ages
+same('Garçon de 5 ans adressé pour une épilepsie. Un frère de 2 ans.', '~Index: homme, épilepsie, 5 ans / +Frère: 2 ans');
+same('Fille de 12 ans : asthme. Fils de 8 ans.', '+Conjoint(e) / +Fille: asthme, 12 ans / +Fils: 8 ans');         // a list of relatives
+same('Nourrisson de 4 mois, hypotonie. Une fausse couche en 2023.', '~Index: 4 mois / +FCS');
+unit('the pregnancies told of a child are the mother\'s', () => {
+  const p = plan('Nourrisson de 4 mois, hypotonie. Une fausse couche en 2023.'), f = row(p, 'FCS');
+  expect(f && f.MothID === '3' && f.FathID === '2' && p.rows.length === 4, JSON.stringify(p.rows));
+});
+same('Léo est né le 12/03/2019, il consulte pour une épilepsie.', '~Index: homme, épilepsie, Léo, né(e) le 12/03/2019 (7 ans)');
+same('Il vient pour un test présymptomatique de la maladie de Huntington. Son père est atteint, début des symptômes à 45 ans.', '~Père: maladie de Huntington (45 ans)');   // D51, D52
+same('Suspicion de syndrome de Marfan. Son père a 45 ans.', '~Père: 45 ans ! Suspicion de syndrome de Marfan [suspected]');
+same('Sa mère a un cancer du sein à 45 ans. Sa tante maternelle a un diabète. Son oncle maternel est atteint.',
+  '+Grand-Père mat / +Grand-Mère mat / +Tante mat: diabète / +Oncle mat / ~Mère: cancer sein (45 ans) ! Son oncle maternel est atteint [orphan]');      // of what?
+same('Son père n\'est pas atteint.', '');
+same('Deux sœurs : l\'une est atteinte d\'une épilepsie, l\'autre a 58 ans.', '+Sœur: épilepsie / +Sœur2: 58 ans');
+same('Sa mère est conductrice (délétion du gène DMD).', '~Mère: conductrice : délétion du gène DMD');
+same('Sa mère a une prémutation FMR1 (85 CGG).', '~Mère: prémutation FMR1, FMR1 85 CGG');
+same('Elle est porteuse d\'une translocation t(11;22)(q23;q11).', '~Index: translocation t(11;22)(q23;q11)');
+same('Elle a un fils de 5 ans. Le père du fœtus a 40 ans.', '+Conjoint(e): 40 ans / +Fils: 5 ans');
+same('Elle a une fille de 3 ans. Son conjoint, 32 ans, a une épilepsie.', '+Conjoint(e): épilepsie, 32 ans / +Fille: 3 ans');
+same('Elle a 30 ans et son mari 32 ans.', '~Index: 30 ans ! et son mari [relative]');                            // no couple in the tree
+same('Son père est décédé de mort subite à 39 ans.', '~Père: mort subite, décédé(e) (39 ans)');
+same('Son frère est décédé à 7 mois d\'une amyotrophie spinale.', '+Frère: amyotrophie spinale (7 mois), décédé(e) (7 mois)');
+same('Sa sœur a perdu un enfant à 3 jours de vie.', '+Sœur / +Conjoint(e) de Sœur / +Neveu/nièce: décédé(e) (3 jours)');
+unit('the pregnancies of a sister told with her children are hers', () => {
+  for (const [t, kid] of [['Sa sœur a un fils et a fait 2 fausses couches.', 'Neveu'], ['Sa sœur a eu un enfant trisomique et une fausse couche.', 'Neveu/nièce']]) {
+    const p = plan(t), f = p.rows.filter(r => /^FCS/.test(r.Name)), k = row(p, kid);
+    expect(f.length === (/2 fausses/.test(t) ? 2 : 1) && f.every(r => r.MothID === k.MothID && r.FathID === k.FathID), t + ' ' + JSON.stringify(p.rows.map(r => [r.Name, r.FathID, r.MothID])));
+  }
+});
+same('Couple adressé pour fausses couches à répétition. Madame, 34 ans.', '~Index: 34 ans ! fausses couches à répétition [orphan]');
+same('Son frère a une myopathie de Duchenne.', '+Frère: myopathie de Duchenne');
+same('Sa mère est dialysée depuis l\'âge de 52 ans, greffée à 56 ans.', '~Mère: dialysée depuis l\'âge de 52 ans, greffée à 56 ans');
+same('2 filles 22 et 19 ans.', '+Conjoint(e) / +Fille: 22 ans / +Fille2: 19 ans');
 unit('the year of a diagnosis as it is written, kept for the clinical history', () => {
   const r = planFamilyText(fr.D, parseFamilyText('Madame DURAND Anne, née le 12/04/1981, cancer du sein diagnostiqué en mars 2026.'), { L: fr.L, cancerKeys: fr.K, year: 2026, today: new Date('2026-11-11') }).rows[0];
   expect(String(r.Age1) === '44' && r.cancer_sein_diagnosis_year === '2026', JSON.stringify(r));

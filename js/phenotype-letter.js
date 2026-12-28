@@ -92,8 +92,10 @@
    * conditions: [{ name, age }] of the table or under the symbol.
    * -> { record: { diseases, hpo } | null, covers(name) }: `covers` tells that a condition is already
    * in the record, so that it is not told twice, nor as a cancer ("suivie pour un scoliose").
+   * A sign that is only the general word of a disease of the person ("Myopathie" beside "myopathie de Duchenne"), or a
+   * sudden death already said in the comment, is left out of the letter (the record of the person keeps it).
    */
-  function letterRecord(phenotype, conditions) {
+  function letterRecord(phenotype, conditions, comment) {
     var raw = phenotype && typeof phenotype === 'object' ? phenotype : {};
     var known = {};
     (raw.diseases || []).concat(raw.hpo || []).forEach(function (x) { if (x && x.id) known[x.id] = x; });
@@ -113,7 +115,15 @@
         return !(wasShown && x.pin === false);
       };
     };
-    var record = { diseases: now.diseases.filter(kept('orpha')), hpo: now.hpo.filter(kept('hpo')) };
+    var words = function (s) { return ' ' + norm(String(s || '')).replace(/anevrisme/g, 'anevrysme').replace(/[^a-z0-9]+/g, ' ').trim() + ' '; };
+    var saidAlready = function (h) {
+      if (h.status !== 'present') return false;
+      if (/^HP:000(?:1699|1645)$/.test(h.id) && /mort subite|sudden/i.test(comment || '')) return true;
+      return [h.label, h.labelEn].some(function (l) {
+        return l && (conditions || []).some(function (c) { var name = words(c.name); return name !== words(l) && name.indexOf(words(l)) >= 0; });
+      });
+    };
+    var record = { diseases: now.diseases.filter(kept('orpha')), hpo: now.hpo.filter(kept('hpo')).filter(function (h) { return !saidAlready(h); }) };
     return { record: record.diseases.length || record.hpo.length ? record : null, covers: covers };
   }
 

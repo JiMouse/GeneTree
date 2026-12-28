@@ -175,6 +175,12 @@ Les attendus du corpus suivent ces règles.
 - **D48. CCI, CLI, CCIS** (« CCI sein D 41 ans », « CLI », « CCIS ») : carcinome canalaire ou lobulaire infiltrant, canalaire in situ : saisis comme un cancer du sein. In situ, abrégé ou en toutes lettres (« DCIS » aussi) : comme le cancer, avec « carcinome canalaire in situ » en commentaire. Le CCI d'une chimiothérapie (« pose d'un CCI ») n'est pas un cancer. Confirmé le 28/12/2026.
 - **D49. « x2 »** (« Tante mat x2 dont une… ») : deux personnes, comme « 2 tantes mat ». Confirmé le 28/12/2026.
 - **D50. Abréviations non reprises** : « TM », « TP », « OM », « OP » (tante, oncle), « K ut », « K thyr », « K oes », « K ov », jamais rencontrées. Décidé le 28/12/2026.
+- **D51. Maladie recherchée** (« test présymptomatique de la maladie de Huntington », « conseil génétique pour une myopathie de Duchenne ») : jamais saisie chez le cas index. « Suspicion de syndrome de Marfan » avant tout apparenté : signalée, comme D31 en anglais. 28/12/2026, à confirmer.
+- **D52. « Son père est atteint »**, sans dire de quoi : la maladie recherchée (D51), sinon la seule maladie nommée jusque-là dans le texte ; s'il y en a plusieurs ou aucune, signalé. 28/12/2026, à confirmer.
+- **D53. Premiers mots du courrier** (« Garçon de 5 ans adressé pour », « Nourrisson de 4 mois », « H 52 ans », « Léo est né le… ») : le cas index, avec son sexe et son âge. « Fille de 12 ans : asthme » reste un apparenté. Les fausses couches et IMG dites d'un enfant de moins de 12 ans sont celles de sa mère. 28/12/2026, à confirmer.
+- **D54. Père du fœtus, conjoint** (« le père du fœtus a 40 ans », « Mme X…, et M. Y, né le… », « son conjoint, 32 ans, a une épilepsie ») : âge et maladies au conjoint du cas index s'il est dans l'arbre, sinon signalé comme avant. 28/12/2026, à confirmer.
+- **D55. Décès avant 2 ans** (« décédé à 7 mois ») : 0 an (ou 1 an) dans la colonne Âge, « décès à 7 mois » en commentaire. 28/12/2026, à confirmer.
+- **D56. Statut de conductrice, prémutation** (« conductrice (délétion du gène DMD) », « prémutation FMR1 (85 CGG) ») : en commentaire, pas une maladie. « Dialysée depuis l'âge de 52 ans, greffée à 56 ans » : en commentaire aussi, jamais l'âge actuel. 28/12/2026, à confirmer.
 - **D57. Organe seul, suivi de l'âge** (« Mère : sein 45 ans », « GMM : pancréas 70 ans, DCD 71 ans ») : le cancer de cet organe. Rein, foie, thyroïde et vessie, dont d'autres maladies sont fréquentes, sont écrits tels quels, avec l'âge. Pas après une intervention ou un examen (« ovariectomie, ovaire 45 ans »). 28/12/2026, à confirmer.
 - **D58. « L'une…, l'autre… »** (aussi « une autre », « la première…, la seconde… ») : une personne chacune, même dans la phrase suivante. « L'une et l'autre » : les deux.
 - **D59. « Un oncle maternel a deux filles »** : les siennes, comme après « Son oncle maternel ». « Il » ou « Elle » dans la phrase suivante : l'apparenté si le cas index est de l'autre sexe, sinon le cas index, comme avant.
@@ -725,6 +731,19 @@ Mesure : 299/299 textes justes ; un attendu complété (115, « DCIS » en comme
 
 Reste : un âge sans « ans » suivi d'une virgule est perdu (« Mère K sein 45, sœur K sein 40 » : l'âge de la mère).
 
+### 28/12/2026 : consultations hors oncogénétique (textes 301 à 320, D51 à D56)
+
+Vingt courriers inventés de génétique générale : Huntington, X fragile, Duchenne, cardiomyopathie, translocation, clarté nucale, Steinert, surdité, Marfan, NF1, retard de développement, amyotrophie spinale, hémophilie, polykystose, trisomie 21, épilepsie, Ehlers-Danlos, CADASIL, mucoviscidose. Les onze premiers (301 à 311) ont été mesurés avant correction sur master `80de3c7` : 0/11 juste, 67/98 détails. Erreurs qui n'étaient pas signalées :
+
+1. **Mauvaise personne** : la maladie d'un test présymptomatique donnée au consultant ; « Garçon de 5 ans adressé pour » lu comme un fils du cas index ; « le père du fœtus » lu comme le père de la patiente ; « Deux sœurs, l'une atteinte, l'autre… » : les deux atteintes ; les fausses couches de la mère d'un nouveau-né données au nouveau-né.
+2. **Âge faux** : « 85 CGG » lu 85 ans, « t(11;22) » lu 11 ans, « début des symptômes à 45 ans » et « dialysée depuis l'âge de 52 ans » pris pour l'âge actuel, « 2 filles 22 et 19 ans » : 22 ans aux deux.
+3. **Maladie perdue ou inventée** : « atteinte depuis l'âge de 50 ans » donnait une maladie « depuis l » ; « myopathie de Duchenne » devenait « myopathie » ; « son père est atteint », « conductrice », « dystrophie myotonique de Steinert », « perdu un enfant » n'étaient pas lus.
+4. **Cas index** : âge et sexe perdus (« Femme de 35 ans suivie pour… », « Adolescente de 15 ans », « il » après un prénom seul).
+
+Mesure : 319/319 textes justes. Non-régression : master et la branche comparés sur les textes, les phrases et les chaînes des tests d'avant ; les quelques lectures qui changent sont relues une à une (variant sans porteur désormais signalé, âge du conjoint repris, nom complet d'une surdité).
+
+Reste : un courrier au sujet de deux enfants à la fois (« Deux frères de 10 et 7 ans, suivis pour… ») les ajoute comme frères d'un cas index vide.
+
 ### 28/12/2026 : D57 à D59 (texte 321)
 
 Master `80de3c7` se trompait sans le signaler :
@@ -733,6 +752,6 @@ Master `80de3c7` se trompait sans le signaler :
 2. **Mauvaise personne** : « Un oncle maternel a deux filles » donnait deux filles au cas index (« Son oncle… » était juste).
 3. **Cancer perdu** : « Mère : sein 45 ans » ne donnait que 45 ans, âge actuel.
 
-Mesure : 300/300 textes justes. Non-régression : 8 254 lectures (textes, lignes, phrases et chaînes des tests, en français et en anglais) comparées à master ; quatre changent, sur deux bouts de phrase (« prostate à 71 ans. » seul est maintenant signalé).
+Mesure : 320/320 textes justes, après fusion des textes 301 à 320. Non-régression, avant cette fusion : 8 254 lectures (textes, lignes, phrases et chaînes des tests, en français et en anglais) comparées à master ; quatre changent, sur deux bouts de phrase (« prostate à 71 ans. » seul est maintenant signalé).
 
-Reste : « Neveu (fils de la sœur décédée) » décédé à tort ; « Sa mère a 80 ans, HTA » ; « Patient de 56 ans vu pour… » (sexe) ; fausse couche racontée dans la fratrie d'un enfant ; « porteuse du variant familial BRCA2 identifié chez sa mère » ; ascendance ashkénaze.
+Reste : « Neveu (fils de la sœur décédée) » décédé à tort ; « Sa mère a 80 ans, HTA » ; fausse couche racontée dans la fratrie d'un enfant ; « porteuse du variant familial BRCA2 identifié chez sa mère » ; ascendance ashkénaze.

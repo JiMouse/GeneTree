@@ -27,6 +27,8 @@ function getPatho(obj, i, text_neg, text_pos, keys) {
           ages = splitDiagnosisAges(obj[i][key]),            // the same disease twice: "56, 62"
           told = storyDiagnosisAges(ages), known = told.ages,
           n = ages.length, when = [];
+      // "died at the age of 62 of Huntington disease": the same age is not told twice (a cancer: D1)
+      if (text_pos === ' of ' && n === 1 && obj[i].hasOwnProperty('status') && given(obj[i].age) && String(known[0]) === String(obj[i].age).trim() && !STORY_CANCER.test(key) && !STORY_CANCER.test(name)) return name;
       if (known.length) when.push(known.length === 1 ? atAge(known[0]) : ' at the ages of ' + andList(known));
       if (told.years.length) when.push(' in ' + andList(told.years));      // no year of birth: the year as it was given
       told.words.forEach(function (w) { when.push(' (age: ' + w + ')'); });
@@ -61,7 +63,7 @@ function getPatho(obj, i, text_neg, text_pos, keys) {
       if (!p.phenotype) return p;
       let o = Object.assign({}, p), tag = '_diagnosis_age',
           keys = Object.keys(o).filter(function (k) { return /_diagnosis_age$/.test(k) && k !== 'approx_diagnosis_age'; }),
-          L = E.letterRecord(p.phenotype, keys.map(function (k) { return {name: k.slice(0, -tag.length), age: o[k]}; }));
+          L = E.letterRecord(p.phenotype, keys.map(function (k) { return {name: k.slice(0, -tag.length), age: o[k]}; }), p.comment);
       keys.forEach(function (k) { if (L.covers(k.slice(0, -tag.length))) delete o[k]; });
       if (L.record) o.letter = L.record;
       return o;
@@ -116,7 +118,8 @@ function getPatho(obj, i, text_neg, text_pos, keys) {
     text = textIndex(obj, indexID);
     // neurodevelopment of the index case (js/neurodev.js)
     if (typeof gtNeurodev !== 'undefined' && obj[indexID].neurodev) text += ' ' + gtNeurodev.narrative(obj[indexID].neurodev, 'en');
-    text += '<br>';
+    text += partnersText(obj, indexID) + '<br>';
+    if (obj[indexID].related && obj[indexID].related.parents) text += '<br>' + dico.pronom2[sex] + ' parents are related' + kinWords(obj[indexID].related.parents) + '.';
     if (father !== undefined) text += '<br>' + dico.pronom2[sex] +" father" + textline(obj, father);
     if (mother !== undefined) text += '<br>' + dico.pronom2[sex] +" mother" + textline(obj, mother);
   
@@ -136,6 +139,24 @@ function getPatho(obj, i, text_neg, text_pos, keys) {
     return text;
   }
   
+  // " (first cousins)", '' when only the box "Consanguineous" says it, or for distant relatives
+  function kinWords(k) {
+    let words = {'1-1': k.full ? 'brother and sister' : 'half-brother and half-sister', '1-2': k.elder == 'F' ? 'aunt and nephew' : 'uncle and niece',
+      '2-2': k.full ? 'first cousins' : 'half first cousins', '2-3': 'first cousins once removed', '3-3': 'second cousins'}[k.up + '-' + k.down];
+    return words ? ' (' + words + ')' : '';
+  }
+  // The partners of the index case: related to him or her, a disease, a sign, a genetic test, a comment (as in French)
+  function partnersText(obj, i) {
+    let p = obj[i], list = (p.partners || []).map(function (n) { return getRowPedigreeJS(obj, n); }).filter(function (r) { return r !== undefined; }), out = '';
+    list.forEach(function (r) {
+      let q = obj[r], who = list.length > 1 ? 'One of ' + dico.pronom2[p.sex].toLowerCase() + ' partners' : dico.pronom2[p.sex] + ' partner', kin = p.related && p.related[q.name],
+          ill = storyDiseases(q).length || hasSigns(q) || genesText(storyGenes(q));
+      if (kin) out += '<br>' + who + ' is a relative' + kinWords(kin) + '.';
+      if (ill || String(q.comment == null ? '' : q.comment).trim()) out += '<br>' + who + textline(obj, r, ill ? 'distant' : 'grandparent').replace(/ (?:He|She) (?:is|was) one of .*$/, '');
+    });
+    return out;
+  }
+
   // "Her maternal great-grandfather (father of her maternal grandmother)", "A great-nephew", "A daughter of a paternal first cousin"
   function distantLabel(obj, r, own) {
     let sex = obj[r.row].sex, fem = sex == 'F', far = function (n) { return 'great-'.repeat(Math.max(n, 0)); },
@@ -204,10 +225,10 @@ function getPatho(obj, i, text_neg, text_pos, keys) {
       // "Ms Marie DUPONT, born in 1984 (42 years old), was seen…"; without a name "The patient, born…"
       let civil = textCivil(obj, i);
       result.index = (civilName(obj[i]) || 'The patient') + (/born/.test(civil) ? ',' + civil + ',' : civil);
-      result.index += " was seen for a genetic consultation to assess a possible familial predisposition";
+      result.index += " was seen for a genetic consultation" + (storyOnco(obj) ? " to assess a possible familial predisposition" : '');
       
       // motif de consultation
-      let text_neg = '. On the day of the consultation, ' + dico.pronom3[sex] + (storyOnco() ? ' had no personal history of cancer' : ' had no notable medical history'),
+      let text_neg = '. On the day of the consultation, ' + dico.pronom3[sex] + (storyOnco(obj) ? ' had no personal history of cancer' : ' had no notable medical history'),
           text_pos = " in the context of a personal history of ";
       if (hasSigns(obj[i]) || storyCancerUnsure(obj[i])) text_neg = '';   // told by the sentence of the phenotype
       result.index += getPatho(obj, i,text_neg, text_pos)+'.';
@@ -263,10 +284,10 @@ function getPatho(obj, i, text_neg, text_pos, keys) {
     //patho
     // "Her father has no history of cancer", "Her grandfather had no history of cancer"
     let has = (result.civil != '' ? '. ' + dico.pronom[sex] : '') + ' ' + dico.presenter[status],
-        text_neg = has + (storyOnco() ? ' no history of cancer' : ' no notable medical history'),
+        text_neg = has + (storyOnco(obj) ? ' no history of cancer' : ' no notable medical history'),
         text_pos = has + ' a history of ';
     let other = getPatho(obj, i, '', '#').indexOf('#') >= 0, signs = hasSigns(obj[i]);
-    if ((signs && !other) || storyCancerUnsure(obj[i]) || kind == 'grandparent' || (kind == 'distant' && !other)) text_neg = '';   // told for a sign or a test
+    if ((signs && !other) || storyCancerUnsure(obj[i]) || storySudden(obj[i]) || kind == 'grandparent' || (kind == 'distant' && !other)) text_neg = '';   // told for a sign or a test
     // "Her mother died at the age of 60. She had a history of breast cancer diagnosed at the age of 45."
     result.patho = (diedIll(obj[i]) ? deathDiseases(obj, i, text_pos) : getPatho(obj, i,text_neg, text_pos))+'.';
     // "Son père présente…", "Son père est né en 1950. Il présente…"
