@@ -128,4 +128,16 @@ test('11. a reload keeps the answers of this tab; "Effacer mes réponses" clears
   await tab.context().close();
 });
 
+test('12. a question left without an answer is not a "no": said in the file, not on the drawing', 'fr', async (page) => {
+  await page.evaluate(() => document.getElementById('index_id_sex_1').click());
+  await addRelatives(page, 'siblings', [{ sex: 'M' }]);
+  await openPanel(page, 'parents'); await editField(page, 'parents', 0, 'K1', '0');
+  const [d] = await Promise.all([page.waitForEvent('download'), page.click('#exportPatientFile')]);
+  const file = JSON.parse(require('fs').readFileSync(await d.path(), 'utf8')), said = n => (file.find(p => p.name === n) || {}).comment || '';
+  expect(said('1') === 'cancer : sans réponse, enfants : sans réponse' && said('2') === '' && said('3') === 'cancer : sans réponse' && said('4') === '' && said('8') === 'cancer : sans réponse', JSON.stringify(file.map(p => [p.name, p.comment])));
+  expect(!/_unanswered/.test(JSON.stringify(file)) && !/sans réponse/.test(await page.innerHTML('#pedigrees')), 'the marks are left in the file, or on the drawing');
+  const text = await page.evaluate(f => { const t = buildStoryText(f); return typeof t === 'string' ? t : ''; }, file);
+  expect(!/n'a pas d'enfant/.test(text) && /Son père ne présente pas de pathologie cancéreuse/.test(text) && !/Sa mère ne présente pas/.test(text), text);
+});
+
 runTests(tests, url);

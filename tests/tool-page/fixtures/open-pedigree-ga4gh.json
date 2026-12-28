@@ -1,0 +1,1260 @@
+{
+ "resourceType": "Bundle",
+ "identifier": {
+  "system": "http://purl.org/ga4gh/pedigree-fhir-ig",
+  "value": "urn:uuid:320d2781-7ba0-400d-9e24-590557270ddc"
+ },
+ "type": "document",
+ "timestamp": "2026-12-28T11:03:26-1:00",
+ "entry": [
+  {
+   "fullUrl": "urn:uuid:91f6eda7-1d21-40c7-87e1-f96f11817648",
+   "resource": {
+    "resourceType": "Composition",
+    "id": "urn:uuid:91f6eda7-1d21-40c7-87e1-f96f11817648",
+    "meta": {
+     "profile": [
+      "http://purl.org/ga4gh/pedigree-fhir-ig/StructureDefinition/Pedigree"
+     ]
+    },
+    "status": "final",
+    "type": {
+     "coding": [
+      {
+       "system": "http://snomed.info/sct",
+       "code": "422432008"
+      }
+     ]
+    },
+    "subject": {
+     "type": "Patient",
+     "reference": "urn:uuid:04e659f7-f1c3-4e5b-9d0a-59933a5c6640"
+    },
+    "date": "2026-12-28T11:03:26-1:00",
+    "author": {
+     "type": "Organization",
+     "reference": "urn:uuid:b7119eb1-4c33-4178-a202-972544f2fc19"
+    },
+    "title": "Pedigree",
+    "section": [
+     {
+      "title": "Proband",
+      "code": {
+       "coding": [
+        {
+         "system": "http://purl.org/ga4gh/pedigree-fhir-ig/CodeSystem/SectionType",
+         "code": "proband"
+        }
+       ]
+      },
+      "entry": [
+       {
+        "type": "Patient",
+        "reference": "urn:uuid:04e659f7-f1c3-4e5b-9d0a-59933a5c6640"
+       }
+      ]
+     },
+     {
+      "title": "Reason",
+      "code": {
+       "coding": [
+        {
+         "system": "http://purl.org/ga4gh/pedigree-fhir-ig/CodeSystem/SectionType",
+         "code": "reason"
+        }
+       ]
+      },
+      "entry": []
+     },
+     {
+      "title": "Individuals",
+      "code": {
+       "coding": [
+        {
+         "system": "http://purl.org/ga4gh/pedigree-fhir-ig/CodeSystem/SectionType",
+         "code": "individuals"
+        }
+       ]
+      },
+      "entry": [
+       {
+        "type": "Patient",
+        "reference": "urn:uuid:04e659f7-f1c3-4e5b-9d0a-59933a5c6640"
+       },
+       {
+        "type": "Patient",
+        "reference": "urn:uuid:28b77027-85b5-42b0-8e55-ab6986aaddfc"
+       },
+       {
+        "type": "Patient",
+        "reference": "urn:uuid:05491f2b-fda9-4eec-afef-810b1a725bad"
+       },
+       {
+        "type": "Patient",
+        "reference": "urn:uuid:f4672c42-6408-4611-b793-824e859df3d6"
+       },
+       {
+        "type": "Patient",
+        "reference": "urn:uuid:c2ad256d-f973-4f63-85c7-3b70f5eb29a8"
+       },
+       {
+        "type": "Patient",
+        "reference": "urn:uuid:be9c1f9a-d613-46fa-b9c8-3ba6ef134333"
+       },
+       {
+        "type": "Patient",
+        "reference": "urn:uuid:3820e25c-dc79-427b-9e0b-db1dbcdc892d"
+       },
+       {
+        "type": "Patient",
+        "reference": "urn:uuid:c73f3aa4-7524-48f8-bbc0-63345e6acd19"
+       },
+       {
+        "type": "Patient",
+        "reference": "urn:uuid:9b48415b-e45b-4783-bb2b-2b87cc53c635"
+       },
+       {
+        "type": "Patient",
+        "reference": "urn:uuid:d12835d3-0ee3-4d97-b8db-e7a013f158ae"
+       },
+       {
+        "type": "Patient",
+        "reference": "urn:uuid:b62e90ed-5767-4115-8b86-3a40ffc7eeaf"
+       },
+       {
+        "type": "Patient",
+        "reference": "urn:uuid:c823b140-353c-4779-a224-f93707c310fc"
+       }
+      ]
+     },
+     {
+      "title": "Relationships",
+      "code": {
+       "coding": [
+        {
+         "system": "http://purl.org/ga4gh/pedigree-fhir-ig/CodeSystem/SectionType",
+         "code": "relationships"
+        }
+       ]
+      },
+      "entry": [
+       {
+        "type": "FamilyMemberHistory",
+        "reference": "urn:uuid:409b4794-160f-4121-9a97-a8f7a854d8eb"
+       },
+       {
+        "type": "FamilyMemberHistory",
+        "reference": "urn:uuid:f895e4b5-40fb-4a73-9c8b-fea0810340fd"
+       },
+       {
+        "type": "FamilyMemberHistory",
+        "reference": "urn:uuid:0e570e51-45e3-4757-becb-0b5e2c3e8314"
+       },
+       {
+        "type": "FamilyMemberHistory",
+        "reference": "urn:uuid:e4ff4ef6-0f54-42ba-852c-6bfe82c585e8"
+       },
+       {
+        "type": "FamilyMemberHistory",
+        "reference": "urn:uuid:4dc0380c-2681-4f53-b05c-f14cbd61b3a7"
+       },
+       {
+        "type": "FamilyMemberHistory",
+        "reference": "urn:uuid:5f31881f-9c1b-4264-942e-0fcce0eb9258"
+       },
+       {
+        "type": "FamilyMemberHistory",
+        "reference": "urn:uuid:beb1071d-52fb-4562-b718-14474d919781"
+       },
+       {
+        "type": "FamilyMemberHistory",
+        "reference": "urn:uuid:7fe5e235-69a6-4186-9b0f-b025b2cfb728"
+       },
+       {
+        "type": "FamilyMemberHistory",
+        "reference": "urn:uuid:2a30434b-d23d-47fa-bff4-4e5f59eb27eb"
+       },
+       {
+        "type": "FamilyMemberHistory",
+        "reference": "urn:uuid:5bf87590-88b2-497c-9a2d-a665125e91d2"
+       },
+       {
+        "type": "FamilyMemberHistory",
+        "reference": "urn:uuid:50281b53-86c0-4a23-86ca-0b541a7475ce"
+       },
+       {
+        "type": "FamilyMemberHistory",
+        "reference": "urn:uuid:dbe8aa2e-57a7-4447-9b89-dd7fb50d9cb2"
+       },
+       {
+        "type": "FamilyMemberHistory",
+        "reference": "urn:uuid:1111d0b9-1d3e-4852-bd62-5ca63d0849c8"
+       },
+       {
+        "type": "FamilyMemberHistory",
+        "reference": "urn:uuid:74d51581-0b9e-486e-ae89-e952f347861c"
+       },
+       {
+        "type": "FamilyMemberHistory",
+        "reference": "urn:uuid:211c99e2-1746-4353-bbdb-3ff2c0f30f1d"
+       },
+       {
+        "type": "FamilyMemberHistory",
+        "reference": "urn:uuid:1138d64c-4079-4c7f-ab16-dfee0fd8e94d"
+       },
+       {
+        "type": "FamilyMemberHistory",
+        "reference": "urn:uuid:588b63bd-6fca-4f80-ab2b-33163cd1a090"
+       },
+       {
+        "type": "FamilyMemberHistory",
+        "reference": "urn:uuid:fb64fc4e-d227-404c-9dd8-f5e1c68a33db"
+       }
+      ]
+     },
+     {
+      "title": "Other",
+      "code": {
+       "coding": [
+        {
+         "system": "http://purl.org/ga4gh/pedigree-fhir-ig/CodeSystem/SectionType",
+         "code": "other"
+        }
+       ]
+      },
+      "entry": [
+       {
+        "type": "Observation",
+        "reference": "urn:uuid:ab82a67d-8d5c-447d-9dc7-9163db9ede32"
+       },
+       {
+        "type": "Observation",
+        "reference": "urn:uuid:4771987b-4a4b-4d04-bb12-0a10a2a76aa4"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:b7119eb1-4c33-4178-a202-972544f2fc19",
+   "resource": {
+    "resourceType": "Organization",
+    "id": "urn:uuid:b7119eb1-4c33-4178-a202-972544f2fc19",
+    "name": "open-pedigree unknown author"
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:04e659f7-f1c3-4e5b-9d0a-59933a5c6640",
+   "resource": {
+    "id": "urn:uuid:04e659f7-f1c3-4e5b-9d0a-59933a5c6640",
+    "resourceType": "Patient",
+    "meta": {
+     "profile": [
+      "http://purl.org/ga4gh/pedigree-fhir-ig/StructureDefinition/PedigreeIndividual"
+     ]
+    },
+    "extension": [
+     {
+      "url": "http://purl.org/ga4gh/pedigree-fhir-ig/StructureDefinition/patient-unborn",
+      "valueBoolean": false
+     }
+    ],
+    "gender": "female",
+    "birthDate": "1984-01-01",
+    "name": [
+     {
+      "given": [
+       "Index"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:28b77027-85b5-42b0-8e55-ab6986aaddfc",
+   "resource": {
+    "id": "urn:uuid:28b77027-85b5-42b0-8e55-ab6986aaddfc",
+    "resourceType": "Patient",
+    "meta": {
+     "profile": [
+      "http://purl.org/ga4gh/pedigree-fhir-ig/StructureDefinition/PedigreeIndividual"
+     ]
+    },
+    "extension": [
+     {
+      "url": "http://purl.org/ga4gh/pedigree-fhir-ig/StructureDefinition/patient-unborn",
+      "valueBoolean": false
+     }
+    ],
+    "gender": "male",
+    "birthDate": "1956-01-01",
+    "name": [
+     {
+      "given": [
+       "Père"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:05491f2b-fda9-4eec-afef-810b1a725bad",
+   "resource": {
+    "id": "urn:uuid:05491f2b-fda9-4eec-afef-810b1a725bad",
+    "resourceType": "Patient",
+    "meta": {
+     "profile": [
+      "http://purl.org/ga4gh/pedigree-fhir-ig/StructureDefinition/PedigreeIndividual"
+     ]
+    },
+    "extension": [
+     {
+      "url": "http://purl.org/ga4gh/pedigree-fhir-ig/StructureDefinition/patient-unborn",
+      "valueBoolean": false
+     }
+    ],
+    "gender": "female",
+    "birthDate": "1958-01-01",
+    "name": [
+     {
+      "given": [
+       "Mère"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:f4672c42-6408-4611-b793-824e859df3d6",
+   "resource": {
+    "id": "urn:uuid:f4672c42-6408-4611-b793-824e859df3d6",
+    "resourceType": "Patient",
+    "meta": {
+     "profile": [
+      "http://purl.org/ga4gh/pedigree-fhir-ig/StructureDefinition/PedigreeIndividual"
+     ]
+    },
+    "extension": [
+     {
+      "url": "http://purl.org/ga4gh/pedigree-fhir-ig/StructureDefinition/patient-unborn",
+      "valueBoolean": false
+     }
+    ],
+    "gender": "male",
+    "birthDate": "1933-01-01",
+    "deceasedDateTime": "2014-01-01",
+    "name": [
+     {
+      "given": [
+       "Grand-Père pat"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:c2ad256d-f973-4f63-85c7-3b70f5eb29a8",
+   "resource": {
+    "id": "urn:uuid:c2ad256d-f973-4f63-85c7-3b70f5eb29a8",
+    "resourceType": "Patient",
+    "meta": {
+     "profile": [
+      "http://purl.org/ga4gh/pedigree-fhir-ig/StructureDefinition/PedigreeIndividual"
+     ]
+    },
+    "extension": [
+     {
+      "url": "http://purl.org/ga4gh/pedigree-fhir-ig/StructureDefinition/patient-unborn",
+      "valueBoolean": false
+     }
+    ],
+    "gender": "female",
+    "birthDate": "1934-01-01",
+    "name": [
+     {
+      "given": [
+       "Grand-Mère pat"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:be9c1f9a-d613-46fa-b9c8-3ba6ef134333",
+   "resource": {
+    "id": "urn:uuid:be9c1f9a-d613-46fa-b9c8-3ba6ef134333",
+    "resourceType": "Patient",
+    "meta": {
+     "profile": [
+      "http://purl.org/ga4gh/pedigree-fhir-ig/StructureDefinition/PedigreeIndividual"
+     ]
+    },
+    "extension": [
+     {
+      "url": "http://purl.org/ga4gh/pedigree-fhir-ig/StructureDefinition/patient-unborn",
+      "valueBoolean": false
+     }
+    ],
+    "gender": "male",
+    "birthDate": "1934-01-01",
+    "deceasedDateTime": "2011-01-01",
+    "name": [
+     {
+      "given": [
+       "Grand-Père mat"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:3820e25c-dc79-427b-9e0b-db1dbcdc892d",
+   "resource": {
+    "id": "urn:uuid:3820e25c-dc79-427b-9e0b-db1dbcdc892d",
+    "resourceType": "Patient",
+    "meta": {
+     "profile": [
+      "http://purl.org/ga4gh/pedigree-fhir-ig/StructureDefinition/PedigreeIndividual"
+     ]
+    },
+    "extension": [
+     {
+      "url": "http://purl.org/ga4gh/pedigree-fhir-ig/StructureDefinition/patient-unborn",
+      "valueBoolean": false
+     }
+    ],
+    "gender": "female",
+    "birthDate": "1932-01-01",
+    "deceasedDateTime": "1990-01-01",
+    "name": [
+     {
+      "given": [
+       "Grand-Mère mat"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:c73f3aa4-7524-48f8-bbc0-63345e6acd19",
+   "resource": {
+    "id": "urn:uuid:c73f3aa4-7524-48f8-bbc0-63345e6acd19",
+    "resourceType": "Patient",
+    "meta": {
+     "profile": [
+      "http://purl.org/ga4gh/pedigree-fhir-ig/StructureDefinition/PedigreeIndividual"
+     ]
+    },
+    "extension": [
+     {
+      "url": "http://purl.org/ga4gh/pedigree-fhir-ig/StructureDefinition/patient-unborn",
+      "valueBoolean": false
+     }
+    ],
+    "gender": "female",
+    "birthDate": "1988-01-01",
+    "name": [
+     {
+      "given": [
+       "Sœur"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:9b48415b-e45b-4783-bb2b-2b87cc53c635",
+   "resource": {
+    "id": "urn:uuid:9b48415b-e45b-4783-bb2b-2b87cc53c635",
+    "resourceType": "Patient",
+    "meta": {
+     "profile": [
+      "http://purl.org/ga4gh/pedigree-fhir-ig/StructureDefinition/PedigreeIndividual"
+     ]
+    },
+    "extension": [
+     {
+      "url": "http://purl.org/ga4gh/pedigree-fhir-ig/StructureDefinition/patient-unborn",
+      "valueBoolean": false
+     }
+    ],
+    "gender": "female",
+    "birthDate": "1963-01-01",
+    "deceasedDateTime": "2020-01-01",
+    "name": [
+     {
+      "given": [
+       "Tante mat"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:d12835d3-0ee3-4d97-b8db-e7a013f158ae",
+   "resource": {
+    "id": "urn:uuid:d12835d3-0ee3-4d97-b8db-e7a013f158ae",
+    "resourceType": "Patient",
+    "meta": {
+     "profile": [
+      "http://purl.org/ga4gh/pedigree-fhir-ig/StructureDefinition/PedigreeIndividual"
+     ]
+    },
+    "extension": [
+     {
+      "url": "http://purl.org/ga4gh/pedigree-fhir-ig/StructureDefinition/patient-unborn",
+      "valueBoolean": true
+     }
+    ],
+    "gender": "male",
+    "deceasedString": "stillborn 28 weeks",
+    "name": [
+     {
+      "given": [
+       "Oncle pat"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:b62e90ed-5767-4115-8b86-3a40ffc7eeaf",
+   "resource": {
+    "id": "urn:uuid:b62e90ed-5767-4115-8b86-3a40ffc7eeaf",
+    "resourceType": "Patient",
+    "meta": {
+     "profile": [
+      "http://purl.org/ga4gh/pedigree-fhir-ig/StructureDefinition/PedigreeIndividual"
+     ]
+    },
+    "extension": [
+     {
+      "url": "http://purl.org/ga4gh/pedigree-fhir-ig/StructureDefinition/patient-unborn",
+      "valueBoolean": false
+     }
+    ],
+    "gender": "male",
+    "birthDate": "1982-01-01",
+    "name": [
+     {
+      "given": [
+       "Conjoint(e)"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:c823b140-353c-4779-a224-f93707c310fc",
+   "resource": {
+    "id": "urn:uuid:c823b140-353c-4779-a224-f93707c310fc",
+    "resourceType": "Patient",
+    "meta": {
+     "profile": [
+      "http://purl.org/ga4gh/pedigree-fhir-ig/StructureDefinition/PedigreeIndividual"
+     ]
+    },
+    "extension": [
+     {
+      "url": "http://purl.org/ga4gh/pedigree-fhir-ig/StructureDefinition/patient-unborn",
+      "valueBoolean": false
+     }
+    ],
+    "gender": "female",
+    "birthDate": "2014-01-01",
+    "name": [
+     {
+      "given": [
+       "Fille"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:409b4794-160f-4121-9a97-a8f7a854d8eb",
+   "resource": {
+    "resourceType": "FamilyMemberHistory",
+    "id": "urn:uuid:409b4794-160f-4121-9a97-a8f7a854d8eb",
+    "meta": {
+     "profile": [
+      "http://purl.org/ga4gh/pedigree-fhir-ig/StructureDefinition/PedigreeRelationship"
+     ]
+    },
+    "extension": [
+     {
+      "url": "http://hl7.org/fhir/StructureDefinition/familymemberhistory-patient-record",
+      "valueReference": {
+       "reference": "urn:uuid:3820e25c-dc79-427b-9e0b-db1dbcdc892d"
+      }
+     }
+    ],
+    "status": "completed",
+    "patient": {
+     "reference": "urn:uuid:be9c1f9a-d613-46fa-b9c8-3ba6ef134333"
+    },
+    "relationship": {
+     "coding": [
+      {
+       "system": "http://purl.org/ga4gh/kin.fhir",
+       "code": "KIN:026",
+       "display": "isPartner"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:f895e4b5-40fb-4a73-9c8b-fea0810340fd",
+   "resource": {
+    "resourceType": "FamilyMemberHistory",
+    "id": "urn:uuid:f895e4b5-40fb-4a73-9c8b-fea0810340fd",
+    "meta": {
+     "profile": [
+      "http://purl.org/ga4gh/pedigree-fhir-ig/StructureDefinition/PedigreeRelationship"
+     ]
+    },
+    "extension": [
+     {
+      "url": "http://hl7.org/fhir/StructureDefinition/familymemberhistory-patient-record",
+      "valueReference": {
+       "reference": "urn:uuid:be9c1f9a-d613-46fa-b9c8-3ba6ef134333"
+      }
+     }
+    ],
+    "status": "completed",
+    "patient": {
+     "reference": "urn:uuid:05491f2b-fda9-4eec-afef-810b1a725bad"
+    },
+    "relationship": {
+     "coding": [
+      {
+       "system": "http://purl.org/ga4gh/kin.fhir",
+       "code": "KIN:028",
+       "display": "isBiologicalFather"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:0e570e51-45e3-4757-becb-0b5e2c3e8314",
+   "resource": {
+    "resourceType": "FamilyMemberHistory",
+    "id": "urn:uuid:0e570e51-45e3-4757-becb-0b5e2c3e8314",
+    "meta": {
+     "profile": [
+      "http://purl.org/ga4gh/pedigree-fhir-ig/StructureDefinition/PedigreeRelationship"
+     ]
+    },
+    "extension": [
+     {
+      "url": "http://hl7.org/fhir/StructureDefinition/familymemberhistory-patient-record",
+      "valueReference": {
+       "reference": "urn:uuid:3820e25c-dc79-427b-9e0b-db1dbcdc892d"
+      }
+     }
+    ],
+    "status": "completed",
+    "patient": {
+     "reference": "urn:uuid:05491f2b-fda9-4eec-afef-810b1a725bad"
+    },
+    "relationship": {
+     "coding": [
+      {
+       "system": "http://purl.org/ga4gh/kin.fhir",
+       "code": "KIN:027",
+       "display": "isBiologicalMother"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:e4ff4ef6-0f54-42ba-852c-6bfe82c585e8",
+   "resource": {
+    "resourceType": "FamilyMemberHistory",
+    "id": "urn:uuid:e4ff4ef6-0f54-42ba-852c-6bfe82c585e8",
+    "meta": {
+     "profile": [
+      "http://purl.org/ga4gh/pedigree-fhir-ig/StructureDefinition/PedigreeRelationship"
+     ]
+    },
+    "extension": [
+     {
+      "url": "http://hl7.org/fhir/StructureDefinition/familymemberhistory-patient-record",
+      "valueReference": {
+       "reference": "urn:uuid:05491f2b-fda9-4eec-afef-810b1a725bad"
+      }
+     }
+    ],
+    "status": "completed",
+    "patient": {
+     "reference": "urn:uuid:28b77027-85b5-42b0-8e55-ab6986aaddfc"
+    },
+    "relationship": {
+     "coding": [
+      {
+       "system": "http://purl.org/ga4gh/kin.fhir",
+       "code": "KIN:048",
+       "display": "isBrokenPartner"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:4dc0380c-2681-4f53-b05c-f14cbd61b3a7",
+   "resource": {
+    "resourceType": "FamilyMemberHistory",
+    "id": "urn:uuid:4dc0380c-2681-4f53-b05c-f14cbd61b3a7",
+    "meta": {
+     "profile": [
+      "http://purl.org/ga4gh/pedigree-fhir-ig/StructureDefinition/PedigreeRelationship"
+     ]
+    },
+    "extension": [
+     {
+      "url": "http://hl7.org/fhir/StructureDefinition/familymemberhistory-patient-record",
+      "valueReference": {
+       "reference": "urn:uuid:c2ad256d-f973-4f63-85c7-3b70f5eb29a8"
+      }
+     }
+    ],
+    "status": "completed",
+    "patient": {
+     "reference": "urn:uuid:f4672c42-6408-4611-b793-824e859df3d6"
+    },
+    "relationship": {
+     "coding": [
+      {
+       "system": "http://purl.org/ga4gh/kin.fhir",
+       "code": "KIN:026",
+       "display": "isPartner"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:5f31881f-9c1b-4264-942e-0fcce0eb9258",
+   "resource": {
+    "resourceType": "FamilyMemberHistory",
+    "id": "urn:uuid:5f31881f-9c1b-4264-942e-0fcce0eb9258",
+    "meta": {
+     "profile": [
+      "http://purl.org/ga4gh/pedigree-fhir-ig/StructureDefinition/PedigreeRelationship"
+     ]
+    },
+    "extension": [
+     {
+      "url": "http://hl7.org/fhir/StructureDefinition/familymemberhistory-patient-record",
+      "valueReference": {
+       "reference": "urn:uuid:f4672c42-6408-4611-b793-824e859df3d6"
+      }
+     }
+    ],
+    "status": "completed",
+    "patient": {
+     "reference": "urn:uuid:28b77027-85b5-42b0-8e55-ab6986aaddfc"
+    },
+    "relationship": {
+     "coding": [
+      {
+       "system": "http://purl.org/ga4gh/kin.fhir",
+       "code": "KIN:028",
+       "display": "isBiologicalFather"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:beb1071d-52fb-4562-b718-14474d919781",
+   "resource": {
+    "resourceType": "FamilyMemberHistory",
+    "id": "urn:uuid:beb1071d-52fb-4562-b718-14474d919781",
+    "meta": {
+     "profile": [
+      "http://purl.org/ga4gh/pedigree-fhir-ig/StructureDefinition/PedigreeRelationship"
+     ]
+    },
+    "extension": [
+     {
+      "url": "http://hl7.org/fhir/StructureDefinition/familymemberhistory-patient-record",
+      "valueReference": {
+       "reference": "urn:uuid:c2ad256d-f973-4f63-85c7-3b70f5eb29a8"
+      }
+     }
+    ],
+    "status": "completed",
+    "patient": {
+     "reference": "urn:uuid:28b77027-85b5-42b0-8e55-ab6986aaddfc"
+    },
+    "relationship": {
+     "coding": [
+      {
+       "system": "http://purl.org/ga4gh/kin.fhir",
+       "code": "KIN:027",
+       "display": "isBiologicalMother"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:7fe5e235-69a6-4186-9b0f-b025b2cfb728",
+   "resource": {
+    "resourceType": "FamilyMemberHistory",
+    "id": "urn:uuid:7fe5e235-69a6-4186-9b0f-b025b2cfb728",
+    "meta": {
+     "profile": [
+      "http://purl.org/ga4gh/pedigree-fhir-ig/StructureDefinition/PedigreeRelationship"
+     ]
+    },
+    "extension": [
+     {
+      "url": "http://hl7.org/fhir/StructureDefinition/familymemberhistory-patient-record",
+      "valueReference": {
+       "reference": "urn:uuid:28b77027-85b5-42b0-8e55-ab6986aaddfc"
+      }
+     }
+    ],
+    "status": "completed",
+    "patient": {
+     "reference": "urn:uuid:04e659f7-f1c3-4e5b-9d0a-59933a5c6640"
+    },
+    "relationship": {
+     "coding": [
+      {
+       "system": "http://purl.org/ga4gh/kin.fhir",
+       "code": "KIN:028",
+       "display": "isBiologicalFather"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:2a30434b-d23d-47fa-bff4-4e5f59eb27eb",
+   "resource": {
+    "resourceType": "FamilyMemberHistory",
+    "id": "urn:uuid:2a30434b-d23d-47fa-bff4-4e5f59eb27eb",
+    "meta": {
+     "profile": [
+      "http://purl.org/ga4gh/pedigree-fhir-ig/StructureDefinition/PedigreeRelationship"
+     ]
+    },
+    "extension": [
+     {
+      "url": "http://hl7.org/fhir/StructureDefinition/familymemberhistory-patient-record",
+      "valueReference": {
+       "reference": "urn:uuid:05491f2b-fda9-4eec-afef-810b1a725bad"
+      }
+     }
+    ],
+    "status": "completed",
+    "patient": {
+     "reference": "urn:uuid:04e659f7-f1c3-4e5b-9d0a-59933a5c6640"
+    },
+    "relationship": {
+     "coding": [
+      {
+       "system": "http://purl.org/ga4gh/kin.fhir",
+       "code": "KIN:027",
+       "display": "isBiologicalMother"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:5bf87590-88b2-497c-9a2d-a665125e91d2",
+   "resource": {
+    "resourceType": "FamilyMemberHistory",
+    "id": "urn:uuid:5bf87590-88b2-497c-9a2d-a665125e91d2",
+    "meta": {
+     "profile": [
+      "http://purl.org/ga4gh/pedigree-fhir-ig/StructureDefinition/PedigreeRelationship"
+     ]
+    },
+    "extension": [
+     {
+      "url": "http://hl7.org/fhir/StructureDefinition/familymemberhistory-patient-record",
+      "valueReference": {
+       "reference": "urn:uuid:b62e90ed-5767-4115-8b86-3a40ffc7eeaf"
+      }
+     }
+    ],
+    "status": "completed",
+    "patient": {
+     "reference": "urn:uuid:04e659f7-f1c3-4e5b-9d0a-59933a5c6640"
+    },
+    "relationship": {
+     "coding": [
+      {
+       "system": "http://purl.org/ga4gh/kin.fhir",
+       "code": "KIN:026",
+       "display": "isPartner"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:50281b53-86c0-4a23-86ca-0b541a7475ce",
+   "resource": {
+    "resourceType": "FamilyMemberHistory",
+    "id": "urn:uuid:50281b53-86c0-4a23-86ca-0b541a7475ce",
+    "meta": {
+     "profile": [
+      "http://purl.org/ga4gh/pedigree-fhir-ig/StructureDefinition/PedigreeRelationship"
+     ]
+    },
+    "extension": [
+     {
+      "url": "http://hl7.org/fhir/StructureDefinition/familymemberhistory-patient-record",
+      "valueReference": {
+       "reference": "urn:uuid:28b77027-85b5-42b0-8e55-ab6986aaddfc"
+      }
+     }
+    ],
+    "status": "completed",
+    "patient": {
+     "reference": "urn:uuid:c73f3aa4-7524-48f8-bbc0-63345e6acd19"
+    },
+    "relationship": {
+     "coding": [
+      {
+       "system": "http://purl.org/ga4gh/kin.fhir",
+       "code": "KIN:028",
+       "display": "isBiologicalFather"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:dbe8aa2e-57a7-4447-9b89-dd7fb50d9cb2",
+   "resource": {
+    "resourceType": "FamilyMemberHistory",
+    "id": "urn:uuid:dbe8aa2e-57a7-4447-9b89-dd7fb50d9cb2",
+    "meta": {
+     "profile": [
+      "http://purl.org/ga4gh/pedigree-fhir-ig/StructureDefinition/PedigreeRelationship"
+     ]
+    },
+    "extension": [
+     {
+      "url": "http://hl7.org/fhir/StructureDefinition/familymemberhistory-patient-record",
+      "valueReference": {
+       "reference": "urn:uuid:05491f2b-fda9-4eec-afef-810b1a725bad"
+      }
+     }
+    ],
+    "status": "completed",
+    "patient": {
+     "reference": "urn:uuid:c73f3aa4-7524-48f8-bbc0-63345e6acd19"
+    },
+    "relationship": {
+     "coding": [
+      {
+       "system": "http://purl.org/ga4gh/kin.fhir",
+       "code": "KIN:027",
+       "display": "isBiologicalMother"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:1111d0b9-1d3e-4852-bd62-5ca63d0849c8",
+   "resource": {
+    "resourceType": "FamilyMemberHistory",
+    "id": "urn:uuid:1111d0b9-1d3e-4852-bd62-5ca63d0849c8",
+    "meta": {
+     "profile": [
+      "http://purl.org/ga4gh/pedigree-fhir-ig/StructureDefinition/PedigreeRelationship"
+     ]
+    },
+    "extension": [
+     {
+      "url": "http://hl7.org/fhir/StructureDefinition/familymemberhistory-patient-record",
+      "valueReference": {
+       "reference": "urn:uuid:be9c1f9a-d613-46fa-b9c8-3ba6ef134333"
+      }
+     }
+    ],
+    "status": "completed",
+    "patient": {
+     "reference": "urn:uuid:9b48415b-e45b-4783-bb2b-2b87cc53c635"
+    },
+    "relationship": {
+     "coding": [
+      {
+       "system": "http://purl.org/ga4gh/kin.fhir",
+       "code": "KIN:028",
+       "display": "isBiologicalFather"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:74d51581-0b9e-486e-ae89-e952f347861c",
+   "resource": {
+    "resourceType": "FamilyMemberHistory",
+    "id": "urn:uuid:74d51581-0b9e-486e-ae89-e952f347861c",
+    "meta": {
+     "profile": [
+      "http://purl.org/ga4gh/pedigree-fhir-ig/StructureDefinition/PedigreeRelationship"
+     ]
+    },
+    "extension": [
+     {
+      "url": "http://hl7.org/fhir/StructureDefinition/familymemberhistory-patient-record",
+      "valueReference": {
+       "reference": "urn:uuid:3820e25c-dc79-427b-9e0b-db1dbcdc892d"
+      }
+     }
+    ],
+    "status": "completed",
+    "patient": {
+     "reference": "urn:uuid:9b48415b-e45b-4783-bb2b-2b87cc53c635"
+    },
+    "relationship": {
+     "coding": [
+      {
+       "system": "http://purl.org/ga4gh/kin.fhir",
+       "code": "KIN:027",
+       "display": "isBiologicalMother"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:211c99e2-1746-4353-bbdb-3ff2c0f30f1d",
+   "resource": {
+    "resourceType": "FamilyMemberHistory",
+    "id": "urn:uuid:211c99e2-1746-4353-bbdb-3ff2c0f30f1d",
+    "meta": {
+     "profile": [
+      "http://purl.org/ga4gh/pedigree-fhir-ig/StructureDefinition/PedigreeRelationship"
+     ]
+    },
+    "extension": [
+     {
+      "url": "http://hl7.org/fhir/StructureDefinition/familymemberhistory-patient-record",
+      "valueReference": {
+       "reference": "urn:uuid:f4672c42-6408-4611-b793-824e859df3d6"
+      }
+     }
+    ],
+    "status": "completed",
+    "patient": {
+     "reference": "urn:uuid:d12835d3-0ee3-4d97-b8db-e7a013f158ae"
+    },
+    "relationship": {
+     "coding": [
+      {
+       "system": "http://purl.org/ga4gh/kin.fhir",
+       "code": "KIN:028",
+       "display": "isBiologicalFather"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:1138d64c-4079-4c7f-ab16-dfee0fd8e94d",
+   "resource": {
+    "resourceType": "FamilyMemberHistory",
+    "id": "urn:uuid:1138d64c-4079-4c7f-ab16-dfee0fd8e94d",
+    "meta": {
+     "profile": [
+      "http://purl.org/ga4gh/pedigree-fhir-ig/StructureDefinition/PedigreeRelationship"
+     ]
+    },
+    "extension": [
+     {
+      "url": "http://hl7.org/fhir/StructureDefinition/familymemberhistory-patient-record",
+      "valueReference": {
+       "reference": "urn:uuid:c2ad256d-f973-4f63-85c7-3b70f5eb29a8"
+      }
+     }
+    ],
+    "status": "completed",
+    "patient": {
+     "reference": "urn:uuid:d12835d3-0ee3-4d97-b8db-e7a013f158ae"
+    },
+    "relationship": {
+     "coding": [
+      {
+       "system": "http://purl.org/ga4gh/kin.fhir",
+       "code": "KIN:027",
+       "display": "isBiologicalMother"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:588b63bd-6fca-4f80-ab2b-33163cd1a090",
+   "resource": {
+    "resourceType": "FamilyMemberHistory",
+    "id": "urn:uuid:588b63bd-6fca-4f80-ab2b-33163cd1a090",
+    "meta": {
+     "profile": [
+      "http://purl.org/ga4gh/pedigree-fhir-ig/StructureDefinition/PedigreeRelationship"
+     ]
+    },
+    "extension": [
+     {
+      "url": "http://hl7.org/fhir/StructureDefinition/familymemberhistory-patient-record",
+      "valueReference": {
+       "reference": "urn:uuid:04e659f7-f1c3-4e5b-9d0a-59933a5c6640"
+      }
+     }
+    ],
+    "status": "completed",
+    "patient": {
+     "reference": "urn:uuid:c823b140-353c-4779-a224-f93707c310fc"
+    },
+    "relationship": {
+     "coding": [
+      {
+       "system": "http://purl.org/ga4gh/kin.fhir",
+       "code": "KIN:003",
+       "display": "isBiologicalParent"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:fb64fc4e-d227-404c-9dd8-f5e1c68a33db",
+   "resource": {
+    "resourceType": "FamilyMemberHistory",
+    "id": "urn:uuid:fb64fc4e-d227-404c-9dd8-f5e1c68a33db",
+    "meta": {
+     "profile": [
+      "http://purl.org/ga4gh/pedigree-fhir-ig/StructureDefinition/PedigreeRelationship"
+     ]
+    },
+    "extension": [
+     {
+      "url": "http://hl7.org/fhir/StructureDefinition/familymemberhistory-patient-record",
+      "valueReference": {
+       "reference": "urn:uuid:b62e90ed-5767-4115-8b86-3a40ffc7eeaf"
+      }
+     }
+    ],
+    "status": "completed",
+    "patient": {
+     "reference": "urn:uuid:c823b140-353c-4779-a224-f93707c310fc"
+    },
+    "relationship": {
+     "coding": [
+      {
+       "system": "http://purl.org/ga4gh/kin.fhir",
+       "code": "KIN:028",
+       "display": "isBiologicalFather"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:ab82a67d-8d5c-447d-9dc7-9163db9ede32",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "urn:uuid:ab82a67d-8d5c-447d-9dc7-9163db9ede32",
+    "status": "preliminary",
+    "code": {
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "48767-8",
+       "display": "Annotation comment [Interpretation] Narrative"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "urn:uuid:04e659f7-f1c3-4e5b-9d0a-59933a5c6640"
+    },
+    "valueString": "suivie depuis 2020"
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:4771987b-4a4b-4d04-bb12-0a10a2a76aa4",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "urn:uuid:4771987b-4a4b-4d04-bb12-0a10a2a76aa4",
+    "status": "preliminary",
+    "valueCodeableConcept": {
+     "coding": [
+      {
+       "system": "http://snomed.info/sct",
+       "code": "87955000",
+       "display": "Carrier state, disease expressed"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "urn:uuid:c823b140-353c-4779-a224-f93707c310fc"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:00000000-0000-4000-8000-000000000034",
+   "resource": {
+    "resourceType": "Condition",
+    "subject": {
+     "reference": "urn:uuid:05491f2b-fda9-4eec-afef-810b1a725bad"
+    },
+    "code": {
+     "text": "Breast cancer"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:00000000-0000-4000-8000-000000000035",
+   "resource": {
+    "resourceType": "Condition",
+    "subject": {
+     "reference": "urn:uuid:9b48415b-e45b-4783-bb2b-2b87cc53c635"
+    },
+    "code": {
+     "coding": [
+      {
+       "system": "http://www.omim.org",
+       "code": "167000",
+       "display": "Ovarian cancer"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:00000000-0000-4000-8000-000000000036",
+   "resource": {
+    "resourceType": "Observation",
+    "status": "preliminary",
+    "subject": {
+     "reference": "urn:uuid:c823b140-353c-4779-a224-f93707c310fc"
+    },
+    "valueCodeableConcept": {
+     "coding": [
+      {
+       "system": "http://purl.obolibrary.org/obo/hp.fhir",
+       "code": "HP:0001250",
+       "display": "Seizure"
+      }
+     ]
+    }
+   }
+  }
+ ]
+}

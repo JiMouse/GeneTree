@@ -216,7 +216,7 @@ function getPatho(obj, i, text_neg, text_pos, keys) {
       if (obj[i].letter) result.index += ' ' + phenoText(obj[i], {subject: dico.pronom[sex], past: status == 'décés', also: inContext}) + '.';
   
       //enfant & conjoint
-      let text_child_neg = storyChild(obj[i]) ? '' : " " + dico.pronom[sex] + ' ' + dico.presenter[status] + " no children.";
+      let text_child_neg = storyChild(obj[i]) || storyChildrenUnsure(obj[i]) ? '' : " " + dico.pronom[sex] + ' ' + dico.presenter[status] + " no children.";
       result.child = spaced(getChildList(obj,i,text_child_neg), fetusText(obj, undefined, obj[i].name));
   
       //fratrie

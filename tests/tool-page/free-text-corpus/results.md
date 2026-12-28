@@ -1,6 +1,6 @@
 # Résultats du corpus texte libre
 
-`js/text-family.js` du 2026-12-28. 299/299 textes justes · personnes 2224/2224 (100 %) · détails 2766/2766 (100 %) · en trop 0 · signalés 77/77.
+`js/text-family.js` du 2026-12-28. 300/300 textes justes · personnes 2239/2239 (100 %) · détails 2780/2780 (100 %) · en trop 0 · signalés 77/77.
 
 | Texte | | Personnes | Détails | En trop | Signalés |
 |---|---|---|---|---|---|
@@ -234,6 +234,7 @@
 | 299-tante-et-sa-fille | OK | 18/18 | 19/19 | 0 |  |
 | 30-petits-enfants-ambigu | OK | 4/4 | 0/0 | 0 | 1/1 |
 | 300-histologie-abregee | OK | 15/15 | 16/16 | 0 |  |
+| 301-l-une-l-autre-et-organe-seul | OK | 15/15 | 14/14 | 0 |  |
 | 31-unions-du-cas-index | OK | 5/5 | 6/6 | 0 |  |
 | 32-monsieur-en-milieu-de-texte | OK | 4/4 | 6/6 | 0 |  |
 | 33-fautes-de-frappe | OK | 3/3 | 3/3 | 0 |  |

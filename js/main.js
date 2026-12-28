@@ -913,7 +913,7 @@ function ExportBOADICEv4(JSONData) {
 }
 function saveBOADICEv4(family) {
     var
-        arrData = canriskMembers(family).people,
+        arrData = withoutTypedNames(canriskMembers(family).people),
         twins = canriskTwins(arrData),
         CSV = '',   
         row = "BOADICEA import pedigree file format 4.0",
@@ -1608,9 +1608,10 @@ function storyPeople(obj) {
 function storyYounger(p, age) { return p.age !== '' && p.age !== undefined && p.age !== null && Number(p.age) < age; }
 function storyMinor(p) { return storyYounger(p, 18); }
 function storyChild(p) { return storyYounger(p, 15); }
-// the patient's questionnaire: "Je ne sais pas" or "Oui" without the cancer, in the comment (js/user-interface.js). "ne
+// the patient's questionnaire: "Je ne sais pas", no answer, or "Oui" without the cancer, in the comment (js/user-interface.js). "ne
 // présente pas de pathologie cancéreuse" would say the contrary
-function storyCancerUnsure(p) { return /cancer ?: ne sait pas|cancer: does not know|cancer, type non précisé|cancer, type not given/i.test(p.comment || ''); }
+function storyCancerUnsure(p) { return /cancer ?: ne sait pas|cancer: does not know|cancer ?: sans réponse|cancer: not answered|cancer, type non précisé|cancer, type not given/i.test(p.comment || ''); }
+function storyChildrenUnsure(p) { return /enfants ?: sans réponse|children: not answered/i.test(p.comment || ''); }
 // a twin of the person among the brothers and sisters: 'mztwin', 'dztwin' or ''
 function storyTwin(p, q) { return ['mztwin', 'dztwin'].filter(function (t) { return p[t] && String(p[t]) === String(q[t]); })[0] || ''; }
 // the ongoing pregnancies ("Grossesse" in the Option column), those kept by the test: [{term: '12'}], from "12 SA" in the comment

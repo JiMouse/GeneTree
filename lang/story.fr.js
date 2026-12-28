@@ -360,7 +360,7 @@ function textIndex(obj, i){
   result.fratrie = spaced(getFratList(obj,i,text_frat_neg), obj[i].hasOwnProperty('noparents') || !obj[i].father ? '' : fetusText(obj, obj[i].father, obj[i].mother, obj[i].name));
 
   //enfant & conjoint
-  let text_child_neg = storyChild(obj[i]) ? '' : "" + dico.pronom[sex] + " n'a pas d'enfant.";
+  let text_child_neg = storyChild(obj[i]) || storyChildrenUnsure(obj[i]) ? '' : "" + dico.pronom[sex] + " n'a pas d'enfant.";
   result.child = spaced(getChildList(obj,i,text_child_neg), fetusText(obj, undefined, obj[i].name));
 
   //final

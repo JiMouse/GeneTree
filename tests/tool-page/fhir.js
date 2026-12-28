@@ -121,6 +121,27 @@ const fmh = (b) => b.entry.map(e => e.resource).filter(r => r.resourceType === '
     assert.throws(() => F.fromBundle({ resourceType: 'Patient' }), /not a FHIR Bundle/);
   });
 
+  const OPEN_PEDIGREE = path.join(__dirname, 'fixtures/open-pedigree-ga4gh.json');
+  await test('4b. a file of Open Pedigree (GA4GH Pedigree profile): people, links, ages, deaths, diseases, HPO, carrier, separated couple', async () => {
+    const rows = F.fromBundle(fs.readFileSync(OPEN_PEDIGREE, 'utf8'), Object.assign({ year: 2026 }, ENV));
+    const by = n => rows.find(r => r.Name === n), id = n => by(n).IndivID;
+    assert.strictEqual(rows.length, 12);
+    assert.deepStrictEqual([rows[0].Name, rows[0].proband, rows[0].IndivID, rows[0].comment], ['Index', true, '1', 'suivie depuis 2020']);
+    assert.deepStrictEqual([by('Index').FathID, by('Index').MothID, by('Mère').MothID, by('Fille').FathID, by('Fille').MothID], [id('Père'), id('Mère'), id('Grand-Mère mat'), id('Conjoint(e)'), '1']);
+    assert.deepStrictEqual([by('Index').Yob, by('Index').Age, by('Index').dbirth], ['1984', '42', undefined], 'the 1st of January: a year only');
+    assert.deepStrictEqual([by('Tante mat').Deceased, by('Tante mat').Age, by('Tante mat').Disease1], ['1', '57', 'cancer_ovaire']);
+    assert.strictEqual(by('Mère').Disease1, 'cancer_sein');
+    assert.deepStrictEqual([by('Oncle pat').Option, by('Oncle pat').comment], ['MFIU', '28 SA']);
+    assert.strictEqual(by('Fille').carrier, true);
+    assert.deepStrictEqual(by('Fille').phenotype.hpo.map(h => h.id), ['HP:0001250']);
+    assert.strictEqual(by('Père').divorced, id('Mère'));
+  });
+
+  await test('4c. a FamilyMemberHistory that says nothing of the person is refused, not read as empty rows', async () => {
+    const empty = { resourceType: 'Bundle', type: 'collection', entry: [1, 2].map(i => ({ resource: { resourceType: 'FamilyMemberHistory', id: 'x' + i, status: 'completed', patient: { reference: 'Patient/1' }, relationship: { coding: [{ code: 'FAMMEMB' }] } } })) };
+    assert.throws(() => F.fromBundle(empty, ENV), /no family member found/);
+  });
+
   if (url) {
     const { chromium, openTool } = require('./harness');
     const browser = await chromium.launch();
@@ -151,6 +172,20 @@ const fmh = (b) => b.entry.map(e => e.resource).filter(r => r.resourceType === '
       assert.deepStrictEqual(after.map(key).sort(), before.filter(r => !/sans ?enfant/i.test(r.Option || '')).map(key).sort());
       assert.strictEqual(await page.locator('#pedigree .diagram > g').count() > 5, true, 'drawn');
       assert.deepStrictEqual([errors, alerts], [[], []]);
+      await ctx.close();
+    });
+
+    await test('6. in the tool: a file of Open Pedigree is opened and drawn; one that says nothing leaves the family as it is', async () => {
+      const { ctx, page, errors, alerts } = await openTool(browser, url);
+      await page.setInputFiles('#submitLoad', OPEN_PEDIGREE); await page.waitForTimeout(800);
+      const names = await page.evaluate(() => hot.getSourceData().map(r => r.Name));
+      assert.deepStrictEqual([names.length, names[0]], [12, 'Index']);
+      assert.match(await page.textContent('#story'), /cancer du sein/);
+      assert.deepStrictEqual([errors, alerts], [[], []]);
+      const none = JSON.stringify({ resourceType: 'Bundle', entry: [{ resource: { resourceType: 'FamilyMemberHistory', id: 'a', relationship: { coding: [{ code: 'FAMMEMB' }] } } }] });
+      await page.setInputFiles('#submitLoad', { name: 'autre.json', mimeType: 'application/json', buffer: Buffer.from(none) }); await page.waitForTimeout(500);
+      assert.strictEqual(alerts.length, 1); assert.match(alerts[0], /illisible/);
+      assert.strictEqual(await page.evaluate(() => hot.getSourceData().length), 12, 'the family shown is kept');
       await ctx.close();
     });
 

@@ -304,7 +304,10 @@ $(document).ready(function(){
         var radio = $('input[name=' + group + '_radio]');
         if (radio.length && radio.filter(':checked').val() !== group + '_Yes') return [];
         var table = groups[group] ? window[groups[group].table] : {parents: hotParents, gpp: hotGpp, gpm: hotGpm}[group];
-        var rows = table.getSourceData().map(relativeForPedigree);
+        // "cancer?" left without an answer, not a "no": said in the file (js/main_front.js, #exportPatientFile). Not for the
+        // grandparents, of whom the clinical history says nothing then
+        var asked = group !== 'gpp' && group !== 'gpm';
+        var rows = table.getSourceData().map(function (r) { if (asked && isEmpty(r.K1)) r.cancer_unanswered = true; return relativeForPedigree(r); });
         // the brothers and sisters of a parent: none ("enfant unique"), or not known
         if (group === 'parents') ['fatherSiblings', 'motherSiblings'].forEach(function (g, i) {
             var answer = $('input[name=' + g + '_radio]:checked').val();
@@ -339,6 +342,7 @@ $(document).ready(function(){
 
     // the patient's own cancers, as Disease1 / Age1, Disease2 / Age2...
     window.patientCancers = function () {
+        if (!$('input[name=cancer_radio]:checked').length) return {cancer_unanswered: true};
         if ($('input[name=cancer_radio]:checked').val() !== 'cancer_Yes') return {};
         var out = {}, k = 0, iy = indexYob(), untyped = '';
         hotCancer.getSourceData().forEach(function (r) {

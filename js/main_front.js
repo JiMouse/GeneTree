@@ -892,6 +892,14 @@ $(document).ready(function() {
     // patient page: the GeneTree file for the doctor, named after the index case
     $( "#exportPatientFile" ).click(function() {
         let obj = gtHistory.current(opts);
+        // a question left without an answer is written in the comment: the doctor's page would say "pas de pathologie
+        // cancéreuse", "n'a pas d'enfant" (storyCancerUnsure, storyChildrenUnsure, js/main.js). Not on the patient's drawing.
+        obj.forEach(function (p) {
+            ['cancer', 'children'].forEach(function (k) {
+                if (p[k + '_unanswered']) p.comment = [p.comment, lang['ui_unanswered_' + k]].filter(Boolean).join(', ');
+                delete p[k + '_unanswered'];
+            });
+        });
         ExportJSON(obj, familyIdentifier(obj));
     });
 
@@ -1584,6 +1592,7 @@ $(document).ready(function() {
         // not answered yet: drawn as a diamond (a parent must be a man or a woman to be drawn); the file asks for it
         indObj[indexRow]['Sex'] = $('input[name="index_sex"]:checked').val() || (patientRelatives('children').length ? 'F' : 'U');
         if (indObj[indexRow]['Sex'] === 'U') indObj[indexRow]['ongoing'] = false;
+        if (!$('input[name=children_radio]:checked').length) indObj[indexRow]['children_unanswered'] = true;
         if ($('input[name=siblings_radio]:checked').val() === 'siblings_No') indObj[indexRow]['only_child'] = true;
         addKeyToObject(indObj, indexRow, 'comment', 'form_id_comment');
 

@@ -16,12 +16,42 @@ $(document).ready(function(){
 	canriskFamId = function(identifier) {
 		return identifier.slice(0, 13);
 	};
+	// The family without the names typed, for a file given to a website (CanRisk, BOADICEA): each person is called by his/her
+	// place in the family ("Index", "Sœur", "Tante mat2", "Fille-Sœur"), or by the Id. of the table when it has no name. The
+	// names that GeneTree gave stay. As it is when the box of the menu Affichage is ticked (gtView.riskNames).
+	riskFileNames = function() { return typeof gtView !== 'undefined' && gtView.riskNames(); };
+	withoutTypedNames = function(dataset) {
+		if(riskFileNames()) return dataset;
+		let bare = function(s) { return String(s || '').toLowerCase().trim(); };
+		let typed = dataset.map(function(p) { return p.display_name; }).filter(function(n) { return n && !isDefaultName(n); }).map(bare);
+		let out = dataset.map(function(p) {
+			let n = bare(p.display_name);
+			// "Fils-Marie", "Conjoint(e) de Marie": a name GeneTree gave, with a typed one in it
+			let holds = typed.some(function(t) { return n === t || n.slice(-t.length - 1) === '-' + t || n.slice(-t.length - 1) === ' ' + t; });
+			return $.extend({}, p, holds ? {display_name: ''} : {}, {civil_name: '', last_name: '', first_name: ''});
+		});
+		let unnamed = function() { return out.filter(function(p) { return !p.display_name; }); };
+		// from the index case outwards: a child is named after his/her parent
+		for(let left = -1; unnamed().length && unnamed().length !== left;) {
+			left = unnamed().length;
+			nameAdded(out, []);
+			unnamed().forEach(function(p) {
+				let parents = (family.realParents(out, p) || []).filter(function(id) { let q = family.get(out, id); return q && q.display_name; });
+				// after the parent of the family, not the one married in
+				parents.sort(function(a, b) { let own = function(id) { return family.get(out, id).proband || family.realParents(out, family.get(out, id)) ? 1 : 0; }; return own(b) - own(a); });
+				if(parents.length) nameAdded(out, out.filter(function(q) { return q !== p; }).map(function(q) { return q.name; }), parents[0]);
+			});
+		}
+		unnamed().forEach(function(p) { p.display_name = String(p.name); });
+		return out;
+	};
 	// Save the CanRisk file at once, named after the index case and dated:
-	// canrisk_Dupont_Anne_2026-12-09.txt (canrisk_2026-12-09.txt when there is no name)
+	// canrisk_Dupont_Anne_2026-12-09.txt (canrisk_2026-12-09.txt when there is no name). The name of the file stays on
+	// the computer; those in it (the family, the people) are written only when asked for
 	saveCanRisk = function(dataset) {
 		dataset = withBirthDates(dataset || gtHistory.current(opts));
-		let text = get_non_anon_pedigree(dataset, get_meta(dataset));
-		let id = familyIdentifier(dataset), famid = canriskFamId(id);
+		let id = familyIdentifier(dataset), famid = riskFileNames() ? canriskFamId(id) : '';
+		let text = get_non_anon_pedigree(withoutTypedNames(dataset), get_meta(dataset));
 		if(famid) text = text.replace(/^XXXX/mg, famid);
 		gtExport.saveFile(opts, text, "canrisk_" + (id ? id + "_" : "") + getFormattedTime() + ".txt");
 	};
@@ -290,10 +320,10 @@ $(document).ready(function(){
 	// ("PRS_BC=alpha=0.45,zscore=0.12"), the density measured by Stratus or Volpara, the ethnicity
 	const CANRISK_KEPT = {prs_bc: 'PRS_BC', prs_oc: 'PRS_OC', prs_pc: 'PRS_PC', stratus: 'Stratus', volpara: 'Volpara', ethnicity: 'Ethnicity'};
 
-	// a name in the file: letters, digits, "-" and "_" ("Tante pat2" -> "Tante_pat2"). The CanRisk web service splits
+	// a name in the file: letters, digits, "-" and "_" ("Tante pat2" -> "Tante_pat2", "Conjoint(e)" -> "Conjoint"). The CanRisk web service splits
 	// the columns at any space (bws/pedigree_file.py) and refuses other characters (bws/person.py).
 	const canriskName = function(name) {
-		return String(name || '').normalize('NFC').trim().replace(/\s+/g, '_').replace(/[^\p{L}\p{N}_-]/gu, '') || 'NA';
+		return String(name || '').normalize('NFC').replace(/\((?:e|ne)\)/g, '').trim().replace(/\s+/g, '_').replace(/[^\p{L}\p{N}_-]/gu, '') || 'NA';
 	};
 	const wholeNumber = function(v) { let m = /^\s*(\d+)/.exec(String(v === undefined || v === null ? '' : v)); return m ? String(+m[1]) : '0'; };
 	// a risk factor that was given: not empty, not the "-" of a list nor "NA", not a use of the pill without its duration ("F:undefined")
