@@ -123,6 +123,10 @@ test('11. a reload keeps the answers of this tab; "Effacer mes réponses" clears
   await tab.reload({ waitUntil: 'networkidle' }); await tab.waitForTimeout(400);
   const kept = await tab.evaluate(() => [$('#civil_last').val(), $('input[name=index_sex]:checked').val(), hotSiblings.getSourceData().map(r => [r.Sex, r.Disease1, String(r.Dx1)].join())]);
   expect(JSON.stringify(kept) === JSON.stringify(['DURAND', 'F', ['F,cancer_sein,38']]), JSON.stringify(kept));
+  if (!await tab.isVisible('#dbirth')) { await tab.click('#collapseCancer'); await tab.waitForTimeout(600); }
+  await tab.click('#dbirth'); await tab.keyboard.type('09099990'); await tab.keyboard.press('Tab'); await tab.waitForTimeout(500);
+  await tab.reload({ waitUntil: 'networkidle' }); await tab.waitForTimeout(400);
+  expect(await tab.evaluate(() => $('#dbirth').val() === '09/09/9990' && /Date invalide/.test($('#dbirth_msg').text()) && $('#dbirth_msg').css('display') !== 'none'), 'an invalid date no longer pointed out after a reload');
   await tab.click('#patient_clear'); await tab.waitForTimeout(1200);
   expect(await tab.evaluate(() => $('#civil_last').val() === '' && !$('input[name=index_sex]:checked').length && !$('input[name=siblings_radio]:checked').length), 'not cleared');
   await tab.context().close();

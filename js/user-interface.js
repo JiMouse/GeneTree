@@ -597,6 +597,7 @@ $(document).ready(function(){
             });
             if (kept.lang !== window.GT_LANG && kept.names) { defaultNames = kept.names; window.onLanguageChanged(); }
         } finally { restoring = false; }
+        checkBirth();
         refreshAll();
     }
     // the last answer typed, when the phone puts the page away
