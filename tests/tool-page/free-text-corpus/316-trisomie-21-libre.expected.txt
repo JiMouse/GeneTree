@@ -1,0 +1,6 @@
+~Index: homme, moins d'un mois
++Sœur: 8 ans
++Sœur: 5 ans
+~Mère: 39 ans
+~Père: 42 ans
++FCS

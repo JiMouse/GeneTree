@@ -1,0 +1,8 @@
+~Index: homme, cardiomyopathie hypertrophique (35 ans), MYBPC3+, 42 ans
+~Père: mort subite, décédé(e) (39 ans)
++Frère: 45 ans
++Sœur: MYBPC3+, 38 ans
++Fille: 14 ans
++Fils: 10 ans
++Grand-Père pat
++Grand-Mère pat: pacemaker, AVC (80 ans), décédé(e) (80 ans)

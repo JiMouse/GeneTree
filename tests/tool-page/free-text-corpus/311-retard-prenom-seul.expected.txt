@@ -1,0 +1,13 @@
+~Index: Léo, homme, né(e) le 12/03/2019 (7 ans), retard de développement, microcéphalie
++Sœur: 11 ans
++Grand-Père mat
++Grand-Mère mat
++Oncle mat: déficience intellectuelle
++Grand-Père pat
++Grand-Mère pat
++Tante pat
+~Père: épilepsie (12 ans), 38 ans
++FCS
++FCS
++IMG: 24 SA, agénésie du corps calleux
+! cousins [relative]
