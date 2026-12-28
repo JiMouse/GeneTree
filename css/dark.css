@@ -42,6 +42,7 @@
 	:where(:root[data-theme="dark"]) .dropdown-menu > li > a:is(:hover, :focus) { background-color: var(--bg-hover); color: var(--text-strong); }
 	:where(:root[data-theme="dark"]) .dropdown-menu .divider { background-color: var(--line-split); }
 	:where(:root[data-theme="dark"]) .table > :is(thead, tbody, tfoot) > tr > :is(th, td) { border-color: var(--line-split); }
+	:where(:root[data-theme="dark"]) :is(.table-responsive, .table-bordered) { border-color: var(--line-split); }
 	:where(:root[data-theme="dark"]) .alert-warning { background-color: var(--bg-amber); border-color: var(--line-amber-soft); color: var(--text-amber); }
 	:where(:root[data-theme="dark"]) .close { color: var(--text-strong); text-shadow: none; }
 

@@ -4,8 +4,8 @@ const assert = require('assert');
 const fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..', '..'), read = f => fs.readFileSync(path.join(root, f), 'utf8');
 
-const SHEETS = ['main', 'drawing', 'data-grid', 'phenotype', 'person-table', 'patient', 'dark'].map(n => 'css/' + n + '.css');
-const PAGES = ['tool.html', 'docs/patient.html'];
+const SHEETS = ['main', 'drawing', 'data-grid', 'phenotype', 'person-table', 'patient', 'home', 'biometry', 'dark'].map(n => 'css/' + n + '.css');
+const PAGES = ['index.html', 'tool.html', 'biometrie.html', 'phenotype.html', 'docs/patient.html', 'docs/guide.html', 'docs/about.html', 'docs/formats.html'];
 const COLOUR = /#[0-9a-f]{3,8}\b|\b(?:rgb|hsl)a?\([^)]*\)|\b(?:white|black|gr[ae]y|red|green|blue|orange|yellow)\b(?!-)/gi;
 const bare = css => css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/url\("[^"]*"\)|url\([^)]*\)/g, 'url()').replace(/var\([^)]*\)/g, 'var()');
 const declarations = css => [...bare(css).matchAll(/([^{};]*)\{([^{}]*)\}/g)]
@@ -25,8 +25,8 @@ test('1. no colour written in the stylesheets, but the person selected on the dr
   assert.deepStrictEqual(found, []);
 });
 
-test('2. in the pages, only the blue and navy buttons and bars, the same in every theme', () => {
-  const SOLID = ['#337ab7', '#fff', '#002e5d', '#dbe9f5'];
+test('2. in the pages, only the blue buttons and the pale text of the bar, the same in every theme', () => {
+  const SOLID = ['#337ab7', '#fff', '#dbe9f5'];
   const found = PAGES.flatMap(f => {
     const styles = [...read(f).matchAll(/style="([^"]*)"/g)].map(m => m[1]);
     const inline = styles.map(s => (bare(s).match(COLOUR) || []).map(c => c.toLowerCase())).filter(c => c.length);
@@ -45,17 +45,22 @@ test('3. each variable used exists, each one written is used, once', () => {
   assert.strictEqual(new Set(defined).size, defined.length, 'written twice');
 });
 
-test('4. css/colours.css is on every page that needs it', () => {
+test('4. every page has the two themes: the colours, the choice before the stylesheets, and what changes it', () => {
   const pages = ['', 'docs'].flatMap(d => fs.readdirSync(path.join(root, d)).filter(f => f.endsWith('.html')).map(f => path.posix.join(d, f)));
-  const needing = pages.filter(f => SHEETS.some(s => read(f).includes(s + '">')));
-  assert.ok(needing.length >= 7, needing.join(', '));
-  assert.deepStrictEqual(needing.filter(f => !/<link rel="stylesheet"[^>]*css\/colours\.css">/.test(read(f))), []);
+  assert.deepStrictEqual(pages.filter(f => SHEETS.some(s => read(f).includes(s + '">'))).sort(), PAGES.slice().sort());
+  for (const f of PAGES) {
+    const html = read(f), at = s => html.search(s), first = at(/<link[^>]*rel="stylesheet"/);
+    assert.ok(at(/<script src="[./]*js\/theme\.js" data-default="light">/) > 0 && at(/<script src="[./]*js\/theme\.js"/) < first, f + ': js/theme.js before the stylesheets');
+    assert.ok(at(/css\/colours\.css">/) > first && at(/css\/dark\.css">/) > at(/css\/colours\.css">/) && at(/rel="stylesheet"[^>]*css\/main\.css">/) > at(/rel="stylesheet"[^>]*css\/dark\.css">/), f + ': colours.css, dark.css, main.css');
+    assert.ok(/<button[^>]* data-gt-theme>|name="gtTheme"/.test(html), f + ': nothing to change the theme');
+  }
 });
 
 test('5. the dark theme changes every variable, but those the same in both', () => {
   // white or pale text on the coloured buttons and bars; what is over the drawing, always white; the samples of its colours
   const SAME = ['on-solid', 'on-navy', 'on-footer', 'solid-blue', 'solid-blue-line', 'solid-blue-hover', 'solid-blue-hover-line', 'solid-dark', 'solid-dark-button', 'solid-hint',
-    'solid-rose', 'solid-violet', 'solid-brown', 'knob', 'bg-link-on', 'bg-select-box', 'line-card-side', 'bg-source-selected', 'text-source-selected', 'grid-option-on', 'paper'];
+    'solid-rose', 'solid-violet', 'solid-brown', 'knob', 'bg-link-on', 'bg-select-box', 'line-card-side', 'bg-source-selected', 'text-source-selected', 'grid-option-on', 'paper',
+    'chart-2sd', 'chart-percentile', 'chart-point-ring', 'chart-before'];
   const sheet = read('css/colours.css'), dark = [...sheet.slice(sheet.indexOf('data-theme="dark"')).matchAll(/--([\w-]+):/g)].map(m => m[1]);
   assert.strictEqual(new Set(dark).size, dark.length, 'written twice');
   assert.deepStrictEqual(dark.filter(v => !defined.includes(v)), [], 'unknown');
