@@ -247,6 +247,8 @@
     for (var i = 0; i < list.length; i++) {
       var one = list[i];
       try {
+        // the bytes are kept, not the File: Safari does not store one in a private window
+        if (one.file) { one.bytes = await one.file.arrayBuffer(); delete one.file; }
         one.tags = await GeneTreeDocx.tags(await templateBytes(one));
         var old = null;
         for (var j = 0; j < templates.length && !old; j++) {
@@ -282,7 +284,7 @@
     });
   }
   async function templateBytes(template) {
-    if (!template.handle) return new Uint8Array(await template.file.arrayBuffer());
+    if (!template.handle) return new Uint8Array(template.bytes || await template.file.arrayBuffer());      // .file: kept before 28/12/2026
     var allowed = { mode: 'read' };
     if (await template.handle.queryPermission(allowed) !== 'granted' && await template.handle.requestPermission(allowed) !== 'granted') throw Object.assign(new Error('permission'), { code: 'permission' });
     return new Uint8Array(await (await template.handle.getFile()).arrayBuffer());

@@ -219,7 +219,7 @@ document.addEventListener("DOMContentLoaded", function() {
                 fill(lang.removeBranch_dialog, {
                     name: selected.map(function (j) { return personLabel(rows[j]); }).join(', '),
                     list: extra.map(function (j) { return personLabel(rows[j]); }).join(', ')}),
-                function () { hot.loadData(kept); },
+                function () { hot.replaceData(kept); },
                 function () {});
             return false;
         }
@@ -233,6 +233,12 @@ document.addEventListener("DOMContentLoaded", function() {
     // the clinical history follows the table, without clicking "Régénérer le texte"
     // (not while the user is editing the text: see storyEdited, main.js)
     ['afterChange', 'afterRemoveRow', 'afterCreateRow', 'afterRowMove'].forEach(function (h) { hot.addHook(h, autoStory); });
+    // Ctrl+Z, Ctrl+Y just after a button that adds someone: the focus is still on the button
+    $('.gt-tb-add').on('keydown', 'button', function (e) {
+        if (!(e.ctrlKey || e.metaKey) || e.altKey || !/^[zy]$/i.test(e.key)) return;
+        e.preventDefault();
+        if (/^y$/i.test(e.key) || e.shiftKey) hot.redo(); else hot.undo();
+    });
     $(document).on('input', '#story', function () { storyEdited = true; });
     autoStory();
 
@@ -308,7 +314,7 @@ document.addEventListener("DOMContentLoaded", function() {
                 }
 
                 //load data back
-                hot.loadData(arr)
+                hot.replaceData(arr);
             }
         }
     );

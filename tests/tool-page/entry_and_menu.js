@@ -133,6 +133,50 @@ const url = process.argv[2] || 'http://localhost:8000/GeneTree/tool.html';
     const m = await row(page, '3');
     assert.deepStrictEqual([m.er_bc_pathology, m.pr_bc_pathology, m.her2_bc_pathology, await page.evaluate(() => hot.getSourceData().length)], ['N', 'N', 'N', 3]);
   });
+  await test('13. Ctrl+Z after a button that adds someone: the person and the partner go, then the change before; Ctrl+Y', 'fr', async page => {
+    const names = () => page.evaluate(() => hot.getSourceData().map(r => r.Name).join());
+    const first = await names();
+    await type(page, [[1, 'Name', 'Paul']]);
+    await page.evaluate(() => hot.selectCell(0, 0));
+    await page.click('#add-son'); await page.waitForTimeout(400);
+    assert.strictEqual((await names()).split(',').length, 5);
+    await page.keyboard.press('Control+z'); await page.waitForTimeout(500);       // the focus is still on the button
+    assert.strictEqual(await names(), first.replace('Père', 'Paul'));
+    assert.strictEqual(await page.evaluate(() => gtHistory.current(opts).length), 3, 'the drawing follows');
+    await page.keyboard.press('Control+y'); await page.waitForTimeout(500);
+    assert.strictEqual((await names()).split(',').length, 5);
+    await page.click('#add-miscarriage'); await page.waitForTimeout(400);
+    assert.ok(/FCS/.test(await names()), await names());
+    await page.keyboard.press('Control+z'); await page.waitForTimeout(300);
+    assert.strictEqual((await names()).split(',').length, 5, 'a miscarriage: one Ctrl+Z');
+    await page.keyboard.press('Control+z'); await page.keyboard.press('Control+z'); await page.waitForTimeout(500);
+    assert.strictEqual(await names(), first);
+  });
+  await test('14. a clinical history corrected by hand: said when the family has changed since, no longer once it is back or rebuilt', 'fr', async page => {
+    const said = () => page.isVisible('#storyStale');
+    await page.click('#story'); await page.keyboard.press('Control+End'); await page.keyboard.type(' Texte corrigé.');
+    await page.waitForTimeout(500); assert.ok(!(await said()), 'nothing has changed yet');
+    await type(page, [[1, 'Age', 70]]);
+    assert.ok(await said()); assert.ok(/L'arbre a changé/.test(await page.innerText('#storyStale')));
+    assert.ok(/Texte corrigé\./.test(await page.innerText('#story')), 'the text is kept');
+    await page.evaluate(() => hot.undo()); await page.waitForTimeout(700);
+    assert.ok(!(await said()), 'the family of the text again');
+    await type(page, [[1, 'Age', 70]]); assert.ok(await said());
+    await page.click('#loadStory'); await page.waitForTimeout(300);
+    const s = await page.innerText('#story');
+    assert.ok(!(await said()) && /70 ans/.test(s) && !/Texte corrigé/.test(s), s);
+  });
+  await test('15. a CanRisk file: the people in the order of the file; saved and loaded again, the same order', 'fr', async page => {
+    const fam = [['1', 'Claire', '2', '3', 'F', '45', '1981'], ['2', 'Paul', '0', '0', 'M', '70', '1956'], ['3', 'Anne', '0', '0', 'F', '68', '1958'], ['4', 'Luc', '2', '3', 'M', '40', '1986'], ['5', 'Marie', '2', '3', 'F', '38', '1988']]
+      .map(([IndivID, Name, FathID, MothID, Sex, Age, Yob], i) => ({ FamID: '1', Name, IndivID, FathID, MothID, Sex, Affected: '1', Deceased: '0', Age, Yob, ...(i ? {} : { proband: true }) }));
+    await page.evaluate(f => { hot.loadData(f); tableTreeSync.toTree(); }, fam); await page.waitForTimeout(400);
+    const order = () => page.evaluate(() => hot.getSourceData().map(r => r.Name).join());
+    const text = await page.evaluate(() => get_pedigree(gtHistory.current(opts), '1', '', false));
+    const wanted = text.split('\n').filter(l => l && l.indexOf('##') !== 0).map(l => l.split('\t')[1]).join();
+    assert.strictEqual(wanted, 'Claire,Paul,Anne,Luc,Marie', text);
+    await load(page, text);
+    assert.strictEqual(await order(), wanted);
+  });
   await browser.close();
   console.log(`${pass}/${pass + fail} passed`);
   process.exit(fail ? 1 : 0);

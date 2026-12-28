@@ -1,5 +1,5 @@
 // Test harness for the patient page: fixed date and Math.random, captures the createPed() output.
-const { chromium } = require('playwright');
+const chromium = require('playwright')[process.env.BROWSER || 'chromium'];   // or firefox, webkit (Safari's engine)
 const FIXED = new Date('2026-11-09T10:00:00');
 async function openPage(browser, url, lang='fr', viewport={width:1300,height:900}) {
   const ctx = await browser.newContext({acceptDownloads:true, viewport, locale: lang==='fr'?'fr-FR':'en-US'});

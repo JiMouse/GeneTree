@@ -1,9 +1,11 @@
 // Test harness for the GeneTree tool page: fixed date and Math.random.
-const { chromium } = require('playwright');
+// BROWSER=firefox or webkit (Safari's engine) runs a suite in another browser: some of them, see .github/workflows/tests.yml
+const BROWSER = process.env.BROWSER || 'chromium';
+const chromium = require('playwright')[BROWSER];
 const FIXED = new Date('2026-11-11T10:00:00').getTime();
 
 async function openTool(browser, url, lang = 'fr') {
-  const ctx = await browser.newContext({ acceptDownloads: true, viewport: { width: 1400, height: 1000 }, permissions: ['clipboard-read', 'clipboard-write'], locale: lang === 'fr' ? 'fr-FR' : 'en-US' });
+  const ctx = await browser.newContext({ acceptDownloads: true, viewport: { width: 1400, height: 1000 }, ...(BROWSER === 'chromium' ? { permissions: ['clipboard-read', 'clipboard-write'] } : {}), locale: lang === 'fr' ? 'fr-FR' : 'en-US' });
   const page = await ctx.newPage();
   await page.addInitScript(([lang, fixed]) => {
     const RealDate = Date, offset = fixed - RealDate.now();
@@ -19,7 +21,8 @@ async function openTool(browser, url, lang = 'fr') {
     } catch (e) {}
   }, [lang, FIXED]);
   const errors = [], alerts = [];
-  page.on('pageerror', e => errors.push(e.message));
+  // (WebKit reports as an error what only puts off a ResizeObserver to the next frame)
+  page.on('pageerror', e => { if (BROWSER === 'chromium' || !/^ResizeObserver loop/.test(e.message)) errors.push(e.message); });
   page.on('dialog', d => { if (d.type() !== 'beforeunload') alerts.push(d.message()); d.accept(); });
   await page.goto(url, { waitUntil: 'networkidle' });
   await page.waitForTimeout(1200);

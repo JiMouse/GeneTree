@@ -17,7 +17,7 @@
     'use strict';
 
     // Shown beside the "beta" label in GeneTree: change it with the rules.
-    var UPDATED = '2026-12-27';
+    var UPDATED = '2026-12-28';
 
     // ------------------------------------------------------------------ text
 
@@ -665,7 +665,8 @@
             for (var i = 0; i < before.length; i++) if (before[i] === m[1][k]) k++;
             return k >= m[1].length || (EN_CANCERS[m[1]] && /\b(?:cancer|carcinoma)\s*$/.test(before));
         });
-        sub(/\b(bc|tnbc|dcis|idc|oc|crc|rcc|hcc|pdac|nsclc|sclc)\b/, function (m) { return EN_CANCERS[m[1]]; }, capitals);
+        sub(/\bdcis\b/, 'ductal carcinoma in situ', capitals);       // D48
+        sub(/\b(bc|tnbc|idc|oc|crc|rcc|hcc|pdac|nsclc|sclc)\b/, function (m) { return EN_CANCERS[m[1]]; }, capitals);
         sub(/\brenal cell (?=carcinoma|ca\b)/, 'renal ');
         sub(/\bcolon(?:ic)? adenomas?\b/, 'polyps');
         sub(new RegExp('\\b(' + GENES + ')\\s+(pos|neg)\\b\\.?'), function (m) { return m[1] + (m[2] === 'pos' ? ' positive' : ' negative'); });
@@ -1014,6 +1015,16 @@
             if (same) t.end += same[0].length;
             return t;
         });
+        // "Tante mat x2", "Frères x 3": as many
+        scan(NOT_IN_WORD + DET + PREFIX + '(?:' + KIN_RE + ')(?:\\s+(?:mat|pat|maternel(?:le)?s?|paternel(?:le)?s?)\\b\\.?)?\\s*x\\s?([2-9]|1\\d)\\b', function (m) {
+            var kin = kinOf(m, 2), prefix = (m[1] || '').replace(/[- ]$/, ''), n = +m[m.length - 1];
+            var t = { type: 'group', n: n, kind: kin.kind, sex: kin.sex };
+            if (/^(demi|half)$/.test(prefix)) t.half = true;
+            else if (prefix) t.kind = 'other';
+            var side = m[0].match(/\s(mat|pat)(?:ern\w*)?\b/);
+            if (side) t.side = side[1] === 'pat' ? 'P' : 'M';
+            return t;
+        });
         // "dont 2 filles", "dont une", "l'une d'elles", ", l'un a eu…"
         scan('\\b(?:dont|including|of whom|of which)\\s+' + NUM + '(?:\\s+' + ADJ + '(?:' + KIN_RE + '))?\\b', function (m) {
             var kin = kinOf(m, 3);
@@ -1347,12 +1358,12 @@
         orl: ['cancer_orl', 'head_cancer'], polyps: ['polypes', 'polypes']
     };
 
-    var CANCER_WORD = /\b(osteosarcomas?|neuroblastomas?|retinoblastomas?|medulloblastomas?|glioblastomas?|gliomas?|cancers?|cancrs?|cnacers?|cacners?|k|ccr|ca(?=\.?\s+(?:(?:du|de la|de l|des|d)\s+)?(?:sein|ovair|colon|prostat|pancrea|poumon|pulmon|estomac|gastri|endometr|uter|rein|renal|foie|hepat|vessie|thyroid|rect|mammaire|orl)\w*\b)|neo|neoplasies?|carcinomes?|adenocarcinomes?|adk|tumeurs?(?: malignes?)?|carcinomas?|tumou?rs?|melanomes?|melanomas?|leucemies?|leukemias?|lymphomes?|lymphomas?|sarcomes?|sarcomas?|myelomes?|myelomas?|glioblastomes?|gliomes?|polypes?|polyps?)\b/g;
+    var CANCER_WORD = /\b(osteosarcomas?|neuroblastomas?|retinoblastomas?|medulloblastomas?|glioblastomas?|gliomas?|cancers?|cancrs?|cnacers?|cacners?|k|ccr|ca(?=\.?\s+(?:(?:du|de la|de l|des|d)\s+)?(?:sein|ovair|colon|prostat|pancrea|poumon|pulmon|estomac|gastri|endometr|uter|rein|renal|foie|hepat|vessie|thyroid|rect|mammaire|orl)\w*\b)|neo|neoplasies?|carcinomes?|adenocarcinomes?|adk|ccis|cci|cli|tumeurs?(?: malignes?)?|carcinomas?|tumou?rs?|melanomes?|melanomas?|leucemies?|leukemias?|lymphomes?|lymphomas?|sarcomes?|sarcomas?|myelomes?|myelomas?|glioblastomes?|gliomes?|polypes?|polyps?)\b/g;
     var CANCER_ORGAN_FIRST = /\b(breast|ovarian|prostate|pancreatic|colon|colorectal|bowel|stomach|gastric|lung|uterine|endometrial|womb|throat|testicular|(?:o?esophageal)|abdominal|gallbladder|kidney|renal|liver|skin|(?:(?:medullary|papillary|follicular|anaplastic)\s+)?thyroid|bladder|brain|cervical|adrenocortical|desmoid)\s+(?:cancer|adenocarcinoma|carcinoma|tumou?r|ca)s?\b/g;
     var TRIGGER = /\b(?:atteinte?s?(?:\s+(?:d|de|du|des|par))?|porteu(?:r|se)s?\s+(?:d|de|du|des)|souffr\w*\s+(?:d|de|du|des)|(?:suivie?s?|traitee?s?|operee?s?|hospitalisee?s?)\s+pour|operee?s?\s+(?=(?:de|d|du|des)\s)|(?:a|ai|avait|avais|ont|avaient|aurait)\s+(?:eu|fait|presente|developpe|contracte)|(?:a|ai|avait|avais|ont|avaient)(?=\s+(?:(?:aussi|egalement|deja|also)\s+)?(?:un|une|des)\s)|presentait|presentant|presente|diagnostic\s+(?:d|de)|pathologies?\s*:|(?:decedee?s?|dcd|morte?s?|deces)(?:\s+(?:subitement|brutalement|brusquement|soudainement|accidentellement|suddenly))?(?:\s+(?:a|at)\s+\d{1,3}\s*ans?)?\s+(?:d|de|des|du|des suites d|suite a|par)|(?:treated|followed|operated on|seen) for|diagnosed with|suffer\w* from|died(?:\s+(?:at|aged)(?:\s+(?:the )?age(?: of)?)?\s+\d{1,3}(?:\s*(?:years?(?: old)?|yo))?)?\s+(?:of|from)|affected by|(?:has|had|have)(?: had)?|with|avec(?=\s+(?!(?:son|sa|ses|le|la|les|l|leur|leurs|lui|elle|eux|deux|trois|quatre|cinq|nouve\w*|autre\w*)\b)[a-z]))\b/g;
     var ARTICLE = /^\s*(?:(?:un|une|des|d|de|du|la|le|l|les|a|an|the|aussi|egalement|deja|also|already)\s+)+/;
     // not "à cellules claires", "à petites cellules": part of the name of the disease
-    var BOUNDARY = /\s+(?:peu (?:de temps )?(?:avant|apres)|juste avant|avant|apres|shortly|sans|a(?!\s+(?:petites? |grandes? )?cellules\b)|at|aged?|vers|entre|between|en|et|debutee?s?|commencee?s?|apparue?s?|and|dont|puis|depuis|diagnostiquee?s?|decedee?s?|dcd|morte?s?|died|chez|qui|mais|but|in|il|elle|ils|elles|donc|alors|euh|so)\b|[,;:()]|\s+\d+\s*(?:ans|an|a|years?|y|yo)\b|\s+\d{1,3}(?=\s*(?:ans\s*)?(?:,|et|and)\s*\d{1,3}\s*(?:ans|years?)\b)|\s+\d{2,3}\s*$/;
+    var BOUNDARY = /\s+(?:peu (?:de temps )?(?:avant|apres)|juste avant|avant|apres|shortly|sans|a(?!\s+(?:petites? |grandes? )?cellules\b)|at|aged?|vers|entre|between|en|et|debutee?s?|commencee?s?|apparue?s?|and|dont|puis|depuis|diagnostiquee?s?|decedee?s?|dcd|morte?s?|died|chez|qui|mais|but|in(?! situ\b)|il|elle|ils|elles|donc|alors|euh|so)\b|[,;:()]|(?<=\bin situ)\s+\d|\s+\d+\s*(?:ans|an|a|years?|y|yo)\b|\s+\d{1,3}(?=\s*(?:ans\s*)?(?:,|et|and)\s*\d{1,3}\s*(?:ans|years?)\b)|\s+\d{2,3}\s*$/;
     var NOT_A_DISEASE = /^(?:vieillesse|old age|old|ce jour|aujourd hui|(?:l )?objet\b.*|(?:suites? )?(?:(?:d |de |d une |une |des )*)blessures? de guerre|(?:un )?age (?:tres )?avance|(?:un |de |des )?faits? de guerre|(?:la )?guerre|developpement (?:psychomoteur )?normal|(?:la |cette |une )?mutation(?: familiale)?|(?:premier|premiere|second|seconde|deuxieme|autre)\s+(?:mariage|union)\b.*|paternal|maternal|paternel\w*|maternel\w*|good health|healthy|bonne sante|sante|rien|ras|neant|(?:une? |des )?(?:recidive|rechute|metastase|relapse|recurrence|suivi|surveillance|traitement|chimiotherapie)\w*\b.*|aucun\w*|pas|probleme\w*|antecedents?|(?:une? )?cause (?:non |in)\w+.*|(?:un )?age (?:inconnu|non connu|non precise|indetermine)\w*|complications?(?: (?:liees?|dues?))?|enfants?|ans?|age|frere|soeur|fils|fille|oncle|tante|pere|mere|vie|ete|\d.*)$/;
     // before "chez": a verb, a place, an examination, a treatment, not a disease ("vit chez sa mère", "bilan normal chez le père")
     var NOT_DISEASE_WORDS = /\b(?:vi[ts]|vivai[ts]|vivent|vivante?s?|habit\w+|va|vont|est|sont|etai[ts]|etaient|a|ont|avai[ts]|sera|loge\w*|heberge\w*|gardee?|sejour\w*|retour\w*|rentr\w+|sortie?|domicile|maison|vacances|week-?end|dor[ts]|mange|place|placee|passee?|reste\w*|partie?|consult\w+|visite|rendez-vous|rdv|trait\w+|suivi\w*|prise|bilan|dosage|recherche\w*|depistage|test\w*|examen\w*|echographie|irm|scanner|coloscopie|enquete|prelevement\w*|analyse\w*|sequencage|resultats?|normale?s?|histoire|risques?|mutations?|variants?|genes?|porteu\w+|transmi\w+|retrouvee?s?|confirmee?s?|connue?s?|pas|aucun\w*|sans|ni|absence|ras|rien|identiques?|similaires?|memes?|idem|bonne sante|decedee?s?|dcd|mort|deces|nee?s?|agee?s?|ans|mois|qui|que|dont|mais|puis|elle|il|je|on|nous|chez|avec|pour|lors|comme|depuis|apres|avant|suspicion|suspectee?s?|symptomes?|signes?|cas|autres?|maladies?$|pathologies?$|probleme\w*$)\b/;
@@ -1374,7 +1385,7 @@
     }
     var AGE_AFTER = new RegExp('^\\s*,?\\s*(\\()?\\s*(?:(a|at|vers|aged?|entre|between|depuis(?= l age)|a partir de|since(?= (?:the )?age)|(?:diagnostiquee?s?|declaree?s?|survenue?s?|apparue?s?|debutee?s?|commencee?s?)\\s+(?:a|vers)|diagnosed\\s+(?:at|aged)|dx\\s+a)\\s+)?(?:environ\\s+|about\\s+|around\\s+|approximately\\s+)?(?:l age de\\s+|age\\s+|the age of\\s+)?'
         + '(\\d{1,3}|' + WORD_AGE + ')(?:\\s*(?:-|–|a|et|and|to)\\s*\\d{1,3}(?=\\s*(?:ans|an|years?)\\b))?\\s*(ans|an|a|years?|y|yo)?\\b');
-    var SIDED = /\b(?:seins?|mammaire|ovaires?|reins?|poumons?)\s+$/;      // organs with a side: "sein D", "K rein G"
+    var SIDED = /\b(?:seins?|mammaire|ccis?|cli|ovaires?|reins?|poumons?)\s+$/;      // organs with a side: "sein D", "K rein G"
     var AGE_ALONE = /\b(?:(?:agee?s?|age|aged)\s+(?:de\s+|of\s+)?)?(\d{1,3})(?:\s*(?:ans|an|-?\s?years?(?:[- ]old)?|yo)|a)\b/g;   // "45a": notes
 
     var YEAR_AFTER = /^\s*,?\s*(?:en|in)\s+((?:19|20)\d\d)\b/;
@@ -1916,20 +1927,41 @@
             addDisease(m.index, m.index + m[0].length, organOf(m[1]) || { id: null });
         }
         // cancers named by a word: "cancer du sein", "K sein", "mélanome"
+        // D48: an in situ cancer is entered as the cancer, its words in the comment
+        function inSituNote(words, start, end) {
+            if (!words || (a.analyses || []).indexOf(words) >= 0) return;
+            a.analyses = (a.analyses || []).concat([words]);
+            sources.mark('=' + words, start, end);
+        }
         CANCER_WORD.lastIndex = 0;
         while ((m = CANCER_WORD.exec(s)) !== null) {
-            var start = m.index, end = phraseEnd(m.index + m[0].length), phrase = s.slice(start, end);
+            // "ductal carcinoma in situ": the word before
+            var ductal = /\b(?:ductal|lobular)\s+(?:breast\s+)?$/.exec(s.slice(Math.max(0, m.index - 20), m.index));
+            var start = m.index - (ductal ? ductal[0].length : 0), end = phraseEnd(m.index + m[0].length), phrase = s.slice(start, end);
             if (SAID_BEFORE.test(s.slice(Math.max(0, start - 25), start))) continue;
             // "tumeur cérébrale (glioblastome ?)": the same one, more precisely
             var same_ = !english && a.diseases[a.diseases.length - 1], closes = same_ && !same_.cancer && same_.end_ != null && /^\s*\(\s*$/.test(s.slice(same_.end_, start)) && s.slice(start).match(/^[^(),]{0,40}?(?=\s*\))/);
             if (closes) { same_.label += ' (' + view.original(start, start + closes[0].length) + ')'; used.push([start, start + closes[0].length]); continue; }
-            var organ = /^polyp/.test(m[1]) ? { id: 'polyps' } : organOf(phrase) || { id: null };
+            // "CCI sein D 41 ans", "CLI", "CCIS": carcinome canalaire (lobulaire) infiltrant, canalaire in situ, of the breast; not the
+            // CCI that is a port ("pose d'un CCI", "chimiothérapie sur CCI")
+            var breast = /^(?:ccis?|cli)$/.test(m[1]);
+            if (breast && !/\b(?:sein|mammaire)/.test(phrase) && (!/^[A-Z]+$/.test(view.original(start, start + m[1].length)) || /\b(?:pose|ablation|retrait|changement|infection|thrombose|mise en place|port|sur|via|par)\s+(?:(?:d|de|du|un|le|l|son)\s+)*$/.test(s.slice(Math.max(0, start - 40), start)))) continue;
+            var organ = /^polyp/.test(m[1]) ? { id: 'polyps' } : breast ? { id: 'breast' } : organOf(phrase) || { id: null };
             // "carcinome canalaire infiltrant", no organ written: the breast; said after the breast cancer, its type and not one more
-            if (!organ.id && /\b(?:canalaire|lobulaire|ductal|lobular)\b/.test(phrase) && !/\bcol\b|cervi/.test(phrase)) {
-                if (a.diseases.some(function (d) { return d.cancer === 'breast'; }) && !ageAfter(s, end) && !dateAfter(s.slice(end))) { used.push([start, end]); continue; }
+            var inSitu = m[1] === 'ccis' ? 'carcinome canalaire in situ' : /\bin situ\b/.test(phrase) ? view.original(start, start + phrase.search(/\bin situ\b/) + 7) : '';
+            if (breast || (!organ.id && /\b(?:canalaire|lobulaire|ductal|lobular)\b/.test(phrase) && !/\bcol\b|cervi/.test(phrase))) {
+                // "cancer du sein (CCI) à 50 ans": the age after the brackets is the one of that cancer
+                var closed = s.slice(end).match(/^\s*\)/), itsAge = ageAfter(s, end + (closed ? closed[0].length : 0)),
+                    said = a.diseases.filter(function (d) { return d.cancer === 'breast' && (!itsAge || d.age === itsAge.age || (closed && d.age == null)); })[0];
+                if (said && (itsAge || !dateAfter(s.slice(end)))) {
+                    if (itsAge) said.age = itsAge.age;
+                    used.push([start, itsAge ? itsAge.end : end]); inSituNote(inSitu, start, end);
+                    continue;
+                }
                 organ = { id: 'breast' };
             }
             var stop = addDisease(start, end, organ);
+            if (stop && organ.id) inSituNote(inSitu, start, end);
             if (stop && a.diseases.length) a.diseases[a.diseases.length - 1].end_ = stop;
             // "néo sein BRCA1", "cancer du sein à 50 ans, BRCA1": the gene named with the cancer, no result written: as written in the comment
             if (stop) {
@@ -2286,7 +2318,7 @@
     }
 
     // "1 sœur Zoé MORO, cancer du sein": the name right after the relative, "MORO Zoé"
-    var NOT_NAMES = /^(?:GPP|GMP|GPM|GMM|ADN|DCD|ATCD|BRCA\d?|HNPCC|MSI|PALB2|TP53|IRM|CA|K|CCR|CHC|ORL|VADS|ADK|AVC|AVP|HTA|BPCO|RAS|SEP|SLA|CRC|BC|OC|TNBC|RCC|DCIS|IDC|HCC|PDAC|GBM|MI|HTN|COPD|CAD|CHF|TIA|PD|HD|ALS|MND|FTD|CMT|HSP|DMD|BMD|SMA|ASD|ADHD|ID|GDD|FXTAS|POI|VSD|NF1|T1DM|T2DM|DM|CF|MS|AFO|IQ|BRCA|DOB|NAD|FH|PMH|FHX|DD|LD|NT|UK|US|NIPT|CVS)$/;
+    var NOT_NAMES = /^(?:GPP|GMP|GPM|GMM|ADN|DCD|ATCD|BRCA\d?|HNPCC|MSI|PALB2|TP53|IRM|CA|K|CCR|CHC|ORL|VADS|ADK|AVC|AVP|HTA|BPCO|RAS|SEP|SLA|CRC|BC|OC|TNBC|RCC|DCIS|IDC|CCIS?|CLIS?|HCC|PDAC|GBM|MI|HTN|COPD|CAD|CHF|TIA|PD|HD|ALS|MND|FTD|CMT|HSP|DMD|BMD|SMA|ASD|ADHD|ID|GDD|FXTAS|POI|VSD|NF1|T1DM|T2DM|DM|CF|MS|AFO|IQ|BRCA|DOB|NAD|FH|PMH|FHX|DD|LD|NT|UK|US|NIPT|CVS)$/;
     function nameAfter(src) {
         // "CORDIER ep VASSELIN Jeanne Lucie": the birth name, as "JACQUEMIN Odette ep PERRIN"
         src = src.replace(new RegExp('^([ \\t]*(?:,\\s*)?[' + UP + '][' + UP + "'’-]+(?:[ \\t]+[" + UP + '][' + UP + "'’-]+)?)[ \\t]+(?:[ée]p(?:ouse|se)?\\.?|EP\\.?)[ \\t]+[" + UP + '][' + UP + "'’-]+(?=[ \\t]+[" + UP + '][' + LOW + '])'), '$1');

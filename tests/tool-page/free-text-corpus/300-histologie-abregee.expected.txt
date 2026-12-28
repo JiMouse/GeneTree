@@ -1,0 +1,15 @@
+~Index: MARCHAND Solène, cancer sein (43 ans), RO+ RP+ HER2-, 44 ans
++Fils: 12 ans
++Fille: 9 ans
++Sœur: cancer sein (41 ans), carcinome canalaire in situ, 46 ans
++Grand-Père mat
++Grand-Mère mat: cancer ovaire (80 ans), décédé(e) (80 ans)
++Tante mat: cancer sein (52 ans)
++Tante mat
++Grand-Père pat
++Grand-Mère pat
++Oncle pat: cancer colon (66 ans)
++Oncle pat
++Oncle pat
+~Mère: cancer sein (58 ans), 71 ans
+~Père: 73 ans

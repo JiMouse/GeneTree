@@ -570,7 +570,7 @@ $(document).ready(function() {
         $('#freeTextFileStatus').text('');
         var plan = freeTextPlan();
         if (plan.lines.length) {
-            hot.loadData(plan.rows);
+            hot.replaceData(plan.rows);      // Ctrl+Z in the table takes the text back
             loadFromHot();
         }
         $(this).hide();
@@ -732,6 +732,7 @@ $(document).ready(function() {
         createFamily(famObj,hot);
         let selectedRow = hot.getSelectedLast()[0];
         hot.setDataAtRowProp([[selectedRow+1, 'Name', 'FCS'],[selectedRow+1, 'Sex', 'U'],[selectedRow+1, 'Option', optionList()[0]]]);
+        hot.joinUndo();      // the row and what it is: one Ctrl+Z
     });
     
     // the clinical history says "pathologie cancéreuse" or "pathologie notable" (storyOnco)

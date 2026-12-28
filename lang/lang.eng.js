@@ -234,6 +234,7 @@ var lang = {
     report_err_moved:"\"{file}\" is no longer in its place: add it again.",
     report_err_read:"The template could not be read.",
     title_story:"Clinical history",
+    storyStaleText:"The family has changed since you edited this text: please check it. “Rebuild text” writes it again, without your changes.",
     storyBtn: "Rebuild text",
     storyCodesLabel:"[HP] and [ORPHA] codes",
     title_reference:"References",

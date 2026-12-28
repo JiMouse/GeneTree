@@ -1346,8 +1346,8 @@ function createFamily(famObj, hotObj){
 
     namePartners(obj, known);
 
-    //load new data
-    hot.loadData(obj);
+    //load new data: one step of the table's undo when someone is added to it
+    if (typeof(hotObj) !== 'undefined') hot.replaceData(obj); else hot.loadData(obj);
   }
 
 // The language files of a page: the <script> whose src holds oldFile is replaced by newFile (the others holding it,
@@ -1631,11 +1631,15 @@ function storyDiagnosisAges(ages) {
     return out;
 }
 
+function storyOfTable() {
+    return buildStoryText(storyEscaped(withoutNoChildren(FormatToPedigreeJS(JSON.parse(JSON.stringify(hot.getSourceData()))))));
+}
+var storyWritten = null;    // the text as GeneTree wrote it, before what the user typed in it
 function loadStory(){
-    let myDeepClone = JSON.stringify(hot.getSourceData()),
-        obj = withoutNoChildren(FormatToPedigreeJS(JSON.parse(myDeepClone)));
-    document.getElementById('story').innerHTML = buildStoryText(storyEscaped(obj));
+    storyWritten = storyOfTable();
+    document.getElementById('story').innerHTML = storyWritten;
     storyEdited = false;
+    $('#storyStale').hide();
     storyCodes();
 }
 
@@ -1663,8 +1667,11 @@ function autoStory() {
     if (!document.getElementById('story')) return;
     clearTimeout(autoStoryTimer);
     autoStoryTimer = setTimeout(function () {
-        if (storyEdited) return;
-        try { loadStory(); } catch (e) { console.warn('story', e); } // table being edited: keep the last text
+        try {
+            // a text the user has corrected is left as it is: when the family is no longer the one it tells, it is said
+            if (storyEdited) $('#storyStale').toggle(storyWritten !== null && storyOfTable() !== storyWritten);
+            else loadStory();
+        } catch (e) { console.warn('story', e); } // table being edited: keep the last text
     }, 250);
 }
 
