@@ -141,7 +141,7 @@ function getPatho(obj, i, text_neg, text_pos, keys) {
   
   // " (first cousins)", '' when only the box "Consanguineous" says it, or for distant relatives
   function kinWords(k) {
-    let words = {'1-1': k.full ? 'brother and sister' : 'half-brother and half-sister', '1-2': k.elder == 'F' ? 'aunt and nephew' : 'uncle and niece',
+    let words = {'0-1': k.elder == 'F' ? 'mother and son' : 'father and daughter', '0-2': k.elder == 'F' ? 'grandmother and grandson' : 'grandfather and granddaughter', '1-3': k.elder == 'F' ? 'great-aunt and great-nephew' : 'great-uncle and great-niece', '1-1': k.full ? 'brother and sister' : 'half-brother and half-sister', '1-2': k.elder == 'F' ? 'aunt and nephew' : 'uncle and niece',
       '2-2': k.full ? 'first cousins' : 'half first cousins', '2-3': 'first cousins once removed', '3-3': 'second cousins'}[k.up + '-' + k.down];
     return words ? ' (' + words + ')' : '';
   }
@@ -338,11 +338,16 @@ function getPatho(obj, i, text_neg, text_pos, keys) {
     return out + (dead ? ' (deceased)' : '');
   }
 
+  // Related parents: "a sister (mother of the index case)", who has a line of her own (storyFamily, js/main.js)
+  var DIRECT = {index: 'the index case', father: 'father of the index case', mother: 'mother of the index case', gpp: 'paternal grandfather of the index case', gmp: 'paternal grandmother of the index case',
+    gpm: 'maternal grandfather of the index case', gmm: 'maternal grandmother of the index case'};
+
   // A list of relatives. Those with nothing to tell are counted, after the others:
   // "a sister (50 years old), another sister, two brothers"
   function relativesText(obj, list, words, side, more, self) {
     let told = [], plain = {}, seen = {};
     list.forEach(function (k) {
+      if (obj[k].direct) { told.push(words[obj[k].sex] + side + ' (' + DIRECT[obj[k].direct] + ')'); seen[obj[k].sex] = true; return; }
       let p = obj[k], ill = diedIll(p), civil = textCivil(obj, k, ill),
           details = civil + (ill ? deathText(obj, k, civil) + deathDiseases(obj, k, ', with a history of ') : getPatho(obj, k, '', ' with a history of ')) + phenoInline(p) + genesInline(p) + (more ? more(k) : ''),
           twin = self ? storyTwin(self, p) : '';          // "a dizygotic twin sister"

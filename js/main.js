@@ -84,6 +84,8 @@ function FormatToDrawing(JSONData, UpdateLevel=true) {
     };
     obj = checkNoChildren(obj);
 
+    checkLoop(obj);
+
     if (UpdateLevel) {
         UpdateLevels(obj);
 
@@ -119,6 +121,21 @@ function isNoChildrenOption(value) {
     var v = String(value == null ? '' : value).trim().toLowerCase();
     return v !== '' && (v === 'sansenfant' || v === 'sans enfant' || v === 'no children' || v === 'nochildren'
         || (typeof lang !== 'undefined' && lang.no_children && v === String(lang.no_children).toLowerCase()));
+}
+
+// someone among his or her own ancestors (a wrong Id. in the columns Père / Mère): told by name, not drawn
+function checkLoop(obj) {
+    var parents = {}, done = {};
+    obj.forEach(function (p) { parents[p.name] = [p.father, p.mother].filter(Boolean); });
+    function climb(name, below) {
+        if (below[name]) throw new Error('own_ancestor:' + name);
+        if (done[name] || !parents[name]) return;
+        below[name] = true;
+        parents[name].forEach(function (n) { climb(n, below); });
+        delete below[name];
+        done[name] = true;
+    }
+    obj.forEach(function (p) { climb(p.name, {}); });
 }
 
 // data of the drawing: a "SansEnfant" row must have both parents and no child of its own; when the
@@ -1651,7 +1668,16 @@ function storyFamily(dataset, F) {
     var parents = F.realParents(dataset, index), partners = F.partnersOf(dataset, index.name), related = {}, k;
     if (parents && (k = kin(parents[0], parents[1]))) related.parents = k;
     partners.forEach(function (n) { if ((k = kin(index.name, n))) related[n] = k; });
-    rest = rest.map(function (p) { return p.name === index.name ? Object.assign({}, p, {partners: partners, related: related}) : p; });
+    // related parents: the index case, a parent or a grandparent is also a child, a brother or a sister of someone told.
+    // `direct` is written there instead of their details, which have a line of their own (lang/story.*.js)
+    var direct = {}, note = function (n, k) { if (n !== undefined && !direct[n]) direct[n] = k; };
+    note(index.name, 'index');
+    (parents || []).forEach(function (n, i) { note(n, ['father', 'mother'][i]); });
+    (parents || []).forEach(function (n, i) { (F.realParents(dataset, F.get(dataset, n)) || []).forEach(function (g, j) { note(g, [['gpp', 'gmp'], ['gpm', 'gmm']][i][j]); }); });
+    rest = rest.map(function (p) {
+        if (direct[p.name]) p = Object.assign({}, p, {direct: direct[p.name]});
+        return p.name === index.name ? Object.assign({}, p, {partners: partners, related: related}) : p;
+    });
     partners.forEach(function (n) { if (!F.get(rest, n)) rest.push(Object.assign({}, F.get(dataset, n), {noparents: true})); });
     return rest;
 }

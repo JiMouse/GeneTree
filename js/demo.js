@@ -70,7 +70,9 @@ if (typeof window !== 'undefined' && window.jQuery) $(document).ready(function (
 		$('#dropdownDemo').removeClass('open');
 		if (typed() && !window.confirm(lang.demo_replace)) return;
 		var mode = document.getElementById(which === 'onco' ? 'myCheckOnco' : 'myCheckHPO');
+		window.gtDemoOpening = true;		// the mode of the user is not changed for the next time (js/main_front.js)
 		if (!mode.checked) $(mode).trigger('click');
+		window.gtDemoOpening = false;
 		var family = gtDemo.rows(which, {lang: window.GT_LANG, year: new Date().getFullYear(), L: lang});
 		loadFile(new File([JSON.stringify(family)], 'GeneTree_demo_' + which + '.json', {type: 'application/json'}), true);
 	};

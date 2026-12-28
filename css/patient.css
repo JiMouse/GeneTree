@@ -1,7 +1,7 @@
 /* Patient page: the questionnaire on the left, the pedigree on the right. */
 /* the whole width of the screen, with a margin on each side */
 .patient-page { padding: 0 24px; max-width: 2400px; margin: 0 auto; }
-@media (max-width: 600px) { .patient-page { padding: 0 12px; } }
+@media (max-width: 600px) { .patient-page { padding: 0 12px; } #patient_layout { margin-left: -12px; margin-right: -12px; } }
 
 /* the patient's own fields: surname, first name, date of birth, sex */
 .patient-identity { grid-template-columns: 1.3fr 1.3fr 1.2fr 1.4fr; align-items: start; }

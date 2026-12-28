@@ -774,6 +774,7 @@ var lang = {
     alert_missing_parent:"The row of {name} gives a {parent} (Id. {id}) who is not in the table.\n\nAdd this person or correct the Father / Mother columns of {name}.\n\nThe previous drawing is kept.",
     alert_no_children_parent:"{name} is marked as 'no children' in the Option column but has children in the table.\n\n'no children' is not a person: it is the barred line showing that a couple has no children. Remove this option, or delete the row of {name}.\n\nThe previous drawing is kept.",
     alert_no_children_parents:"{name} ('no children') must have a father and a mother: the couple with no children.\n\nFill in the Father / Mother columns of {name}.\n\nThe previous drawing is kept.",
+    alert_own_ancestor:"{name} is his or her own ancestor in the table.\n\nCorrect the Father / Mother columns of {name}, of his or her parents or of his or her children.\n\nThe previous drawing is kept.",
     alert_father:"father", alert_mother:"mother",
     index_first_row:"The index case must be in the first row.",
     alert_no_index:"The row of the index case (the person consulting) is no longer in the table: the pedigree cannot be drawn.\n\nLoad the family again from a saved file, or recreate the index case row (as the first row).\n\nThe previous drawing is kept.",

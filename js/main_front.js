@@ -838,6 +838,28 @@ $(document).ready(function() {
         }
       });
 
+    // The mode chosen (Onco, HPO, or neither) is kept in the browser: a page reloaded, or opened the next day, is in the
+    // same one. Not the mode an example opens in (js/demo.js). In the mode HPO, the page offers PED and Phenopacket where
+    // it has BOADICEA and CanRisk, which are then in the menu "Exporter ..." (css/main.css, gt-mode-hpo)
+    (function () {
+        let onco = document.getElementById('myCheckOnco'), hpo = document.getElementById('myCheckHPO'), KEY = 'genetree_diseases';
+        if (!onco || !hpo) return;
+        let show = function () { document.body.classList.toggle('gt-mode-hpo', hpo.checked); };
+        try {
+            let kept = localStorage.getItem(KEY);
+            if (kept === 'hpo' && !hpo.checked) hpo.click();
+            if (kept === 'none' && onco.checked) onco.click();
+        } catch (e) { /* no storage: Onco, as on a first visit */ }
+        show();
+        $(onco).add(hpo).on('change', function () {
+            show();
+            if (window.gtDemoOpening) return;
+            try { localStorage.setItem(KEY, hpo.checked ? 'hpo' : onco.checked ? 'onco' : 'none'); } catch (e) {}
+        });
+        // the same export, from its other place
+        $('[data-gt-export]').on('click', function () { document.getElementById(this.getAttribute('data-gt-export')).click(); });
+    })();
+
     //Export functions
     $( ".exportJson" ).click(function(event) {
         event.stopPropagation();
@@ -1166,6 +1188,11 @@ $(document).ready(function() {
         if (m) {
             let r = rows.find(function (x) { return String(x.IndivID) === m[2]; }) || {}, msg = L['alert_no_children_' + m[1]];
             if (msg) return msg.split('{name}').join(r.Name || ('Id. ' + m[2]));
+        }
+        m = String(error && error.message || '').match(/^own_ancestor:(.*)$/);
+        if (m && L.alert_own_ancestor) {
+            let r = rows.find(function (x) { return String(x.IndivID) === m[1]; }) || {};
+            return L.alert_own_ancestor.split('{name}').join(r.Name || ('Id. ' + m[1]));
         }
         // the patient's own row (proband) is no longer in the table
         if (rows.length && !rows.some(function (r) { return r.proband === true || r.proband === 'true'; }) && L.alert_no_index)
