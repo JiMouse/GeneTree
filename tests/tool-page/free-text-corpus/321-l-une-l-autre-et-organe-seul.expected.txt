@@ -1,0 +1,17 @@
+# D57 : l'organe seul suivi de l'âge (« sein 45 ans ») est le cancer
+# D58 : « l'une…, l'autre… » : une personne chacune ; « un oncle maternel… ; il a deux filles » : les siennes
+~Index: ORVEAU Claudine, cancer sein (49 ans), 52 ans
++Sœur: cancer sein (44 ans)
++Sœur
+~Mère: cancer sein (45 ans), cancer sein2 (58 ans)
++Grand-Père mat
++Grand-Mère mat: cancer pancréas (70 ans), décédé(e) (71 ans)
++Oncle mat: cancer prostate (66 ans)
++Cousine: cancer sein (41 ans)
++Cousine
++Grand-Père pat
++Grand-Mère pat
++Tante pat: cancer ovaire (62 ans), décédé(e) (62 ans)
++Tante pat: 70 ans
++Frère: 55 ans
++Neveu

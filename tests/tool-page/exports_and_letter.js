@@ -193,6 +193,22 @@ const button = (page, box, n) => page.evaluate(([box, n]) => $(box).closest('.ui
     assert.deepStrictEqual(written, ['12.5', '6.54869916408378', undefined, undefined]);
   });
 
+  await test('19. CanRisk and BOADICEA: no typed name in the file, each person called by his/her place; the names when the box is ticked', 'fr', async (page) => {
+    const P = (Name, IndivID, FathID, MothID, Sex, e) => Object.assign({ FamID: '1', Name, IndivID, FathID, MothID, Sex, Affected: '1', Deceased: '0', Age: '', Yob: '', Option: '' }, e);
+    await load(page, [P('MARVELIN Lucie', '1', '2', '3', 'F', { proband: true, civil_name: 'MARVELIN Lucie', last_name: 'MARVELIN', first_name: 'Lucie', Age: '46', Yob: '1980' }), P('Père', '2', '0', '0', 'M'), P('Odette', '3', '0', '0', 'F'),
+      P('Claire', '4', '2', '3', 'F'), P('Jean', '5', '0', '0', 'M'), P('Fils-Claire', '6', '5', '4', 'M')]);
+    const written = async () => {
+      const files = await page.evaluate(() => { const out = [], save = gtExport.saveFile; gtExport.saveFile = (o, text) => out.push(text); try { saveCanRisk(); } finally { gtExport.saveFile = save; } return out; });
+      return files[0].split('\n').filter(l => !l.startsWith('##')).map(l => l.split('\t').slice(0, 2).join(' '));
+    };
+    assert.deepStrictEqual(await written(), ['XXXX Index', 'XXXX Père', 'XXXX Mère', 'XXXX Sœur', 'XXXX Conjoint_de_Sœur', 'XXXX Fils-Sœur']);
+    const [dl] = await Promise.all([page.waitForEvent('download'), page.evaluate(() => $('#exportBOADICEA').click())]);
+    assert.ok(!/MARV|Lucie|Odette|Claire|Jean/.test(require('fs').readFileSync(await dl.path(), 'utf8')), 'a name in the BOADICEA file');
+    await page.click('#viewMenu'); await page.check('#viewRiskNamesBox');
+    assert.deepStrictEqual((await written()).slice(0, 4), ['MARVELIN_Luci MARVELIN_Lucie', 'MARVELIN_Luci Père', 'MARVELIN_Luci Odette', 'MARVELIN_Luci Claire']);
+    assert.strictEqual(await page.evaluate(() => hot.getSourceData()[2].Name), 'Odette', 'the table is not changed');
+  });
+
   await browser.close();
   console.log(pass + ' passed, ' + fail + ' failed');
   process.exit(fail ? 1 : 0);

@@ -200,14 +200,14 @@ test('8b. "Informations" after a table reset while a removed row was selected: n
   expect(name === 'Index', 'name field: ' + name);
 });
 
-test('9. CanRisk: no dialog, file named after the index case ("Nom Prénom") and dated', 'fr', async (page, alerts) => {
+test('9. CanRisk: no dialog, file named after the index case ("Nom Prénom") and dated; the name is not in the file', 'fr', async (page, alerts) => {
   await template(page, 'nuclear');
   await setRows(page, { 0: { ...index, civil_name: 'Martin Paul' } });
   const dl = page.waitForEvent('download');
   await page.evaluate(() => $('#save_canrisk_fromHot').click());
   const d = await dl, text = require('fs').readFileSync(await d.path(), 'utf8');
   const visible = await page.evaluate(() => $('.ui-dialog:visible').length);
-  expect(d.suggestedFilename() === 'canrisk_Martin_Paul_2026-11-11.txt' && /\nMartin_Paul\t/.test(text) && visible === 0,
+  expect(d.suggestedFilename() === 'canrisk_Martin_Paul_2026-11-11.txt' && /\nXXXX\tIndex\t/.test(text) && !/Martin|Paul/.test(text) && visible === 0,
     d.suggestedFilename() + ', dialogs ' + visible + ', FamID lines: ' + text.split('\n').filter(l => !l.startsWith('#')).map(l => l.split('\t')[0]).join(','));
 });
 

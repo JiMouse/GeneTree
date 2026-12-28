@@ -181,6 +181,9 @@ Les attendus du corpus suivent ces règles.
 - **D54. Père du fœtus, conjoint** (« le père du fœtus a 40 ans », « Mme X…, et M. Y, né le… », « son conjoint, 32 ans, a une épilepsie ») : âge et maladies au conjoint du cas index s'il est dans l'arbre, sinon signalé comme avant. 28/12/2026, à confirmer.
 - **D55. Décès avant 2 ans** (« décédé à 7 mois ») : 0 an (ou 1 an) dans la colonne Âge, « décès à 7 mois » en commentaire. 28/12/2026, à confirmer.
 - **D56. Statut de conductrice, prémutation** (« conductrice (délétion du gène DMD) », « prémutation FMR1 (85 CGG) ») : en commentaire, pas une maladie. « Dialysée depuis l'âge de 52 ans, greffée à 56 ans » : en commentaire aussi, jamais l'âge actuel. 28/12/2026, à confirmer.
+- **D57. Organe seul, suivi de l'âge** (« Mère : sein 45 ans », « GMM : pancréas 70 ans, DCD 71 ans ») : le cancer de cet organe. Rein, foie, thyroïde et vessie, dont d'autres maladies sont fréquentes, sont écrits tels quels, avec l'âge. Pas après une intervention ou un examen (« ovariectomie, ovaire 45 ans »). 28/12/2026, à confirmer.
+- **D58. « L'une…, l'autre… »** (aussi « une autre », « la première…, la seconde… ») : une personne chacune, même dans la phrase suivante. « L'une et l'autre » : les deux.
+- **D59. « Un oncle maternel a deux filles »** : les siennes, comme après « Son oncle maternel ». « Il » ou « Elle » dans la phrase suivante : l'apparenté si le cas index est de l'autre sexe, sinon le cas index, comme avant.
 - **D5. Facteurs de risque** (« fumeur », « (tabac) ») : pas encore décidé ; aucun attendu ne les compte.
 
 ## 8. Passages
@@ -740,3 +743,15 @@ Vingt courriers inventés de génétique générale : Huntington, X fragile, Duc
 Mesure : 319/319 textes justes. Non-régression : master et la branche comparés sur les textes, les phrases et les chaînes des tests d'avant ; les quelques lectures qui changent sont relues une à une (variant sans porteur désormais signalé, âge du conjoint repris, nom complet d'une surdité).
 
 Reste : un courrier au sujet de deux enfants à la fois (« Deux frères de 10 et 7 ans, suivis pour… ») les ajoute comme frères d'un cas index vide.
+
+### 28/12/2026 : D57 à D59 (texte 321)
+
+Master `80de3c7` se trompait sans le signaler :
+
+1. **Cancer donné à toute la fratrie** : « deux sœurs : l'une a eu un cancer du sein à 44 ans, l'autre va bien » donnait deux sœurs atteintes (juste après une virgule, faux après « : »).
+2. **Mauvaise personne** : « Un oncle maternel a deux filles » donnait deux filles au cas index (« Son oncle… » était juste).
+3. **Cancer perdu** : « Mère : sein 45 ans » ne donnait que 45 ans, âge actuel.
+
+Mesure : 320/320 textes justes, après fusion des textes 301 à 320. Non-régression, avant cette fusion : 8 254 lectures (textes, lignes, phrases et chaînes des tests, en français et en anglais) comparées à master ; quatre changent, sur deux bouts de phrase (« prostate à 71 ans. » seul est maintenant signalé).
+
+Reste : « Neveu (fils de la sœur décédée) » décédé à tort ; « Sa mère a 80 ans, HTA » ; fausse couche racontée dans la fratrie d'un enfant ; « porteuse du variant familial BRCA2 identifié chez sa mère » ; ascendance ashkénaze.

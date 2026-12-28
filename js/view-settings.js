@@ -39,6 +39,7 @@
 //   gtView.redrawFamily()        the family drawn again as it is (no Undo step)
 //   gtView.pop(part)             'freetext' | 'story': its window opened (drawing mode), closed if it is open
 //   gtView.tabs()                {canrisk, neurodev}; gtView.setTabs(changes)
+//   gtView.riskNames()           true when the names are written in the CanRisk and BOADICEA files; gtView.setRiskNames(on)
 var gtView = (function ($) {
 	'use strict';
 
@@ -139,6 +140,15 @@ var gtView = (function ($) {
 	}
 	function showTabBoxes() {
 		$('#viewPanel input[data-gt-tab]').each(function () { this.checked = !!tabs[this.getAttribute('data-gt-tab')]; });
+	}
+
+	// ---- the names in the CanRisk and BOADICEA files: left out unless this box is ticked (js/canrisk_file.js) ----
+	var RISK_NAMES_KEY = 'genetree_risk_names', riskNames = false;
+	try { riskNames = localStorage.getItem(RISK_NAMES_KEY) === '1'; } catch (e) {}
+	function setRiskNames(on) {
+		riskNames = !!on;
+		try { if (riskNames) localStorage.setItem(RISK_NAMES_KEY, '1'); else localStorage.removeItem(RISK_NAMES_KEY); } catch (e) {}
+		$('#viewRiskNamesBox').prop('checked', riskNames);
 	}
 
 	// ---- the windows of the drawing mode ----
@@ -267,6 +277,7 @@ var gtView = (function ($) {
 			c[this.getAttribute('data-gt-tab')] = this.checked;
 			setTabs(c);
 		});
+		$('#viewRiskNamesBox').prop('checked', riskNames).on('change', function () { setRiskNames(this.checked); });
 		showDrawing();
 		$('#viewPanel input[data-gt-draw][type=checkbox]').on('change', function () {
 			var c = {};
@@ -301,6 +312,8 @@ var gtView = (function ($) {
 		pop: pop,
 		tabs: function () { return $.extend({}, tabs); },
 		setTabs: setTabs,
+		riskNames: function () { return riskNames; },
+		setRiskNames: setRiskNames,
 		drawingHeight: drawingHeight
 	};
 })(jQuery);
