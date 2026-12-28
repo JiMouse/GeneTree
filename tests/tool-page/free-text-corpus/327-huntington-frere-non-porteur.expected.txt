@@ -1,0 +1,11 @@
+~Index: homme, Marc Petit, 32 ans
++Grand-Père pat: maladie de Huntington, décédé(e) (60 ans)
++Grand-Mère pat
++Sœur: 28 ans
++Frère: non porteur, 35 ans
++Fille: 3 ans
++Tante pat: maladie de Huntington (62 ans), décédé(e) (62 ans)
++Tante pat
++Tante pat
+~Père: maladie de Huntington (45 ans), 58 ans
+! non porteur [gene]

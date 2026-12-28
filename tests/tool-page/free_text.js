@@ -485,7 +485,7 @@ same('À noter que les parents sont cousins germains (la mère du père et le p�
 // the propositus, his first name; a first name after the age; "débutée vers 40 ans"; "hypertendu", "dysarthrie"
 same('Motif : Bilan de retard psychomoteur et épilepsie chez le propositus, Léo, 5 ans.', '~Index: homme, retard psychomoteur, épilepsie, Léo, 5 ans');
 same('Un petit frère de 2 ans, Mathis, est en bonne santé.', '+Frère: Mathis, 2 ans');
-same('Sa mère a une ataxie débutée vers 40 ans. Son père est hypertendu. Son frère présente une dysarthrie discrète.', '+Frère: dysarthrie discrète / ~Mère: ataxie (40 ans) / ~Père: hypertendu');
+same('Sa mère a une ataxie débutée vers 40 ans. Son père est hypertendu. Son frère présente une dysarthrie discrète.', '+Frère: dysarthrie discrète / ~Mère: ataxie (40 ans) / ~Père: hypertension artérielle');
 // texts 66-75: "GM mat", ages in notes ("54a"); "le conjoint de Mme A." and "la sœur de Mme D." are not the index case
 same('Sa GM mat DCD 50a K ovaire. Son père 54a va bien.', '+Grand-Père mat / +Grand-Mère mat: cancer ovaire (50 ans), décédé(e) (50 ans) / ~Père: 54 ans');   // D17, also without the comma
 same('Mme A., 26 ans. Le conjoint de Mme A. (28a) est sain.', '~Index: A., 26 ans ! Le conjoint de Mme A [relative]');
@@ -818,7 +818,7 @@ same('Maladie de Raynaud chez sa mère. Neuropathie sensitive chez le père.',
 same('Il vit chez sa mère. Bilan normal chez le père. Pas de maladie connue chez les parents.',
   '');
 same('Mère asthmatique, père diabétique de type 2.',
-  '~Mère: asthmatique / ~Père: diabétique de type 2');
+  '~Mère: asthme / ~Père: diabète de type 2');
 same('Mère : maladie de Raynaud. Père : cardiopathie ischémique.',
   '~Mère: maladie de Raynaud / ~Père: cardiopathie ischémique');
 same('Mutation BRCA 2 chez la mère. Variant PALB 2 chez la tante maternelle.',
@@ -984,6 +984,27 @@ same('Nièce, fille du frère décédé, cancer du sein à 41 ans.', '+Frère: d
 same('Le fils de sa sœur décédée a 20 ans.', LOST + '+Neveu: 20 ans');
 same('Le fils de son frère décédé à 20 ans.', '+Frère / +Conjoint(e) de Frère / +Neveu: décédé(e) (20 ans)');
 same('Nephew (son of her sister): pancreatic cancer at 39.', '+Sister / +Partner of Sister / +Nephew: pancreatic cancer (39 y)', eng);
+// General genetics, 28/12/2026 (D63 to D68). The first words: the index case, with his first name, a newborn, a donor
+same("Garçon de 6 ans, X fragile. Mère, 36 ans, asthme.", "~Index: homme, syndrome de l'X fragile, 6 ans / ~Mère: asthme, 36 ans");
+same('Fille de 12 ans, asthme. Fils de 10 ans.', '+Conjoint(e) / +Fille: asthme, 12 ans / +Fils: 10 ans');
+same('Enfant Yanis, né le 03/05/2023, adressé pour une épilepsie. Il a une sœur de 6 ans.', '~Index: homme, épilepsie, Yanis, né(e) le 03/05/2023 (3 ans) / +Sœur: 6 ans');
+same('La petite Lina MOREL, 4 ans, est suivie pour une épilepsie.', '~Index: épilepsie, MOREL Lina, 4 ans');
+same("Nouveau-né garçon, J5, adressé pour une épilepsie. La mère, 27 ans, G3P2.", "~Index: homme, épilepsie, moins d'un mois / ~Mère: 27 ans");
+same("Enfant issu d'un don de sperme, 4 ans, vu pour une surdité. Il a un frère.", "~Index: homme, surdité, issu d'un don de sperme, 4 ans / +Frère");
+// an acronym alone is a disease, not a name
+same('Femme de 26 ans, MELAS. Sa mère a 52 ans.', '~Index: MELAS, 26 ans / ~Mère: 52 ans');
+// the family of the partner: listed, never given to the index case
+same('Mme X consulte. Le frère de son conjoint a une épilepsie. Son frère va bien.', '+Frère ! Le frère de son conjoint a une épilepsie [relative]');
+same('Couple. Madame, 33 ans, est enceinte de 9 SA. Monsieur, 35 ans, va bien. Sa sœur est atteinte de mucoviscidose. Il a deux frères. Madame a une sœur.',
+  '+Sœur / ~Index: 33 ans / +Conjoint(e): 35 ans / +Grossesse: 9 SA ! Sa sœur est atteinte de mucoviscidose [relative] | Il a deux frères [relative]');
+// a relative alone at the start of the sentence: the record of that relative, the children are his or hers
+same('Sœur, 40 ans, cancer du sein à 38 ans, un fils de 10 ans et une fille de 8 ans.', '+Sœur: cancer sein (38 ans), 40 ans / +Conjoint(e) de Sœur / +Neveu: 10 ans / +Nièce: 8 ans');
+same('Une sœur, 40 ans, un fils de 10 ans.', '+Sœur: 40 ans / +Conjoint(e) / +Fils: 10 ans');
+same('Mère, 60 ans, 3 enfants.', '~Mère: 60 ans ! 3 enfants [relative]');
+// said in the comment; "épileptique" is "épilepsie"; a carrier is not affected
+same('Son père est décédé subitement à 41 ans. Sa sœur a un défibrillateur. Son frère est épileptique.', '+Sœur: défibrillateur / +Frère: épilepsie / ~Père: mort subite, décédé(e) (41 ans)');
+same("Son père est décédé subitement à 41 ans d'une dissection aortique.", '~Père: dissection aortique (41 ans), décédé(e) (41 ans)');
+same("Sa sœur est porteuse d'une délétion de SMN1. Son fils a un ECG normal.", "+Sœur: porteuse d'une délétion de SMN1 / +Conjoint(e) / +Fils");
 // "Sa mère a 80 ans, HTA": her age today; "à 80 ans": at the diagnosis (D62)
 same('Sa mère a 80 ans, HTA.', '~Mère: HTA, 80 ans');
 same('Sa mère a 80 ans, cancer du sein à 50 ans.', '~Mère: cancer sein (50 ans), 80 ans');

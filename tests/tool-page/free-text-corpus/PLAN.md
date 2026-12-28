@@ -187,6 +187,12 @@ Les attendus du corpus suivent ces règles.
 - **D60. « Porteuse du variant BRCA2 identifié chez sa mère »** : la patiente et sa mère. « N'est pas porteuse du variant… identifié chez sa mère » : négative, et la mère positive. « Sa fille est porteuse du variant… identifié chez sa mère » : la fille, et le passage est signalé, car la mère peut être la patiente. 28/12/2026, à confirmer.
 - **D61. « Neveu (fils de la sœur décédée) : cancer… »** : la parenthèse parle de la sœur, la suite du neveu. Sans parenthèse, l'accord décide (« le fils de sa sœur décédée », « … décédé ») ; du même sexe, « son frère décédé a 20 ans » : le frère est décédé, « son frère décédé à 20 ans » : le neveu, comme avant. 28/12/2026, à confirmer.
 - **D62. « Sa mère a 80 ans, HTA »** : 80 ans est l'âge actuel. « À 50 ans, cancer du sein » : l'âge au diagnostic, comme avant. Dans un texte écrit sans aucun accent, « a 50 ans » reste lu comme « à ». 28/12/2026, à confirmer.
+- **D63. « Garçon de 6 ans, TSA. Mère, 36 ans… »** : sans verbe, le premier mot est le cas index si le père ou la mère est nommé ensuite et qu'aucun autre enfant ne l'est avant. « Fille de 12 ans, asthme. Fils de 10 ans » reste une liste d'enfants. 28/12/2026, à confirmer.
+- **D64. Famille du conjoint** (« Le frère de son conjoint… » ; dans le courrier d'un couple, « Le frère de Monsieur… », et « Sa sœur… », « Il a une sœur… » juste après une phrase sur Monsieur) : le passage entier est signalé, rien au cas index. 28/12/2026, à confirmer.
+- **D65. Apparenté seul en tête de phrase, sans article** (« Tante maternelle, 40 ans, diabète, un fils de 10 ans ») : les enfants sont les siens. Père, mère, grands-parents : signalé, car le cas index ou son parent peut être compté. « Une sœur, 40 ans, un fils » : le fils du cas index, comme avant. 28/12/2026, à confirmer.
+- **D66. Adjectifs** (« épileptique », « diabétique de type 2 », « hypertendu », « sourd ») : écrits avec le nom de la maladie, pour une seule couleur dans la légende et une phrase juste dans l'histoire clinique. 28/12/2026, à confirmer.
+- **D67. « Décédé subitement à 41 ans »** : décédé, « mort subite » en commentaire. Défibrillateur, pacemaker, « décédé in utero à 28 SA », « issu d'un don de sperme », « née par FIV », « porteuse d'une délétion de SMN1 » : en commentaire aussi. 28/12/2026, à confirmer.
+- **D68. Grossesse gémellaire monochoriale** : le jumeau est monozygote. 28/12/2026, à confirmer.
 - **D5. Facteurs de risque** (« fumeur », « (tabac) ») : pas encore décidé ; aucun attendu ne les compte.
 
 ## 8. Passages
@@ -770,3 +776,20 @@ Master `ca9a84f` se trompait sans le signaler :
 Mesure : 321/321 textes justes. Non-régression : 8 774 lectures d'avant (textes, lignes, phrases et chaînes des tests, en français et en anglais) comparées à master, aucune ne change.
 
 Reste : « Les enfants de sa sœur décédée ont 20 et 22 ans » (âge donné à la sœur, enfants non ajoutés) et « Les deux fils de son frère » (donnés au cas index) ; « HTA à 60 ans, 80 ans » lu comme deux HTA ; « la même mutation que sa mère », « héritée de sa mère » (rien chez la mère, non signalé) ; « Porteuse BRCA2. » seul après la phrase d'un apparenté (perdu) ; fausse couche racontée dans la fratrie d'un enfant ; ascendance ashkénaze.
+
+### 28/12/2026 : D63 à D68 (textes 323 à 340)
+
+Douze courriers inventés de génétique générale, passés dans l'outil comme le ferait un médecin (323 à 334), puis un lot de contrôle dont l'attendu a été écrit avant le premier passage (335 à 340). Master `9fc4b87` se trompait sans le signaler :
+
+1. **Mauvaise personne** : « Garçon de 6 ans, TSA… Mère, 36 ans » lu comme un fils du cas index ; « Tante maternelle, 40 ans, …, un fils de 10 ans » et « Sœur, 40 ans, cancer du sein à 38 ans, un fils », le fils au cas index ; « La mère, 27 ans, G3P2 », deux enfants au nouveau-né ; « Monsieur est porteur… Sa sœur est atteinte de mucoviscidose », la sœur à Madame ; « Le frère de Monsieur a un fils atteint », un fils atteint au couple ; « Le père de sa conjointe a une hypertension », l'hypertension à la conjointe ; un signe HPO d'un enfant non placé, au cas index.
+2. **Cas index perdu** : « Enfant Yanis, né le… », « La petite Lina MOREL », « Nouveau-né garçon, J5 », « Enfant issu d'un don de sperme, 4 ans » : ni sexe ni âge, et « Madame » dans l'histoire clinique.
+3. **Une maladie pour un nom** : « Femme de 26 ans, MELAS » s'appelait MELAS ; de même TSA.
+4. **Maladie en trop** : défibrillateur, ECG normal, délétion d'une conductrice.
+
+Mesure du lot de contrôle, premier passage : 2/6 textes justes, aucune personne fausse, 1 détail perdu (« sourd lui aussi »), 2 en trop (« délétion de SMN1 », « ECG normal »). Un attendu corrigé pour un libellé (337, « Cousin(e) »). Master sur ces six textes : 0/6, avec une erreur de personne ou un cas index perdu dans chacun. Après correction : 339/339 textes justes.
+
+Attendus complétés (aucun détail retiré) : 302, 308, 309, 311 ; libellé seul : 61, 314.
+
+Non-régression : 5 300 lectures d'avant (textes, lignes, phrases et chaînes des tests) comparées à master ; 45 changent, relues une à une : 21 de libellé (D66) ou d'ordre, 11 gagnent un détail ou le rendent à la bonne personne, 13 signalent un passage qui ne l'était pas ou le citent en entier.
+
+Reste : la famille du conjoint n'a pas de place dans l'arbre ; « Son premier enfant, issu d'une première union » est signalé, non ajouté ; « Ses parents sont cousins germains » est signalé (D3), la case « Consanguins » reste à cocher ; « Il a une sœur » d'un homme qui n'est pas le cas index, hors du courrier d'un couple.

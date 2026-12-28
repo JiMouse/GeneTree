@@ -118,6 +118,7 @@
     var words = function (s) { return ' ' + norm(String(s || '')).replace(/anevrisme/g, 'anevrysme').replace(/[^a-z0-9]+/g, ' ').trim() + ' '; };
     var saidAlready = function (h) {
       if (h.status !== 'present') return false;
+      if (h.told && (conditions || []).some(function (c) { return norm(String(c.name || '').replace(/_/g, ' ')) === norm(h.told); })) return true;   // the disease it was read in (js/text-family.js)
       if (/^HP:000(?:1699|1645)$/.test(h.id) && /mort subite|sudden/i.test(comment || '')) return true;
       return [h.label, h.labelEn].some(function (l) {
         return l && (conditions || []).some(function (c) { var name = words(c.name); return name !== words(l) && name.indexOf(words(l)) >= 0; });
