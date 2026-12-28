@@ -181,9 +181,9 @@ Les attendus du corpus suivent ces règles.
 - **D54. Père du fœtus, conjoint** (« le père du fœtus a 40 ans », « Mme X…, et M. Y, né le… », « son conjoint, 32 ans, a une épilepsie ») : âge et maladies au conjoint du cas index s'il est dans l'arbre, sinon signalé comme avant. 28/12/2026, à confirmer.
 - **D55. Décès avant 2 ans** (« décédé à 7 mois ») : 0 an (ou 1 an) dans la colonne Âge, « décès à 7 mois » en commentaire. 28/12/2026, à confirmer.
 - **D56. Statut de conductrice, prémutation** (« conductrice (délétion du gène DMD) », « prémutation FMR1 (85 CGG) ») : en commentaire, pas une maladie. « Dialysée depuis l'âge de 52 ans, greffée à 56 ans » : en commentaire aussi, jamais l'âge actuel. 28/12/2026, à confirmer.
-- **D57. Organe seul, suivi de l'âge** (« Mère : sein 45 ans », « GMM : pancréas 70 ans, DCD 71 ans ») : le cancer de cet organe. Rein, foie, thyroïde et vessie, dont d'autres maladies sont fréquentes, sont écrits tels quels, avec l'âge. Pas après une intervention ou un examen (« ovariectomie, ovaire 45 ans »). 28/12/2026, à confirmer.
-- **D58. « L'une…, l'autre… »** (aussi « une autre », « la première…, la seconde… ») : une personne chacune, même dans la phrase suivante. « L'une et l'autre » : les deux.
-- **D59. « Un oncle maternel a deux filles »** : les siennes, comme après « Son oncle maternel ». « Il » ou « Elle » dans la phrase suivante : l'apparenté si le cas index est de l'autre sexe, sinon le cas index, comme avant.
+- **D57. Organe seul, suivi de l'âge** (« Mère : sein 45 ans », « GMM : pancréas 70 ans, DCD 71 ans ») : le cancer de cet organe. Rein, foie, thyroïde et vessie, dont d'autres maladies sont fréquentes, sont écrits tels quels, avec l'âge. Pas après une intervention ou un examen (« ovariectomie, ovaire 45 ans »). Confirmé le 28/12/2026.
+- **D58. « L'une…, l'autre… »** (aussi « une autre », « la première…, la seconde… ») : une personne chacune, même dans la phrase suivante. « L'une et l'autre » : les deux. Confirmé le 28/12/2026.
+- **D59. « Un oncle maternel a deux filles »** : les siennes, comme après « Son oncle maternel ». « Il » ou « Elle » dans la phrase suivante : l'apparenté si le cas index est de l'autre sexe, sinon le cas index, comme avant. Confirmé le 28/12/2026.
 - **D5. Facteurs de risque** (« fumeur », « (tabac) ») : pas encore décidé ; aucun attendu ne les compte.
 
 ## 8. Passages
