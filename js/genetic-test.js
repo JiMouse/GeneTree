@@ -15,30 +15,21 @@
 	const GENES = [...new Set(GENE_PANELS.flatMap(p => p.genes))];   // js/gene-panels.js, each gene once
 	const $ = id => document.getElementById(id);
 
-	// ---------- light or dark colours: automatic (the setting of the device), light, dark ----------
-	const THEMES = ['auto', 'light', 'dark'], device = window.matchMedia('(prefers-color-scheme: dark)');
+	// ---------- light or dark colours: automatic (the setting of the device), light, dark: js/theme.js, one choice for every page ----------
+	const THEMES = ['auto', 'light', 'dark'];
 	const THEME_ICONS = {
 		auto: '<circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3.5A8.5 8.5 0 0 1 12 20.5Z" fill="currentColor"/>',
 		light: '<circle cx="12" cy="12" r="4.5" fill="currentColor"/><path d="M12 2V4.5M12 19.5V22M2 12H4.5M19.5 12H22M4.9 4.9L6.7 6.7M17.3 17.3L19.1 19.1M4.9 19.1L6.7 17.3M17.3 6.7L19.1 4.9" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
 		dark: '<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4A7 7 0 0 0 20 14.5Z" fill="currentColor"/>'
 	};
-	let theme = 'auto';
-	try { theme = localStorage.getItem('genetic_test_theme') || 'auto'; } catch (e) { /* storage blocked */ }
-	if (!THEMES.includes(theme)) theme = 'auto';
-	const applyTheme = () => { document.documentElement.dataset.theme = theme === 'auto' ? (device.matches ? 'dark' : 'light') : theme; };
-	applyTheme();   // at once, before the page is drawn
-	if (device.addEventListener) device.addEventListener('change', applyTheme); else device.addListener(applyTheme);
 	function themeButton() {
-		const name = T.bar.themes[theme];
+		const theme = gtTheme.get(), name = T.bar.themes[theme];
 		$('ctTheme').innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${THEME_ICONS[theme]}</svg><span>${name}</span>`;
 		$('ctTheme').title = T.bar.theme + ' ' + name;
 		$('ctTheme').setAttribute('aria-label', T.bar.theme + ' ' + name);
 	}
 	function nextTheme() {
-		theme = THEMES[(THEMES.indexOf(theme) + 1) % THEMES.length];
-		try { if (theme === 'auto') localStorage.removeItem('genetic_test_theme'); else localStorage.setItem('genetic_test_theme', theme); } catch (e) { /* storage blocked: for this page only */ }
-		applyTheme();
-		themeButton();
+		gtTheme.set(THEMES[(THEMES.indexOf(gtTheme.get()) + 1) % THEMES.length]);
 	}
 
 	let lang = 'fr', T = null, path = null, screen = 'start', paper = false;
@@ -530,6 +521,7 @@
 			show();
 		});
 		$('ctTheme').addEventListener('click', nextTheme);
+		document.addEventListener('gtthemechange', themeButton);   // here, or in another page of GeneTree
 		$('ctConsult').addEventListener('click', () => {
 			const on = document.body.classList.toggle('consult');
 			consultText();

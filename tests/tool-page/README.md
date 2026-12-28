@@ -149,7 +149,15 @@ node tests/tool-page/one_tool.js http://localhost:8000/GeneTree/tool.html
 
 ## 0r. The colours of the pages (`colours.js`)
 
-4 tests without a browser: no colour written in the stylesheets of the tool and of the patient page, but in `css/colours.css`; in the two pages, only the blue and navy buttons and bars; every variable used exists, and every one written is used; `css/colours.css` is on every page that needs it.
+5 tests without a browser: no colour written in the stylesheets of the tool and of the patient page, but in `css/colours.css`; the dark theme changes every variable, but those listed as the same in both; in the two pages, only the blue and navy buttons and bars; every variable used exists, and every one written is used; `css/colours.css` is on every page that needs it.
+
+## 0s. Light and dark (`theme.js`)
+
+```bash
+node tests/tool-page/theme.js http://localhost:8000/GeneTree/tool.html                    # SHOTS=folder keeps the pictures
+```
+
+6 tests: light until something is chosen, the choice kept, automatic following the device; dark before the first drawing of the page; the pedigree the same in both themes, the paper always light; in the dark theme, on the page and in about twenty menus and windows, no text with a contrast under 4.5 (3 for a large one) and no part left pale; one choice with *Comprendre mon test génétique*, followed by a page already open; English.
 
 ## 0b. The tool in English (`i18n.js`)
 

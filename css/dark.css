@@ -1,0 +1,63 @@
+/* The dark theme of what comes from Bootstrap and jQuery UI, whose colours are not variables. Our own parts change with
+   css/colours.css alone. Loaded after these two and before css/main.css: ":where" adds no weight to a rule, so ours,
+   which come later, still win as they do in the light theme. On paper, nothing here applies. */
+@media screen {
+	:where(:root[data-theme="dark"]) body { background-color: var(--bg-page); color: var(--text-page); }
+	:where(:root[data-theme="dark"]) a { color: var(--text-link); }
+	:where(:root[data-theme="dark"]) a:hover, :where(:root[data-theme="dark"]) a:focus { color: var(--text-blue-strong); }
+	:where(:root[data-theme="dark"]) hr { border-color: var(--line-split); }
+	:where(:root[data-theme="dark"]) legend { color: var(--text-page); border-color: var(--line-split); }
+	:where(:root[data-theme="dark"]) .text-muted, :where(:root[data-theme="dark"]) .help-block { color: var(--text-muted); }
+	:where(:root[data-theme="dark"]) .text-success { color: var(--text-ok); }
+	:where(:root[data-theme="dark"]) mark { background-color: var(--bg-source); color: var(--text-strong); }
+	:where(:root[data-theme="dark"]) code, :where(:root[data-theme="dark"]) kbd, :where(:root[data-theme="dark"]) pre { background-color: var(--bg-soft); color: var(--text-strong); border-color: var(--line-split); }
+
+	/* panels and bars */
+	:where(:root[data-theme="dark"]) .panel { background-color: var(--bg-surface); border-color: var(--line-panel); }
+	:where(:root[data-theme="dark"]) .panel-default > .panel-heading, :where(:root[data-theme="dark"]) .panel-heading { color: var(--text-page); border-color: var(--line-panel); }
+	:where(:root[data-theme="dark"]) .navbar-default .navbar-text { color: var(--text-page); }
+
+	/* buttons: the blue ones stay blue */
+	:where(:root[data-theme="dark"]) .btn-default, :where(:root[data-theme="dark"]) .btn-light { color: var(--text-page); background-color: var(--bg-button); border-color: var(--line-button); }
+	:where(:root[data-theme="dark"]) :is(.btn-default, .btn-light):is(:hover, :focus, :active, .active),
+	:where(:root[data-theme="dark"]) .open > .dropdown-toggle.btn-default,
+	:where(:root[data-theme="dark"]) .open > .dropdown-toggle.btn-default:is(:hover, :focus),
+	:where(:root[data-theme="dark"]) .btn-default:active:is(:hover, :focus) { color: var(--text-strong); background-color: var(--bg-hover); border-color: var(--line-hover); }
+	:where(:root[data-theme="dark"]) .btn-default[disabled], :where(:root[data-theme="dark"]) .btn-default[disabled]:hover { background-color: var(--bg-button); border-color: var(--line-button); }
+	:where(:root[data-theme="dark"]) .btn-link, :where(:root[data-theme="dark"]) .btn-link:is(:hover, :focus) { color: var(--text-link); }
+
+	/* fields */
+	:where(:root[data-theme="dark"]) :is(input, textarea, select) { background-color: var(--bg-field); color: var(--text-strong); }
+	:where(:root[data-theme="dark"]) .form-control { background-color: var(--bg-field); color: var(--text-strong); border-color: var(--line-field); }
+	:where(:root[data-theme="dark"]) .form-control::placeholder { color: var(--text-muted); }
+	:where(:root[data-theme="dark"]) .form-control:focus { border-color: var(--focus); box-shadow: 0 0 0 3px var(--focus-ring); }
+	:where(:root[data-theme="dark"]) .form-control:is([disabled], [readonly]) { background-color: var(--bg-subtle); color: var(--text-label); }
+	:where(:root[data-theme="dark"]) .input-group-addon { background-color: var(--bg-soft); color: var(--text-page); border-color: var(--line-field); }
+
+	/* menus, tables, messages */
+	:where(:root[data-theme="dark"]) .dropdown-menu { background-color: var(--bg-surface); border-color: var(--line-panel); }
+	:where(:root[data-theme="dark"]) .dropdown-menu > li > a { color: var(--text-page); }
+	:where(:root[data-theme="dark"]) .dropdown-menu > li > a:is(:hover, :focus) { background-color: var(--bg-hover); color: var(--text-strong); }
+	:where(:root[data-theme="dark"]) .dropdown-menu .divider { background-color: var(--line-split); }
+	:where(:root[data-theme="dark"]) .table > :is(thead, tbody, tfoot) > tr > :is(th, td) { border-color: var(--line-split); }
+	:where(:root[data-theme="dark"]) .alert-warning { background-color: var(--bg-amber); border-color: var(--line-amber-soft); color: var(--text-amber); }
+	:where(:root[data-theme="dark"]) .close { color: var(--text-strong); text-shadow: none; }
+
+	/* the loading picture is on white: a ring in its place */
+	:root[data-theme="dark"] .se-pre-con { background-image: none; }
+	:root[data-theme="dark"] .se-pre-con::after { content: ""; position: absolute; left: 50%; top: 50%; width: 56px; height: 56px; margin: -28px 0 0 -28px;
+		border: 5px solid var(--line-panel); border-top-color: var(--focus); border-radius: 50%; animation: gt-turn 1s linear infinite; }
+
+	/* jQuery UI: windows, tabs, lists of suggestions, bubbles */
+	:where(:root[data-theme="dark"]) .ui-widget-content { background: var(--bg-surface); border-color: var(--line-panel); color: var(--text-page); }
+	:where(:root[data-theme="dark"]) .ui-widget-content a { color: var(--text-link); }
+	:where(:root[data-theme="dark"]) .ui-widget-header { background: var(--bg-heading); border-color: var(--line-panel); color: var(--text-strong); }
+	:where(:root[data-theme="dark"]) :is(.ui-state-default, .ui-button) { background: var(--bg-soft); border-color: var(--line-button); color: var(--text-page); }
+	:where(:root[data-theme="dark"]) :is(.ui-state-default a, .ui-state-default a:link, .ui-state-default a:visited) { color: var(--text-page); }
+	:where(:root[data-theme="dark"]) :is(.ui-state-hover, .ui-state-focus, .ui-button:hover, .ui-button:focus) { background: var(--bg-hover); border-color: var(--line-hover); color: var(--text-strong); }
+	:where(:root[data-theme="dark"]) :is(.ui-state-active, .ui-menu-item-wrapper.ui-state-active) { background: var(--grid-option-on); border-color: var(--grid-option-on); color: var(--on-solid); }
+	:where(:root[data-theme="dark"]) .ui-state-highlight { background: var(--bg-source); border-color: var(--line-amber); color: var(--text-strong); }
+	:where(:root[data-theme="dark"]) .ui-state-error { background: var(--bg-red); border-color: var(--line-red); color: var(--text-red-strong); }
+	:where(:root[data-theme="dark"]) .ui-icon { filter: brightness(0) invert(.85); }
+}
+@keyframes gt-turn { to { transform: rotate(360deg); } }

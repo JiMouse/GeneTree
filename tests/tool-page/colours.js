@@ -4,7 +4,7 @@ const assert = require('assert');
 const fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..', '..'), read = f => fs.readFileSync(path.join(root, f), 'utf8');
 
-const SHEETS = ['main', 'drawing', 'data-grid', 'phenotype', 'person-table', 'patient'].map(n => 'css/' + n + '.css');
+const SHEETS = ['main', 'drawing', 'data-grid', 'phenotype', 'person-table', 'patient', 'dark'].map(n => 'css/' + n + '.css');
 const PAGES = ['tool.html', 'docs/patient.html'];
 const COLOUR = /#[0-9a-f]{3,8}\b|\b(?:rgb|hsl)a?\([^)]*\)|\b(?:white|black|gr[ae]y|red|green|blue|orange|yellow)\b(?!-)/gi;
 const bare = css => css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/url\("[^"]*"\)|url\([^)]*\)/g, 'url()').replace(/var\([^)]*\)/g, 'var()');
@@ -50,6 +50,16 @@ test('4. css/colours.css is on every page that needs it', () => {
   const needing = pages.filter(f => SHEETS.some(s => read(f).includes(s + '">')));
   assert.ok(needing.length >= 7, needing.join(', '));
   assert.deepStrictEqual(needing.filter(f => !/<link rel="stylesheet"[^>]*css\/colours\.css">/.test(read(f))), []);
+});
+
+test('5. the dark theme changes every variable, but those the same in both', () => {
+  // white or pale text on the coloured buttons and bars; what is over the drawing, always white; the samples of its colours
+  const SAME = ['on-solid', 'on-navy', 'on-footer', 'solid-blue', 'solid-blue-line', 'solid-blue-hover', 'solid-blue-hover-line', 'solid-dark', 'solid-dark-button', 'solid-hint',
+    'solid-rose', 'solid-violet', 'solid-brown', 'knob', 'bg-link-on', 'bg-select-box', 'line-card-side', 'bg-source-selected', 'text-source-selected', 'grid-option-on', 'paper'];
+  const sheet = read('css/colours.css'), dark = [...sheet.slice(sheet.indexOf('data-theme="dark"')).matchAll(/--([\w-]+):/g)].map(m => m[1]);
+  assert.strictEqual(new Set(dark).size, dark.length, 'written twice');
+  assert.deepStrictEqual(dark.filter(v => !defined.includes(v)), [], 'unknown');
+  assert.deepStrictEqual(defined.filter(v => !dark.includes(v)).sort(), SAME.sort());
 });
 
 console.log('\n' + pass + ' passed, ' + fail + ' failed');

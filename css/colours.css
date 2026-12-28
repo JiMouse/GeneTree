@@ -3,10 +3,12 @@
    the colour. The pedigree does not use them: it is always drawn on white, as it is printed and exported.
    css/genetic-test.css, css/home.css and css/biometry.css have their own colours. Test: tests/tool-page/colours.js */
 :root {
+	color-scheme: light;
 	/* Backgrounds */
 	--bg-page: #fff;
 	--bg-surface: #fff;
 	--bg-field: #fff;
+	--bg-button: #fff;
 	--bg-subtle: #f8fafc;
 	--bg-soft: #f1f5f9;
 	--bg-hover: #e2e8f0;
@@ -82,6 +84,7 @@
 	--on-solid: #fff;
 	--on-navy: #dbe9f5;
 	--on-footer: #d9e7f7;
+	--solid-bar: #002e5d;
 	--solid-navy: #002e5d;
 	--solid-navy-hover: #004080;
 	--solid-blue: #337ab7;
@@ -185,10 +188,32 @@
 	--grid-mother-selected: #f3c3d5;
 	--grid-over-age-selected: #fdba74;
 	--grid-active: #2f6fb3;
+	--grid-option-on: #2f6fb3;
 	--grid-list-line: #9fb6cc;
 	--grid-list-hover: #eef4fb;
 	/* Patient page */
 	--bg-choice: #f4f8fc;
 	/* The drawing, and the samples of its colours: white in both themes, as on paper */
 	--paper: #fff;
+}
+
+/* The dark theme. data-theme is written on <html> by js/theme.js: the choice of the reader, else the default of the page.
+   On paper, always light. A variable that is not here is the same in both themes (listed in tests/tool-page/colours.js). */
+@media screen {
+	:root[data-theme="dark"] {
+		color-scheme: dark;
+		--bg-page: #0e2031; --bg-surface: #12293f; --bg-field: #0e2031; --bg-button: #1b3853; --bg-subtle: #152f48; --bg-soft: #1b3853; --bg-hover: #25476a; --bg-heading: #173753; --bg-bar: #12293f; --bg-tab-on: #1b3853; --bg-quote: #152f48; --bg-list: #152f48; --bg-list-hover: #1b3853; --bg-pressed: #25476a; --bg-switch-off: #47607a; --bg-drag: #25476a; --bg-wait: rgba(14, 32, 49, .55); --bg-backdrop: rgba(0, 0, 0, .6);
+		--text-title: #f4f9fd; --text-strong: #e9f2fa; --text-body: #d6e4f0; --text-label: #b5cadd; --text-muted: #a3bbd0; --text-faint: #9ab3c9; --text-disabled: #5d7893; --text-page: #dce8f3; --text-dim: #b5cadd; --text-grey: #a3bbd0; --text-note: #a3bbd0; --text-black: #e9f2fa; --text-h1: #e9f2fa; --text-navy: #cfe3f5; --text-accent: #7db8ea; --text-link: #7db8ea; --text-patient: #b5cadd; --text-patient-name: #a3bbd0;
+		--line-soft: #1f3e5b; --line-row: #1b3853; --line-split: #284a6b; --line-panel: #34567a; --line-button: #4a6c8e; --line-strong: #55789b; --line-field: #6483a2; --line-hover: #8fa9c0; --line-bar: #1f3e5b; --line-navbar: #1f3e5b; --line-list: #34567a; --line-grey: #4a6c8e; --line-dotted: #8fa9c0; --line-legend: #8fa9c0; --line-dot: rgba(255, 255, 255, .35); --line-card: #34567a; --line-question: #284a6b; --line-drag: #8fa9c0; --focus: #6fb0e6; --focus-ring: rgba(111, 176, 230, .3);
+		--shadow-toolbar: rgba(0, 0, 0, .25); --shadow-side: rgba(0, 0, 0, .3); --shadow-bar: rgba(0, 0, 0, .35); --shadow-menu: rgba(0, 0, 0, .45); --shadow-box: rgba(0, 0, 0, .5); --shadow-demo: rgba(0, 0, 0, .4); --shadow-wait: rgba(0, 0, 0, .4); --shadow-banner: rgba(0, 0, 0, .4); --shadow-modal: rgba(0, 0, 0, .55); --shadow-list: rgba(0, 0, 0, .45); --shadow-button: rgba(0, 0, 0, .5); --ring-dot: rgba(255, 255, 255, .25); --ring-dot-button: rgba(255, 255, 255, .4);
+		--solid-bar: #0a1826; --solid-navy: #2f6ea8; --solid-navy-hover: #285f93; --solid-slate: #56708c; --solid-amber: #b45309; --solid-amber-hover: #a04708; --solid-green: #047857;
+		--bg-blue: #17375c; --bg-blue-hover: #1f4877; --line-blue: #4f86c6; --text-blue: #a3ccfb; --text-blue-strong: #bddbfd; --bg-indigo: #252c5e; --line-indigo: #5159a8; --line-indigo-soft: #363e7d; --text-indigo: #bfc5fc;
+		--bg-pink: #47203a; --bg-pink-hover: #5a2a4a; --line-pink: #b05c8c; --text-pink: #f9b4d6;
+		--bg-amber: #4a3510; --bg-amber-soft: #3a2c12; --line-amber: #d99a2b; --line-amber-soft: #6b5220; --text-amber: #fcd98a; --text-amber-strong: #fde4a8; --bg-orange: #4a2a14; --line-orange: #c77a3a; --line-orange-strong: #f08a4b; --text-orange: #fdc08f; --text-a4-small: #f5a65b; --text-warning: #f0b35e; --bg-source: #5a4a1a; --bg-missing: #5c5212; --bg-drop: rgba(60, 42, 28, .75); --line-drop: #d9a06f; --text-drop: #fbe3cf; --shadow-drop: rgba(0, 0, 0, .5);
+		--bg-red: #4a1f26; --line-red: #8f3a44; --line-red-strong: #ef6b6b; --text-red: #fca5a5; --text-red-strong: #fdb4b4; --text-error: #f5a3a1; --text-delete: #ff9a8d; --bg-invalid: #45221f; --line-invalid: #e06a5c; --text-invalid: #f7a59b; --bg-rose: #4b1c2b; --line-rose: #f0647f; --text-rose: #fdb3c0; --text-rose-strong: #fecad3; --text-rose-title: #fb9bb0; --text-rose-against: #fb8ea3;
+		--bg-green: #123f29; --line-green: #3f8f5f; --text-green: #a3e6bb; --text-ok: #7ed492; --text-ok-hpo: #6fd6ad; --bg-emerald: #0f4536; --bg-emerald-soft: #0f3b31; --line-emerald: #2fae84; --text-emerald: #9ae9c9; --text-emerald-strong: #b9f2dc; --text-privacy: #a9d8b5; --text-privacy-strong: #c9edd2;
+		--bg-violet: #3a2459; --text-violet: #dcc0fb;
+		--grid-line: #2d5175; --grid-rowhead: #152f48; --grid-rowhead-text: #a9c1d6; --grid-handle: #7f9ab4; --grid-delete: #7f9ab4; --grid-arrow: #8fb0cc; --grid-red: #8f1f1f; --grid-father: #1d4166; --grid-mother: #53304a; --grid-over-age: #5a3a17; --grid-selected: #1f4568; --grid-red-selected: #b23a3a; --grid-father-selected: #285b8c; --grid-mother-selected: #6d3f60; --grid-over-age-selected: #7a4e1e; --grid-active: #6fb0e6; --grid-list-line: #4a6c8e; --grid-list-hover: #1f4568;
+		--bg-choice: #152f48;
+	}
 }

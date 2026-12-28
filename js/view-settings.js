@@ -29,6 +29,8 @@
 // The tabs CanRisk and NeuroDev of "Fiche détaillée" (section "Fiche" of the menu): each shown
 // or hidden, kept in localStorage 'genetree_tabs'. A tab hidden keeps its values (js/indexWidgets.js).
 //
+// The colours of the page (light, dark, automatic) are in the menu too; js/theme.js keeps the choice.
+//
 //   gtView.get()                 {freetext, table, pedigree, story, report, draw}
 //   gtView.set(changes)          some of these changed, the page shown again, the choice saved
 //   gtView.drawMode()            true in the drawing mode
@@ -266,6 +268,10 @@ var gtView = (function ($) {
 		});
 		$('#dropdownView').on('show.bs.dropdown', showDiseases);
 		$('#viewDrawMode').on('change', function () { set({draw: this.checked}); });
+		var showTheme = function () { $('#viewPanel input[name=gtTheme]').each(function () { this.checked = this.value === gtTheme.get(); }); };
+		$('#viewPanel input[name=gtTheme]').on('change', function () { if (this.checked) gtTheme.set(this.value); });
+		$(document).on('gtthemechange', showTheme);
+		showTheme();
 		// the bar: the other language, "Maladies et couleurs…"
 		$('#barLanguage').on('click', function () { $(window.GT_LANG === 'eng' ? '#LangSetterFr' : '#LangSetterEng').trigger('click'); });
 		$('#fh_edit_settings').on('click', function () { $('#dropdownView').removeClass('open'); $('#viewMenu').attr('aria-expanded', 'false'); });

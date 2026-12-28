@@ -128,7 +128,7 @@ if it's not present, don't show loader */
 
 /* navbar */
 .header {
-  background-color: var(--solid-navy);
+  background-color: var(--solid-bar);
   border-radius: 0 px;
   border-width: 0 px;
 }
@@ -284,13 +284,13 @@ p.big {
 }
 
 .footer {
-  background-color: var(--solid-navy);
+  background-color: var(--solid-bar);
   position:absolute;
   width:100%;
   color: var(--on-footer);
 }
 .footer .container {
-  background-color: var(--solid-navy);
+  background-color: var(--solid-bar);
   color: var(--on-footer);
 }
 .footer p {
@@ -300,7 +300,7 @@ p.big {
 .navbar{
   margin-bottom:0px;
   margin-top:0px;
-  background-color: var(--solid-navy);
+  background-color: var(--solid-bar);
   border: 0px;
   border-radius: 0px;
 }
@@ -476,6 +476,7 @@ body.gt-view-draw .gt-pop [data-gt-section="story"] { display: block !important;
   font-weight: normal; cursor: pointer; }
 #viewPanel .gt-view-item input { margin: 0; }
 #viewPanel .gt-view-hint { margin: 2px 0 0 22px; font-size: 12px; color: var(--text-muted); white-space: normal; }
+#viewPanel .gt-view-theme-hint { margin-left: 0; }
 #viewPanel .gt-view-range { cursor: default; }
 #viewPanel .gt-view-range input[type=range] { flex: 1 1 auto; min-width: 90px; }
 #viewPanel #viewSpacingValue { min-width: 40px; text-align: right; color: var(--text-muted); }
