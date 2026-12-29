@@ -158,10 +158,11 @@
 			var g = d3.select(this), y = undefined;
 			opts.labels.forEach(function(label, at) {
 				if(label === 'comment') return;		// last, below the diseases
-				var text = (label === 'civil_name' && opts.hide_names ? undefined : detail_text(d.data, label));
+				var onco = (label === 'oncology' ? onco_lines(opts, d.data) : null);
+				var text = (label === 'civil_name' && opts.hide_names ? undefined : onco ? onco.join(' ') || undefined : detail_text(d.data, label));
 				if(text === undefined) return;
 				y = (at === 0 || !y ? first_line(d, 2.25) : y + font_size);
-				var cut = (label === 'gene_tests' ? gene_lines(opts, d.data) : [text]);
+				var cut = (label === 'gene_tests' ? gene_lines(opts, d.data) : onco || [text]);
 				var line = label_text(opts, g, 'indi_details ped_label', detail_x, y, cut.length > 1 ? '' : text);
 				if(cut.length > 1) cut.forEach(function(l, i) {
 					line.append('tspan').attr('x', detail_x).attr('y', y + i*font_size).text(l + (i < cut.length - 1 ? ' ' : ''));
@@ -278,6 +279,7 @@
 			sort_by_birth: true,  // brothers and sisters by year of birth, the eldest on the left
 			draw_twice: true,     // a person drawn twice (Bennett) when that removes a crossing
 			show_legend: false,   // the legend of the diseases on the drawing
+			show_onco: false,     // the operations and the MMR / MSI of the tumours under the symbols (js/oncology.js)
 			row_step: 0,          // between two generations, in symbol heights (0: after the height of the drawing area)
 			pregnancy_mark: true, // "P" in the symbol of an ongoing pregnancy (false: the sex may not be answered yet)
 			spacing: 1,           // horizontal spacing of the screen drawing (1: fitted to the width)
@@ -367,6 +369,11 @@
 		});
 		return out;
 	}
+	// the operations and the MMR / MSI of the tumours, one line each (menu Affichage; not shown by default)
+	function onco_lines(opts, p) {
+		if(!opts.show_onco) return [];
+		return [].concat.apply([], gtOnco.labels(p).map(function(t) { return wrap_name(t, roomy(opts) ? 20 : 28); }));
+	}
 	// the texts under a symbol, in lines, before they are drawn: for the distance between two generations, and between
 	// two people side by side
 	// as_drawn: without the default names that are hidden, with the name of the person's sheet
@@ -374,6 +381,7 @@
 		var hidden = opts.hide_names || (as_drawn && opts.hide_default_names && typeof isDefaultName === 'function' && isDefaultName(p.display_name, {IndivID: p.name}));
 		var out = (hidden ? [] : wrap_name(p.display_name, opts.name_wrap));
 		(opts.labels || []).forEach(function(label) {
+			if(label === 'oncology') { out = out.concat(onco_lines(opts, p)); return; }
 			var text = (label !== 'comment' && (label !== 'civil_name' || (as_drawn && !opts.hide_names)) ? detail_text(p, label) : '');
 			if(text && label === 'gene_tests') out = out.concat(gene_lines(opts, p));
 			else if(text) out.push(String(text));
@@ -1406,10 +1414,10 @@
 		var rows = (options.dataset || []).map(function(p) {
 			var r = {};
 			keep.forEach(function(k) { if(k in p) r[k] = p[k]; });
-			Object.keys(p).forEach(function(k) { if(/_diagnosis_age$|_diagnosis_proof$|_gene_test$|^genetic_analyses$/.test(k)) r[k] = p[k]; });
+			Object.keys(p).forEach(function(k) { if(/_diagnosis_age$|_diagnosis_proof$|_gene_test$|^genetic_analyses$|^surgeries$|^tumours$|^(?:ovary2|mast2)$/.test(k)) r[k] = p[k]; });
 			return r;
 		});
-		return JSON.stringify([rows, options.name_mode, options.hide_names, options.hide_default_names, options.print_legend, options.legend_diseases !== false, options.show_comments !== false, options.font_size, options.labels]);
+		return JSON.stringify([rows, options.name_mode, options.hide_names, options.hide_default_names, options.print_legend, options.legend_diseases !== false, options.show_comments !== false, options.font_size, options.labels, !!options.show_onco]);
 	}
 
 	// Put the A4 settings in options, measured again only when the family has changed.

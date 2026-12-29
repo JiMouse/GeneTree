@@ -26,7 +26,7 @@
 // #popFreeText and #popStory above the drawing, shown in that mode only), without leaving it: the part itself is moved into
 // the window, and back to its place when the window closes.
 //
-// The tabs CanRisk and NeuroDev of "Fiche détaillée" (section "Fiche" of the menu): each shown
+// The tabs of oncology ("canrisk") and NeuroDev of "Fiche détaillée" (section "Fiche" of the menu): each shown
 // or hidden, kept in localStorage 'genetree_tabs'. A tab hidden keeps its values (js/indexWidgets.js).
 //
 // The colours of the page (light, dark, automatic) are in the menu too; js/theme.js keeps the choice.
@@ -35,7 +35,7 @@
 //   gtView.set(changes)          some of these changed, the page shown again, the choice saved
 //   gtView.drawMode()            true in the drawing mode
 //   gtView.drawingHeight()       the height of the drawing in the drawing mode (js/main_front.js, PedigreeArea)
-//   gtView.drawing()             {generation_numbers, sort_by_birth, draw_twice, show_legend, spacing, hide_names, use_patterns}
+//   gtView.drawing()             {generation_numbers, sort_by_birth, draw_twice, show_legend, spacing, hide_names, use_patterns, show_onco}
 //   gtView.setDrawing(changes)   some of these changed, the family drawn again (no Undo step), the choice saved
 //   gtView.look()                the options of js/pedigree.js for the screen: larger symbols, the names under them…
 //   gtView.redrawFamily()        the family drawn again as it is (no Undo step)
@@ -79,7 +79,7 @@ var gtView = (function ($) {
 
 	// ---- the drawing ----
 	var DRAW_KEY = 'genetree_drawing';
-	var DRAW_DEFAULT = {generation_numbers: false, sort_by_birth: true, draw_twice: true, show_legend: true, spacing: 1, hide_names: false, use_patterns: false};
+	var DRAW_DEFAULT = {generation_numbers: false, sort_by_birth: true, draw_twice: true, show_legend: true, spacing: 1, hide_names: false, use_patterns: false, show_onco: false};
 	var drawing = (function () {
 		var d = $.extend({}, DRAW_DEFAULT);
 		try {

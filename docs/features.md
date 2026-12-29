@@ -41,7 +41,7 @@ Beta. The text is read in the browser, by rules, without any model or server, in
 
 ### Adding and editing
 
-- A click on a person opens a floating menu (add a relative, a twin, a pregnancy, a disease; merge; delete) and the record of the person. *CanRisk* and *NeuroDev*, at the top of the record, open the detailed form.
+- A click on a person opens a floating menu (add a relative, a twin, a pregnancy, a disease; merge; delete) and the record of the person. *Cancer genetics* and *NeuroDev*, at the top of the record, open the detailed form.
 - **Couples**: up to five partners, with the choice of the partner for the next child; *Partner, no children* (Bennett's barred line); *Divorced / separated*; *Consanguineous*, drawn without ticking it when the tree shows it. *Link to an existing partner* ties two people of the tree, such as two cousins.
 - **Pregnancies**: ongoing ("P" in the symbol), miscarriage, termination, stillbirth and ectopic pregnancy, with their term. *End of the pregnancy* turns an ongoing pregnancy into a birth or a loss in one click.
 - **Consultand and carriers**: the index case has an arrow on the left, the consultand on the right; a carrier has a dot in the symbol, an obligate carrier a ring. The copy number, the gender identity and the role in assisted reproduction are written around the symbol.
@@ -84,7 +84,11 @@ A *Tests* button appears above the drawing as soon as someone has a test, with t
 - **Source of a diagnosis**: the icon beside a disease of the person says whether the report was seen ("*" on the drawing) or the disease was told by the family.
 - **Colours**: a click on the colour of a disease, in the legend or the record, changes it. Colours are kept in the GeneTree file. *Patterns instead of colours* is for a black and white print.
 - **Onco and HPO modes** choose the list of diseases offered and the exports in view. Outside cancer genetics, the clinical history says neither "prédisposition familiale" nor "pathologie cancéreuse".
-- **CanRisk** (detailed form): risk factors, genes and pathology, as the CanRisk file takes them; the genes only for a man.
+- **Cancer genetics** (detailed form), in four tabs:
+  - *Risk factors* (women) and *Genes*, as the CanRisk file takes them.
+  - *Anatomopathology*: the receptors of a breast cancer (women); for each cancer of the person, the four MMR proteins, the microsatellites, BRAF V600E and the methylation of MLH1; the polyps, in free text. Two cancers of the same organ are two tumours. The results are told, nothing is concluded from them.
+  - *Operations*: type, side, age or year, aim (risk reduction or treatment), details. For CanRisk, both ovaries or both breasts removed are written for the index case; the tubes alone are not.
+  - The operations and the MMR / MSI are in the clinical history, not on the drawing, unless *Operations and MMR / MSI under the symbols* is ticked in the *View* menu.
 - **NeuroDev** (detailed form): milestones, diagnoses, assessments (Bayley, WISC, WAIS, Vineland), regression, schooling, functional level. The diagnoses ticked are also diseases of the person.
 - **Measurements**: height, weight and head circumference, with their SD at the age of the day they were measured. Without the full date of birth the SD are marked approximate (≈). There is no SD for the weight after 10 years, nor for the BMI of an adult.
 

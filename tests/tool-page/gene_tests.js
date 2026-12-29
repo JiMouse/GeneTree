@@ -133,6 +133,7 @@ const family = () => [
     assert.match(await page.textContent('.gt-tests-btn'), /Tests \(1 en attente\)/);
     await page.selectOption(gene('.nm-gene-result'), 'V'); await settle(page);
     await page.fill(gene('[data-field="variant"]'), 'c.7G>A <b>x</b>'); await page.press(gene('[data-field="variant"]'), 'Tab'); await settle(page);
+    assert.match(await story(page), /BRCA2 \(c\.7G>A <b>x<\/b>\)/, 'written as text, not as HTML');
     await page.fill(gene('[data-field="variant"]'), 'c.7G>A'); await page.press(gene('[data-field="variant"]'), 'Tab'); await settle(page);
     await page.fill(gene('[data-field="year"]'), '2024'); await page.press(gene('[data-field="year"]'), 'Tab'); await settle(page);
     await page.selectOption(gene('[data-field="method"]'), 'panel'); await settle(page);

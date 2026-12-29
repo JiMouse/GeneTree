@@ -641,6 +641,19 @@ body.gt-view-draw .gt-pop [data-gt-section="story"] { display: block !important;
 .gt-icd-uncoded { color: var(--text-orange); }
 #icdStatus { min-height: 18px; font-size: 12px; color: var(--text-green); }
 
+/* operations, MMR and polyps, in the detailed form (js/oncology.js) */
+#surgery, #tumours { text-align: left; padding: 0 6px 10px; font-size: 13px; color: var(--text-body); }
+.on-section { font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--text-muted); text-align: left;
+  margin: 12px 0 6px; padding-bottom: 3px; border-bottom: 1px solid var(--line-soft); }
+.on-hint { font-size: 12px; color: var(--text-muted); }
+.on-field { display: flex; flex-direction: column; gap: 2px; margin: 0; font-weight: normal; min-width: 0; }
+.on-field span { font-size: 12px; color: var(--text-label); }
+.on-tumour { margin: 8px 0; }
+.on-tumour summary { display: list-item; cursor: pointer; font-weight: 600; color: var(--text-strong); margin-bottom: 6px; }
+.on-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 6px 12px; }
+.on-surgery { display: grid; grid-template-columns: 1.5fr 1.1fr .8fr 1.4fr 1.6fr auto; gap: 8px; align-items: end; margin-bottom: 8px; }
+@media (max-width: 760px) { .on-surgery { grid-template-columns: 1fr 1fr; padding-bottom: 8px; border-bottom: 1px solid var(--line-soft); } }
+
 /* NeuroDev tab of "Fiche détaillée" (js/neurodev.js) */
 #neurodev { text-align: left; padding: 0 6px 10px; font-size: 13px; color: var(--text-body); }
 #neurodev .nd-section { font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--text-muted);

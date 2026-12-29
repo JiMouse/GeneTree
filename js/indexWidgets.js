@@ -40,7 +40,6 @@ $(document).ready(function(){
 	// the box opened. "Sauvegarder" writes in the table, as it is then, only what the box changed.
 	var before = null, probandChanged = false, fromEditor = false;
 	var GENE_TESTS = ['brca1', 'brca2', 'palb2', 'atm', 'chek2', 'rad51d', 'rad51c', 'brip1', 'bard1', 'hoxb13'];
-	var NO_BY_DEFAULT = ['ovary2', 'mast2'];	// lists without "-": "Non" unless said otherwise
 	var $info = $( "#supp_info" );
 	function clone(o) { return JSON.parse(JSON.stringify(o)); }
 	function sexRadios() { return $info.find('input[name=sex]'); }	// the person editor of the drawing has its own "sex"
@@ -90,7 +89,7 @@ $(document).ready(function(){
 	function resetForm() {
 		$info.add('#oc_use_div, #alcohol_div, #mht_use_div').find('input, textarea, select').each(function() {
 			if(this.type === 'radio' || this.type === 'checkbox') this.checked = false;
-			else if(this.tagName === 'SELECT') this.value = $(this).find('option[value="-"]').length ? '-' : (NO_BY_DEFAULT.indexOf(this.id) >= 0 ? 'N' : this.value);
+			else if(this.tagName === 'SELECT') this.value = $(this).find('option[value="-"]').length ? '-' : this.value;
 			else this.value = '';
 		});
 		$('#select_all_gene_tests').val('reset');
@@ -108,27 +107,28 @@ $(document).ready(function(){
 		obj = undefined; index = undefined; before = null;
 	});
 
-	// one tab at a time; the CanRisk and pathology tabs are for women only
+	// one tab at a time; the risk factors of CanRisk and the receptors are for women only
 	function showTab(href) {
 		$('#info .hideTab').hide();
 		$('#tablist .current').removeClass("current custom-btn-light").attr('aria-selected', 'false');
 		$('#tablist a[href="' + href + '"]').addClass('current custom-btn-light').attr('aria-selected', 'true');
 		$('#info ' + href).show();
 	}
-	// The tabs of someone of this sex. CanRisk (its risk factors) and NeuroDev can be hidden (menu Affichage,
+	// The tabs of someone of this sex. Oncology ("canrisk": all but the genes) and NeuroDev can be hidden (menu Affichage,
 	// js/view-settings.js); their values are kept.
 	function personInfoTabs(s) {
 		var shown = window.gtView ? gtView.tabs() : {canrisk: true, neurodev: true};
-		return {canrisk: s === 'F' && shown.canrisk, bc_pathology: s === 'F', gene_test: true, neurodev: shown.neurodev};
+		return {canrisk: s === 'F' && shown.canrisk, bc_pathology: shown.canrisk, surgery: shown.canrisk, gene_test: true, neurodev: shown.neurodev};
 	}
-	// The editor of the drawing (js/nodes.js) opens the form on one part only: what CanRisk takes (risk factors, genes, pathology;
-	// the genes alone for a man), or NeuroDev, without the row of tabs. From the table: every tab (part null).
-	var PARTS = {canrisk: ['canrisk', 'gene_test', 'bc_pathology'], neurodev: ['neurodev']}, part = null;
+	// The editor of the drawing (js/nodes.js) opens the form on one part only: oncology (risk factors, genes, pathology,
+	// operations; "canrisk"), or NeuroDev, without the row of tabs. From the table: every tab (part null).
+	var PARTS = {canrisk: ['canrisk', 'gene_test', 'bc_pathology', 'surgery'], neurodev: ['neurodev']}, part = null;
 	function showTabsFor(s) {
 		sex = s;
 		var tabs = personInfoTabs(s), of = PARTS[part] || Object.keys(tabs);
 		Object.keys(tabs).forEach(function(t) { $('#tablist a[href="#' + t + '"]').closest('li').toggle(tabs[t] && of.indexOf(t) >= 0); });
 		$('#tablist').toggle(of.length > 1);
+		$('#receptors').toggle(s === 'F');
 		showTab('#' + (part === 'neurodev' ? 'neurodev' : tabs.canrisk ? 'canrisk' : 'gene_test'));
 	}
 	// the title of the box: the person, and the part shown
@@ -252,7 +252,7 @@ $(document).ready(function(){
 
 		//CanRisk and anapath fields
 		showChildren(me.Yob);
-		['menarche','bmi','menopause','mdensity','hgt','wgt','tl','endo','ovary2','mast2',
+		['menarche','bmi','menopause','mdensity','hgt','wgt','tl','endo',
 			'er_bc_pathology','pr_bc_pathology','her2_bc_pathology','ck14_bc_pathology','ck56_bc_pathology'].forEach(function(key) {
 			if(has(me[key])) $( '#'+key ).val(me[key]);
 		});
@@ -286,6 +286,9 @@ $(document).ready(function(){
 			gtNeurodev.render(document.getElementById('neurodev'), window.GT_LANG === 'eng' ? 'en' : 'fr');
 			gtNeurodev.fill(document.getElementById('neurodev'), me.neurodev);
 		}
+
+		//operations, MMR and polyps (js/oncology.js)
+		if(document.getElementById('surgery')) gtOnco.render(document.getElementById('tumours'), document.getElementById('surgery'), me);
 
 		//title, and the buttons in the language of the page
 		dialog.dialog({title: boxTitle(name)})
@@ -364,13 +367,17 @@ $(document).ready(function(){
 			}
 		}
 
+		//operations, MMR and polyps: an age that cannot be is said, and nothing is saved
+		if(document.getElementById('surgery') && gtOnco.read(document.getElementById('tumours'), document.getElementById('surgery'), me)) {
+			showTab('#surgery');
+			return;
+		}
+
 		//CanRisk fields
 		if(me['Sex'] == 'F') {
-			let Canriskfield=['menarche','parity','first_birth','menopause','mdensity','hgt','wgt','bmi','tl','endo', 'ovary2','mast2', //except 'oc_use','alcohol','mht_use'
+			let Canriskfield=['menarche','parity','first_birth','menopause','mdensity','hgt','wgt','bmi','tl','endo', //except 'oc_use','alcohol','mht_use'
 				'er_bc_pathology','pr_bc_pathology','her2_bc_pathology','ck14_bc_pathology','ck56_bc_pathology'];
 			for (let j = 0; j < Canriskfield.length; j++) {  
-				// "Non" shown by default, never chosen: not written
-				if(NO_BY_DEFAULT.indexOf(Canriskfield[j]) >= 0 && !(Canriskfield[j] in before) && $('#'+Canriskfield[j]).val() === 'N') continue;
 				addKeyToObject(obj, index, Canriskfield[j])
 			};
 		}
