@@ -1466,6 +1466,7 @@ function familyInLanguage(rows, diseases, from, to, oldTexts) {
             var m = k.match(/^(.*)(_diagnosis_(?:age|year|proof))$/);
             q[m && map[m[1]] ? map[m[1]] + m[2] : k] = r[k];
         });
+        if (Array.isArray(q.tumours)) q.tumours.forEach(function (t) { if (t && map[t.disease]) t.disease = map[t.disease]; });
         colsDiseases.concat('death_cause').forEach(function (c) { if (map[q[c]]) q[c] = map[q[c]]; });
         if (typeof q.Name === 'string') q.Name = given(q.Name);
         var kind = optionKind(q.Option);
@@ -1609,14 +1610,22 @@ function updateLangage(oldLang, newLang) {
 }
 
 // The story is HTML: what the user typed (comment, name, risk factors, the name of a disease) is written as text,
-// "<", ">" and "&" escaped. The Ids (name, father, mother) stay as they are, to find the people.
+// "<", ">" and "&" escaped, in the genetic tests, the operations and the tumours too. The Ids (name, father, mother) stay
+// as they are, to find the people.
 function storyEscaped(obj) {
     var esc = function (v) { return typeof v === 'string' ? v.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') : v; };
+    var deep = function (v) {
+        if (Array.isArray(v)) return v.map(deep);
+        if (!v || typeof v !== 'object') return esc(v);
+        var o = {};
+        Object.keys(v).forEach(function (k) { o[k] = deep(v[k]); });
+        return o;
+    };
     return obj.map(function (p) {
         var q = {};
         Object.keys(p).forEach(function (k) {
             var key = /_diagnosis_age$/.test(k) ? esc(k) : k;
-            q[key] = (k === 'name' || k === 'father' || k === 'mother') ? p[k] : esc(p[k]);
+            q[key] = (k === 'name' || k === 'father' || k === 'mother') ? p[k] : /_gene_test$|^(?:genetic_analyses|surgeries|tumours)$/.test(k) ? deep(p[k]) : esc(p[k]);
         });
         return q;
     });
@@ -1866,7 +1875,7 @@ function storyLossNotes(obj, kind, test) {
 }
 // Something to tell of a relative who is not close: a disease, a sign, a positive test, a carrier, a sudden death
 function storyNotable(p, hasSigns) {
-    return !!(storyDiseases(p).length || hasSigns(p) || storyGenes(p, true).pos.length || storyGenes(p, true).vus.length || storyMarks(p).carrier || storySudden(p));
+    return !!(storyDiseases(p).length || hasSigns(p) || storyGenes(p, true).pos.length || storyGenes(p, true).vus.length || gtOnco.sentences(p).length || storyMarks(p).carrier || storySudden(p));
 }
 // The family by blood, by rows: parents(k), childrenOf(k), climb(k) (every ancestor of k, k included, by the shortest way:
 // {row: [k, ..., row]}), closest(a, b) (of two climbs, the ways to the closest common ancestor: {up, down})

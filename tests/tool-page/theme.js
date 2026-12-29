@@ -110,7 +110,7 @@ const closeAll = page => page.evaluate(() => {
         await page.locator('.dg-table td').nth(1).click(); await page.evaluate(() => $('button:contains("Fiche détaillée")').first().trigger('click')); await page.waitForTimeout(500);
         assert.ok(await page.isVisible('.gt-info-dialog'));
       },
-      ...Object.fromEntries(['#gene_test', '#bc_pathology', '#neurodev'].map(t => ['detailed form ' + t, async () => {
+      ...Object.fromEntries(['#gene_test', '#bc_pathology', '#surgery', '#neurodev'].map(t => ['detailed form ' + t, async () => {
         await page.evaluate(() => $('button:contains("Fiche détaillée")').first().trigger('click')); await page.waitForTimeout(400);
         const tab = page.locator(`#tablist a[href="${t}"]`); if (await tab.count()) await tab.click();
       }])),

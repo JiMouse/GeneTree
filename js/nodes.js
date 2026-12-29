@@ -205,7 +205,7 @@
 	var CHOICES = ['copy_number', 'gender_identity', 'donor_type'];	// lists of the editor (js/person-form.js)
 
 	// the fields of the CanRisk form (js/indexWidgets.js); the genetic tests are objects
-	var CANRISK_FORM = ['menarche', 'parity', 'first_birth', 'menopause', 'mdensity', 'tl', 'endo', 'ovary2', 'mast2', 'oc_use', 'alcohol',
+	var CANRISK_FORM = ['menarche', 'parity', 'first_birth', 'menopause', 'mdensity', 'tl', 'endo', 'ovary2', 'mast2', 'polyps_note', 'oc_use', 'alcohol',
 		'mht_use', 'mht_use_yrs', 'mht_use_type', 'er_bc_pathology', 'pr_bc_pathology', 'her2_bc_pathology', 'ck14_bc_pathology', 'ck56_bc_pathology'];
 
 	// the floating menu is used when the drawing can be edited, the page loads js/node-menu.js
@@ -259,7 +259,7 @@
 		}
 	};
 
-	// the buttons CanRisk and NeuroDev, each hidden with its tab in the menu "Affichage"
+	// the buttons of oncology and NeuroDev, each hidden with its tab in the menu "Affichage"
 	function showInfoTabs() {
 		var shown = window.gtView ? gtView.tabs() : {canrisk: true, neurodev: true};
 		$('#id_info_tabs button').each(function () { $(this).toggle(!!shown[$(this).attr('data-info-tab')]); });
@@ -323,11 +323,11 @@
 
 		var h = "<div id='person_details' class='nm-form'>";
 
-		// CanRisk (risk factors, genes, pathology) and NeuroDev: the two parts of the detailed form (js/indexWidgets.js),
+		// oncology (risk factors, genes, pathology, operations; "canrisk") and NeuroDev: the two parts of the detailed form (js/indexWidgets.js),
 		// a button each
 		if (docked && window.openPersonInfoById) {
 			h += "<div id='id_info_part'><div class='nm-section nm-first'>" + esc(lang.ed_more) + "</div><div class='nm-info-tabs' id='id_info_tabs'>";
-			[['canrisk', 'fa-line-chart', lang.ed_tab_canrisk, lang.ed_tab_canrisk_hint],
+			[['canrisk', 'fa-stethoscope', lang.ed_tab_canrisk, lang.ed_tab_canrisk_hint],
 			 ['neurodev', 'fa-child', lang.neurodevTab, lang.ed_tab_neurodev_hint]].forEach(function (b) {
 				h += "<button type='button' class='nm-btn nm-edit' data-info-tab='" + b[0] + "' title='" + esc(b[3]) + "'>" +
 				     "<i class='fa " + b[1] + "' aria-hidden='true'></i><span>" + esc(b[2]) + "</span></button>";

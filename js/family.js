@@ -366,8 +366,8 @@
 				k.phenotype = Object.assign({}, y, x, {hpo: union(x.hpo, y.hpo), diseases: union(x.diseases, y.diseases)});
 				return;
 			}
-			// the analyses that are not of one gene: those of both, the same one once
-			if (key === 'genetic_analyses' && Array.isArray(y)) {
+			// the analyses that are not of one gene, the operations, the tumours: those of both, the same one once
+			if (/^(genetic_analyses|surgeries|tumours)$/.test(key) && Array.isArray(y)) {
 				var had = (Array.isArray(k[key]) ? k[key] : []).map(function (a) { return JSON.stringify(a); });
 				k[key] = (Array.isArray(k[key]) ? k[key] : []).concat(y.filter(function (a) { return had.indexOf(JSON.stringify(a)) < 0; }));
 				return;

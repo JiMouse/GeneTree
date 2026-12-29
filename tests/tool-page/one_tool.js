@@ -3,7 +3,7 @@
 //   - the drawing mode: the free text and the clinical history in windows, without leaving it;
 //   - height, weight and head circumference in the editor of a person, with their standard deviations;
 //   - the end of a pregnancy in one click (born, miscarriage, termination, stillbirth);
-//   - every name hidden; the tabs CanRisk and NeuroDev hidden.
+//   - every name hidden; the tabs of oncology and NeuroDev hidden.
 //   node tests/tool-page/one_tool.js [http://localhost:8000/GeneTree/tool.html]
 // Without the url, only the tests without a browser.
 const assert = require('assert');
@@ -88,8 +88,9 @@ const back = p => G.toDataset([p], env).individuals[0].canrisk;
     const t = await open(file(CR)), { page } = t;
     await click(page, p => p.proband);
     await page.click('#id_info_tabs [data-info-tab="canrisk"]'); await page.waitForTimeout(500);
-    const v = await page.evaluate(() => Object.fromEntries(['menarche', 'hgt', 'wgt', 'bmi', 'oc_use', 'mht_use', 'alcohol', 'mdensity', 'tl', 'endo', 'ovary2', 'mast2', 'er_bc_pathology', 'pr_bc_pathology'].map(i => [i, document.querySelector('#supp_info #' + i).value])));
-    assert.deepStrictEqual(v, { menarche: '12', hgt: '165', wgt: '60', bmi: '22.04', oc_use: 'Y', mht_use: 'Y', alcohol: 'Y', mdensity: 'b', tl: 'Y', endo: 'Y', ovary2: 'Y', mast2: 'N', er_bc_pathology: 'P', pr_bc_pathology: 'N' });
+    const v = await page.evaluate(() => Object.fromEntries(['menarche', 'hgt', 'wgt', 'bmi', 'oc_use', 'mht_use', 'alcohol', 'mdensity', 'tl', 'endo', 'er_bc_pathology', 'pr_bc_pathology'].map(i => [i, document.querySelector('#supp_info #' + i).value])));
+    assert.deepStrictEqual(v, { menarche: '12', hgt: '165', wgt: '60', bmi: '22.04', oc_use: 'Y', mht_use: 'Y', alcohol: 'Y', mdensity: 'b', tl: 'Y', endo: 'Y', er_bc_pathology: 'P', pr_bc_pathology: 'N' });
+    assert.deepStrictEqual(await page.$$eval('#surgery .on-surgery', l => l.map(e => [...e.querySelectorAll('select')].slice(0, 2).map(x => x.value))), [['oophorectomy', 'B']]);
     assert.match(await page.textContent('#story'), /pendant\s+5-9 ans/);
     await end(t);
   });
@@ -170,7 +171,7 @@ const back = p => G.toDataset([p], env).individuals[0].canrisk;
     assert.ok(await page.evaluate(() => gtView.drawing().hide_names && opts.hide_names));
     await end(t);
   });
-  await test('11. the tabs CanRisk and NeuroDev hidden, their values kept', async () => {
+  await test('11. the tabs of oncology and NeuroDev hidden, their values kept', async () => {
     const t = await open(file(CR)), { page } = t;
     await page.click('#viewMenu');
     await page.uncheck('#viewPanel input[data-gt-tab="canrisk"]'); await page.uncheck('#viewPanel input[data-gt-tab="neurodev"]');
@@ -178,7 +179,7 @@ const back = p => G.toDataset([p], env).individuals[0].canrisk;
     await click(page, p => p.proband);
     assert.ok(!(await page.isVisible('#id_info_part')), 'no button left in the editor');
     await page.evaluate(() => { NodeMenu.close(); hot.selectCell(0, 0); $('#cancerList').dialog('close'); $('#supp_edit_info').click(); }); await page.waitForTimeout(500);
-    assert.deepStrictEqual(await page.$$eval('#tablist a', l => l.filter(a => a.offsetParent).map(a => a.getAttribute('href'))), ['#gene_test', '#bc_pathology']);
+    assert.deepStrictEqual(await page.$$eval('#tablist a', l => l.filter(a => a.offsetParent).map(a => a.getAttribute('href'))), ['#gene_test']);
     const before = (await rows(page))[0];
     await page.locator('.gt-info-dialog .ui-dialog-buttonset button').first().click(); await page.waitForTimeout(500);
     const after = (await rows(page))[0];

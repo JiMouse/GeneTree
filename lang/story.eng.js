@@ -151,7 +151,7 @@ function getPatho(obj, i, text_neg, text_pos, keys) {
     let p = obj[i], list = (p.partners || []).map(function (n) { return getRowByName(obj, n); }).filter(function (r) { return r !== undefined; }), out = '';
     list.forEach(function (r) {
       let q = obj[r], who = list.length > 1 ? 'One of ' + dico.pronom2[p.sex].toLowerCase() + ' partners' : dico.pronom2[p.sex] + ' partner', kin = p.related && p.related[q.name],
-          ill = storyDiseases(q).length || hasSigns(q) || genesText(storyGenes(q)), line = '';
+          ill = storyDiseases(q).length || hasSigns(q) || genesText(storyGenes(q)) || oncoText(q), line = '';
       if (kin) out += '<br>' + who + ' is a relative' + kinWords(kin) + '.';
       if (ill || marksList(q).length || String(q.comment == null ? '' : q.comment).trim()) line = '<br>' + who + textline(obj, r, ill ? 'distant' : 'grandparent').replace(/ (?:He|She) (?:is|was) one of .*$/, '');
       out += line;
@@ -203,6 +203,10 @@ function getPatho(obj, i, text_neg, text_pos, keys) {
   // after a relative in a list: " (BRCA1+)"
   function genesInline(p) { let words = genesText(storyGenes(p)); return words ? ' (' + words + ')' : ''; }
 
+  // the operations, the MMR and MSI of the tumours, the polyps, as in French
+  function oncoText(p) { return gtOnco.sentences(p).join(' '); }
+  function oncoAlone(p) { let t = oncoText(p); return ': ' + t.charAt(0).toLowerCase() + t.slice(1).replace(': ', ', '); }
+
   // What the index case's own fields say, as in French (story.fr.js): the receptors of the tumour, the risk factors
   // of CanRisk, the genetic tests. " Sentence. Sentence."
   function indexDetails(p) {
@@ -234,7 +238,7 @@ function getPatho(obj, i, text_neg, text_pos, keys) {
     if (known('endo')) out.push(who + (p.endo === 'N' ? ' does not have' : ' has') + ' endometriosis');
     let genes = genesText(storyGenes(p, true));
     if (genes) out.push('Genetic test: ' + genes);
-    return out.map(function (t) { return ' ' + t + '.'; }).join('');
+    return out.map(function (t) { return ' ' + t + '.'; }).join('') + (oncoText(p) ? ' ' + oncoText(p) : '');
   }
 
   function textIndex(obj, i){
@@ -319,15 +323,18 @@ function getPatho(obj, i, text_neg, text_pos, keys) {
       result.patho = alone ? result.patho.slice(0, -1) + words : result.patho + ' ' + words;
     }
     let genes = genesText(storyGenes(obj[i]));
+    let onco = oncoText(obj[i]);
     let marks = marksText(obj[i]), said = String(obj[i].comment == null ? '' : obj[i].comment).trim();
     // a relative of whom only this is known: "The mother of her partner is a carrier (tested in 2019).", "A brother of her partner: …"
     if (kind == 'distant' && !other && !obj[i].letter && result.civil == '' && (marks || said))
-      return name + (marks ? marks + (said ? ' (' + said + ')' : '') : ': ' + said.replace(/\.$/, '')) + '.' + (genes ? ' Genetic test: ' + genes + '.' : '');
+      return name + (marks ? marks + (said ? ' (' + said + ')' : '') : ': ' + said.replace(/\.$/, '')) + '.' + (genes ? ' Genetic test: ' + genes + '.' : '') + (onco ? ' ' + onco : '');
     if (genes) result.patho += ' Genetic test: ' + genes + '.';
+    if (onco) result.patho += ' ' + onco;
     if (marks) result.patho += ' ' + dico.pronom[sex] + marks + '.';
   
     //fratrie
-    if (kind == 'distant' && !other && !obj[i].letter && genes && result.civil == '') return name.replace(/,$/, '') + ': genetic test, ' + genes + '.';
+    if (kind == 'distant' && !other && !obj[i].letter && genes && result.civil == '') return name.replace(/,$/, '') + ': genetic test, ' + genes + '.' + (onco ? ' ' + onco : '');
+    if (kind == 'distant' && !other && !obj[i].letter && onco && result.civil == '') return name.replace(/,$/, '') + oncoAlone(obj[i]);
     if (kind == 'distant') return name + result.civil + result.patho;
     let text_frat_neg = onlyChild(obj[i]);
     result.fratrie = spaced(getFratList(obj,i,text_frat_neg), obj[i].hasOwnProperty('noparents') || !obj[i].father ? '' : fetusText(obj, obj[i].father, obj[i].mother, obj[i].name));
@@ -339,6 +346,7 @@ function getPatho(obj, i, text_neg, text_pos, keys) {
       else if (name) start = ' is ' + name.replace(/^, |,$/g, '') + (comment ? ' (' + comment + ')' : '') + '.';   // only the name is known
       else if (comment) start = ': ' + comment.replace(/\.$/, '') + '.';
       if (genes) start += start ? ' Genetic test: ' + genes + '.' : ': genetic test, ' + genes + '.';
+      if (onco) start += start ? ' ' + onco : oncoAlone(obj[i]);
       if (marks) start += (start ? ' ' + dico.pronom[sex] : '') + marks + '.';
       if (start || !frat) return start + (frat ? ' ' + frat : '');
       // "Her paternal grandfather is one of three children: …"
@@ -398,7 +406,7 @@ function getPatho(obj, i, text_neg, text_pos, keys) {
       if (obj[k].direct) { told.push(words[obj[k].sex] + side + ' (' + DIRECT[obj[k].direct] + ')'); seen[obj[k].sex] = true; return; }
       let p = obj[k], ill = diedIll(p), civil = textCivil(obj, k, ill),
           twin = self ? storyTwin(self, p) : '',          // "a dizygotic twin sister"
-          details = civil + marksInline(p, twin ? '' : storyTwinIn(obj, list, k)) + (ill ? deathText(obj, k, civil) + deathDiseases(obj, k, ', with a history of ') : getPatho(obj, k, '', ' with a history of ')) + phenoInline(p) + genesInline(p) + (more ? more(k) : '');
+          details = civil + marksInline(p, twin ? '' : storyTwinIn(obj, list, k)) + (ill ? deathText(obj, k, civil) + deathDiseases(obj, k, ', with a history of ') : getPatho(obj, k, '', ' with a history of ')) + phenoInline(p) + genesInline(p) + gtOnco.inline(p) + (more ? more(k) : '');
       if (of !== undefined && details) {
         if (toldWith[p.name] === undefined) toldWith[p.name] = of;
         else if (toldWith[p.name] !== of) { told.push(words[p.sex] + ' (already mentioned)'); seen[p.sex] = true; return; }

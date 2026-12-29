@@ -23,7 +23,16 @@
    "acmg": 5,
    "method": "panel",
    "year": "2025"
-  }
+  },
+  "surgeries": [
+   {
+    "type": "mastectomy",
+    "side": "B",
+    "age": "39",
+    "aim": "risk"
+   }
+  ],
+  "mast2": "Y"
  },
  {
   "FamID": "1",
@@ -73,7 +82,25 @@
    "result": "N",
    "acmg": 3,
    "variant": "c.1010T>C"
-  }
+  },
+  "tumours": [
+   {
+    "disease": "cancer_ovaire",
+    "age": "60",
+    "mlh1": "lost",
+    "pms2": "lost",
+    "msi": "MSI"
+   }
+  ],
+  "polyps_note": "12, adénomes",
+  "surgeries": [
+   {
+    "type": "salpingo_oophorectomy",
+    "side": "B",
+    "age": "60",
+    "aim": "treatment"
+   }
+  ]
  },
  {
   "FamID": "1",

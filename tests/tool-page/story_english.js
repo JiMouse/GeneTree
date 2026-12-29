@@ -13,7 +13,7 @@ const any = new Proxy(function () {}, { get: (t, k) => (k === Symbol.toPrimitive
 const eng = { console, window: any, document: any, $: any, jQuery: any, navigator: {}, localStorage: any, setTimeout() {}, alert() {}, d3: any,
   hot: any, family: any, gtHistory: any, colsDiseases: ['Disease1', 'Disease2', 'Disease3'], colsAges: ['Age1', 'Age2', 'Age3'] };
 vm.createContext(eng);
-for (const f of ['lang/lang.eng.js', 'lang/story.eng.js', 'js/gene-tests.js', 'js/main.js']) vm.runInContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), eng, { filename: f });
+for (const f of ['lang/lang.eng.js', 'lang/story.eng.js', 'js/gene-tests.js', 'js/oncology.js', 'js/main.js']) vm.runInContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), eng, { filename: f });
 
 // the drawing's data; every person invented
 const P = (name, sex, father, mother, more) => Object.assign({ name: String(name), display_name: 'P' + name, sex, yob: '', age: '' },

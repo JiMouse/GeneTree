@@ -61,6 +61,7 @@
 	<link rel="preload" href="js/genotree-json.js" as="script">
 	<link rel="preload" href="js/checks.js" as="script">
 	<link rel="preload" href="js/gene-tests.js" as="script">
+	<link rel="preload" href="js/oncology.js" as="script">
 	<link rel="preload" href="js/demo.js" as="script">
 	<link rel="preload" href="js/version.js" as="script">
 	<link rel="preload" href="js/site-footer.js" as="script">
@@ -131,6 +132,7 @@
 	<script src="js/relationship-geometry.js" defer></script>
 	<script src="js/family.js" defer></script>
 	<script src="js/gene-tests.js" defer></script>
+	<script src="js/oncology.js" defer></script>
 	<script src="js/pedigree.js" defer></script>
 	<script src="js/history.js" defer></script>
 	<script src="js/toolbar.js" defer></script>
@@ -359,6 +361,7 @@
 									<label class="gt-view-item"><input type="checkbox" data-gt-draw="show_legend"><span id="viewLegend" class="lang"></span></label>
 									<label class="gt-view-item"><input type="checkbox" data-gt-draw="hide_names"><span id="viewHideNames" class="lang"></span></label>
 									<label class="gt-view-item"><input type="checkbox" data-gt-draw="use_patterns"><span id="viewPatterns" class="lang"></span></label>
+									<label class="gt-view-item"><input type="checkbox" data-gt-draw="show_onco"><span id="viewOperations" class="lang"></span></label>
 									<label class="gt-view-item gt-view-range"><span id="viewSpacing" class="lang"></span>
 										<input type="range" min="60" max="200" step="10" data-gt-draw="spacing" aria-labelledby="viewSpacing">
 										<span id="viewSpacingValue"></span></label>
@@ -620,6 +623,11 @@
 											</a>
 										</li>
 										<li role="presentation" class="ui-tabs-tab">
+											<a href="#surgery" id="ui-id-5" role="tab" aria-controls="surgery" aria-selected="false" class="btn btn-light">
+												<span id="surgeryTab" class="lang"></span>
+											</a>
+										</li>
+										<li role="presentation" class="ui-tabs-tab">
 											<a href="#neurodev" id="ui-id-4" role="tab" aria-controls="neurodev" aria-selected="false" class="btn btn-light">
 												<span id="neurodevTab" class="lang"></span>
 											</a>
@@ -776,33 +784,14 @@
 													</select>
 												</div>
 											</div>
-											<div class="row row-std" style="padding-bottom: 10px;">
-												<div class="col-sm-1 text-center"></div>
-												<div class="col-sm-5 text-center">
-													<label for="ovary2">
-														<span id="ovary2_txt" class="lang"></span>
-													</label>
-													<select name="ovary2" class="form-control valid" id="ovary2" aria-invalid="false" style="text-align:center;">
-														<option value="Y" class="lang lang-yes"></option>
-														<option value="N" class="lang lang-no" selected></option>
-													</select>
-												</div>
-												<div class="col-sm-5 text-center">
-													<label for="mast2"><span id="mast2_txt" class="lang"></span>
-													</label>
-													<select name="mast2" class="form-control valid" id="mast2"  style="text-align:center;"
-														aria-invalid="false">
-														<option value="Y" class="lang lang-yes"></option>
-														<option value="N" class="lang lang-no" selected></option>
-													</select>
-												</div>
-												<div class="col-sm-1 text-center"></div>
-											</div>
 										</div>
 
 										<div id="bc_pathology" class="hideTab" aria-labelledby="ui-id-2" role="tabpanel"
 											class="ui-tabs-panel ui-corner-bottom ui-widget-content" aria-hidden="true"
 											style="display: none;">
+											<!-- the receptors of a breast cancer, as CanRisk takes them: women only -->
+											<div id="receptors">
+											<div class="on-section lang" id="receptorsText"></div>
 											<div class="row  row-std">
 												<div class="field_label col-md-8 text-right field_label">
 													<label for="er_bc_pathology" id="tip_er" class="lang">
@@ -881,7 +870,13 @@
 													</select>
 												</div>
 											</div>
+											</div>
+											<!-- MMR and MSI of each cancer, polyps (js/oncology.js) -->
+											<div id="tumours"></div>
 										</div>
+
+										<!-- the operations (js/oncology.js) -->
+										<div id="surgery" class="hideTab" aria-labelledby="ui-id-5" role="tabpanel" aria-hidden="true" style="display: none;"></div>
 
 										<!-- milestones, diagnoses, assessments (js/neurodev.js) -->
 										<div id="neurodev" class="hideTab" aria-labelledby="ui-id-4" role="tabpanel" aria-hidden="true" style="display: none;"></div>
