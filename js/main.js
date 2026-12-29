@@ -633,7 +633,7 @@ function ExportGenoTree(rows, identifier) {
     var a = document.createElement("a");
     a.href = 'data:application/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(data, null, 1));
     a.style = "visibility:hidden";
-    a.download = 'GenoTree_' + (identifier ? identifier + '_' : '') + getFormattedTime() + '.json';
+    a.download = 'pedigree-mcp_' + (identifier ? identifier + '_' : '') + getFormattedTime() + '.json';
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);

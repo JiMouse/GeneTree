@@ -233,7 +233,7 @@
 	function fromDataset(data, env) {
 		env = env || {};
 		var all = people(data);
-		if (!all) throw new Error('not a GenoTree / pedigree-mcp file');
+		if (!all) throw new Error('not a pedigree-mcp file');
 		var term = env.term || 'SA';
 		var famid = str(data.familyId || data.famid || (all[0] && all[0].famid) || '1');
 		var keyOf = keyWith(env);
