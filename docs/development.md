@@ -37,6 +37,7 @@ python3 -m http.server 8000        # from the folder that contains GeneTree/
 - `js/main.js`, `js/main_front.js`, `js/hotTable.js`, `js/indexWidgets.js`: families, rules of the table, exports, dialogs
 - `js/data-grid.js`: the table, a spreadsheet without dependency
 - `js/family.js`: adding, deleting and merging people; `js/checks.js`: what is impossible or unlikely
+- `js/gene-tests.js`: genetic tests, variants and their class, who carries what, what CanRisk and the Phenopacket get
 - `js/demo.js`: the two examples
 
 **Drawing** (see [moteur-dessin.md](moteur-dessin.md), in French)

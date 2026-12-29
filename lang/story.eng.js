@@ -192,10 +192,13 @@ function getPatho(obj, i, text_neg, text_pos, keys) {
     return 'A distant ' + side + 'relative' + branch;
   }
 
-  // "BRCA1+", "negative for BRCA2 and PALB2", "BRCA1+, negative for BRCA2"
+  // "BRCA1+ (c.68_69del, class 5)", "variant of uncertain significance in PALB2", "negative for BRCA2", "awaited for ATM"
   function genesText(genes) {
-    let neg = genes.neg.length < 2 ? genes.neg.join('') : genes.neg.slice(0, -1).join(', ') + ' and ' + genes.neg[genes.neg.length - 1];
-    return genes.pos.map(function (g) { return g + '+'; }).concat(neg ? ['negative for ' + neg] : []).join(', ');
+    let and = function (l) { return l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' and ' + l[l.length - 1]; };
+    let more = function (g) { return genes.more[g] ? ' (' + genes.more[g] + ')' : ''; };
+    return genes.pos.map(function (g) { return g + '+' + more(g); })
+      .concat(genes.vus.map(function (g) { return 'variant of uncertain significance in ' + g + more(g); }))
+      .concat(genes.neg.length ? ['negative for ' + and(genes.neg)] : [], genes.wait.length ? ['awaited for ' + and(genes.wait)] : []).join(', ');
   }
   // after a relative in a list: " (BRCA1+)"
   function genesInline(p) { let words = genesText(storyGenes(p)); return words ? ' (' + words + ')' : ''; }

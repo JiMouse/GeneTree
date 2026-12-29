@@ -60,6 +60,7 @@
 	<link rel="preload" href="js/fhir.js" as="script">
 	<link rel="preload" href="js/genotree-json.js" as="script">
 	<link rel="preload" href="js/checks.js" as="script">
+	<link rel="preload" href="js/gene-tests.js" as="script">
 	<link rel="preload" href="js/demo.js" as="script">
 	<link rel="preload" href="js/version.js" as="script">
 	<link rel="preload" href="js/site-footer.js" as="script">
@@ -129,6 +130,7 @@
 	<script src="js/layout.js" defer></script>
 	<script src="js/relationship-geometry.js" defer></script>
 	<script src="js/family.js" defer></script>
+	<script src="js/gene-tests.js" defer></script>
 	<script src="js/pedigree.js" defer></script>
 	<script src="js/history.js" defer></script>
 	<script src="js/toolbar.js" defer></script>
@@ -933,6 +935,7 @@
 														<option value="0" class="lang lang-unknown"></option>
 														<option value="P" class="lang lang-pos"></option>
 														<option value="N" class="lang lang-neg"></option>
+														<option value="V">VUS</option>
 													</select>
 												</div>
 											</div>
@@ -953,6 +956,7 @@
 														<option value="0" class="lang lang-unknown"></option>
 														<option value="P" class="lang lang-pos"></option>
 														<option value="N" class="lang lang-neg"></option>
+														<option value="V">VUS</option>
 													</select></div>
 											</div>
 											<div class="row row-std">
@@ -972,6 +976,7 @@
 														<option value="0" class="lang lang-unknown"></option>
 														<option value="P" class="lang lang-pos"></option>
 														<option value="N" class="lang lang-neg"></option>
+														<option value="V">VUS</option>
 													</select></div>
 											</div>
 											<div class="row row-std">
@@ -991,6 +996,7 @@
 														<option value="0" class="lang lang-unknown"></option>
 														<option value="P" class="lang lang-pos"></option>
 														<option value="N" class="lang lang-neg"></option>
+														<option value="V">VUS</option>
 													</select></div>
 											</div>
 											<div class="row row-std">
@@ -1010,6 +1016,7 @@
 														<option value="0" class="lang lang-unknown"></option>
 														<option value="P" class="lang lang-pos"></option>
 														<option value="N" class="lang lang-neg"></option>
+														<option value="V">VUS</option>
 													</select></div>
 											</div>
 											<div class="row row-std">
@@ -1029,6 +1036,7 @@
 														<option value="0" class="lang lang-unknown"></option>
 														<option value="P" class="lang lang-pos"></option>
 														<option value="N" class="lang lang-neg"></option>
+														<option value="V">VUS</option>
 													</select></div>
 											</div>
 											<div class="row row-std">
@@ -1048,6 +1056,7 @@
 														<option value="0" class="lang lang-unknown"></option>
 														<option value="P" class="lang lang-pos"></option>
 														<option value="N" class="lang lang-neg"></option>
+														<option value="V">VUS</option>
 													</select></div>
 											</div>
 											<div class="row row-std">
@@ -1067,6 +1076,7 @@
 														<option value="0" class="lang lang-unknown"></option>
 														<option value="P" class="lang lang-pos"></option>
 														<option value="N" class="lang lang-neg"></option>
+														<option value="V">VUS</option>
 													</select></div>
 											</div>
 											<!-- two more genes of the CanRisk file (version 4), out of "all the genes" above: not in the usual panel -->
@@ -1087,6 +1097,7 @@
 														<option value="0" class="lang lang-unknown"></option>
 														<option value="P" class="lang lang-pos"></option>
 														<option value="N" class="lang lang-neg"></option>
+														<option value="V">VUS</option>
 													</select></div>
 											</div>
 											<div class="row row-std">
@@ -1106,6 +1117,7 @@
 														<option value="0" class="lang lang-unknown"></option>
 														<option value="P" class="lang lang-pos"></option>
 														<option value="N" class="lang lang-neg"></option>
+														<option value="V">VUS</option>
 													</select></div>
 											</div>
 										</div>

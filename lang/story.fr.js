@@ -62,9 +62,12 @@ function getPatho(obj, i,text_neg, text_pos, keys) {
     .filter(Boolean).join(' et') + comment
 }
 
-// "BRCA1+", "négatif pour BRCA2 et PALB2", "BRCA1+, négatif pour BRCA2"
+// "BRCA1+ (c.68_69del, classe 5)", "variation de signification incertaine de PALB2", "négatif pour BRCA2", "en cours pour ATM"
 function genesText(genes) {
-  return genes.pos.map(function (g) { return g + '+'; }).concat(genes.neg.length ? ['négatif pour ' + joinEt(genes.neg)] : []).join(', ');
+  let more = function (g) { return genes.more[g] ? ' (' + genes.more[g] + ')' : ''; };
+  return genes.pos.map(function (g) { return g + '+' + more(g); })
+    .concat(genes.vus.map(function (g) { return 'variation de signification incertaine de ' + g + more(g); }))
+    .concat(genes.neg.length ? ['négatif pour ' + joinEt(genes.neg)] : [], genes.wait.length ? ['en cours pour ' + joinEt(genes.wait)] : []).join(', ');
 }
 // after a relative in a list: " (BRCA1+)"
 function genesInline(p) { let words = genesText(storyGenes(p)); return words ? ' (' + words + ')' : ''; }

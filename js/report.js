@@ -8,7 +8,7 @@
 // A tag left without a value stays in the report, on yellow.
 //
 // The person seen is always the index case of the tree: for a relative the pedigree is drawn from him or her. The
-// variant known in the family comes from the genetic tests of the tree (gene, carrier); its name is typed.
+// variant known in the family comes from the genetic tests of the tree (gene, carrier, and its name if it was typed there).
 //
 // The templates stay on this computer. Chrome and Edge keep a link to the file, read again each time (a change made in
 // Word is followed); the other browsers keep a copy of it (IndexedDB), to add again after a change.
@@ -117,7 +117,7 @@
 
   function look() {
     var list = people(), index = indexOf(list);
-    auto = { index: index, sex: index && index.sex, genes: [], gene: '', carrier: '' };
+    auto = { index: index, sex: index && index.sex, genes: [], gene: '', variant: '', carrier: '' };
     if (!index) return;
     var relatives = relativesOf(list, index), carriers = {};
     list.forEach(function (p) { if (p !== index) positive(p).forEach(function (g) { (carriers[g] = carriers[g] || []).push(p); }); });
@@ -126,6 +126,7 @@
     auto.gene = sought[0] || auto.genes[0] || '';
     var gene = String(value('gene') || '').trim().toUpperCase(), known = (carriers[gene] || []);
     var said = known.map(function (p) { return relatives.filter(function (r) { return r.person === p; })[0]; });
+    known.forEach(function (p) { if (!auto.variant) gtTests.list(p).forEach(function (x) { if (x.gene.toUpperCase() === gene && x.result === 'P' && x.t.variant) auto.variant = x.t.variant; }); });
     auto.carrier = said.indexOf(undefined) >= 0 ? '' : inWordsOf(said, relatives);   // a distant relative: to be typed
   }
   function value(key) { return chosen[key] !== undefined ? chosen[key] : auto[key]; }

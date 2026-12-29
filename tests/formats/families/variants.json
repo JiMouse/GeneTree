@@ -1,0 +1,131 @@
+[
+ {
+  "FamID": "1",
+  "Name": "Index",
+  "IndivID": "1",
+  "FathID": "2",
+  "MothID": "3",
+  "Sex": "F",
+  "Affected": "1",
+  "Deceased": "0",
+  "Age": "40",
+  "Yob": "1986",
+  "proband": true,
+  "Disease1": "cancer_sein",
+  "Age1": "38",
+  "cancer_sein_diagnosis_proof": "doc",
+  "copy_number": "het",
+  "carrier": true,
+  "brca1_gene_test": {
+   "type": "S",
+   "result": "P",
+   "variant": "NM_007294.4:c.68_69del p.(Glu23Valfs*17)",
+   "acmg": 5,
+   "method": "panel",
+   "year": "2025"
+  }
+ },
+ {
+  "FamID": "1",
+  "Name": "Père",
+  "IndivID": "2",
+  "FathID": "0",
+  "MothID": "0",
+  "Sex": "M",
+  "Affected": "1",
+  "Deceased": "0",
+  "Age": "70",
+  "Yob": "1956",
+  "brca1_gene_test": {
+   "type": "T",
+   "result": "N",
+   "variant": "c.68_69del",
+   "acmg": 5
+  },
+  "palb2_gene_test": {
+   "type": "S",
+   "result": "V",
+   "acmg": 3,
+   "variant": "c.1010T>C"
+  }
+ },
+ {
+  "FamID": "1",
+  "Name": "Mère",
+  "IndivID": "3",
+  "FathID": "0",
+  "MothID": "0",
+  "Sex": "F",
+  "Affected": "1",
+  "Deceased": "0",
+  "Age": "68",
+  "Yob": "1958",
+  "Disease1": "cancer_ovaire",
+  "Age1": "60",
+  "brca1_gene_test": {
+   "type": "T",
+   "result": "P",
+   "variant": "c.68_69del",
+   "acmg": 5
+  },
+  "palb2_gene_test": {
+   "type": "T",
+   "result": "N",
+   "acmg": 3,
+   "variant": "c.1010T>C"
+  }
+ },
+ {
+  "FamID": "1",
+  "Name": "Soeur",
+  "IndivID": "4",
+  "FathID": "2",
+  "MothID": "3",
+  "Sex": "F",
+  "Affected": "1",
+  "Deceased": "0",
+  "Age": "36",
+  "Yob": "1990",
+  "brca1_gene_test": {
+   "type": "T",
+   "result": "-",
+   "pending": true,
+   "variant": "c.68_69del",
+   "acmg": 5
+  },
+  "genetic_analyses": [
+   {
+    "method": "exome",
+    "result": "-",
+    "pending": true,
+    "year": "2026",
+    "note": "trio"
+   }
+  ]
+ },
+ {
+  "FamID": "1",
+  "Name": "Frère",
+  "IndivID": "5",
+  "FathID": "2",
+  "MothID": "3",
+  "Sex": "M",
+  "Affected": "1",
+  "Deceased": "0",
+  "Age": "33",
+  "Yob": "1993",
+  "htt_gene_test": {
+   "type": "T",
+   "result": "P",
+   "repeats": "17/42",
+   "method": "repeats"
+  },
+  "chek2_gene_test": {
+   "type": "S",
+   "result": "N",
+   "acmg": 2,
+   "present": true,
+   "variant": "c.470T>C"
+  }
+ }
+]

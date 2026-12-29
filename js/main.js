@@ -1005,8 +1005,8 @@ function saveBOADICEv4(family) {
         // gene tests (type and result, 0 0 when untested) and the receptors of a breast cancer
         let p = arrData[i], gt = BOADICEA_GENES, rowTest = [];
         gt.forEach(function (g) {
-            let t = p[g + '_gene_test'];
-            if (t && t.type !== '-' && t.result !== '-') rowTest.push(t.type, t.result); else rowTest.push(0, 0);
+            let t = gtTests.canrisk(p[g + '_gene_test']);        // a VUS: not tested
+            if (t) rowTest.push(t.type, t.result); else rowTest.push(0, 0);
         });
         let rowRecept = BOADICEA_RECEPTORS.map(function (r) { return (r + '_bc_pathology') in p ? p[r + '_bc_pathology'] : '0'; });
 
@@ -1463,7 +1463,7 @@ function familyInLanguage(rows, diseases, from, to, oldTexts) {
     var out = JSON.parse(JSON.stringify(rows || [])).map(function (r) {
         var q = {};
         Object.keys(r).forEach(function (k) {
-            var m = k.match(/^(.*)(_diagnosis_(?:age|year))$/);
+            var m = k.match(/^(.*)(_diagnosis_(?:age|year|proof))$/);
             q[m && map[m[1]] ? map[m[1]] + m[2] : k] = r[k];
         });
         colsDiseases.concat('death_cause').forEach(function (c) { if (map[q[c]]) q[c] = map[q[c]]; });
@@ -1774,16 +1774,16 @@ var STORY_EVENT = /^(polypes?|ad[ée]nomes?|avc|ait|idm|accident|infarctus|embol
 function storyPastDisease(name) { name = String(name).replace(/_/g, ' '); return STORY_CANCER.test(name) || STORY_EVENT.test(name); }
 function storyPastKey(key) { key = key.replace(/_diagnosis_age$/, ''); return storyPastDisease(key) || storyPastDisease(cleanDiseaseText(key)); }
 
-// The genetic tests of a person ("<gene>_gene_test"), told in the clinical history: {pos: ['BRCA1'], neg: ['BRCA2']}.
-// Without a result: not told. A gene whose result is already in the comment ("BRCA1+") is not told twice.
+// The genetic tests of a person ("<gene>_gene_test"), told in the clinical history: {pos: ['BRCA1'], neg: ['BRCA2'],
+// vus: ['PALB2'], wait: ['ATM'], more: {BRCA1: 'c.68_69del, classe 5'}}. Without a result, and not awaited: not told. A gene whose result is already in the comment ("BRCA1+") is not told twice.
 function storyGenes(p, evenInComment) {
-    var out = {pos: [], neg: []}, comment = evenInComment ? '' : String(p.comment == null ? '' : p.comment).toUpperCase();
-    Object.keys(p).forEach(function (k) {
-        var m = /^(.+)_gene_test$/.exec(k), t = p[k];
-        if (!m || !t || typeof t !== 'object' || (t.result !== 'P' && t.result !== 'N')) return;
-        var gene = m[1].toUpperCase();
-        if (new RegExp('(^|[^A-Z0-9])' + gene.replace(/[^A-Z0-9]/g, '\\$&') + '\\s*[+−-]').test(comment)) return;
-        out[t.result === 'P' ? 'pos' : 'neg'].push(gene);
+    var out = {pos: [], neg: [], vus: [], wait: [], more: {}}, comment = evenInComment ? '' : String(p.comment == null ? '' : p.comment).toUpperCase();
+    gtTests.list(p).forEach(function (x) {
+        var gene = x.gene, kind = {P: 'pos', N: 'neg', V: 'vus', W: 'wait'}[x.result], more = kind === 'neg' ? '' : gtTests.inStory(x.t);
+        if (!kind) return;
+        if (!more && new RegExp('(^|[^A-Z0-9])' + gene.toUpperCase().replace(/[^A-Z0-9]/g, '\\$&') + '\\s*[+−-]').test(comment)) return;
+        out[kind].push(gene);
+        if (more) out.more[gene] = more;
     });
     return out;
 }
@@ -1808,7 +1808,8 @@ function storyOnco(obj) {
     obj.forEach(function (p) {
         storyDiseases(p).forEach(function (k) { ill = true; if (STORY_CANCER.test(k) || /^(?:cancer_|polypes?|polyps)/i.test(k)) cancer = true; });
         if (p.letter) ill = true;
-        if (/cancer|carcinom|BRCA|PALB2|MLH1|MSH[26]|PMS2/i.test(p.comment || '') || storyGenes(p, true).pos.concat(storyGenes(p, true).neg).length) cancer = true;
+        if (/cancer|carcinom|BRCA|PALB2|MLH1|MSH[26]|PMS2/i.test(p.comment || '') ||
+            gtTests.list(p).some(function (x) { return gtTests.CANCER_GENES.test(x.gene.toUpperCase()); })) cancer = true;
     });
     return cancer || !ill;
 }
@@ -1865,7 +1866,7 @@ function storyLossNotes(obj, kind, test) {
 }
 // Something to tell of a relative who is not close: a disease, a sign, a positive test, a carrier, a sudden death
 function storyNotable(p, hasSigns) {
-    return !!(storyDiseases(p).length || hasSigns(p) || storyGenes(p, true).pos.length || storyMarks(p).carrier || storySudden(p));
+    return !!(storyDiseases(p).length || hasSigns(p) || storyGenes(p, true).pos.length || storyGenes(p, true).vus.length || storyMarks(p).carrier || storySudden(p));
 }
 // The family by blood, by rows: parents(k), childrenOf(k), climb(k) (every ancestor of k, k included, by the shortest way:
 // {row: [k, ..., row]}), closest(a, b) (of two climbs, the ways to the closest common ancestor: {up, down})

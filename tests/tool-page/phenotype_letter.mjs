@@ -109,7 +109,7 @@ function tool(code, engine = true) {
     hot: any, pedigree_util: any, pedcache: any, colsDiseases: ['Disease1', 'Disease2', 'Disease3'], colsAges: ['Age1', 'Age2', 'Age3'], GT_LANG: code };
   if (engine) ctx.GeneTreePhenotype = E;
   vm.createContext(ctx);
-  for (const f of [`lang/lang.${code}.js`, `lang/story.${code}.js`, 'js/main.js']) vm.runInContext(read(f), ctx, { filename: f });
+  for (const f of [`lang/lang.${code}.js`, `lang/story.${code}.js`, 'js/gene-tests.js', 'js/main.js']) vm.runInContext(read(f), ctx, { filename: f });
   return ctx;
 }
 const plain = (html, codes) => html.replace(codes ? /<\/?span[^>]*>/g : /<span class="story-code">.*?<\/span>/g, '').replace(/<br>/g, '\n');

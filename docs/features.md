@@ -46,7 +46,7 @@ Beta. The text is read in the browser, by rules, without any model or server, in
 - **Pregnancies**: ongoing ("P" in the symbol), miscarriage, termination, stillbirth and ectopic pregnancy, with their term. *End of the pregnancy* turns an ongoing pregnancy into a birth or a loss in one click.
 - **Consultand and carriers**: the index case has an arrow on the left, the consultand on the right; a carrier has a dot in the symbol, an obligate carrier a ring. The copy number, the gender identity and the role in assisted reproduction are written around the symbol.
 - **Adoption and twins**: brackets for an adopted person, with an arrow for one adopted out; *Twins* makes a brother or a sister already in the family a monozygotic or dizygotic twin.
-- **Genetic tests**: any gene, targeted or whole gene, positive or negative. *Negative panel* fills in BRCA1, BRCA2, PALB2, CHEK2, ATM, RAD51C, RAD51D and BRIP1 as tested and negative, and keeps a positive one.
+- **Genetic tests**: any gene, targeted or whole gene, positive, negative, VUS or awaited, with the variant, its ACMG class, the technique, the year and the number of repeats; and the analyses that are not of one gene (microarray, exome…). See [Genetic tests of the family](#genetic-tests-of-the-family). *Negative panel* fills in BRCA1, BRCA2, PALB2, CHEK2, ATM, RAD51C, RAD51D and BRIP1 as tested and negative, and keeps a positive one.
 - **Merge with…** makes one person of two entries: you choose who is kept and which value to keep when they differ. A merge that makes no sense (a man and a woman, an ancestor, the other parent of a child) is refused, with the reason.
 - **Deleting**: with the person go their descendants. The index case and their ancestors cannot be deleted.
 
@@ -67,9 +67,21 @@ Symbols are moved apart, by 30 % at most, when two texts side by side would touc
 
 A *Checks* button appears above the drawing, with a count, when something is impossible or unlikely: two people with the same name, a child born before a parent or in the same year, a parent under 12 or a mother over 55 at a birth, a child born after the death of a parent, a person over 120, an age at diagnosis above the age. Nothing is changed; a click on a line opens the person.
 
+### Genetic tests of the family
+
+A *Tests* button appears above the drawing as soon as someone has a test, with the number of results awaited. It lists every test, those awaited first, then, for each variant, who carries it, who was tested without it, and whether it was found in the parents when both were tested. Nothing is concluded from it.
+
+- **Class and result agree**: class 4 or 5 is positive, class 3 is a VUS, class 1 or 2 is negative. The class belongs to the variant: changed for one person, or in the list, it changes for everyone who was tested for this variant ("c.68_69delAG" and "NM_007294.4:c.68_69del p.(Glu23Valfs\*17)" are the same).
+- **A relative tested** after a variant was found in the family: the test proposed is targeted, with this variant and its class.
+- **On the drawing**: "BRCA1+", "PALB2 VUS", "ATM en cours", "HTT+ 17/42". The name of the variant is in the clinical history.
+- **CanRisk and BOADICEA**: these files have no code for a VUS, and CanRisk reads a negative test as the absence of a potentially pathogenic VUS ([Easton et al., 2026](https://doi.org/10.21203/rs.3.rs-10342247/v1)). A VUS, and the negative targeted search of a VUS, are written as not tested, and a message says so.
+- **Phenopacket**: the variants found, with their ACMG class. Their contribution to the disease is left unknown, and the disease of this interpretation is the general term "Disease or Disorder".
+- A result written only in a comment ("BRCA2+") is not in this list.
+
 ## Diseases, phenotype and measurements
 
 - **Adding a disease**: one field takes any disease, with suggestions (common cancers, diseases of the family, neurodevelopmental diagnoses, HPO and Orphanet) or free text, and an age or a year of diagnosis. The same disease with another age is a second diagnosis. An HPO or Orphanet term is also recorded in the phenotype of the person.
+- **Source of a diagnosis**: the icon beside a disease of the person says whether the report was seen ("*" on the drawing) or the disease was told by the family.
 - **Colours**: a click on the colour of a disease, in the legend or the record, changes it. Colours are kept in the GeneTree file. *Patterns instead of colours* is for a black and white print.
 - **Onco and HPO modes** choose the list of diseases offered and the exports in view. Outside cancer genetics, the clinical history says neither "prédisposition familiale" nor "pathologie cancéreuse".
 - **CanRisk** (detailed form): risk factors, genes and pathology, as the CanRisk file takes them; the genes only for a man.
@@ -93,7 +105,7 @@ GeneTree gives the facts, your Word template (.docx or .dotx) gives the words. T
 | `{{clinical_history}}` or `{{commentaire}}` | The whole clinical history, with your corrections |
 | `{{cancers \| no known cancer}}` | The words after the bar are used when the pedigree has no value |
 | `{{sex: his \| her}}` | The words for a man, for a woman and, if given, when the sex is not known |
-| `{{familial_variant}}` or `{{variation_familiale}}` | The variant found in a relative, from the positive genetic tests. The name of the variant is typed, and is not saved with the family |
+| `{{familial_variant}}` or `{{variation_familiale}}` | The variant found in a relative, from the positive genetic tests. The name of the variant is the one of these tests, or is typed |
 | `{{referring doctor}}` | Any other name becomes a box to fill in |
 
 A tag without a value stays in the report, on yellow. The person seen is the index case. Chrome and Edge keep a link to each template, the other browsers a copy. Examples are in [`data/report-templates/`](../data/report-templates/).

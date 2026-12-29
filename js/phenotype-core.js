@@ -1474,6 +1474,21 @@
         return { id: 'hypothesis-' + (n + 1), progressStatus: 'IN_PROGRESS',
           diagnosis: { disease: { id: d.id, label: d.labelEn || d.label } } };
       });
+      // the variants found (js/gene-tests.js). A diagnosis needs a disease: none is chosen here, since nobody said
+      // which one the variant explains
+      var variants = root.gtTests ? root.gtTests.genomic(ind, id) : [];
+      if (variants.length) {
+        packet.interpretations = (packet.interpretations || []).concat({ id: 'variants-' + id, progressStatus: 'UNKNOWN_PROGRESS',
+          diagnosis: { disease: { id: 'NCIT:C2991', label: 'Disease or Disorder' }, genomicInterpretations: variants } });
+        packet.metaData.resources.push(
+          { id: 'hgnc.symbol', name: 'HGNC gene symbols', url: 'https://www.genenames.org/', version: 'unspecified', namespacePrefix: 'hgnc.symbol',
+            iriPrefix: 'https://identifiers.org/hgnc.symbol:' },
+          { id: 'ncit', name: 'NCI Thesaurus', url: 'http://purl.obolibrary.org/obo/ncit.owl', version: 'unspecified', namespacePrefix: 'NCIT',
+            iriPrefix: 'http://purl.obolibrary.org/obo/NCIT_' });
+        if (variants.some(function (v) { return v.variantInterpretation.variationDescriptor.allelicState; })) packet.metaData.resources.push(
+          { id: 'geno', name: 'Genotype Ontology', url: 'http://purl.obolibrary.org/obo/geno.owl', version: 'unspecified', namespacePrefix: 'GENO',
+            iriPrefix: 'http://purl.obolibrary.org/obo/GENO_' });
+      }
       return packet;
     };
 
