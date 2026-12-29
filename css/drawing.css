@@ -34,7 +34,8 @@
 .nm-edit { background: var(--bg-indigo); border-color: var(--line-indigo); color: var(--text-indigo); font-weight: 600; }
 .nm-edit .fa { color: var(--text-indigo); }
 .nm-grid2.nm-name-id { grid-template-columns: 7fr 3fr; }
-.nm-info-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+/* (auto: the longer name takes more of the line, "Neurodéveloppement") */
+.nm-info-tabs { display: grid; grid-template-columns: auto auto; gap: 6px; }
 .nm-info-tabs .nm-btn { margin: 0; font-size: 12px; min-width: 0; }
 textarea.nm-comment { height: auto; min-height: 30px; resize: vertical; field-sizing: content; max-height: 160px; }
 .nm-close { background: none; border-color: transparent; padding: 2px 4px; margin: 0; }

@@ -574,8 +574,8 @@ body.gt-view-draw .gt-pop [data-gt-section="story"] { display: block !important;
 .gt-info-dialog .form-control[readonly], .gt-info-dialog .form-control[disabled] { background: var(--bg-subtle); color: var(--text-label); }
 /* tabs: segmented control */
 .gt-info-dialog #tabs { border: 0; padding: 0; margin-top: 6px; }
-.gt-info-dialog #tablist { display: flex; gap: 4px; padding: 3px; background: var(--bg-soft); border: 0; border-radius: 9px; }
-.gt-info-dialog #tablist li { flex: 1; margin: 0; border: 0; background: none; float: none; }
+.gt-info-dialog #tablist { display: flex; flex-wrap: wrap; gap: 4px; padding: 3px; background: var(--bg-soft); border: 0; border-radius: 9px; }
+.gt-info-dialog #tablist li { flex: 1 0 auto; margin: 0; border: 0; background: none; float: none; }
 .gt-info-dialog #tablist li a { display: block; width: 100%; padding: 4px 3px; border: 1px solid transparent; border-radius: 7px; background: none;
   color: var(--text-label); font-size: 12px; }
 .gt-info-dialog #tablist li a:hover { background: var(--bg-hover); }
