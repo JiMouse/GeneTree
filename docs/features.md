@@ -1,0 +1,162 @@
+# Features in detail
+
+The exact behaviour of each part of GeneTree, for those who want more than the [guide](https://jimouse.github.io/GeneTree/docs/guide.html). What each file format carries, and how the exports are validated, is on [Formats, validation and data](https://jimouse.github.io/GeneTree/docs/formats.html). Menus and buttons are given by their English names.
+
+- [Creating a family](#creating-a-family)
+- [Table](#table)
+- [Free text](#free-text)
+- [Pedigree](#pedigree)
+- [Diseases, phenotype and measurements](#diseases-phenotype-and-measurements)
+- [Clinical history](#clinical-history)
+- [Consultation report](#consultation-report)
+- [Files](#files)
+- [Printing](#printing)
+- [Display](#display)
+- [Other pages](#other-pages)
+
+## Creating a family
+
+- *New family* creates a standard or custom structure. *Open*, or a file dropped on the page, reads a family. *Examples* opens one of two invented families: a BRCA1 breast and ovarian cancer family, complete for CanRisk, and a child with HPO signs and his parents, for the Phenopacket.
+- *Folder* saves the families in a folder chosen once, for example on the hospital network, and opens them from it. Choose a subfolder (`Documents\GeneTree`): the browser refuses the Documents, Downloads and Desktop folders themselves. Chrome and Edge only; Firefox and Safari can open a folder read-only. See [Privacy](privacy.md#saving-in-a-folder).
+- A person added gets the next number as *Id.*, kept from then on, a name that says their place in the family ("Uncle pat"), and the row after the person they were added to. This is the same from the table and from the drawing.
+
+## Table
+
+- Keyboard editing, copy and paste with Excel, rows moved by dragging, lists for sex and options, a cancer or HPO picker for diseases.
+- Undo and redo (Ctrl+Z, Ctrl+Y) also cover people added, a branch deleted, a row moved and a free text added.
+- While someone lives, the age and the year of birth follow each other. When *Deceased* is ticked, the age of today is emptied, to be replaced by the age or the year of the death.
+- A brother, a sister or a child of unknown sex is a person, not a pregnancy. An ongoing pregnancy is said in the *Option* column, or added from the menu of a person.
+
+## Free text
+
+Beta. The text is read in the browser, by rules, without any model or server, in French or English.
+
+- **What is read**: siblings, half-siblings, children, parents, grandparents, uncles and aunts, and the children of a named relative; their diseases and ages at diagnosis, death, twins, the size of a sibship, genetic results, first names, operations; the identity of the index case. For example: "Elle a 2 sœurs dont une décédée d'un cancer du sein à 45 ans. Sa mère : K ovaire à 52 ans, DCD à 60 ans."
+- **Check before adding**: *Analyse* shows what will be added or changed, and *Add to the pedigree* applies it. A click on a detail of the preview selects the words it was read from. What cannot be placed (a relative without a side, a cousin with no parent named) is listed, for entry by hand.
+- **Load a letter**: PDF, Word (.docx, or .doc from Word 97 to 2003) or .txt, 20 MB and 50 pages at most. The lines of a PDF are put back into paragraphs, without page numbers and footers. A scanned PDF has no text and is refused; a scanned page among the others is named. RTF, Word 95 and older, and files with a password are refused, with what to do.
+- **Dictate**: the voice is turned into text on the computer, by Chrome's on-device recognition (Chrome 139 and later) or by Whisper *base*, run in the browser. The list beside the button forces Whisper, often more precise. The text is added at the cursor, to be corrected before *Analyse*. With Chrome's engine, "virgule", "point à la ligne", "à la ligne" and "nouveau paragraphe" are written as punctuation.
+- **HPO signs to check** (beta, in the *HPO Phenotype* window and on its page): below the signs read by the rules, a small model run in the browser proposes signs for typing mistakes ("amyotrofie") and unusual wordings ("fuit le regard"). Each one stays on *Ignore* until the clinician chooses.
+
+## Pedigree
+
+### Adding and editing
+
+- A click on a person opens a floating menu (add a relative, a twin, a pregnancy, a disease; merge; delete) and the record of the person. *CanRisk* and *NeuroDev*, at the top of the record, open the detailed form.
+- **Couples**: up to five partners, with the choice of the partner for the next child; *Partner, no children* (Bennett's barred line); *Divorced / separated*; *Consanguineous*, drawn without ticking it when the tree shows it. *Link to an existing partner* ties two people of the tree, such as two cousins.
+- **Pregnancies**: ongoing ("P" in the symbol), miscarriage, termination, stillbirth and ectopic pregnancy, with their term. *End of the pregnancy* turns an ongoing pregnancy into a birth or a loss in one click.
+- **Consultand and carriers**: the index case has an arrow on the left, the consultand on the right; a carrier has a dot in the symbol, an obligate carrier a ring. The copy number, the gender identity and the role in assisted reproduction are written around the symbol.
+- **Adoption and twins**: brackets for an adopted person, with an arrow for one adopted out; *Twins* makes a brother or a sister already in the family a monozygotic or dizygotic twin.
+- **Genetic tests**: any gene, targeted or whole gene, positive or negative. *Negative panel* fills in BRCA1, BRCA2, PALB2, CHEK2, ATM, RAD51C, RAD51D and BRIP1 as tested and negative, and keeps a positive one.
+- **Merge with…** makes one person of two entries: you choose who is kept and which value to keep when they differ. A merge that makes no sense (a man and a woman, an ancestor, the other parent of a child) is refused, with the reason.
+- **Deleting**: with the person go their descendants. The index case and their ancestors cannot be deleted.
+
+### Moving around
+
+- Drag a person to move them. Shift+click or Ctrl+click selects several, Shift+drag draws a selection box, Delete deletes the people selected after a question. *Rearrange* puts everyone back.
+- Arrow keys: ↑ father (Shift+↑ mother), ↓ first child (Shift+↓ all the children), ← → brothers and sisters.
+- The block of text of a person can also be dragged when it covers a line; a double-click puts it back.
+- Zoom with Ctrl + wheel, or the wheel alone in the *Drawing mode* and in full screen.
+
+### Settings of the drawing
+
+In the *View* menu, kept in the browser: generation numbers (I, II, III), siblings sorted by birth order, a person drawn twice to avoid a crossing (Bennett), the legend on the drawing (it can be moved), the horizontal spacing (60 to 200 %).
+
+Symbols are moved apart, by 30 % at most, when two texts side by side would touch.
+
+### Checks
+
+A *Checks* button appears above the drawing, with a count, when something is impossible or unlikely: two people with the same name, a child born before a parent or in the same year, a parent under 12 or a mother over 55 at a birth, a child born after the death of a parent, a person over 120, an age at diagnosis above the age. Nothing is changed; a click on a line opens the person.
+
+## Diseases, phenotype and measurements
+
+- **Adding a disease**: one field takes any disease, with suggestions (common cancers, diseases of the family, neurodevelopmental diagnoses, HPO and Orphanet) or free text, and an age or a year of diagnosis. The same disease with another age is a second diagnosis. An HPO or Orphanet term is also recorded in the phenotype of the person.
+- **Colours**: a click on the colour of a disease, in the legend or the record, changes it. Colours are kept in the GeneTree file. *Patterns instead of colours* is for a black and white print.
+- **Onco and HPO modes** choose the list of diseases offered and the exports in view. Outside cancer genetics, the clinical history says neither "prédisposition familiale" nor "pathologie cancéreuse".
+- **CanRisk** (detailed form): risk factors, genes and pathology, as the CanRisk file takes them; the genes only for a man.
+- **NeuroDev** (detailed form): milestones, diagnoses, assessments (Bayley, WISC, WAIS, Vineland), regression, schooling, functional level. The diagnoses ticked are also diseases of the person.
+- **Measurements**: height, weight and head circumference, with their SD at the age of the day they were measured. Without the full date of birth the SD are marked approximate (≈). There is no SD for the weight after 10 years, nor for the BMI of an adult.
+
+## Clinical history
+
+- Written from the table, in French or English: the index case, the parents, the grandparents when something is known of them, their brothers and sisters with their children, and any more distant blood relative with a disease.
+- It says when the parents, or the index case and the partner, are related, and gives the diseases of the partner and of the partner's relatives. Children of several unions are told apart.
+- The cause of a death is written only when the free text gives it, or when the disease was found at the age of death.
+- **Corrected by hand**, the text is left as it is. A message says when the family has changed since; *Rebuild text* writes it again.
+
+## Consultation report
+
+GeneTree gives the facts, your Word template (.docx or .dotx) gives the words. The report is made in the browser. Tags go between double braces:
+
+| Tag | Result |
+|---|---|
+| `{{last_name}}` or `{{nom}}` | A fact of the pedigree. The page lists them all, with their value |
+| `{{clinical_history}}` or `{{commentaire}}` | The whole clinical history, with your corrections |
+| `{{cancers \| no known cancer}}` | The words after the bar are used when the pedigree has no value |
+| `{{sex: his \| her}}` | The words for a man, for a woman and, if given, when the sex is not known |
+| `{{familial_variant}}` or `{{variation_familiale}}` | The variant found in a relative, from the positive genetic tests. The name of the variant is typed, and is not saved with the family |
+| `{{referring doctor}}` | Any other name becomes a box to fill in |
+
+A tag without a value stays in the report, on yellow. The person seen is the index case. Chrome and Edge keep a link to each template, the other browsers a copy. Examples are in [`data/report-templates/`](../data/report-templates/).
+
+## Files
+
+The table of the formats and their versions is on [Formats, validation and data](https://jimouse.github.io/GeneTree/docs/formats.html). Some rules to know:
+
+- **GeneTree JSON** is the only file that keeps everything.
+- **CanRisk and BOADICEA** leave out pregnancies, people of unknown sex and people with no blood link to the index case, adopted people included, because CanRisk refuses a whole file for one of them. An adopted index case is written without the adoptive family. A message names the people left out who have something to tell. The names typed are replaced by the place in the family, unless *Write the names entered* is ticked.
+- **PED**: the status is 2 for a person with a disease or an HPO sign, 0 when it is only suspected, 1 otherwise. PED is written, not read.
+- **FHIR R4**: a Bundle with the index case as a Patient and a FamilyMemberHistory for each person. Excluded signs and suspected diseases are not written, since a FHIR condition is something the person has. GeneTree's own extensions are defined in [`fhir/`](../fhir/). The files of [Open Pedigree](https://github.com/phenotips/open-pedigree) (GA4GH Pedigree profile) are read.
+- **[pedigree-mcp](https://github.com/zzgael/pedigree-mcp) JSON**, version 1.x: read and written. What GeneTree does not use is kept and written back; an answer it cannot hold is not guessed.
+
+## Printing
+
+- *Print* uses one A4 page in landscape: the tightest spacing with no label overlapping, generations spread over the height left free. *A4 format (print preview)*, in the *View* menu, shows it on the screen, with the size of the text once printed, flagged under 7 pt.
+- The menu beside *Print* chooses the labels (names, Bennett numbers such as II-3, or none), hides the default names, and adds a legend at the foot of the page for the people with a disease or a comment.
+- The legend of the diseases goes in a free corner of the page.
+- *Comments* shows or hides the comments under the symbols.
+
+## Display
+
+- The *View* menu shows or hides each part: free text, table, pedigree, clinical history, report. A hidden part stays in step with the others.
+- The *Drawing mode* shows the pedigree alone, as large as the window, with the record of the person on its right. The free text and the clinical history open there in a window.
+- *Hide all the names* takes every name off the drawing, the picture and the print; the files saved keep them.
+- The pages are light, dark or automatic. The pedigree stays on white, as it is printed.
+
+## Other pages
+
+### Patient interface
+
+[docs/patient.html](https://jimouse.github.io/GeneTree/docs/patient.html) is a form the patient fills in before the consultation, on a computer or a phone, with the pedigree drawn beside it. The patient downloads a file and sends it to the practitioner, who opens it in the tool.
+
+- Two consultations: a risk of cancer, or [another reason](https://jimouse.github.io/GeneTree/docs/patient.html?consultation=generale) (the link to give for general genetics).
+- An answer that cannot be true (an age of 250) is pointed out, not drawn, and given to the practitioner as typed, in the comment.
+
+### Understanding my genetic test
+
+[docs/genetic-test.html](https://jimouse.github.io/GeneTree/docs/genetic-test.html) explains DNA, inheritance, the tests, their results and consent, in pictures, to show during the consultation and to read again at home.
+
+- Three situations: first person tested for a cancer, variant already known in the family, rare disease.
+- The last screen goes through the questions of the French consent form (decree of 26 October 2026) without collecting consent.
+- A consultation mode (larger text, full screen), a QR code and an A4 print.
+- A centre can put its own gene lists in `js/gene-panels.js`; the texts are in `lang/genetic-test.fr.js` and `lang/genetic-test.eng.js`.
+
+### HPO phenotype
+
+[phenotype.html](https://jimouse.github.io/GeneTree/phenotype.html) is the *HPO Phenotype* window of the tool as a page: HPO terms and Orphanet diseases, read from a text or chosen in the catalogue, with codes to copy.
+
+### Growth assessment
+
+[biometrie.html](https://jimouse.github.io/GeneTree/biometrie.html) gives SD scores, the growth curve, target height, growth velocity, bone age and the paragraph of the letter.
+
+| Measure | Reference |
+|---|---|
+| Height | WHO 2006 and 2007 |
+| Weight | WHO, to 10 years |
+| BMI | WHO before 2 years, then IOTF 2012 |
+| Head circumference | Dutch growth study of 1997, or WHO to 5 years |
+
+The French curves of 2018 are patented and are not included. *Load my own reference* uses the curves of your own CSV file instead (format in `js/biometry-own.js`); the file is read on the device and kept only if you tick the box.
+
+### Fetal biometry
+
+[biometrie.html#prenatal](https://jimouse.github.io/GeneTree/biometrie.html#prenatal) gives BPD, HC, AC, femur, humerus and estimated weight as percentiles of the WHO fetal growth charts (Kiserud et al., PLoS Med 2017), from 14 to 40 weeks. These charts have no SD: beyond their last percentile the answer is `< 2.5th` or `> 97.5th`.

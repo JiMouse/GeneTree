@@ -83,7 +83,7 @@ node tests/tool-page/report.js http://localhost:8000/GeneTree/tool.html
 
 ## 0. Audit checks (`audit.js`)
 
-Without a browser: every page (tool, home, phenotype, the three pages of `docs/`) has a Content-Security-Policy whose `script-src` allows no inline script, and no inline `<script>` nor `on…=` handler; jQuery, jQuery UI and Bootstrap at least at the versions that fixed their known XSS. With the tool's url: a comment and a disease typed with `<`, `>` and `&` are written as text in the clinical history, no HTML made of them (`storyEscaped`, `js/main.js`). See `docs/audit-2026-12.md`.
+Without a browser: every page (tool, home, phenotype, the three pages of `docs/`) has a Content-Security-Policy whose `script-src` allows no inline script, and no inline `<script>` nor `on…=` handler; jQuery, jQuery UI and Bootstrap at least at the versions that fixed their known XSS. With the tool's url: a comment and a disease typed with `<`, `>` and `&` are written as text in the clinical history, no HTML made of them (`storyEscaped`, `js/main.js`).
 
 ## 0d. Consultand and carriers (`consultand_carrier.js`)
 
