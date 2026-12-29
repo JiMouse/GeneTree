@@ -65,7 +65,7 @@ var lang = {
     viewRiskNames:"Write the names entered",
     viewTabsTitle:"Tabs of the detailed form",
     viewTabCanrisk:"Cancer genetics",
-    viewTabNeurodev:"NeuroDev",
+    viewTabNeurodev:"Neurodevelopment",
     loadFileShort:"Open",
     barLanguageText:"Français",
     viewPatterns:"Patterns instead of colours (black and white print)",
@@ -628,7 +628,7 @@ var lang = {
     ed_sex:"Sex",
     ed_status:"Status",
     ed_pregnancy:"Pregnancy, adoption, siblings",
-    neurodevTab:"NeuroDev",
+    neurodevTab:"Neurodevelopment",
     // consultand and carriers (Bennett): js/nodes.js, js/pedigree.js
     ed_marks:"Consultand and carrier",
     ed_marks_index:"Index case, consultand and carrier", ed_proband:"Index case",

@@ -1257,7 +1257,7 @@
 		familyDiseases(opts).forEach(function (k) { add(k, diseaseName(k)); });
 		if (window.gtNeurodev) gtNeurodev.DIAGNOSES.forEach(function (d) {
 			var v = window.GT_LANG === 'eng' ? d.en : d.fr;
-			add(v, v, 'NeuroDev');
+			add(v, v, lang.neurodevTab);
 		});
 		if (t.length >= 2) {
 			out = out.filter(function (s) { return plain(s.value).indexOf(t) >= 0; });

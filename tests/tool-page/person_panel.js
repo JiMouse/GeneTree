@@ -38,7 +38,7 @@ const url = process.argv[2] || 'http://localhost:8000/GeneTree/tool.html';
   // 1: index case (woman), 2: father, 3: mother
   await test('1. a woman: Oncogénétique (four tabs) and NeuroDev, the identity not shown a second time', 'fr', async page => {
     await click(page, '3');
-    assert.deepStrictEqual(await page.$$eval('#id_info_tabs button', l => l.map(b => b.textContent)), ['Oncogénétique', 'NeuroDev']);
+    assert.deepStrictEqual(await page.$$eval('#id_info_tabs button', l => l.map(b => b.textContent)), ['Oncogénétique', 'Neurodéveloppement']);
     const identity = async () => { for (const f of ['#form_id_name', '#civil_last', '#dbirth', '#form_id_comment', '#proband']) assert.ok(!(await page.isVisible(f)), f); };
     await open(page, 'canrisk'); await identity();
     assert.strictEqual(await boxTitle(page), 'Mère · Oncogénétique');
@@ -46,7 +46,7 @@ const url = process.argv[2] || 'http://localhost:8000/GeneTree/tool.html';
     for (const t of ['canrisk', 'gene_test', 'bc_pathology', 'surgery']) { await tab(page, t); assert.deepStrictEqual(await shown(page), [t]); }
     await cancel(page);
     await open(page, 'neurodev'); await identity();
-    assert.strictEqual(await boxTitle(page), 'Mère · NeuroDev');
+    assert.strictEqual(await boxTitle(page), 'Mère · Neurodéveloppement');
     assert.deepStrictEqual([await tabs(page), await shown(page)], [[], ['neurodev']]);
   });
   await test('2. a man, an unknown sex: neither the risk factors nor the receptors; saved; a button hidden with its tab in the menu "Affichage"', 'fr', async page => {
@@ -112,10 +112,10 @@ const url = process.argv[2] || 'http://localhost:8000/GeneTree/tool.html';
     await page.evaluate(() => { hot.selectCell(1, 0); $('#cancerList').dialog('close'); $('#supp_edit_info').click(); }); await page.waitForTimeout(400);
     for (const f of ['#form_id_name', '#civil_last', '#dbirth', '#form_id_comment', '#proband']) assert.ok(await page.isVisible(f), f);
     assert.strictEqual(await page.inputValue('#form_id_name'), 'Père');
-    assert.deepStrictEqual(await tabs(page), ['Gènes', 'Anatomopathologie', 'Chirurgies', 'NeuroDev']);
+    assert.deepStrictEqual(await tabs(page), ['Gènes', 'Anatomopathologie', 'Chirurgies', 'Neurodéveloppement']);
     await cancel(page);
     await page.evaluate(() => { hot.selectCell(2, 0); $('#cancerList').dialog('close'); $('#supp_edit_info').click(); }); await page.waitForTimeout(400);
-    assert.deepStrictEqual([await tabs(page), await boxTitle(page)], [['Facteurs de risque', 'Gènes', 'Anatomopathologie', 'Chirurgies', 'NeuroDev'], 'Mère']);
+    assert.deepStrictEqual([await tabs(page), await boxTitle(page)], [['Facteurs de risque', 'Gènes', 'Anatomopathologie', 'Chirurgies', 'Neurodéveloppement'], 'Mère']);
   });
   await test('8. "Autres informations": neither the CanRisk fields nor Option, all kept when the editor saves; the rest of a file still there', 'fr', async page => {
     const kept = { menarche: '12', mdensity: 'b', oc_use: 'F:7', mht_use: 'C', mht_use_yrs: 3, mht_use_type: 'Unknown', alcohol: 10, tl: 'Y', ovary2: 'Y', er_bc_pathology: 'P', Option: 'Adopté' };
@@ -131,7 +131,7 @@ const url = process.argv[2] || 'http://localhost:8000/GeneTree/tool.html';
   });
   await test('9. in English', 'eng', async page => {
     await click(page, '3');
-    assert.deepStrictEqual(await page.$$eval('#id_info_tabs button', l => l.map(b => b.textContent)), ['Cancer genetics', 'NeuroDev']);
+    assert.deepStrictEqual(await page.$$eval('#id_info_tabs button', l => l.map(b => b.textContent)), ['Cancer genetics', 'Neurodevelopment']);
     assert.match(await page.textContent('#person_details'), /Medical data.*Comment.*Index case/s);
     await open(page, 'canrisk'); assert.deepStrictEqual(await tabs(page), ['Risk factors', 'Genes', 'Anatomopathology', 'Operations']);
   });

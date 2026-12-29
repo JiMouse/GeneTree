@@ -66,7 +66,7 @@ var lang = {
     viewRiskNames:"Écrire les noms saisis",
     viewTabsTitle:"Onglets de la fiche détaillée",
     viewTabCanrisk:"Oncogénétique",
-    viewTabNeurodev:"NeuroDev",
+    viewTabNeurodev:"Neurodéveloppement",
     loadFileShort:"Charger",
     barLanguageText:"English",
     viewPatterns:"Motifs au lieu des couleurs (impression noir et blanc)",
@@ -632,7 +632,7 @@ var lang = {
     ed_sex:"Sexe",
     ed_status:"Statut",
     ed_pregnancy:"Grossesse, adoption, fratrie",
-    neurodevTab:"NeuroDev",
+    neurodevTab:"Neurodéveloppement",
     // consultant(e) and carriers (Bennett): js/nodes.js, js/pedigree.js
     ed_marks:"Consultant et porteur",
     ed_marks_index:"Cas index, consultant et porteur", ed_proband:"Cas index",
