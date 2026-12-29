@@ -201,10 +201,11 @@ Les attendus du corpus suivent ces règles.
 - **D74. Mutation et type nommés** : « porteuse de la mutation F508del » est gardé en entier, sans demander le gène ; « amyotrophie spinale de type 1 », « dystrophie myotonique de type 2 » gardent leur type. 28/12/2026, à confirmer.
 - **D75. Chirurgies** (mastectomie, annexectomie, ovariectomie, salpingectomie, hystérectomie, colectomie, « ablation des deux ovaires », « BSO ») : dans l'onglet Chirurgies, avec le côté, l'âge ou la date, le but s'il est écrit ; plus dans le commentaire. Les autres (appendicectomie, tumorectomie, cholécystectomie…) restent en commentaire. 29/12/2026, à confirmer.
 - **D76. Chirurgie refusée, prévue, proposée, envisagée** : pas une chirurgie faite. En commentaire, avec ce mot (« a refusé une hystérectomie »). « N'a pas eu de mastectomie » : rien. 29/12/2026, à confirmer.
-- **D77. MMR, MSI, BRAF V600E, méthylation de MLH1** : sur le cancer cité juste avant dans la phrase, sinon sur le seul cancer de la personne. Plusieurs cancers et rien ne dit lequel : en commentaire. « pMMR », « IHC MMR normale », « pas de perte d'expression des protéines MMR » : les quatre conservées. « dMMR » ou « MSI-L » seuls, « BRAF muté » sans V600E : rien. 29/12/2026, à confirmer.
+- **D77. MMR, MSI, BRAF V600E, méthylation de MLH1** : sur le cancer cité juste avant dans la phrase, sinon sur le seul cancer de la personne. Plusieurs cancers et rien ne dit lequel : en commentaire. « pMMR », « IHC MMR normale », « pas de perte d'expression des protéines MMR » : les quatre conservées. « MSI-L », « BRAF muté » sans V600E : rien. 29/12/2026, à confirmer.
 - **D78. Phrase sans sujet** (« L'IHC montre une perte de PMS2. », « Annexectomie en 2020. ») : la personne de la phrase d'avant, sur la même ligne ; le cas index aussi à la ligne suivante. Sinon : signalé pour une tumeur. 29/12/2026, à confirmer.
 - **D79. Recherche demandée, en cours, non faite, non interprétable** : aucun résultat, rien n'est écrit. 29/12/2026, à confirmer.
 - **D80. Polypes comptés** (« une trentaine de polypes adénomateux », « >100 colonic adenomas ») : la maladie « polypes », et ces mots tels quels dans le champ Polypes. Un seul polype : la maladie seule. Polypes du nez, de l'utérus, de la vésicule : pas de nombre. 29/12/2026, à confirmer.
+- **D81. « dMMR », « MMR déficient », sans protéine nommée** : en commentaire, « dMMR », avec le cancer si la personne en a plusieurs. Si une protéine perdue est connue : elle seule. 29/12/2026, confirmé.
 - **D5. Facteurs de risque** (« fumeur », « (tabac) ») : pas encore décidé ; aucun attendu ne les compte.
 
 ## 8. Passages
@@ -840,4 +841,12 @@ Attendus corrigés après la mesure : libellés de l'aperçu (350, 351, 356, 358
 
 Corpus : 361/361. Non-régression : 6 264 lectures (textes, lignes, phrases et chaînes des tests) comparées à master ; hors des nouveaux textes, 16 changent, relues une à une : 13 gagnent un détail, 3 ne changent que l'ordre. Des phrases d'essai ont aussi servi à corriger les négations (« La mutation BRAF V600E n'a pas été retrouvée », « Il n'a pas été retrouvé de perte d'expression »), gardées dans `free_text.js`. Chaque texte appliqué deux fois n'ajoute ni chirurgie, ni tumeur, ni polype (D4).
 
-Reste : le but « traitement » n'est écrit que si la raison suit la chirurgie ; « cancer du côlon, hémicolectomie à 51 ans » ne donne pas d'âge au cancer ; dMMR sans protéine nommée n'a pas de champ.
+Reste : le but « traitement » n'est écrit que si la raison suit la chirurgie ; « cancer du côlon, hémicolectomie à 51 ans » ne donne pas d'âge au cancer.
+
+### 29/12/2026 : D81, et une régression de D77
+
+Un résultat écrit entre le cancer et son âge (« cancer du côlon MSI à 50 ans », « avec perte de MSH6 à 50 ans », « (MSI) ») faisait perdre le cancer, et l'âge au diagnostic devenait l'âge actuel. Aucun texte du corpus ne le montrait : les résultats y suivent toujours l'âge. Ces mots sont maintenant lus, puis effacés pour les autres règles.
+
+Vérifié en ajoutant un résultat avant l'âge partout où un texte du corpus ou des tests s'y prête (1 259 ajouts) : 1 030 changeaient le reste de la lecture dans `33961aa`, 526 avant D77 (`46ba112`), 8 maintenant (parenthèses dans des parenthèses, deux virgules de suite). Ce test est dans `free_text.js`.
+
+Non-régression : 6 326 lectures comparées à `33961aa`, seules changent les phrases des nouveaux tests.

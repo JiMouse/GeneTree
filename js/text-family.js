@@ -1733,7 +1733,12 @@
             if (off || later || no(before) || /\bnon /.test(x[0])) add('methylation', 'N', x.index, end + (off ? off[0].length : 0));
             else if (on || (given && !TO_COME.test(before)) || /methyl(?:ated|ee?)\b/.test(x[0])) add('methylation', 'P', x.index, end + (on ? on[0].length : 0));
         });
-        // said both ways, of nobody knows which tumour: nothing
+        // "dMMR", "MMR déficient", "déficience du système MMR", "mismatch repair deficient": no protein named, a word for the comment
+        each('\\b(?:(?:phenotype|statut|status|profil|tumeurs?|tumou?rs?)(?: (?:est|etait|was|is|de type|avec|with|:))* )?(?:d-?mmr\\b|(?:mmr|mismatch[ -]repair)[ -]*(?:(?:est|was|is) )?defici(?:ente?|t|ency)\\b|defici(?:ence|t) (?:du systeme |de (?:la )?|en |des (?:proteines|genes) )?(?:mmr|reparation des mesappariements)\\b|(?:deficient|defective) (?:mmr|mismatch repair)\\b)(?:\\s*\\(\\s*(?:d-?mmr|mmr)\\s*\\))?', function (x, before, after) {
+            var later = then(after);
+            if (no(before) || later || TO_COME.test(before) || /\bconstitutional\s$/.test(before) || /^\s*(?:constitutionnel|syndrome|testing|test|status|statut)/.test(after)) return;
+            add('mmr', 'deficient', x.index, x.index + x[0].length);
+        });
         return out.sort(function (x, y) { return x.start - y.start; });
     }
     // "une trentaine de polypes adénomateux coliques", "12 polypes dont 3 festonnés", "~50 polyps", ">100 colonic adenomas": as written
@@ -1793,8 +1798,8 @@
         var english = view.norm.english, s = view.text, used = [], a = { diseases: [], deceased: false, deathAge: null, age: null, yob: null }, sources = track(view, a, used);
         function free(i, j) { return !used.some(function (u) { return i < u[1] && j > u[0]; }); }
         function phraseEnd(from) {
-            var rest = s.slice(from), m = rest.match(BOUNDARY);
-            return from + (m ? m.index : rest.length);
+            var rest = s.slice(from), m = rest.match(BOUNDARY), blank = rest.search(/\s*\u00a0(?!\s*(?:du|de la|de l|d|of the)\s)/);       // up to a result of the tumour, taken out
+            return from + Math.min(m ? m.index : rest.length, blank < 0 ? rest.length : blank);
         }
         function addDisease(start, end, organ) {
             var n = a.diseases.length, stop = readDisease(start, end, organ);
@@ -2032,11 +2037,18 @@
         // the tumour (MMR, MSI, BRAF), before the genes: "MLH1 +" is there a protein seen, not a variation carried
         var facts = tumourFacts(s).filter(function (x) { return free(x.start, x.end); });
         facts.forEach(function (x) { x.words = view.original(x.start, x.end).trim(); x.src = view.placesOf(x.start, x.end); });
-        facts.forEach(function (x) {
-            // "une tumeur MSI du côlon": the cancer is still to read around it
-            if (!(/\b(?:cancer|tumeur|tumou?r|adenocarcinome|carcinome)\s$/.test(s.slice(0, x.start)) && /^\s*(?:du|de la|de l|d|of the)\s/.test(s.slice(x.end)))) used.push([x.start, x.end]);
-            (view.norm.tumourAt = view.norm.tumourAt || []).push([view.offs[x.start], view.offs[x.end - 1]]);
-        });
+        facts.forEach(function (x) { (view.norm.tumourAt = view.norm.tumourAt || []).push([view.offs[x.start], view.offs[x.end - 1]]); });
+        // read, then blank for the rest (no-break spaces, same length): "un cancer du côlon MSI à 50 ans", "colon cancer (MSI-H) at 50",
+        // "cancer avec perte de MSH6 à 50 ans" are read as the cancer and its age
+        if (facts.length) {
+            var gone = function (x) { return x.replace(/[^]/g, '\u00a0'); }, was_;
+            facts.forEach(function (x) { s = s.slice(0, x.start) + gone(s.slice(x.start, x.end)) + s.slice(x.end); });
+            do {
+                was_ = s;
+                s = s.replace(/\b(?:avec|with|et|and|mais|but)\s+(?:une?\s+|an?\s+)?(?=\u00a0)/g, gone).replace(/\u00a0\s*[,;\/]\s*(?=\u00a0)/g, gone).replace(/\([\s,;]*\u00a0[\s,;]*\)/g, gone);
+            } while (s !== was_);
+            s = s.replace(/,(?=\s*\u00a0\s*,\s*(?:a|at|vers|en|in|diagnos\w*|decouvert\w*|aged)\s)/g, gone);
+        }
         // genetic test results, before the diseases: "porteuse d'une mutation BRCA2" is not a disease
         a.genes = [];
         function gene(name, positive, i, j) {
@@ -2531,6 +2543,7 @@
         while ((m = TRIGGER.exec(s)) !== null) {
             var from = m.index + m[0].length, art = s.slice(from).match(ARTICLE);
             var ps = from + (art ? art[0].length : s.slice(from).match(/^\s*/)[0].length), pe = phraseEnd(ps);
+            if (s.slice(from, ps).indexOf('\u00a0') >= 0) continue;            // "présentant une perte de MLH1": a result of the tumour, taken out
             var words = s.slice(ps, pe).trim();
             // "with progressive gait ataxia, slurred speech and nystagmus": the first read already, the rest of the list still to read
             var readAlready = english && words && m[0] === 'with' && !free(ps, pe);
@@ -2633,6 +2646,8 @@
         delete a.causeAt; delete a.causeNext;
         // "cancer du sein à 50 ans, décédée à 60 ans de ce cancer du sein": one cancer
         a.diseases = a.diseases.filter(function (d, i) { return !(d.cause && sameCancerBefore(a.diseases.slice(0, i), d)); });
+        // "L'examen de la tumeur montrait une instabilité", "tumeur MMR stable": the tumour of the cancer, not one more disease
+        if (facts.length) a.diseases = a.diseases.filter(function (d) { return d.cancer || d.age != null || d.year || !/^(?:la |une |the )?(?:tumeur|tumou?r)s?(?:\s+(?:montr\w*|present\w*|retrouv\w*|est|etait|was|is|were|show\w*|avec|with|une?|a|testing|tests?|analysis|sample))*\s*$/.test(normalise(d.label).text); });
         // each fact of a tumour, with the cancer said just before; the only one of these words when it comes first
         if (facts.length) {
             var own_ = a.diseases.filter(isCancer), plural = /\b(?:tous (?:les )?deux|toutes (?:les )?deux|les deux (?:tumeurs|cancers)|both)\b/.test(s);
@@ -4531,7 +4546,7 @@
             };
             group('lost'); group('kept');
             facts.forEach(function (x) {
-                if (names[x.k] || out.some(function (o) { return o.keys[0] === x.k && o.v === x.v; })) return;
+                if (names[x.k] || x.k === 'mmr' || out.some(function (o) { return o.keys[0] === x.k && o.v === x.v; })) return;
                 var text = x.k === 'msi' ? (/satellit/i.test(x.words) && x.v === (/^(?:instab|.*(?:instab|unstab))/i.test(x.words) ? 'MSI' : 'MSS') ? x.words : x.v)
                     : t('on_' + x.k + '_' + x.v, (x.k === 'braf' ? 'BRAF V600E ' : 'méthylation de MLH1 ') + (x.v === 'P' ? 'présente' : 'absente'));
                 out.push({ keys: [x.k], v: x.v, text: text, src: x.src });
@@ -4866,8 +4881,17 @@
                     told.forEach(function (w) { if (String(r.comment || '').split(/\s*,\s*/).indexOf(w.text) < 0 && String(r.comment || '').indexOf(w.text) < 0) { r.comment = (r.comment ? r.comment + ', ' : '') + w.text; note(r, w.text, w.src); } });
                     return;
                 }
-                var set = onco.addTumour(r, mine[0], d.facts);
+                var set = onco.addTumour(r, mine[0], d.facts.filter(function (x) { return x.k !== 'mmr'; }));
                 told.forEach(function (w) { if (w.keys.some(function (k) { return set.indexOf(k) >= 0; })) note(r, w.text, w.src); });
+            });
+            // "dMMR" and no protein named: there is no box for it, in the comment; with its cancer when the person has several
+            tumoursOf.concat(a.facts ? [{ facts: a.facts }] : []).forEach(function (d) {
+                var x = d.facts.filter(function (x) { return x.k === 'mmr'; })[0];
+                if (!x || onco.tumours(r).some(function (t) { return ['mlh1', 'msh2', 'msh6', 'pms2'].some(function (k) { return t[k] === 'lost'; }); })) return;
+                var text = 'dMMR' + (d.label && ofRow.length > 1 ? ' (' + (d.cancer ? show(cancerKey(d.cancer)) : d.label) + ')' : '');
+                if (String(r.comment || '').split(/\s*,\s*/).indexOf(text) >= 0) return;
+                r.comment = (r.comment ? r.comment + ', ' : '') + text;
+                note(r, text, x.src);
             });
             if (a.polyps && String(r.polyps_note || '').indexOf(a.polyps) < 0) { r.polyps_note = (r.polyps_note ? r.polyps_note + ' ; ' : '') + a.polyps; note(r, a.polyps, from.polyps); }
             if (a.onlyChild && !r.only_child) { r.only_child = true; note(r, t('ft_only', 'enfant unique'), from.onlyChild); }
