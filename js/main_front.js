@@ -1127,7 +1127,7 @@ $(document).ready(function() {
                   "<div class='nm-diseases'>";
         var fills = ptree.fills(opts);
         $.each(opts.diseases, function(k, v) {
-            var name = capitaliseFirstLetter(v.type.replace(/_/g , " ")), type = escapeText(v.type), colour = escapeText(v.colour);
+            var name = capitaliseFirstLetter(dicoD()[v.type.toLowerCase()] || v.type.replace(/_/g , " ")), type = escapeText(v.type), colour = escapeText(v.colour);
             tab += "<div class='nm-disease'>" + colourDot(fills[v.type]) +
                         "<span title='" + escapeText(name) + "'>" + escapeText(name) + "</span>" +
                         "<input type='text' class='nm-input' id='disease_colour-" + type + "' value='" + colour + "'" +
