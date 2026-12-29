@@ -11,6 +11,8 @@
 //   +Tante pat: cancer sein (50 ans), né(e) en 1968    a new relative ("+") or a change ("~")
 //   a|b                 either detail is accepted (a choice not settled yet, see PLAN.md)
 //   ?+Arrière-grand-père mat   optional: not counted, missing or present
+//   = Index: Chirurgie : mastectomie bilatérale à 36 ans.   what goes in the operations, the tumours and the polyps of the
+//                       person above it, as the clinical history says it ('|': either; nothing after ':' when nothing does)
 //   ! début du passage [side]  a passage the tool must list as "not added" ([*]: any reason)
 // Partners created to hold children ("Conjoint(e)…", "Autre conjoint…") are not scored.
 // Names are compared without their number ("Oncle pat2" = "Oncle pat").
@@ -19,6 +21,7 @@ const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 const ROOT = path.join(__dirname, '../../..');
+const onco = require(path.join(ROOT, 'js/oncology.js'));
 const { parseFamilyText, planFamilyText } = require(path.join(ROOT, 'js/text-family.js'));
 
 function language(code) {
@@ -28,6 +31,7 @@ function language(code) {
   return c;
 }
 const fr = language('fr');
+global.lang = fr.L;      // the words of js/oncology.js
 // same date as ../free_text.js, so that ages stay the same from one year to the next
 const plan = (text) => planFamilyText(fr.D, parseFamilyText(text), { L: fr.L, cancerKeys: fr.K, year: 2026, today: new Date('2026-11-11T10:00:00') });
 
@@ -45,6 +49,8 @@ function readExpected(file) {
   for (const raw of fs.readFileSync(file, 'utf8').split('\n')) {
     const line = raw.trim();
     if (!line || line.startsWith('#')) continue;
+    const eq = line.match(/^=\s*[^:]+:\s*(.*)$/);
+    if (eq) { if (people.length) people[people.length - 1].onco = eq[1].split(/(?<=\.)\|/).map(norm); continue; }
     const w = line.match(/^!\s*(.*?)\s*\[(.+)\]$/);
     if (w) warnings.push({ text: norm(w[1]), reason: w[2] });
     else { const p = parseLine(line); if (p) people.push(p); }
@@ -73,6 +79,12 @@ function score(text, expected) {
     const a = actual[best];
     const lacking = e.details.filter(alts => !alts.some(d => a.details.includes(d)));
     const surplus = a.details.filter(d => !e.details.some(alts => alts.includes(d)));
+    // the operations, the MMR and the polyps recorded, not only read: one detail more
+    if (e.onco) {
+      const row = p.rows.find(x => x.Name === a.name), said = norm(row ? onco.sentences(row).join(' ') : '?');
+      res.details++;
+      if (e.onco.includes(said)) res.detailsOk++; else { lacking.push(['= ' + (e.onco[0] || '(rien)')]); surplus.push('= ' + (said || '(rien)')); }
+    }
     if (lacking.length || surplus.length) res.wrong.push({ name: e.name, lacking: lacking.map(x => x.join(' | ')), surplus });
   }
   actual.forEach((a, i) => { if (!used.has(i) && !isPartner(a.name)) res.extra.push(a); });

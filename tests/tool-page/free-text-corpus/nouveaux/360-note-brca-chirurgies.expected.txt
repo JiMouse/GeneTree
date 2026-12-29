@@ -1,0 +1,5 @@
+~Index: BRCA2+, cancer sein (44 ans), mastectomie D, annexectomie bilat prophylactique (46 ans), 52 ans
+= Index: Chirurgie : mastectomie droite ; annexectomie bilatérale à 46 ans (réduction de risque).|Chirurgie : mastectomie droite à 44 ans ; annexectomie bilatérale à 46 ans (réduction de risque).
++Sœur: BRCA2+, double mastectomie de réduction de risque (43 ans), 49 ans
+= Sœur: Chirurgie : mastectomie bilatérale à 43 ans (réduction de risque).
+~Mère: cancer ovaire (58 ans), décédé(e) (60 ans)

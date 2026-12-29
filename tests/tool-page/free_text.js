@@ -663,7 +663,7 @@ same('Mme Anne DURAND, née le 01/02/1960, a un cancer du sein à 50 ans et un c
 same('Mme Anne DURAND, née le 01/02/1960, a un cancer du sein. Intervention en 2004 pour appendicite. Intervention prévue le 03/01/2027.',
   '~Index: DURAND Anne, né(e) le 01/02/1960 (66 ans), cancer sein');
 same('Mme Anne DURAND, née le 01/02/1960, a un cancer du sein. Hystérectomie en 2010. Mastectomie prophylactique droite en 2012.',
-  '~Index: DURAND Anne, né(e) le 01/02/1960 (66 ans), cancer sein, Hystérectomie');
+  '~Index: DURAND Anne, né(e) le 01/02/1960 (66 ans), cancer sein, Hystérectomie, Mastectomie prophylactique droite');
 same('Mme Anne DURAND, née le 01/02/1960, a un cancer du sein et un cancer de l\'ovaire. Chirurgie le 03/01/2020.',
   '~Index: DURAND Anne, né(e) le 01/02/1960 (66 ans), cancer sein, cancer ovaire');
 same('Mme Anne DURAND, née le 01/02/1960, a un cancer du sein. Sa mère a été opérée le 03/04/1999. Intervention le 05/06/2001.',
@@ -1086,6 +1086,51 @@ same('Garçon de 5 mois. Amyotrophie spinale de type 1. Un frère de 3 ans, déc
 same('Fille de 8 ans adressée pour petite taille. Syndrome de Turner exclu.', '~Index: 8 ans ! Syndrome de Turner exclu [orphan]');
 same('Sa mère est porteuse de la mutation R117H.', '~Mère: porteuse de la mutation R117H');
 same('Son frère a une dystrophie myotonique de type 2.', '+Frère: dystrophie myotonique de type 2');
+
+// the operations, the MMR / MSI of a tumour and the polyps: D75 to D80. The words of the preview, and what the row holds,
+// told as in the clinical history (js/oncology.js)
+const onco = require('../../js/oncology.js');
+const recorded = (text, name, expected) => unit('recorded: ' + short(text), () => {
+  const p = plan(text), was = global.lang;
+  global.lang = fr.L;
+  const got = onco.sentences(row(p, name)).join(' ');
+  global.lang = was;
+  expect(got === expected, '\n       got      ' + got + '\n       expected ' + expected);
+  const twice = plan(text, fr, p.rows), kept = r => JSON.stringify([r.surgeries, r.tumours, r.polyps_note]);      // D4
+  p.rows.forEach(r => expect(kept(twice.rows.find(x => x.IndivID === r.IndivID)) === kept(r), ' applied twice: ' + r.Name));
+});
+same('Sa mère a refusé une hystérectomie. Sa sœur envisage une annexectomie prophylactique à 40 ans.',
+  '+Sœur: envisage une annexectomie prophylactique à 40 ans / ~Mère: a refusé une hystérectomie');
+same('La mastectomie prophylactique a été proposée. Sa sœur n\'a pas eu d\'annexectomie.',
+  '+Sœur');
+recorded('Sa sœur a eu une mastectomie bilatérale en 2012 et une annexectomie gauche à 40 ans.', 'Sœur',
+  'Chirurgie : mastectomie bilatérale en 2012 ; annexectomie gauche à 40 ans.');
+recorded('Sa mère a eu une hystérectomie totale avec annexectomie bilatérale à 49 ans pour cancer de l\'endomètre.', 'Mère',
+  'Chirurgie : hystérectomie à 49 ans (traitement, totale) ; annexectomie bilatérale à 49 ans (traitement).');
+recorded('Sa sœur a eu une double mastectomie de réduction de risque à 43 ans et une hémicolectomie droite à 50 ans.', 'Sœur',
+  'Chirurgie : mastectomie bilatérale à 43 ans (réduction de risque) ; colectomie à 50 ans (hémicolectomie droite).');
+recorded('Mr Doe, 50, has familial adenomatous polyposis with hundreds of adenomas. He underwent total proctocolectomy at 22.', 'Index',
+  'Chirurgie : colectomie à 22 ans (proctocolectomy). Polypes : hundreds of adenomas.');
+recorded('Monsieur X, 47 ans, a eu un cancer du côlon à 45 ans, perte de MLH1 et PMS2, expression conservée de MSH2 et MSH6. La mutation BRAF V600E n\'a pas été retrouvée. L\'hyperméthylation du promoteur MLH1 n\'a pas été recherchée.', 'Index',
+  'Tumeur (cancer colon à 45 ans) : perte de MLH1 et PMS2, MSH2 et MSH6 conservées, BRAF V600E absente.');
+recorded('Son père a eu un cancer du côlon à 45 ans. Il n\'a pas été retrouvé de perte d\'expression des protéines MLH1, MSH2, MSH6 et PMS2. Pas d\'instabilité des microsatellites.', 'Père',
+  'Tumeur (cancer colon à 45 ans) : quatre protéines MMR conservées, MSS.');
+recorded('Son père a eu un cancer du côlon à 45 ans, dMMR (MLH1-/PMS2-).', 'Père',
+  'Tumeur (cancer colon à 45 ans) : perte de MLH1 et PMS2.');
+same('Son père a eu un cancer du côlon à 45 ans : perte de MSH2 et MSH6. Il est porteur de la mutation MSH2. Sa sœur n\'est pas porteuse.',
+  '+Sœur: MSH2- / ~Père: cancer colon (45 ans), MSH2+, perte MSH2/MSH6');
+same('Son père a une tumeur MSI du côlon diagnostiquée à 39 ans.',
+  '~Père: cancer colon (39 ans), MSI');
+same('Son père a eu un cancer de l\'estomac à 58 ans et un cancer du côlon à 62 ans. Tumeur MSI.',
+  '~Père: cancer estomac (58 ans), cancer colon (62 ans), MSI');
+recorded('Son père a eu un cancer de l\'estomac à 58 ans et un cancer du côlon à 62 ans. Tumeur MSI.', 'Père',
+  '');
+recorded('Mr Doe, 50, had colon cancer at 48. There was no evidence of microsatellite instability. MSI testing of his father was not performed.', 'Index',
+  'Tumeur (cancer colon à 48 ans) : MSS.');
+same('Son frère, 42 ans, a eu une dizaine d\'adénomes coliques. Son père a eu 2 polypes de l\'estomac. Sa mère a de nombreux polypes nasaux.',
+  '+Frère: polypes, une dizaine d\'adénomes coliques, 42 ans / ~Père: polypes, 2 polypes / ~Mère: polypes');
+same('Her brother 48 polyps',
+  '+Frère: polypes, 48 ans');
 
 // the corpus of invented histories (free-text-corpus/, plan in PLAN.md): every text read as a clinician expects
 unit('free-text corpus: every text read as expected (free-text-corpus/run.js)', () => {

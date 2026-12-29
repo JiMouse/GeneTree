@@ -1,0 +1,7 @@
+~Index: homme, DENIS Luc, MSH2+, cancer colon (45 ans), perte MSH2/MSH6, MSI|statut MSI, colectomie droite (45 ans), 46 ans
+= Index: Chirurgie : colectomie à 45 ans (droite). Tumeur (cancer colon à 45 ans) : perte de MSH2 et MSH6, MSI.
++Fille: MSH2-, 20 ans
++Grand-Père pat
++Grand-Mère pat
++Oncle pat: cancer estomac (61 ans), quatre protéines MMR conservées
+= Oncle pat: Tumeur (cancer estomac à 61 ans) : quatre protéines MMR conservées.

@@ -1,6 +1,7 @@
 # Courrier réel réécrit (noms, dates et âges changés, structure gardée) : tous les retours à la ligne sont perdus (copié d'un PDF).
 # « diagnostiqué le 03/06/2022 » : 80 ans (née le 22/11/1941).
 ~Index: VASSELIN Huguette, né(e) le 22/11/1941 (84 ans), cancer colon (80 ans), maladie de parkinson, perte MLH1/PMS2, instabilité des microsatellites
+= Index: Tumeur (cancer colon à 80 ans) : perte de MLH1 et PMS2, MSI.
 ~Père: VASSELIN Fernand, né(e) en 1911, décédé(e) (92 ans) en 2003
 +Oncle/tante pat
 +Oncle/tante pat

@@ -1,5 +1,6 @@
 # Même structure que 82, la fille citée une seule fois, en-tête « votre patiente, Mme … ».
 ~Index: TARRAGON Odile, né(e) le 30/01/1944 (82 ans), cancer colon (77 ans), maladie de parkinson, perte MSH2/MSH6, instabilité des microsatellites
+= Index: Tumeur (cancer colon à 77 ans) : perte de MSH2 et MSH6, MSI.
 ~Père: TARRAGON Lucien, né(e) en 1915, décédé(e) (84 ans) en 1999
 +Oncle/tante pat
 +Oncle/tante pat

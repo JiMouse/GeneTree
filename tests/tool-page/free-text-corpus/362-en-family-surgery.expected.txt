@@ -1,0 +1,7 @@
+~Index: Petrie Joan, familial adenomatous polyposis, total colectomy (41), more than 100 adenomas, 60 ans
+= Index: Chirurgie : colectomie à 41 ans (totale). Polypes : more than 100 adenomas.|Chirurgie : colectomie à 41 ans (total). Polypes : more than 100 adenomas.
++Fils: prophylactic colectomy (20), 35 ans
+= Fils: Chirurgie : colectomie à 20 ans (réduction de risque).
++Fille: considering a prophylactic colectomy|, 33 ans
+= Fille: 
+~Mère: cancer colon (45 ans), décédé(e) (45 ans)

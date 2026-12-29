@@ -1,0 +1,8 @@
+~Index: homme, LEMAIRE Hugo, polypes|polypes (35 ans), une trentaine de polypes adénomateux coliques, 39 ans
+= Index: Polypes : une trentaine de polypes adénomateux coliques.
++Frère: polypes, 12 polypes dont 3 festonnés, 42 ans
+= Frère: Polypes : 12 polypes dont 3 festonnés.
+~Mère: polypose, colectomie totale (48 ans), 66 ans
+= Mère: Chirurgie : colectomie à 48 ans (totale).
+~Père: polypes (60 ans)
+= Père: 

@@ -1,0 +1,5 @@
+~Index: homme, SAADI Karim, cancer colon (49 ans)|cancer rectum (49 ans), MSS|Phénotype MSS, quatre protéines MMR conservées, 50 ans
+= Index: Tumeur (cancer colon à 49 ans) : quatre protéines MMR conservées, MSS.
++Sœur: cancer colon (44 ans), perte PMS2, 47 ans
+= Sœur: Tumeur (cancer colon à 44 ans) : perte de PMS2.
+~Mère: cancer sein (60 ans)

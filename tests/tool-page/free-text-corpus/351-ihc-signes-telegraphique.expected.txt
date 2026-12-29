@@ -1,0 +1,7 @@
+~Index: cancer utérus (46 ans)|cancer endomètre (46 ans), perte MSH2/MSH6, MLH1 et PMS2 conservées, MSI, 47 ans
+= Index: Tumeur (cancer utérus à 46 ans) : perte de MSH2 et MSH6, MLH1 et PMS2 conservées, MSI.
+~Mère: cancer colon (44 ans), décédé(e) (50 ans)
+?+Grand-Père mat
++Grand-Mère mat: cancer utérus (60 ans)|cancer endomètre (60 ans)
++Oncle mat: cancer colon (51 ans), quatre protéines MMR conservées
+= Oncle mat: Tumeur (cancer colon à 51 ans) : quatre protéines MMR conservées.

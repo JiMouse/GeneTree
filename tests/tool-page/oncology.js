@@ -162,6 +162,29 @@ async function test(name, fn) {
     }
   });
 
+  await test('8. a letter pasted in the free text: the operations, the tumour and the polyps are in the record, the history and the CanRisk file', async () => {
+    const { ctx, page, errors } = await open();
+    const text = 'Madame Rose AUBIN, 50 ans, a eu un cancer du côlon à 45 ans, perte de MSH2 et MSH6, MSI. Annexectomie bilatérale prophylactique à 47 ans. Son frère, 42 ans, a >100 polypes coliques. Sa sœur, 40 ans, a refusé une mastectomie.';
+    await page.evaluate(() => { gtView.set({ draw: false }); $('#nuclear').click(); }); await page.waitForTimeout(400);
+    await page.fill('#freeText', text); await page.click('#freeTextAnalyse');
+    assert.match(await page.textContent('#freeTextResult'), /Annexectomie bilatérale prophylactique \(47 ans\).*>100 polypes coliques/s);
+    await page.click('#freeTextApply'); await page.waitForTimeout(600);
+    const r = await row(page, '1');
+    assert.deepStrictEqual(r.surgeries, [{ type: 'salpingo_oophorectomy', side: 'B', age: '47', aim: 'risk' }]);
+    assert.deepStrictEqual(r.tumours, [{ disease: 'cancer_colon', age: '45', msh2: 'lost', msh6: 'lost', msi: 'MSI' }]);
+    assert.ok(!/ectomie|perte|MSI/.test(r.comment || ''), 'not in the comment as well: ' + r.comment);
+    const told = await story(page);
+    assert.match(told, /annexectomie bilatérale à 47 ans \(réduction de risque\)/); assert.match(told, /perte de MSH2 et MSH6, MSI/);
+    assert.match(told, /des polypes \(>100 polypes coliques\)/); assert.match(told, /a refusé une mastectomie/);
+    await form(page, '1', 'surgery');
+    assert.strictEqual(await page.inputValue('#surgery .on-surgery [data-on="type"]'), 'salpingo_oophorectomy');
+    await save(page);
+    const [d] = await Promise.all([page.waitForEvent('download'), page.evaluate(() => $('#save_canrisk_fromHot').click())]);
+    assert.match(fs.readFileSync(await d.path(), 'utf8').split('\n')[0], /OVARY2=y/);
+    assert.deepStrictEqual(errors, []);
+    await ctx.close();
+  });
+
   await browser.close();
   console.log(`\n${pass} passed, ${fail} failed`);
   process.exit(fail ? 1 : 0);
