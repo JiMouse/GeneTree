@@ -208,6 +208,7 @@ Les attendus du corpus suivent ces règles.
 - **D81. « dMMR », « MMR déficient », sans protéine nommée** : en commentaire, « dMMR », avec le cancer si la personne en a plusieurs. Si une protéine perdue est connue : elle seule. 29/12/2026, confirmé.
 - **D82. Récidive, rechute, métastases avec un âge ou une date** (« récidive à 55 ans », « métastases osseuses en 2015 », « recurrence at 55 ») : en commentaire, tel quel. Jamais l'âge actuel, ni l'âge d'une maladie ; l'âge au diagnostic reste celui du premier cancer. « Sans récidive à 5 ans » : rien. Si c'est le seul âge dit (« une récidive à 55 ans d'un cancer du sein ») : l'âge du cancer, comme avant. 29/12/2026, à confirmer.
 - **D83. « Sa fille de 36 ans…, son fils de 33 ans… »** : « son fils », dans la même phrase, est l'enfant de la personne citée juste avant, sauf si leurs âges le rendent impossible (moins de 12 ans d'écart) : c'est alors celui du cas index. Sans âge, rien ne change. 29/12/2026, à confirmer.
+- **D84. Une phrase qui commence par le décès, sans dire de qui** (« Sa mère a eu un cancer du sein à 48 ans. Décédée à 57 ans. ») : la personne de la phrase d'avant, sur la même ligne ; s'il y en a plusieurs, la seule du même sexe. Signalé, jamais deviné : autre sexe (« Son frère va bien. Décédée à 45 ans. »), cas index, « Décédés », âge actuel ou âge au décès différent déjà dit, ligne suivante. 29/12/2026, à confirmer.
 - **D5. Facteurs de risque** (« fumeur », « (tabac) ») : pas encore décidé ; aucun attendu ne les compte.
 
 ## 8. Passages
@@ -865,4 +866,15 @@ Vérifié en ajoutant « , récidive à N ans » après chaque cancer du corpus 
 
 Non-régression : 9 844 lectures (textes, lignes, phrases et chaînes des tests) comparées à `3aba0ac` : aucune ne change.
 
-Reste : « Sa fille va bien, son fils est épileptique », sans âges, donne un petit-fils ; « Sa mère a eu un cancer du sein à 48 ans. Décédée à 57 ans. » perd le décès sans le signaler ; « d'un accident » est écrit comme une maladie.
+Reste : « Sa fille va bien, son fils est épileptique », sans âges, donne un petit-fils ; « Sa mère a eu un cancer du sein à 48 ans. Décédée à 57 ans. » perd le décès sans le signaler (corrigé, D84) ; « d'un accident » est écrit comme une maladie.
+
+### 29/12/2026 : D84, le décès dans une phrase à part (textes 367 et 368)
+
+« Sa mère a eu un cancer du sein à 48 ans. Décédée à 57 ans. » : le décès était perdu sans être signalé (signalé seulement avec une cause). Il l'était aussi après un point-virgule, dans « Est décédée… » (« Est » pris pour un prénom), « Died at 57. ». De plus :
+
+1. « DC à 57 ans », « DC en 2015 » n'étaient jamais lus, même dans la phrase.
+2. « Décédée à 57 ans de ce cancer », « des suites de son cancer » ajoutait un second cancer, sans organe : c'est celui déjà dit.
+
+Vérifié en ajoutant « Décédé(e) à 97 ans. » après chaque phrase du corpus (731 ajouts) : jamais donné à deux personnes ; 4 ne sont ni placés ni signalés (après « Mr. », « Ms. », et deux phrases anglaises sur la famille). Non-régression : aucun texte du corpus ne change.
+
+Reste : « Âgée de 70 ans. », « Née en 1950. », dans une phrase à part, sont perdus sans être signalés ; « Porteuse d'une mutation BRCA1. », « Cancer de l'ovaire à 60 ans. » sont signalés, non saisis. « Her brother and sister are well. » n'ajoute personne.

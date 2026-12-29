@@ -1542,7 +1542,7 @@
     // "There is no family history of cancer"
     var NO_EVIDENCE = /\b(?:no|without|neither) (?:(?:clinical|known|obvious|other|any|current) )*(?:evidence|signs?|features|symptoms|diagnosis|suggestion|suspicion) (?:of|suggesting) (?:any |an? )?(?:[a-z ]{1,30} (?:or|nor|and) )?$|\bneither (?:[a-z ]{1,30} nor )?$/;
     var NO_HISTORY = /\b(?:no|without|denies|denied)\b(?: (?:any|known|personal|family|significant|previous|relevant|other|and|or)){0,4} history of (?:any |a )?$/;
-    var DEATH = /\b(?:decedee?s?|dcd|morte?s?|deces|died|deceased|dead|d(?=\s+\d{1,3}\b))\b(?!-)(?!\s+f?oetal)/g;   // not "mort fœtale in utero"
+    var DEATH = /\b(?:decedee?s?|dcd|morte?s?|deces|died|deceased|dead|dc(?=\s+(?:(?:a|vers|en|le)\s+)?\d)|d(?=\s+\d{1,3}\b))\b(?!-)(?!\s+f?oetal)/g;   // not "mort fœtale in utero"
     // "quarante-cinq", "soixante et onze", "quatre-vingt-deux": an age in words
     var TENS = { vingt: 20, trente: 30, quarante: 40, cinquante: 50, soixante: 60, septante: 70, octante: 80, huitante: 80, nonante: 90 };
     var UNITS_ = { un: 1, une: 1, deux: 2, trois: 3, quatre: 4, cinq: 5, six: 6, sept: 7, huit: 8, neuf: 9, dix: 10, onze: 11, douze: 12, treize: 13, quatorze: 14, quinze: 15, seize: 16, 'dix-sept': 17, 'dix-huit': 18, 'dix-neuf': 19 };
@@ -1658,6 +1658,8 @@
     // the return or the spread of a cancer, with its age or date (D82)
     var RELAPSE = /\b(?:(?:(?:liver|bone|lung|brain|distant|local|metastatic) )?(?:recurrences?|metastas[ei]s)|recidives?|rechutes?|(?:a|avait|ayant) (?:recidive|rechute)|recurred|relapsed?|progression|evolution metastatique)(?:\s+(?:du sein|du cancer|(?!(?:an?|at|vers|depuis|en|in|et|and|ou|or|des?|du|chez|avec|with|puis|pour|for|mais|but|non|not|pas|sans|s[ao]n?|la|le|est|etait|was|is|her|his|aged?|agee?|decede\w*|dcd|morte?|died|dead|deceased|ans|years?)\b)[a-z][a-z-]*)){0,3}(?![a-z0-9-])/g;
     var RELAPSE_WHEN = /^(?:\s*,?\s*\(?\s*(?:a|at|vers|around)\s+(?:l age de\s+|age\s+|the age of\s+)?\d{1,3}(?:\s*(?:ans?|years?)\b|(?=\s*(?:$|[,;.)]|(?:and|but|then|et|puis)\b)))|\s*\(?\s*\d{1,3}\s*(?:ans?|years?)\b|\s*,?\s*\(?\s*(?:en|in)\s+(?:[a-z]{3,9}\s+)?(?:19|20)\d\d\b)/;
+    // a sentence that opens with the death, without saying whose (D84)
+    var GONE_FIRST = /^[\s,:(–-]*(?:(?:est|etait|serait|is|was|has|puis|et|and|then)\s+)*(decedee?s?|dcd|dc|morte?s?|deces|died|deceased|dead|passed away)\b(?!-)/;
     var DIED_OF = /\b(?:decedee?s?|dcd|morte?s?|deces|died|deceased|death)\b[^,;.]{0,30}$/;
     var CANCER_REASON = /\b(?:cancers?|k|carcinom\w*|adenocarcinom\w*|tumeurs?|tumou?rs?|neo\w*|melanom\w*)\b/;
 
@@ -2677,6 +2679,8 @@
         }
         delete a.causeAt; delete a.causeNext;
         // "cancer du sein à 50 ans, décédée à 60 ans de ce cancer du sein": one cancer
+        // "décédée à 57 ans de ce cancer", "des suites de sa maladie": the one said before (in the merge)
+        a.diseases.forEach(function (d) { if (d.cause && !d.cancer && /^(?:cancers?|k|tumeurs?|tumou?rs?|maladie|disease|illness)$/i.test(d.label) && /\b(?:ce|cette|son|sa|this|that|his|her)\s+$/.test(s.slice(0, d.at))) d.already = true; });
         a.diseases = a.diseases.filter(function (d, i) { return !(d.cause && sameCancerBefore(a.diseases.slice(0, i), d)); });
         // "L'examen de la tumeur montrait une instabilité", "tumeur MMR stable": the tumour of the cancer, not one more disease
         if (facts.length) a.diseases = a.diseases.filter(function (d) { return d.cancer || d.age != null || d.year || !/^(?:la |une |the )?(?:tumeur|tumou?r)s?(?:\s+(?:montr\w*|present\w*|retrouv\w*|est|etait|was|is|were|show\w*|avec|with|une?|a|testing|tests?|analysis|sample))*\s*$/.test(normalise(d.label).text); });
@@ -2732,6 +2736,7 @@
         return true;
     }
     function merge(into, a) {
+        if (into.diseases.length) a.diseases = a.diseases.filter(function (d) { return !d.already || !into.diseases.some(function (x) { return x.cancer || !/cancer|tum/i.test(d.label); }); });
         if (a.diseases.some(function (d) { return d.cancer; }))
             into.diseases = into.diseases.filter(function (d) { return d.cancer || !/^(?:cancers?|k|tumeurs?|tumou?rs?|néo|neo)$/i.test(d.label); });
         // "Cancer du côlon chez sa mère à 45 ans. … Antécédent de cancer colique chez sa mère à 45 ans": the same cancer, said again
@@ -2894,7 +2899,7 @@
         var p = sentence.slice(parent.end).match(AGE_OF_KIN), c = sentence.slice(child.end).match(AGE_OF_KIN);
         return !!p && !!c && +p[1] - +c[1] < 12;
     }
-    var NOT_FIRST_NAME = /^(?:pere|mere|freres?|soeurs?|fils|filles?|enfants?|oncles?|tantes?|cousine?s?|neveux?|nieces?|patiente?|madame|monsieur|mme|mlle|elle|il|lui|celle|celui|jumeaux|jumelles?|jumeau|gpp|gmp|gpm|gmm|grand-\w+|demi-\w+|tous|toutes|ils|elles|father|mother|brother|sister|son|daughter|she|he)$/;
+    var NOT_FIRST_NAME = /^(?:pere|mere|freres?|soeurs?|fils|filles?|enfants?|oncles?|tantes?|cousine?s?|neveux?|nieces?|patiente?|madame|monsieur|mme|mlle|elle|il|lui|celle|celui|jumeaux|jumelles?|jumeau|gpp|gmp|gpm|gmm|grand-\w+|demi-\w+|tous|toutes|ils|elles|est|etait|non|puis|father|mother|brother|sister|son|daughter|she|he)$/;
     var ROLE_SEX = { index: '', father: 'M', mother: 'F', gpp: 'M', gmp: 'F', gpm: 'M', gmm: 'F' };
     // "… de ses frères", "… of his brothers", in the words of the group itself
     var OF_THEIRS = /\b(?:(?:de|d entre) (?:ses|leurs)|of (?:his|her|their))\s+\w+$/;
@@ -3085,7 +3090,7 @@
         if (opens) civilSex = opens[1] === 'he' ? 'M' : 'F';
         if (norm.extra) norm.extra.listed.forEach(function (x) { unhandled.push({ text: norm.src.slice(x.start, x.end).replace(/\s+/g, ' ').trim(), reason: x.reason || 'suspected' }); });
         // the operations written about the index case, until a relative is named (D25)
-        var indexTalk = false, operations = [], lastWho = null;
+        var indexTalk = false, operations = [], lastWho = null, lastSaid = [];
         // after the header of a form, "carcinome rénal … pT1a R0" alone is the index case's, until a relative is named
         var formLead = !!form;
         if (form && form.bad) unhandled.push({ text: form.bad, reason: 'date' });
@@ -4348,10 +4353,22 @@
                 var said_ = [];
                 toks.forEach(function (x) { (x.targets || []).forEach(function (p) { if (said_.indexOf(p) < 0) said_.push(p); }); });
                 lastWho = said_.length === 1 ? said_[0] : null;
+                lastSaid = said_;
             } else if (personal) lastWho = role('index');
-            else if ((lineFirst && lastWho && lastWho.role !== 'index') || /\bfamil/.test(sentence)) lastWho = null;
+            else if ((lineFirst && lastWho && lastWho.role !== 'index') || /\bfamil/.test(sentence)) { lastWho = null; lastSaid = []; }
             orphan.forEach(function (ranges) {
                 var v = new View(norm, ranges), a = attributes(v);
+                // D84: "Sa mère a eu un cancer du sein à 48 ans. Décédée à 57 ans.": the person the sentence before was about; of several,
+                // the only one of that sex. Listed when it cannot be told: another sex, the index case, "décédés", an age that does not fit
+                var gone_ = a.deceased && v.text.match(GONE_FIRST);
+                if (gone_ && !(toks.length && toks[0].targets && toks[0].targets.some(function (p) { return p.attrs.deceased; }))) {
+                    var goneSex = /^(?:decedee|morte)$/.test(gone_[1]) && !/^\s*\(/.test(v.text.slice(gone_[0].length)) ? 'F' : /^(?:decede|mort)$/.test(gone_[1]) && !/^\s*\(/.test(v.text.slice(gone_[0].length)) ? 'M' : '';
+                    var fits = toks.length || /s$/.test(gone_[1].replace(/^deces$/, '')) ? [] : (lastWho ? [lastWho] : lastSaid).filter(function (p) { return !goneSex || !p.sex || p.sex === 'U' || p.sex === goneSex; });
+                    var late_ = fits.length === 1 && fits[0].role !== 'index' ? fits[0] : null, had = late_ && late_.attrs;
+                    if (had && ((a.deathAge != null && had.age != null && had.age !== a.deathAge) || (a.deathAge != null && had.deathAge != null && had.deathAge !== a.deathAge))) late_ = null;
+                    if (late_) merge(late_.attrs, a); else skip(v.original(0, v.text.length), 'orphan');
+                    return;
+                }
                 // the tumour, an operation: the person the sentence before was about
                 var opNotes = a.notes.filter(function (x) { return (a.opNotes || []).indexOf(x) >= 0; });
                 if (!toks.length && a.diseases.every(function (d) { return d.why; }) && (a.facts || opNotes.length || a.polyps)) {
