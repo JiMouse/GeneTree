@@ -1,0 +1,8 @@
+~Index: VARENNE Solène, cancer sein (46 ans), récidive locale à 53 ans, mastectomisée (53 ans), 58 ans
+= Index: Chirurgie : mastectomie à 53 ans.
+~Mère: cancer sein (60 ans), 82 ans
+~Père: cancer colon (62 ans), métastases hépatiques à 64 ans, décédé(e) (65 ans)
++Sœur: cancer utérus, hystérectomisée (47 ans), 55 ans
+= Sœur: Chirurgie : hystérectomie à 47 ans (traitement).
++Fille: 31 ans
++Fils: 28 ans

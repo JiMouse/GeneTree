@@ -1155,6 +1155,44 @@ unit('a result of the tumour written before the age, in every text of the corpus
   }
   expect(n > 300 && !wrong.length, ' ' + n + ' read, ' + wrong.length + ' changed: ' + wrong.slice(0, 5).join(' | '));
 });
+// D82: the return or the spread of a cancer, with its age: in the comment, never the age today nor the age of a disease
+same('Sa mère a eu un cancer du sein à 48 ans, récidive à 55 ans.', '~Mère: cancer sein (48 ans), récidive à 55 ans');
+same('Sa mère, 70 ans, a eu un cancer du sein à 48 ans avec une récidive axillaire précoce à 50 ans, HTA.', '~Mère: cancer sein (48 ans), HTA, récidive axillaire précoce à 50 ans, 70 ans');
+same('Son père a eu un cancer du côlon à 48 ans, métastases hépatiques à 55 ans, décédé à 57 ans.', '~Père: cancer colon (48 ans), métastases hépatiques à 55 ans, décédé(e) (57 ans)');
+same('Sa mère a eu un cancer du sein à 48 ans. Récidive à 55 ans.', '~Mère: cancer sein (48 ans), Récidive à 55 ans');
+same('Sa mère a eu un cancer du sein à 48 ans, sans récidive à 5 ans.', '~Mère: cancer sein (48 ans)');
+same('Sa mère a eu un cancer du sein à 48 ans, non récidivé, 60 ans.', '~Mère: cancer sein (48 ans), 60 ans');
+same('Sa mère a eu un cancer du sein à 48 ans, récidive à 2 cm de la première tumeur.', '~Mère: cancer sein (48 ans)');
+same('Sa mère a eu une récidive à 55 ans d\'un cancer du sein.', '~Mère: cancer sein (55 ans)');       // the only age said: as before
+same('Sa mère est décédée de métastases à 55 ans d\'un cancer du sein.', '~Mère: cancer sein (55 ans), décédé(e) (55 ans)');
+same('Her mother had breast cancer at 48, recurrence at 55.', '~Mère: cancer sein (48 ans), recurrence at 55');
+unit('a relapse written after a cancer and its age, in every text of the corpus: nothing else changes', () => {
+  const dir = path.join(__dirname, 'free-text-corpus'), wrong = [];
+  const read = (t) => { const p = plan(t); return p.lines.map(l => l.name + ': ' + l.details.filter(d => !/^récidive à \d+ ans$/.test(d)).join(', ')).concat(p.unhandled.map(u => u.reason)).join('\n'); };
+  let n = 0;
+  for (const f of fs.readdirSync(dir)) {
+    if (!/^\d+-.*\.txt$/.test(f) || /expected/.test(f)) continue;
+    const t = fs.readFileSync(path.join(dir, f), 'utf8');
+    // (not in a list of people or of ages after one cancer: "chez son père à 52 ans et chez sa GMP à 81 ans", "à 62 ans et 79 ans")
+    for (const m of t.matchAll(/(?:cancer|carcinome|K) (?:du |de la |de l['’])?(?:sein|côlon|ovaire|endomètre|prostate|estomac)[^.;\n()0-9]{0,15} à (\d\d) ans(?=[,.;\n])/g)) {
+      if (/\b(?:chez|père|mère)\b/.test(m[0])) continue;
+      const at = m.index + m[0].length; n++;
+      if (read(t.slice(0, at) + ', récidive à ' + (+m[1] + 3) + ' ans' + t.slice(at)) !== read(t)) wrong.push(f + ': ' + m[0]);
+    }
+  }
+  expect(n > 60 && !wrong.length, ' ' + n + ' read, ' + wrong.length + ' changed: ' + wrong.slice(0, 5).join(' | '));
+});
+// an operation as a participle: done, at that age
+recorded('Sa sœur a été mastectomisée à 45 ans.', 'Sœur', 'Chirurgie : mastectomie à 45 ans.');
+recorded('Sa sœur, mastectomisée des deux côtés à 45 ans, est porteuse d\'une mutation BRCA1.', 'Sœur', 'Chirurgie : mastectomie bilatérale à 45 ans.');
+recorded('Il a une sœur de 48 ans, hystérectomisée à 45 ans pour un cancer de l\'endomètre.', 'Sœur', 'Chirurgie : hystérectomie à 45 ans (traitement).');
+same('Sa mère a été thyroïdectomisée à 45 ans.', '~Mère: thyroïdectomisée à 45 ans');
+same('Sa sœur, non hystérectomisée, 50 ans.', '+Sœur: 50 ans');
+// D83: "son fils" after a relative: that relative's, unless the two ages say it cannot be
+same('Sa fille de 36 ans est BRCA2 négative, son fils de 33 ans n\'a pas été testé.', '+Conjoint(e) / +Fille: BRCA2-, 36 ans / +Fils: 33 ans');
+same('Sa sœur, 40 ans, va bien, sa fille, 35 ans, aussi.', '+Sœur: 40 ans / +Conjoint(e) / +Fille: 35 ans');
+same('Sa sœur de 60 ans a une épilepsie, son fils de 33 ans va bien.', '+Sœur: épilepsie, 60 ans / +Conjoint(e) de Sœur / +Neveu: 33 ans');
+
 // "dMMR", no protein named: in the comment
 same('Son père a eu un cancer du côlon à 50 ans. Tumeur dMMR.', '~Père: cancer colon (50 ans), dMMR');
 same('Son père a eu un cancer du côlon à 50 ans, MMR déficient, et un cancer de la prostate à 60 ans.', '~Père: cancer colon (50 ans), cancer prostate (60 ans), dMMR (cancer colon)');

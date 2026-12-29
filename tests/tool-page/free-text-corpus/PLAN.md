@@ -206,6 +206,8 @@ Les attendus du corpus suivent ces règles.
 - **D79. Recherche demandée, en cours, non faite, non interprétable** : aucun résultat, rien n'est écrit. 29/12/2026, à confirmer.
 - **D80. Polypes comptés** (« une trentaine de polypes adénomateux », « >100 colonic adenomas ») : la maladie « polypes », et ces mots tels quels dans le champ Polypes. Un seul polype : la maladie seule. Polypes du nez, de l'utérus, de la vésicule : pas de nombre. 29/12/2026, à confirmer.
 - **D81. « dMMR », « MMR déficient », sans protéine nommée** : en commentaire, « dMMR », avec le cancer si la personne en a plusieurs. Si une protéine perdue est connue : elle seule. 29/12/2026, confirmé.
+- **D82. Récidive, rechute, métastases avec un âge ou une date** (« récidive à 55 ans », « métastases osseuses en 2015 », « recurrence at 55 ») : en commentaire, tel quel. Jamais l'âge actuel, ni l'âge d'une maladie ; l'âge au diagnostic reste celui du premier cancer. « Sans récidive à 5 ans » : rien. Si c'est le seul âge dit (« une récidive à 55 ans d'un cancer du sein ») : l'âge du cancer, comme avant. 29/12/2026, à confirmer.
+- **D83. « Sa fille de 36 ans…, son fils de 33 ans… »** : « son fils », dans la même phrase, est l'enfant de la personne citée juste avant, sauf si leurs âges le rendent impossible (moins de 12 ans d'écart) : c'est alors celui du cas index. Sans âge, rien ne change. 29/12/2026, à confirmer.
 - **D5. Facteurs de risque** (« fumeur », « (tabac) ») : pas encore décidé ; aucun attendu ne les compte.
 
 ## 8. Passages
@@ -850,3 +852,17 @@ Un résultat écrit entre le cancer et son âge (« cancer du côlon MSI à 50 a
 Vérifié en ajoutant un résultat avant l'âge partout où un texte du corpus ou des tests s'y prête (1 259 ajouts) : 1 030 changeaient le reste de la lecture dans `33961aa`, 526 avant D77 (`46ba112`), 8 maintenant (parenthèses dans des parenthèses, deux virgules de suite). Ce test est dans `free_text.js`.
 
 Non-régression : 6 326 lectures comparées à `33961aa`, seules changent les phrases des nouveaux tests.
+
+### 29/12/2026 : D82, D83 et chirurgies au participe (textes 365 et 366), avant la 0.7.0
+
+Trois erreurs non signalées, déjà présentes en 0.6.0, trouvées avec douze courriers inventés :
+
+1. **Âge actuel faux** : « cancer du sein à 48 ans, récidive à 55 ans » donnait 55 ans à la personne, et cet âge partait dans le fichier CanRisk. De même « métastases à 55 ans », « sans récidive à 5 ans » (une mère de 5 ans).
+2. **Chirurgie perdue, son âge pris pour l'âge actuel** : « mastectomisée à 45 ans ». « Mastectomisée », « hystérectomisée », « ovariectomisée »… vont dans les chirurgies ; « thyroïdectomisée à 45 ans » en commentaire.
+3. **Personne mal placée** : « Sa fille de 36 ans est BRCA2 négative, son fils de 33 ans… » donnait un petit-fils de 33 ans (D83).
+
+Vérifié en ajoutant « , récidive à N ans » après chaque cancer du corpus suivi de son âge (127 ajouts) : 85 changeaient le reste de la lecture avant, 3 maintenant (une liste de personnes ou d'âges après un seul cancer : « chez son père à 52 ans et chez sa GMP à 81 ans »). Ce test est dans `free_text.js`.
+
+Non-régression : 9 844 lectures (textes, lignes, phrases et chaînes des tests) comparées à `3aba0ac` : aucune ne change.
+
+Reste : « Sa fille va bien, son fils est épileptique », sans âges, donne un petit-fils ; « Sa mère a eu un cancer du sein à 48 ans. Décédée à 57 ans. » perd le décès sans le signaler ; « d'un accident » est écrit comme une maladie.
