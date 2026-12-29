@@ -70,6 +70,13 @@ async function figure(page, name, area, marks, first = 1, pad = 14, padY = pad) 
       const r = g.querySelector('path, rect, circle').getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2];
     });
     await page.mouse.click(at[0], at[1]); await wait(900);
+    await page.evaluate(() => {                                       // the menu inside the drawing, and still there in a picture of the whole page
+      const m = document.querySelector('#node_menu'), r = m.getBoundingClientRect(), low = document.querySelector('#pedigree_area').getBoundingClientRect().bottom - 12;
+      const top = Math.min(r.top, low - r.height) + scrollY, left = r.left + scrollX;
+      NodeMenu.reposition = () => {};
+      document.body.appendChild(m);
+      for (const [k, v] of [['position', 'absolute'], ['top', top + 'px'], ['left', left + 'px'], ['bottom', 'auto'], ['right', 'auto'], ['transform', 'none'], ['animation', 'none'], ['transition', 'none'], ['opacity', '1']]) m.style.setProperty(k, v, 'important');
+    });
     await figure(page, short + '-4-pedigree', ['#pedigree_area', '#pedigreeButtons'], [['#pedigrees .fa-undo', 'before'], ['#node_menu', 'top'], ['#node_properties', 'top']]);
     await page.keyboard.press('Escape'); await wait(200);
 

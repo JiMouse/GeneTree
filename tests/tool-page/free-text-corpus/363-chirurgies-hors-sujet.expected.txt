@@ -1,0 +1,8 @@
+~Index: GIRAUD Paule, appendicectomie (12 ans), cholécystectomie (40 ans), 55 ans
+= Index: 
+~Mère: fibrome, hystérectomie (45 ans), 80 ans
+= Mère: Chirurgie : hystérectomie à 45 ans.
+~Père: cancer prostate, prostatectomie (66 ans)|prostatectomie|
+= Père: 
++Sœur: ablation des deux ovaires (48 ans), 50 ans
+= Sœur: Chirurgie : ovariectomie bilatérale à 48 ans.

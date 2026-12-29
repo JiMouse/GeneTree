@@ -24,7 +24,7 @@ Chaque cas comprend deux fichiers :
 - `NN-nom.txt` : le texte, tel qu'on le collerait ;
 - `NN-nom.expected.txt` : ce qu'un clinicien attend, une ligne par personne, au format de l'aperçu de l'outil.
 
-Le format des attendus est décrit en tête de `run.js` : `+` pour un nouvel apparenté, `~` pour une personne modifiée, `a|b` quand les deux valeurs sont acceptées, `?` pour une ligne facultative, `! … [raison]` pour un passage que l'outil doit signaler. Le score compte les personnes trouvées, les détails justes, les personnes en trop et les passages signalés.
+Le format des attendus est décrit en tête de `run.js` : `+` pour un nouvel apparenté, `~` pour une personne modifiée, `a|b` quand les deux valeurs sont acceptées, `?` pour une ligne facultative, `! … [raison]` pour un passage que l'outil doit signaler, `= Personne: …` (sous la personne) pour les chirurgies, la tumeur et les polypes enregistrés. Le score compte les personnes trouvées, les détails justes, les personnes en trop et les passages signalés.
 
 ```bash
 cd tests/tool-page/free-text-corpus
@@ -199,6 +199,12 @@ Les attendus du corpus suivent ces règles.
 - **D72. Une maladie seule dans une phrase, juste après les premiers mots** (« Petite fille de 3 ans. Syndrome de Williams. ») : au cas index, avant tout apparenté. « Exclu », « possible », « recherche de » : signalé. 28/12/2026, à confirmer.
 - **D73. Décès néonatal** (« en période néonatale », « à la naissance », « à J12 ») : 0 an, et les mots en commentaire, comme D55. 28/12/2026, à confirmer.
 - **D74. Mutation et type nommés** : « porteuse de la mutation F508del » est gardé en entier, sans demander le gène ; « amyotrophie spinale de type 1 », « dystrophie myotonique de type 2 » gardent leur type. 28/12/2026, à confirmer.
+- **D75. Chirurgies** (mastectomie, annexectomie, ovariectomie, salpingectomie, hystérectomie, colectomie, « ablation des deux ovaires », « BSO ») : dans l'onglet Chirurgies, avec le côté, l'âge ou la date, le but s'il est écrit ; plus dans le commentaire. Les autres (appendicectomie, tumorectomie, cholécystectomie…) restent en commentaire. 29/12/2026, à confirmer.
+- **D76. Chirurgie refusée, prévue, proposée, envisagée** : pas une chirurgie faite. En commentaire, avec ce mot (« a refusé une hystérectomie »). « N'a pas eu de mastectomie » : rien. 29/12/2026, à confirmer.
+- **D77. MMR, MSI, BRAF V600E, méthylation de MLH1** : sur le cancer cité juste avant dans la phrase, sinon sur le seul cancer de la personne. Plusieurs cancers et rien ne dit lequel : en commentaire. « pMMR », « IHC MMR normale », « pas de perte d'expression des protéines MMR » : les quatre conservées. « dMMR » ou « MSI-L » seuls, « BRAF muté » sans V600E : rien. 29/12/2026, à confirmer.
+- **D78. Phrase sans sujet** (« L'IHC montre une perte de PMS2. », « Annexectomie en 2020. ») : la personne de la phrase d'avant, sur la même ligne ; le cas index aussi à la ligne suivante. Sinon : signalé pour une tumeur. 29/12/2026, à confirmer.
+- **D79. Recherche demandée, en cours, non faite, non interprétable** : aucun résultat, rien n'est écrit. 29/12/2026, à confirmer.
+- **D80. Polypes comptés** (« une trentaine de polypes adénomateux », « >100 colonic adenomas ») : la maladie « polypes », et ces mots tels quels dans le champ Polypes. Un seul polype : la maladie seule. Polypes du nez, de l'utérus, de la vésicule : pas de nombre. 29/12/2026, à confirmer.
 - **D5. Facteurs de risque** (« fumeur », « (tabac) ») : pas encore décidé ; aucun attendu ne les compte.
 
 ## 8. Passages
@@ -816,3 +822,22 @@ Deux attendus corrigés après la mesure, sans rapport avec les règles : le sex
 Non-régression : 3 043 lectures (textes, lignes, phrases et chaînes des tests) comparées à master ; 10 changent, relues une à une : 7 de majuscule, 3 gagnent un détail.
 
 Reste : « Il a deux enfants de deux unions différentes » donne un seul conjoint ; « Sa mère est décédée d'un cancer, sa sœur aussi » est signalé (D69).
+
+### 29/12/2026 : D75 à D80 (textes 349 à 364)
+
+Dix textes inventés (349 à 358) sur les chirurgies, le MMR / MSI et les polypes, l'attendu écrit avant le premier passage, puis six de contrôle (359 à 364), passés une fois les règles écrites. Une ligne `= Personne: …` de l'attendu donne ce qui est enregistré dans la partie Oncogénétique, dit comme dans l'histoire clinique.
+
+Master `46ba112` : 0/10 texte juste, 76 détails sur 130, aucune personne fausse. Sans le signaler :
+
+1. **Chirurgie non faite écrite comme faite** : « a refusé la mastectomie prophylactique », « souhaite une mastectomie », « declined a prophylactic mastectomy ».
+2. **Résultat de la tumeur lu comme constitutionnel** : « IHC : MLH1 +, PMS2 +, MSH2 -, MSH6 - » donnait MLH1+, PMS2+, MSH2-, MSH6-.
+3. **Perdu** : MSI ou MSS, protéines conservées, BRAF, méthylation, nombre de polypes, chirurgie datée dans une phrase sans sujet, « bilateral », « left », « BSO ».
+4. **Maladie en trop** : « tumeur MSS », « perte de MSH6 », « tumour was MSI-high ».
+
+Contrôle, premier passage : aucune personne fausse, aucun résultat faux ; un âge au diagnostic perdu avant « : perte de… » (364), « non porteuse » sans gène parce que l'IHC en nommait d'autres (364), « une dizaine d'adénomes » écrite comme une maladie (359), un nombre d'adénomes perdu (362) : corrigés. 4/6 justes après correction. Reste 360 et 361, dans `nouveaux/` : « Pte 52 ans, BRCA2+. K sein D 44 ans : … » et « Monsieur X, 50 ans. Cancer du rectum à 49 ans. », signalés comme avant.
+
+Attendus corrigés après la mesure : libellés de l'aperçu (350, 351, 356, 358 : les mots de l'onglet, en français même pour un texte anglais), grands-parents créés pour une tante (349, 354, 355, 364), « BRAF muté » sans V600E (358), âge d'une prostatectomie (363). Attendus complétés, aucun détail retiré : 113, 253, 297 (la mastectomie de la sœur n'était pas lue), et les lignes `=` de 78, 82, 83.
+
+Corpus : 361/361. Non-régression : 6 264 lectures (textes, lignes, phrases et chaînes des tests) comparées à master ; hors des nouveaux textes, 16 changent, relues une à une : 13 gagnent un détail, 3 ne changent que l'ordre. Des phrases d'essai ont aussi servi à corriger les négations (« La mutation BRAF V600E n'a pas été retrouvée », « Il n'a pas été retrouvé de perte d'expression »), gardées dans `free_text.js`. Chaque texte appliqué deux fois n'ajoute ni chirurgie, ni tumeur, ni polype (D4).
+
+Reste : le but « traitement » n'est écrit que si la raison suit la chirurgie ; « cancer du côlon, hémicolectomie à 51 ans » ne donne pas d'âge au cancer ; dMMR sans protéine nommée n'a pas de champ.

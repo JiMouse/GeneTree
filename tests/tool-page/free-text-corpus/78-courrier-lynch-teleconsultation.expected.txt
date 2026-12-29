@@ -2,6 +2,7 @@
 # Le conjoint qui accompagne n'est pas compté ; tératome mature (bénin), tabac (D5) et coloscopies sans polype : rien d'attendu.
 # « adénocarcinome … sur un adénome tubulovilleux » sans organe écrit : cancer du côlon, IHC MMR en commentaire (D18).
 ~Index: RENAUD Céline, né(e) le 27/09/1969 (57 ans), cancer colon (55 ans), perte MLH1/PMS2|perte MLH1/PMS2 (IHC)|perte MLH1 et PMS2
+= Index: Tumeur (cancer colon à 55 ans) : perte de MLH1 et PMS2.
 ~Père: né(e) en 1946, polypes (78 ans)|polypes, cancer prostate (61 ans), hypertension|HTA
 # « suspicion de cancer de la prostate en fin de vie » : certain (D6), au décès
 +Oncle pat: infarctus (73 ans), cancer prostate (73 ans)|cancer prostate, décédé(e) (73 ans)

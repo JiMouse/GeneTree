@@ -121,7 +121,8 @@
 	function inline(p) {
 		var out = surgeries(p).map(surgeryText);
 		tumours(p).filter(known).forEach(function (t) { out.push(L('on_tumour_inline') + tumourText(t)); });
-		if (str(p.polyps_note)) out.push(L('on_polyps_inline') + str(p.polyps_note).replace(/\.$/, ''));
+		// "polypes : une trentaine"; "une trentaine de polypes" says it already
+		if (str(p.polyps_note)) out.push((/polyp|ad[ée]nom/i.test(p.polyps_note) ? '' : L('on_polyps_inline')) + str(p.polyps_note).replace(/\.$/, ''));
 		return out.length ? ' (' + out.join(' ; ') + ')' : '';
 	}
 	// under the symbol, when the menu Affichage asks for it: "annexectomie bilat. : 42", "perte MLH1/PMS2", "MSI"
@@ -224,5 +225,37 @@
 		else if (row[key] === 'Y') row[key] = 'N';
 	}
 
-	return {surgeries: surgeries, tumours: tumours, both: both, render: render, read: read, sentences: sentences, inline: inline, labels: labels};
+	// ---------- from a text (js/text-family.js) ----------
+	// One operation more; false when it is there already: same type and side, at the same age, or one of the two without an age
+	function addSurgery(row, s) {
+		var had = surgeries(row), list = listOf(row.surgeries), near = function (a, b) { return !a || !b || str(a) === str(b); };
+		var same = list.filter(function (x) { return x.type === s.type && near(x.side, s.side) && near(x.age, s.age) && (s.type !== 'colectomy' || near(x.note, s.note)); })[0];
+		if (same) {
+			var more = ['side', 'age', 'aim', 'note'].filter(function (k) { return s[k] && !same[k]; });
+			more.forEach(function (k) { same[k] = s[k]; });
+			if (!more.length) return false;
+		} else {
+			// "both ovaries removed" of a CanRisk file, now with its details
+			if (had.length > list.length && !both([s], 'oophorectomy') && !both([s], 'mastectomy')) list = had.slice();
+			list.push(s);
+			row.surgeries = list;
+		}
+		followAll(row);
+		return true;
+	}
+	function followAll(row) {
+		var list = listOf(row.surgeries);
+		if (both(list, 'oophorectomy')) follow(row, 'ovary2', true);
+		if (both(list, 'mastectomy')) follow(row, 'mast2', true);
+	}
+	// What is known of the tumour of a cancer of the row ({disease, age}): [{k: 'mlh1', v: 'lost'}…] -> the keys that have changed
+	function addTumour(row, cancer, facts) {
+		var list = tumours(row).filter(known), t = list.filter(function (x) { return x.disease === cancer.disease && str(x.age) === str(cancer.age); })[0], set = [];
+		if (!t) { t = {disease: cancer.disease, age: str(cancer.age)}; list.push(t); }
+		facts.forEach(function (x) { if (TESTS[x.k] && TESTS[x.k].indexOf(x.v) >= 0 && t[x.k] !== x.v) { t[x.k] = x.v; set.push(x.k); } });
+		if (set.length) row.tumours = list;
+		return set;
+	}
+
+	return {surgeries: surgeries, tumours: tumours, cancers: cancers, addSurgery: addSurgery, addTumour: addTumour, both: both, render: render, read: read, sentences: sentences, inline: inline, labels: labels};
 });

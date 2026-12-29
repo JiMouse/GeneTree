@@ -1,0 +1,10 @@
+~Index: homme, ROUX Jean, cancer colon (71 ans), perte MLH1/PMS2, BRAF V600E présente, méthylation de MLH1 présente, 72 ans
+= Index: Tumeur (cancer colon à 71 ans) : perte de MLH1 et PMS2, BRAF V600E présente, méthylation de MLH1 présente.
+# « BRAF muté » sans V600E, sur un mélanome : rien d'attendu
++Frère: mélanome (60 ans), 70 ans
+= Frère: 
+# deux cancers : on ne devine pas lequel est MSI, en commentaire
++Sœur: cancer estomac (58 ans), cancer colon (62 ans), MSI
+= Sœur: 
++Fils: cancer colon (40 ans), quatre protéines MMR conservées
+= Fils: Tumeur (cancer colon à 40 ans) : quatre protéines MMR conservées.

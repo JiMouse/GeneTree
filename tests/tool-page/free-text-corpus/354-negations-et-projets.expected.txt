@@ -1,0 +1,9 @@
+# un projet n'est pas une chirurgie faite
+~Index: CARON Inès, BRCA2+, souhaite une mastectomie prophylactique|mastectomie prophylactique souhaitée, annexectomie prévue|annexectomie est prévue à 45 ans|annexectomie prévue à 45 ans, 41 ans
+= Index: 
+~Mère: cancer sein (50 ans), tumorectomie, 68 ans
+= Mère: 
+?+Grand-Père mat
+?+Grand-Mère mat
++Tante mat: ovariectomie droite (30 ans)|ovariectomie droite pour kyste (30 ans)
+= Tante mat: Chirurgie : ovariectomie droite à 30 ans.|Chirurgie : ovariectomie droite à 30 ans (pour kyste).

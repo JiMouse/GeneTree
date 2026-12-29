@@ -1,0 +1,8 @@
+~Index: Doyle Hannah, BRCA2+, risk-reducing bilateral mastectomy (38), BSO (42), 44 ans
+= Index: Chirurgie : mastectomie bilatérale à 38 ans (réduction de risque) ; annexectomie bilatérale à 42 ans.
+~Mère: cancer sein (49 ans), left mastectomy (49), 70 ans
+= Mère: Chirurgie : mastectomie gauche à 49 ans.
+?+Grand-Père mat
+?+Grand-Mère mat
++Tante mat: declined a prophylactic mastectomy|prophylactic mastectomy declined
+= Tante mat: 

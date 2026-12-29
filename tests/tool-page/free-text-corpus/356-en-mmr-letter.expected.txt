@@ -1,0 +1,6 @@
+~Index: homme, Price Owen, cancer colon (54 ans), perte MLH1/PMS2, MSH2 et MSH6 conservées, MSI, BRAF V600E absente, méthylation de MLH1 absente, 55 ans
+= Index: Tumeur (cancer colon à 54 ans) : perte de MLH1 et PMS2, MSH2 et MSH6 conservées, MSI, BRAF V600E absente, méthylation de MLH1 absente.
++Sœur: cancer utérus (50 ans)|cancer endomètre (50 ans), quatre protéines MMR conservées
+= Sœur: Tumeur (cancer utérus à 50 ans) : quatre protéines MMR conservées.
+~Père: polypes, about 20 colonic polyps
+= Père: Polypes : about 20 colonic polyps.

@@ -1,0 +1,4 @@
+~Index: homme, PERROT Alain, cancer colon (57 ans), perte MLH1/PMS2, MSH2 et MSH6 conservées, MSI, BRAF V600E absente, méthylation de MLH1 absente, 58 ans
+= Index: Tumeur (cancer colon à 57 ans) : perte de MLH1 et PMS2, MSH2 et MSH6 conservées, MSI, BRAF V600E absente, méthylation de MLH1 absente.
+~Père: cancer colon (49 ans), MSS
+= Père: Tumeur (cancer colon à 49 ans) : MSS.

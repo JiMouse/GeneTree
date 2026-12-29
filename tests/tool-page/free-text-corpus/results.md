@@ -1,6 +1,6 @@
 # Résultats du corpus texte libre
 
-`js/text-family.js` du 2026-12-28. 347/347 textes justes · personnes 2530/2530 (100 %) · détails 3178/3178 (100 %) · en trop 0 · signalés 97/97.
+`js/text-family.js` du 2026-12-29. 361/361 textes justes · personnes 2576/2576 (100 %) · détails 3377/3377 (100 %) · en trop 0 · signalés 97/97.
 
 | Texte | | Personnes | Détails | En trop | Signalés |
 |---|---|---|---|---|---|
@@ -28,7 +28,7 @@
 | 110-en-medullary-thyroid | OK | 6/6 | 9/9 | 0 |  |
 | 111-en-phone-pancreas | OK | 8/8 | 12/12 | 0 |  |
 | 112-en-diffuse-gastric | OK | 8/8 | 14/14 | 0 |  |
-| 113-en-pdf-polyposis | OK | 7/7 | 15/15 | 0 |  |
+| 113-en-pdf-polyposis | OK | 7/7 | 19/19 | 0 |  |
 | 114-en-renal-half-brother | OK | 7/7 | 8/8 | 0 |  |
 | 115-en-phone-li-fraumeni | OK | 5/5 | 8/8 | 0 | 2/2 |
 | 116-en-prostate-brothers | OK | 9/9 | 12/12 | 0 |  |
@@ -182,7 +182,7 @@
 | 250-en-typo-letter | OK | 6/6 | 7/7 | 0 |  |
 | 251-en-cousins-first | OK | 7/7 | 5/5 | 0 |  |
 | 252-en-retina-letter | OK | 5/5 | 8/8 | 0 | 1/1 |
-| 253-en-colon-us | OK | 7/7 | 9/9 | 0 |  |
+| 253-en-colon-us | OK | 7/7 | 11/11 | 0 |  |
 | 255-en-reassuring | OK | 6/6 | 5/5 | 0 | 1/1 |
 | 256-cr-depression-mort-du-frere | OK | 4/4 | 8/8 | 0 |  |
 | 257-cr-maladie-chez-liste | OK | 8/8 | 7/7 | 0 |  |
@@ -229,7 +229,7 @@
 | 294-en-pmc3-hocm-list | OK | 6/6 | 5/5 | 0 |  |
 | 295-en-pmc3-retinoblastoma | OK | 5/5 | 8/8 | 0 |  |
 | 296-en-pmc3-myotonic-anticipation | OK | 4/4 | 5/5 | 0 | 1/1 |
-| 297-oncogenetique-pere-de-et-deux-seins | OK | 15/15 | 24/24 | 0 |  |
+| 297-oncogenetique-pere-de-et-deux-seins | OK | 15/15 | 26/26 | 0 |  |
 | 298-fratrie-de-qui-porteuse-recepteurs | OK | 8/8 | 13/13 | 0 | 2/2 |
 | 299-tante-et-sa-fille | OK | 18/18 | 19/19 | 0 |  |
 | 30-petits-enfants-ambigu | OK | 4/4 | 0/0 | 0 | 1/1 |
@@ -286,8 +286,22 @@
 | 346-diagnostic-sans-sujet | OK | 2/2 | 3/3 | 0 |  |
 | 347-dialyse-entre-parentheses | OK | 6/6 | 8/8 | 0 |  |
 | 348-aussi-sans-maladie | OK | 4/4 | 3/3 | 0 |  |
+| 349-chirurgies-reduction-de-risque | OK | 4/4 | 12/12 | 0 |  |
 | 35-maladies-rares | OK | 3/3 | 4/4 | 0 |  |
+| 350-ihc-mmr-courrier | OK | 2/2 | 13/13 | 0 |  |
+| 351-ihc-signes-telegraphique | OK | 4/4 | 12/12 | 0 |  |
+| 352-polypes-nombre | OK | 4/4 | 16/16 | 0 |  |
+| 353-deux-cancers-une-tumeur-testee | OK | 2/2 | 10/10 | 0 |  |
+| 354-negations-et-projets | OK | 3/3 | 12/12 | 0 |  |
+| 355-en-risk-reducing-surgery | OK | 3/3 | 12/12 | 0 |  |
+| 356-en-mmr-letter | OK | 3/3 | 16/16 | 0 |  |
+| 357-dates-de-chirurgie | OK | 1/1 | 9/9 | 0 |  |
+| 358-mmr-non-interpretable-et-braf | OK | 4/4 | 18/18 | 0 |  |
+| 359-lettre-lynch-soeur | OK | 3/3 | 15/15 | 0 |  |
 | 36-annees-seules | OK | 2/2 | 4/4 | 0 |  |
+| 362-en-family-surgery | OK | 4/4 | 14/14 | 0 |  |
+| 363-chirurgies-hors-sujet | OK | 4/4 | 15/15 | 0 |  |
+| 364-ihc-germinal-et-tumoral | OK | 5/5 | 14/14 | 0 |  |
 | 37-grande-famille | OK | 23/23 | 18/18 | 0 |  |
 | 38-pronoms-groupes | OK | 6/6 | 2/2 | 0 |  |
 | 39-tableau-copie-dpi | OK | 6/6 | 3/3 | 0 |  |
@@ -329,12 +343,12 @@
 | 75-extraction-dpi-balises | OK | 11/11 | 19/19 | 0 |  |
 | 76-histoire-mere-et-branche-conjoint | OK | 22/22 | 27/27 | 0 | 4/4 |
 | 77-courrier-sein-trois-cancers | OK | 31/31 | 53/53 | 0 |  |
-| 78-courrier-lynch-teleconsultation | OK | 33/33 | 30/30 | 0 |  |
+| 78-courrier-lynch-teleconsultation | OK | 33/33 | 31/31 | 0 |  |
 | 79-entete-de-formulaire | OK | 5/5 | 8/8 | 0 |  |
 | 80-atcd-cousine-sans-branche | OK | 4/4 | 5/5 | 0 | 2/2 |
 | 81-atcd-cousine-maternelle | OK | 8/8 | 10/10 | 0 |  |
-| 82-courrier-colle-sans-retours | OK | 21/21 | 25/25 | 0 |  |
-| 83-courrier-colle-entete-court | OK | 15/15 | 24/24 | 0 |  |
+| 82-courrier-colle-sans-retours | OK | 21/21 | 26/26 | 0 |  |
+| 83-courrier-colle-entete-court | OK | 15/15 | 25/25 | 0 |  |
 | 84-courrier-colle-mots-accoles | OK | 13/13 | 30/30 | 0 |  |
 | 85-courrier-word-pere-des-enfants | OK | 13/13 | 29/29 | 0 |  |
 | 86-courrier-colle-tirets-parentheses | OK | 26/26 | 37/37 | 0 |  |

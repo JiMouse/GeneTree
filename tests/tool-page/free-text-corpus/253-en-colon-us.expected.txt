@@ -1,4 +1,5 @@
-~Index: cancer colon (38 ans), 39 ans
+~Index: cancer colon (38 ans), MSI, 39 ans
+= Index: Tumeur (cancer colon à 38 ans) : MSI.
 ~Père: cancer colon (50 ans), 68 ans
 +Grand-Père pat: cancer colon|cancer colon (50 ans), décédé(e) (50 ans)
 +Grand-Mère pat

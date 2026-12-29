@@ -1,0 +1,10 @@
+~Index: BERTIN Lucie, né(e) le 14/02/1984 (42 ans), BRCA1+, mastectomie bilatérale prophylactique (36 ans), annexectomie bilatérale (40 ans)
+= Index: Chirurgie : mastectomie bilatérale à 36 ans (réduction de risque) ; annexectomie bilatérale à 40 ans (réduction de risque).
+~Mère: cancer ovaire (52 ans)
++Sœur: salpingectomie bilatérale (41 ans), 45 ans
+= Sœur: Chirurgie : salpingectomie bilatérale à 41 ans.
+# une chirurgie refusée n'est pas une chirurgie faite : en commentaire, ou rien
+?+Grand-Père mat
+?+Grand-Mère mat
++Tante mat: a refusé la mastectomie prophylactique|mastectomie prophylactique refusée|refus de mastectomie prophylactique
+= Tante mat: 
