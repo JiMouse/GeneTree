@@ -1132,6 +1132,40 @@ same('Son frère, 42 ans, a eu une dizaine d\'adénomes coliques. Son père a eu
 same('Her brother 48 polyps',
   '+Frère: polypes, 48 ans');
 
+// a result between the cancer and its age: the cancer, its age and the rest stay as they were
+same('Son père a eu un cancer du côlon MSI à 50 ans.', '~Père: cancer colon (50 ans), MSI');
+same('Son père a eu un cancer du côlon avec perte de MSH6 à 50 ans, décédé à 60 ans.', '~Père: cancer colon (50 ans), perte MSH6, décédé(e) (60 ans)');
+same('Mme X, 60 ans, a eu un adénocarcinome colique MSI, BRAF V600E muté, à 55 ans.', '~Index: cancer colon (55 ans), MSI, BRAF V600E présente, 60 ans');
+same('Her father had colon cancer, MSI-H, at 50.', '~Père: cancer colon (50 ans), MSI');
+unit('a result of the tumour written before the age, in every text of the corpus: nothing else changes', () => {
+  const dir = path.join(__dirname, 'free-text-corpus'), wrong = [];
+  const added = /^(?:MSI|MSS|dMMR.*|quatre protéines.*)$/;
+  const read = (t) => { const p = plan(t); return p.lines.map(l => l.name + ': ' + l.details.filter(d => !added.test(d)).join(', ')).concat(p.unhandled.map(u => u.reason)).join('\n'); };
+  let n = 0;
+  for (const f of fs.readdirSync(dir)) {
+    if (!/^\d+-.*\.txt$/.test(f) || /expected/.test(f)) continue;
+    const t = fs.readFileSync(path.join(dir, f), 'utf8');
+    if (/\b(?:MSI|MSS|p?d?MMR|MLH1|MSH[26]|PMS2)\b|microsat/i.test(t)) continue;
+    for (const [re, results] of [[/(?:cancer|carcinome|K) (?:du |de la |de l['’])?(?:sein|côlon|ovaire|endomètre|prostate|estomac)(?=,? (?:à|vers) \d+)/g, [' MSI', ' pMMR', ' dMMR']],
+                                 [/(?:breast|ovarian|colon|bowel|endometrial) cancer(?= at \d+)/g, [' (MSI-H)', ' MSS']]])
+      for (const m of t.matchAll(re)) for (const r of results) {
+        const at = m.index + m[0].length; n++;
+        if (read(t.slice(0, at) + r + t.slice(at)) !== read(t)) wrong.push(f + ': …' + t.slice(m.index, at) + r);
+      }
+  }
+  expect(n > 300 && !wrong.length, ' ' + n + ' read, ' + wrong.length + ' changed: ' + wrong.slice(0, 5).join(' | '));
+});
+// "dMMR", no protein named: in the comment
+same('Son père a eu un cancer du côlon à 50 ans. Tumeur dMMR.', '~Père: cancer colon (50 ans), dMMR');
+same('Son père a eu un cancer du côlon à 50 ans, MMR déficient, et un cancer de la prostate à 60 ans.', '~Père: cancer colon (50 ans), cancer prostate (60 ans), dMMR (cancer colon)');
+same('Son père a eu un cancer du côlon à 50 ans, dMMR. L\'IHC montre une perte de MSH2 et MSH6.', '~Père: cancer colon (50 ans), perte MSH2/MSH6');
+same('Son père a eu un cancer du côlon à 50 ans. Recherche de dMMR en cours.', '~Père: cancer colon (50 ans)');
+same('Mr Doe, 50, had colon cancer at 48. The tumor was mismatch repair deficient (dMMR).', '~Index: homme, cancer colon (48 ans), dMMR, 50 ans');
+unit('"dMMR": in the comment, once when the text is applied twice', () => {
+  const t = 'Son père a eu un cancer du côlon à 50 ans, dMMR.', a = plan(t), b = plan(t, fr, a.rows);
+  expect(row(a, 'Père').comment === 'dMMR' && !row(a, 'Père').tumours && row(b, 'Père').comment === 'dMMR', JSON.stringify([row(a, 'Père'), row(b, 'Père')]));
+});
+
 // the corpus of invented histories (free-text-corpus/, plan in PLAN.md): every text read as a clinician expects
 unit('free-text corpus: every text read as expected (free-text-corpus/run.js)', () => {
   const bad = require('./free-text-corpus/run.js').all().filter(c => !c.result.pass).map(c => c.name);
