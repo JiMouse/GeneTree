@@ -541,8 +541,15 @@
 			var list_in = function (name, values, prefix) { return "<select class='nm-input nm-gene-field' data-field='" + name + "'><option value=''>" + esc(lang.ed_none) + "</option>" + choices(values, prefix, x[name]) + "</select>"; };
 			return "<div class='nm-gene-details'>" + field('variant', lang.gt_variant, text_in('variant', 120, 'c.…')) +
 			       "<div class='nm-grid2'>" + field('acmg', lang.gt_acmg, list_in('acmg', [5, 4, 3, 2, 1], 'gt_acmg_')) + field('method', lang.gt_method, list_in('method', gtTests.METHODS, 'gt_method_')) +
+			       (x.method === 'panel' ? "</div>" + field('panel', lang.gt_panel, panelInput('nm-gene-field', x.panel)) + "<div class='nm-grid2'>" : '') +
 			       field('year', lang.gt_year, text_in('year', 4, '')) + field('repeats', lang.gt_repeats_label, text_in('repeats', 20, '17/42')) + "</div></div>";
 		}
+		// which panel, and where: "sein-ovaire, Nancy"; those already typed in the family are offered
+		function panelInput(cls, value, label) {
+			return "<input type='text' class='nm-input nm-own " + cls + "' data-field='panel' list='id_panel_list' maxlength='80' autocomplete='off' placeholder='" + esc(label ? lang.gt_panel_hint : '') + "'" +
+			       (label ? " aria-label='" + esc(label + ' : ' + lang.gt_panel) + "'" : '') + " value='" + esc(value) + "'>";
+		}
+		h += "<datalist id='id_panel_list'>" + gtTests.panels(people).map(function (v) { return "<option value='" + esc(v) + "'></option>"; }).join('') + "</datalist>";
 		h += "<div class='nm-section'>" + esc(lang.ed_gene_tests) + "</div><div class='nm-genes'>";
 		tests.forEach(function (t) {
 			var opt = function (v, label, cur) { return "<option value='" + v + "'" + (cur === v ? " selected" : "") + ">" + esc(label) + "</option>"; };
@@ -569,7 +576,8 @@
 			     "<select class='nm-input nm-analysis-field' data-field='result' aria-label='" + esc(name + ' : ' + lang.ed_gene_result) + "'><option value='-'>" + esc(lang.ed_gene_result_unknown) + "</option>" +
 			     choices(['P', 'V', 'N', 'W'], 'gt_analysis_', gtTests.result(a)) + "</select>" +
 			     "<button type='button' class='gt-icon-btn nm-analysis-del nm-gene-del' title='" + esc(lang.ed_dx_remove + ' : ' + name) + "' aria-label='" + esc(lang.ed_dx_remove + ' : ' + name) + "'><i class='fa fa-times' aria-hidden='true'></i></button>" +
-			     "<input type='text' class='nm-input nm-own nm-analysis-field nm-analysis-note' data-field='note' maxlength='200' placeholder='" + esc(lang.gt_note) + "' aria-label='" + esc(name + ' : ' + lang.gt_note) + "' value='" + esc(a.note) + "'></div>";
+			     (a.method === 'panel' ? panelInput('nm-analysis-field nm-analysis-note', a.panel, name) : '') +
+			     "<input type='text' class='nm-input nm-own nm-analysis-field nm-analysis-note' data-field='note' maxlength='200' placeholder='" + esc(/^(cma|karyotype)$/.test(a.method) ? lang.gt_note : lang.gt_note_plain) + "' aria-label='" + esc(name + ' : ' + lang.gt_note) + "' value='" + esc(a.note) + "'></div>";
 		});
 		h += "<select class='nm-input' id='id_analysis_new' aria-label='" + esc(lang.gt_analysis_new) + "'><option value=''>" + esc(lang.gt_analysis_new) + "</option>" + choices(gtTests.ANALYSES, 'gt_method_') + "</select>" +
 		     "<div class='nm-warn' id='id_gene_warn' role='status' style='display:none'></div></div>";
@@ -577,7 +585,7 @@
 		$.merge(exclude, switches);
 		$.merge(exclude, MARKS);
 		$.merge(exclude, CHOICES);
-		$.merge(exclude, ['divorced', 'consanguineous', 'Labels']);
+		$.merge(exclude, ['divorced', 'consanguineous', 'Labels', 'Position']);		// (Labels, Position: what was moved by hand on the drawing)
 
 		// other details (those of a file, without a field above). Not the fields of the CanRisk form, shown there in words
 		// rather than as codes, nor the Option column, which only the table uses: their values are kept (personForm.read)

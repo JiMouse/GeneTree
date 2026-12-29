@@ -117,13 +117,14 @@ const url = process.argv[2] || 'http://localhost:8000/GeneTree/tool.html';
     await page.evaluate(() => { hot.selectCell(2, 0); $('#cancerList').dialog('close'); $('#supp_edit_info').click(); }); await page.waitForTimeout(400);
     assert.deepStrictEqual([await tabs(page), await boxTitle(page)], [['Facteurs de risque', 'Gènes', 'Anatomopathologie', 'Chirurgies', 'Neurodéveloppement'], 'Mère']);
   });
-  await test('8. "Autres informations": neither the CanRisk fields nor Option, all kept when the editor saves; the rest of a file still there', 'fr', async page => {
-    const kept = { menarche: '12', mdensity: 'b', oc_use: 'F:7', mht_use: 'C', mht_use_yrs: 3, mht_use_type: 'Unknown', alcohol: 10, tl: 'Y', ovary2: 'Y', er_bc_pathology: 'P', Option: 'Adopté' };
+  await test('8. "Autres informations": neither the CanRisk fields, nor Option, nor the position on the drawing, all kept when the editor saves; the rest of a file still there', 'fr', async page => {
+    const kept = { menarche: '12', mdensity: 'b', oc_use: 'F:7', mht_use: 'C', mht_use_yrs: 3, mht_use_type: 'Unknown', alcohol: 10, tl: 'Y', ovary2: 'Y', er_bc_pathology: 'P', Option: 'Adopté', Position: '0.5,0' };
     await page.evaluate(k => { const r = hot.getSourceData().map(x => Object.assign({}, x)); Object.assign(r[2], k, { ashkenazi: '1' }); hot.loadData(r); tableTreeSync.toTree(); }, kept);
     await page.waitForTimeout(500); await click(page, '3');
     const names = await page.$$eval('#person_details [name]', l => l.map(e => e.name));
     for (const k of Object.keys(kept)) assert.ok(!names.includes(k), k);
     assert.ok(names.includes('ashkenazi'));
+    assert.ok(!names.includes('Position') && !/Position/.test(await page.textContent('#person_details')), 'Position');
     await page.fill('#id_age', '60'); await page.press('#id_age', 'Tab'); await page.waitForTimeout(400);
     const r = await row(page, '3');
     assert.strictEqual(String(r.Age), '60');
@@ -161,6 +162,34 @@ const url = process.argv[2] || 'http://localhost:8000/GeneTree/tool.html';
     const at = sections.indexOf('Tests génétiques');
     assert.ok(at > 0, sections.join()); assert.strictEqual(sections[at - 1], await page.evaluate(() => lang.ed_measures));
   });
+  // the labels beside their fields, the box and its buttons in the window, whatever the tab
+  const layout = page => page.evaluate(() => {
+    const box = $('.gt-info-dialog')[0].getBoundingClientRect(), bad = [];
+    if (box.left < 0 || box.right > innerWidth || box.top < 0 || box.bottom > innerHeight) bad.push('box ' + [box.left, box.top, box.right, box.bottom].map(Math.round));
+    document.querySelectorAll('#info .row-std').forEach(r => {
+      const label = r.querySelector('label'), field = r.querySelector('select, input');
+      if (!label || !field || !field.offsetParent) return;
+      const l = label.getBoundingClientRect(), f = field.getBoundingClientRect();
+      if (l.right > f.left || Math.abs((l.top + l.bottom) / 2 - (f.top + f.bottom) / 2) > 3 || f.right > box.right || f.width < 48) bad.push(field.id);
+    });
+    document.querySelectorAll('#info input, #info select, #info button').forEach(e => { const r = e.getBoundingClientRect(); if (e.offsetParent && (r.left < box.left || r.right > box.right)) bad.push('out: ' + (e.id || e.className)); });
+    return bad;
+  });
+  for (const [width, height] of [[360, 640], [411, 715], [820, 1100], [1100, 800], [1400, 1000]])
+    await test(`12. ${width} px wide: each label beside its field, nothing out of the window`, 'fr', async page => {
+      await page.setViewportSize({ width, height });
+      await page.evaluate(() => { const r = hot.getSourceData().map(x => Object.assign({}, x)); Object.assign(r[2], { surgeries: [{ type: 'mastectomy', side: 'B' }], cancer_colon_diagnosis_age: '45' }); hot.loadData(r); tableTreeSync.toTree(); });
+      await page.waitForTimeout(400); await click(page, '3'); await open(page, 'canrisk');
+      for (const t of ['canrisk', 'gene_test', 'bc_pathology', 'surgery']) { await tab(page, t); assert.deepStrictEqual(await layout(page), [], t); }
+      await tab(page, 'canrisk');
+      for (const list of ['#oc_use', '#mht_use', '#alcohol']) {
+        await page.selectOption(list, 'Y'); await page.waitForTimeout(200);
+        const [box, cut] = await page.evaluate(() => { const d = $('.ui-dialog:visible').last(), r = d[0].getBoundingClientRect(), c = d.find('.ui-dialog-content')[0];
+          return [r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight, c.scrollHeight - c.clientHeight]; });
+        assert.ok(box && cut <= 1, list + ' ' + box + ' ' + cut);
+        await page.evaluate(() => $('.ui-dialog:visible').last().find('.ui-dialog-buttonset button').last().trigger('click'));
+      }
+    });
 
   await browser.close();
   console.log(`\n${pass} passed, ${fail} failed`);

@@ -8,13 +8,32 @@ $(document).ready(function(){
 	// wide box (2 columns of fields) when the screen allows it, so the dialog fits without scrolling
 	function dialogSize() {
 		var w = $(window).width(), h = $(window).height();
-		var wide = w >= 760;
+		var wide = w >= 768;
 		return {
 			wide: wide,
-			width: wide ? Math.min(860, w - 40) : Math.min(480, w - 30),
-			maxHeight: Math.max(400, h - 40)
+			width: wide ? Math.min(860, w - 40) : Math.min(480, w - 16),
+			maxHeight: wide ? Math.max(400, h - 40) : h - 16
 		};
 	}
+	// beside the editor of the person when the window has the room for both; else over it. On a phone, at the top: the next
+	// tab can be higher, and its buttons have to stay in the window
+	function placeBox() {
+		var size = dialogSize(), panel = fromEditor ? $('#node_properties').closest('.ui-dialog') : $();
+		dialog.dialog("widget").toggleClass("gt-info-wide", size.wide).toggleClass("gt-info-tabs-only", fromEditor);
+		dialog.dialog("option", {width: size.width, maxHeight: size.maxHeight});
+		var room = panel.is(':visible') && panel.get(0).getBoundingClientRect().left - size.width - 12 >= 0;
+		dialog.dialog("option", "position", room ? { my: "right-12 top", at: "left top", of: panel, collision: "fit" }
+			: !size.wide ? { my: "center top", at: "center top+8", of: window }
+			: panel.is(':visible') ? { my: "left top", at: "left+8 top+8", of: window }
+			: { my: "center", at: "center", of: window });
+	}
+	// a phone turned on its side (its keyboard changes the height only: the box stays where it is)
+	var windowWidth = $(window).width();
+	$(window).on('resize', function() {
+		if($(window).width() === windowWidth) return;
+		windowWidth = $(window).width();
+		if(dialog && dialog.dialog('isOpen')) placeBox();
+	});
 	width = dialogSize().width;
 	// same look as the person editor of the pedigree (.nm-editor, css/drawing.css)
 	dialog = $( "#supp_info" ).dialog({
@@ -294,15 +313,13 @@ $(document).ready(function(){
 		dialog.dialog({title: boxTitle(name)})
 		dialog.dialog("widget").find('.ui-dialog-buttonset button').first().text(lang.save_btn || 'Sauvegarder')
 			.end().last().text(lang.cancel || 'Annuler');
-		var size = dialogSize();
-		dialog.dialog("widget").toggleClass("gt-info-wide", size.wide).toggleClass("gt-info-tabs-only", fromEditor);
-		dialog.dialog( "option", { width: size.width, maxHeight: size.maxHeight });
+		placeBox();
 		dialog.dialog( "open" );
-		// from the drawing: over it, the editor of the person left in sight when the window is wide enough
-		var panel = fromEditor ? $('#node_properties').closest('.ui-dialog') : $();
-		dialog.dialog( "option", "position", panel.is(':visible') ? { my: "right-12 top", at: "left top", of: panel, collision: "fit" }
-			: { my: "center", at: "center", of: window });
-		if(fromEditor) $('#info > .hideTab:visible').find('input:enabled:visible, select:enabled:visible').first().trigger('focus');
+		placeBox();		// once its height is known
+		$info.scrollTop(0);
+		// on a touch screen, no field is chosen: the keyboard would cover half of the form
+		if(window.matchMedia && matchMedia('(pointer: coarse)').matches) dialog.dialog("widget").trigger('focus');
+		else if(fromEditor) $('#info > .hideTab:visible').find('input:enabled:visible, select:enabled:visible').first().trigger('focus');
 	}
 
 	function updateHot() {
@@ -437,7 +454,10 @@ $(document).ready(function(){
 	function boxButtons(save) {
 		return [{text: 'Sauvegarder', click: save}, {text: 'Annuler', click: function() { $( this ).dialog( "close" ); }}];
 	}
-	function boxInLanguage(box, title) {
+	// width: on a wide screen; never wider or higher than the window
+	function boxInLanguage(box, title, width) {
+		$(box).dialog('option', {width: Math.min(width, $(window).width() - 16), maxHeight: $(window).height() - 16, position: {my: 'center', at: 'center', of: window}})
+			.dialog('widget').find('.ui-dialog-buttonset .ui-button').addClass('custom-btn');
 		$(box).dialog('option', 'title', title).dialog('widget').find('.ui-dialog-buttonset button').first().text(lang.save_btn)
 			.end().last().text(lang.cancel);
 	}
@@ -453,10 +473,8 @@ $(document).ready(function(){
 			"ui-dialog-content": "custom-background",
 			"ui-dialog-buttonpane": "custom-background"
 		},
-		width: ($(window).width() > 400 ? 420 : $(window).width()- 30),
-		height: 470,
 		modal: true,
-		open: function() { boxInLanguage(this, lang.oc_use_title); },
+		open: function() { boxInLanguage(this, lang.oc_use_title, 420); },
 		buttons: boxButtons(function() {
 			let recent = $('input[name="oc_use_2_radio"]:checked').val(), years = $('input[name="OC_yrs_radio"]:checked').val();
 			if($('input[name=oc_usage]:checked').val() === 'No') oc_use = 'N';
@@ -515,10 +533,8 @@ $(document).ready(function(){
 			"ui-dialog-content": "custom-background",
 			"ui-dialog-buttonpane": "custom-background"
 		},
-		width: ($(window).width() > 400 ? 400 : $(window).width()- 30),
-		height: 390,
 		modal: true,
-		open: function() { boxInLanguage(this, lang.alcohol_title); $('#alcohol_div input').val(''); showGrams(); },
+		open: function() { $('#alcohol_div input').val(''); showGrams(); boxInLanguage(this, lang.alcohol_title, 400); },
 		buttons: boxButtons(function() {
 				let grams = alcoholGrams(), before = obj[index]['alcohol'];
 				if(grams !== null) alcohol = obj[index]['alcohol'] = grams;
@@ -556,10 +572,8 @@ $(document).ready(function(){
 			"ui-dialog-content": "custom-background",
 			"ui-dialog-buttonpane": "custom-background"
 		},
-		width: ($(window).width() > 400 ? 600 : $(window).width()- 30),
-		maxHeight: 500,
 		modal: true,
-		open: function() { boxInLanguage(this, lang.mht_use_title); },
+		open: function() { boxInLanguage(this, lang.mht_use_title, 600); },
 		buttons: boxButtons(function() {
 				let recent = $('input[name=mht_use_5]:checked').val(), years = parseFloat($("#mht_use_yrs").val());
 				if(!recent) { $('#mht_use_msg').text(lang.mht_use_5_missing).show(); return; }

@@ -150,6 +150,7 @@ textarea.nm-comment { height: auto; min-height: 30px; resize: vertical; field-si
 .nm-gene { display: flex; align-items: center; gap: 5px; padding: 2px 4px; border-radius: 8px; background: var(--bg-subtle); }
 .nm-gene-name { flex: 1; min-width: 0; font-size: 12px; font-weight: 600; color: var(--text-strong); overflow: hidden; text-overflow: ellipsis; }
 .nm-gene .nm-input { flex: none; width: 92px; height: 26px; padding: 2px 4px; font-size: 12px; }
+.nm-gene .nm-input.nm-gene-type { width: 100px; }
 .nm-gene .nm-gene-del { flex: none; width: 24px; border: 0; background: none; color: var(--text-faint); border-radius: 6px; cursor: pointer; }
 .nm-gene .nm-gene-del:hover, .nm-gene .nm-gene-del:focus-visible { background: var(--bg-red); color: var(--text-red); }
 .nm-genes .nm-dx-add { margin: 2px 0 0; }

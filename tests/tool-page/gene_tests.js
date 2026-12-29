@@ -186,6 +186,33 @@ const family = () => [
     await ctx.close();
   });
 
+  await test('8b. a panel: which one and where, for a gene and for an analysis; offered again, shown in the list, gone with the technique', async () => {
+    const { ctx, page, errors } = await open();
+    await click(page, 'Claire');
+    await page.selectOption('#id_analysis_new', 'exome'); await settle(page);
+    assert.ok(!(await page.$('.nm-analysis [data-field="panel"]')), 'an exome has no panel');
+    await page.click('.nm-analysis-del'); await settle(page);
+    await page.selectOption('#id_analysis_new', 'panel'); await settle(page);
+    const which = '.nm-analysis [data-field="panel"]';
+    await page.fill(which, 'digestif, Nancy <b>'); await page.press(which, 'Tab'); await settle(page);
+    assert.deepStrictEqual((await row(page, 'Claire')).genetic_analyses, [{ method: 'panel', result: '-', pending: true, panel: 'digestif, Nancy <b>' }]);
+    assert.strictEqual(await page.inputValue(which), 'digestif, Nancy <b>');
+    assert.deepStrictEqual(await page.$$eval('#id_panel_list option', l => l.map(o => o.value)), ['digestif, Nancy <b>']);
+    await page.fill('#id_gene_new', 'ATM'); await page.press('#id_gene_new', 'Enter'); await settle(page);
+    const atm = '.nm-gene[data-gene="atm_gene_test"] ';
+    await page.click(atm + '.nm-gene-more'); await settle(page);
+    assert.ok(!(await page.$(atm + '[data-field="panel"]')));
+    await page.selectOption(atm + '[data-field="method"]', 'panel'); await settle(page);
+    await page.fill(atm + '[data-field="panel"]', 'sein-ovaire, Lyon'); await page.press(atm + '[data-field="panel"]', 'Tab'); await settle(page);
+    assert.strictEqual((await row(page, 'Claire')).atm_gene_test.panel, 'sein-ovaire, Lyon');
+    const text = await page.textContent('#gtTestsPanel');
+    assert.ok(text.includes('Panel (digestif, Nancy <b>)') && text.includes('Panel (sein-ovaire, Lyon)'), text);
+    await page.selectOption(atm + '[data-field="method"]', 'sanger'); await settle(page);
+    assert.deepStrictEqual((await row(page, 'Claire')).atm_gene_test, { type: 'S', result: '-', method: 'sanger' });
+    assert.deepStrictEqual(errors, []);
+    await ctx.close();
+  });
+
   await test('9. CanRisk and BOADICEA: a VUS is written as not tested, and said; the positive one is written', async () => {
     const { ctx, page, alerts, errors } = await open(d => {
       d[0].brca2_gene_test = { type: 'S', result: 'V', acmg: 3, variant: 'c.7G>A' }; d[0].brca1_gene_test = { type: 'S', result: 'P', variant: V, acmg: 5 };

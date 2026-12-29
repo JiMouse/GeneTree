@@ -7,9 +7,10 @@
 //    variant: 'c.68_69del' as in the report of the laboratory
 //    acmg:    1 to 5       the class of the variant: the same for everyone who was tested for it
 //    present: true         a benign variant (class 1 or 2) that the person does carry (result 'N')
-//    method, year, repeats ('17/42'), gene (its name when the key cannot hold it: 'NKX2-5')
+//    method, panel ('sein-ovaire, Nancy': which panel, where; only with the method 'panel')
+//    year, repeats ('17/42'), gene (its name when the key cannot hold it: 'NKX2-5')
 //    hom: true}            a homozygous carrier (HOXB13 of a CanRisk file)
-// The tests that are not of one gene are a list, "genetic_analyses": [{method, year, result, pending, note}].
+// The tests that are not of one gene are a list, "genetic_analyses": [{method, panel, year, result, pending, note}].
 // A diagnosis: "<disease>_diagnosis_proof", 'doc' (the report was seen) or 'said' (told by the family).
 //
 // Nothing is interpreted: who carries a variant is listed beside the diseases, without a conclusion.
@@ -99,7 +100,7 @@
 		});
 		return changed;
 	}
-	// One field of a test changed: 'type', 'result' ('W': awaited), 'variant', 'acmg', 'method', 'year', 'repeats'.
+	// One field of a test changed: 'type', 'result' ('W': awaited), 'variant', 'acmg', 'method', 'panel', 'year', 'repeats'.
 	// The result and the class are kept in agreement. -> names of the relatives whose class followed
 	function set(ds, name, key, field, value) {
 		var p = (ds || []).filter(function (q) { return q.name === name; })[0];
@@ -129,10 +130,11 @@
 		} else if (field === 'year') {
 			t.year = isYear(value) ? value : '';
 		} else t[field] = value;
+		if (t.method !== 'panel') delete t.panel;
 		clean(t);
 		return others;
 	}
-	// One field of an analysis: 'result' ('W': awaited), 'year', 'note'
+	// One field of an analysis: 'result' ('W': awaited), 'panel', 'year', 'note'
 	function setAnalysis(p, n, field, value) {
 		var list = analyses(p).map(function (a) { return Object.assign({}, a); }), a = list[n];
 		if (!a) return;
@@ -198,6 +200,16 @@
 		return pos.concat(vus, neg, wait);
 	}
 	function label(p) { var all = labels(p); return all.length ? all.join(', ') : undefined; }
+	// "Panel (sein-ovaire, Nancy)"
+	function methodText(t) { return word('gt_method_', t.method || 'other') + (t.method === 'panel' && t.panel ? ' (' + t.panel + ')' : ''); }
+	// the panels already named in the family, offered for the next one
+	function panels(ds) {
+		var seen = {};
+		(ds || []).forEach(function (p) {
+			list(p).map(function (x) { return x.t; }).concat(analyses(p)).forEach(function (t) { if (t.method === 'panel' && t.panel) seen[t.panel] = true; });
+		});
+		return Object.keys(seen).sort();
+	}
 	// the details of a test on one line: "c.68_69del · classe 5 · Panel · 2024"
 	function details(t, withResult) {
 		var c = classOf(t), out = [];
@@ -205,7 +217,7 @@
 		if (t.variant) out.push(t.variant);
 		if (c) out.push((L().gt_class || 'classe {n}').replace('{n}', c));
 		if (t.repeats) out.push((L().gt_repeats || '{n} répétitions').replace('{n}', t.repeats));
-		if (t.method) out.push(word('gt_method_', t.method));
+		if (t.method) out.push(methodText(t));
 		if (t.year) out.push(t.year);
 		return out.join(' · ');
 	}
@@ -257,7 +269,7 @@
 		(ds || []).forEach(function (p) {
 			if (!p || p.hidden) return;
 			list(p).forEach(function (x) { out.push({name: p.name, key: x.key, gene: x.gene, result: x.result, t: x.t}); });
-			analyses(p).forEach(function (a, n) { out.push({name: p.name, at: n, gene: word('gt_method_', a.method || 'other'), result: result(a), t: a}); });
+			analyses(p).forEach(function (a, n) { out.push({name: p.name, at: n, gene: methodText(a), result: result(a), t: a}); });
 		});
 		var rank = {W: 0, V: 1, P: 2, '-': 3, N: 4};
 		return out.map(function (x, n) { return [rank[x.result], n, x]; }).sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; }).map(function (x) { return x[2]; });
@@ -364,7 +376,7 @@
 		METHODS: METHODS, ANALYSES: ANALYSES, CANCER_GENES: CANCER_GENES,
 		geneOf: geneOf, isTest: isTest, filled: filled, result: result, classOf: classOf, carries: carries, list: list, analyses: analyses,
 		sameVariant: sameVariant, familyVariant: familyVariant, set: set, setClass: setClass, setAnalysis: setAnalysis, add: add,
-		canrisk: canrisk, notForCanrisk: notForCanrisk, labels: labels, label: label, details: details, inStory: inStory,
+		canrisk: canrisk, notForCanrisk: notForCanrisk, labels: labels, label: label, details: details, panels: panels, inStory: inStory,
 		segregation: segregation, all: all, genomic: genomic, show: show
 	};
 });

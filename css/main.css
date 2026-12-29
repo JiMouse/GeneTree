@@ -317,7 +317,7 @@ p.big {
 }
 
 /* folder storage (js/folder-storage.js) */
-#folderPanel { padding: 10px; min-width: 420px; max-width: 520px; }
+#folderPanel { padding: 10px; min-width: min(420px, 100vw - 60px); max-width: min(520px, 100vw - 60px); }
 #folderStatus { font-weight: bold; margin-bottom: 8px; word-break: break-all; }
 #folderPanel .folder-buttons { margin-bottom: 8px; }
 #folderPanel .folder-buttons .btn { margin: 0 4px 4px 0; }
@@ -589,13 +589,52 @@ body.gt-view-draw .gt-pop [data-gt-section="story"] { display: block !important;
 /* wide screens: the CanRisk and pathology fields in two columns, so the box needs no scrolling */
 .gt-info-wide #canrisk, .gt-info-wide #bc_pathology { display: grid; grid-template-columns: 1fr 1fr; column-gap: 24px; }
 .gt-info-wide #canrisk > .row, .gt-info-wide #bc_pathology > .row { margin-left: 0; margin-right: 0; }
-.gt-info-wide #canrisk > .row:last-child { grid-column: 1 / -1; }
 .gt-info-wide #canrisk > .gt-bmi-row { grid-column: 1 / -1; }
 /* height, weight and the BMI computed from them, on one line */
 .gt-bmi-row { display: grid; grid-template-columns: auto 1fr auto 1fr auto 1fr; align-items: center; gap: 4px 8px; padding: 8px 16px 4px; }
 .gt-bmi-row::before, .gt-bmi-row::after { display: none; }
 .gt-bmi-row label { margin: 0; white-space: nowrap; }
 .gt-bmi-row .form-control { text-align: center; min-width: 0; padding: 4px; }
+/* one line per field whatever the width of the window (the columns of Bootstrap follow the window, not the box) */
+.gt-info-dialog #info .row-std:not(.gt-bmi-row) { display: grid; grid-template-columns: 2fr minmax(112px, 1fr); align-items: center; }
+.gt-info-dialog #info .row-std::before, .gt-info-dialog #info .row-std::after { display: none; }
+.gt-info-dialog #info .row-std > div { float: none; width: auto; min-width: 0; min-height: 0; }
+.gt-info-dialog #info .row-std > .field, .gt-info-dialog #info .row-std > .field_label { margin: 0; }
+.gt-info-dialog #info .row-std label { margin: 0; }
+.gt-info-dialog #info .row-std .form-control { width: 100%; }
+.gt-info-dialog #info #gene_test > .row-std { grid-template-columns: 1fr 1fr 1fr; }
+.gt-info-dialog #info #gene_test > .row-std:first-child { grid-template-columns: 1fr 1fr; }
+.gt-info-wide #info .row-std:not(.gt-bmi-row) { margin-bottom: 10px; }
+/* a phone */
+@media (max-width: 399px) {
+  .gt-info-dialog #tablist { display: grid; grid-template-columns: 1fr 1fr; }
+  .gt-info-dialog #tablist::before, .gt-info-dialog #tablist::after { display: none; }
+}
+/* the export buttons on several lines */
+@media (max-width: 991px) { [data-gt-section="table"] .btn.btn-primary, #pedigreeButtons .btn, #pedigreeButtons .btn-group { margin-bottom: 6px; vertical-align: middle; } #pedigreeButtons .btn-group > .btn { margin-bottom: 0; } }
+.gt-info-dialog:not(.gt-info-wide) .ui-dialog-content { padding: 8px 12px 4px; }
+.gt-info-dialog:not(.gt-info-wide) #info .row-std:not(.gt-bmi-row), .gt-info-dialog:not(.gt-info-wide) .gt-bmi-row { margin: 0; padding: 4px 6px; gap: 0 8px; }
+.gt-info-dialog:not(.gt-info-wide) #info .row-std > div { margin: 0; padding: 0; text-align: left; }
+.gt-info-dialog:not(.gt-info-wide) #info #gene_test > .row-std { grid-template-columns: 64px 1fr 1fr; }
+.gt-info-dialog:not(.gt-info-wide) #info #gene_test > .row-std:first-child { grid-template-columns: 1fr 1fr; }
+.gt-info-dialog:not(.gt-info-wide) #bc_pathology { padding: 0 6px; }
+.gt-info-dialog:not(.gt-info-wide) #tumours { padding: 0 0 10px; }
+.gt-info-dialog:not(.gt-info-wide) .row-std .form-control, .gt-info-dialog:not(.gt-info-wide) .on-field .form-control { height: 34px; }
+/* (the identity, when the form is opened from the table) */
+.gt-info-dialog:not(.gt-info-wide):not(.gt-info-tabs-only) fieldset > .row:nth-child(-n+5) { display: grid; grid-template-columns: 110px 1fr auto auto; align-items: center; gap: 0 8px; margin: 0; padding: 4px 6px !important; }
+.gt-info-dialog:not(.gt-info-wide) fieldset > .row:nth-child(-n+5)::before, .gt-info-dialog:not(.gt-info-wide) fieldset > .row:nth-child(-n+5)::after { display: none; }
+.gt-info-dialog:not(.gt-info-wide) fieldset > .row:nth-child(-n+5) > div { float: none; width: auto; min-width: 0; margin: 0; padding: 0; text-align: left; }
+.gt-info-dialog:not(.gt-info-wide) fieldset > .row:nth-child(-n+5) label { margin: 0; }
+.gt-info-dialog:not(.gt-info-wide) fieldset > .row:nth-child(n+2):nth-child(-n+4) > .field { grid-column: 2 / -1; }
+.gt-info-dialog:not(.gt-info-wide) fieldset > .row:nth-child(5) { grid-template-columns: 110px auto auto 1fr !important; gap: 0 16px !important; }
+/* the questions opened by a list (pill, hormone therapy, alcohol), on a phone */
+@media (max-width: 767px) {
+  #alcohol_div .row.text-center { display: grid; grid-template-columns: 90px 1fr; align-items: center; }
+  #alcohol_div .row.text-center::before, #alcohol_div .row.text-center::after { display: none; }
+  #alcohol_div .row.text-center label { margin: 0; }
+  #oc_use_div .row.text-center, #mht_use_div .row.text-center { display: flex; padding-left: 15px; }
+  #oc_use_div .row.text-center > .col-sm-2 { display: none; }
+}
 .gt-field-detail { display: block; width: 100%; padding: 2px 0; border: 0; background: none; color: var(--text-link); font-size: 11px; line-height: 1.3; text-decoration: underline; }
 .gt-field-msg { color: var(--text-error); font-size: 12px; }
 .gt-info-wide fieldset { display: grid; grid-template-columns: 1fr 1fr; column-gap: 24px; }
@@ -652,7 +691,11 @@ body.gt-view-draw .gt-pop [data-gt-section="story"] { display: block !important;
 .on-tumour summary { display: list-item; cursor: pointer; font-weight: 600; color: var(--text-strong); margin-bottom: 6px; }
 .on-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 6px 12px; }
 .on-surgery { display: grid; grid-template-columns: 1.5fr 1.1fr .8fr 1.4fr 1.6fr auto; gap: 8px; align-items: end; margin-bottom: 8px; }
-@media (max-width: 760px) { .on-surgery { grid-template-columns: 1fr 1fr; padding-bottom: 8px; border-bottom: 1px solid var(--line-soft); } }
+@media (max-width: 767px) {
+  .on-surgery { position: relative; grid-template-columns: 1fr 1fr; padding-bottom: 12px; margin-bottom: 12px; border-bottom: 1px solid var(--line-soft); }
+  .on-surgery .on-note { grid-column: 1 / -1; padding-right: 44px; }
+  .on-surgery .on-remove { position: absolute; right: 0; bottom: 12px; width: 36px; height: 34px; padding: 0; font-size: 15px; }
+}
 
 /* NeuroDev tab of "Fiche détaillée" (js/neurodev.js) */
 #neurodev { text-align: left; padding: 0 6px 10px; font-size: 13px; color: var(--text-body); }
@@ -697,6 +740,8 @@ body.gt-view-draw .gt-pop [data-gt-section="story"] { display: block !important;
 .gt-tests-panel table { width: 100%; }
 .gt-tests-panel th { font-weight: 600; color: var(--text-muted); text-align: left; padding: 3px 6px; }
 .gt-tests-panel td { padding: 3px 6px; border-top: 1px solid var(--line-field); vertical-align: top; overflow-wrap: anywhere; }
+/* ("BRCA1 (complet)": cut between words only) */
+.gt-tests-panel td:nth-child(2) { overflow-wrap: break-word; }
 .gt-tests-panel tr[data-result="W"] .gt-tests-result { color: var(--text-blue); font-weight: 600; }
 .gt-tests-panel tr[data-result="P"] .gt-tests-result { color: var(--text-red-strong); font-weight: 600; }
 .gt-tests-panel tr[data-result="V"] .gt-tests-result { color: var(--text-amber); font-weight: 600; }
