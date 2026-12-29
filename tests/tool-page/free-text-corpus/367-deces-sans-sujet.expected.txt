@@ -1,0 +1,11 @@
+~Index: CARVENNE Élise, cancer sein (50 ans), 52 ans
+~Mère: cancer sein (48 ans), Récidive à 55 ans, décédé(e) (57 ans)
+~Père: cancer colon (60 ans), décédé(e) (66 ans)
++Grand-Mère mat: cancer ovaire, décédé(e) (63 ans)
++Grand-Père mat
++Grand-Père pat
++Grand-Mère pat
++Oncle pat: cancer pancréas (58 ans), décédé(e) en 2010
++Frère: 49 ans
++Sœur: 45 ans
+! Décédés à 60 et 62 ans [orphan]

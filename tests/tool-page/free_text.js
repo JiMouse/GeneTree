@@ -1193,6 +1193,22 @@ same('Sa fille de 36 ans est BRCA2 négative, son fils de 33 ans n\'a pas été 
 same('Sa sœur, 40 ans, va bien, sa fille, 35 ans, aussi.', '+Sœur: 40 ans / +Conjoint(e) / +Fille: 35 ans');
 same('Sa sœur de 60 ans a une épilepsie, son fils de 33 ans va bien.', '+Sœur: épilepsie, 60 ans / +Conjoint(e) de Sœur / +Neveu: 33 ans');
 
+// D84: a sentence that opens with the death: of the person the sentence before was about; listed when it cannot be told
+same('Sa mère a eu un cancer du sein à 48 ans. Décédée à 57 ans.', '~Mère: cancer sein (48 ans), décédé(e) (57 ans)');
+same('Mère : cancer du sein à 48 ans. DCD en 2015. Père : 70 ans.', '~Mère: cancer sein (48 ans), décédé(e) en 2015 / ~Père: 70 ans');
+same('Mère : cancer du sein à 48 ans. DC à 57 ans.', '~Mère: cancer sein (48 ans), décédé(e) (57 ans)');
+same('Sa mère a eu un cancer du sein à 48 ans ; est décédée à 57 ans d\'un AVC.', '~Mère: cancer sein (48 ans), AVC (57 ans), décédé(e) (57 ans)');
+same('Sa mère a eu un cancer du sein à 48 ans. Décédée à 57 ans des suites de son cancer.', '~Mère: cancer sein (48 ans), décédé(e) (57 ans)');
+same('Sa mère a eu un cancer du sein à 48 ans. Elle est décédée à 57 ans de ce cancer.', '~Mère: cancer sein (48 ans), décédé(e) (57 ans)');
+same('Son frère a eu un cancer du côlon à 40 ans et sa sœur un cancer du sein à 45 ans. Décédée à 50 ans.', '+Frère: cancer colon (40 ans) / +Sœur: cancer sein (45 ans), décédé(e) (50 ans)');
+same('Her mother had breast cancer at 48. Died at 57.', '~Mère: cancer sein (48 ans), décédé(e) (57 ans)');
+same('Son frère va bien. Décédée à 45 ans.', '+Frère ! Décédée à 45 ans [orphan]');                                       // not him
+same('Mme X, 60 ans, a eu un cancer du sein à 48 ans. Décédée à 57 ans.', '~Index: cancer sein (48 ans), 60 ans ! Décédée à 57 ans [orphan]');   // never the index case
+same('Sa mère, 70 ans, a eu un cancer du sein à 48 ans. Décédée à 57 ans.', '~Mère: cancer sein (48 ans), 70 ans ! Décédée à 57 ans [orphan]');
+same('Sa mère a trois sœurs. Décédée à 57 ans.', '+Grand-Père mat / +Grand-Mère mat / +Tante mat / +Tante mat2 / +Tante mat3 ! Décédée à 57 ans [orphan]');
+same('Sa mère a eu un cancer du sein à 48 ans.\nDécédée à 57 ans.', '~Mère: cancer sein (48 ans) ! Décédée à 57 ans [orphan]');   // another line: not sure
+same('Sa mère a eu un cancer du sein à 48 ans. Non décédée.', '~Mère: cancer sein (48 ans)');
+
 // "dMMR", no protein named: in the comment
 same('Son père a eu un cancer du côlon à 50 ans. Tumeur dMMR.', '~Père: cancer colon (50 ans), dMMR');
 same('Son père a eu un cancer du côlon à 50 ans, MMR déficient, et un cancer de la prostate à 60 ans.', '~Père: cancer colon (50 ans), cancer prostate (60 ans), dMMR (cancer colon)');
