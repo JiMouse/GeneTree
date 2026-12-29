@@ -117,7 +117,7 @@ const by = (list, field, value) => list.find(p => p[field] === value);
   const { chromium, openTool } = require('./harness');
   const browser = await chromium.launch();
 
-  await test('7. in the tool: a GenoTree file opened (table, drawing, legend), exported as GenoTree / pedigree-mcp JSON, opened again: the same table', async () => {
+  await test('7. in the tool: a GenoTree file opened (table, drawing, legend), exported as pedigree-mcp JSON, opened again: the same table', async () => {
     const { ctx, page, errors } = await openTool(browser, url);
     await page.setInputFiles('#submitLoad', path.join(EX, '21-complex-pedigree.json'));
     await page.waitForTimeout(1200);
@@ -128,7 +128,7 @@ const by = (list, field, value) => list.find(p => p[field] === value);
     assert.strictEqual(await page.locator('#pedigree .diagram > g').count() > 16, true);
     await page.evaluate(() => { const m = document.getElementById('exportMenu'); if (m) m.classList.add('open'); });
     const [dl] = await Promise.all([page.waitForEvent('download'), page.evaluate(() => $('#exportGenoTree').trigger('click'))]);
-    assert.match(dl.suggestedFilename(), /^GenoTree_.*\.json$/);
+    assert.match(dl.suggestedFilename(), /^pedigree-mcp_.*\.json$/);
     const file = path.join(require('os').tmpdir(), 'genotree-export-test.json');
     await dl.saveAs(file);
     const out = read(file);
