@@ -1,4 +1,4 @@
-// Checks of the family drawn (as GenoTree's "validation"): what is impossible or unlikely, listed above the drawing.
+// Checks of the family drawn: what is impossible or unlikely, listed above the drawing.
 // Nothing is changed: a click on a line opens the person concerned.
 //
 //   - two people with the same name (typed, not a name GeneTree gave): entered twice? ("Fusionner avec…");

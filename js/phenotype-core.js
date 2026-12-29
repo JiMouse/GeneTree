@@ -1,9 +1,7 @@
 /**
  * js/phenotype-core.js
  *
- * Zero-server, browser & Node-compatible clinical phenotyping engine shared by:
- *   - GeneTree Vanilla (tool.html)
- *   - GenoTree (until it was removed, December 2026)
+ * Zero-server, browser & Node-compatible clinical phenotyping engine (tool.html, phenotype.html).
  *
  * Exposes `globalThis.GeneTreePhenotype`.
  */

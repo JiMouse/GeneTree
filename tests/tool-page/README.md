@@ -1,274 +1,135 @@
-# Tool page tests
+# Tests of the tool
 
-Two sets of tests drive the tool (`tool.html`) in a real browser with the mouse and keyboard. The date and `Math.random` (disease colours) are fixed, so every run is reproducible.
+These tests drive the tool (`tool.html`) and the pages that share its code, in a real browser, with the mouse and the keyboard. The date and `Math.random` are fixed, so every run is reproducible. Every family and letter is invented.
 
-## 1. Bug tests (`bugs.js`)
-
-One test per fixed bug or change (the last four: *Décès* ticked, the age of today is not kept as the age at death; the names typed in the table of a new page are on the drawing; children of unknown sex are children, not pregnancies; no cause of death that nobody wrote; before them: the surname and the first name kept in two keys and read back as typed, older names split with a note when it is a guess; before it: the surname and the first name in two fields, joined as "DUPONT Marie" in the data, and the comment as the last line under a symbol with the names printed by default; before them: the stillbirth option *MFIU*, drawn as Bennett does with its term under the symbol, "MFIU 26 SA" in French and "SB 26 wk" in English, told apart in the summary text, kept in the table): the summary text for a person of unknown sex, changing a sex (partners and children updated, Cancel restores), the session copy after a deletion, the index case and ancestors that cannot be deleted, deleting someone with children, rows pasted from Excel, the TSV header, and the BOADICEA / CanRisk downloads blocked while a member with a cancer used by CanRisk (breast, ovary, prostate, pancreas) has no valid age, and the personal information fields after a reset (not greyed out, no crash), the CanRisk file saved without a dialog, named after the index case, and the *Supprimer la maladie* button of the disease list (disease and age emptied, one Ctrl+Z, not shown on an empty cell, cancer and HPO lists), and *Nom Prénom* of *Fiche détaillée* copied to the name while it is a default one ("Index", "Oncle pat2", an Id.), shown once on the drawing, a typed name kept, and the summary text for deceased relatives ("Sa grand-mère paternelle est décédée à 49 ans", "Son père est décédé.", "un frère (décédé)", "d'une tumeur"), in French and English, and the same disease twice with two ages ("mélanome: 56, 62" on the drawing, "deux mélanomes diagnostiqués…", back to two lines of the table after an edit on the drawing, gone from the drawing once removed from the table, a file saved by an earlier version drawn without duplicates, "44, ?" and the first age in CanRisk), and a deceased relative with a disease ("Son père est décédé d'un lymphome.", "un frère né en 1950, décédé à 50 ans d'un cancer de l'estomac…", not "(décédé) suivi pour"), the CanRisk and GeneTree files named after the index case and dated (`canrisk_Martin_Paul_2026-11-11.txt`, `GeneTree_data_Lefevre_Helene_2026-11-11.json`), the clinical history rebuilt by itself after each change of the table (a text typed by the user kept until *Régénérer le texte*), the *Nom* of the index case's father in blue and mother in pink in the table, the mouse wheel zooming out a large family (`fixtures/grande-famille.json`, 77 people) until it is seen whole, and printing on one A4 page in landscape, the family cropped and enlarged to the page, without the editing buttons, and *Format A4* (`fixtures/famille-noms-par-defaut.json`, 57 people named by GeneTree: a box of the *Affichage* menu, the text on paper 7 pt or more, no size announced without it, the page printed the same with and without it, no label overlapping, no new Undo step, back to the usual drawing when turned off, the choice kept after reloading), the labels in Bennett numbers (I-1 … V-6, generation IV numbered 1 to 24) or none, the default names hidden ("Fils2-Tante pat9", "Fille-Frère3", "Oncle pat2"; a typed name kept), which is the default of the tool (test 21b; `harness.js` shows them for the other tests), and the text size flagged under 7 pt for a family too wide for the page, and the legend at the foot of the printed page (only the people with a disease or a comment; with numbers: their names, the comments left on the drawing; once hidden with *Commentaires*, the comments in the legend, "IV-10 Index — BRCA2 …"; only the names typed when the default names are hidden; the comments back on the drawing when shown again), and the *Commentaires* button (comments shown by default, also with numbers and a legend saved by an earlier version, hidden and shown again on the screen drawing, the choice kept after reloading), and the loading box of *Format A4* (shown while the spacing is measured; a person added with A4 on drawn at once, then measured again behind the box; the legend ticked with the numbers, also from a choice saved before the legend existed).
-
-`fixtures/courrier-oncogenetique.txt` is an oncogenetics letter (invented identity) and `fixtures/courrier-oncogenetique.json` the family it describes. Then *SansEnfant* (`fixtures/layout/21-sans-enfant.json`): a couple with no children, Bennett's barred line under the couple and no symbol, no label nor button for that row; the clinical history the same as without these rows, CanRisk without them nor the partners tied to the family only by them (19 people of 29), the rows kept from the drawing back to the table; the *conjoint sans enfant* button (a new partner and the row), the bar no longer drawn once the couple has a child, *SansEnfant* on someone with children refused (the drawing kept); in English, *no children* in the list and a French file drawn with its bars. Then *Centrer l'arbre*: every symbol inside the drawing area, the person furthest left too (`10-familles-croisees`, screen and *Format A4*); *Format A4* on a grandfather with two wives (`fixtures/a4-demi-oncle.json`): 10 pt or more on paper, one line from each couple down to its children. Then the print: numbers and legend by default while the screen keeps its names and diseases; on the page, numbers only under the symbols, the diseases and their ages in the legend (`IV-5 Index — ca. sein: 40, ca. ovaire: 49`) with the legend of the diseases in a corner, the family filling the drawing box (`20-monstre`). With the names (30b, `02-oncles-tantes-maries`): the legend at the foot lists the people with a disease, by their number when no name is shown (on the drawing too, never on the usual screen drawing), and the legend of the diseases is in a free corner, over nothing of the family, on the right once moved there on the screen. Then the framing: a family loaded from a file fitted and centred (`grande-famille.json`, a small family not enlarged), an edit keeping the zoom chosen by the user. Then the floating menu of a person (`js/node-menu.js`): a click on a person opens it together with his/her editor, docked on the right of the drawing (no icons on hover any more, no *Modifier la fiche…* while docked), Ctrl+click only selects, a double-click opens the editor without zooming, Esc or a click elsewhere closes the menu; on a 1920 px screen the page and the drawing use the width of the window, the docked editor narrows the drawing (as tall as it, the menu kept on its left, the person still in view) and closes when its person is deleted; *Fils*, *Fille*, *Frère*, *Sœur*, *Conjoint et un enfant* and *Fausse jumelle* added with the menu kept on the person, one Ctrl+Z step each; the pregnancies (*En cours*, *FCS* with its term "12 SA", *MFIU*, *IMG*) written as the table writes them; *Lier à un conjoint existant* (Esc cancels, a person of the same sex or a descendant refused, a couple and a child of unknown sex otherwise); *Supprimer l'individu* (greyed out for the index case and his/her ancestors), the menu in English. Then the person editor, with the look of the menu: opened by a double-click beside the person, a name with spaces shown whole ("Grand-Mère pat"), *décédé*, a chip (*Adopté (dans)*) and an age at diagnosis saved at once, the person's diseases listed first; a disease without age kept when the editor saves (test 13b). The age and the year of birth of a living person filled in from each other as they are typed, as in the table (40 → 1986, 1950 → 76, both saved and in the table); a deceased person's age at death leaves the year of birth as it is (test 35b). Then the table and the drawing kept in step without a button (`tableTreeSync`, `js/main_front.js`; the tests call `tableTreeSync.toTree()` / `toTable()` where they used to click *Charger le tableau* / *Charger les données de l'arbre*): a cell typed redraws the family with one Undo step, the floating menu and *Annuler* of the drawing rewrite the table, nothing comes back by itself; a table that cannot be drawn (*Grossesse* on a parent) gives its reason above the drawing, without a dialog nor an Undo step, the drawing and the table kept, the message gone once fixed; a sex change waits for the answer to its question (*Annuler*: the drawing unchanged). Then the window of *Modifier la légende* (test 37), with the look of the person editor: a disease added, a colour changed (read with Enter or when the field is left, not while typed; a wrong one puts the former back), a disease removed, *Motifs* (the button then reads *Couleurs* and puts the colours back) and *Réinitialiser*. Then the exports: the picture and the SVG file show the whole family, the same whatever the zoom, the open editor, the person selected or under the mouse (test 38); the legend of the print in 12 pt for a small family, 11 pt or more for a large one, always on one page (test 39); the patterns (*Motifs*) kept in the picture, the SVG file and the print (test 40). Then *Fiche détaillée* and CanRisk (tests 41 to 52): *Réinitialiser* empties the free text and closes the box; height, weight and the BMI computed from them on one line; one tab at a time, nothing left of the person shown before; only what the box changed is written in the table; a sex changed there, or in the editor of the drawing, asks the question of the table; *Nom Prénom*, date of birth and *Âge ou année de décès* in the editor of the drawing, with its button to the box; the name of the index case above the picture; the year of birth of a deceased relative with a cancer, which CanRisk requires, asked for with an estimate and written in the file only; the hormone therapy codes (N, F, E, C). `node bugs.js <url> '^4[1-9]'` runs the tests whose name matches.
-
-## 2. Table features (`grid_features.js`)
-
-15 tests of the table itself: a full date of birth in the *Ddn* column (year, age, drawing, undo, paste, copy, a date that does not exist marked, the person editor), *Nouvelle famille* in the bar at the top, keyboard navigation, Escape and F2, one Ctrl+Z undoing an age together with the year of birth it filled in, copy to and paste from Excel, deleting a row then undoing it, dragging rows, tick boxes, the single-click lists, red age cells, the message when a family cannot be drawn, an age at diagnosis above the person's age (the cell in orange with its tooltip, "40, 75" at 70, gone once the age is raised; the warning under the diseases of the person editor), and no external requests.
-
-## 3. Free-text family history (`free_text.js`)
-
-581 tests of `js/text-family.js` without a browser (the last eight, general genetics: "son frère aussi", signs between brackets after "est atteinte", a disease alone in a sentence, a death at "J12", a mutation and a type kept; the fifteen before, general genetics: the index case in the first words, "Garçon de 6 ans, X fragile. Mère…", "Enfant Yanis, né le…", a newborn, a sperm donor; the family of the partner listed and never given to the index case; the children of "Sœur, 40 ans, …, un fils"; the twenty before: a variant "identifié chez sa mère" said of the patient and of her mother, a nephew told from his mother in "Neveu (fils de la sœur décédée)", "Sa mère a 80 ans, HTA"; the 18 before: an organ alone with its age, "Mère : sein 45 ans", "l'une…, l'autre…", "Un oncle maternel a deux filles"; the twenty-four before, outside cancer genetics: who the first words are about, a presymptomatic test, an affected relative whose disease is not said again, the partner, a translocation or a number of repeats that is no age, a death in months; the seventeen before: "CCI", "CLI", "CCIS" and "DCIS", cancers of the breast, the CCI of a chemotherapy left out, "in situ" in the comment; "Tante mat x2 dont une"; the ten before: "dont l'aînée", "dont le plus jeune", "et la plus jeune", one person of the group by the ages said or by the order; "sa tante a eu un cancer et sa fille un cancer", "la fille de cette tante", the aunt's daughter and not the patient's; the twenty-four before: "sa grand-mère a eu… et sa sœur…", "son père a eu… et ses deux frères aussi", listed and nobody added; a carrier without the gene, "non porteuse" never positive; the receptors of a breast cancer; no brother or sister added when the text says there is none; one age each, "sa mère et sa sœur… à 45 et 38 ans"; the twenty-three before: "père de", "mère de" after a relative, whose children they are and who the rest of the sentence is about; "et deux de ses frères"; "K sein D 47 ans", the right breast and not a death; "à 47 puis 60 ans", "droit à 50 ans puis gauche à 62 ans"; identical twins and the sex of the index case; "mort-né"; "il y a 10 ans"; the year of a diagnosis kept as written; the twenty before: published case reports in English — pedigree numbers "(III-2, III-3)", relatives counted by degree, "at ages 50 and 41, respectively", "Neither of her two sons", a couple told by their children, "45 CAG repeats" in the comment, an individual not said who listed and never the patient; the twenty-three before: French hospital reports — "diabète chez la mère et la sœur", "Père décédé d'un cancer du côlon à 81 ans, diabète chez la mère", "il y a 8 ans", "mort du frère", "BRCA 1", "fils de suture"; the eighteen before: English letters, dictations, the patient's own words, a pasted table and typos, and whose "his" and "her" are — "Her father… Four of his sisters": the father's; "His father", said after her husband: listed; the term and the reason of a termination in the comment of its row; the last twenty-five: English clinical shorthand, rewritten before the reading by `englishNotes` ("Pt 38yo M.", "BC dx 45", "Mom (71, alive)", "dec. 66", "in her 60s", "3 kids (38F, 35M, 32F)", "G1P0, 21w3d"), a couple's prenatal letter ("the mother" is the index case), the disease of the fetus on its own row, a suspected diagnosis listed and not entered, the partner's family never given to the index case; the cancer that caused the death, said before, counted once; "; son fils", the son of the relative just named; the thirty-eight before: a gene test negative ("négatif pour le variant familial BRCA1", "was not detected") or uncertain ("BRCA2 VUS"), or a benign variant ("BRCA1 variation bénigne"), never read as positive, American dates, "one of the sisters" of the mother's sibship, English ages and deaths; the date of the operation taken as the date of diagnosis of the index case's cancer when no other is written; letters copied from a PDF with every line break lost: the lines found again by "Père", "GPP", "Mère", "Fratrie", "Enfants"; "Père des enfants" the partner; dashes used as brackets; a mutation found in the tumour told apart; full dates of diagnosis; the notes of a consultation: a cousin and her mother, "la mère de sa cousine", placed when the side is said, listed otherwise; "ses enfants de 29 et 33 ans"; "3 fois néo du sein"; an age said before the cancer; a prostate cancer makes the index case a man; the last nine: the header of a form, "Nom : … Prénom : … DDN : … Sexe …", and the disease written right after it), texts each checked against the exact preview it gives on the default family: siblings and children of known or unknown sex ("dont 2 filles", "2 enfants, un fils et une fille"), uncles and aunts ("son père a 2 frères", "côté maternel"), half-siblings on each side with one new partner of the parent, nephews and cousins through a named relative, cancers mapped to the table's keys (French and English, "K sein", bilateral breast cancer), other diseases kept as written, death and age, negations, a long anamnesis, what is listed for the user, and the table itself (disease columns, comment, year of birth, a brother or uncle already in the table reused, the same text applied twice), and a letter pasted from a PDF (`fixtures/courrier-oncogenetique.txt`, and `-interligne.txt` double spaced: lines cut inside a sentence, "Il est décédé." after "son père…", "deux de ses oncles… pour l'un… pour l'autre…, également décédés", "deux mélanomes, le premier… le second en 2022", a year of diagnosis turned into an age; the rows obtained are exactly `fixtures/courrier-oncogenetique.json`), and the index case's identity ("Madame DUPONT Marie, née … le 21/11/1960": *Nom Prénom*, date and year of birth, age; a relative's "Monsieur …" is not the index case; someone else named by a title, "Père de Mme Claire V.", "GPP de Mme Claire V.", listed with the rest of the line, never the index case's father or grandparents), and twins ("sa sœur jumelle", "deux frères jumeaux", "de vrais jumeaux", "des jumeaux de 5 ans", "son père a un frère jumeau": JumDZ unless said otherwise, JumMZ only for the same sex), and a telegraphic family history, one relative per line (`fixtures/histoire-familiale-telegraphique.txt`, invented names: "Fratrie de N :" of the relative the line is about, "Mère" in a grandparent's line, a year of birth and a bracket per sister, great-uncles, great-grandparents, a half-aunt), and a sibship (`fixtures/courrier-fratrie.txt`, invented dates: "issu d'une fratrie de quatre enfants : une sœur…, un frère…, une autre sœur" is three siblings, the count including the index case; "(une fille, BRCA2+)" a niece, daughter of that sister, a line cut before a bracket; "Monsieur" makes the default family's index a man while no child depends on it; a relative's "né le 14/05/1962"; "ne présente pas de pathologie cancéreuse" is not a disease), and genetic results kept in the comment ("BRCA2+", "porteuse d'une mutation BRCA1", "pas de mutation BRCA2", "MLH1 négative"; "recherche de mutation BRCA" alone says nothing), and both parents' sides (`fixtures/histoire-parents-fratries.txt`, invented names and dates: "2 frères : 1 décédé à 82 ans (AVC, 4 fils) et 1 frère né en 1948 (2 fils)" is two uncles, each with his sons; "Fratrie de 3 : Claire née en 1966 (…), Agnès née en 1968 (…) et Thomas né en 1970 (…)" three first names, with a warning since one more is named than counted; "dont un qui a eu une fille, Lucienne…" the great-uncle's daughter; the mother's date of birth after her maiden name; Alzheimer, AVC, cirrhose without a verb; AVP and "sigmoïdectomie pour inflammation" in the comment; a third breast cancer in the comment), and two letters rewritten from real ones (texts 77 and 78: "Fratrie de 10 :" on the line after the mother, then one bullet line per brother or sister; "trois frères des deux mêmes parents"; a half-brother counted in the sibship; "deux filles" in a sibship are sisters; "Histoire personnelle : 38 ans : cancer…" the index case's; "décédé à 68 ans, cancer de l'intestin" diagnosed at 68; "recherche de prédisposition au cancer du sein" not a disease; an adenocarcinoma on a tubulovillous adenoma a colon cancer, "perte d'expression de MLH1 et PMS2" in the comment; "mort subite du nourrisson" and "autolyse" in the comment; "2 enfants dont son fils décédé"; a bracket with a bracket inside). Then 11 tests in the tool (the last one: an ambiguous date listed to check): the section above the table (not in *Nouvelle famille*), its *beta* label with the date of the last update, *Effacer*, the preview with nothing changed yet, *Ajouter à l'arbre* (rows, drawing, text of the letter), half-siblings and grandparents drawn, the preview hidden when the text changes, the hint when nothing is recognised, the English page, the oncogenetics letter pasted in (table, drawing, text of the letter) twins drawn as twins, and the telegraphic history drawn.
-
-The free text also has a scored corpus of invented family histories, written in the styles of real letters (`free-text-corpus/`, plan in `free-text-corpus/PLAN.md`): `node free-text-corpus/run.js` gives, for each text, the people found, the details right, the people added wrongly and the passages flagged, and writes `free-text-corpus/results.md`. `free_text.js` requires every text of the corpus to be read right (one more test), and checks the rules found with it one by one: the age at death that is also the age at diagnosis ("décédé d'un cancer du côlon à 52 ans"), the same text applied twice (a relative named once updated, a relative counted added again, no disease twice), the age after "chez X" ("K du pancréas chez son père à 52 ans et chez sa GMP à 81 ans"), a list of ages for a group ("deux filles de 30 et 27 ans", "2 tantes mat : K sein 50 et 58 ans"), years turned into ages, "CCR", "ca ovaire", "45a", a word cut at the end of a line, an operation with its age and cause, adoption, the index case's year of birth alone, "elle" after a semicolon; and, from texts 66 to 75, a miscarriage, an MFIU and an ongoing pregnancy each a row of its own (FCS, MFIU with its term in the comment, Grossesse), the partner's child from an earlier union, a table squashed on one line ("F 39"), a record exported from the patient file ("Age: 64 | Sexe: F"), dictated and literary texts, a patient's own words ("Moi c'est…", "la même chose").
-
-### Where each detail was read (`free_text_places.js`)
-
-12 tests without a browser of `plan.lines[].sources` and `.at`: the words of the text given for each detail and each name of the preview, on nine chosen sentences; then, on every text of the corpus and the letters of `fixtures/`, each place is inside the text, holds the age shown (in figures, in words, or the year it is worked out from) and is in a sentence about that person, and almost no detail is without a place. `free_text.js` (in the tool) checks that a click selects these words in the text box.
-
-### HPO signs in the free text (`free_text_hpo.js`)
-
-The free text is also read by the phenotype engine (`js/phenotype-core.js`) when its catalogue is loaded: each sign goes to the person whose words hold it ("son frère a une épilepsie": the brother's), in the `phenotype` of his row, as the *Phénotype HPO* window records it; a sign said of nobody in particular goes to the index case when the engine reads it as the patient's; a doubt ("possible ptosis"), or a sign of a relative not placed, is listed (reason `hpo`), not written. The cancers stay the table's diseases (no HPO term of the Neoplasm branch). Every sign present is visible in the table: in the first free column Pathologie 1..3, pinned (drawn, and the window keeps it there), or pinned where it is when the text has written it already as a disease ("épilepsie"); when the three columns are taken (cancers first), in the comment, "Scoliose (HPO)". The Phénotype HPO window follows the same rule for the signs added by hand (`hasFreeColumn`, `commentWithHpo` in `js/phenotype-core.js`; `phenotype.js` test 11). On the drawing the comment is cut into lines (`comment_wrap` characters, `comment_lines` lines at most, "…"), its HPO signs counted on a last line of their own, "+ 7 signes HPO" (GenoTree: the same count in its comment box); the table keeps the whole comment. An excluded sign ("pas de microcéphalie") stays in the record and the preview, not drawn. 18 tests without a browser: who gets which sign, the rule shared with the window, the columns then the comment, exclusions, English, the same text applied twice, a sign recorded before kept, no engine or no catalogue (the reading of before), and **every text of the repository** (both corpora, the fixtures, the texts of `free_text.js`, in French and English, over 800 readings) giving the same rows, preview and list with the engine as without it, but for the signs (their phenotype, the columns they filled, their "(HPO)" in the comment). 5 tests in the tool: the comment drawn on 3 lines at most with the HPO count, the preview read at once, then again with the signs once the catalogue is there; the signs in the rows and not drawn; the oncogenetics letter giving the same rows and no sign; the catalogue not reachable (the reading of before, no error). `node free_text_hpo.js [<tool url>]`.
-
-### Complex families (`complex_families.js`)
-
-9 tests without a browser: a child with the partner named, a partner without a child, and in the clinical history the related couples (in the tree, or by the box *Consanguins*), the partner's disease, the children of two unions, the age at death that is not told as the age of a diagnosis; the colours of new diseases far from one another. 3 tests in the tool: an uncle added from the father in one click, his son linked to the index case (related, no pregnancy, the whole family still in view after the first click on a person); the partner of the next child chosen in the menu; long names of diseases without a text over another, the cancers folded in the editor. Then, in the clinical history: the affected family of the partner (and nothing of the family that related partners share), carriers, adoption and gamete donors from the boxes of the sheet, a child of two relatives told once, double first cousins, twins, the term and the reason of a termination or a stillbirth; in the tool, the partner's family entered with the mouse, named after the partner.
-
-### Texts and lines of the drawing (`drawing_texts.js`)
-
-3 tests in the tool: "test présymptomatique négatif" and "conductrice DMD" beside someone with a long disease, no text over another; "< 1 an" for a disease found before one year; "Het" beside the line to the parents; with three unions of the father, the line that goes over someone well apart from the one below (it read as the double line of related partners).
-
-### Pregnancy outcomes (`pregnancy_outcomes.js`, no browser) Then: related parents (a relative who is also a parent of the index case named, not told twice), a parent and his or her child with a child together (drawn on two generations), both parents married again, someone among his or her own ancestors said by name, the mode HPO kept after a reload with its exports in view, the lines of the menu *Exporter …* not cut.
-
-12 tests of the Option column and the summary text (someone of unknown sex is not an ongoing pregnancy unless it is said: the key `ongoing`), with `js/main.js` and `lang/story.*.js` read by Node: *MFIU* (stillbirth) in the table becomes a stillbirth in the drawing (deceased; Bennett: the symbol of the sex, struck through, "SB" under it) and back, also of unknown sex; an ongoing pregnancy stays *Grossesse*; the summary text tells the children, then the miscarriages, terminations and stillbirths apart ("un fils (10 ans), 1 fausse-couche, 2 MFIU (dont 1 : 26 SA)"), also after the first child of a union, those of a second union, and without a child ("Elle n'a pas d'enfant. Grossesses : 2 fausses-couches, 1 GEU."), and the sibship ("Ses parents ont eu 1 MFIU."); the ectopic pregnancy (*GEU*, *ectopic*) both ways, not deceased, "1 GEU" after the children and in the sibship, "one ectopic pregnancy" in English; the ages in the French text ("Madame (35 ans) se présente", "Sa mère est âgée de 74 ans", "1 an").
-
-### The relatives of the clinical history (`story_relatives.js`, no browser)
-
-Tests of `lang/story.*.js` and `distantRelatives` (`js/main.js`), in French and in English (the brothers, sisters and children of unknown sex are counted; the cause of a death is told only when it is written, `death_cause`, or when the disease was found at the age of death): a grandparent without a cancer has no "ne présente pas de pathologie cancéreuse" (the line keeps the year of birth, the age, the name, the comment and the sibship, and is left out when nothing is known); the blood relatives further away with a disease have a line each ("Son arrière-grand-père maternel (père de sa grand-mère maternelle)", "Un petit-neveu", "Une fille d'une cousine germaine paternelle", "Une petite-cousine maternelle (branche de…)"); each cancer told once; not the relatives by marriage; a relative of unknown sex with a cancer, not an ongoing pregnancy; related parents; in French, a cancer or an accident told in the past ("a présenté un cancer du sein en 1998, à 48 ans", "ayant présenté") and any other disease in the present ("présente une épilepsie diagnostiquée à 3 ans"); without the mode Onco, "pas de pathologie notable" / "no notable medical history". The genetic tests of the relatives, positive or negative ("Test génétique : BRCA1+, négatif pour BRCA2.", "une sœur (38 ans, négatif pour BRCA1)"), a distant relative told for a positive one, not twice when the comment has it; the year of a diagnosis as the letter writes it. An only child told only when it is said (*Enfant unique*); a child neither "Madame" nor "n'a pas d'enfant", its age in months under two; twins ("une sœur jumelle monozygote"); an ongoing pregnancy with its term, not someone of unknown sex; what is not an age or a year of birth left out. In the tool: tests 12d and 12e of `bugs.js`.
-
-### The clinical history in English (`story_english.js`, no browser)
-
-14 tests of `lang/story.eng.js`, on whole sentences: the index case ("Ms Marie DUPONT, born in 1980 (46 years old), was seen…"), the parents (born, aged, deceased, named), the same disease twice ("two breast cancers diagnosed at the ages of 51 and 62"), the brothers and sisters (those with nothing to tell counted: "two other brothers"), the half-brothers and half-sisters ("on her father's side"), the children, the pregnancy losses apart ("Other pregnancies: two miscarriages"), a deceased index case, and none of the old wordings ("She a 1 child", "have follow-up for a", "a ovarian cancer", "42 year old"). The same as in French for an only child, a child, twins and pregnancies.
-
-## 4. Folder storage and Content-Security-Policy (`folder_csp.js`)
-
-On GitHub (`CI` set) test 4 is skipped: Chromium there closes the page reloaded with the folder kept by the browser.
-
-8 tests: the tool works under its Content-Security-Policy with nothing blocked and no inline script left (table, drawing, text), a request to another site is blocked, the *Dossier* menu (choose a folder, save the family named after the index case, the question before replacing a file of the same name, reopen it from the list), the folder remembered on the next visit and the search box, the English texts and the language switch, and the read-only folder of browsers without the folder API (only the files at the top of the folder, in the formats the tool reads). Chrome's folder picker cannot be driven by a test: it is replaced by the browser's private folder (`navigator.storage.getDirectory()`), a real folder handle. Test 7 checks that every script and stylesheet of `tool.html` and `index.html` is preloaded before the policy (Chrome does not fetch ahead the files after a CSP `<meta>`, so without it they load one after the other) and that no library points to a source map (the developer tools fetch it, and `connect-src` blocks it). Test 8 delays some scripts of the page, one at a time: the table and the drawing must still be there, without an error (jQuery is loaded without `defer` for this).
-
-## 4a. Letters loaded into the free text (`text_file.js`)
-
-```bash
-node tests/tool-page/text_file.js                                              # the first 9, without a browser
-node tests/tool-page/text_file.js http://localhost:8000/GeneTree/tool.html     # all of them
-```
-
-20 tests of *Charger un courrier* (`js/text-file.js`, `js/old-word.js` for the .doc), on the letters of `fixtures/letters/` (invented, made by `make.py`). Without a browser: the lines of a PDF put back into paragraphs, a list left as a list, a word cut at the end of a line ("can-" "cer", but "grand-mère", "Jean-Marc"), two columns, the letterhead once and no page foot, the cells of a table under their column, the encodings of a .txt; a .doc, its tracked changes, its table with empty cells, and files damaged at random. In the tool: the same letter in Word and in PDF gives the same text and the same family, with nothing blocked by the Content-Security-Policy and no request to another site; Word's tracked changes, hidden text, empty fields, lists, tables and text boxes; a table with empty cells the same in Word and in PDF; a second letter after the first; the files refused, each with its reason, the text already typed kept; a scanned page named; a file dropped on the box, and a real drag by the browser (a letter goes to the text wherever it is dropped, a CanRisk .txt to the tree); a box emptied, or the HPO window opened for another person, while a file is being read: its text is dropped; `phenotype.html`; English.
-
-## 4a3. The guide (`guide.js`)
-
-```bash
-node tests/tool-page/guide.js http://localhost:8000/GeneTree/tool.html
-```
-
-The guide in both languages: every button it names is on the tool, its links, anchors and pictures exist, and it is as long in both languages.
-
-## 4a2. The consultation report (`report.js`)
-
-```bash
-node tests/tool-page/report.js http://localhost:8000/GeneTree/tool.html
-```
-
-13 tests of the section *Compte rendu* (`js/report.js`, `js/docx-template.js`), on the templates of `fixtures/report/` and the examples of the site (all made by `make.py`): a woman and a man; the words by sex, the default text, the boxes for the names that are not in the tree, the tags in both languages; a relative, the gene and the carrier read from the tree ("sa mère", "l'une de ses sœurs", "sa tante maternelle et son cousin maternel"); a tag cut into runs by Word, in a table, a text box, a header or a footer, its look kept; the tags without a value on yellow; a .dotx; the history corrected by the user; another family opened: neither the variant, the boxes nor the corrected history of the one before; the list of templates (several added at once, renamed, removed, found again after a reload), a file changed in Word followed; the files refused with the reason; English; nothing blocked by the Content-Security-Policy and no request to another site.
-
-## 4b. Dictation (`voice.js`)
-
-9 tests of the dictation of the free text, the microphone being Chrome's fake device playing `fixtures/dictee-fr.wav` ("Sa mère a eu un cancer du sein à quarante-cinq ans. Son père a deux frères, dont un décédé d'un cancer du côlon à soixante ans.", spoken by the SIWIS voice of Piper, CC BY 4.0). Chrome's on-device recognition cannot run in a test browser: a stand-in records how it is used. The spoken punctuation and the insertion at the cursor (no browser); the *Dicter* button, the list of engines and the policy (`script-src 'self' 'wasm-unsafe-eval'`, `connect-src 'self'`); Chrome's on-device recognition with `processLocally` set before `start()`, in `fr-FR`, the text added after what was typed, Whisper not loaded; a Chrome without `processLocally` never starting its (cloud) dictation, Whisper transcribing the microphone ("cancer du sein", 45, côlon, 60), no request to another site, *Analyser* finding the mother's breast cancer; the on-device model not installed, or failing at once: Whisper; Whisper chosen in the list (Chrome's recognition not asked; the choice, not the text, kept after reloading); the microphone refused; the English page (`en-US`, "comma"). Whisper takes about 5 s for this sentence on two CPU cores.
-
-## 0. Audit checks (`audit.js`)
-
-Without a browser: every page (tool, home, phenotype, the three pages of `docs/`) has a Content-Security-Policy whose `script-src` allows no inline script, and no inline `<script>` nor `on…=` handler; jQuery, jQuery UI and Bootstrap at least at the versions that fixed their known XSS. With the tool's url: a comment and a disease typed with `<`, `>` and `&` are written as text in the clinical history, no HTML made of them (`storyEscaped`, `js/main.js`).
-
-## 0d. Consultand and carriers (`consultand_carrier.js`)
-
-3 tests: the boxes *Consultant(e)*, *Porteur(se)* and *Porteur(se) obligatoire* of the person editor (the arrow on the right of the consultand, the index case's arrow kept, a dot for a carrier, a ring for an obligate carrier, one kind of carrier at a time, in the table's row, one Undo step each, not listed again with the other details); kept in the GeneTree file and drawn again when it is opened; the labels in English.
-## 0f. Version, examples, both languages (`release.js`)
-
-3 tests without a browser: one version in `js/version.js`, `CITATION.cff` and `package.json`, a citation with the author only, and the common foot on every page; `docs/formats.html` in both languages; the examples of the bar (ages and years agree whatever the year). 10 in the browser: the foot of the 8 pages in French and English; the tooltips in English; the two examples and their CanRisk, Phenopacket and FHIR files (an excluded sign is not in the FHIR file); the menu of the examples (one button for the title and the text, "Click to load" under the mouse or the keyboard); the clinical history in both languages (receptors negative or positive, the pill of a CanRisk file, risk factors, positive tests); CanRisk without the people of unknown sex, a cancer among them blocking, and the polygenic scores kept; adoption (an adopted relative left out, an adopted index case without the adoptive family); the same people in the BOADICEA file; the status of the PED file.
-
-## 0g. GEDCOM (`gedcom.js`)
-
-```bash
-node tests/tool-page/gedcom.js http://localhost:8000/GeneTree/tool.html
-```
-
-Round trip of 28 families (`fixtures/`, `fixtures/layout/` and the two examples of the site): each is written with the button *GEDCOM*, and the file opened again gives the same people, names, sexes, years of birth, parents and index case. In the file, every pointer leads to a record, and each person points (`FAMS`) to all the families where he or she is a parent, and to no other; each family lists (`CHIL`) all its children, and no one else.
-
-## 0e. FHIR (`fhir.js`)
-
-4 tests without a browser (`js/fhir.js`): the relationship of each relative to the index case (parents, grandparents on each side, brother, half-sister, paternal aunt and cousin, husband, daughter, niece, others `FAMMEMB`); the Bundle (the index case as a Patient, a FamilyMemberHistory each, parents, sex, age, age at death or deceased, diseases with ICD-10 and age at onset, more than three diseases, observed HPO signs only, the comment as a note); read back as the same table; a file written by GenoTree (`REL`, its parent extensions, a condition named in English, a person with one parent: the other added). 1 test in the tool: *Exporter … › FHIR (JSON)* on the oncogenetics letter, ICD-10 codes, and the file opened again giving the same table and a drawing.
-
-## 0f. Merging two people (`merge.js`)
-
-3 tests without a browser (`js/family.js`): what is refused (a man and a woman, an ancestor, a couple, two pairs of parents), the plan (the details that differ, the children that move, the index case always kept), the merge (details added, a conflict settled either way, HPO signs put together, parents taken by the one without, children moved, the dataset given unchanged). 2 tests in the tool: *Fusionner avec…* in the floating menu, a woman refused with the reason in the banner, the window (the conflicts, the children named), the name chosen from the other person, the table and one Undo step; in English, the index case kept whatever is chosen.
-## 0g. NeuroDev (`neurodev.js`)
-
-2 tests without a browser (`js/neurodev.js`): the diagnoses as diseases (the free columns, then the drawing's keys; removed when unticked; not twice, in either language; a diagnosis unchanged left alone), the sentence of the clinical history in French and English, the colours and the names in both languages. 2 tests in the tool: the tab (milestone, diagnoses, severity, an assessment, notes) saved in the row, the diagnoses in the table, in the legend with GenoTree's colours, drawn, in the clinical history; opened again with the values, one unticked and its disease removed; kept in the GeneTree file; the language switched: the diseases translated, the text and the tab in English.
-
-## 0h. Selection, keyboard and the person's lists (`selection_keyboard.js`)
-
-4 tests: the arrow keys (father, mother with Shift, the first child, all the children with Shift, brothers and sisters in their order on the drawing, nothing at the ends; the arrows of a field left to the field); Shift + drag (a box, the drawing not moved) and Shift+click selecting people, *Suppr* deleting them after one question (also the husband who had only them), one Undo step, the index case's line refused; the copy number (for a carrier), the gender identity and the ART role in the editor, drawn beside the symbol and in the table; the box *Fiche détaillée* in English (*Save*, *Cancel*, *Age at first birth*).
-
-## 0i. GenoTree's JSON and pedigree-mcp 1.x (`genotree_json.js`)
-
-6 tests without a browser (`js/genotree-json.js`): the format recognised (`{individuals}`, `{dataset}`, a bare list with conditions; not GeneTree's rows, the drawing's data nor FHIR); GenoTree's examples (`fixtures/genotree-examples/`): numbers for ids, the index case 1, the cancers to the table's keys in French or English, twins, divorce (the partner's id), carriers, gene tests, the pregnancy outcomes and their term, a missing parent added, a woman "pregnant" without a foetus; pedigree-mcp's names (`fixtures/pedigree-mcp-v1.json`: `gene_copy_number`, `art_type`, `gender`, `obligate_carrier`, `terminated_age`, adoption out, `no_children_by_choice`, `yod`, a field kept as it is); written back with both names and read again; every example of GenoTree read and written. 2 tests in the tool: a GenoTree file opened, exported (*Exporter … › GenoTree / pedigree-mcp (JSON)*) and opened again giving the same table; a pedigree-mcp dataset opened (FCS and MFIU with their term, *SansEnfant*, divorce drawn).
-
-## 0j. The section *Dessin* of the menu *Affichage* (`drawing_settings.js`)
-
-9 tests: the boxes and the spacing as the defaults; the generations numbered I to IV on the left, in the picture, kept after reloading, no Undo step; the sibship by year of birth, else in the order of the table (`fixtures/fratrie-annees.json`); a person drawn twice only while ticked (`10-familles-croisees`); the legend of the diseases (moved with the mouse, the drawing not moved, kept where it is put after a change; under the family in the picture, not where it is on the screen; hidden when unticked), none without a disease nor on the print's drawing; the spacing at 150 % and 70 %; the block of the ages, diseases and comment of a person moved with the mouse (one Undo step, `Labels` in the table, no editor opened), put back by a double-click; in English.
-
-## 0k. Couple, genetic tests, GEU and checks (`person_extras.js`)
-
-1 test without a browser (`js/checks.js`): each kind of check with the people concerned (same name, parent under 12, mother over 55, born after a parent's death, over 120, an age at diagnosis above the age; a father deceased the year before the birth accepted, a child born the year of a parent refused). 6 tests in the tool: *Divorcés / séparés* and *Consanguins* of a couple (in the table as the partner's id, drawn with two strokes and a double line, one Undo step each, seen from the other partner, not in *Autres informations*); a couple of first cousins ticked and greyed (`07-cousins-germains`); a gene added (FMR1), its result, *Panel négatif* (a positive gene kept), "BRCA2+, Panel −, 8 gènes" under the symbol, a gene removed; the GEU of the floating menu (a triangle, "GEU 7 SA", the *Option* of the table, "1 GEU" in the clinical history); the checks button (its count, the list, a click opening the person); in English.
-
-## 0i. Diseases added from the person's editor (`disease_entry.js`)
-
-9 tests of the field *Pathologies (âge au diagnostic)* of the editor (`js/nodes.js`): in the *Mode dessin*, a free disease with an age, one without, a cancer of the list by its name ("Cancer du côlon": `cancer_colon`, not added twice to the legend), one Undo step each, the new diseases in the legend with colours of their own, the person's diseases first, the field emptied with the cursor in it, the hidden table and the clinical history, one Undo taking off the last one only; the same disease again (an age given to one without, a second age "56, 62", no Undo step when nothing changes); an age above 110 refused with its reason, an empty field adding nothing; "épilepsie" written as NeuroDev writes it ("Épilepsie", GenoTree's colour), and the button that takes a disease off in one step; the suggestions (a disease of the family, "sein": the two breast cancers first, HPO and Orphanet terms once the catalogue is loaded at the first letters typed, a term chosen written as a disease); the button of the floating menu putting the cursor in the field, the English page (`breast_cancer`); a term of the catalogue added (an HPO sign with its age, an Orphanet disease, not a cancer of the list) in the person's phenotype, present and pinned, as the *Phénotype HPO* window records it, read back by the window with its pin, counted in the window, taken out of the phenotype with its disease; the legend following *Annuler* and *Rétablir* (a disease added by the editor out of it once no one has it, also in the session's copy, back with its colour and drawn in it, the colour changed since kept, back when the table gives it again); a disease without an age written by its name alone, without ":", under the symbol and in the legend of the print.
-
-## 0m. The layout of the drawing mode, colours and patterns (`drawing_mode.js`)
-
-10 tests: one bar and the size of the drawing in a laptop window; the size of the symbols and the names under them; the wheel without Ctrl; the family kept in view when the editor opens; the colour changed by a click (legend, editor); the patterns, the colours kept; Format A4 on and off; the language and the list of diseases; the people added on the drawing still drawn after a change of mode.
-
-## 0l. What replaces GenoTree's page (`one_tool.js`)
-
-```bash
-node tests/tool-page/one_tool.js http://localhost:8000/GeneTree/tool.html
-```
-
-16 tests (the first 4 without a browser, when no address is given): GenoTree's CanRisk questionnaire read, not guessed when it cannot be said, and written back; the measurements; the windows of the *Mode dessin*; the SD of the editor; the end of a pregnancy; the names and the tabs hidden; English.
-
-## 0n. The last differences with GenoTree's page (`panel_gaps.js`)
-
-9 tests (the first 2 without a browser): the colours of a GenoTree file (only `#rrggbb`), read and written back; twins linked in the family, refused without changing anything (two sexes, two years of birth), each sibship its own; the year of a diagnosis typed for its age, converted or refused with the reason; the "P" of an ongoing pregnancy and the arrow of a person adopted out; twins from the editor and in the table; Esc closes the editor, what was typed saved; English; GeneTree's own file keeps the colours (a pattern, a disease beyond the columns of the table) and the people moved by hand, and a file without them opens as before.
-
-## 0c. What the page shows (`view_settings.js`)
-
-8 tests of the *Affichage* menu (`js/view-settings.js`): every part shown by default; one part hidden at a time, the menu kept open, the choice kept after reloading; the *Mode dessin* (the pedigree alone, no title nor footer, the drawing as tall as the window with nothing to scroll, also after reloading; the *Exporter …* menu under the drawing, a PED file saved from there); a click on a person opening the editor docked on the right, a son added from the floating menu reaching the hidden table and the clinical history; a part ticked ending the drawing mode, the *Exporter …* menu back under the table, the pedigree hidden then shown drawn and fitted again; the free text with the table hidden; the menu in English; the report hidden or shown on its own, on the page and in the window of the drawing mode, the choice kept.
-
-## 0r. The colours of the pages (`colours.js`)
-
-5 tests without a browser: no colour written in the stylesheets, but in `css/colours.css` (`css/genetic-test.css` has its own); the dark theme changes every variable, but those listed as the same in both; in the pages, only the blue buttons and the pale text of the bar; every variable used exists, and every one written is used; every page has the two themes, chosen before the stylesheets are read, and what changes them.
-
-## 0s. Light and dark (`theme.js`)
-
-```bash
-node tests/tool-page/theme.js http://localhost:8000/GeneTree/tool.html                    # SHOTS=folder keeps the pictures
-```
-
-6 tests: light until something is chosen, the choice kept, automatic following the device; dark before the first drawing of the page; the pedigree the same in both themes, the paper always light; in the dark theme, on the page and in about twenty menus and windows, no text with a contrast under 4.5 (3 for a large one) and no part left pale; one choice with *Comprendre mon test génétique*, followed by a page already open; English.
-
-### The other pages (`tests/theme_pages.js`)
-
-```bash
-node tests/theme_pages.js http://localhost:8000/GeneTree/                                 # SHOTS=folder keeps the pictures
-```
-
-14 tests: home, guide, about, formats, growth assessment and HPO signs: light until something is chosen, then one choice for all; the button in English; in the dark theme, on a computer and on a phone, no text with a contrast under 4.5, no part left pale, nothing wider than the screen, the paper light.
-
-## 0b. The tool in English (`i18n.js`)
-
-3 tests in the tool, the person's editor and the floating menu open: loaded in English, then switched from French, no text of the French language file is left on the page (`lang`, `title`, `placeholder` texts that differ from the English ones), the buttons above the drawing on one line with English titles, the age under a symbol "40 y"; a change of language keeps the family (before, it was replaced by the default family, without warning): the diseases known in both languages (`cancer_sein` / `breast_cancer`…) and the names GeneTree gave ("Père" / "Father") translated, a disease typed freely kept, and back.
-
-## 0p. Nothing lost, nothing mixed (`data_safety.js`)
-
-13 tests, from the simulated consultations of 27/12/2026: another family opened, the table filled in or a free text added while the editor of a person is open (the editor shows the person as he/she is now; what is being typed in it is kept), an age at diagnosis in words ("vers 50") kept with its disease, a disease typed in a cell of the table (whole, in the box of the cancers, then Enter or Tab), the keyboard across an empty disease cell, cells pasted from Excel, a cancer in words ("Cancer du sein", "K sein") read as the one of the list and written in the CanRisk file, one that CanRisk would use but cannot read ("cancer sein droit") said when the file is saved, and *Enregistrer* clicked just after a change of the editor.
-
-## 0q. Typing and drawing (`entry_and_menu.js`)
-
-16 tests: Ctrl+Z after a button that adds someone, and after a miscarriage; the message above a clinical history corrected by hand when the family has changed since; the people of a CanRisk file in its order; "72 ans" read as 72, an age or a year of birth that is not one marked, not used and not told; a year of diagnosis without the year of birth told as a year, then turned into an age (also from a file of the patient page made before); the people added on the drawing with the next Id. and the names the table gives ("Fils-Frère", "Tante pat", "Conjoint(e) de Frère"); the menu of a person that covers neither him/her nor the partner; an ongoing pregnancy with its term, someone of unknown sex who is not one; the box *Enfant unique*; the question before another family takes the place of one that has changed; the message of an unreadable file; the year of birth asked for the BOADICEA file; the name of the picture; Onco and HPO in the menu *Affichage*; the free text whose sister is not said, and the receptors.
-
-## 0o. The editor of a person and the detailed form (`person_panel.js`)
-
-11 tests: the two buttons of the editor, CanRisk (risk factors, genes, pathology; the genes only for a man) and NeuroDev, without the identity; a button hidden with its tab in the menu; the form beside the editor, what is typed kept from one tab or button to another; the comment in the editor (several lines, emptied, undone); the index case changed after the question; a genetic test without its result kept when the form is saved; the whole form from the table; the CanRisk fields and *Option* not under *Autres informations*, kept when the editor saves, the other details of a file still shown; in English; the editor kept where it is scrolled to when a genetic test is added, changed or removed, or a disease removed; the measurements above the genetic tests.
-
-## 4b'''''. The person editor saved, the zoom (`person_form.js`)
-
-6 tests in the tool: the age, the comment, the status, a chip and an age at diagnosis saved from the editor of the drawing, one Undo step each, the rest of the family kept (the Ashkenazi origin and the approximate age read from a CanRisk file too); a field emptied removing the value; an identical twin following the year of birth and the age; the name and first name saved together; *Centrer* fitting the family, a zoom kept when the family is drawn again (`js/history.js`, view); the wheel alone scrolling the page with its hint, Ctrl + wheel zooming.
-
-## 4b''''. Undo, Redo and the toolbar (`history.js`)
-
-`js/history.js`: 7 tests without a browser (no state; Undo and Redo stopping at both ends, each giving a copy; an edit after Undo dropping what Redo would have given; at most 25 states, the oldest dropped; kept in sessionStorage for a reload, one history per toolbar, the view of the drawing; *Réinitialiser* forgetting it all, a damaged record ignored; no sessionStorage: in memory) and, with a url, 3 in the tool (`js/toolbar.js`): the buttons in their order, Undo and Redo greyed out as they should; *Réinitialiser* asking first (*Annuler* keeps the family, *Continuer* gives the index case and the parents with an empty history); the family and its history found again after a reload.
-
-## 4b'''. Editing the family from the drawing (`family_edit.js`)
-
-`js/family.js`: 8 tests without a browser (the *Id.* of someone new, the next number, as in the table; the parents given to a partner to place him/her are not his/her parents; a son with a new partner married in, then with the same partner; twins, a twin alone losing it; parents for a partner married in and for a founder; a partner with a son; deleting as the table does: the index line refused, a cousin alone, an uncle with his wife and children; related partners) and, with a url, 4 in the tool's floating menu (the same people added on the drawing and with the buttons of the table: the same *Ids.*, names and rows, kept afterwards; the uncle deleted: his wife and son listed, kept on "Annuler", deleted on "Continuer" in one Undo step; parents added to a partner married in).
-
-## 4b''. Moving people on the drawing (`move.js`)
-
-8 tests of `add_move` (`js/pedigree.js`): a person dragged moves with his/her lines, the table's row gets `Position` ("dx,dy" in symbol sizes), one Undo step, Redo; a click without moving opens the menu; a partner dragged takes the couple's lines with him/her; two people selected with Ctrl+click move together; "Réorganiser" (shown only while someone is moved) puts everyone back, one Undo step; a file with `Position` drawn moved on the screen and in Format A4, written back; a drag on the background still moves the whole drawing; the English title.
-
-## 4c. Phenotype (`phenotype_engine.mjs`, `phenotype.js`)
-
-`phenotype_engine.mjs` (no browser) checks `js/phenotype-core.js` on a small invented catalogue, then on clinical sentences read with the real one (`data/phenotype-catalog.json`): negations ("pas d'épilepsie", a comma after a negation left to the clinician), relatives, hyphens, "PC à -2,5 DS", abbreviations, signs sharing their first words ("syndrome pyramidal et cérébelleux"), figures (nuchal translucency, ages of acquisition, IQ). It also reads each expression of `data/hpo-expressions.txt` alone and checks that it gives its sign, and that the label written beside the code is that of HPO.
-
-`hpo-corpus/` holds 64 invented clinical texts, 20 of them in English (`NN-en-…`) (neurology, neurodevelopment, epilepsy, malformations, prenatal, hospital reports) with the signs expected: `node hpo-corpus/run.mjs -v` (run by GitHub on every pull request). New texts, to measure before correcting, go in `hpo-corpus/nouveaux/` (`--nouveaux`), not run by GitHub. Method, results and choices to validate in `hpo-corpus/PLAN.md`.
-
-`hpo_suggest.mjs` (no browser) checks the proposals "à vérifier" of `js/hpo-suggest.js` in 7 tests: typing mistakes read by the rules once corrected, other wordings found by the trained model, the passage given, ordinary sentences with nothing proposed, few wrong proposals on the corpus, the rules left alone. `node hpo-corpus/run.mjs --propositions` (with `--nouveaux`) measures them.
-
-`phenotype.js` drives the window (*Phénotype HPO*) in 13 tests: a sign saved in the table and on the drawing and undone by one Ctrl+Z, the signs of a disease consulted without adding it, the close diseases suggested only while none is recorded, a suspected disease drawn with "(?)" and removed for good, the other diseases and their ages kept, a free text applied twice, the phenotype kept after an edit on the drawing and in a saved file, the HPO mode and the menu of the drawing, the exports, the English window. Test 10 opens `phenotype.html`, the same window without a pedigree, from the home page. Test 12: the proposals, ignored until chosen.
-
-`phenotype_letter.mjs` (no browser) checks the phenotype in the clinical history (`js/phenotype-letter.js`), in French and English: the sentence of each person, French articles and agreement, deceased people, brothers and sisters, a fetus, the codes; the gender of 160 usual diseases ("d'une épilepsie diagnostiquée"), several diseases ("un cancer du côlon et une tumeur cérébrale", "de polypes"), and no "enfant unique" for a person with a half-brother or a half-sister; `--show` prints the texts. The box *Codes [HP] et [ORPHA]* is test 9 of `phenotype.js`.
-
-The catalogue is built by `node scripts/build-phenotype-data.mjs` (from the folder of GeneTree).
-The ICD-10 codes of the Orphanet diseases (`data/orpha-icd10.json`) are built by `node scripts/build-orpha-icd10.mjs ORPHA_ICD10_mapping_fr_2025.xml`, once a year, from Orphanet's nomenclature pack (CC BY 4.0).
-
-## 5. Layout (`layout.js`)
-
-21 invented families (`fixtures/layout/`, 522 people, built by `fixtures/layout/build.js` and checked against the GeneTree file rules) drawn on the screen and in *Format A4* (compact), each made to trouble the layout in one way: married-in spouses of uncles and aunts, a father remarried, both parents remarried, three partners, a chain of five unions, parents first cousins, two brothers married to two sisters, two loops of consanguinity, two sibships married to each other, in-laws with their own ancestry, founders entering at every generation, MZ and DZ twins, special symbols (adopted, FCS, IMG, pregnancy, unknown sex), a sibship of 12, seven generations, long disease labels, an index case with two partners, a one-sided Lynch family, all of these at once, and couples with no children (*SansEnfant*). `fixtures/layout/index.json` gives each family's title, what it tests and its target (the crossings a good layout should not exceed: 0, or 1 to 3 for loops, where Bennett allows drawing a person twice).
-
-The drawing is measured from the SVG: crossings of lines, lines drawn over each other, lines over the symbol of someone else, symbols or labels overlapping, a label over a symbol, couples with someone between them, partners on two levels, a child not below its parents, twins with a sibling between them, people missing (all failing when worse than the reference), and, reported only, a label crossed by a line, a man on his wife's right and a sibship out of birth order (Bennett), width and height. `layout-baseline/` holds the reference: `baseline.json`, the drawings (`NN-name.normal.svg`, `NN-name.a4.svg`) and `README.md` (the scores). A run writes the same in `layout-output/` (not versioned) with `index.html`, every drawing beside its scores; `--update` rewrites the reference once a change is better. Only `extract()` in `layout.js` knows the drawing (one `<g>` per person, one `<path>` per couple and per link to a child): a new layout engine needs only its own.
-
-## 6. Layout engine (`layout_engine.js`)
-
-`js/layout.js` places the people: generations (a child below its parents, partners and siblings on one generation, people without parents just above their children), the order of each generation (under the parents, sweeps down and up, then swaps of neighbours and flips of couples kept when the score falls: crossings first, then twins side by side, the eldest on the left, the man on the left of his wife, and the whole drawing mirrored if better), then the coordinates (each couple above its children, each family under its parents, order and gaps kept: isotonic regression). A person whose partner's family is drawn elsewhere may be drawn twice, the copy in the sibship joined by a dashed line (Bennett), when that removes a crossing; the index case and its ancestors are copied last. Lines of two families that would overlap are drawn on two heights. `opts.layout = 'tree'` gives back the former drawing.
-
-`layout_engine.js` runs the engine on the 21 families without a browser: everyone placed, partners on one generation, a child below its parents, nobody closer than the gap between siblings, nobody between twins, crossings within the target of `fixtures/layout/index.json`, the same result twice.
+What each test checks is written at the top of its file and in the names it prints.
 
 ## Run
 
 ```bash
-npm install playwright            # once
-npx playwright install chromium   # once
-python3 -m http.server 8000       # in another terminal, from the folder that CONTAINS GeneTree/
-cd GeneTree/tests/tool-page
-
-node bugs.js http://localhost:8000/GeneTree/tool.html
-node grid_features.js http://localhost:8000/GeneTree/tool.html
-node free_text.js http://localhost:8000/GeneTree/tool.html
-node folder_csp.js http://localhost:8000/GeneTree/tool.html
-node voice.js http://localhost:8000/GeneTree/tool.html
-node phenotype_letter.mjs                                          # no browser
-node phenotype_engine.mjs                                          # no browser
-node hpo_suggest.mjs                                               # no browser
-node phenotype.js http://localhost:8000/GeneTree/tool.html
-node colours.js                                                    # no browser
-node pregnancy_outcomes.js                                        # no browser
-node story_english.js                                             # no browser
-node story_relatives.js                                           # no browser
-node layout.js http://localhost:8000/GeneTree/tool.html            # --update to write a new reference, --only 07,13, --mode a4
-node layout_engine.js                                              # the layout engine alone, no browser
-node icd10.js http://localhost:8000/GeneTree/tool.html             # ICD-10 codes (js/icd10.js); without the url: no browser
-node fixtures/layout/build.js                                      # after a change of the families
+npm install --no-save playwright && npx playwright install chromium   # once, in GeneTree/
+python3 -m http.server 8000 --directory ..                            # in another terminal, from GeneTree/
+node tests/tool-page/bugs.js http://localhost:8000/GeneTree/tool.html
 ```
 
-## 0h. A family written in the other language (`other_language.js`)
+- Every suite takes the address of the tool, but `biometry*.js`, which take that of `biometrie.html`.
+- Suites marked ○ have tests without a browser: they run alone when no address is given.
+- Suites marked ● need no browser at all.
+- `BROWSER=firefox` or `BROWSER=webkit` runs a suite in another browser.
+- GitHub runs them all on every pull request (`.github/workflows/tests.yml`). A new suite must be added there.
+
+## Suites
+
+**Table, page and data**
+
+| Suite | What it checks |
+|---|---|
+| `bugs.js` | One test per fixed bug. A second argument filters by name: `node bugs.js <url> '^4[1-9]'` |
+| `grid_features.js` | The table as a spreadsheet: keyboard, copy and paste with Excel, undo, rows dragged, lists |
+| `data_safety.js` | Nothing typed is lost or given to another person |
+| `entry_and_menu.js` | Ages and years that are not one, names and numbers of new people, floating menu |
+| `view_settings.js` | *View* menu: parts shown or hidden, drawing mode |
+| `folder_csp.js` | *Folder* menu, Content-Security-Policy, order in which the scripts load |
+| `audit.js` ○ | Content-Security-Policy of every page, versions of the libraries, text typed never read as HTML |
+| `release.js` ○ | Same version everywhere, foot of the pages, examples and their exports |
+| `i18n.js`, `other_language.js` | The tool in English; a family written in one language and opened in the other |
+| `colours.js` ●, `theme.js` | Colours as variables; light and dark, contrast of the texts |
+| `guide.js` | Every button named in the guide exists, in both languages |
+
+**Drawing**
+
+| Suite | What it checks |
+|---|---|
+| `layout.js` | Quality of the drawings, compared with a reference: [see below](#layout) |
+| `layout_engine.js` ● | `js/layout.js` alone: generations, gaps, crossings within the target |
+| `drawing_mode.js`, `drawing_settings.js`, `drawing_texts.js` | Drawing mode, settings of the drawing, texts that do not overlap |
+| `move.js` | People moved by hand |
+| `history.js` ○ | Undo, redo, toolbar |
+
+**Editing a person and the family**
+
+| Suite | What it checks |
+|---|---|
+| `person_form.js`, `person_panel.js` | Record of a person saved, detailed form |
+| `person_extras.js` ○ | Couple, genetic tests, ectopic pregnancy, checks of the family |
+| `panel_gaps.js` ○, `one_tool.js` ○ | Year of a diagnosis, twins, end of a pregnancy, CanRisk questionnaire of a file, names hidden |
+| `family_edit.js` ○, `merge.js` ○ | Adding and deleting people, merging two entries |
+| `complex_families.js` ○ | Several unions, related couples, the partner's family |
+| `consultand_carrier.js`, `selection_keyboard.js` | Consultand and carriers; selection and arrow keys |
+| `disease_entry.js`, `neurodev.js` ○ | A disease added in one step; neurodevelopment |
+
+**Free text, letters and dictation**
+
+| Suite | What it checks |
+|---|---|
+| `free_text.js` | `js/text-family.js`, sentence by sentence, then the section of the tool |
+| `free_text_places.js` ● | Where each detail was read in the text |
+| `free_text_hpo.js` ○ | HPO signs of the family text given to the right person |
+| `text_file.js` ○ | PDF, Word and .txt letters (`fixtures/letters/`, made by `make.py`) |
+| `voice.js` | Dictation, with a fake microphone playing `fixtures/dictee-fr.wav` |
+
+**Phenotype**
+
+| Suite | What it checks |
+|---|---|
+| `phenotype_engine.mjs` ● | Reading of clinical sentences, and each expression of `data/hpo-expressions.txt` |
+| `phenotype.js` | The *HPO Phenotype* window and `phenotype.html` |
+| `phenotype_letter.mjs` ● | The phenotype in the clinical history; `--show` prints the texts |
+| `hpo_suggest.mjs` ● | The signs proposed "to check" |
+| `icd10.js` ○ | ICD-10 codes |
+
+**Clinical history and report**
+
+| Suite | What it checks |
+|---|---|
+| `story_english.js` ●, `story_relatives.js` ● | Whole sentences in English; the relatives, in both languages |
+| `pregnancy_outcomes.js` ● | Pregnancies in the table, the drawing and the text |
+| `report.js` | Word templates (`fixtures/report/`, made by `make.py`) |
+
+**Files**
+
+| Suite | What it checks |
+|---|---|
+| `exports_and_letter.js` | What CanRisk, PED, GEDCOM, Phenopacket and the clinical history say of a family |
+| `fhir.js` ○, `gedcom.js`, `genotree_json.js` ○ | FHIR R4, GEDCOM and pedigree-mcp JSON, written and read back |
+
+The official validators of CanRisk, Phenopacket and FHIR are in [`tests/formats/`](../formats/README.md).
+
+**Growth assessment**
+
+| Suite | What it checks |
+|---|---|
+| `biometry.js` ○, `biometry_own.js` ○, `biometry_prenatal.js` ○ | WHO, IOTF and Dutch references; the user's own curves; fetal biometry |
+
+`harness.js`, `grid_driver.js` and `drive_new.js` are shared by the suites.
+
+## Corpora
+
+Invented texts with the answer expected, to measure the reading and not only to test it. Write the expected answer of a new text **before** running it, in `nouveaux/`.
+
+| Folder | Content | Run |
+|---|---|---|
+| `free-text-corpus/` | Family histories in the styles of real letters | `node free-text-corpus/run.js`, which writes `results.md` |
+| `hpo-corpus/` | Clinical texts with their HPO signs | `node hpo-corpus/run.mjs -v`; `--nouveaux` for the new texts, `--propositions` for the signs "to check" |
+
+The choices made and their reasons are in the `PLAN.md` of each folder (in French).
+
+## Layout
+
+`layout.js` draws the 21 families of `fixtures/layout/` on the screen and in A4 format. Each one troubles the layout in one way: remarriages, cousins, twins, a large sibship, seven generations. `fixtures/layout/index.json` gives what each one tests and the crossings a good layout should not exceed.
+
+It measures the drawing from the SVG: crossings, lines over a symbol, overlapping texts, partners apart, people missing. A result worse than the reference (`layout-baseline/`) fails.
 
 ```bash
-node tests/tool-page/other_language.js http://localhost:8000/GeneTree/tool.html
+node layout.js <url>                     # writes layout-output/, with index.html to compare by eye
+node layout.js <url> --only 07,13 --mode a4
+node layout.js <url> --update            # new reference, once a change is better
+node fixtures/layout/build.js            # after a change of the families
 ```
 
-7 tests: a file saved on the page in French and opened on the page in English, and the reverse, gives CanRisk the same cancers and leaves out the same adopted sister; the *Option* words, the diseases (also those beyond the three columns) and their colours are written in the language of the page; the family of the tab when the language was changed on another page.
+## Good to know
 
-## 0i. What the exports and the letter say (`exports_and_letter.js`)
-
-```bash
-node tests/tool-page/exports_and_letter.js http://localhost:8000/GeneTree/tool.html
-```
-
-22 tests: S (whole gene) and T (known variant) said alike in the box and in the editor of the drawing; parity without the adopted children nor the losses; the letter after a change of index case; the losses of one parent with someone else; risk factors not known left out of the CanRisk file; the boxes of the alcohol (standard drinks of 10 g, in grams per day for CanRisk) and of the pill; what is said after a CanRisk file (a result left in a comment, the third of identical triplets); a family without a person numbered 1; GEDCOM files of other software, PED, Phenopacket; the drawing of a disease typed "cancer"; the merge of two different genetic results; the checks of ages and dates.
+- `SHOTS=folder` keeps the pictures of `theme.js` and of `tests/theme_pages.js`.
+- Test 4 of `folder_csp.js` is skipped on GitHub, where Chromium closes the page reloaded with a folder.
+- The folder picker of Chrome cannot be driven: the tests use the browser's private folder instead.
+- Chrome's on-device recognition does not run in a test browser: `voice.js` replaces it by a stand-in; Whisper runs for real.

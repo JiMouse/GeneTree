@@ -1,6 +1,5 @@
-// The JSON of GenoTree (merged into GeneTree in December 2026; {familyId, individuals: [...]}) and of pedigree-mcp version 1
-// (https://github.com/zzgael/pedigree-mcp, its "dataset": the same list of people, a few fields named otherwise),
-// read into GeneTree's table and written from it.
+// The JSON {familyId, individuals: [...]} and that of pedigree-mcp version 1 (https://github.com/zzgael/pedigree-mcp,
+// its "dataset": the same list of people, a few fields named otherwise), read into GeneTree's table and written from it.
 //
 // A person per entry, "name" the id, "father" / "mother" the ids of the parents, the
 // diseases as a list of conditions ({name, age}). pedigree-mcp 2.0 reads only OPX XML: this is its version 1.
@@ -12,7 +11,7 @@
 // NeuroDev, the comment, the people moved by hand (_positions). The ids become numbers, the index case 1.
 // The fields GeneTree does not use are kept in the row, and written back.
 //
-// Written (toDataset): GenoTree's fields, with pedigree-mcp's names beside them where they differ
+// Written (toDataset): the fields of the first, with pedigree-mcp's names beside them where they differ
 // (gene_copy_number, art_type, gender, obligate_carrier, terminated_age, pregnancy_outcome,
 // no_children_by_choice, {gene}_gene_test), so that the list of people is read by both.
 //
@@ -30,7 +29,7 @@
 })(this, function () {
 	'use strict';
 
-	var POSITION_UNIT = 36;		// GenoTree's offsets in pixels, GeneTree's Position in symbol sizes (36 px)
+	var POSITION_UNIT = 36;		// the file's offsets in pixels, GeneTree's Position in symbol sizes (36 px)
 
 	function str(v) { return v === undefined || v === null ? '' : String(v); }
 	function num(v) { var n = parseInt(v, 10); return isNaN(n) ? undefined : n; }
@@ -63,8 +62,8 @@
 	var COPY_MCP = {het: 'heterozygous', hom: 'homozygous', compound_het: 'compound_heterozygous'};
 	var DONOR = {egg_donor: 'egg', sperm_donor: 'sperm', embryo_donor: 'embryo', surrogate: 'surrogate', egg: 'egg', sperm: 'sperm', embryo: 'embryo'};
 	var DONOR_MCP = {egg: 'egg_donor', sperm: 'sperm_donor', embryo: 'embryo_donor', surrogate: 'surrogate'};
-	// GenoTree's CanRisk questionnaire (its "canrisk" object) and the fields of GeneTree's CanRisk and pathology tabs:
-	// a group of GeneTree's fields, those of GenoTree they come from, and the conversion each way. What cannot be
+	// The CanRisk questionnaire of the file (its "canrisk" object) and the fields of GeneTree's CanRisk and pathology tabs:
+	// a group of GeneTree's fields, those of the file they come from, and the conversion each way. What cannot be
 	// said in the other (a pill taken, its duration unknown; alcohol "unknown") is left out, never guessed: it stays
 	// in the "canrisk" object, which is kept beside and written back.
 	var OC_YEARS = {'<1': '<1', '1-4': '2', '5-9': '7', '10-14': '12', '15+': '15'};		// the values of the pill's dialog
@@ -142,7 +141,7 @@
 		CANRISK.forEach(function (g) { var o = g.read(c); Object.keys(o).forEach(function (k) { p[k] = o[k]; }); });
 		return p;
 	}
-	// the "canrisk" object as it was, the groups changed in GeneTree since written again (the others keep GenoTree's
+	// the "canrisk" object as it was, the groups changed in GeneTree since written again (the others keep the file's
 	// details: the drinks, a pill of unknown duration…)
 	function canriskOf(p) {
 		var c = (p.canrisk && typeof p.canrisk === 'object') ? JSON.parse(JSON.stringify(p.canrisk)) : {};
@@ -157,7 +156,7 @@
 	}
 	function bmiOf(hgt, wgt) { var h = parseFloat(hgt) / 100, w = parseFloat(wgt); return h > 0 && w > 0 ? (w / (h * h)).toFixed(2) : ''; }
 
-	// the cancers of the table: its key in French and in English, and their names (GeneTree's, GenoTree's, pedigree-mcp's)
+	// the cancers of the table: its key in French and in English, and their names (GeneTree's, the files')
 	var CANCERS = [
 		['cancer_sein', 'breast_cancer', 'cancer du sein', 'breast cancer'],
 		['cancer_sein2', 'breast_cancer2', 'cancer du sein controlatéral', 'contralateral breast cancer', 'bilateral breast cancer'],
@@ -182,7 +181,7 @@
 			if (CANCERS[i].some(function (n) { return plain(n) === t; })) return CANCERS[i][en ? 1 : 0];
 		return null;
 	}
-	// a cancer key of either language -> its English name ("Breast cancer"), for pedigree-mcp and GenoTree
+	// a cancer key of either language -> its English name ("Breast cancer"), for the file
 	function cancerName(key) {
 		for (var i = 0; i < CANCERS.length; i++)
 			if (CANCERS[i][0] === key || CANCERS[i][1] === key) { var n = CANCERS[i][3]; return n.charAt(0).toUpperCase() + n.slice(1); }
@@ -219,7 +218,7 @@
 		var m = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(str(c).trim());
 		return !m ? null : '#' + (m[1].length === 3 ? m[1].replace(/./g, '$&$&') : m[1]);
 	}
-	// the colours of the diseases of the file (the "color" of GenoTree's conditions): {key of the table: "#rrggbb"}
+	// the colours of the diseases of the file (the "color" of the conditions): {key of the table: "#rrggbb"}
 	function coloursOf(data, env) {
 		var keyOf = keyWith(env || {}), out = {};
 		(people(data) || []).forEach(function (p) {
@@ -278,7 +277,7 @@
 			list(s.conditions).forEach(function (c) {
 				if (!c || !has(c.name)) return;
 				var k = keyOf(c.name) + '_diagnosis_age', a = has(c.age) ? str(c.age) : '';
-				// GenoTree's year of the diagnosis, without an age
+				// the year of the diagnosis, without an age
 				if (a === '' && num(c.year) && num(s.yob) && num(c.year) >= num(s.yob)) a = String(num(c.year) - num(s.yob));
 				p[k] = (k in p) ? [p[k] === '' ? '?' : p[k], a === '' ? '?' : a].join(', ') : a;
 			});
@@ -313,7 +312,7 @@
 				var cr = canriskFields(s.canrisk);
 				Object.keys(cr).forEach(function (k) { p[k] = cr[k]; });
 			}
-			// the measurements (GenoTree's NeuroDev tab: height, weight, and hc kept under its name): GeneTree has one
+			// the measurements (of the NeuroDev part of the file: height, weight, and hc kept under its name): GeneTree has one
 			// height and one weight, those of the CanRisk questionnaire first
 			if (!has(p.hgt) && has(s.height)) p.hgt = str(s.height);
 			if (!has(p.wgt) && has(s.weight)) p.wgt = str(s.weight);
@@ -366,14 +365,14 @@
 				else if (ps.length) byId[id].divorced = true;
 			} else if (has(s.divorced) && ref(s.divorced)) byId[id].divorced = ref(s.divorced);
 		});
-		// consanguinity: GenoTree marks the children of the couple; GeneTree, the couple (one partner names the other)
+		// consanguinity: the file marks the children of the couple; GeneTree, the couple (one partner names the other)
 		order.forEach(function (s) {
 			if (s.consanguineous === true || s.consanguineous === 1) {
 				var f = ref(s.father), m = ref(s.mother);
 				if (f && m && byId[f]) addTo(byId[f], 'consanguineous', m);
 			} else if (has(s.consanguineous) && ref(s.consanguineous)) addTo(byId[idOf[str(s.name)]], 'consanguineous', ref(s.consanguineous));
 		});
-		// a woman "pregnant" (GenoTree, pedigree-mcp) without a foetus in the file: GeneTree's "Grossesse", a child of
+		// a woman "pregnant" without a foetus in the file: GeneTree's "Grossesse", a child of
 		// unknown sex, the term in its comment; the father her partner, else the only man of the file without one
 		order.forEach(function (s) {
 			if (!s.pregnant || s.sex !== 'F') return;
@@ -401,7 +400,7 @@
 		});
 		// no index case in the file: the first person is (GeneTree's table always has one)
 		if (out.length && !out.some(function (p) { return p.proband; })) out[0].proband = true;
-		// people moved by hand: GenoTree's offsets in pixels -> GeneTree's Position ("dx,dy" in symbol sizes)
+		// people moved by hand: the file's offsets in pixels -> GeneTree's Position ("dx,dy" in symbol sizes)
 		var pos = data && data._positions;
 		if (pos && typeof pos === 'object') Object.keys(pos).forEach(function (n) {
 			var p = byId[idOf[n]], o = pos[n];
@@ -427,7 +426,7 @@
 	function toDataset(rows, env) {
 		env = env || {};
 		var term = /(\d{1,2})\s*(?:SA|sem\w*|wk|weeks?|w|GA)\b/i;
-		// the cancers by their English name (GenoTree recognises it in either language, pedigree-mcp writes it as given)
+		// the cancers by their English name (pedigree-mcp writes it as given)
 		var nameOf = function (k) { return cancerName(k) || (env.diseaseName && env.diseaseName(k)) || str(k).replace(/_/g, ' '); };
 		var byName = {};
 		rows.forEach(function (p) { byName[str(p.name)] = p; });
@@ -492,7 +491,7 @@
 			if (/^(TM|TF|NB|GNC)$/.test(str(p.gender_identity))) { o.gender_identity = p.gender_identity; o.gender = p.gender_identity; }
 			if (DONOR_MCP[p.donor_type]) { o.donor_type = p.donor_type; o.art_type = DONOR_MCP[p.donor_type]; }
 			if (num(p.ashkenazi) === 1) o.ashkenazi = 1;
-			// gene tests: GenoTree's list, and the "<gene>_gene_test" of pedigree-mcp kept beside it
+			// gene tests: the list, and the "<gene>_gene_test" of pedigree-mcp kept beside it
 			var tests = [];
 			Object.keys(p).forEach(function (k) {
 				var m = /^(.+)_gene_test$/.exec(k);
@@ -503,12 +502,12 @@
 				o[k] = {type: t.type, result: t.result};
 			});
 			if (tests.length) o.gene_tests = tests;
-			// GenoTree's CanRisk questionnaire: what it was, with what GeneTree's CanRisk and pathology tabs say now
+			// the CanRisk questionnaire: what it was, with what GeneTree's CanRisk and pathology tabs say now
 			var cr = canriskOf(p);
 			if (Object.keys(cr).length) o.canrisk = cr;
 			if (parseFloat(p.hgt) > 0) o.height = parseFloat(p.hgt);
 			if (parseFloat(p.wgt) > 0) o.weight = parseFloat(p.wgt);
-			// divorce, consanguinity: GenoTree's flags (on the person; on the children of the couple)
+			// divorce, consanguinity: flags (on the person; on the children of the couple)
 			if (has(p.divorced) && p.divorced !== false) o.divorced = true;
 			if (p.comment) o.comment = str(p.comment);
 			if (p.phenotype && ((p.phenotype.hpo || []).length || (p.phenotype.diseases || []).length)) o.phenotype = p.phenotype;
@@ -518,7 +517,7 @@
 				if (mv && (+mv[1] || +mv[2])) positions[id] = {dx: Math.round(+mv[1] * POSITION_UNIT), dy: Math.round(+mv[2] * POSITION_UNIT)};
 			}
 			if (p.yod && !o.yod) o.yod = num(p.yod);
-			// the rest as it is (fields of GenoTree or pedigree-mcp read and kept, the table's own)
+			// the rest as it is (fields of the file read and kept, the table's own)
 			Object.keys(p).forEach(function (k) {
 				if (k in o || WRITTEN.indexOf(k) >= 0 || /_diagnosis_age$|_gene_test$|^__/.test(k)) return;
 				if (p[k] !== undefined && p[k] !== null && p[k] !== '') o[k] = p[k];
@@ -533,7 +532,7 @@
 				});
 			});
 		});
-		// an ongoing pregnancy: the mother "pregnant" too, as GenoTree's own "add a foetus" does
+		// an ongoing pregnancy: the mother "pregnant" too
 		individuals.forEach(function (f) {
 			if (!f.foetus || !f.mother) return;
 			var m = individuals.filter(function (q) { return q.name === f.mother; })[0];

@@ -1,4 +1,4 @@
-// GenoTree's JSON and pedigree-mcp 1.x's dataset (js/genotree-json.js): read into the table, written from it.
+// The JSON {individuals} and pedigree-mcp 1.x's dataset (js/genotree-json.js): read into the table, written from it.
 //   node tests/tool-page/genotree_json.js [http://localhost:8000/GeneTree/tool.html]
 // Without the url, only the tests without a browser.
 const assert = require('assert');

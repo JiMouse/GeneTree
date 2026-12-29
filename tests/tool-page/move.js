@@ -1,5 +1,5 @@
 // Moving people on the drawing (js/pedigree.js, add_move): Position "dx,dy" in symbol sizes, kept in the table and
-// the file, read by GenoTree as its offsets; "Réorganiser" puts everyone back.
+// the file; "Réorganiser" puts everyone back.
 //   node move.js http://localhost:8000/GeneTree/tool.html
 const { chromium, openTool } = require('./harness');
 const url = process.argv[2] || 'http://localhost:8000/GeneTree/tool.html';

@@ -371,7 +371,7 @@ body:not(.gt-view-draw) .container.gt-wide > .gt-pedigree-heading, body:not(.gt-
 .gt-mode-hpo .gt-hpo-only { display: inline-block; }
 .gt-mode-hpo .btn-block.gt-hpo-only { display: block; }
 
-/* the drawing and, on its right, the editor of the person clicked (docked as in GenoTree) */
+/* the drawing and, on its right, the editor of the person clicked */
 .gt-tree-area { display: flex; align-items: stretch; gap: 12px; padding: 0 15px; }
 .gt-tree-area #pedigrees { flex: 1 1 0; min-width: 0; overflow: hidden; position: relative; }
 /* shown when the wheel turns over the drawing without Ctrl: the wheel scrolls the page (js/zoom.js) */

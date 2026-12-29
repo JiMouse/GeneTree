@@ -1,5 +1,5 @@
-// GenoTree was merged into GeneTree (December 2026): its former addresses (genotree/*.html) go to GeneTree's pages,
-// no page links to them any more, and a family left in the browser by its former button is removed.
+// The former addresses (genotree/*.html) go to GeneTree's pages, no page links to them any more, and a family left in
+// the browser by an earlier version is removed.
 //   node tests/former_addresses.js http://localhost:8000/GeneTree/
 const assert = require('assert');
 const { chromium } = require('playwright');

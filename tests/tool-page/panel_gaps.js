@@ -1,5 +1,5 @@
-// The last differences with GenoTree's page, in the drawing and the editor of a person (js/nodes.js, js/pedigree.js,
-// js/family.js), and the colours of a GenoTree file (js/genotree-json.js):
+// Details of the drawing and of the editor of a person (js/nodes.js, js/pedigree.js, js/family.js), and the colours
+// of a file (js/genotree-json.js):
 //   - the year of a diagnosis typed for its age ("2021"): the age that year, or refused with the reason;
 //   - "P" in the symbol of an ongoing pregnancy (Bennett); an arrow on someone adopted out;
 //   - two brothers or sisters of the family made twins from the editor;

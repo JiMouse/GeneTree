@@ -1,5 +1,5 @@
-// The section "Dessin" of the menu Affichage (js/view-settings.js, js/pedigree.js), as GenoTree's "Paramètres
-// globaux": the generations numbered, the sibship by birth order, a person drawn twice, the legend of the diseases on
+// The section "Dessin" of the menu Affichage (js/view-settings.js, js/pedigree.js):
+// the generations numbered, the sibship by birth order, a person drawn twice, the legend of the diseases on
 // the drawing (moved with the mouse, under the family in the picture), the spacing; and the block of the ages,
 // diseases and comment of a person moved with the mouse (Labels).
 //   node tests/tool-page/drawing_settings.js http://localhost:8000/GeneTree/tool.html

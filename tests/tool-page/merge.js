@@ -1,4 +1,4 @@
-// Merging two people who are one (as in GenoTree): js/family.js (mergePlan, merge) without a browser, and the
+// Merging two people who are one: js/family.js (mergePlan, merge) without a browser, and the
 // floating menu's "Fusionner avec…" in the tool.
 //   node tests/tool-page/merge.js [http://localhost:8000/GeneTree/tool.html]
 const assert = require('assert');

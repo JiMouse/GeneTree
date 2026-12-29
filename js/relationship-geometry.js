@@ -2,7 +2,7 @@
  * Geometry of the lines between people: partners, the line down to the children (the "rail"), each
  * child's line, twins, and Bennett's bar for a couple with no children ("SansEnfant" mark).
  *
- * Pure (no React, no DOM): it came from GenoTree; js/pedigree.js draws these segments.
+ * Pure (no DOM): js/pedigree.js draws these segments.
  *
  * A person drawn twice (Bennett, node.ghost): the line from the parents ends on the copy, which stands in
  * the sibship; ghostLinks() gives the dashed line joining the copy to the person.
@@ -91,9 +91,9 @@ function wrapName(text, maxChars) {
 
 /**
  * Where the text under a symbol goes, from the centre of the symbol (y down, in px): the name, the age
- * (or year of birth, or age at death), each genetic test, then the block of conditions. Used by the
- * drawing (PedigreeCanvas.jsx) and here, so that the line to the children passes under the text.
- * opts: { nodeSize (drawn size of the symbols, 50 in GenoTree's canvas), hideNames, nameMaxChars }
+ * (or year of birth, or age at death), each genetic test, then the block of conditions. The line to
+ * the children passes under this text.
+ * opts: { nodeSize (drawn size of the symbols), hideNames, nameMaxChars }
  * @returns { nameY, nameLines: [], ageY|null, geneYs: [], genes: [], conditionsY|null, bottom }
  *   nameY: baseline of the name's first line (one line every 13 below); ageY, geneYs: baselines; conditionsY: top of the conditions block (its first baseline is 6
  *   lower, then one line every 12); bottom: lowest point of the text
@@ -117,7 +117,7 @@ function labelLayout(person, opts = {}) {
     const geneYs = genes.map((_, i) => (ageY !== null ? ageY + 14 : nameLast + 15) + i * 13);
     if (geneYs.length) last = geneYs[geneYs.length - 1];
     const n = (p.conditions || []).length;
-    // the block's first baseline is 6 below its top, then one line every 12 (PedigreeCanvas.jsx)
+    // the block's first baseline is 6 below its top, then one line every 12
     const conditionsY = n ? (ageY !== null || genes.length ? last + 15 : nameLast + 15) : null;
     const bottom = n ? conditionsY + (n - 1) * 12 + 10 : last + 4;
     return { nameY, nameLines, ageY, geneYs, genes, conditionsY, bottom };
@@ -178,7 +178,7 @@ function dropX(p1, p2) {
  * The line of a couple goes over the symbols standing between the partners (GeneTree's rule), and the
  * line to the children then leaves it from above them when it starts over one.
  *
- * opts (GeneTree's tool.html, which draws its own symbols and texts; GenoTree leaves them out):
+ * opts (from js/pedigree.js, which draws the symbols and texts; all may be left out):
  *   symbolSize        the size of a symbol (NODE_SIZE)
  *   railY(f)          the usual height of a family's rail (default: under the parents' texts, labelLayout)
  *   levelStep         between two rails drawn one under the other (LEVEL_STEP)
@@ -207,7 +207,7 @@ function relationshipGeometry(nodes, data, opts = {}) {
         }).filter(k => k.n);
         const apart = typeof opts.apart === 'function' && !!opts.apart(p1.id, p2.id);
         const midY = apart ? Math.max(p1.y, p2.y) : (p1.y + p2.y) / 2;
-        // divorced: true (GenoTree) or the name of the partner, or a list of names (GeneTree's tool.html)
+        // divorced: true, or the name of the partner, or a list of names
         const div = (a, b) => a && (a.divorced === true || (b && [].concat(a.divorced ?? []).map(String).includes(String(b.name))));
         fams.push({
             id: rel.id, partners: [p1, p2], kids, apart,
@@ -432,8 +432,8 @@ function relationshipGeometry(nodes, data, opts = {}) {
  * People drawn twice (Bennett): a dashed curve from the person to the copy, over both symbols.
  * @returns [{ id, d, from: {x, y}, to: {x, y} }]
  */
-// a child adopted into the family (Bennett: a dashed line to the parents who adopted): adopted_in in GeneTree's
-// tool.html, adoption_type "in" in GenoTree
+// a child adopted into the family (Bennett: a dashed line to the parents who adopted): adopted_in in the
+// drawing's data, adoption_type "in" in a pedigree-mcp file
 function adoptedIn(ind) { return !!ind && (ind.adopted_in === true || ind.adoption_type === 'in'); }
 
 function ghostLinks(nodes) {

@@ -16,7 +16,7 @@
 //   family.remove(ds, names)         the dataset without them, twins checked
 //   family.consanguineous(ds, a, b)  an ancestor in common
 //   family.mergePlan(ds, a, b)       two people who are one (entered twice): {error} or {keep, remove, conflicts, children}
-//   family.merge(ds, keep, remove, choices)  the dataset with one person: the other's details added (as in GenoTree)
+//   family.merge(ds, keep, remove, choices)  the dataset with one person: the other's details added
 (function (root, factory) {
 	var api = factory();
 	if (typeof module === 'object' && module.exports) module.exports = api;
@@ -251,7 +251,7 @@
 		return [fa, mo];
 	}
 
-	// a partner, married in, and a son: a couple is drawn through a child (as in GenoTree); without: true,
+	// a partner, married in, and a son: a couple is drawn through a child; without: true,
 	// a partner and no child
 	function addPartner(ds, name, without) {
 		var p = get(ds, name);
@@ -311,7 +311,7 @@
 		return out;
 	}
 
-	// ---------- merging two people who are one (as GenoTree does) ----------
+	// ---------- merging two people who are one ----------
 	// the keys that place a person, not details of him/her
 	var PLACE = ['name', 'father', 'mother', 'top_level', 'noparents', 'proband', 'id', 'parent_node', 'level', 'children', 'Position'];
 	function empty(v) { return v === undefined || v === null || v === '' || v === false || (isTest(v) && v.result !== 'P' && v.result !== 'N'); }

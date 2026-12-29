@@ -1,4 +1,4 @@
-// As in GenoTree: several people selected (Shift+click, or Shift + drag: a box), moved or deleted together (Delete);
+// Several people selected (Shift+click, or Shift + drag: a box), moved or deleted together (Delete);
 // the family travelled with the arrow keys; and the person's lists: gender identity, ART role, copy number.
 //   node tests/tool-page/selection_keyboard.js http://localhost:8000/GeneTree/tool.html
 const assert = require('assert');
