@@ -43,6 +43,17 @@ def rules(message, where, errors):
                 bad('term %r: a CURIE and a label are required' % t.id)
             elif t.id.split(':')[0] not in prefixes:
                 bad('%s: its prefix is not in metaData.resources' % t.id)
+        for i in p.interpretations:
+            if not i.id:
+                bad('interpretation without an id')
+            for g in i.diagnosis.genomic_interpretations:
+                d = g.variant_interpretation.variation_descriptor
+                if g.subject_or_biosample_id != p.subject.id:
+                    bad('variant of someone else: %s' % g.subject_or_biosample_id)
+                if not d.id or not d.gene_context.symbol or d.gene_context.value_id.split(':')[0] not in prefixes:
+                    bad('variant %r: an id and a gene whose prefix is declared are required' % d.id)
+                if d.HasField('allelic_state') and d.allelic_state.id.split(':')[0] not in prefixes:
+                    bad('%s: its prefix is not in metaData.resources' % d.allelic_state.id)
         for e in [p.subject.time_at_last_encounter] + [f.onset for f in p.phenotypic_features] + [d.onset for d in p.diseases]:
             if e.HasField('age') and not DURATION.match(e.age.iso8601duration):
                 bad('age %r is not an ISO 8601 duration' % e.age.iso8601duration)

@@ -314,10 +314,11 @@
 	// ---------- merging two people who are one ----------
 	// the keys that place a person, not details of him/her
 	var PLACE = ['name', 'father', 'mother', 'top_level', 'noparents', 'proband', 'id', 'parent_node', 'level', 'children', 'Position'];
-	function empty(v) { return v === undefined || v === null || v === '' || v === false || (isTest(v) && v.result !== 'P' && v.result !== 'N'); }
+	function empty(v) { return v === undefined || v === null || v === '' || v === false || (isTest(v) && !/^[PNV]$/.test(v.result) && !v.pending && !v.variant && !v.repeats); }
 	// a genetic test, "<gene>_gene_test": {type, result}; one without a result says nothing
 	function isTest(v) { return !!v && typeof v === 'object' && 'type' in v && 'result' in v; }
-	function sameTest(a, b) { return a.type === b.type && a.result === b.result && !a.hom === !b.hom; }
+	var TEST = ['type', 'result', 'hom', 'pending', 'variant', 'acmg', 'present', 'method', 'year', 'repeats'];
+	function sameTest(a, b) { return TEST.every(function (k) { return String(a[k] || '') === String(b[k] || ''); }); }
 
 	// errors: 'same', 'sex' (a man and a woman), 'lineage' (an ancestor of the other), 'couple' (they have a child
 	// together), 'parents' (each has parents, not the same ones). The index case is always the one kept.
@@ -363,6 +364,12 @@
 					return list;
 				};
 				k.phenotype = Object.assign({}, y, x, {hpo: union(x.hpo, y.hpo), diseases: union(x.diseases, y.diseases)});
+				return;
+			}
+			// the analyses that are not of one gene: those of both, the same one once
+			if (key === 'genetic_analyses' && Array.isArray(y)) {
+				var had = (Array.isArray(k[key]) ? k[key] : []).map(function (a) { return JSON.stringify(a); });
+				k[key] = (Array.isArray(k[key]) ? k[key] : []).concat(y.filter(function (a) { return had.indexOf(JSON.stringify(a)) < 0; }));
 				return;
 			}
 			// the NeuroDev tab: what the kept person does not say is taken from the other

@@ -152,6 +152,22 @@ textarea.nm-comment { height: auto; min-height: 30px; resize: vertical; field-si
 .nm-gene .nm-gene-del { flex: none; width: 24px; border: 0; background: none; color: var(--text-faint); border-radius: 6px; cursor: pointer; }
 .nm-gene .nm-gene-del:hover, .nm-gene .nm-gene-del:focus-visible { background: var(--bg-red); color: var(--text-red); }
 .nm-genes .nm-dx-add { margin: 2px 0 0; }
+/* the details of a test (js/gene-tests.js): on one line when folded; the analyses that are not of one gene; the source of a diagnosis */
+.nm-gene { flex-wrap: wrap; }
+.nm-gene .nm-gene-more { flex: none; width: 22px; padding: 2px 0; border: 0; background: none; color: var(--text-muted); border-radius: 6px; cursor: pointer; }
+.nm-gene .nm-gene-more:hover, .nm-gene .nm-gene-more:focus-visible { background: var(--bg-hover); }
+.nm-gene .nm-gene-more[aria-expanded="true"] .fa { transform: rotate(180deg); }
+.nm-gene-said { flex: 1 1 100%; font-size: 11px; color: var(--text-label); overflow-wrap: anywhere; }
+.nm-gene-details { flex: 1 1 100%; padding: 2px 0 4px; }
+.nm-gene-details .nm-field { margin: 0 0 4px; }
+.nm-gene .nm-gene-details .nm-input { width: 100%; }
+.nm-analysis .nm-analysis-field[data-field="year"] { width: 58px; }
+.nm-gene .nm-input.nm-analysis-note { flex: 1 1 100%; width: 100%; }
+#id_analysis_new { font-size: 12px; height: 30px; }
+.nm-disease .nm-dx-proof { flex: none; width: 22px; padding: 2px 0; text-align: center; border: 0; background: none; color: var(--text-faint); border-radius: 6px; cursor: pointer; }
+.nm-disease .nm-dx-proof:hover, .nm-disease .nm-dx-proof:focus-visible { background: var(--bg-hover); }
+.nm-disease .nm-dx-proof.nm-proof-doc { color: var(--text-blue); }
+.nm-disease .nm-dx-proof.nm-proof-said { color: var(--text-label); }
 .nm-genes #id_gene_new { flex: 1; min-width: 0; }
 #id_gene_panel { margin: 0 0 4px; font-size: 12px; }
 

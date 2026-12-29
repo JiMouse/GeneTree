@@ -145,6 +145,7 @@
 			btn = $('<button type="button" class="gt-checks-btn"><i class="fa fa-exclamation-triangle" aria-hidden="true"></i> <span class="gt-checks-n"></span></button>')
 				.appendTo(bar).on('click', function (e) {
 					e.stopPropagation();
+					$('#gtTestsPanel').hide();
 					$('#gtChecksPanel').toggle();
 				});
 		}

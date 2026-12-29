@@ -343,10 +343,14 @@ $(document).ready(function(){
 		GENE_TESTS.forEach(function(g) {
 			let type = $( '#'+g+'_gene_test' ).val(), result = $( '#'+g+'_gene_test_result' ).val(), was = before[g+'_gene_test'];
 			if(was && was.type === type && was.result === result) return;	// not touched here: a test without its result yet is kept
-			if((type === 'S' || type === 'T') && (result === 'P' || result === 'N'))
-				me[g+'_gene_test'] = $.extend({'type': type, 'result': result},
-					// a homozygous carrier (HOXB13 of a CanRisk file), as long as the result is not changed
-					result === 'P' && me[g+'_gene_test'] && me[g+'_gene_test'].hom ? {hom: true} : {});
+			if((type === 'S' || type === 'T') && /^[PNV]$/.test(result)) {
+				// the variant, its class and the other details are kept, in agreement with the result (js/gene-tests.js)
+				let one = [{name: 'me'}];
+				if(was) one[0][g+'_gene_test'] = was;
+				gtTests.set(one, 'me', g+'_gene_test', 'type', type);
+				if(!was || was.result !== result) gtTests.set(one, 'me', g+'_gene_test', 'result', result);
+				me[g+'_gene_test'] = one[0][g+'_gene_test'];
+			}
 			else
 				delete me[g+'_gene_test'];
 		});

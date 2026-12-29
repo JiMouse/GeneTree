@@ -55,6 +55,7 @@ node tests/tool-page/bugs.js http://localhost:8000/GeneTree/tool.html
 | `panel_gaps.js` ○, `one_tool.js` ○ | Year of a diagnosis, twins, end of a pregnancy, CanRisk questionnaire of a file, names hidden |
 | `family_edit.js` ○, `merge.js` ○ | Adding and deleting people, merging two entries |
 | `complex_families.js` ○ | Several unions, related couples, the partner's family |
+| `gene_tests.js` ○ | Genetic tests: variant, class, VUS, test awaited, analyses, who carries what, what goes in the files |
 | `consultand_carrier.js`, `selection_keyboard.js` | Consultand and carriers; selection and arrow keys |
 | `disease_entry.js`, `neurodev.js` ○ | A disease added in one step; neurodevelopment |
 

@@ -200,6 +200,8 @@
 
 	// consultand and carriers (js/person-form.js saves them as the switches: true, or absent)
 	var MARKS = ['consultand', 'carrier', 'obligate'];
+	var PROOFS = ['', 'doc', 'said'];		// of a diagnosis: not said, report seen, told by the family
+	var testsOpen = {};		// the genetic tests whose details are shown: "<name>|<key>"
 	var CHOICES = ['copy_number', 'gender_identity', 'donor_type'];	// lists of the editor (js/person-form.js)
 
 	// the fields of the CanRisk form (js/indexWidgets.js); the genetic tests are objects
@@ -407,6 +409,13 @@
 			       (at < 0 ? " style='background:" + esc(v.colour) + "'></button>" :
 			                 "><svg aria-hidden='true'><rect width='100%' height='100%' fill='" + patternsId()[at] + "'></rect></svg></button>");
 		}
+		// where the diagnosis comes from: the report was seen ("*" on the drawing, Bennett), or told by the family; a click changes it
+		function proofButton(type, proof, name) {
+			var kind = PROOFS.indexOf(proof) > 0 ? proof : '', say = lang['ed_proof_' + (kind || 'none')];
+			return "<button type='button' class='gt-icon-btn nm-dx-proof" + (kind ? " nm-proof-" + kind : "") + "' data-type='" + esc(type) + "' data-proof='" + kind + "'" +
+			       " title='" + esc(say + '. ' + lang.ed_proof_hint) + "' aria-label='" + esc(name + ' : ' + say) + "'><i class='fa " +
+			       ({doc: 'fa-file-text', said: 'fa-comment-o'}[kind] || 'fa-file-o') + "' aria-hidden='true'></i></button>";
+		}
 		$.each(opts.diseases, function(k, v) {
 			exclude.push(v.type+"_diagnosis_age");
 			var diagnosis_age = p[v.type + "_diagnosis_age"];
@@ -424,6 +433,7 @@
 			     // look empty, and the disease was erased when the editor saved
 			     (filled && !isNumber(diagnosis_age) ? "text" : "number") + "' value='" + esc(filled ? diagnosis_age : "") + "'" +
 			     (noage ? " data-noage='1' placeholder='?'" : "") + ">" +
+			     (mine ? proofButton(v.type, p[v.type + '_diagnosis_proof'], name) : '') +
 			     // a disease of the person, with or without an age: taken off in one click
 			     (mine ? "<button type='button' class='gt-icon-btn nm-dx-del' data-type='" + esc(v.type) + "'" +
 			             " title='" + esc(lang.ed_dx_remove + ' : ' + name) + "' aria-label='" + esc(lang.ed_dx_remove + ' : ' + name) + "'>" +
@@ -519,6 +529,20 @@
 		// "Panel négatif": the genes of the usual breast / ovarian panel, tested and negative. The genes of CanRisk
 		// are the same tests as in the box "Fiche détaillée" (key "<gene>_gene_test")
 		var tests = gtNodes.geneTests(p);
+		function choices(list, prefix, cur) {
+			return list.map(function (v) { return "<option value='" + v + "'" + (String(cur || '') === String(v) ? " selected" : "") + ">" + esc(lang[prefix + v]) + "</option>"; }).join('');
+		}
+		// the variant, its class, the technique, the year, the number of repeats: one line when folded
+		function geneDetails(t) {
+			var text = gtTests.details(t.t), x = t.t;
+			if (!testsOpen[p.name + '|' + t.key]) return text ? "<div class='nm-gene-said'>" + esc(text) + "</div>" : '';
+			var field = function (name, label, input) { return "<label class='nm-field'><span>" + esc(label) + "</span>" + input + "</label>"; };
+			var text_in = function (name, max, hint) { return "<input type='text' class='nm-input nm-own nm-gene-field' data-field='" + name + "' maxlength='" + max + "' autocomplete='off' placeholder='" + esc(hint) + "' value='" + esc(x[name]) + "'>"; };
+			var list_in = function (name, values, prefix) { return "<select class='nm-input nm-gene-field' data-field='" + name + "'><option value=''>" + esc(lang.ed_none) + "</option>" + choices(values, prefix, x[name]) + "</select>"; };
+			return "<div class='nm-gene-details'>" + field('variant', lang.gt_variant, text_in('variant', 120, 'c.…')) +
+			       "<div class='nm-grid2'>" + field('acmg', lang.gt_acmg, list_in('acmg', [5, 4, 3, 2, 1], 'gt_acmg_')) + field('method', lang.gt_method, list_in('method', gtTests.METHODS, 'gt_method_')) +
+			       field('year', lang.gt_year, text_in('year', 4, '')) + field('repeats', lang.gt_repeats_label, text_in('repeats', 20, '17/42')) + "</div></div>";
+		}
 		h += "<div class='nm-section'>" + esc(lang.ed_gene_tests) + "</div><div class='nm-genes'>";
 		tests.forEach(function (t) {
 			var opt = function (v, label, cur) { return "<option value='" + v + "'" + (cur === v ? " selected" : "") + ">" + esc(label) + "</option>"; };
@@ -526,15 +550,29 @@
 			     "<select class='nm-input nm-gene-type' aria-label='" + esc(lang.ed_gene_type) + "'>" + opt('-', lang.ed_gene_type_unknown, t.type) +
 			     opt('S', lang.ed_gene_type_S, t.type) + opt('T', lang.ed_gene_type_T, t.type) + "</select>" +
 			     "<select class='nm-input nm-gene-result' aria-label='" + esc(lang.ed_gene_result) + "'>" + opt('-', lang.ed_gene_result_unknown, t.result) +
-			     opt('P', lang.ed_gene_result_P, t.result) + opt('N', lang.ed_gene_result_N, t.result) + "</select>" +
+			     ['P', 'V', 'N', 'W'].map(function (v) { return opt(v, lang['ed_gene_result_' + v], t.result); }).join('') + "</select>" +
+			     "<button type='button' class='gt-icon-btn nm-gene-more' aria-expanded='" + !!testsOpen[p.name + '|' + t.key] + "' title='" + esc(lang.gt_details + ' : ' + t.gene) + "' aria-label='" + esc(lang.gt_details + ' : ' + t.gene) + "'>" +
+			     "<i class='fa fa-chevron-down' aria-hidden='true'></i></button>" +
 			     "<button type='button' class='gt-icon-btn nm-gene-del' title='" + esc(lang.ed_dx_remove + ' : ' + t.gene) + "' aria-label='" + esc(lang.ed_dx_remove + ' : ' + t.gene) + "'>" +
-			     "<i class='fa fa-times' aria-hidden='true'></i></button></div>";
+			     "<i class='fa fa-times' aria-hidden='true'></i></button>" + geneDetails(t) + "</div>";
 		});
 		h += "<div class='nm-dx-add'><input class='nm-input nm-gene-new' type='text' id='id_gene_new' maxlength='20' autocomplete='off'" +
 		     " placeholder='" + esc(lang.ed_gene_new) + "' aria-label='" + esc(lang.ed_gene_new) + "'>" +
 		     "<button type='button' class='nm-btn' id='id_gene_add' title='" + esc(lang.ed_gene_add) + "' aria-label='" + esc(lang.ed_gene_add) + "'>" +
 		     "<i class='fa fa-plus' aria-hidden='true'></i></button></div>" +
-		     "<button type='button' class='nm-btn nm-full' id='id_gene_panel' title='" + esc(gtNodes.PANEL_GENES.join(', ')) + "'>" + esc(lang.ed_gene_panel) + "</button></div>";
+		     "<button type='button' class='nm-btn nm-full' id='id_gene_panel' title='" + esc(gtNodes.PANEL_GENES.join(', ')) + "'>" + esc(lang.ed_gene_panel) + "</button>";
+		// what is not a test of one gene: an exome, a chromosomal microarray
+		gtTests.analyses(p).forEach(function (a, n) {
+			var name = lang['gt_method_' + a.method] || a.method;
+			h += "<div class='nm-gene nm-analysis' data-at='" + n + "'><span class='nm-gene-name'>" + esc(name) + "</span>" +
+			     "<input type='text' class='nm-input nm-own nm-analysis-field' data-field='year' maxlength='4' placeholder='" + esc(lang.gt_year) + "' aria-label='" + esc(name + ' : ' + lang.gt_year) + "' value='" + esc(a.year) + "'>" +
+			     "<select class='nm-input nm-analysis-field' data-field='result' aria-label='" + esc(name + ' : ' + lang.ed_gene_result) + "'><option value='-'>" + esc(lang.ed_gene_result_unknown) + "</option>" +
+			     choices(['P', 'V', 'N', 'W'], 'gt_analysis_', gtTests.result(a)) + "</select>" +
+			     "<button type='button' class='gt-icon-btn nm-analysis-del nm-gene-del' title='" + esc(lang.ed_dx_remove + ' : ' + name) + "' aria-label='" + esc(lang.ed_dx_remove + ' : ' + name) + "'><i class='fa fa-times' aria-hidden='true'></i></button>" +
+			     "<input type='text' class='nm-input nm-own nm-analysis-field nm-analysis-note' data-field='note' maxlength='200' placeholder='" + esc(lang.gt_note) + "' aria-label='" + esc(name + ' : ' + lang.gt_note) + "' value='" + esc(a.note) + "'></div>";
+		});
+		h += "<select class='nm-input' id='id_analysis_new' aria-label='" + esc(lang.gt_analysis_new) + "'><option value=''>" + esc(lang.gt_analysis_new) + "</option>" + choices(gtTests.ANALYSES, 'gt_method_') + "</select>" +
+		     "<div class='nm-warn' id='id_gene_warn' role='status' style='display:none'></div></div>";
 
 		$.merge(exclude, switches);
 		$.merge(exclude, MARKS);
@@ -549,7 +587,7 @@
 		$.each(p, function(k, v) {
 			// a genetic test ({type, result}) has its own box: shown as text here, it would be overwritten
 			if(v !== null && typeof v === 'object') return;
-			if(/_diagnosis_year$/.test(k)) return;		// with the age at diagnosis (storyDiagnosisYear, js/main.js)
+			if(/_diagnosis_(year|proof)$/.test(k)) return;		// with the age at diagnosis (storyDiagnosisYear, js/main.js; proofButton)
 			if($.inArray(k, exclude) == -1 && k.length > 0) {
 				if(v === true || v === false) {
 					// only the "…cancer" yes/no are saved (personForm.save): the others are shown, read-only
@@ -729,7 +767,7 @@
 			checkDiagnosisAges();
 		});
 		$('#node_properties select[name]').on('change', function() { readDiagnoses(); personForm.save(opts); });
-		$('#node_properties input[type=radio], #node_properties input[type=checkbox], #node_properties input[type=text], #node_properties input[type=number], #node_properties textarea').not('.nm-dx-new, #id_proband').change(function() {
+		$('#node_properties input[type=radio], #node_properties input[type=checkbox], #node_properties input[type=text], #node_properties input[type=number], #node_properties textarea').not('.nm-dx-new, .nm-gene-new, .nm-own, #id_proband').change(function() {
 			readIdentity();
 			readDiagnoses();
 			if (this.name === 'sex' && this.value !== p.sex && changeSex(this.value)) return;
@@ -853,40 +891,64 @@
 			var dataset = ptree.copy_dataset(gtHistory.current(opts));
 			var person = family.get(dataset, p.name);
 			if (!person) return;
-			var was = JSON.stringify(person);
-			fn(person);
-			if (JSON.stringify(person) === was) return;
+			var was = JSON.stringify(dataset), others = fn(dataset, person) || [];
+			if (JSON.stringify(dataset) === was) return;
 			opts.dataset = dataset;
 			ptree.rebuild(opts);
 			gtNodes.refreshEditor(opts, p.name);
+			// the class of a variant is the same for everyone tested for it
+			if (others.length) $('#id_gene_warn').text(lang.gt_class_others + ' ' + others.map(function (n) { var q = family.get(dataset, n); return q.display_name || q.name; }).join(', ') + '.').show();
 		}
-		$('#node_properties .nm-gene select').on('change', function () {
-			var row = $(this).closest('.nm-gene'), key = row.attr('data-gene');
-			var t = {type: row.find('.nm-gene-type').val(), result: row.find('.nm-gene-result').val()};
-			changeTests(function (person) { person[key] = t; });
+		$('#node_properties').find('.nm-gene-type, .nm-gene-result, .nm-gene-field').on('change', function () {
+			var key = $(this).closest('.nm-gene').attr('data-gene'), value = this.value;
+			var field = $(this).attr('data-field') || ($(this).hasClass('nm-gene-type') ? 'type' : 'result');
+			// a variant was found: its name and its class are asked for
+			if (field === 'result' && /^[PV]$/.test(value)) testsOpen[p.name + '|' + key] = true;
+			changeTests(function (ds) { return gtTests.set(ds, p.name, key, field, value); });
+			// a year that is not one is not kept: the field is emptied
+			if (field === 'year') { var t = family.get(gtHistory.current(opts), p.name)[key] || {}; $('#node_properties .nm-gene[data-gene="' + key + '"] [data-field="year"]').val(t.year || ''); }
 		});
-		$('#node_properties .nm-gene-del').on('click', function () {
+		$('#node_properties .nm-gene-more').on('click', function () {
+			var key = p.name + '|' + $(this).closest('.nm-gene').attr('data-gene');
+			testsOpen[key] = !testsOpen[key];
+			gtNodes.refreshEditor(opts, p.name);
+		});
+		$('#node_properties .nm-gene-del').not('.nm-analysis-del').on('click', function () {
 			var key = $(this).closest('.nm-gene').attr('data-gene');
-			changeTests(function (person) { delete person[key]; });
+			changeTests(function (ds, person) { delete person[key]; });
+		});
+		// the analyses that are not of one gene
+		$('#id_analysis_new').on('change', function () {
+			var method = this.value;
+			if (method) changeTests(function (ds, person) { person.genetic_analyses = gtTests.analyses(person).concat([{method: method, result: '-', pending: true}]); });
+		});
+		$('#node_properties .nm-analysis-field').on('change', function () {
+			var n = +$(this).closest('.nm-analysis').attr('data-at'), field = $(this).attr('data-field'), value = $.trim(this.value);
+			changeTests(function (ds, person) { gtTests.setAnalysis(person, n, field, value); });
+			if (field === 'year') this.value = ((gtTests.analyses(family.get(gtHistory.current(opts), p.name))[n]) || {}).year || '';
+		});
+		$('#node_properties .nm-analysis-del').on('click', function () {
+			var n = +$(this).closest('.nm-analysis').attr('data-at');
+			changeTests(function (ds, person) {
+				person.genetic_analyses = gtTests.analyses(person).filter(function (a, k) { return k !== n; });
+				if (!person.genetic_analyses.length) delete person.genetic_analyses;
+			});
 		});
 		function addGene() {
 			var gene = $.trim($('#id_gene_new').val());
 			if (!gene) { $('#id_gene_new').focus(); return; }
 			var key = gtNodes.geneKey(gene);
 			if (!key) return;
-			changeTests(function (person) {
-				if (!person[key] || typeof person[key] !== 'object') person[key] = {type: 'S', result: '-'};
-				else if (person[key].type === '-' && person[key].result === '-') person[key] = {type: 'S', result: '-'};
-			});
-			$('#id_gene_new').focus();
+			changeTests(function (ds) { gtTests.add(ds, p.name, key, gene); });		// the variant of the family, if one is known
+			$('#id_gene_new').get(0).focus({preventScroll: true});
 		}
 		$('#id_gene_add').on('click', addGene);
 		$('#id_gene_new').on('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); addGene(); } });
 		$('#id_gene_panel').on('click', function () {
-			changeTests(function (person) {
+			changeTests(function (ds, person) {
 				gtNodes.PANEL_GENES.forEach(function (g) {
 					var key = gtNodes.geneKey(g), t = person[key];
-					if (!t || typeof t !== 'object' || (t.type === '-' && t.result === '-')) person[key] = {type: 'S', result: 'N'};
+					if (!gtTests.filled(t)) person[key] = {type: 'S', result: 'N'};
 				});
 			});
 		});
@@ -920,6 +982,12 @@
 			e.preventDefault(); e.stopPropagation();
 			gtColours.open(String($(this).attr('data-type')), this);
 		});
+		$('#node_properties .nm-dx-proof').on('click', function (e) {
+			e.preventDefault();
+			var key = $(this).attr('data-type') + '_diagnosis_proof', next = PROOFS[(PROOFS.indexOf($(this).attr('data-proof')) + 1) % PROOFS.length];
+			changeTests(function (ds, person) { if (next) person[key] = next; else delete person[key]; });
+			$('#node_properties .nm-dx-proof').filter(function () { return $(this).attr('data-type') + '_diagnosis_proof' === key; }).focus();
+		});
 		// a disease of the person taken off (with its age)
 		$('#node_properties .nm-dx-del').on('click', function (e) {
 			e.preventDefault();
@@ -928,6 +996,7 @@
 			var person = family.get(dataset, p.name);
 			if (!person || !((type + '_diagnosis_age') in person)) return;
 			delete person[type + '_diagnosis_age'];
+			delete person[type + '_diagnosis_proof'];
 			gtNodes.unpinTerm(person, type);
 			opts.dataset = dataset;
 			ptree.rebuild(opts);
@@ -1032,15 +1101,8 @@
 		var g = String(gene || '').toLowerCase().replace(/[^a-z0-9-]+/g, '').replace(/-/g, '');
 		return /^[a-z][a-z0-9]{0,14}$/.test(g) ? g + '_gene_test' : null;
 	};
-	// the genetic tests of a person: [{key, gene, type, result}], those of CanRisk without a test left out
-	gtNodes.geneTests = function (p) {
-		return Object.keys(p || {}).filter(function (k) {
-			var t = p[k];
-			return /_gene_test$/.test(k) && t && typeof t === 'object' && !(t.type === '-' && t.result === '-' );
-		}).map(function (k) {
-			return {key: k, gene: k.replace(/_gene_test$/, '').toUpperCase(), type: p[k].type || '-', result: p[k].result || '-'};
-		});
-	};
+	// the genetic tests of a person: [{key, gene, type, result, t}], those of CanRisk without a test left out (js/gene-tests.js)
+	gtNodes.geneTests = function (p) { return gtTests.list(p); };
 
 	// the key of a disease typed ("Cancer du sein", "cancer sein", "épilepsie", "Maladie d'Alzheimer"): a disease
 	// of the list (dicoD), of the legend, of the family or of NeuroDev when it is the same words, else the text as the

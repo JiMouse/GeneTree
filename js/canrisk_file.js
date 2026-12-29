@@ -189,7 +189,7 @@ $(document).ready(function(){
 			String(p.comment || '').replace(/(^|[^\p{L}\p{N}])([A-Z][A-Z0-9]{2,7})([+\-\u2212])(?![\p{L}\p{N}])(\s*\((?:tumeur|tumour)\))?/gu, function(all, before, gene, sign, tumour) {
 				let t = p[gene.toLowerCase() + '_gene_test'];
 				if(tumour || genes.indexOf(gene.toLowerCase()) < 0) return all;
-				if(!t || !/^[ST]$/.test(t.type) || !/^[PN]$/.test(t.result)) found.push(gene + (sign === '+' ? '+' : '\u2212'));
+				if(!t || !/^[ST]$/.test(t.type) || !/^[PNV]$/.test(t.result)) found.push(gene + (sign === '+' ? '+' : '\u2212'));
 				return all;
 			});
 			if(found.length) out.push((p.display_name || p.name) + ' : ' + found.join(', '));
@@ -218,6 +218,8 @@ $(document).ready(function(){
 		let unread = [];
 		members.people.forEach(function(p) { canriskCancersUnread(p).forEach(function(d) { unread.push((p.display_name || p.name) + lang.canrisk_colon + d); }); });
 		if(unread.length) notes.unshift(lang.canrisk_cancer_unread + '\n   - ' + unread.join('\n   - '));
+		let vus = gtTests.notForCanrisk(members.people, format === 'BOADICEA' ? BOADICEA_GENES : canriskGenes(4));
+		if(vus.length) notes.push(lang.canrisk_vus + '\n   - ' + vus.join('\n   - '));
 		let inComment = canriskGenesInComments(members.people, format);
 		if(inComment.length) notes.push(lang.canrisk_gene_comment + '\n   - ' + inComment.join('\n   - '));
 		if(notes.length) alert((lang.canrisk_saved + '\n\n' + notes.join('\n\n')).replace(/CanRisk/g, format || 'CanRisk'));
@@ -429,8 +431,8 @@ $(document).ready(function(){
 			});
 			row.push(/^(1|true|y(es)?)$/i.test(String(p.ashkenazi)) ? 1 : 0);
 			genes.forEach(function(g) {
-				let t = p[g + '_gene_test'];
-				if(!t || !/^[ST]$/.test(t.type) || !/^[PN]$/.test(t.result)) row.push('0:0');
+				let t = gtTests.canrisk(p[g + '_gene_test']);		// a VUS: not tested (js/gene-tests.js)
+				if(!t) row.push('0:0');
 				// HOXB13 (version 4): a direct test, its result HET, HOM or N
 				else if(g === 'hoxb13') row.push('T:' + (t.result === 'N' ? 'N' : t.hom ? 'HOM' : 'HET'));
 				else row.push(t.type + ':' + t.result);

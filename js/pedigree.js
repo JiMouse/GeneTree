@@ -92,7 +92,7 @@
 			var out = [];
 			for(var j=0; j<opts.diseases.length; j++) {
 				var t = opts.diseases[j].type;
-				if(t+'_diagnosis_age' in d.data) out.push(disease_text_of(t, d.data[t+'_diagnosis_age']));
+				if(t+'_diagnosis_age' in d.data) out.push(disease_text_of(t, d.data[t+'_diagnosis_age'], d.data[t+'_diagnosis_proof']));
 			}
 			return out.join(', ');
 		};
@@ -161,7 +161,12 @@
 				var text = (label === 'civil_name' && opts.hide_names ? undefined : detail_text(d.data, label));
 				if(text === undefined) return;
 				y = (at === 0 || !y ? first_line(d, 2.25) : y + font_size);
-				label_text(opts, g, 'indi_details ped_label', detail_x, y, text, true);
+				var cut = (label === 'gene_tests' ? gene_lines(opts, d.data) : [text]);
+				var line = label_text(opts, g, 'indi_details ped_label', detail_x, y, cut.length > 1 ? '' : text);
+				if(cut.length > 1) cut.forEach(function(l, i) {
+					line.append('tspan').attr('x', detail_x).attr('y', y + i*font_size).text(l + (i < cut.length - 1 ? ' ' : ''));
+				});
+				y += (cut.length - 1)*font_size;
 			});
 			d.y_offset = y;
 			var dy = 0;
@@ -170,7 +175,7 @@
 				var lines = [''];
 				if(!diseases_in_legend && key in d.data) {
 					var at = (y ? y + font_size : first_line(d, 2.2)) + dy;
-					lines = disease_lines(opts, disease_text_of(dis.type, d.data[key]));
+					lines = disease_lines(opts, disease_text_of(dis.type, d.data[key], d.data[dis.type+'_diagnosis_proof']));
 					var t = label_text(opts, g, 'indi_details ped_label', detail_x, at, lines.length > 1 ? '' : lines[0]);
 					if(lines.length > 1) lines.forEach(function(l, i) {		// (a space at the end: the text read whole)
 						t.append('tspan').attr('x', detail_x).attr('y', at + i*(font_size - 1)).text(l + (i < lines.length - 1 ? ' ' : ''));
@@ -231,6 +236,7 @@
 			gtZoom.init(opts,svg);
 			if(typeof ptree.onbuilt === 'function') ptree.onbuilt(opts);
 			if(window.gtChecks && !opts.preview) gtChecks.show(opts);	// what is impossible or unlikely (js/checks.js)
+			if(window.gtTests && !opts.preview) gtTests.show(opts);		// the genetic tests of the family (js/gene-tests.js)
 		}
 
 		return opts;
@@ -299,11 +305,12 @@
 	}
 	function disease_label(type) { return type.replace('_', ' ').replace('cancer', 'ca.'); }
 	// a disease and its age at diagnosis, "ca. sein: 40"; the name alone when the age is not given
-	function disease_text_of(type, age) {
+	// proof 'doc': the report was seen, "*" (Bennett: documented evaluation)
+	function disease_text_of(type, age, proof) {
 		var a = (age === undefined || age === null ? '' : String(age).trim());
 		// found before one year: "mucoviscidose: < 1 an", as the age under the symbol
 		var La = (typeof lang !== 'undefined' && lang) || {};
-		return disease_label(type) + (a === '' ? '' : ': ' + (a === '0' ? '< 1 ' + (La.age_unit_one || 'an') : a));
+		return disease_label(type) + (a === '' ? '' : ': ' + (a === '0' ? '< 1 ' + (La.age_unit_one || 'an') : a)) + (proof === 'doc' ? '*' : '');
 	}
 	// the fill of a disease: its colour, or the pattern drawn for it ("Motifs")
 	function fill_of(colour) {
@@ -351,6 +358,15 @@
 		// ("< 1 an" on one line)
 		return wrap_name(text.replace(/< 1 (?=\S+$)/, '<\ue0001\ue000'), opts.disease_wrap).map(function(l) { return l.replace(/\ue000/g, ' '); });
 	}
+	// "BRCA1+, PALB2 VUS, Exome en cours": cut between two tests, so that it does not cover the person beside
+	function gene_lines(opts, p) {
+		var max = (roomy(opts) ? 18 : 28), out = [];
+		gtTests.labels(p).forEach(function(t, i, all) {
+			var word = t + (i < all.length - 1 ? ',' : ''), last = out.length - 1;
+			if(last >= 0 && (out[last] + ' ' + word).length <= max) out[last] += ' ' + word; else out.push(word);
+		});
+		return out;
+	}
 	// the texts under a symbol, in lines, before they are drawn: for the distance between two generations, and between
 	// two people side by side
 	// as_drawn: without the default names that are hidden, with the name of the person's sheet
@@ -359,9 +375,10 @@
 		var out = (hidden ? [] : wrap_name(p.display_name, opts.name_wrap));
 		(opts.labels || []).forEach(function(label) {
 			var text = (label !== 'comment' && (label !== 'civil_name' || (as_drawn && !opts.hide_names)) ? detail_text(p, label) : '');
-			if(text) out.push(String(text));
+			if(text && label === 'gene_tests') out = out.concat(gene_lines(opts, p));
+			else if(text) out.push(String(text));
 		});
-		(opts.diseases || []).forEach(function(dis) { var k = dis.type + '_diagnosis_age'; if(k in p) out = out.concat(disease_lines(opts, disease_text_of(dis.type, p[k]))); });
+		(opts.diseases || []).forEach(function(dis) { var k = dis.type + '_diagnosis_age'; if(k in p) out = out.concat(disease_lines(opts, disease_text_of(dis.type, p[k], p[dis.type+'_diagnosis_proof']))); });
 		if(opts.show_comments !== false && (opts.labels || []).indexOf('comment') >= 0) {
 			var parts = comment_parts(p);
 			if(parts.text) out = out.concat(comment_lines(parts.text, opts.comment_wrap, opts.comment_lines));
@@ -1213,20 +1230,8 @@
 		return m ? m[1] : '';
 	}
 	// the genetic tests of a person under the symbol: "BRCA2+", the negative ones named when they are one or two,
-	// else counted ("Panel −, 8 gènes"); a test without result is not written
-	function geneTestsText(p) {
-		var pos = [], neg = [];
-		Object.keys(p).forEach(function(k) {
-			var m = /^(.+)_gene_test$/.exec(k), t = p[k];
-			if(!m || !t || typeof t !== 'object') return;
-			if(t.result === 'P') pos.push(m[1].toUpperCase() + '+');
-			else if(t.result === 'N') neg.push(m[1].toUpperCase() + '\u2212');
-		});
-		var L = (typeof lang !== 'undefined' && lang) || {};
-		if(neg.length > 2) neg = [(L.gene_panel_neg || 'Panel \u2212, {n} genes').replace('{n}', neg.length)];
-		var all = pos.concat(neg);
-		return all.length ? all.join(', ') : undefined;
-	}
+	// else counted ("Panel −, 8 gènes"); "PALB2 VUS", "ATM en cours"; a test without result nor awaited is not written
+	function geneTestsText(p) { return gtTests.label(p); }		// js/gene-tests.js
 	// a comment that is only that term: not written twice
 	function stillbirthTermOnly(data) {
 		return !!stillbirthTerm(data) && /^\s*(?:à\s*|a\s*)?\d{1,2}\s*(?:SA|sem\w*|wk|weeks?|w|GA)\s*\.?\s*$/i.test(String(data.comment || ''));
@@ -1401,7 +1406,7 @@
 		var rows = (options.dataset || []).map(function(p) {
 			var r = {};
 			keep.forEach(function(k) { if(k in p) r[k] = p[k]; });
-			Object.keys(p).forEach(function(k) { if(/_diagnosis_age$|_gene_test$/.test(k)) r[k] = p[k]; });
+			Object.keys(p).forEach(function(k) { if(/_diagnosis_age$|_diagnosis_proof$|_gene_test$|^genetic_analyses$/.test(k)) r[k] = p[k]; });
 			return r;
 		});
 		return JSON.stringify([rows, options.name_mode, options.hide_names, options.hide_default_names, options.print_legend, options.legend_diseases !== false, options.show_comments !== false, options.font_size, options.labels]);

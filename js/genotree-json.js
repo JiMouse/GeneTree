@@ -55,7 +55,7 @@
 		'noparents', 'level', 'generation', 'x', 'y', 'id', 'conditions', 'mztwin', 'dztwin', 'terminated', 'terminated_type',
 		'terminated_age', 'pregnancy_outcome', 'pregnancy_weeks', 'pregnant', 'foetus', 'ectopic', 'adoption_type',
 		'carrier', 'obligate', 'obligate_carrier', 'consultand', 'copy_number', 'gene_copy_number', 'gender', 'gender_identity',
-		'sex_assigned_at_birth', 'donor_type', 'art_type', 'divorced', 'consanguineous', 'gene_tests', 'no_children',
+		'sex_assigned_at_birth', 'donor_type', 'art_type', 'divorced', 'consanguineous', 'gene_tests', 'gene_test_details', 'no_children',
 		'no_children_by_choice', 'comment', 'famid', 'affected', 'adopted_in', 'adopted_out', 'miscarriage', 'termination',
 		'stillbirth', 'canrisk', 'height', 'weight'];
 	var COPY = {heterozygous: 'het', homozygous: 'hom', compound_heterozygous: 'compound_het', het: 'het', hom: 'hom', compound_het: 'compound_het'};
@@ -308,6 +308,11 @@
 			list(s.gene_tests).forEach(function (g) {
 				if (g && has(g.gene)) p[str(g.gene).toLowerCase().replace(/[^a-z0-9]+/g, '') + '_gene_test'] = {type: str(g.type || '-') || '-', result: str(g.result || '-') || '-'};
 			});
+			// what GeneTree knows besides (the variant, its class, a VUS…), written by it in a key of its own
+			if (s.gene_test_details && typeof s.gene_test_details === 'object') Object.keys(s.gene_test_details).forEach(function (k) {
+				var t = s.gene_test_details[k];
+				if (/^[a-z0-9]+_gene_test$/.test(k) && t && typeof t === 'object') p[k] = t;
+			});
 			if (s.canrisk && typeof s.canrisk === 'object') {
 				var cr = canriskFields(s.canrisk);
 				Object.keys(cr).forEach(function (k) { p[k] = cr[k]; });
@@ -497,6 +502,11 @@
 				var m = /^(.+)_gene_test$/.exec(k);
 				if (!m || !p[k] || typeof p[k] !== 'object') return;
 				var t = {gene: m[1].toUpperCase(), type: str(p[k].type || '-'), result: str(p[k].result || '-')};
+				if (Object.keys(p[k]).some(function (d) { return d !== 'type' && d !== 'result' && d !== 'hom'; }) || t.result === 'V') {
+					o.gene_test_details = o.gene_test_details || {};
+					o.gene_test_details[k] = p[k];
+				}
+				if (t.result === 'V') t.result = '-';		// pedigree-mcp has P and N only
 				if (t.type === '-' && t.result === '-') return;
 				tests.push(t);
 				o[k] = {type: t.type, result: t.result};
