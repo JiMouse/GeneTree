@@ -1,6 +1,6 @@
 # Résultats du corpus texte libre
 
-`js/text-family.js` du 2026-12-29. 361/361 textes justes · personnes 2576/2576 (100 %) · détails 3377/3377 (100 %) · en trop 0 · signalés 97/97.
+`js/text-family.js` du 2026-12-29. 363/363 textes justes · personnes 2586/2586 (100 %) · détails 3404/3404 (100 %) · en trop 0 · signalés 97/97.
 
 | Texte | | Personnes | Détails | En trop | Signalés |
 |---|---|---|---|---|---|
@@ -302,6 +302,8 @@
 | 362-en-family-surgery | OK | 4/4 | 14/14 | 0 |  |
 | 363-chirurgies-hors-sujet | OK | 4/4 | 15/15 | 0 |  |
 | 364-ihc-germinal-et-tumoral | OK | 5/5 | 14/14 | 0 |  |
+| 365-recidives-et-chirurgies-participe | OK | 6/6 | 17/17 | 0 |  |
+| 366-en-recurrence | OK | 4/4 | 10/10 | 0 |  |
 | 37-grande-famille | OK | 23/23 | 18/18 | 0 |  |
 | 38-pronoms-groupes | OK | 6/6 | 2/2 | 0 |  |
 | 39-tableau-copie-dpi | OK | 6/6 | 3/3 | 0 |  |

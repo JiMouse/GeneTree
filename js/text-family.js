@@ -1647,14 +1647,18 @@
     // The operations with a type in the Chirurgies tab (js/oncology.js). The words before and after the operation: side, extent, aim.
     // "mastectomie bilatérale prophylactique", "risk-reducing bilateral mastectomy", "annexectomie bilat", "BSO", "ablation des deux ovaires"
     var OP_BEFORE = '(?:(?:double|bilateral|left|right|(?:sub)?total|partial|radical|modified|simple|prophylactic|preventative|preventive|risk[- ]reducing|(?:skin|nipple)[- ]sparing|laparoscopic)\\s+)*';
-    var OP_AFTER = '(?:\\s+(?:(?:et|and)\\s+(?=prophylacti|preventi))?(?:prophylactiques?|preventives?|(?:a visee |de )(?:prophylactique|preventi(?:ve|on))|(?:pour |a visee )?(?:de )?reduction (?:de |du |d un |of )(?:son |sa )?risque|risk[- ]reducing|for risk reduction|prophylactic|bilaterales?|bilat|bilateral|(?:sub)?totales?|partielles?|completes?|elargies?|(?:non )?conservatrices?|carcinologiques?|radicales?|simples?|droites?|gauches?|dte?|gche|left|right|d|g)(?![a-z0-9\'-]))*';
-    var OPERATION = new RegExp('\\b' + OP_BEFORE + '(mastectom(?:ies|ie|y)|(?:bi-?)?annexectomies?|salpingo[- ]?(?:ovariectomies?|oophorectom(?:y|ies))|ovariectomies?|oophorectom(?:y|ies)|salpingectom(?:ies|ie|y)|hysterectom(?:ies|ie|y)|(?:hemi-?|(?:colo-?)?procto-?|pan)?colectom(?:ies|ie|y)|colo-?proctectom(?:ies|ie|y)|(?:rr)?bso|rrso|tah(?=[ /+-]*bso)'
+    var OP_AFTER = '(?:\\s+(?:(?:et|and)\\s+(?=prophylacti|preventi))?(?:prophylactiques?|preventives?|(?:a visee |de )(?:prophylactique|preventi(?:ve|on))|(?:pour |a visee )?(?:de )?reduction (?:de |du |d un |of )(?:son |sa )?risque|risk[- ]reducing|for risk reduction|prophylactic|bilaterales?|bilat|bilateral|(?:sub)?totales?|partielles?|completes?|elargies?|(?:non )?conservatrices?|carcinologiques?|radicales?|simples?|droite?s?|gauches?|dte?|gche|left|right|d|g|(?:des|aux) (?:deux|2) (?:cotes|seins)|du sein(?= (?:droit|gauche|d|g)\\b))(?![a-z0-9\'-]))*';
+    var OPERATION = new RegExp('\\b' + OP_BEFORE + '(mastectom(?:ies|ie|y)|(?:bi-?)?annexectomies?|salpingo[- ]?(?:ovariectomies?|oophorectom(?:y|ies))|ovariectomies?|oophorectom(?:y|ies)|salpingectom(?:ies|ie|y)|hysterectom(?:ies|ie|y)|(?:hemi-?|(?:colo-?)?procto-?|pan)?colectom(?:ies|ie|y)|colo-?proctectom(?:ies|ie|y)|(?:mast|annex|ovari|salping|hyster|(?:hemi-?)?col)ectomisee?s?|(?:rr)?bso|rrso|tah(?=[ /+-]*bso)'     // "mastectomisée à 45 ans"
         + '|ablation (?:prophylactique |preventive )?(?:des (?:deux |2 )?(?:ovaires?(?: et (?:des )?(?:deux |2 )?trompes)?|trompes(?: et (?:des )?(?:deux |2 )?ovaires)?|seins)|(?:du|d un) (?:sein|colon)|(?:de l|d un) (?:uterus|ovaire)))' + OP_AFTER + '(?![a-z0-9])', 'g');
     var OP_TYPES = [[/\bmastectom|ablation .*\bseins?\b/, 'mastectomy'], [/annexectom|salpingo|bso|rrso|ablation .*(?:ovaires?.*trompes|trompes.*ovaires?)/, 'salpingo_oophorectomy'], [/ovariectom|oophorectom|ablation .*ovaire/, 'oophorectomy'],
                     [/salpingectom|ablation .*trompe/, 'salpingectomy'], [/hysterectom|^tah|ablation .*uterus/, 'hysterectomy'], [/colectom|proctectom|ablation .*colon/, 'colectomy']];
     // not done, or not yet: "souhaite une mastectomie", "a refusé", "declined"; "est prévue à 45 ans"
     var OP_NOT_DONE = /(?:^|[\s,(])((?:souhait\w*|envisag\w*|demand\w*|refus\w*|reflechi\w*|hesit\w*|discut\w*|discussion|propos\w*|programm\w*|prevue?s?|prevoi\w*|planifi\w*|indications?|en attente|candidate?s?|recommand\w*|a discuter|discuss\w*|consider\w*|declin\w*|wants?|wish\w*|would like|offered|planned|planning|scheduled|recommended|awaiting|refer\w* for|opted for)\s(?:[^,;:()]{0,30}\s)?)$/;
     var OP_NOT_DONE_AFTER = /^\s*,?\s*\(?\s*(?:(?:est|etait|sera|is|was|has been|a ete|en cours d)\s+)*(?:prevue?s?|programmee?s?|envisagee?s?|refusee?s?|discutee?s?|proposee?s?|recommandee?s?|souhaitee?s?|a discuter|a prevoir|a programmer|planned|scheduled|declined|discussed|offered|recommended|considered|refused)\b(?!\s*(?:et|puis|and|,)\s+(?:realis|effectu|fait|perform|done))/;
+    // the return or the spread of a cancer, with its age or date (D82)
+    var RELAPSE = /\b(?:(?:(?:liver|bone|lung|brain|distant|local|metastatic) )?(?:recurrences?|metastas[ei]s)|recidives?|rechutes?|(?:a|avait|ayant) (?:recidive|rechute)|recurred|relapsed?|progression|evolution metastatique)(?:\s+(?:du sein|du cancer|(?!(?:an?|at|vers|depuis|en|in|et|and|ou|or|des?|du|chez|avec|with|puis|pour|for|mais|but|non|not|pas|sans|s[ao]n?|la|le|est|etait|was|is|her|his|aged?|agee?|decede\w*|dcd|morte?|died|dead|deceased|ans|years?)\b)[a-z][a-z-]*)){0,3}(?![a-z0-9-])/g;
+    var RELAPSE_WHEN = /^(?:\s*,?\s*\(?\s*(?:a|at|vers|around)\s+(?:l age de\s+|age\s+|the age of\s+)?\d{1,3}(?:\s*(?:ans?|years?)\b|(?=\s*(?:$|[,;.)]|(?:and|but|then|et|puis)\b)))|\s*\(?\s*\d{1,3}\s*(?:ans?|years?)\b|\s*,?\s*\(?\s*(?:en|in)\s+(?:[a-z]{3,9}\s+)?(?:19|20)\d\d\b)/;
+    var DIED_OF = /\b(?:decedee?s?|dcd|morte?s?|deces|died|deceased|death)\b[^,;.]{0,30}$/;
     var CANCER_REASON = /\b(?:cancers?|k|carcinom\w*|adenocarcinom\w*|tumeurs?|tumou?rs?|neo\w*|melanom\w*)\b/;
 
     // The tumour of a cancer: "perte d'expression de MLH1 et PMS2", "MSH2 et MSH6 conservées", "MSI", "BRAF V600E absente",
@@ -2034,6 +2038,30 @@
                 used.push([bOn.index, bOn.index + bOn[0].length]);
             }
         }
+        // D82: "cancer du sein à 48 ans, récidive à 55 ans", "métastases osseuses en 2015", "a rechuté à 55 ans", "recurrence at 55":
+        // in the comment, never the age today nor the age of a disease; read first, then blank for the rest, as the results of the
+        // tumour. As before: "décédée de métastases à 55 ans" (the death), "récidive à 55 ans d'un cancer du sein" (the diagnosis)
+        var rm, spread = [], relapses = [];
+        RELAPSE.lastIndex = 0;
+        while ((rm = RELAPSE.exec(s)) !== null) {
+            var rs = rm.index, rEnd = rs + rm[0].length, rBefore = s.slice(0, rs), rAfter = s.slice(rEnd);
+            if (DIED_OF.test(rBefore) || /^(?:récidivé|rechuté)/i.test(view.original(rs, rEnd))) continue;      // "non récidivé, 60 ans"
+            if (NEGATION.test(rBefore.slice(-15))) {        // "sans récidive à 5 ans": 5 years later, nobody's age
+                var later = rAfter.match(/^\s+(?:a|at|apres|after)\s+\d{1,2}\s*(?:ans?|years?)\b/);
+                if (later) spread.push([rs, rEnd + later[0].length]);
+                continue;
+            }
+            if (/metastas|^(?:progress|evolution)/.test(rm[0]) && !CANCER_REASON.test(rBefore) && /\S/.test(rBefore)) continue;
+            var rWhen = rAfter.match(RELAPSE_WHEN);
+            if (!rWhen || /^\s*\)?\s*(?:,\s*)?(?:d une?|du|de|of|from)\s/.test(rAfter.slice(rWhen[0].length))) continue;
+            rEnd += rWhen[0].length;
+            spread.push([rs, rEnd]);
+            used.push([rs, rEnd]);
+            var relapse = view.original(rs, rEnd).replace(/\s*\(\s*/, ' ').trim();
+            relapses.push({ said: relapse, at: rs, end: rEnd });
+        }
+        spread.forEach(function (x) { s = s.slice(0, x[0]) + s.slice(x[0], x[1]).replace(/[^]/g, '\u00a0') + s.slice(x[1]); });
+        if (spread.length) s = s.replace(/(?:,\s*)?\b(?:avec|with|puis|then|et|and)\s+(?:une?\s+|a\s+)?(?=\u00a0)/g, function (x) { return x.replace(/[^]/g, '\u00a0'); });
         // the tumour (MMR, MSI, BRAF), before the genes: "MLH1 +" is there a protein seen, not a variation carried
         var facts = tumourFacts(s).filter(function (x) { return free(x.start, x.end); });
         facts.forEach(function (x) { x.words = view.original(x.start, x.end).trim(); x.src = view.placesOf(x.start, x.end); });
@@ -2380,6 +2408,10 @@
         }
         // the comment: "(AVP, pas d'enfant)", "à 52 ans (1991) : sigmoïdectomie pour inflammation"
         a.notes = (a.analyses || []).slice();
+        relapses.forEach(function (x) {
+            (a.opNotes = a.opNotes || []).push(x.said);           // "Récidive à 55 ans.", alone: of the person of the sentence before (D78)
+            if (a.notes.indexOf(x.said) < 0) { a.notes.push(x.said); sources.mark('=' + x.said, x.at, x.end); }
+        });
         // "45 CAG repeats", "expansion de 45 répétitions CAG": with the gene named before, in the comment ("HTT 45 CAG")
         var REP = /\b(\d{1,4})\s+(?:(cag|cgg|ctg|gaa|ggggcc)(?:\s+(?:trinucleotide\s+)?(?:repeats?|repetitions?|triplets?))|(?:repeats?|repetitions?|triplets?)\s+(?:de\s+|of\s+)?(?:(?:triplets?|trinucleotides?)\s+)?(cag|cgg|ctg|gaa|ggggcc)|(cag|cgg|ctg|gaa|ggggcc))\b/g;
         while ((m = REP.exec(s)) !== null) {
@@ -2406,7 +2438,7 @@
             // "mastectomie G 45 ans", "mastectomie d'un sein": a letter alone only before a date, a stop or another operation
             var lone = op[0].match(/\s(?:d|g)$/);
             if (lone && !/^\s*(?:$|[,;.:()+]|\(?(?:a|en|le|vers)?\s*\d|(?:et|puis)\s)/.test(s.slice(oe))) oe -= lone[0].length;
-            if (!free(os, oe) || NEGATION.test(ahead.slice(-15))) continue;
+            if (!free(os, oe) || NEGATION.test(ahead.slice(-15)) || (/isee?s?$/.test(noun) && /\bnon[\s-]+$/.test(ahead))) continue;
             var words = s.slice(os, oe), oAge = ageAfter(s, oe), oDate = !oAge && opDate(oe), oLabel = view.original(os, oe), oEnd2 = oAge ? oAge.end : oe;
             var planned = ahead.match(OP_NOT_DONE), plannedAfter = !planned && s.slice(oe).match(OP_NOT_DONE_AFTER);
             if (planned || plannedAfter) {      // in the comment, with the word that says so
@@ -2490,7 +2522,7 @@
             if (label && a.notes.indexOf(label) < 0) { a.notes.push(label); sources.mark('=' + label, opened ? ns - opened[0].length : ns, nAge ? nAge.end : nYear ? ne + nYear[0].length : ne); }
         }
         // "dialysée depuis l'âge de 52 ans", "greffée à 56 ans": in the comment, not the age today
-        var TREATED = /\b(?:dialyse|greffe|transplante|appareille|implante)e?s?(?:\s+(?:d|de|du|des|un|une|renale?|cardiaque|hepatique|rein|foie|coeur|poumons?)\b){0,3}\s+(?:a|vers|depuis)\s+(?:l age de\s+)?\d{1,3}\s*ans\b/g;
+        var TREATED = /\b(?:dialyse|greffe|transplante|appareille|implante|[a-z]+ectomise)e?s?(?:\s+(?:d|de|du|des|un|une|renale?|cardiaque|hepatique|rein|foie|coeur|poumons?)\b){0,3}\s+(?:a|vers|depuis)\s+(?:l age de\s+)?\d{1,3}\s*ans\b/g;
         while (!english && (m = TREATED.exec(s)) !== null) {
             if (!free(m.index, m.index + m[0].length) || NEGATION.test(s.slice(Math.max(0, m.index - 15), m.index)) || /depuis \d/.test(m[0])) continue;
             used.push([m.index, m.index + m[0].length]);
@@ -2855,6 +2887,13 @@
 
     // capitalised words before "né(e) en" that are not a first name
     var NOT_A_NAME = /^(?:decedee?s?|dcd|nee?s?|agee?s?|vivante?s?|atteinte?s?|suivie?s?|sans|pas|aucun\w*|en|a|au|aux|de|du|des|le|la|les|un|une|et|ou|mais|puis|fratrie|cote|branche|maladie|alzheimer|parkinson|avc|avp|cirrhose|diabete|deces|mort|morte|age|vers|cousin\w*|neveux?|nieces?|petite?s?-\w+|arriere-\w+|conjointe?|epoux|epouse|mari|femme|homme|garcon|bebe|enfant|deceased|died|born|aged|healthy|alive|with|and|the|both|eldest|oldest|youngest|older|younger|first|second|third|fourth|fifth|only|another|other|one|two|three|four|sadly|also|who)$/;
+    // D83: "Sa fille de 36 ans va bien, son fils de 33 ans aussi": 33 is not the age of a child of hers, he is the patient's son.
+    // The ages written right after each of the two; false when one of them is not said.
+    var AGE_OF_KIN = /^\s*,?\s*\(?\s*(?:(?:est |is )?agee?d? (?:de |of )?|de |a |is |has )?(\d{1,3})(?:\s*ans?\b|\s*(?=[,)])|\s*years?\b)/;
+    function tooOldFor(parent, child, sentence) {
+        var p = sentence.slice(parent.end).match(AGE_OF_KIN), c = sentence.slice(child.end).match(AGE_OF_KIN);
+        return !!p && !!c && +p[1] - +c[1] < 12;
+    }
     var NOT_FIRST_NAME = /^(?:pere|mere|freres?|soeurs?|fils|filles?|enfants?|oncles?|tantes?|cousine?s?|neveux?|nieces?|patiente?|madame|monsieur|mme|mlle|elle|il|lui|celle|celui|jumeaux|jumelles?|jumeau|gpp|gmp|gpm|gmm|grand-\w+|demi-\w+|tous|toutes|ils|elles|father|mother|brother|sister|son|daughter|she|he)$/;
     var ROLE_SEX = { index: '', father: 'M', mother: 'F', gpp: 'M', gmp: 'F', gpm: 'M', gmm: 'F' };
     // "… de ses frères", "… of his brothers", in the words of the group itself
@@ -3533,14 +3572,14 @@
                         }
                     }
                     else if (t.role === 'child' && /^(?:et|and)\s+(?:son|sa|his|her)\s/.test(sentence.slice(t.start, t.end)) && /[a-z]/.test(gapBefore) && prev && /^(?:person|group|subset)$/.test(prev.type) && prev.targets.length === 1
-                             && /^(sibling|half|parentSibling|siblingOf)$/.test(prev.targets[0].role)
+                             && /^(sibling|half|parentSibling|siblingOf)$/.test(prev.targets[0].role) && !tooOldFor(prev, t, sentence)
                              && toks.slice(0, k - 1).every(function (x) { return x.type === 'pronoun' || x.type === 'branch' || (x.roles && /^(?:index|father|mother)$/.test(x.roles[0])) || (prev.type === 'subset' && x.type === 'group'); })) {
                         // "Sa tante maternelle a eu un cancer du sein à 47 ans et sa fille un cancer de l'ovaire": the aunt's daughter
                         // ("sa sœur et sa fille vont bien", "son frère a…, sa sœur… et sa fille…": relatives of the patient, listed)
                         t.targets = [person({ role: 'childOf', ownerId: prev.targets[0].id, sex: t.sex, match: true })];
                     }
                     else if (t.role === 'child' && /^(?:son|sa|leur|his|her|their)\s/.test(sentence.slice(t.start, t.end)) && prev && (prev.type === 'person' || prev.type === 'pronoun') && prev.targets.length === 1
-                             && /^(sibling|half|parentSibling|child|childOf|siblingOf)$/.test(prev.targets[0].role) && /(?:,|\bet|\band)\s*$/.test(gapBefore)) {
+                             && /^(sibling|half|parentSibling|child|childOf|siblingOf)$/.test(prev.targets[0].role) && /(?:,|\bet|\band)\s*$/.test(gapBefore) && !tooOldFor(prev, t, sentence)) {
                         // "elle a aussi des kystes, et son petit garçon Léo (6 ans)": the sister's son
                         t.targets = [person({ role: 'childOf', ownerId: prev.targets[0].id, sex: t.sex, match: true })];
                     }
