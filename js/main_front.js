@@ -250,7 +250,7 @@ if (document.getElementById('a4_toggle')) {
     } catch (e) {}
 }
 
-// the colours of the diseases of the file being loaded ({type: colour}: GeneTree's or GenoTree's), used by loadFromObj
+// the colours of the diseases of the file being loaded ({type: colour}), used by loadFromObj
 var fileColours = null;
 
 //---Load table functions ---
@@ -292,9 +292,9 @@ $(document).ready(function() {
                     data = gedCom_to_GeneTree(event.target.result);
                 } else {
                     data = JSON.parse(event.target.result);
-                    // FHIR R4: a Bundle of FamilyMemberHistory (GeneTree's or GenoTree's), js/fhir.js
+                    // FHIR R4: a Bundle of FamilyMemberHistory js/fhir.js
                     if (data && !Array.isArray(data) && data.resourceType === 'Bundle') data = gtFhir.fromBundle(data, fhirEnv());
-                    // GenoTree's JSON, pedigree-mcp 1.x's dataset ({individuals}, conditions as a list): js/genotree-json.js
+                    // pedigree-mcp 1.x's dataset ({individuals}, conditions as a list): js/genotree-json.js
                     else if (window.gtGenoTree && gtGenoTree.isDataset(data)) {
                         colours = gtGenoTree.coloursOf(data, genoTreeEnv());     // the colours of its diseases
                         data = FormatToTable(gtGenoTree.fromDataset(data, genoTreeEnv()));
@@ -1271,7 +1271,7 @@ $(document).ready(function() {
             
             //add disease if not included
             if(typeof(val) != 'undefined' && !new_diseaseList.includes(val) && val != '') {
-                // a NeuroDev diagnosis (js/neurodev.js): GenoTree's colour
+                // a NeuroDev diagnosis (js/neurodev.js): its own colour
                 new_diseases.push({'type': val, 'colour': (window.gtNeurodev && gtNeurodev.colourOf(val)) || newDiseaseColour(new_diseases)});
             }
         }

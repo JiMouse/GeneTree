@@ -1,6 +1,6 @@
 # Builds and publishes the site on GitHub Pages.
 #
-# The pages are served as they are: nothing to compile. genotree/ holds the former addresses of GenoTree.
+# The pages are served as they are: nothing to compile. genotree/ holds former addresses, which forward to the pages of GeneTree.
 #
 # Needs, once: Settings → Pages → Build and deployment → Source: "GitHub Actions".
 # On a push to master the tests (tests.yml) run first: if one fails, the site is not published and stays as it was.

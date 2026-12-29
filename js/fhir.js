@@ -1,13 +1,11 @@
 // FHIR R4: the family as a Bundle of FamilyMemberHistory, written from the table and read back into it.
-// Brought from GenoTree, whose files it still reads, with more of FHIR filled in, and checked with the validator of HL7
-// (tests/formats/):
-//   - each relative's relationship to the index case (v3-RoleCode: MTH, PGRFTH, MAUNT, NIECE, HSIS…),
-//     where GenoTree wrote REL for everyone;
+// Checked with the validator of HL7 (tests/formats/). Files of earlier versions are still read. Written:
+//   - each relative's relationship to the index case (v3-RoleCode: MTH, PGRFTH, MAUNT, NIECE, HSIS…);
 //   - the diseases with their ICD-10 code when the table's disease has one (js/icd10.js), the HPO signs and
 //     Orphanet diseases of the phenotype, the age at onset; the age, the age at death; the comment as a note;
 //   - the index case also as a Patient (sex, year or date of birth), which the FamilyMemberHistory point to;
-//   - the parents of each person in HL7's extension family-member-history-genetics-parent (GenoTree's was at
-//     example.org, an address that no validator accepts); the resources refer to each other by a UUID;
+//   - the parents of each person in HL7's extension family-member-history-genetics-parent (it was at
+//     example.org before, an address that no validator accepts); the resources refer to each other by a UUID;
 //   - FHIR takes the date of birth or the age, not both (rule fhs-1): with a year of birth, the age is in GeneTree's
 //     extension "age", as of the "date" of the resource.
 // The disease keys of the table, and GeneTree's options (twins, pregnancies, adoption…), are kept in GeneTree's
@@ -29,7 +27,7 @@
 	var ROLE = 'http://terminology.hl7.org/CodeSystem/v3-RoleCode';
 	var GENDER = 'http://hl7.org/fhir/administrative-gender';
 	var PARENT = 'http://hl7.org/fhir/StructureDefinition/family-member-history-genetics-parent';
-	var OLD_PARENT = 'http://example.org/fhir/StructureDefinition/parent-relationship';	// GenoTree's and GeneTree's until 2026: read
+	var OLD_PARENT = 'http://example.org/fhir/StructureDefinition/parent-relationship';	// written until 2026: still read
 	var GT = 'https://jimouse.github.io/GeneTree/fhir/';								// GeneTree's own extensions
 	var ICD10 = 'http://hl7.org/fhir/sid/icd-10';
 	var HPO = 'http://human-phenotype-ontology.org';
@@ -225,7 +223,7 @@
 	function ext(res, url) {
 		return (res.extension || []).filter(function (e) { return e.url === url || (url.slice(-1) === '/' ? false : e.url.slice(-url.length) === url); })[0];
 	}
-	// the parent of a person: {father, mother}, as references. HL7's extension, else GenoTree's
+	// the parent of a person: {father, mother}, as references. HL7's extension, else the former one
 	function parentRefs(res) {
 		var out = {}, old = {father: ext(res, '/father'), mother: ext(res, '/mother')};
 		(res.extension || []).filter(function (e) { return e.url === PARENT; }).forEach(function (e) {

@@ -1,6 +1,5 @@
 // Growth assessment page (biometrie.html): the fields, the growth curve and the paragraph of the letter.
-// Moved from GenoTree, written
-// without React; the calculations are in js/biometry-core.js (GTBio), the curve is drawn with d3.
+// The calculations are in js/biometry-core.js (GTBio), the curve is drawn with d3.
 // Nothing is sent. Closing the page forgets the child; the user's own curves (js/biometry-own.js) too, unless the user
 // ticks the box that keeps them in this browser (localStorage, KEPT): the curves only, never a measurement.
 (function () {

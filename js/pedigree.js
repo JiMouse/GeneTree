@@ -204,7 +204,7 @@
 			});
 		}
 
-		// the ages, diseases and comment of each person in one block, moved with the mouse (as in GenoTree)
+		// the ages, diseases and comment of each person in one block, moved with the mouse
 		draw_label_blocks(opts, node);
 
 		// editing buttons around each person (none on a preview, e.g. the patient page)
@@ -213,8 +213,8 @@
 		node.filter(function (d) { return d.data.no_children; }).selectAll('*').remove();
 		draw_ghosts(opts, ped, node);
 
-		// lines between people (couples, lines to the children, twins, "no children"): the geometry shared with
-		// GenoTree (js/relationship-geometry.js), from the positions of the people drawn. One path per couple and one
+		// lines between people (couples, lines to the children, twins, "no children"): the geometry of
+		// js/relationship-geometry.js, from the positions of the people drawn. One path per couple and one
 		// per child, bound to the nodes ({mother, father}, {source, target}).
 		draw_lines(opts, ped, flattenNodes);
 		if(opts.edit && !opts.preview && !opts.measure_only)
@@ -458,19 +458,19 @@
 			.style('stroke-width', '.1em')
 			.style('stroke-dasharray', function(d) { return d.data.exclude ? '3, 3' : null; })
 			.style('fill', 'none');
-		// adopted out of the family: an arrow leaving the brackets on the right, as in GenoTree
+		// adopted out of the family: an arrow leaving the brackets on the right
 		people.filter(function(d) { return d.data.adopted_out; }).append('path').attr('class', 'adopted-out')
 			.attr('d', 'M' + 0.56*S + ',' + 0.36*S + 'H' + 0.92*S + 'M' + 0.81*S + ',' + 0.27*S + 'L' + 0.92*S + ',' + 0.36*S + 'L' + 0.81*S + ',' + 0.45*S)
 			.style('stroke', function(d) { return outline(d.data); })
 			.style('stroke-width', '.12em').style('fill', 'none');
 
-		// carriers (Bennett, as GenoTree draws them): a dot in the middle; an obligate carrier, a ring
+		// carriers (Bennett): a dot in the middle; an obligate carrier, a ring
 		people.filter(function(d) { return d.data.carrier && !d.data.obligate; }).append('circle')
 			.attr('class', 'carrier').attr('r', S/5.5).style('fill', '#1f2937');
 		people.filter(function(d) { return d.data.obligate; }).append('circle')
 			.attr('class', 'obligate').attr('r', S/4).style('fill', 'none').style('stroke', '#1f2937').style('stroke-width', 2);
 
-		// as GenoTree draws them: the copy number above the symbol (Het, Hom, CH), the gender identity at its top left
+		// the copy number above the symbol (Het, Hom, CH), the gender identity at its top left
 		// (TM, TF, NB, GNC), the ART role at its top right (E, S, Em, GC)
 		var BADGE = {copy_number: {het: 'Het', hom: 'Hom', compound_het: 'CH'}, donor_type: {egg: 'E', sperm: 'S', embryo: 'Em', surrogate: 'GC'}};
 		people.filter(function(d) { return BADGE.copy_number[d.data.copy_number]; }).append('text').attr('class', 'badge-copy')
@@ -533,7 +533,7 @@
 	}
 
 	// the index case: an arrow pointing to the lower left of his/her symbol; a consultand (the person who
-	// consults, when it is not the index case, as in GenoTree): an arrow pointing to the lower right
+	// consults, when it is not the index case): an arrow pointing to the lower right
 	// beside the symbol, above its foot: lower, the arrow crossed the name written under it
 	function draw_proband_arrow(opts, ped, flattenNodes) {
 		var S = opts.symbol_size;
@@ -645,7 +645,7 @@
 				}
 			}
 		});
-		// people moved by hand (Position "dx,dy", in symbol sizes, as GenoTree's offsets): from their place in the
+		// people moved by hand (Position "dx,dy", in symbol sizes): from their place in the
 		// layout; the line to a couple's children keeps its place between the partners
 		var S = opts.symbol_size, moved = false;
 		Object.keys(byName).forEach(function(n) {
@@ -682,7 +682,7 @@
 	ptree.generation_rows = {};
 
 	// The texts under a symbol (age, year of birth, diseases, comment) in one block that can be moved with the
-	// mouse when they cover a line or another person (as GenoTree's condition labels and comment bubbles). Its place:
+	// mouse when they cover a line or another person. Its place:
 	// "Labels" of the person, "dx,dy" in symbol sizes from where it is drawn, kept in the table and the file as the
 	// Position of a person; one step of Undo. A double-click on the block puts it back.
 	ptree.label_offset = function(p) {
@@ -736,7 +736,7 @@
 	}
 
 	// a couple marked consanguineous in the editor of a person ("consanguineous": the name of the partner, or a list),
-	// or by GenoTree (a child of the couple marked "consanguineous")
+	// or in a pedigree-mcp file (a child of the couple marked "consanguineous")
 	function marked_consanguineous(ds, a, b) {
 		var has = function(p, other) {
 			var v = p && p.consanguineous;
@@ -845,7 +845,7 @@
 	}
 
 	// A person moved by hand: Position "dx,dy" (in symbol sizes, from his/her place in the layout), as in the table
-	// and the file; GenoTree reads it as its offsets (_positions). null when not moved.
+	// and the file (_positions in a pedigree-mcp file). null when not moved.
 	ptree.position = function(p) {
 		var m = p && typeof p.Position === 'string' && p.Position.match(/^\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*$/);
 		if(!m) return null;

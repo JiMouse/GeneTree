@@ -1,14 +1,13 @@
 /*
- * PersonTable — a dependency-free replacement for the Handsontable grids of the
- * patient page. Each row is shown as a card of form fields (one card per relative),
+ * PersonTable — the dependency-free tables of the patient page. Each row is shown as a card of form fields (one card per relative),
  * which works on phones and keeps the page free of third-party licences.
  *
- * It implements only the part of the Handsontable API that the patient page uses,
+ * It has the methods and hooks of js/data-grid.js that the patient page uses,
  * with the same data semantics, so user-interface.js and createPed() run unchanged:
  *   loadData, getSourceData, getSourceDataAtCell, getDataAtRowProp,
  *   setDataAtRowProp, addHook('afterChange' | 'afterSelectionEndByProp'), render
  *
- * Data semantics copied from Handsontable 16 (checked against the old page):
+ * How the data behave:
  *  - getSourceData() returns a deep copy of the rows, including properties that are
  *    not displayed (FamID, IndivID, Disease2...).
  *  - 'numeric' columns store numeric-looking text as numbers ("60" -> 60);
@@ -68,7 +67,7 @@
     this.data = settings.data || [];
     this.id = 'pt' + (++uid);
 
-    // Handsontable methods are passed around unbound (e.g. hotChildren.loadData as a callback)
+    // these methods are passed around unbound (e.g. hotChildren.loadData as a callback)
     ['loadData', 'getSourceData', 'getSourceDataAtCell', 'getDataAtRowProp', 'setDataAtRowProp', 'addHook', 'render', 'updateHeaders', 'refresh', 'countRows']
       .forEach(function (m) { this[m] = this[m].bind(this); }, this);
 
@@ -144,7 +143,7 @@
   };
 
   PersonTable.prototype.setDataAtRowProp = function (row, prop, value, source) {
-    // Like Handsontable, a change made from inside a hook (e.g. age -> year of birth)
+    // A change made from inside a hook (e.g. age -> year of birth)
     // is processed only once the current change and all its hooks have finished.
     // user-interface.js relies on this: syncAgeYob() keeps its state in globals.
     if (this._busy) { this._queue.push([row, prop, value, source]); return; }
@@ -234,7 +233,7 @@
     this._markValidity(input, column, v);
   };
 
-  // numeric field holding text (e.g. "environ 50"): kept as typed, shown in red like Handsontable did
+  // numeric field holding text (e.g. "environ 50"): kept as typed, shown in red
   PersonTable.prototype._markValidity = function (input, column, v) {
     if (column && column.validate) return; // shown by _showMessage
     var invalid = !!column && column.type === 'numeric' && !isEmptyValue(v) && typeof v !== 'number';

@@ -1,4 +1,4 @@
-// Consultand and carriers (as in GenoTree): the boxes of the person editor, the drawing (Bennett: an arrow on the
+// Consultand and carriers: the boxes of the person editor, the drawing (Bennett: an arrow on the
 // right of the consultand, a dot for a carrier, a ring for an obligate carrier), the table and the files.
 //   node tests/tool-page/consultand_carrier.js http://localhost:8000/GeneTree/tool.html
 const assert = require('assert');

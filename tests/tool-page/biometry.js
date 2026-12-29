@@ -1,4 +1,4 @@
-// The growth assessment page (biometrie.html), moved from GenoTree.
+// The growth assessment page (biometrie.html).
 //
 // Without a browser: height, weight and BMI before 2 years agree with the values of WHO (fixtures/who-growth.json, taken
 // from its files), the BMI from 2 years with the cut-offs that IOTF publishes, the head circumference with the Dutch table;

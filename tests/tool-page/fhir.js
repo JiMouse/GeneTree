@@ -1,6 +1,6 @@
 // FHIR R4 (js/fhir.js): the family written as a Bundle of FamilyMemberHistory and read back.
-// Without a browser: the relationships to the index case, the resources written, a round trip, a file written
-// by GenoTree. With a url: the Export … menu, and a FHIR file opened in the tool.
+// Without a browser: the relationships to the index case, the resources written, a round trip, a file of an
+// earlier version. With a url: the Export … menu, and a FHIR file opened in the tool.
 //   node tests/tool-page/fhir.js [http://localhost:8000/GeneTree/tool.html]
 const assert = require('assert');
 const fs = require('fs');

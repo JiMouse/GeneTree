@@ -621,7 +621,7 @@ var lang = {
     ed_more:"Données médicales", ed_tab_canrisk:"CanRisk",
     ed_tab_canrisk_hint:"Données du fichier CanRisk : facteurs de risque, gènes, anatomopathologie du cancer du sein",
     ed_tab_neurodev_hint:"Étapes du développement, diagnostics et bilans",
-    // gender identity, ART role, copy number (as in GenoTree): js/nodes.js, js/pedigree.js
+    // gender identity, ART role, copy number: js/nodes.js, js/pedigree.js
     ed_copy_number:"Nombre de copies", ed_gender_identity:"Identité de genre", ed_donor_type:"AMP / rôle de donneur",
     ed_none:"—", ed_het:"Hétérozygote (Het)", ed_hom:"Homozygote (Hom)", ed_compound_het:"Hétérozygote composite (CH)",
     ed_TM:"Homme trans (TM)", ed_TF:"Femme trans (TF)", ed_NB:"Non-binaire (NB)", ed_GNC:"Genre non conforme (GNC)",

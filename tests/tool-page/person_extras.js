@@ -1,4 +1,4 @@
-// What the person editor and the floating menu took from GenoTree (js/nodes.js, js/node-menu.js), and the checks
+// The couple, the genetic tests and the ectopic pregnancy (js/nodes.js, js/node-menu.js), and the checks
 // of the family (js/checks.js):
 //   - the couple: divorced / separated (Bennett's two strokes), consanguineous (a double line), a couple related in
 //     the tree shown as such, the box greyed;

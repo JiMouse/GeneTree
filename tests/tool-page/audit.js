@@ -1,4 +1,4 @@
-// Checks from the audit of December 2026 (docs/audit-2026-12.md): node audit.js [<tool url>]
+// Security checks of the pages: node audit.js [<tool url>]
 // Without a browser: every page has a Content-Security-Policy and no inline script or handler; the libraries are at
 // least at the versions that fixed their known flaws. With the tool's url: text typed in the table is written as
 // text in the clinical history, not as HTML.

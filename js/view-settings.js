@@ -3,7 +3,7 @@
 //   - its parts, each shown or hidden: the free text, the table, the pedigree, the clinical history, the report
 //     (the elements marked data-gt-section="freetext" | "table" | "pedigree" | "story" | "report");
 //   - the drawing mode: the pedigree alone, as tall as the window, without the title of the page,
-//     the editor of the person clicked docked on its right (as in GenoTree). Turned on, it leaves
+//     the editor of the person clicked docked on its right. Turned on, it leaves
 //     only the pedigree ticked; turned off, it shows every part again. Ticking another part leaves it.
 //
 // The report (js/report.js) is not touched by the drawing mode: ticked, it is under the clinical history, on the page
@@ -14,10 +14,10 @@
 // exports keep working with the table out of sight. While the table is hidden, its "Export ..."
 // menu (TSV, PED, GEDCOM, Phenopacket...) moves under the drawing.
 //
-// The choice is kept in the browser (localStorage 'genetree_view'). The address tool.html?vue=dessin (the former
-// addresses of GenoTree, genotree/) opens the drawing mode, as if it were ticked.
+// The choice is kept in the browser (localStorage 'genetree_view'). The address tool.html?vue=dessin (where the
+// former addresses, genotree/, lead) opens the drawing mode, as if it were ticked.
 //
-// The drawing too (section "Dessin" of the menu, as GenoTree's "Paramètres globaux"): the generations numbered
+// The drawing too (section "Dessin" of the menu): the generations numbered
 // I, II, III on the left; the brothers and sisters by year of birth (off: in the order of the table); a person drawn
 // twice when that removes a crossing; the legend of the diseases on the drawing; the horizontal spacing. Kept in
 // localStorage 'genetree_drawing', given to the drawing as options of js/pedigree.js (window.opts).

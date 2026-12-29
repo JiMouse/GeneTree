@@ -1,14 +1,12 @@
 // NeuroDev: the neurodevelopment of a person (milestones, diagnoses, assessments, regression, schooling), a tab of
-// "Fiche détaillée" (tool.html #neurodev, js/indexWidgets.js). Brought from GenoTree
-// (DataManager.jsx, the NeuroDev tab; config/diseases.js, NEURODEV_DISEASES;
-// utils/storyGenerator.js, generateNeurodevNarrative), with the same keys in the person's row:
+// "Fiche détaillée" (tool.html #neurodev, js/indexWidgets.js). In the person's row:
 //   row.neurodev = {walking_age_months, first_words_months, first_sentences_months, toilet_trained_months,
 //                   asd, adhd, intellectual_disability, id_severity, epilepsy, speech_delay, motor_delay,
 //                   learning_disability, behavioral_disorder, global_delay,
 //                   assessments: [{type, score, date}], regression, regression_age_months,
 //                   educational_placement, functional_level, neurodev_notes}
 // The diagnoses ticked are also diseases of the person (Disease1..3, or "<key>_diagnosis_age"), so that they are
-// drawn, in their own colours, listed in the legend and written in the clinical history, as GenoTree does.
+// drawn, in their own colours, listed in the legend and written in the clinical history.
 //
 //   gtNeurodev.render(el, lang)          the fields of the tab, in el
 //   gtNeurodev.fill(el, nd) / read(el)   the person's neurodev shown / read back (undefined when nothing is filled)
@@ -24,7 +22,7 @@
 })(this, function () {
 	'use strict';
 
-	// GenoTree's NEURODEV_DISEASES (names and colours), the keys as GeneTree writes diseases ("cancer_sein")
+	// The diagnoses (names and colours), the keys as GeneTree writes diseases ("cancer_sein")
 	var DIAGNOSES = [
 		{field: 'asd', fr: 'Trouble du spectre autistique', en: 'Autism spectrum disorder', colour: '#7c3aed'},
 		{field: 'adhd', fr: 'TDAH', en: 'ADHD', colour: '#0d9488'},
@@ -208,7 +206,7 @@
 		return d ? d.colour : null;
 	}
 
-	// ---------- the clinical history (as GenoTree's generateNeurodevNarrative) ----------
+	// ---------- the clinical history ----------
 
 	function narrative(nd, lang) {
 		if (!nd) return '';

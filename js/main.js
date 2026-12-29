@@ -608,7 +608,7 @@ function ExportFHIR(rows, identifier) {
     document.body.removeChild(a);
 }
 
-// GenoTree's JSON, read by pedigree-mcp 1.x too (js/genotree-json.js): the diseases named as the page names them
+// The pedigree-mcp 1.x JSON (js/genotree-json.js): the diseases named as the page names them
 function genoTreeEnv() {
     var env = fhirEnv();
     return {
@@ -641,7 +641,7 @@ function ExportGenoTree(rows, identifier) {
 
 // The GeneTree file is the list of the table's rows. The colours of the diseases are added to its first row
 // (DiseaseColours: {disease as in the table: colour, or the name of a pattern}): it is still a list of rows, which the
-// older versions of the page and GenoTree open too; a file without them opens as before.
+// older versions of the page open too; a file without them opens as before.
 function withDiseaseColours(rows) {
     let out = JSON.parse(JSON.stringify(rows)), mine = {}, colours = {};
     getTablePatho(out).forEach(function(d) { mine[d] = true; });

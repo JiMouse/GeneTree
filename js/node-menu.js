@@ -1,6 +1,6 @@
 // Floating menu of a person of the drawing (tool page).
 //
-// A click on a person opens a small card beside him/her, as in GenoTree:
+// A click on a person opens a small card beside him/her:
 // edit the details, add parents,
 // a partner, a brother or sister, a son or daughter, a twin, a pregnancy (ongoing,
 // FCS, MFIU, IMG), link to an existing partner, delete.
@@ -133,7 +133,7 @@
 		}, true);
 	}
 	NodeMenu.isPregnancy = family.isPregnancy;
-	// ... and what became of it (as in GenoTree): born, a boy or a girl, the
+	// ... and what became of it: born, a boy or a girl, the
 	// term taken off the comment; or a loss, the term kept
 	NodeMenu.endPregnancy = function (dataset, c, outcome) {
 		// "Grossesse" is no longer his/her name: the one of what he/she is now

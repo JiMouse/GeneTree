@@ -1,0 +1,33 @@
+# Privacy and health data
+
+GeneTree is a static site: everything runs in the browser. GitHub, which hosts it, only serves the program.
+
+## What stays where
+
+- No family data is sent to or stored on any server. There is no account, no cookie and no audience tracking.
+- No third-party server is contacted: every library, model and catalogue is served from this repository.
+- GitHub receives the visitor's IP address, as any host does, never the family.
+- The current family is kept in the session storage of the browser tab, which is cleared when the tab is closed.
+- The settings (language, view, print, folder chosen, report templates) stay in the browser.
+- The CanRisk and BOADICEA files, which are given to a website, do not contain the names typed: each person is called by their place in the family. The name of the CanRisk file itself has the patient's name. *Write the names entered* (*View* menu) puts the names in the files.
+- The patient interface gives the patient a file to download. How it reaches the practitioner is the choice of the patient and the department.
+
+## Dictation and letters
+
+- The voice is turned into text on the computer. The audio and the text are sent nowhere. Chrome's ordinary dictation, which sends the audio to Google, is never used.
+- The first use of the Whisper model downloads about 105 MB from GeneTree's own site; the browser then keeps it.
+- Letters (PDF, Word, .txt) and report templates are read in the browser. The letters are not kept.
+
+## Saving in a folder
+
+With the *Folder* menu, the families are read from and written to a folder chosen by the user (File System Access API, Chrome and Edge). The page can reach only that folder, and only after the user allows it. The browser remembers which folder was chosen, not its content, and asks again for access on a later visit.
+
+The files are plain JSON, **not encrypted**: their protection is the folder's. Use a folder of the hospital's network, with its access rights and backups, rather than a personal computer or a personal cloud folder (Dropbox, Google Drive…), which would host health data outside the hospital.
+
+The institution that uses GeneTree remains responsible for the processing of the data (GDPR register, retention, patients' rights), as for any software used on its computers.
+
+## Content-Security-Policy
+
+Every page has a Content-Security-Policy, in a `<meta>` tag. The browser lets the page load files only from GeneTree itself and blocks the requests of its scripts to another site (`fetch`, images, forms). The tool page also allows `'wasm-unsafe-eval'`, to run the dictation's WebAssembly.
+
+This is a safeguard, not an absolute guarantee: it does not stop a page from opening another address, so it would not hold back a script changed on purpose. What keeps the families on the computer is first that GeneTree's code, which is public, sends them nowhere.

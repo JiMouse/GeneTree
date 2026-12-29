@@ -84,7 +84,7 @@
 			});
 	};
 
-	// Shift + drag on the drawing: a box; the people in it are added to the selection (as GenoTree does), to be moved
+	// Shift + drag on the drawing: a box; the people in it are added to the selection, to be moved
 	// together or deleted with the Delete key
 	function boxSelect(opts, people) {
 		var svg = document.querySelector('#' + opts.targetDiv + ' > svg');
@@ -124,7 +124,7 @@
 		});
 	}
 
-	// The keyboard on the drawing (as in GenoTree), when no field has the focus:
+	// The keyboard on the drawing, when no field has the focus:
 	//   Delete / Backspace   the people selected deleted (as the menu deletes: the index case and his/her ancestors kept)
 	//   ↑ the father, Shift+↑ the mother, ↓ the first child (Shift+↓: all the children selected), ← → the brothers
 	//   and sisters, in their order on the drawing: the person reached opens as by a click
@@ -443,8 +443,8 @@
 		}
 		h += "</div>";
 
-		// consultand (the person who consults, Bennett: an arrow on the right) and carriers (a dot; obligate: a ring),
-		// as in GenoTree. Carrier and obligate carrier: one or the other.
+		// consultand (the person who consults, Bennett: an arrow on the right) and carriers (a dot; obligate: a ring).
+		// Carrier and obligate carrier: one or the other.
 		h += "<div class='nm-section'>" + esc(window.askNewProband ? lang.ed_marks_index : lang.ed_marks) + "</div><div class='nm-chips'>";
 		// the index case: changed by making someone else the index case, never unticked
 		if (window.askNewProband) {
@@ -458,7 +458,7 @@
 			     (p[attr] ? " checked" : "") + "><span>" + esc(lang['ed_' + attr]) + "</span></label>";
 		});
 		h += "</div>";
-		// the copy number of a carrier; gender identity and ART role (as in GenoTree), drawn beside the symbol
+		// the copy number of a carrier; gender identity and ART role, drawn beside the symbol
 		function choice(key, values, cls) {
 			var out = "<label class='nm-field " + (cls || '') + "'><span>" + esc(lang['ed_' + key]) + "</span><select class='nm-input' id='id_" + key + "' name='" + key + "'>" +
 			          "<option value=''>" + esc(lang.ed_none) + "</option>";
@@ -468,7 +468,7 @@
 		h += choice('copy_number', ['het', 'hom', 'compound_het'], 'nm-copy');
 		h += "<div class='nm-grid2'>" + choice('gender_identity', ['TM', 'TF', 'NB', 'GNC']) + choice('donor_type', ['egg', 'sperm', 'embryo', 'surrogate']) + "</div>";
 
-		// the couples of the person (as in GenoTree): divorced or separated (Bennett: two strokes on the line of the
+		// the couples of the person: divorced or separated (Bennett: two strokes on the line of the
 		// couple), consanguineous (a double line). A couple related in the tree is consanguineous without the box.
 		var ds = gtHistory.current(opts) || opts.dataset || [];
 		var mates = gtNodes.partnersOf(ds, p.name);
@@ -515,7 +515,7 @@
 		     "<div class='nm-ds-note' id='id_ds_note'></div>";
 		$.merge(exclude, ['hgt', 'wgt', 'hc', 'bmi', 'measured_on']);
 
-		// genetic tests (as in GenoTree): any gene, its test (S: the whole gene searched, T: only a known variant looked for, as in the CanRisk file) and its result (P, N);
+		// genetic tests: any gene, its test (S: the whole gene searched, T: only a known variant looked for, as in the CanRisk file) and its result (P, N);
 		// "Panel négatif": the genes of the usual breast / ovarian panel, tested and negative. The genes of CanRisk
 		// are the same tests as in the box "Fiche détaillée" (key "<gene>_gene_test")
 		var tests = gtNodes.geneTests(p);
@@ -1012,7 +1012,7 @@
 		var drop = function (p, other) {
 			if (!p || p[field] === undefined) return;
 			var l = (p[field] === true ? [] : [].concat(p[field])).map(String).filter(function (x) { return x !== String(other); });
-			if (p[field] === true && gtNodes.partnersOf(ds, p.name).length > 1) {	// "true" (GenoTree): every partner but this one
+			if (p[field] === true && gtNodes.partnersOf(ds, p.name).length > 1) {	// "true": every partner but this one
 				l = gtNodes.partnersOf(ds, p.name).map(function (q) { return q.name; }).filter(function (x) { return String(x) !== String(other); });
 			}
 			if (l.length) p[field] = (l.length === 1 ? l[0] : l); else delete p[field];
@@ -1025,7 +1025,7 @@
 		}
 	};
 
-	// the usual panel of breast and ovarian cancer genes (GenoTree's "Panel négatif")
+	// the usual panel of breast and ovarian cancer genes ("Panel négatif")
 	gtNodes.PANEL_GENES = ['BRCA1', 'BRCA2', 'PALB2', 'CHEK2', 'ATM', 'RAD51C', 'RAD51D', 'BRIP1'];
 	// "BRCA 2", "brca2" -> "brca2_gene_test"; null for what is not a gene name
 	gtNodes.geneKey = function (gene) {
@@ -1077,7 +1077,7 @@
 		return out;
 	}
 
-	// a disease put in the legend (opts.diseases, kept for a reload) if it is not there: GenoTree's colour of a
+	// a disease put in the legend (opts.diseases, kept for a reload) if it is not there: the own colour of a
 	// NeuroDev diagnosis, else the next one of the palette, as the table does (newDiseaseColour, js/main.js)
 	// fromEditor: added by the field of the editor, followed by Undo and Redo (gtNodes.syncLegend)
 	gtNodes.addToLegend = function (opts, type, fromEditor) {

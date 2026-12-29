@@ -1,4 +1,4 @@
-// The drawing mode's own layout (js/view-settings.js, css/main.css), after GenoTree's page: one bar, the drawing as
+// The drawing mode's own layout (js/view-settings.js, css/main.css): one bar, the drawing as
 // large as the window, larger symbols with the names under them, the wheel zooming alone; the colour of a disease
 // changed by a click on it (js/disease-colour.js), and the patterns as a setting.
 //   node tests/tool-page/drawing_mode.js http://localhost:8000/GeneTree/tool.html

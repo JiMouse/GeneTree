@@ -1,6 +1,6 @@
 /*
- * DataGrid — a dependency-free spreadsheet for the GeneTree tool (index.html),
- * replacing Handsontable. No third-party code, no licence key.
+ * DataGrid — a dependency-free spreadsheet for the GeneTree tool (tool.html).
+ * No third-party code, no licence key.
  *
  * Spreadsheet features: keyboard editing (arrows, Enter, Tab, Escape, F2, typing
  * straight into a cell), range selection (mouse drag, Shift+click, Shift+arrows),
@@ -8,9 +8,7 @@
  * undo / redo (Ctrl+Z, Ctrl+Y or Ctrl+Shift+Z), dragging rows by their handle,
  * and a delete button on each row.
  *
- * It implements the part of the Handsontable API that GeneTree uses, with the same
- * data semantics (measured on the Handsontable version of the tool before it was removed), so main.js,
- * main_front.js, hotTable.js and indexWidgets.js run unchanged:
+ * Its methods and hooks, used by main.js, main_front.js, hotTable.js and indexWidgets.js:
  *   loadData, getSourceData, getSourceDataAtCell, getDataAtRowProp, setDataAtRowProp
  *   (single and batch), populateFromArray, updateSettings, render, setCellMeta,
  *   getCellMeta, selectCell, getSelectedLast, getSelected, getCell, countRows,
@@ -22,7 +20,7 @@
  * Hooks: afterChange, afterSelectionEndByProp, beforeRemoveRow, afterRemoveRow,
  *   beforeRowMove, afterRowMove (and afterChange given in the settings).
  *
- * Semantics kept from Handsontable:
+ * How the data behave:
  *  - getSourceData() returns a deep copy of the rows (with columns not displayed).
  *  - 'numeric' columns store numeric-looking text as numbers ("60" -> 60).
  *  - 'checkbox' columns store checkedTemplate / uncheckedTemplate.
@@ -33,7 +31,7 @@
  *  - loadData() fires afterChange(null, 'loadData') and clears the undo history; replaceData() does the same as one
  *    more step of it.
  *  - moving a row only fires beforeRowMove / afterRowMove: GeneTree's afterRowMove
- *    reorders the data itself (as Handsontable only reorders the display).
+ *    reorders the data itself.
  */
 (function (global) {
   'use strict';
@@ -120,7 +118,7 @@
 
   DataGrid.prototype._setData = function (data) {
     this.data = data;
-    // like Handsontable's "duck schema": rows created later get the first row's properties
+    // rows created later get the first row's properties
     this.schema = data && data[0] ? Object.keys(data[0]) : this._columns().map(function (c) { return c.data; });
   };
 
@@ -263,7 +261,7 @@
       this.render();
       this._run('afterChange', null, 'UndoRedo.undo');
     } else {
-      // a cell that had no value gets null back, as with Handsontable
+      // a cell that had no value gets null back
       var rev = a.changes.slice().reverse().map(function (c) { return [c[0], c[1], c[2] === undefined ? null : c[2]]; });
       this._change(rev, 'UndoRedo.undo');
       if (a.addedRows) { this.data.splice(this.data.length - a.addedRows, a.addedRows); this.render(); }
@@ -383,7 +381,7 @@
   };
 
   DataGrid.prototype.scrollViewportTo = function (row, col) {
-    if (row && typeof row === 'object') { col = row.col; row = row.row; } // Handsontable 16 form: {row, col}
+    if (row && typeof row === 'object') { col = row.col; row = row.row; } // also called with {row, col}
     var td = this.getCell(row, col || 0); if (!td) return;
     var sc = this.scroller, head = this.thead.offsetHeight, left = this.thead.rows[0].cells[0].offsetWidth;
     if (td.offsetTop - head < sc.scrollTop) sc.scrollTop = td.offsetTop - head;
@@ -405,7 +403,7 @@
     this.thead = this.table.createTHead();
     this.tbody = this.table.createTBody();
     this.scroller.appendChild(this.table);
-    // receives the keyboard and the clipboard while a cell is selected (like Handsontable's hidden textarea)
+    // receives the keyboard and the clipboard while a cell is selected
     this.focusCatcher = document.createElement('textarea');
     this.focusCatcher.className = 'dg-focus';
     this.focusCatcher.name = 'dg-focus';
@@ -479,7 +477,7 @@
     if (p.type === 'dropdown' || p.type === 'autocomplete') td.classList.add('dg-list');
   };
 
-  // equivalent of Handsontable.renderers.TextRenderer, used by GeneTree's disease renderers
+  // a cell shown as plain text, used by GeneTree's disease renderers
   DataGrid.renderText = function (instance, td, row, col, prop, value) {
     td.textContent = text(value);
   };
@@ -726,7 +724,7 @@
     e.preventDefault();
     var rows = parseTSV(e.clipboardData.getData('text/plain'));
     if (!rows.length) return;
-    // like Handsontable: the first line sets the width of the pasted block; a shorter line
+    // the first line sets the width of the pasted block; a shorter line
     // clears the rest of its cells (undefined), cells beyond that width are ignored
     var g = this._range(), changes = [], ncols = this.countCols(), width = rows[0].length;
     for (var i = 0; i < rows.length; i++)

@@ -1,5 +1,5 @@
-// What tool.html needed to replace GenoTree's page (genotree/tool.html):
-//   - a GenoTree file with its CanRisk questionnaire: every answer in GeneTree's CanRisk and pathology tabs, and back;
+// The CanRisk questionnaire of a file, the windows of the drawing mode and the editor of a person:
+//   - a file ({individuals}) with its CanRisk questionnaire: every answer in GeneTree's CanRisk and pathology tabs, and back;
 //   - the drawing mode: the free text and the clinical history in windows, without leaving it;
 //   - height, weight and head circumference in the editor of a person, with their standard deviations;
 //   - the end of a pregnancy in one click (born, miscarriage, termination, stillbirth);

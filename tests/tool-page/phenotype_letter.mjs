@@ -1,6 +1,5 @@
 // The phenotype (HPO, Orphanet) in the clinical history, without a browser: js/phenotype-letter.js, then the
-// whole text of GeneTree (lang/story.*.js) and of GenoTree (storyGenerator.js, bundled by esbuild when GenoTree
-// is installed). Invented families.
+// whole text (lang/story.*.js). Invented families.
 // usage: node phenotype_letter.mjs [--show]
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
