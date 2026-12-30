@@ -694,6 +694,11 @@ body.gt-view-draw .gt-pop [data-gt-section="story"] { display: block !important;
 .on-field span { font-size: 12px; color: var(--text-label); }
 .on-tumour { margin: 8px 0; }
 .on-tumour summary { display: list-item; cursor: pointer; font-weight: 600; color: var(--text-strong); margin-bottom: 6px; }
+.on-mss-row { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; font-size: 12px; color: var(--text-label); }
+.on-mss { padding: 3px 12px; border: 1px solid var(--line-field); border-radius: 999px; background: var(--bg-surface); color: var(--text-body); font-weight: 600; }
+.on-mss:hover { background: var(--bg-soft); }
+.on-mss:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+.on-mss[aria-pressed="true"] { background: var(--bg-amber); border-color: var(--line-amber); color: var(--text-amber); }
 .on-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 6px 12px; }
 .on-surgery { display: grid; grid-template-columns: 1.5fr 1.1fr .8fr 1.4fr 1.6fr auto; gap: 8px; align-items: end; margin-bottom: 8px; }
 @media (max-width: 767px) {

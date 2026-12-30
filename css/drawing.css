@@ -80,6 +80,16 @@ textarea.nm-comment { height: auto; min-height: 30px; resize: vertical; field-si
 .nm-editor .ui-dialog-content { padding: 4px 12px 12px; background: var(--bg-surface); }
 .nm-form .nm-section { margin-top: 12px; }
 .nm-form .nm-section.nm-first { margin-top: 6px; border-top: 0; padding-top: 2px; }
+/* a title of the editor folds its section (foldSections, js/nodes.js); a warning stays in view */
+.nm-fold { display: flex; align-items: center; gap: 6px; width: calc(100% + 8px); margin: 0 -4px; padding: 2px 4px; border: 0; border-radius: 6px; background: none;
+	color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; text-align: left; cursor: pointer; }
+.nm-fold > span { flex: 1; min-width: 0; }
+.nm-fold:hover { background: var(--bg-soft); }
+.nm-fold:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+.nm-fold .fa { flex: none; width: 22px; text-align: center; color: var(--text-muted); transform: rotate(180deg); }
+.nm-fold[aria-expanded="false"] .fa { transform: none; }
+.nm-fold-n:not(:empty) { flex: none; min-width: 18px; padding: 1px 5px; border-radius: 999px; background: var(--bg-amber); color: var(--text-amber); text-align: center; letter-spacing: 0; }
+.nm-part.nm-folded > :not(.nm-warn) { display: none !important; }
 .nm-menu .nm-section.nm-first { margin-top: 2px; border-top: 0; padding-top: 2px; }
 .nm-field { display: block; margin: 0 0 8px; font-weight: normal; }
 .nm-field > span { display: block; font-size: 11px; color: var(--text-body); margin: 0 0 3px 2px; }

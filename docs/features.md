@@ -86,12 +86,13 @@ A *Tests* button appears above the drawing as soon as someone has a test, with t
 ## Diseases, phenotype and measurements
 
 - **Adding a disease**: one field takes any disease, with suggestions (common cancers, diseases of the family, neurodevelopmental diagnoses, HPO and Orphanet) or free text, and an age or a year of diagnosis. The same disease with another age is a second diagnosis. An HPO or Orphanet term is also recorded in the phenotype of the person.
+- **Sections of the record**: a click on the title of a section folds or opens it. The choice is kept in the browser for every person: with the diseases folded, the sections below them are at hand. A folded section says how many things are filled in it, and its warnings stay in view.
 - **Source of a diagnosis**: the icon beside a disease of the person says whether the report was seen ("*" on the drawing) or the disease was told by the family.
 - **Colours**: a click on the colour of a disease, in the legend or the record, changes it. Colours are kept in the GeneTree file. *Patterns instead of colours* is for a black and white print.
 - **Onco and HPO modes** choose the list of diseases offered and the exports in view. Outside cancer genetics, the clinical history says neither "prédisposition familiale" nor "pathologie cancéreuse".
 - **Cancer genetics** (detailed form), in four tabs:
   - *Risk factors* (women) and *Genes*, as the CanRisk file takes them.
-  - *Anatomopathology*: the receptors of a breast cancer (women); for each cancer of the person, the four MMR proteins, the microsatellites, BRAF V600E and the methylation of MLH1; the polyps, in free text. Two cancers of the same organ are two tumours. The results are told, nothing is concluded from them.
+  - *Anatomopathology*: the receptors of a breast cancer (women); for each cancer of the person, the four MMR proteins, the microsatellites, BRAF V600E and the methylation of MLH1; the polyps, in free text. The *MSS* button marks the four proteins retained in one click (a second click empties them); the microsatellites, another test, are not filled in. Two cancers of the same organ are two tumours. The results are told, nothing is concluded from them.
   - *Operations*: type, side, age or year, aim (risk reduction or treatment), details. For CanRisk, both ovaries or both breasts removed are written for the index case; the tubes alone are not.
   - The operations and the MMR / MSI are in the clinical history, not on the drawing, unless *Operations and MMR / MSI under the symbols* is ticked in the *View* menu.
 - **Neurodevelopment** (detailed form): milestones, diagnoses, assessments (Bayley, WISC, WAIS, Vineland), regression, schooling, functional level. The diagnoses ticked are also diseases of the person.
@@ -132,7 +133,7 @@ The table of the formats and their versions is on [Formats, validation and data]
 ## Printing
 
 - *Print* uses one A4 page in landscape: the tightest spacing with no label overlapping, generations spread over the height left free. *A4 format (print preview)*, in the *View* menu, shows it on the screen, with the size of the text once printed, flagged under 7 pt.
-- The menu beside *Print* chooses the labels (names, Bennett numbers such as II-3, or none), hides the default names, and adds a legend at the foot of the page for the people with a disease or a comment.
+- The menu beside *Print* chooses the labels (names, Bennett numbers such as II-3, or none), hides the default names, and adds a legend at the foot of the page for the people with a disease or a comment ("ca. sein à 40 ans"), in 9 pt.
 - The legend of the diseases goes in a free corner of the page.
 - *Comments* shows or hides the comments under the symbols.
 

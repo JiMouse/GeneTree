@@ -76,6 +76,7 @@ var lang = {
     colour_patterns_on:"The patterns are shown (View menu): the colour chosen will be seen once they are turned off.",
     viewSpacing:"Spacing",
     legend_title:"Legend",
+    legend_at:"at {n}", legend_at_one:"at {n}", legend_in:"in {n}",      // legend of the print: "ca. sein à 40 ans"
     // folder storage (js/folder-storage.js)
     folderMenuText:"Folder",
     folder_choose:"Choose a folder",
@@ -344,7 +345,7 @@ var lang = {
     on_aim_risk:"risk reduction", on_aim_treatment:"treatment",
     on_type_missing:"Choose the type of each operation, or remove the line.", on_age_bad:"The age or the year of an operation is not possible.",
     on_surgery:"Operation: ", on_tumour:"Tumour ({disease}): ", on_polyps:"Polyps: ", on_tumour_inline:"tumour: ", on_polyps_inline:"polyps: ",
-    on_mmr:"MMR / MSI", on_no_cancer:"Add the cancer of the person first: its results are entered here.",
+    on_mmr:"MMR / MSI", on_mss_hint:"the four proteins retained", on_no_cancer:"Add the cancer of the person first: its results are entered here.",
     on_ihc_kept:"retained", on_ihc_lost:"lost", on_msi_MSS:"MSS", on_msi_MSI:"MSI", on_found_P:"present", on_found_N:"absent",
     on_label_msi:"Microsatellites", on_label_braf:"BRAF V600E", on_label_methylation:"MLH1 methylation",
     on_lost:"loss of {list}", on_lost_short:"loss {list}", on_kept:"{list} retained", on_kept_one:"{list} retained", on_kept_all:"the four MMR proteins retained",

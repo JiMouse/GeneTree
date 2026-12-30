@@ -906,7 +906,7 @@ test('30. print: numbers and legend once chosen, whatever the screen shows, the 
     const k = Math.min(box.width / vb.width, box.height / vb.height);
     return { numbers: [...svg.querySelectorAll('text.ped_name')].map(e => e.textContent).filter(Boolean),
       diseasesOnDrawing: [...svg.querySelectorAll('text')].filter(e => /^ca\. /.test(e.textContent)).length,
-      items: [...document.querySelectorAll('.print-legend-item')].map(e => e.textContent),
+      items: [...document.querySelectorAll('.print-legend-item')].map(e => e.textContent.replace(/\u00a0/g, ' ')),
       keys: [...svg.querySelectorAll('.gt-legend-print text')].map(e => e.textContent),
       swatches: [...svg.querySelectorAll('.gt-legend-print .gt-legend-colour')].map(e => getComputedStyle(e).fill),
       fill: Math.max(vb.width * k / box.width, vb.height * k / box.height) };
@@ -915,7 +915,7 @@ test('30. print: numbers and legend once chosen, whatever the screen shows, the 
   const index = r.items.find(i => / Index /.test(i)), beau = r.items.find(i => /Beau-père/.test(i));
   expect(screen.mode === 'number' && screen.legend && !screen.a4 && screen.names === 2 && screen.diseases > 0, 'screen: names and diseases, print settings numbers + legend: ' + JSON.stringify(screen));
   expect(r.numbers.length >= 49 && r.numbers.every(n => /^[IVX]+-\d+$/.test(n)) && r.diseasesOnDrawing === 0, 'print drawing: numbers only, no disease label: ' + JSON.stringify([r.numbers.slice(0, 5), r.diseasesOnDrawing]));
-  expect(/^IV-\d+ Index — ca\. sein: 40, ca\. ovaire: 49$/.test(index) && /^III-\d+ Beau-père — ca\. colon: 66$/.test(beau), 'legend: ' + JSON.stringify([index, beau]));
+  expect(/^IV-\d+ Index — ca\. sein à 40 ans, ca\. ovaire à 49 ans$/.test(index) && /^III-\d+ Beau-père — ca\. colon à 66 ans$/.test(beau), 'legend: ' + JSON.stringify([index, beau]));
   // no comment in this family: only the people with a disease are in the legend
   expect(r.items.length === fam.filter(p => p.Disease1).length && r.items.every(i => /ca\. /.test(i)), 'legend: only the people with a disease: ' + JSON.stringify(r.items));
   expect(JSON.stringify(r.keys) === '["Légende","Cancer du sein","Cancer de l\'ovaire","Cancer du côlon"]' && r.swatches.length === 3 && r.swatches.every(c => c && c !== 'none' && c !== 'rgb(0, 0, 0)'), 'key: ' + JSON.stringify([r.keys, r.swatches]));
@@ -939,7 +939,7 @@ test('30b. print with the names: the legend ticked lists the people with a disea
         const d = e.closest('g.gt-node') && e.closest('g.gt-node').__data__; if (d) return false;
         const n = e.getTotalLength(); for (let i = 0; i <= 200; i++) { const p = e.getPointAtLength(n * i / 200).matrixTransform(m); if (hit(p.x, p.y)) return true; }
         return false; }).length;
-      return { items: [...document.querySelectorAll('.print-legend-item')].map(e => e.textContent),
+      return { items: [...document.querySelectorAll('.print-legend-item')].map(e => e.textContent.replace(/\u00a0/g, ' ')),
         keys: key ? [...key.querySelectorAll('text')].map(e => e.textContent) : [],
         corner: key && (box.top - page.top < 2 ? 'top' : page.bottom - box.bottom < 2 ? 'bottom' : '?') + (box.left - page.left < 2 ? ' left' : page.right - box.right < 2 ? ' right' : ' ?'),
         over, diseases: [...svg.querySelectorAll('.diagram text')].filter(e => /^ca\. /.test(e.textContent)).length,
@@ -953,7 +953,7 @@ test('30b. print with the names: the legend ticked lists the people with a disea
   expect(!r.items.length && !r.numbers.length && JSON.stringify(r.keys) === KEYS && r.corner === 'top left' && !r.over, 'not ticked: only the legend of the diseases: ' + JSON.stringify(r));
   await page.evaluate(() => $('#a4_legend_box').prop('checked', true).trigger('change')); await page.waitForTimeout(400);
   r = await print();
-  expect(JSON.stringify(r.items) === JSON.stringify(['GP mat — ca. poumon: 64', 'GM mat — ca. ovaire: 56', 'Odile — ca. sein: 50', 'Hélène — ca. ovaire: 60', 'III-7 : ca. sein: 41', 'III-10 : ca. sein: 44']), 'ticked: ' + JSON.stringify(r.items));
+  expect(JSON.stringify(r.items) === JSON.stringify(['GP mat — ca. poumon à 64 ans', 'GM mat — ca. ovaire à 56 ans', 'Odile — ca. sein à 50 ans', 'Hélène — ca. ovaire à 60 ans', 'III-7 : ca. sein à 41 ans', 'III-10 : ca. sein à 44 ans']), 'ticked: ' + JSON.stringify(r.items));
   expect(JSON.stringify(r.numbers.sort()) === '["III-10","III-7"]' && r.diseases === 6 && JSON.stringify(r.keys) === KEYS && !r.over, 'the numbers of the legend on the drawing, the diseases still there: ' + JSON.stringify(r));
   const screen = await page.evaluate(() => [...document.querySelectorAll('#pedigree text.ped_name')].filter(e => /^[IVX]+-\d+$/.test(e.textContent)).length);
   expect(screen === 0, 'no number on the usual screen drawing: ' + screen);
@@ -1405,17 +1405,17 @@ test('38. picture and SVG: the whole family, the same with the editor open, a pe
   expect(Math.abs(size - w / h) < 0.02, 'JPEG: ' + size + ', family: ' + w / h);
 });
 
-// Legend of the print: as large as the page allows
-test('39. print: the legend in 12 pt for a small family, 11 pt or more for a large one (only the people with a disease or a comment are listed), always on one page', 'fr', async (page) => {
+// Legend of the print: 9 pt, as the legend of the diseases, close to the texts of the drawing
+test('39. print: the legend in 9 pt, for a small family as for a large one (only the people with a disease or a comment are listed), always on one page', 'fr', async (page) => {
   await page.evaluate(() => $('#a4_name_mode').val('number').trigger('change'));   // numbers and legend
   await page.evaluate(() => { const real = window.open; window.open = function () { const w = real.apply(this, arguments); w.print = function () {}; w.close = function () {}; return w; }; });
-  for (const [file, min, max] of [['layout/01-base-nucleaire.json', 12, 12], ['layout/19-lynch-asymetrique.json', 10, 12], ['layout/20-monstre.json', 11, 12], ['grande-famille.json', 11, 12]]) {
+  for (const file of ['layout/01-base-nucleaire.json', 'layout/19-lynch-asymetrique.json', 'layout/20-monstre.json', 'grande-famille.json']) {
     await page.setInputFiles('#submitLoad', path.join(__dirname, 'fixtures', file)); await page.waitForTimeout(1200);
     const [pop] = await Promise.all([page.waitForEvent('popup'), page.evaluate(() => $('#print').click())]);
     await pop.setViewportSize({ width: 1123, height: 794 }); await pop.waitForTimeout(400);
     const r = await pop.evaluate(() => { const f = document.querySelector('.print-footer'); return { pt: parseFloat(getComputedStyle(f).fontSize) * 0.75, bottom: f.getBoundingClientRect().bottom }; });
     await pop.close();
-    expect(r.pt > min - 0.1 && r.pt < max + 0.1 && r.bottom < 794, file + ': ' + JSON.stringify(r));
+    expect(Math.abs(r.pt - 9) < 0.1 && r.bottom < 794, file + ': ' + JSON.stringify(r));
   }
 });
 

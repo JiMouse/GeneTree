@@ -179,7 +179,8 @@
 		var opts = state.opts, name = state.name, g = findNode(opts, name);
 		NodeMenu.close();
 		if (!g) return;
-		if (!$('#id_dx_new').is(':visible') || $('#id_name').val() !== String(name)) gtNodes.editPerson(opts, g.__data__);
+		if (!$('#person_details').is(':visible') || $('#id_name').val() !== String(name)) gtNodes.editPerson(opts, g.__data__);
+		gtNodes.unfold('diseases');
 		var f = document.getElementById('id_dx_new');
 		if (f) { f.scrollIntoView({block: 'nearest'}); f.focus(); }
 	}
