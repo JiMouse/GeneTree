@@ -83,6 +83,11 @@ jobs:
           for i in $(seq 1 30); do curl -sf -o /dev/null http://localhost:8000/GeneTree/tool.html && exit 0; sleep 1; done
           echo "the site did not start"; exit 1
 
+      # The first page a new machine opens is slow to settle, and a click of the first test could miss its target
+      - name: Open the tool once
+        working-directory: GeneTree/tests
+        run: node -e "const h = require('./tool-page/harness'); (async () => { const b = await h.chromium.launch(); await h.openTool(b, 'http://localhost:8000/GeneTree/tool.html'); await b.close(); })()"
+
       - name: Tests
         working-directory: GeneTree/tests
         env:
@@ -141,6 +146,13 @@ jobs:
           python3 -m http.server 8000 --directory "$GITHUB_WORKSPACE" >/dev/null 2>&1 &
           for i in $(seq 1 30); do curl -sf -o /dev/null http://localhost:8000/GeneTree/tool.html && exit 0; sleep 1; done
           echo "the site did not start"; exit 1
+
+      # The first page a new machine opens is slow to settle, and a click of the first test could miss its target
+      - name: Open the tool once
+        working-directory: GeneTree/tests
+        env:
+          BROWSER: ${{ matrix.engine }}
+        run: node -e "const h = require('./tool-page/harness'); (async () => { const b = await h.chromium.launch(); await h.openTool(b, 'http://localhost:8000/GeneTree/tool.html'); await b.close(); })()"
 
       - name: Tests
         working-directory: GeneTree/tests
