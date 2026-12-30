@@ -257,7 +257,7 @@
 	function detailValue(key, v) {
 		if (key === 'status') return String(v) === '1' ? t('yes') : t('no');
 		if (/_gene_test$/.test(key) && v && typeof v === 'object')
-			return (gtTests.result(v) === '-' ? t('ed_gene_result_unknown') : t('ed_gene_result_' + gtTests.result(v))) + (gtTests.details(v) ? ' · ' + gtTests.details(v) : '') + ' (' + (v.type === 'S' ? t('ed_gene_type_S') : v.type === 'T' ? t('ed_gene_type_T') : t('ed_gene_type_unknown')) + ')';
+			return (gtTests.resultText(v) || t('ed_gene_result_unknown')) + (gtTests.details(v) ? ' · ' + gtTests.details(v) : '') + (v.more || []).map(function (x) { return ' ; ' + gtTests.details(x, true); }).join('') + ' (' + (v.type === 'S' ? t('ed_gene_type_S') : v.type === 'T' ? t('ed_gene_type_T') : t('ed_gene_type_unknown')) + ')';
 		return v === true ? t('yes') : String(v);
 	}
 	function openMerge(opts, dataset, plan) {

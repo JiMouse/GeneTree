@@ -181,6 +181,14 @@ textarea.nm-comment { height: auto; min-height: 30px; resize: vertical; field-si
 .nm-disease .nm-dx-proof.nm-proof-doc { color: var(--text-blue); }
 .nm-disease .nm-dx-proof.nm-proof-said { color: var(--text-label); }
 .nm-genes #id_gene_new { flex: 1; min-width: 0; }
+.nm-known { margin: 4px 0 2px; padding: 6px 8px; border-radius: 8px; background: var(--bg-blue); border: 1px solid var(--line-blue); }
+.nm-known-title { display: block; margin-bottom: 4px; font-size: 12px; color: var(--text-label); }
+.nm-known-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.nm-known-row + .nm-known-row { margin-top: 6px; }
+.nm-known-name { flex: 1 1 140px; min-width: 0; font-size: 12px; overflow-wrap: anywhere; color: var(--text-strong); }
+.nm-known-answers { display: flex; gap: 4px; }
+.nm-known-answers .nm-btn, .gt-tests-tell .nm-btn { margin: 0; padding: 3px 8px; font-size: 12px; }
+.nm-gene .nm-analysis-file { margin: 2px 0; font-size: 12px; }
 #id_gene_panel { margin: 0 0 4px; font-size: 12px; }
 
 /* merging two people (js/node-menu.js, openMerge): the two people side by side, the details that differ */

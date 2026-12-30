@@ -317,8 +317,8 @@
 	function empty(v) { return v === undefined || v === null || v === '' || v === false || (isTest(v) && !/^[PNV]$/.test(v.result) && !v.pending && !v.variant && !v.repeats); }
 	// a genetic test, "<gene>_gene_test": {type, result}; one without a result says nothing
 	function isTest(v) { return !!v && typeof v === 'object' && 'type' in v && 'result' in v; }
-	var TEST = ['type', 'result', 'hom', 'pending', 'variant', 'acmg', 'present', 'method', 'year', 'repeats'];
-	function sameTest(a, b) { return TEST.every(function (k) { return String(a[k] || '') === String(b[k] || ''); }); }
+	var TEST = ['type', 'result', 'hom', 'pending', 'variant', 'acmg', 'present', 'method', 'panel', 'year', 'repeats', 'note'];
+	function sameTest(a, b) { return TEST.every(function (k) { return String(a[k] || '') === String(b[k] || ''); }) && JSON.stringify(a.more || []) === JSON.stringify(b.more || []); }
 
 	// errors: 'same', 'sex' (a man and a woman), 'lineage' (an ancestor of the other), 'couple' (they have a child
 	// together), 'parents' (each has parents, not the same ones). The index case is always the one kept.

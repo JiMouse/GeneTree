@@ -120,8 +120,8 @@
 
   // the variants of uncertain significance found in a person: ["c.1A>G du gène ATM"]
   function uncertain(p) {
-    return gtTests.list(p).filter(function (x) { return x.result === 'V'; }).map(function (x) {
-      return filled(x.t.variant) ? t('report_variant_of', { variant: x.t.variant, gene: x.gene }) : t('report_gene_only', { gene: x.gene });
+    return gtTests.entries(p).filter(function (x) { return x.result === 'V'; }).map(function (x) {
+      return filled(x.t.variant) ? t('report_variant_of', { variant: gtTests.plainVariant(x.t.variant), gene: x.gene }) : t('report_gene_only', { gene: x.gene });
     });
   }
 
@@ -136,7 +136,7 @@
     auto.gene = sought[0] || auto.genes[0] || own[0] || '';           // own: the first of the family to be found positive
     var gene = String(value('gene') || '').trim().toUpperCase(), known = (carriers[gene] || []);
     var said = known.map(function (p) { return relatives.filter(function (r) { return r.person === p; })[0]; });
-    known.concat(index).forEach(function (p) { if (!auto.variant) gtTests.list(p).forEach(function (x) { if (x.gene.toUpperCase() === gene && x.result === 'P' && x.t.variant) auto.variant = x.t.variant; }); });
+    known.concat(index).forEach(function (p) { if (!auto.variant) gtTests.list(p).forEach(function (x) { if (x.gene.toUpperCase() === gene && x.result === 'P' && x.t.variant) auto.variant = gtTests.plainVariant(x.t.variant); }); });
     auto.carrier = said.indexOf(undefined) >= 0 ? '' : inWordsOf(said, relatives);   // a distant relative: to be typed
   }
   function value(key) { return chosen[key] !== undefined ? chosen[key] : auto[key]; }
