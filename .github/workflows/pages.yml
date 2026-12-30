@@ -3,7 +3,9 @@
 # The pages are served as they are: nothing to compile. genotree/ holds former addresses, which forward to the pages of GeneTree.
 #
 # Needs, once: Settings → Pages → Build and deployment → Source: "GitHub Actions".
-# On a push to master the tests (tests.yml) run first: if one fails, the site is not published and stays as it was.
+# On a push to master, the site is published at once when this very code has already passed the tests (tests.yml), which is
+# the case after most merges. Otherwise (master had moved, commit pushed without a pull request, tests not finished) the
+# tests run first: if one fails, the site is not published and stays as it was.
 # When a failure comes from outside (a download), "Re-run failed jobs" is enough.
 # On a pull request the site is only built (to check it), not published; tests.yml runs by itself.
 name: Pages
@@ -22,8 +24,45 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  tests:
+  # Looks for the fingerprint left by tests.yml ("Code tested"), in a run of this repository (not of a fork) that succeeded.
+  # In doubt, or if GitHub does not answer, the tests run.
+  check:
+    name: Already tested?
     if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      tested: ${{ steps.find.outputs.tested }}
+    steps:
+      - id: find
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          REPO_ID: ${{ github.repository_id }}
+        run: |
+          tested=false
+          tree=$(gh api "repos/$REPO/git/commits/$GITHUB_SHA" --jq .tree.sha) || tree=
+          if [ -n "$tree" ]; then
+            runs=$(gh api "repos/$REPO/actions/artifacts?name=tested-$tree&per_page=100" \
+              --jq ".artifacts[] | select(.expired | not) | .workflow_run | select(.head_repository_id == $REPO_ID) | .id") || runs=
+            for id in $runs; do
+              result=$(gh api "repos/$REPO/actions/runs/$id" --jq .conclusion) || result=
+              if [ "$result" = success ]; then
+                tested=true
+                echo "Tests already passed on this code: $GITHUB_SERVER_URL/$REPO/actions/runs/$id" | tee -a "$GITHUB_STEP_SUMMARY"
+                break
+              fi
+            done
+          fi
+          [ "$tested" = true ] || echo "This code has not passed the tests yet: they run now." | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "tested=$tested" >> "$GITHUB_OUTPUT"
+
+  tests:
+    needs: check
+    if: ${{ !cancelled() && github.event_name != 'pull_request' && needs.check.outputs.tested != 'true' }}
     uses: ./.github/workflows/tests.yml
 
   build:
@@ -46,8 +85,10 @@ jobs:
           path: _site
 
   deploy:
-    if: github.event_name != 'pull_request'
-    needs: [tests, build]
+    needs: [check, tests, build]
+    if: >-
+      ${{ !cancelled() && github.event_name != 'pull_request' && needs.build.result == 'success' &&
+      (needs.tests.result == 'success' || (needs.tests.result == 'skipped' && needs.check.outputs.tested == 'true')) }}
     runs-on: ubuntu-latest
     permissions:
       pages: write

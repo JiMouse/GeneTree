@@ -202,7 +202,7 @@ test('16. answers to check, the file asked for: listed with the way to each fiel
   await addRelatives(page, 'children', [{ sex: 'M', yob: '3000' }]);
   await page.check('#children_No');       // no children after all: nothing to check there
   await addRelatives(page, 'siblings', [{ sex: 'F', age: '250' }]); await page.waitForTimeout(500);
-  await page.click('#png_download'); await page.waitForTimeout(700);
+  await Promise.all([page.waitForEvent('download'), page.click('#png_download')]);    // slow in WebKit: not to be counted as the file below
   expect(!(await list()).length, 'asked for the picture too'); files = 0;
   await page.click('#exportPatientFile'); await page.waitForTimeout(500);
   const first = await list();

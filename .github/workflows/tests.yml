@@ -1,12 +1,14 @@
-# Runs GeneTree's tests on every pull request, and by hand (Actions → Tests → Run workflow). On a push to master they are
-# run by pages.yml, which publishes the site only when they all pass.
+# Runs GeneTree's tests on every pull request, and by hand (Actions → Tests → Run workflow). On a push to master, pages.yml
+# runs them only when this very code has not passed them yet, and publishes the site only when they have all passed.
 #
 #  - "Without a browser": the tests that need no page (about a minute).
-#  - "In the browser": the Playwright suites of tests/ (see tests/tool-page/README.md), in four groups run side by side,
-#    on the site served as GitHub Pages serves it (http://localhost:8000/GeneTree/).
+#  - "In the browser": the Playwright suites of tests/ (see tests/tool-page/README.md), in groups run side by side, on
+#    the site served as GitHub Pages serves it (http://localhost:8000/GeneTree/). The slowest group sets the time of the
+#    whole: add a new suite to a short one ("bugs", about 8 minutes, is the longest).
 #  - "In Firefox", "In WebKit": some of these suites in Firefox and in WebKit, Safari's engine (BROWSER, read by the
 #    harnesses of tests/).
 #  - "Official validators": the files exported from the tool, read by the code of CanRisk, GA4GH and HL7 (tests/formats/).
+#  - "Code tested": when all have passed, keeps the fingerprint of the code (its git tree) for pages.yml.
 #
 # A failed group keeps its log; the drawings of layout.js are kept as an artifact (layout-output).
 name: Tests
@@ -54,7 +56,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        group: [bugs, drawing, tool, patient]
+        group: [bugs, drawing, person, files, display, patient]
     steps:
       - uses: actions/checkout@v7
         with:
@@ -81,6 +83,11 @@ jobs:
           for i in $(seq 1 30); do curl -sf -o /dev/null http://localhost:8000/GeneTree/tool.html && exit 0; sleep 1; done
           echo "the site did not start"; exit 1
 
+      # The first page a new machine opens is slow to settle, and a click of the first test could miss its target
+      - name: Open the tool once
+        working-directory: GeneTree/tests
+        run: node -e "const h = require('./tool-page/harness'); (async () => { const b = await h.chromium.launch(); await h.openTool(b, 'http://localhost:8000/GeneTree/tool.html'); await b.close(); })()"
+
       - name: Tests
         working-directory: GeneTree/tests
         env:
@@ -93,7 +100,9 @@ jobs:
           case "${{ matrix.group }}" in
             bugs)    run tool-page/bugs.js "$TOOL" ;;
             drawing) run tool-page/layout.js "$TOOL"; run tool-page/free_text.js "$TOOL"; run tool-page/move.js "$TOOL" ;;
-            tool)    for t in audit release i18n view_settings theme drawing_settings drawing_mode person_extras gene_tests oncology one_tool panel_gaps genotree_json consultand_carrier fhir merge neurodev selection_keyboard disease_entry person_form person_panel data_safety entry_and_menu history family_edit complex_families drawing_texts grid_features folder_csp phenotype icd10 voice free_text_hpo text_file report guide gedcom other_language exports_and_letter; do run tool-page/$t.js "$TOOL"; done; run tool-page/biometry.js "$SITE"biometrie.html; run tool-page/biometry_own.js "$SITE"biometrie.html; run tool-page/biometry_prenatal.js "$SITE"biometrie.html; run former_addresses.js "$SITE"; run theme_pages.js "$SITE" ;;
+            person)  for t in person_panel person_form person_extras disease_entry entry_and_menu phenotype gene_tests oncology panel_gaps icd10 neurodev consultand_carrier; do run tool-page/$t.js "$TOOL"; done ;;
+            files)   for t in data_safety folder_csp history merge genotree_json gedcom fhir exports_and_letter report text_file voice free_text_hpo other_language i18n guide; do run tool-page/$t.js "$TOOL"; done; run former_addresses.js "$SITE" ;;
+            display) for t in audit release one_tool grid_features drawing_mode drawing_settings drawing_texts family_edit complex_families view_settings selection_keyboard theme; do run tool-page/$t.js "$TOOL"; done; for t in biometry biometry_own biometry_prenatal; do run tool-page/$t.js "$SITE"biometrie.html; done; run theme_pages.js "$SITE" ;;
             patient) for t in bugs questionnaire live theme; do run patient-page/$t.js "$PATIENT"; done; run patient-page/genetic_test.js "$SITE"; run language/language.js "$SITE" ;;
           esac
           exit $failed
@@ -107,13 +116,14 @@ jobs:
           if-no-files-found: ignore
 
   engines:
-    name: In ${{ matrix.engine }}
+    name: In ${{ matrix.engine }} (${{ matrix.group }})
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
         engine: [firefox, webkit]
+        group: [person, files, patient]
     steps:
       - uses: actions/checkout@v7
         with:
@@ -137,6 +147,13 @@ jobs:
           for i in $(seq 1 30); do curl -sf -o /dev/null http://localhost:8000/GeneTree/tool.html && exit 0; sleep 1; done
           echo "the site did not start"; exit 1
 
+      # The first page a new machine opens is slow to settle, and a click of the first test could miss its target
+      - name: Open the tool once
+        working-directory: GeneTree/tests
+        env:
+          BROWSER: ${{ matrix.engine }}
+        run: node -e "const h = require('./tool-page/harness'); (async () => { const b = await h.chromium.launch(); await h.openTool(b, 'http://localhost:8000/GeneTree/tool.html'); await b.close(); })()"
+
       - name: Tests
         working-directory: GeneTree/tests
         env:
@@ -146,8 +163,11 @@ jobs:
         run: |
           failed=0
           run() { echo "::group::$*"; if ! node "$@"; then failed=1; echo "::error::$* failed"; fi; echo "::endgroup::"; }
-          for t in entry_and_menu person_form person_panel selection_keyboard drawing_mode family_edit history merge move free_text report exports_and_letter text_file other_language view_settings theme disease_entry release guide; do run tool-page/$t.js "$TOOL"; done
-          for t in questionnaire live theme bugs; do run patient-page/$t.js "$PATIENT"; done
+          case "${{ matrix.group }}" in
+            person)  for t in person_panel person_form disease_entry entry_and_menu selection_keyboard drawing_mode family_edit history merge move; do run tool-page/$t.js "$TOOL"; done ;;
+            files)   for t in free_text report exports_and_letter text_file other_language view_settings theme release guide; do run tool-page/$t.js "$TOOL"; done ;;
+            patient) for t in questionnaire live theme bugs; do run patient-page/$t.js "$PATIENT"; done ;;
+          esac
           exit $failed
 
   formats:
@@ -219,3 +239,25 @@ jobs:
         with:
           name: exports
           path: exports
+
+  # On a pull request the code tested is that of the merge with master: once merged, master has the same fingerprint, unless
+  # it has moved in between.
+  tested:
+    name: Code tested
+    needs: [unit, browser, engines, formats]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+
+      - id: code
+        run: |
+          echo "tree=$(git rev-parse 'HEAD^{tree}')" >> "$GITHUB_OUTPUT"
+          git log -1 --format='%H %s' > tested.txt
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: tested-${{ steps.code.outputs.tree }}
+          path: tested.txt
+          retention-days: 30
+          overwrite: true

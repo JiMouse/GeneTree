@@ -16,7 +16,7 @@ node tests/tool-page/bugs.js http://localhost:8000/GeneTree/tool.html
 - Suites marked ○ have tests without a browser: they run alone when no address is given.
 - Suites marked ● need no browser at all.
 - `BROWSER=firefox` or `BROWSER=webkit` runs a suite in another browser.
-- GitHub runs them all on every pull request (`.github/workflows/tests.yml`). A new suite must be added there.
+- GitHub runs them all on every pull request (`.github/workflows/tests.yml`). A new suite must be added there, in one of the shorter groups.
 
 ## Suites
 
