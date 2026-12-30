@@ -334,11 +334,14 @@ test('17. a template added before the passages were read: at once from a copy, b
     const h = await (await navigator.storage.getDirectory()).getFileHandle('Choix.docx', { create: true }), w = await h.createWritable();
     await w.write(Uint8Array.from(atob(b64), c => c.charCodeAt(0))); await w.close();
     window.showOpenFilePicker = async () => [h];
+    const read = GeneTreeDocx.read;                                  // read once as before: its tags only; then Chrome asks again
+    GeneTreeDocx.read = async bytes => { GeneTreeDocx.read = read; window.__asks = true; return { tags: (await read(bytes)).tags }; };
+    FileSystemHandle.prototype.queryPermission = async () => window.__asks ? 'prompt' : 'granted';
+    FileSystemHandle.prototype.requestPermission = async () => { window.__asks = false; return 'granted'; };
   }, fs.readFileSync(at('choix.docx')).toString('base64'));
-  await page.click('#reportAdd'); await page.waitForFunction(() => /toutes les variations/.test(document.querySelector('#reportPassages').textContent));
-  await page.waitForTimeout(300); await old(true);
-  await page.addInitScript(() => { let ok = false; FileSystemHandle.prototype.queryPermission = async () => ok ? 'granted' : 'prompt'; FileSystemHandle.prototype.requestPermission = async () => { ok = true; return 'granted'; }; });
-  await page.reload({ waitUntil: 'networkidle' });
+  await page.click('#reportAdd');
+  await page.waitForSelector('#reportWordsShow', { state: 'visible' });
+  expect(!/toutes les variations/.test(await page.textContent('#reportPassages')) && !(await page.isVisible('#reportPassagesHint')), 'nothing is announced before the file is read');
   await page.click('#reportWordsShow');
   await page.waitForFunction(() => /toutes les variations/.test(document.querySelector('#reportPassages').textContent));
   expect(!(await page.isVisible('#reportWordsShow')) && await page.isVisible('#reportPassagesHint'), 'the button leaves');
