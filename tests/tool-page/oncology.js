@@ -134,18 +134,18 @@ async function test(name, fn) {
     await ctx.close();
   });
 
-  await test('5b. "MSS": the four proteins of this cancer retained in one click, emptied by a second; the microsatellites left alone', async () => {
+  await test('5b. "MSS": the four proteins of this cancer retained and its microsatellites stable in one click, emptied by a second', async () => {
     const { ctx, page, errors } = await open();
     await form(page, '2', 'bc_pathology');
     const t = '.on-tumour[data-age="45"] ', b = t + '.on-mss', pressed = () => page.getAttribute(b, 'aria-pressed');
     const values = () => page.$$eval(t + 'select', l => l.map(x => x.value).join());
     await page.selectOption(t + '[data-on="mlh1"]', 'lost');
-    await page.click(b); assert.deepStrictEqual([await values(), await pressed()], ['kept,kept,kept,kept,,,', 'true']);
-    await page.selectOption(t + '[data-on="pms2"]', 'lost'); assert.strictEqual(await pressed(), 'false');
+    await page.click(b); assert.deepStrictEqual([await values(), await pressed()], ['kept,kept,kept,kept,MSS,,', 'true']);
+    for (const [k, v] of [['msi', 'MSI'], ['pms2', 'lost']]) { await page.selectOption(t + `[data-on="${k}"]`, v); assert.strictEqual(await pressed(), 'false', k); }
     await page.click(b); await page.click(b); assert.deepStrictEqual([await values(), await pressed()], [',,,,,,', 'false']);
     await page.click(b); await save(page);
-    assert.deepStrictEqual((await row(page, '2')).tumours, [{ disease: 'cancer_colon', age: '45', mlh1: 'kept', msh2: 'kept', msh6: 'kept', pms2: 'kept' }]);
-    assert.match(await story(page), /cancer du côlon à 45 ans\) : quatre protéines MMR conservées\./);
+    assert.deepStrictEqual((await row(page, '2')).tumours, [{ disease: 'cancer_colon', age: '45', mlh1: 'kept', msh2: 'kept', msh6: 'kept', pms2: 'kept', msi: 'MSS' }]);
+    assert.match(await story(page), /cancer du côlon à 45 ans\) : quatre protéines MMR conservées, MSS\./);
     await form(page, '2', 'bc_pathology'); assert.strictEqual(await pressed(), 'true', 'opened again');
     assert.deepStrictEqual(errors, []);
     await ctx.close();

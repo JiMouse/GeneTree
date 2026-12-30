@@ -171,10 +171,11 @@
 		h += '<div class="on-section">' + esc(L('on_polyps_label')) + '</div><input class="form-control input-sm" type="text" maxlength="200" data-on="polyps_note" aria-label="' + esc(L('on_polyps_label')) +
 		     '" placeholder="' + esc(L('on_polyps_hint')) + '" value="' + esc(p.polyps_note) + '">';
 		tumourBox.innerHTML = h;
-		// "MSS": the four proteins retained in one click, a second click empties them. The microsatellites are another test: not filled in
-		var proteins = function (tumour) { return PROTEINS.map(function (k) { return tumour.querySelector('[data-on="' + k + '"]'); }); };
+		// "MSS": the four proteins retained and the microsatellites stable in one click, a second click empties the five
+		var stable = function (k) { return k === 'msi' ? 'MSS' : 'kept'; };
+		var mssFields = function (tumour) { return PROTEINS.concat('msi').map(function (k) { return tumour.querySelector('[data-on="' + k + '"]'); }); };
 		var showMss = function (tumour) {
-			var on = proteins(tumour).every(function (x) { return x.value === 'kept'; });
+			var on = mssFields(tumour).every(function (x) { return x.value === stable(x.getAttribute('data-on')); });
 			tumour.querySelector('.on-mss').setAttribute('aria-pressed', String(on));
 		};
 		Array.prototype.forEach.call(tumourBox.querySelectorAll('.on-tumour'), showMss);
@@ -182,7 +183,7 @@
 			var b = e.target.closest ? e.target.closest('.on-mss') : null;
 			if (!b) return;
 			var tumour = b.closest('.on-tumour'), on = b.getAttribute('aria-pressed') === 'true';
-			proteins(tumour).forEach(function (x) { x.value = on ? '' : 'kept'; });
+			mssFields(tumour).forEach(function (x) { x.value = on ? '' : stable(x.getAttribute('data-on')); });
 			showMss(tumour);
 		};
 		tumourBox.onchange = function (e) { var tumour = e.target.closest('.on-tumour'); if (tumour) showMss(tumour); };
