@@ -105,7 +105,7 @@ const url = process.argv[2] || 'http://localhost:8000/GeneTree/tool.html';
     await page.fill('#id_gene_new', 'BRCA1'); await page.press('#id_gene_new', 'Enter'); await page.waitForTimeout(400);
     await open(page, 'canrisk'); await page.fill('#menarche', '13'); await save(page);
     const r = await row(page, '3');
-    assert.deepStrictEqual([r.menarche, r.brca1_gene_test], ['13', { type: 'S', result: '-' }]);
+    assert.deepStrictEqual([r.menarche, r.brca1_gene_test], ['13', { type: 'S', result: '-', pending: true }]);
   });
   await test('7. the form opened from the table: the identity as before', 'fr', async page => {
     await click(page, '3'); await open(page, 'neurodev'); await page.click('.gt-info-dialog:visible .ui-dialog-buttonset button:last-child');
@@ -146,8 +146,10 @@ const url = process.argv[2] || 'http://localhost:8000/GeneTree/tool.html';
     for (const v of ['P', 'N']) await stays('result ' + v, () => page.selectOption(gene + '.nm-gene-result', v));
     await stays('type', () => page.selectOption(gene + '.nm-gene-type', 'T'));
     assert.deepStrictEqual((await row(page, '3')).brca1_gene_test, { type: 'T', result: 'N' });
-    await page.locator('#id_gene_panel').scrollIntoViewIfNeeded();
-    await stays('panel', () => page.click('#id_gene_panel'));
+    await page.locator('#id_analysis_new').scrollIntoViewIfNeeded();
+    await stays('panel', () => page.selectOption('#id_analysis_new', 'panel_nancy'));
+    await stays('panel negative', () => page.selectOption('.nm-analysis [data-field="result"]', 'N'));
+    await page.$eval('#node_properties', e => { e.scrollTop -= 300; });       // not at the very bottom: the list gets shorter
     await page.locator(gene + '.nm-gene-del').scrollIntoViewIfNeeded();
     await stays('removed', () => page.click(gene + '.nm-gene-del'));
     assert.ok(!(await page.$(gene)));

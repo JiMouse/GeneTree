@@ -198,7 +198,8 @@ function getPatho(obj, i, text_neg, text_pos, keys) {
     let more = function (g) { return genes.more[g] ? ' (' + genes.more[g] + ')' : ''; };
     return genes.pos.map(function (g) { return g + '+' + more(g); })
       .concat(genes.vus.map(function (g) { return 'variant of uncertain significance in ' + g + more(g); }))
-      .concat(genes.neg.length ? ['negative for ' + and(genes.neg)] : [], genes.wait.length ? ['awaited for ' + and(genes.wait)] : []).join(', ');
+      .concat(genes.neg.length ? ['negative for ' + and(genes.neg)] : [], genes.wait.length ? ['awaited for ' + and(genes.wait)] : [],
+        genes.panel ? ['cancer gene panel ' + (genes.panel === 'N' ? 'negative' : 'awaited')] : []).join(', ');
   }
   // after a relative in a list: " (BRCA1+)"
   function genesInline(p) { let words = genesText(storyGenes(p)); return words ? ' (' + words + ')' : ''; }

@@ -263,11 +263,14 @@ $(document).ready(function(){
 
 		//genetic tests 
 		GENE_TESTS.forEach(function(g) {
-			let t = me[g+'_gene_test'];
+			let t = gtTests.testOf(me, g+'_gene_test');		// or what the negative panel says of it
 			if(!t || !t.type) return;
 			$( '#'+g+'_gene_test' ).val(t.type);
 			$( '#'+g+'_gene_test_result' ).val(t.result);
 		});
+
+		let byPanel = gtTests.byPanel(me);
+		$('#gene_panel_note').text(byPanel.length ? lang.gt_by_panel + ' ' + byPanel.join(', ') + '.' : '').toggle(byPanel.length > 0);
 
 		//CanRisk and anapath fields
 		showChildren(me.Yob);
@@ -361,8 +364,8 @@ $(document).ready(function(){
 
 		//genetic tests
 		GENE_TESTS.forEach(function(g) {
-			let type = $( '#'+g+'_gene_test' ).val(), result = $( '#'+g+'_gene_test_result' ).val(), was = before[g+'_gene_test'];
-			if(was && was.type === type && was.result === result) return;	// not touched here: a test without its result yet is kept
+			let type = $( '#'+g+'_gene_test' ).val(), result = $( '#'+g+'_gene_test_result' ).val(), was = before[g+'_gene_test'], shown = gtTests.testOf(before, g+'_gene_test');
+			if(shown && shown.type === type && shown.result === result) return;	// not touched here: a test without its result yet is kept, one of the panel is not written
 			if((type === 'S' || type === 'T') && /^[PNV]$/.test(result)) {
 				// the variant, its class and the other details are kept, in agreement with the result (js/gene-tests.js)
 				let one = [{name: 'me'}];

@@ -187,7 +187,7 @@ $(document).ready(function(){
 		people.forEach(function(p) {
 			let found = [];
 			String(p.comment || '').replace(/(^|[^\p{L}\p{N}])([A-Z][A-Z0-9]{2,7})([+\-\u2212])(?![\p{L}\p{N}])(\s*\((?:tumeur|tumour)\))?/gu, function(all, before, gene, sign, tumour) {
-				let t = p[gene.toLowerCase() + '_gene_test'];
+				let t = gtTests.testOf(p, gene.toLowerCase() + '_gene_test');
 				if(tumour || genes.indexOf(gene.toLowerCase()) < 0) return all;
 				if(!t || !/^[ST]$/.test(t.type) || !/^[PNV]$/.test(t.result)) found.push(gene + (sign === '+' ? '+' : '\u2212'));
 				return all;
@@ -431,7 +431,7 @@ $(document).ready(function(){
 			});
 			row.push(/^(1|true|y(es)?)$/i.test(String(p.ashkenazi)) ? 1 : 0);
 			genes.forEach(function(g) {
-				let t = gtTests.canrisk(p[g + '_gene_test']);		// a VUS: not tested (js/gene-tests.js)
+				let t = gtTests.canrisk(gtTests.testOf(p, g + '_gene_test'));		// a VUS: not tested; a negative panel (js/gene-tests.js)
 				if(!t) row.push('0:0');
 				// HOXB13 (version 4): a direct test, its result HET, HOM or N
 				else if(g === 'hoxb13') row.push('T:' + (t.result === 'N' ? 'N' : t.hom ? 'HOM' : 'HET'));

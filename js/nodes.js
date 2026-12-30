@@ -566,9 +566,8 @@
 		     "<div class='nm-ds-note' id='id_ds_note'></div>";
 		$.merge(exclude, ['hgt', 'wgt', 'hc', 'bmi', 'measured_on']);
 
-		// genetic tests: any gene, its test (S: the whole gene searched, T: only a known variant looked for, as in the CanRisk file) and its result (P, N);
-		// "Panel négatif": the genes of the usual breast / ovarian panel, tested and negative. The genes of CanRisk
-		// are the same tests as in the box "Fiche détaillée" (key "<gene>_gene_test")
+		// genetic tests: any gene, its test (S: the whole gene searched, T: only a known variant looked for, as in the CanRisk file) and its result (P, N).
+		// The genes of CanRisk are the same tests as in the box "Fiche détaillée" (key "<gene>_gene_test")
 		var tests = gtTests.entries(p);
 		function testId(t) { return p.name + '|' + t.key + (t.n ? '|' + t.n : ''); }
 		function choices(list, prefix, cur) {
@@ -577,7 +576,7 @@
 		// the variant, its class, the technique, the year, the number of repeats: one line when folded
 		function geneDetails(t) {
 			var text = gtTests.details(t.t), x = t.t;
-			if (!testsOpen[testId(t)]) return text ? "<div class='nm-gene-said'>" + esc(text) + "</div>" : '';
+			if (!testsOpen[testId(t)]) return text ? "<button type='button' class='nm-gene-said nm-gene-edit' title='" + esc(lang.gt_edit) + "'>" + esc(text) + "</button>" : '';
 			var field = function (name, label, input) { return "<label class='nm-field'><span>" + esc(label) + "</span>" + input + "</label>"; };
 			var text_in = function (name, max, hint) { return "<input type='text' class='nm-input nm-own nm-gene-field' data-field='" + name + "' maxlength='" + max + "' autocomplete='off' placeholder='" + esc(hint) + "' value='" + esc(x[name]) + "'>"; };
 			var list_in = function (name, values, prefix) { return "<select class='nm-input nm-gene-field' data-field='" + name + "'><option value=''>" + esc(lang.ed_none) + "</option>" + choices(values, prefix, x[name]) + "</select>"; };
@@ -587,7 +586,7 @@
 			       "<div class='nm-grid2'>" + field('acmg', lang.gt_acmg, list_in('acmg', [5, 4, 3, 2, 1], 'gt_acmg_')) + field('method', lang.gt_method, list_in('method', gtTests.METHODS, 'gt_method_')) +
 			       (x.method === 'panel' ? "</div>" + field('panel', lang.gt_panel, panelInput('nm-gene-field', x.panel)) + "<div class='nm-grid2'>" : '') +
 			       field('year', lang.gt_year, text_in('year', 4, '')) + (repeats ? field('repeats', lang.gt_repeats_label, text_in('repeats', 20, '17/42')) : '') + "</div>" +
-			       (x.note ? field('note', lang.gt_remark, text_in('note', 200, '')) : '') + "</div>";
+			       field('note', lang.gt_remark, text_in('note', 200, '')) + "</div>";
 		}
 		// which panel, and where: "sein-ovaire, Nancy"; those already typed in the family are offered
 		function panelInput(cls, value, label) {
@@ -606,8 +605,8 @@
 			     // a variant looked for is there or not; its class says the rest
 			     (targeted ? ['P', 'N', 'W'].map(function (v) { return opt(v, lang['gt_found_' + {P: 'yes', N: 'no', W: 'W'}[v]], found); })
 			               : ['P', 'V', 'N', 'W'].map(function (v) { return opt(v, lang['ed_gene_result_' + v], t.result); })).join('') + "</select>" +
-			     "<button type='button' class='gt-icon-btn nm-gene-more' aria-expanded='" + open + "' title='" + esc(lang.gt_details + ' : ' + t.gene) + "' aria-label='" + esc(lang.gt_details + ' : ' + t.gene) + "'>" +
-			     "<i class='fa fa-chevron-down' aria-hidden='true'></i></button>" +
+			     "<button type='button' class='gt-icon-btn nm-gene-more' aria-expanded='" + open + "' title='" + esc(open ? lang.gt_edit_close : lang.gt_edit) + "' aria-label='" + esc((open ? lang.gt_edit_close : lang.gt_edit) + ' : ' + t.gene) + "'>" +
+			     "<i class='fa " + (open ? 'fa-chevron-up' : 'fa-pencil') + "' aria-hidden='true'></i></button>" +
 			     "<button type='button' class='gt-icon-btn nm-gene-del' title='" + esc(lang.ed_dx_remove + ' : ' + t.gene) + "' aria-label='" + esc(lang.ed_dx_remove + ' : ' + t.gene) + "'>" +
 			     "<i class='fa fa-times' aria-hidden='true'></i></button>" + geneDetails(t) + "</div>";
 		});
@@ -622,9 +621,9 @@
 		h += "<div class='nm-dx-add'><input class='nm-input nm-gene-new' type='text' id='id_gene_new' maxlength='300' autocomplete='off'" +
 		     " placeholder='" + esc(targetedNext === p.name ? lang.gt_targeted_hint : lang.ed_gene_new) + "' title='" + esc(lang.gt_paste_hint) + "' aria-label='" + esc(lang.ed_gene_new) + "'>" +
 		     "<button type='button' class='nm-btn' id='id_gene_add' title='" + esc(lang.ed_gene_add) + "' aria-label='" + esc(lang.ed_gene_add) + "'>" +
-		     "<i class='fa fa-plus' aria-hidden='true'></i></button></div>" +
-		     "<button type='button' class='nm-btn nm-full' id='id_gene_panel' title='" + esc(gtNodes.PANEL_GENES.join(', ')) + "'>" + esc(lang.ed_gene_panel) + "</button>";
+		     "<i class='fa fa-plus' aria-hidden='true'></i></button></div>";
 		// what is not a test of one gene: an exome, a chromosomal microarray
+		var byPanel = gtTests.byPanel(p);
 		gtTests.analyses(p).forEach(function (a, n) {
 			var name = lang['gt_method_' + a.method] || a.method;
 			h += "<div class='nm-gene nm-analysis' data-at='" + n + "'><span class='nm-gene-name'>" + esc(name) + "</span>" +
@@ -634,6 +633,8 @@
 			     "<button type='button' class='gt-icon-btn nm-analysis-del nm-gene-del' title='" + esc(lang.ed_dx_remove + ' : ' + name) + "' aria-label='" + esc(lang.ed_dx_remove + ' : ' + name) + "'><i class='fa fa-times' aria-hidden='true'></i></button>" +
 			     (a.method === 'panel' ? panelInput('nm-analysis-field nm-analysis-note', a.panel, name) : '') +
 			     "<input type='text' class='nm-input nm-own nm-analysis-field nm-analysis-note' data-field='note' maxlength='200' placeholder='" + esc(/^(cma|karyotype)$/.test(a.method) ? lang.gt_note : a.method === 'methylation' ? lang.gt_note_plain : lang.gt_note_variant) + "' aria-label='" + esc(name + ' : ' + lang.gt_note) + "' value='" + esc(a.note) + "'>" +
+			     // the negative panel of Nancy: said once, its genes are only in the CanRisk file
+			     (a.method === 'panel_nancy' && a.result === 'N' && byPanel.length ? "<div class='nm-gene-said nm-canrisk-said' title='" + esc(byPanel.join(', ')) + "'>" + esc(lang.gt_canrisk_updated.replace('{n}', byPanel.length)) + "</div>" : '') +
 			     // a family saved before: the variant is only in these words
 			     (gtTests.variantIn(a) ? "<button type='button' class='nm-btn nm-full nm-analysis-file'>" + esc(lang.gt_file_one.replace('{gene}', gtTests.variantIn(a).map(function (v) { return v.gene; }).join(', '))) + "</button>" : '') + "</div>";
 		});
@@ -983,7 +984,7 @@
 			// a year that is not one is not kept: the field is emptied
 			if (field === 'year') { t = gtTests.entries(family.get(gtHistory.current(opts), p.name)).filter(function (x) { return x.key === key && x.n === n; })[0]; $('#node_properties .nm-gene[data-gene="' + key + '"][data-n="' + n + '"] [data-field="year"]').val((t && t.t.year) || ''); }
 		});
-		$('#node_properties .nm-gene-more').on('click', function () {
+		$('#node_properties').find('.nm-gene-more, .nm-gene-edit').on('click', function () {
 			var $gene = $(this).closest('.nm-gene'), key = p.name + '|' + $gene.attr('data-gene') + (+$gene.attr('data-n') ? '|' + $gene.attr('data-n') : '');
 			testsOpen[key] = !testsOpen[key];
 			gtNodes.refreshEditor(opts, p.name);
@@ -1071,14 +1072,6 @@
 		}
 		$('#id_gene_add').on('click', addGene);
 		$('#id_gene_new').on('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); addGene(); } });
-		$('#id_gene_panel').on('click', function () {
-			changeTests(function (ds, person) {
-				gtNodes.PANEL_GENES.forEach(function (g) {
-					var key = gtNodes.geneKey(g), t = person[key];
-					if (!gtTests.filled(t)) person[key] = {type: 'S', result: 'N'};
-				});
-			});
-		});
 		$('#id_dx_new, #id_dx_new_age').on('keydown', function (e) {
 			if (e.key === 'Enter') { e.preventDefault(); addDisease(); }
 		}).on('input', function () { $('#id_dx_new_warn').hide(); });
@@ -1221,8 +1214,6 @@
 		}
 	};
 
-	// the usual panel of breast and ovarian cancer genes ("Panel négatif")
-	gtNodes.PANEL_GENES = ['BRCA1', 'BRCA2', 'PALB2', 'CHEK2', 'ATM', 'RAD51C', 'RAD51D', 'BRIP1'];
 	// "BRCA 2", "brca2" -> "brca2_gene_test"; null for what is not a gene name
 	gtNodes.geneKey = function (gene) { return gtTests.keyOf(gene); };
 	// the genetic tests of a person: [{key, gene, type, result, t}], those of CanRisk without a test left out (js/gene-tests.js)
