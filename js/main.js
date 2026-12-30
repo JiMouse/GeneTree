@@ -1797,6 +1797,17 @@ function storyGenes(p, evenInComment) {
     return out;
 }
 
+// A relative seen because a variant is known in the family: the genes found positive in someone else, unless the index case
+// is the one in whom the whole gene was read first. [] for the first of a family
+function storySought(obj, i) {
+    var genes = [];
+    obj.forEach(function (p, n) {
+        if (n === i) return;
+        gtTests.list(p).forEach(function (x) { if (x.result === 'P' && genes.indexOf(x.gene) < 0) genes.push(x.gene); });
+    });
+    return genes.filter(function (g) { return !gtTests.list(obj[i]).some(function (x) { return x.gene === g && x.result === 'P' && x.type !== 'T'; }); });
+}
+
 // The year of a diagnosis: the one written in the letter ("<disease>_diagnosis_year", js/text-family.js) when it agrees with
 // the age, else year of birth + age. Born in April 1981, diagnosed in March 2026, at 44: 2026, not 2025.
 function storyDiagnosisYear(p, disease, age) {

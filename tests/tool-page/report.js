@@ -244,6 +244,56 @@ test('12. English', { lang: 'eng' }, async (page) => {
   same(await page.getAttribute('#reportExample', 'href'), 'data/report-templates/en-cancer.docx');
 });
 
+const passages = (page) => page.$$eval('#reportPassages label', l => l.map(x => (x.querySelector('input').checked ? '+' : '-') + x.textContent));
+const tick = (page, name) => page.locator('#reportPassages label', { hasText: name }).locator('input').click();
+test('13. passages: ticked from the tree, by hand, one inside another; what is left out asks for nothing', { lang: 'fr' }, async (page) => {
+  await change(page, { index: { ...MARIE, Disease1: '', Age1: '' }, mother: { msh2_gene_test: { type: 'S', result: 'P', variant: 'c.942+3A>T', acmg: 5 } } });
+  await add(page, at('passages.docx'));
+  same((await passages(page)).join('|'), '+Lynch|-Déjà opérée|-Sein et ovaire|-Un VSI|-Plusieurs VSI|-Mélanome');
+  same((await boxes(page)).join('|'), "coloscopie|d'un cancer", 'the boxes of the passages kept only');
+  await fill(page, 'coloscopie', 'tous les 2 ans');
+  let r = await create(page);
+  expect(r.text.startsWith("Début MSH2\nLYNCH tous les 2 ans\nENDOMÈTRE\nNON OPÉRÉE\nElle va bien, elle.\nContexte d'une histoire familiale.\nP : Madame"), r.text);
+  expect(!/\{\{|TABLEAU/.test(r.text), r.text);
+  expect(/Passages gardés : Lynch\./.test(await status(page)), await status(page));
+  await tick(page, 'Déjà opérée'); await tick(page, 'Sein et ovaire'); await fill(page, 'date opération', '2020');
+  r = await create(page);
+  expect(/ENDOMÈTRE\nOPÉRÉE 2020\nSEIN\nTABLEAU\nElle/.test(r.text), r.text);
+  await tick(page, 'Lynch');
+  same((await passages(page)).join('|'), '-Lynch|+Sein et ovaire|-Un VSI|-Plusieurs VSI|-Mélanome', 'the one inside is not asked for');
+  await page.fill('#report_gene', 'BRCA1');
+  await page.evaluate(() => document.querySelector('#nuclear').click());
+  await page.waitForTimeout(900);
+  same((await passages(page)).join('|'), '-Lynch|-Sein et ovaire|-Un VSI|-Plusieurs VSI|-Mélanome', 'another family: nothing kept from the one before');
+});
+test('14. the sex, the disease and the uncertain variants tick the passages; the index case found positive gives the gene', { lang: 'fr' }, async (page) => {
+  await add(page, at('passages.docx'));
+  await change(page, { index: { ...MARIE, Disease2: 'mélanome', Age2: '45', brca1_gene_test: { type: 'S', result: 'P', variant: 'c.68_69del' }, atm_gene_test: { type: 'S', result: 'V', variant: 'c.1A>G', acmg: 3 } } });
+  same((await passages(page)).join('|'), '-Lynch|+Sein et ovaire|+Un VSI|-Plusieurs VSI|+Mélanome');
+  same(await val(page, 'gene') + ' ' + await val(page, 'variation'), 'BRCA1 c.68_69del');
+  let r = await create(page);
+  expect(r.text.includes("VSI : c.1A>G du gène ATM\nElle surveille sa peau, elle.\nContexte d'un cancer du sein et d'un mélanome."), r.text);
+  await change(page, { index: { Sex: 'M', chek2_gene_test: { type: 'S', result: 'V' } } });
+  same((await passages(page)).join('|'), '-Lynch|-Sein et ovaire|-Un VSI|+Plusieurs VSI|+Mélanome');
+  r = await create(page);
+  expect(r.text.includes('DES VSI : c.1A>G du gène ATM et gène CHEK2\nElle surveille sa peau, lui.'), r.text);
+  await page.evaluate(() => { window.showOpenFilePicker = undefined; });
+  const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.click('#reportAdd')]);
+  await chooser.setFiles(at('passage-ouvert.docx'));
+  await page.waitForFunction(() => /ne vont pas ensemble/.test(document.querySelector('#reportStatus').textContent));
+});
+test('15. the first line of the history and the rest; a relative seen for the variant of the family', { lang: 'fr' }, async (page) => {
+  await change(page, { index: { ...MARIE, Disease1: '', Age1: '' }, mother: BRCA2 });
+  await page.waitForTimeout(400);
+  const all = await val(page, 'commentaire'), one = await val(page, 'présentation');
+  expect(/se présente en consultation de génétique dans le cadre de la recherche d'une prédisposition liée à une variation familiale connue de BRCA2\. Elle ne présente pas, au jour de la consultation, de pathologie cancéreuse\./.test(one), one);
+  same(one + '\n' + await val(page, 'famille'), all.replace(/\n+/, '\n'), 'the two parts are the whole');
+  await change(page, { index: { ...MARIE } });
+  expect(/connue de BRCA2\. Elle a présenté un cancer du sein.* à 44 ans/.test(await val(page, 'présentation')), await val(page, 'présentation'));
+  await change(page, { index: BRCA2 });
+  expect(/pour évaluation d'une éventuelle prédisposition familiale dans le cadre d'un cancer du sein/.test(await val(page, 'présentation')), 'the first of the family: ' + await val(page, 'présentation'));
+});
+
 (async () => {
   let failed = 0; const b = await chromium.launch(), only = process.argv[3];
   for (const { name, opts, fn } of tests) {

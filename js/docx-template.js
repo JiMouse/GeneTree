@@ -1,8 +1,12 @@
 // A Word template (.docx, .dotx) with tags between double braces, {{nom}}, filled in this browser: nothing is sent.
 //
-//   GeneTreeDocx.tags(bytes)         -> Promise of [every tag, as written between the braces]
-//   GeneTreeDocx.fill(bytes, value)  -> Promise of { blob, tags: [], missing: [], byDefault: [] }
+//   GeneTreeDocx.tags(bytes)               -> Promise of [every tag, as written between the braces, in the order of the letter]
+//   GeneTreeDocx.fill(bytes, value, keep)  -> Promise of { blob, tags: [], missing: [], byDefault: [] }
 //     value(tag) -> { text } | { text, byDefault: true } | { missing: true }
+//     keep(title) -> true when the passage is kept
+//
+// A passage kept or left out: {{si Lynch}} ... {{sinon}} ... {{fin}}, or {{if Lynch}} ... {{else}} ... {{end}}. Each of the
+// three alone in its paragraph (they leave with their paragraph), or all in the same paragraph. One may hold another.
 //
 // The tags are filled in the body, the tables, the text boxes, the headers, the footers and the notes, and take the
 // look of the words around them. A tag without a value stays in the letter, on yellow: a blank would not be seen.
@@ -15,6 +19,8 @@
   var PARTS = /^word\/(?:document|header\d*|footer\d*|footnotes|endnotes)\.xml$/;
   var TAG = /\{\{\s*([^{}]{1,500}?)\s*\}\}/g;
   var AFTER_HIGHLIGHT = /^(?:u|effect|bdr|shd|fitText|vertAlign|rtl|cs|em|lang|eastAsianLayout|specVanish|oMath|rPrChange)$/;   // the order Word wants in <w:rPr>
+
+  var BLOCK = /^(?:(?:si|if)\s+([\s\S]+)|(sinon|else)|(fin|end))$/i;
 
   function fail(code) { var e = new Error(code); e.code = code; return e; }
 
@@ -141,6 +147,74 @@
       if (text !== '') rest.parentNode.insertBefore(newRun(run, text === null ? tag.whole : text, text === null), rest);
     });
   }
+  // ------------------------------------------------------------------ the passages
+
+  // the opening of a passage -> { title }, its other two marks -> { other } and { end }, any other tag -> null
+  function mark(tag) { var m = BLOCK.exec(String(tag).trim()); return m && { title: m[1], other: !!m[2], end: !!m[3] }; }
+
+  // The marks of the file, by passage: [{ title, from, other, to, inside: the same paragraph for all }]
+  function passages(doc) {
+    var open = [], list = [];
+    Array.prototype.forEach.call(doc.getElementsByTagNameNS(W, 'p'), function (p) {
+      var all = textsOf(p).map(function (t) { return t.textContent; }).join(''), m, found;
+      if (all.indexOf('{{') < 0) return;
+      TAG.lastIndex = 0;
+      while ((m = TAG.exec(all))) {
+        if (!(found = mark(m[1]))) continue;
+        var at = { p: p, from: m.index, to: m.index + m[0].length, alone: all.trim() === m[0] }, last = open[open.length - 1];
+        if (found.title) open.push({ title: found.title, from: at });
+        else if (!last || (found.other && last.other)) throw fail('blocks');
+        else if (found.other) last.other = at;
+        else { last.to = at; list.push(open.pop()); }
+      }
+    });
+    if (open.length) throw fail('blocks');
+    list.forEach(function (b) {
+      var marks = [b.from, b.other, b.to].filter(Boolean);
+      b.inside = marks.every(function (x) { return x.p === b.from.p; });
+      if (!b.inside && !marks.every(function (x) { return x.alone && x.p.parentNode === b.from.p.parentNode; })) throw fail('blocks');
+    });
+    return list;
+  }
+  function cutPassages(doc, keep) {
+    var ranges = [], gone = [];                                       // ranges: inside a paragraph; gone: whole paragraphs and tables
+    passages(doc).forEach(function (b) {
+      var kept = keep(b.title), first = kept ? b.other : b.from, last = kept ? b.to : b.other || b.to;
+      if (b.inside) {
+        if (first) ranges.push({ p: b.from.p, from: first.from, to: last.to });
+        [b.from, b.other, b.to].forEach(function (x) { if (x) ranges.push(x); });
+        return;
+      }
+      if (first) for (var n = first.p; n && n !== last.p; n = n.nextSibling) if (/^(p|tbl|sdt)$/.test(n.localName)) gone.push(n);
+      [b.from, b.other, b.to].forEach(function (x) { if (x) gone.push(x.p); });
+    });
+    ranges.forEach(function (r) {                                     // emptied, then taken out: the places after it do not move
+      if (gone.indexOf(r.p) >= 0) return;
+      r.p.gtCut = (r.p.gtCut || []).concat([r]);
+    });
+    ranges.forEach(function (r) {
+      var cut = r.p.gtCut, at = 0;
+      if (!cut) return;
+      delete r.p.gtCut;
+      textsOf(r.p).forEach(function (t) {
+        var s = t.textContent, start = at;
+        at += s.length;
+        setText(t, s.split('').filter(function (c, i) { return !cut.some(function (x) { return start + i >= x.from && start + i < x.to; }); }).join(''));
+      });
+    });
+    gone.forEach(function (n) {
+      var parent = n.parentNode;
+      if (!parent) return;
+      if (n.localName === 'p' && n.getElementsByTagNameNS(W, 'sectPr').length) {      // the end of a section stays, without its words
+        textsOf(n).forEach(function (t) { setText(t, ''); });
+        return;
+      }
+      parent.removeChild(n);
+      // a cell, a text box: never without a paragraph
+      if (parent.localName !== 'body' && !Array.prototype.some.call(parent.childNodes, function (k) { return k.localName === 'p'; })) parent.appendChild(element(doc, 'p'));
+    });
+  }
+
   function look2(p) { return Array.prototype.filter.call(p.childNodes, function (k) { return k.localName === 'pPr'; })[0]; }
   function alone(p) {
     var pPr = look2(p);
@@ -150,7 +224,7 @@
 
   // ------------------------------------------------------------------ the file
 
-  async function fill(bytes, value) {
+  async function fill(bytes, value, keep) {
     if (typeof CompressionStream === 'undefined') throw fail('browser');
     if (bytes[0] === 0xD0 && bytes[1] === 0xCF) throw fail('doc');
     if (bytes[0] !== 0x50 || bytes[1] !== 0x4B) throw fail('type');
@@ -163,6 +237,8 @@
         var source = new TextDecoder().decode(await files[name]());
         var doc = new DOMParser().parseFromString(source, 'application/xml');
         if (doc.getElementsByTagName('parsererror').length) throw fail('damaged');
+        if (!keep) passages(doc);                                     // only read: refused now when a {{fin}} is missing
+        else { var before = doc.getElementsByTagNameNS(W, 'p').length; cutPassages(doc, keep); if (doc.getElementsByTagNameNS(W, 'p').length < before) found.cut = true; }
         Array.prototype.slice.call(doc.getElementsByTagNameNS(W, 'p')).forEach(function (p) { fillParagraph(p, value, found); });
         var text = new XMLSerializer().serializeToString(doc);
         if (!/^<\?xml/.test(text)) text = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' + text;
@@ -173,17 +249,17 @@
       }
       out.push({ name: name, raw: raw });
     }
-    if (!found.tags.length) throw fail('notags');
+    if (!found.tags.length && !found.cut) throw fail('notags');
     found.blob = zip(out);
     return found;
   }
 
-  // in the order of the letter
+  // in the order of the letter; all of them, so that report.js knows which are inside a passage
   async function tags(bytes) {
     var list = [];
     await fill(bytes, function (name) { list.push(name); return { missing: true }; });
-    return list.filter(function (n, i) { return list.indexOf(n) === i; });
+    return list;
   }
 
-  root.GeneTreeDocx = { fill: fill, tags: tags };
+  root.GeneTreeDocx = { fill: fill, tags: tags, mark: mark };
 })(window);

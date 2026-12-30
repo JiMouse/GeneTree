@@ -5,6 +5,8 @@
 //   {{type_cancer | aucun connu}}   the words after "|" when the tree has no value
 //   {{sexe: né | née}}              the words for a man, for a woman (and, if given, when the sex is not known)
 //   {{médecin traitant}}            any other name: a box to fill in before the report is created
+//   {{si Lynch | MLH1, MSH2}} … {{sinon}} … {{fin}}     a passage: a box to tick, ticked beforehand when the tree meets the
+//                                   words after "|" (WHEN). {{si femme}}, {{si homme}}: by the sex, without a box
 // A tag left without a value stays in the report, on yellow.
 //
 // The person seen is always the index case of the tree: for a relative the pedigree is drawn from him or her. The
@@ -19,6 +21,7 @@
   var CANCER = /cancer|carcin|m[ée]lanom|tumeur|tumou?r|leuc[ée]mi|leuk|lymphom|sarcom|my[ée]lom|gliom|blastom|n[ée]oplas/i;
   var DATABASE = 'genetree_reports', STORE = 'templates';
   var chosen = {};         // typed by hand for this family: gene, variant, carrier
+  var ticked = {};         // passages ticked or unticked by hand for this family: key -> true / false
   var fields = {};         // typed for this family in the boxes of the template: key of the tag -> text
   var templates = [];      // { id, label, name (of the file), handle or file, tags: [as written in the template] }
   var current = null;      // the one chosen
@@ -115,6 +118,13 @@
     });
   }
 
+  // the variants of uncertain significance found in a person: ["c.1A>G du gène ATM"]
+  function uncertain(p) {
+    return gtTests.list(p).filter(function (x) { return x.result === 'V'; }).map(function (x) {
+      return filled(x.t.variant) ? t('report_variant_of', { variant: x.t.variant, gene: x.gene }) : t('report_gene_only', { gene: x.gene });
+    });
+  }
+
   function look() {
     var list = people(), index = indexOf(list);
     auto = { index: index, sex: index && index.sex, genes: [], gene: '', variant: '', carrier: '' };
@@ -123,10 +133,10 @@
     list.forEach(function (p) { if (p !== index) positive(p).forEach(function (g) { (carriers[g] = carriers[g] || []).push(p); }); });
     auto.genes = Object.keys(carriers).sort(function (a, b) { return carriers[b].length - carriers[a].length; });
     var own = positive(index), sought = auto.genes.filter(function (g) { return own.indexOf(g) < 0; });
-    auto.gene = sought[0] || auto.genes[0] || '';
+    auto.gene = sought[0] || auto.genes[0] || own[0] || '';           // own: the first of the family to be found positive
     var gene = String(value('gene') || '').trim().toUpperCase(), known = (carriers[gene] || []);
     var said = known.map(function (p) { return relatives.filter(function (r) { return r.person === p; })[0]; });
-    known.forEach(function (p) { if (!auto.variant) gtTests.list(p).forEach(function (x) { if (x.gene.toUpperCase() === gene && x.result === 'P' && x.t.variant) auto.variant = x.t.variant; }); });
+    known.concat(index).forEach(function (p) { if (!auto.variant) gtTests.list(p).forEach(function (x) { if (x.gene.toUpperCase() === gene && x.result === 'P' && x.t.variant) auto.variant = x.t.variant; }); });
     auto.carrier = said.indexOf(undefined) >= 0 ? '' : inWordsOf(said, relatives);   // a distant relative: to be typed
   }
   function value(key) { return chosen[key] !== undefined ? chosen[key] : auto[key]; }
@@ -149,6 +159,22 @@
       });
     })(document.getElementById('story'));
     return out.replace(/[ \u00a0]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+  }
+
+  // Its first line (who, why, the personal history), and the rest (the family)
+  function storyPart(first) {
+    var text = storyText(), end = text.indexOf('\n');
+    return first ? (end < 0 ? text : text.slice(0, end)).trim() : end < 0 ? '' : text.slice(end + 1).trim();
+  }
+  // "d'un cancer du sein et d'une tumeur rénale", without the ages; "breast cancer and melanoma"
+  function ofCancers(p) {
+    var labels = Object.keys(p).filter(function (k) { return /_diagnosis_age$/.test(k) && k !== 'approx_diagnosis_age'; }).map(function (k) { return { key: k, text: cleanDiseaseText(k.replace(/_diagnosis_age$/, '')) }; })
+      .filter(function (d) { return CANCER.test(d.key) || CANCER.test(d.text); }).map(function (d) { return d.text; });
+    if (fr() && typeof nounOf === 'function') labels = labels.map(function (l) {
+      var art = nounOf(l).art;
+      return art === 'des' ? (/^[aeiouyàâéèêëîïôœ]/i.test(l) ? "d'" : 'de ') + l : "d'" + art + ' ' + l;
+    });
+    return labels.length < 2 ? labels.join('') : labels.slice(0, -1).join(', ') + (fr() ? ' et ' : ' and ') + labels[labels.length - 1];
   }
 
   function variantSentence() {
@@ -174,21 +200,78 @@
     date: function () { return new Date().toLocaleDateString(fr() ? 'fr-FR' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric' }); },
     type_cancer: function (p) { return diseasesOf(p).filter(function (d) { return d.cancer; }).map(function (d) { return d.text; }).join(', '); },
     pathologies: function (p) { return diseasesOf(p).map(function (d) { return d.text; }).join(', '); },
+    d_un_cancer: ofCancers,
     commentaire: storyText,
+    presentation: function () { return storyPart(true); },
+    famille: function () { return storyPart(false); },
     variation_familiale: variantSentence,
     gene: function () { return value('gene'); },
     variation: function () { return value('variant'); },
-    porteur: function () { return value('carrier'); }
+    porteur: function () { return value('carrier'); },
+    variations_incertaines: function (p) { return uncertain(p).join(fr() ? ' et ' : ' and '); }
   };
   // the names shown on the English page, and other ways to write a tag
   var ENGLISH = {
     sexe: 'sex', civilite: 'title', nom: 'last_name', prenom: 'first_name', Il: 'He', il: 'he', naissance: 'born', date_naissance: 'date_of_birth',
-    type_cancer: 'cancers', pathologies: 'conditions', commentaire: 'clinical_history', variation_familiale: 'familial_variant', variation: 'variant', porteur: 'carrier'
+    type_cancer: 'cancers', pathologies: 'conditions', commentaire: 'clinical_history', variation_familiale: 'familial_variant', variation: 'variant', porteur: 'carrier',
+    d_un_cancer: 'of_cancer', famille: 'family', variations_incertaines: 'uncertain_variants'
   };
   var ALIAS = { genre: 'civilite', gender: 'sexe', elle: 'il', she: 'il', type_de_cancer: 'type_cancer', cancer: 'type_cancer', histoire: 'commentaire', histoire_familiale: 'commentaire',
     histoire_clinique: 'commentaire', family_history: 'commentaire', date_de_naissance: 'date_naissance', birth_date: 'date_naissance', surname: 'nom' };
   Object.keys(ENGLISH).forEach(function (k) { if (k !== 'Il') ALIAS[ENGLISH[k]] = k; });
   var OF_SEX = { sexe: 1, civilite: 1, Il: 1, il: 1, e: 1 }, OF_VARIANT = { variation_familiale: 1, gene: 1, variation: 1, porteur: 1 };
+
+  // ------------------------------------------------------------------ the passages
+
+  // the words after "|" of {{si …}}: the sex, when given, must agree; of the others, one is enough
+  var WHEN = {
+    homme: 'M', man: 'M', male: 'M', femme: 'F', woman: 'F', female: 'F',
+    cancer: function (p) { return diseasesOf(p).some(function (d) { return d.cancer; }); }, sans_cancer: function (p) { return !WHEN.cancer(p); },
+    variation_familiale: function () { return auto.genes.length > 0; },
+    vsi: function (p) { return uncertain(p).length === 1; }, plusieurs_vsi: function (p) { return uncertain(p).length > 1; }
+  };
+  WHEN.no_cancer = WHEN.sans_cancer; WHEN.familial_variant = WHEN.variation_familiale; WHEN.vus = WHEN.vsi; WHEN.several_vus = WHEN.plusieurs_vsi;
+  function plain(s) { return String(s).trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[\s\u00a0'’_-]+/g, '_'); }
+
+  // {{si title | words}} as written -> { key, title, when: [words], bySex: decided by the tree alone }
+  function passage(written) {
+    var cut = written.indexOf('|'), title = (cut < 0 ? written : written.slice(0, cut)).trim(), sexOnly = typeof WHEN[plain(title)] === 'string';
+    var when = (cut < 0 ? sexOnly ? title : '' : written.slice(cut + 1)).split(',').map(function (w) { return w.trim(); }).filter(Boolean);
+    return { key: plain(title), title: title, when: when, bySex: cut < 0 && sexOnly };
+  }
+  function isGene(word) { return /^[A-Z][A-Z0-9-]*(?:orf\d+)?$/.test(word) && word.length > 1 && !Object.prototype.hasOwnProperty.call(WHEN, plain(word)); }
+  function meets(when) {
+    var p = auto.index, sexes = [], others = [];
+    if (!p || !when.length) return false;
+    when.forEach(function (w) { (typeof WHEN[plain(w)] === 'string' ? sexes : others).push(w); });
+    if (sexes.length && !sexes.some(function (w) { return WHEN[plain(w)] === p.sex; })) return false;
+    return !others.length || others.some(function (w) {
+      if (typeof WHEN[plain(w)] === 'function') return WHEN[plain(w)](p);
+      if (isGene(w)) return w.toUpperCase() === String(value('gene') || '').trim().toUpperCase();
+      return diseasesOf(p).some(function (d) { return ('_' + plain(d.text) + '_').indexOf('_' + plain(w)) >= 0; });      // "sein", "côlon"
+    });
+  }
+  function isKept(b) { return b.bySex && /^[MF]$/.test(auto.sex) ? meets(b.when) : ticked[b.key] !== undefined ? ticked[b.key] : meets(b.when); }
+  function keeps(written) { return isKept(first(passage(written))); }
+  // the same title written several times is one box: its words are those of the first one that has some
+  function first(b) {
+    var same = (current ? current.tags : []).map(function (w) { var m = GeneTreeDocx.mark(w); return m && m.title ? passage(m.title) : null; }).filter(function (x) { return x && x.key === b.key; });
+    return same.filter(function (x) { return x.when.length; })[0] || b;
+  }
+  // The template as it will be with the boxes as they are: { tags: [those of the passages kept], passages: [those in view, with their depth] }
+  function outline() {
+    var open = [], out = { tags: [], passages: [] }, on = function () { return open.every(function (o) { return o.on; }); };
+    (current ? current.tags : []).forEach(function (written) {
+      var m = GeneTreeDocx.mark(written);
+      if (!m) { if (on()) out.tags.push(written); return; }
+      if (m.other) { if (open.length) open[open.length - 1].on = !open[open.length - 1].on; return; }
+      if (m.end) { open.pop(); return; }
+      var b = first(passage(m.title));
+      if (on() && !out.passages.some(function (x) { return x.key === b.key; })) { b.depth = open.length; b.kept = isKept(b); out.passages.push(b); }
+      open.push({ on: isKept(b) });
+    });
+    return out;
+  }
 
   // A tag as written -> { key, name, known: a fact of the tree, words: [man, woman, not known] or other: the words by default }
   function parse(tag) {
@@ -240,7 +323,7 @@
   function reason(e, name) {
     var code = e.name === 'NotFoundError' ? 'moved' : e.code;
     if (typeof code !== 'string') console.error(e);
-    return t({ notags: 'report_err_tags', doc: 'report_err_doc', type: 'report_err_doc', macros: 'report_err_macros', browser: 'report_err_browser', permission: 'report_err_permission', moved: 'report_err_moved' }[code] || 'report_err_read', { file: name });
+    return t({ notags: 'report_err_tags', blocks: 'report_err_blocks', doc: 'report_err_doc', type: 'report_err_doc', macros: 'report_err_macros', browser: 'report_err_browser', permission: 'report_err_permission', moved: 'report_err_moved' }[code] || 'report_err_read', { file: name });
   }
   // One or several files chosen -> their templates in the list; the same file again takes the place of the first one
   async function add(list) {
@@ -299,7 +382,7 @@
   // The boxes of the template: its own names, and the facts that the tree does not have
   function boxes() {
     var seen = {}, out = [];
-    (current ? current.tags : []).forEach(function (written) {
+    outline().tags.forEach(function (written) {
       var tag = parse(written);
       if (OF_VARIANT[tag.key] || OF_SEX[tag.key] || (tag.known && fact(tag) !== '')) return;
       if (seen[tag.key]) { if (tag.other !== undefined && seen[tag.key].other === undefined) seen[tag.key].other = tag.other; return; }
@@ -317,8 +400,9 @@
       if (document.activeElement !== box) box.value = value(k) || '';
     });
     $('#reportGenes').empty().append(auto.genes.map(function (g) { return $('<option>').attr('value', g); }));
-    var used = (current ? current.tags : []).map(function (w) { return parse(w).key; });
-    $('#reportVariant').toggle(used.some(function (k) { return OF_VARIANT[k]; }));
+    var plan = outline(), used = plan.tags.map(function (w) { return parse(w).key; });
+    $('#reportVariant').toggle(used.some(function (k) { return OF_VARIANT[k]; }) || plan.passages.some(function (b) { return b.when.some(isGene); }));
+    showPassages(plan.passages.filter(function (b) { return !(b.bySex && /^[MF]$/.test(auto.sex)); }));
     $('#reportSentence').toggle(used.indexOf('variation_familiale') >= 0).text(variantSentence() || t('report_no_carrier'));
     var list = boxes(), $fields = $('#reportFields'), shape = JSON.stringify(list.map(function (b) { return [b.key, b.name, b.other]; }));
     $('#reportFieldsBox').toggle(list.length > 0);
@@ -332,6 +416,14 @@
     $('#reportExample2').attr('href', 'data/report-templates/' + fren + '-general.docx');
     if ($('#reportTagsBox').prop('open')) showTags();
   }
+  function showPassages(list) {
+    var $box = $('#reportPassages'), shape = JSON.stringify(list.map(function (b) { return [b.key, b.depth]; }));
+    $('#reportPassagesBox').toggle(list.length > 0);
+    if ($box.data('shape') !== shape) $box.data('shape', shape).empty().append(list.map(function (b) {   // else the box just ticked would lose the focus
+      return $('<label>').css('margin-left', b.depth * 20).append($('<input type="checkbox">').attr('data-passage', b.key), $('<span>').text(b.title));
+    }));
+    list.forEach(function (b, i) { $box.find('input').eq(i).prop('checked', b.kept); });
+  }
   function showTags() {
     $('#reportTags').empty().append(Object.keys(TAGS).filter(function (k) { return fr() || k !== 'e'; }).map(function (k) {
       var v = tagValue(k), text = v.missing ? t('report_to_complete') : v.text === '' ? t('report_nothing') : v.text.length > 160 ? v.text.slice(0, 160) + '…' : v.text;
@@ -339,7 +431,7 @@
     }));
   }
   function forget() {
-    chosen = {}; fields = {};
+    chosen = {}; fields = {}; ticked = {};
     $('#report_gene, #report_variant, #report_carrier').val('').trigger('blur');   // also the one being typed in
     $('#reportFields').removeData('shape');
     say('', '');
@@ -355,14 +447,14 @@
     try {
       var bytes = await templateBytes(template), tags = await GeneTreeDocx.tags(bytes);
       if (tags.join('\n') !== template.tags.join('\n')) {              // changed in Word since: its new boxes first
-        var before = boxes().map(function (b) { return b.key; });
+        var asked = function () { return boxes().concat(outline().passages).map(function (b) { return b.key; }); }, before = asked();
         template.tags = tags;
         await store(template);
         show();
-        if (boxes().some(function (b) { return before.indexOf(b.key) < 0; })) return say(t('report_new_boxes'), 'warn');
+        if (asked().some(function (k) { return before.indexOf(k) < 0; })) return say(t('report_new_boxes'), 'warn');
       }
       show();
-      var result = await GeneTreeDocx.fill(bytes, tagValue), id = '';
+      var result = await GeneTreeDocx.fill(bytes, tagValue, keeps), id = '', kept = outline().passages.filter(function (b) { return b.kept && !b.bySex; });
       try { id = familyIdentifier(hot.getSourceData()); } catch (e) {}
       var link = document.createElement('a'), name = t('report_file') + '_' + (id ? id + '_' : '') + getFormattedTime() + '.docx';
       link.href = URL.createObjectURL(result.blob);
@@ -370,7 +462,7 @@
       document.body.appendChild(link); link.click(); document.body.removeChild(link);
       setTimeout(function () { URL.revokeObjectURL(link.href); }, 60000);
       var names = function (list) { return braces(list.map(function (w) { return parse(w).name; }).filter(function (n, i, all) { return all.indexOf(n) === i; })); };
-      say(t('report_done', { file: name }) + (result.missing.length ? ' ' + t('report_missing', { tags: names(result.missing) }) : '') + (result.byDefault.length ? ' ' + t('report_default', { tags: names(result.byDefault) }) : ''),
+      say(t('report_done', { file: name }) + (kept.length ? ' ' + t('report_kept', { titles: kept.map(function (b) { return b.title; }).join(' ; ') }) : '') + (result.missing.length ? ' ' + t('report_missing', { tags: names(result.missing) }) : '') + (result.byDefault.length ? ' ' + t('report_default', { tags: names(result.byDefault) }) : ''),
         result.missing.length || result.byDefault.length ? 'warn' : 'ok');
     } catch (e) { say(reason(e, template.name), 'error'); }
   }
@@ -385,6 +477,7 @@
     if (!document.getElementById('reportBlock') || typeof hot === 'undefined') return;
     $('#report_template').on('change', function () { var id = this.value; current = templates.filter(function (x) { return x.id === id; })[0] || null; remember(); say('', ''); show(); });
     $('#reportFields').on('input', 'textarea', function () { fields[$(this).attr('data-field')] = this.value; });
+    $('#reportPassages').on('change', 'input', function () { ticked[$(this).attr('data-passage')] = this.checked; show(); });
     $('#reportRename').on('click', function () { rename(true); });
     $('#reportName').on('keydown', function (e) { if (e.key === 'Escape') rename(false); if (e.key === 'Enter') this.blur(); }).on('blur', function () {
       if (!$(this).is(':visible')) return;
