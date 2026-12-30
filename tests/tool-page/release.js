@@ -36,7 +36,7 @@ const PAGES = ['index.html', 'tool.html', 'phenotype.html', 'biometrie.html', 'd
     assert.strictEqual((main.match(/lang="fr"/g) || []).length, (main.match(/lang="en"/g) || []).length);
   });
 
-  await test('3. the examples: ages and years of birth agree whatever the year, parents come in pairs, nobody has a real name', () => {
+  await test('3. the examples: ages and years of birth agree whatever the year, parents come in pairs, only the index case of the BRCA1 family has a name and a date of birth, invented', () => {
     const { rows } = require('../../js/demo.js');
     const L = new Proxy({}, { get: (_, k) => String(k) });
     for (const which of ['onco', 'hpo']) for (const lang of ['fr', 'eng']) for (const year of [2026, 2041]) {
@@ -45,7 +45,8 @@ const PAGES = ['index.html', 'tool.html', 'phenotype.html', 'biometrie.html', 'd
         assert.ok(r.Deceased === '1' ? +r.Yob + +r.Age < year : +r.Yob + +r.Age === year, r.Name + ' ' + r.Yob + ' ' + r.Age);
         assert.strictEqual(r.FathID === '0', r.MothID === '0');
         [r.FathID, r.MothID].forEach(p => assert.ok(p === '0' || ids.includes(p)));
-        assert.ok(!r.civil_name);
+        assert.strictEqual(r.civil_name, which === 'onco' && r.proband ? 'DUPONT Marie' : undefined);
+        assert.strictEqual(r.dbirth, which === 'onco' && r.proband ? '02/01/' + r.Yob : undefined);
       });
       assert.strictEqual(family[0].comment, 'demo_comment');
     }

@@ -60,10 +60,7 @@ async function figure(page, name, area, marks, first = 1, pad = 14, padY = pad) 
 
     await page.evaluate(() => document.querySelector('#demoOnco').click()); await wait(600);
     await page.evaluate(() => { const x = [...document.querySelectorAll('.ui-dialog-buttonset button')].find(e => e.offsetParent); if (x) x.click(); }); await wait(1200);
-    await page.evaluate(() => {                                       // an invented name for the index case
-      const rows = hot.getSourceData().map(r => Object.assign({}, r)), i = rows.find(r => r.proband == true) || rows[0];
-      Object.assign(i, { civil_name: 'DUPONT Marie', last_name: 'DUPONT', first_name: 'Marie' }); hot.loadData(rows); gtReport.show();
-    }); await wait(800);
+    await page.evaluate(() => gtReport.show()); await wait(800);
     const at = await page.evaluate(() => {
       const g = [...document.querySelectorAll('#pedigree .diagram > g')].find(e => e.__data__ && e.__data__.data && e.__data__.data.proband);
       g.scrollIntoView({ block: 'center' });

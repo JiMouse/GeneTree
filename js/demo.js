@@ -2,7 +2,8 @@
 // can be tried at once. No real person: the comment of the index case says so, on the drawing and in the exports.
 //
 //   onco  a woman of 42 whose mother carries a BRCA1 variant: all that CanRisk reads (ages and years of birth, receptors,
-//         genetic tests, risk factors of the index case)
+//         genetic tests, risk factors of the index case), and what a prescription or a report asks for: an invented name
+//         and date of birth, and the pathogenic variant of the family, found in the mother and not yet looked for in the index case
 //   hpo   a boy of 6 and his parents: HPO signs present and excluded, a suspected Orphanet disease
 //
 //   gtDemo.rows('onco' | 'hpo', {lang, year, index, sister…}) -> rows of the table; the years of birth follow the
@@ -27,14 +28,20 @@
 		};
 		var neg = function (type) { return {type: type, result: 'N'}; }, pos = function (type) { return {type: type, result: 'P'}; };
 
+		// the variant of the family, class 5 in ClinVar (17662)
+		var familial = {variant: 'NM_007294.4:c.68_69del p.(Glu23ValfsTer17)', acmg: 5};
+
 		if (which === 'onco') return [
-			person(1, L.index, 'F', 2, 3, 42, null, {proband: true, comment: L.demo_comment, menarche: '12', parity: '1', first_birth: '30', oc_use: 'F:7', mht_use: 'N',
+			// The name as the form of the index case keeps it (setCivilName, js/main.js). Born on the 2nd of January: 42 all the year
+			// but its first day; the 1st is read as a year alone in a FHIR file (js/fhir.js)
+			person(1, 'DUPONT Marie', 'F', 2, 3, 42, null, {proband: true, civil_name: 'DUPONT Marie', last_name: 'DUPONT', first_name: 'Marie', dbirth: '02/01/' + (year - 42), comment: L.demo_comment,
+				menarche: '12', parity: '1', first_birth: '30', oc_use: 'F:7', mht_use: 'N',
 				hgt: '165', wgt: '60', bmi: '22.04', alcohol: '5', menopause: 'N', mdensity: 'c', tl: 'N', endo: 'N'}),
 			person(2, L.father, 'M', 4, 5, 70, null, {Disease1: C.prostate, Age1: '66'}),
-			person(3, L.mother, 'F', 6, 7, 68, null, {Disease1: C.breast, Age1: '44', er_bc_pathology: 'N', pr_bc_pathology: 'N', her2_bc_pathology: 'N', brca1_gene_test: pos('S')}),
+			person(3, L.mother, 'F', 6, 7, 68, null, {Disease1: C.breast, Age1: '44', er_bc_pathology: 'N', pr_bc_pathology: 'N', her2_bc_pathology: 'N', brca1_gene_test: Object.assign(pos('S'), familial)}),
 			person(4, L.gpp, 'M', 0, 0, 81, 12), person(5, L.gmp, 'F', 0, 0, 92, null),
 			person(6, L.gpm, 'M', 0, 0, 77, 15), person(7, L.gmm, 'F', 0, 0, 58, 36, {Disease1: C.breast, Age1: '51'}),
-			person(8, L.sister, 'F', 2, 3, 38, null, {brca1_gene_test: neg('T')}),
+			person(8, L.sister, 'F', 2, 3, 38, null, {brca1_gene_test: Object.assign(neg('T'), familial)}),
 			person(9, L.auntMat, 'F', 6, 7, 57, 6, {Disease1: C.ovary, Age1: '54'}),
 			person(10, L.unclePat, 'M', 4, 5, 65, null),
 			person(11, L.ft_partner, 'M', 0, 0, 44, null), person(12, L.daughter, 'F', 11, 1, 12, null)

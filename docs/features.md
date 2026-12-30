@@ -16,7 +16,7 @@ The exact behaviour of each part of GeneTree, for those who want more than the [
 
 ## Creating a family
 
-- *New family* creates a standard or custom structure. *Open*, or a file dropped on the page, reads a family. *Examples* opens one of two invented families: a BRCA1 breast and ovarian cancer family, complete for CanRisk, and a child with HPO signs and his parents, for the Phenopacket.
+- *New family* creates a standard or custom structure. *Open*, or a file dropped on the page, reads a family. *Examples* opens one of two invented families: a BRCA1 breast and ovarian cancer family, complete for CanRisk, with the name and date of birth of the index case and the pathogenic variant of her mother, to try the prescriptions and the reports; and a child with HPO signs and his parents, for the Phenopacket.
 - *Folder* saves the families in a folder chosen once, for example on the hospital network, and opens them from it. Choose a subfolder (`Documents\GeneTree`): the browser refuses the Documents, Downloads and Desktop folders themselves. Chrome and Edge only; Firefox and Safari can open a folder read-only. See [Privacy](privacy.md#saving-in-a-folder).
 - A person added gets the next number as *Id.*, kept from then on, a name that says their place in the family ("Uncle pat"), and the row after the person they were added to. This is the same from the table and from the drawing.
 
