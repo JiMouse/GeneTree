@@ -34,4 +34,23 @@ async function openTool(browser, url, lang = 'fr') {
   return { ctx, page, errors, alerts };
 }
 
-module.exports = { chromium, openTool };
+// A family changed, or a box of the report typed in: the clinical history (250 ms later), then the sections Prescription and
+// Report (300 ms later, later() of js/report.js) are written again, and what is below them moves. A click made at that moment
+// presses one thing and releases on another: it is lost, without an error. So: wait for that writing.
+//   await rewritten(page, () => …what changes the page…)
+// `act` must not write the sections itself at once (gtReport.show): that would be taken for it.
+async function rewritten(page, act) {
+  await page.evaluate(() => {
+    window.__rewritten = new Promise((done, fail) => {
+      const late = setTimeout(() => fail(new Error('the report was not written again')), 10000);
+      new MutationObserver((m, o) => { o.disconnect(); clearTimeout(late); requestAnimationFrame(() => requestAnimationFrame(done)); })
+        .observe(document.getElementById('reportCreateText'), { childList: true });
+    });
+    window.__rewritten.catch(() => {});
+  });
+  const result = await act();
+  await page.evaluate(() => window.__rewritten.then(() => {}));
+  return result;
+}
+
+module.exports = { chromium, openTool, rewritten };

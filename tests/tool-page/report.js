@@ -2,7 +2,7 @@
 // The templates are in fixtures/report/ (made by make.py, with the examples of the site).
 // usage: node report.js <tool url>
 const fs = require('fs'), path = require('path');
-const { chromium, openTool } = require('./harness');
+const { chromium, openTool, rewritten } = require('./harness');
 const [url] = process.argv.slice(2);
 if (!url) { console.error('usage: node report.js <tool url>'); process.exit(2); }
 const at = (name) => path.join(__dirname, 'fixtures', 'report', name);
@@ -14,16 +14,16 @@ const expect = (cond, msg) => { if (!cond) throw new Error(msg); };
 const same = (got, want, what) => expect(got === want, (what || 'text') + '\n     got:  ' + JSON.stringify(got) + '\n     want: ' + JSON.stringify(want));
 
 // The family of the tool with changes: { row: { key: value } }; the index case is the row whose proband is ticked
-const change = (page, rows) => page.evaluate(rows => {
+const change = (page, rows) => rewritten(page, () => page.evaluate(rows => {
   const data = hot.getSourceData().map(r => Object.assign({}, r));
   for (const who in rows) {
     const index = data.find(r => r.proband == true) || data[0];
     const r = { index: index, mother: data.find(x => x.IndivID == index.MothID), father: data.find(x => x.IndivID == index.FathID) }[who] || data.find(x => x.IndivID == who);
     Object.assign(r, rows[who]);
   }
-  hot.loadData(data); gtReport.show();
-}, rows);
-const addPeople = (page, rows) => page.evaluate(rows => { hot.loadData(hot.getSourceData().concat(rows)); gtReport.show(); }, rows);
+  hot.loadData(data);
+}, rows));
+const addPeople = (page, rows) => rewritten(page, () => page.evaluate(rows => { hot.loadData(hot.getSourceData().concat(rows)); }, rows));
 const MARIE = { civil_name: 'DUPONT Marie', last_name: 'DUPONT', first_name: 'Marie', Sex: 'F', Yob: '1980', Age: '46', Disease1: 'cancer_sein', Age1: '44' };
 const BRCA2 = { brca2_gene_test: { type: 'S', result: 'P' } };
 const val = (page, tag) => page.evaluate(t => { const v = gtReport.value(t); return v.missing ? 'missing' : v.text; }, tag);
@@ -52,7 +52,7 @@ async function create(page, template) {
 
 const labels = (page) => page.$$eval('#report_template option', l => l.map(o => o.textContent));
 const boxes = (page) => page.$$eval('#reportFields label', l => l.map(x => x.querySelector('span').textContent));
-const fill = (page, name, text) => page.locator('#reportFields label', { hasText: name }).locator('textarea').fill(text);
+const fill = (page, name, text) => rewritten(page, () => page.locator('#reportFields label', { hasText: name }).locator('textarea').fill(text));
 
 test('1. the example of the site: a woman; the boxes; the history typed in as paragraphs', { lang: 'fr' }, async (page, t) => {
   await change(page, { index: MARIE });
@@ -113,7 +113,7 @@ test('3b. the ways to write a tag: words by sex, default text, own boxes, names 
   expect(r.text.startsWith('{{Title}} DUPONT|DUPONT {{sexe : né | née}} they vu{{sex: | e}}. {{sex}}'), r.text);
 });
 test('4. the relatives in words', { lang: 'fr' }, async (page) => {
-  await page.evaluate(() => document.querySelector('#extended1').click());
+  await rewritten(page, () => page.evaluate(() => document.querySelector('#extended1').click()));
   await add(page, example('fr-general.docx'));
   await change(page, { index: MARIE });
   const base = await page.evaluate(() => JSON.stringify(hot.getSourceData()));

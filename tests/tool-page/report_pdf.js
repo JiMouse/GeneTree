@@ -2,7 +2,7 @@
 // The forms are invented: data/report-templates/*-prescription.pdf and fixtures/report/, made by make-pdf.js.
 // usage: node report_pdf.js <tool url>
 const fs = require('fs'), path = require('path');
-const { chromium, openTool } = require('./harness');
+const { chromium, openTool, rewritten } = require('./harness');
 const PDFLib = require('../../package/vendor/pdf-lib/pdf-lib.min.js');
 const [url] = process.argv.slice(2);
 if (!url) { console.error('usage: node report_pdf.js <tool url>'); process.exit(2); }
@@ -14,14 +14,14 @@ const test = (name, opts, fn) => tests.push({ name, opts, fn });
 const expect = (cond, msg) => { if (!cond) throw new Error(msg); };
 const same = (got, want, what) => expect(got === want, (what || 'text') + '\n     got:  ' + JSON.stringify(got) + '\n     want: ' + JSON.stringify(want));
 
-const change = (page, rows) => page.evaluate(rows => {
+const change = (page, rows) => rewritten(page, () => page.evaluate(rows => {
   const data = hot.getSourceData().map(r => Object.assign({}, r));
   for (const who in rows) {
     const index = data.find(r => r.proband == true) || data[0];
     Object.assign({ index: index, mother: data.find(x => x.IndivID == index.MothID) }[who], rows[who]);
   }
-  hot.loadData(data); gtReport.show();
-}, rows);
+  hot.loadData(data);
+}, rows));
 const MARIE = { civil_name: 'DUPONT Marie', last_name: 'DUPONT', first_name: 'Marie', Sex: 'F', Yob: '1980', Age: '46', Disease1: 'cancer_sein', Age1: '44' };
 const status = (page) => page.textContent('#prescStatus');
 async function add(page, file) {
@@ -44,7 +44,7 @@ async function create(page) {
 }
 const boxes = (page) => page.$$eval('#prescFields label', l => l.map(x => x.querySelector('span').textContent));
 const ticks = (page) => page.$$eval('#prescPassages label', l => l.map(x => (x.querySelector('input').checked ? '+' : '-') + x.textContent.trim()));
-const fill = (page, name, text) => page.locator('#prescFields label', { has: page.locator('span', { hasText: new RegExp('^' + name + '$') }) }).locator('textarea').fill(text);
+const fill = (page, name, text) => rewritten(page, () => page.locator('#prescFields label', { has: page.locator('span', { hasText: new RegExp('^' + name + '$') }) }).locator('textarea').fill(text));
 const ticked = (r) => Object.keys(r.fields).filter(k => r.fields[k] === true).join('|');
 
 test('1. an index case: the facts of the tree, the boxes ticked beforehand, nothing sent out', { lang: 'fr' }, async (page, t) => {
