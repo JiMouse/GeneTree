@@ -424,6 +424,8 @@ body.gt-tool .gt-topbar { margin: 0; padding: 6px 8px; min-height: 0; background
 body.gt-tool .gt-topbar .container-fluid { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 0; padding: 0; }
 body.gt-tool .gt-topbar .container-fluid::before, body.gt-tool .gt-topbar .container-fluid::after { display: none; }
 body.gt-tool .gt-topbar .navbar-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 5px; margin: 0; }
+/* the examples and the note on the data, away from the actions on the family */
+body.gt-tool .gt-topbar .navbar-nav.gt-bar-end { margin-left: auto; }
 body.gt-tool .gt-topbar .navbar-nav > li { float: none; }
 body.gt-tool .gt-topbar .navbar-nav > li.gt-bar-only { display: flex; gap: 4px; }
 body.gt-tool .gt-topbar .btn, body.gt-tool .gt-topbar #file-selector { margin-right: 0 !important; }
@@ -796,8 +798,8 @@ body.gt-view-draw .gt-privacy > span, body.gt-view-draw #demoMenuText { display:
 /* links inside a paragraph: told from the text by more than their colour */
 .container p > a[target="_blank"], .gt-formats main p a { text-decoration: underline; }
 /* on a laptop, the bar stays on one line */
+@media (max-width: 1399px) { .gt-privacy > span { display: none; } }
 @media (max-width: 1350px) {
-	.gt-privacy > span { display: none; }
 	body.gt-view-draw .gt-topbar .btn { padding-left: 9px; padding-right: 9px; }
 	body.gt-view-draw .gt-topbar .navbar-nav { column-gap: 3px; }
 }

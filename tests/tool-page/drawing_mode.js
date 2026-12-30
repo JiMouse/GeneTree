@@ -48,6 +48,17 @@ async function test(name, fn) {
     assert.strictEqual(await page.locator('.navbar.header, .jumbotron').count(), 0);
     await end(t);
   });
+  await test('1b. the examples and the note on the data at the right end of the bar, "Réinitialiser" with the actions; one line on a laptop of 1366 px', async () => {
+    const t = await open({ draw: false, size: { width: 1366, height: 768 } }), { page } = t;
+    for (const draw of [false, true]) {
+      await page.evaluate(d => gtView.set({ draw: d }), draw); await page.waitForTimeout(300);
+      const [bar, reset, demo, note] = [await box(page, '.gt-topbar'), await box(page, '#reset'), await box(page, '#demoMenu'), await box(page, '#barPrivacy')];
+      assert.ok(bar.h < 60, 'one line: ' + bar.h);
+      assert.ok(bar.x + bar.w - (note.x + note.w) < 25 && note.x - (demo.x + demo.w) < 10, 'at the right end: ' + JSON.stringify([bar, demo, note]));
+      assert.ok(demo.x - (reset.x + reset.w) > 40, 'apart from the actions: ' + JSON.stringify([reset, demo]));
+    }
+    await end(t);
+  });
   await test('2. large symbols, the partners close, the names under the symbols: the same on the whole page and in the drawing mode', async () => {
     const t = await open({ draw: false }), { page } = t;
     const m = () => page.evaluate(() => { const g = n => [...document.querySelectorAll('#pedigree .diagram > g')].find(g => g.__data__ && g.__data__.data.display_name === n);
