@@ -17,6 +17,7 @@
   'use strict';
 
   var W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
+  var W14 = 'http://schemas.microsoft.com/office/word/2010/wordml';
   var XML = 'http://www.w3.org/XML/1998/namespace';
   var PARTS = /^word\/(?:document|header\d*|footer\d*|footnotes|endnotes)\.xml$/;
   var TAG = /\{\{\s*([^{}]{1,500}?)\s*\}\}/g;
@@ -242,6 +243,17 @@
       !['drawing', 'pict', 'object', 'br', 'fldChar', 'txbxContent'].some(function (n) { return p.getElementsByTagNameNS(W, n).length; });
   }
 
+  // A box of Word (content control) whose sign was written by a passage, {{si x}}☒{{sinon}}☐{{fin}}: its state follows the
+  // sign, else the first click on it in Word would do nothing
+  function checkBoxes(doc) {
+    Array.prototype.forEach.call(doc.getElementsByTagNameNS(W14, 'checkbox'), function (box) {
+      var part = function (n) { return box.getElementsByTagNameNS(W14, n)[0]; }, control = up(box, 'sdt'), state = part('checkedState'), on = part('checked');
+      if (!control || !state || !on) return;
+      var sign = String.fromCharCode(parseInt(state.getAttributeNS(W14, 'val'), 16)), words = Array.prototype.map.call(control.getElementsByTagNameNS(W, 't'), function (t) { return t.textContent; }).join('').trim();
+      if (words) on.setAttributeNS(W14, 'w14:val', words === sign ? '1' : '0');
+    });
+  }
+
   // ------------------------------------------------------------------ the file
 
   async function fill(bytes, value, keep) {
@@ -260,6 +272,7 @@
         if (!keep) found.passages = found.passages.concat(passages(doc).map(wording));       // only read: refused now when a {{fin}} is missing
         else { var before = doc.getElementsByTagNameNS(W, 'p').length; cutPassages(doc, keep); if (doc.getElementsByTagNameNS(W, 'p').length < before) found.cut = true; }
         Array.prototype.slice.call(doc.getElementsByTagNameNS(W, 'p')).forEach(function (p) { fillParagraph(p, value, found); });
+        checkBoxes(doc);
         var text = new XMLSerializer().serializeToString(doc);
         if (!/^<\?xml/.test(text)) text = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' + text;
         raw = await deflate(new TextEncoder().encode(text));

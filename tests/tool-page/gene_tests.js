@@ -172,12 +172,12 @@ const family = () => [
     const p = { name: '1', genetic_analyses: [{ method: 'panel_nancy', result: '-', pending: true }] }, f = g => { const r = T.canrisk(T.testOf(p, g + '_gene_test')); return r && r.type + r.result; };
     assert.deepStrictEqual([T.byPanel(p), f('brca1'), T.label(p)], [[], null, 'panel_nancy en cours']);
     T.setAnalysis(p, 0, 'result', 'N');
-    assert.deepStrictEqual(T.byPanel(p), ['BRCA1', 'BRCA2', 'PALB2', 'CHEK2', 'ATM', 'RAD51C', 'RAD51D', 'BRIP1']);
-    assert.deepStrictEqual(['brca1', 'brip1', 'bard1', 'hoxb13', 'tp53'].map(f), ['SN', 'SN', null, null, null]);
+    assert.deepStrictEqual(T.byPanel(p), ['BRCA1', 'BRCA2', 'PALB2', 'CHEK2', 'ATM', 'RAD51C', 'RAD51D', 'BRIP1', 'BARD1']);
+    assert.deepStrictEqual(['brca1', 'brip1', 'bard1', 'hoxb13', 'tp53'].map(f), ['SN', 'SN', 'SN', null, null]);
     assert.deepStrictEqual(Object.keys(p), ['name', 'genetic_analyses'], 'nothing written in the data');
     p[B2] = { type: 'S', result: 'V', acmg: 3 }; p.atm_gene_test = { type: 'S', result: 'P' }; p.palb2_gene_test = { type: 'S', result: '-', pending: true }; p.chek2_gene_test = { type: 'S', result: '-' };
     assert.deepStrictEqual(['brca2', 'atm', 'palb2', 'chek2'].map(f), [null, 'SP', null, 'SN']);
-    assert.deepStrictEqual(T.byPanel(p), ['BRCA1', 'CHEK2', 'RAD51C', 'RAD51D', 'BRIP1']);
+    assert.deepStrictEqual(T.byPanel(p), ['BRCA1', 'CHEK2', 'RAD51C', 'RAD51D', 'BRIP1', 'BARD1']);
     for (const other of [{ method: 'panel', result: 'N' }, { method: 'panel_nancy', result: 'P' }, { method: 'panel_nancy', result: 'V' }]) assert.deepStrictEqual(T.byPanel({ name: '1', genetic_analyses: [other] }), []);
     // a relative: the whole gene was read, the variant of the family is not to be looked for
     const ds = family(); ds[3].genetic_analyses = [{ method: 'panel_nancy', result: 'N' }];
@@ -400,7 +400,7 @@ const family = () => [
     await ctx.close();
   });
 
-  await test('8f. the cancer panel of Nancy, in the list of analyses: awaited, then negative; eight genes negative in the files and in the detailed form, not on the drawing', async () => {
+  await test('8f. the cancer panel of Nancy, in the list of analyses: awaited, then negative; nine genes negative in the files and in the detailed form, not on the drawing', async () => {
     const { ctx, page, errors } = await open();
     await click(page, 'Claire');
     assert.strictEqual(await page.getAttribute('#id_gene_new', 'placeholder'), 'Gène testé ou variation');
@@ -412,7 +412,7 @@ const family = () => [
     assert.match(await story(page), /panel oncogénétique en cours/);
     assert.ok(!(await page.$('.nm-canrisk-said')));
     await page.selectOption('.nm-analysis [data-field="result"]', 'N'); await settle(page);
-    assert.strictEqual(await page.textContent('.nm-canrisk-said'), 'Gènes CanRisk mis à jour (8 négatifs)');
+    assert.strictEqual(await page.textContent('.nm-canrisk-said'), 'Gènes CanRisk mis à jour (9 négatifs)');
     const r = await row(page, 'Claire');
     assert.deepStrictEqual([r.genetic_analyses, Object.keys(r).filter(k => /_gene_test$/.test(k)), r.comment || ''], [[{ method: 'panel_nancy', result: 'N' }], [], '']);
     assert.ok((await labels(page, '1')).includes('Panel onco\u2212'), (await labels(page, '1')).join('|'));
@@ -428,20 +428,20 @@ const family = () => [
     };
     let [canrisk, boadicea] = await files();
     // BRCA1 BRCA2 PALB2 ATM CHEK2 BARD1 RAD51D RAD51C BRIP1 HOXB13
-    assert.match(canrisk, /\tS:N\tS:N\tS:N\tS:N\tS:N\t0:0\tS:N\tS:N\tS:N\t0:0\t/);
-    assert.strictEqual(canrisk.match(/S:N/g).length, 8, 'nobody else');
+    assert.match(canrisk, /\tS:N\tS:N\tS:N\tS:N\tS:N\tS:N\tS:N\tS:N\tS:N\t0:0\t/);
+    assert.strictEqual(canrisk.match(/S:N/g).length, 9, 'nobody else');
     assert.match(boadicea, /(\tS\tN){5}\t/);
     // the detailed form shows them; saved without a change there, nothing is written
     await page.evaluate(() => openPersonInfoById('1', 'canrisk')); await settle(page);
     await page.click('#tablist a[href="#gene_test"]');
     assert.match(await page.textContent('#gene_panel_note'), /BRCA1, BRCA2, PALB2/);
-    assert.deepStrictEqual([await page.inputValue('#brca1_gene_test'), await page.inputValue('#brca1_gene_test_result'), await page.inputValue('#bard1_gene_test')], ['S', 'N', '-']);
+    assert.deepStrictEqual([await page.inputValue('#brca1_gene_test'), await page.inputValue('#brca1_gene_test_result'), await page.inputValue('#bard1_gene_test')], ['S', 'N', 'S']);
     await page.selectOption('#atm_gene_test_result', 'P');
     await page.click('.ui-dialog-buttonset button >> nth=0'); await settle(page);
     const after = await row(page, 'Claire');
     assert.deepStrictEqual([Object.keys(after).filter(k => /_gene_test$/.test(k)), after.atm_gene_test], [['atm_gene_test'], { type: 'S', result: 'P' }]);
     [canrisk] = await files();
-    assert.match(canrisk, /\tS:N\tS:N\tS:N\tS:P\tS:N\t0:0\t/);
+    assert.match(canrisk, /\tS:N\tS:N\tS:N\tS:P\tS:N\tS:N\t/);
     await page.evaluate(() => openPersonInfoById('2', 'canrisk')); await settle(page);
     assert.strictEqual(await page.textContent('#gene_panel_note'), '', 'someone else: no note');
     assert.deepStrictEqual(errors, []);

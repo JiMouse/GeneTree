@@ -59,7 +59,7 @@ test('1. an index case: the facts of the tree, the boxes ticked beforehand, noth
   expect(/^fr_prescription_DUPONT_Marie_\d{4}-\d\d-\d\d\.pdf$/.test(r.name), r.name);
   same([r.fields.nom, r.fields['prénom'], r.fields.date_naissance, r.fields['pathologies | aucune pathologie notée'], r.fields.date_courte, r.fields['prescripteur RPPS']].join(' / '),
     'DUPONT / Marie / 1980 / cancer du sein à 44 ans / 11/11/2026 / 00000000000');
-  same(ticked(r), 'si femme|Sang EDTA|si Cas index | sans variation familiale|si Sein | sein');
+  same(ticked(r), 'si femme|Sang EDTA|si Cas index | sans variation familiale|si Sein | sein + sans variation familiale');
   same((await status(page)).replace(/^.*créé\. /, ''), 'Cases cochées : Sang EDTA ; Cas index ; Sein. Restés vides, à compléter : {{prescripteur service}}.');
   expect(t.errors.length === 0 && t.blocked.length === 0 && t.outside.length === 0, 'errors, blocked or sent out: ' + [...t.errors, ...t.blocked, ...t.outside].join(' | '));
 });
@@ -68,8 +68,17 @@ test('2. a relative: the familial variant and in whom, "Apparenté" ticked and n
   await added(page, FORM);
   const r = await create(page);
   same(ticked(r), 'si femme|si Apparenté | variation familiale');
-  same([r.fields['gène | '], r.fields['variation | '], r.fields['porteur | '], r.fields['pathologies | aucune pathologie notée']].join(' / '), 'BRCA2 / c.1A>G / sa mère / aucune pathologie notée');
+  same([r.fields['gène familial | '], r.fields['variation connue | '], r.fields['porteur | '], r.fields['pathologies | aucune pathologie notée']].join(' / '), 'BRCA2 / c.1A>G / sa mère / aucune pathologie notée');
   expect(/Texte par défaut, à vérifier : \{\{pathologies\}\}\./.test(await status(page)), await status(page));
+});
+test('2b. an affected relative: no indication of the panel; a first person tested, positive: nothing on the line of the relative', { lang: 'fr' }, async (page) => {
+  await change(page, { index: MARIE, mother: { brca2_gene_test: { type: 'S', result: 'P', variant: 'c.1A>G' } } });
+  await added(page, FORM);
+  same(ticked(await create(page)), 'si femme|si Apparenté | variation familiale');
+  await change(page, { index: { ...MARIE, brca1_gene_test: { type: 'S', result: 'P', variant: 'c.2T>C' } }, mother: { brca2_gene_test: undefined } });
+  const r = await create(page);
+  same(ticked(r), 'si femme|si Cas index | sans variation familiale|si Sein | sein + sans variation familiale');
+  same(r.fields['gène familial | '] + r.fields['variation connue | '], '');
 });
 test('3. the prescriber stays for the next family and after a reload; the other boxes do not', { lang: 'fr' }, async (page) => {
   await added(page, FORM);
@@ -95,6 +104,7 @@ test('4. braces, "#2", two places, a list, words already there; what does not fi
   same([r.fields.histoire_clinique, r.fields.code].join('|'), '|', 'left empty');
   same(r.fields.pathologies, 'cancer du sein à 44 ans', 'in smaller letters');
   same(r.fields.transport, 'A', 'a radio button is left as it is');
+  same(r.fields._heure + '|' + r.fields._Autre, '8 h|false', '"_": left as it is'); expect(!/Autre/.test((await ticks(page)).join()), 'and not asked for');
   const said = await status(page);
   expect(said.includes('Texte par défaut, à vérifier : {{hôpital}}.') && said.includes('Texte trop long pour son champ, non écrit : {{histoire_clinique}}, {{code}}.'), said);
   same(r.doc.getForm().getTextField('prénom').acroField.getWidgets().length, 2);
@@ -128,7 +138,7 @@ test('7. in English, in the words of the section', { lang: 'eng' }, async (page)
   same(await page.textContent('#prescCreateText'), 'Fill in the PDF');
   same(await page.textContent('#prescPassagesText'), 'Boxes of the form');
   const r = await create(page);
-  same(ticked(r), 'if woman|if Index case | no familial variant|if Breast | breast');
+  same(ticked(r), 'if woman|if Index case | no familial variant|if Breast | breast + no familial variant');
   same(r.fields.last_name + '|' + r.fields.short_date, 'DUPONT|11/11/2026');
   same(await page.textContent('#prescTagsText'), 'How to prepare a form: the tags, and their value for this person');
 });

@@ -83,4 +83,11 @@ d = docx.Document()
 d.add_paragraph('{{civilite}} {{nom}} souhaite connaître {{si Choix patient : découverte incidentale | oui}}toutes les variations{{sinon}}uniquement celles en lien avec son tableau{{fin}}.')
 d.add_paragraph('Recherche : {{si Accord recherche | non}}oui{{sinon}}non{{fin}}. {{if Sample kept | YES}}Kept{{else}}Destroyed{{end}}.')
 d.save('oui-non.docx')
+# boxes of Word (content controls) ticked by a passage, and one left to the reader
+d = docx.Document()
+for sign, words in (('{{si Majeur | oui}}☒{{sinon}}☐{{fin}}', ' majeur'), ('{{si Majeur | oui}}☐{{sinon}}☒{{fin}}', ' mineur'), ('☐', ' à cocher {{nom}}')):
+    p = d.add_paragraph()
+    p._p.append(parse_xml('<w:sdt %s xmlns:w14="http://schemas.microsoft.com/office/word/2010/wordml"><w:sdtPr><w14:checkbox><w14:checked w14:val="0"/><w14:checkedState w14:val="2612" w14:font="MS Gothic"/><w14:uncheckedState w14:val="2610" w14:font="MS Gothic"/></w14:checkbox></w:sdtPr><w:sdtContent><w:r><w:t>%s</w:t></w:r></w:sdtContent></w:sdt>' % (nsdecls('w'), sign)))
+    p.add_run(words)
+d.save('cases-word.docx')
 d = docx.Document(); d.add_paragraph('{{nom}}'); d.add_paragraph('{{si Lynch}}'); d.add_paragraph('A'); d.save('passage-ouvert.docx')

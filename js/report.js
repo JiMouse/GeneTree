@@ -10,7 +10,7 @@
 //   {{médecin traitant}}            any other name: a box to fill in before the report is created
 //   {{prescripteur RPPS}}           a name that starts with "prescripteur": the same, kept on this computer for the next families
 //   {{si Lynch | MLH1, MSH2}} … {{sinon}} … {{fin}}     a passage: a box to tick, ticked beforehand when the tree meets the
-//                                   words after "|" (WHEN), or as the template says: "oui", "non". {{si femme}}, {{si homme}}: by the sex, without a box
+//                                   words after "|" (WHEN; "sein + sans variation familiale": both), or as the template says: "oui", "non". {{si femme}}, {{si homme}}: by the sex, without a box
 // A tag left without a value stays in the report, on yellow.
 //
 // The person seen is always the index case of the tree: for a relative the pedigree is drawn from him or her. The
@@ -199,6 +199,8 @@
     return t('report_sentence', { gene: filled(gene) ? t('report_sentence_gene', { gene: String(gene).trim() }) : '', variant: filled(variant) ? ' (' + String(variant).trim() + ')' : '', carrier: String(carrier).trim() });
   }
 
+  function ofFamily() { return auto.genes.length > 0 || filled(chosen.gene) || filled(chosen.variant); }
+
   // tag -> its value, '' when there is none; null: written as nothing ("né" for a man)
   var TAGS = {
     sexe: function (p) { return { M: fr() ? 'homme' : 'man', F: fr() ? 'femme' : 'woman' }[p.sex]; },
@@ -224,23 +226,26 @@
     variation_familiale: variantSentence,
     gene: function () { return value('gene'); },
     variation: function () { return value('variant'); },
+    // the same, only when a relative has it (or typed): nothing for the first person tested of a family
+    gene_familial: function () { return ofFamily() ? value('gene') : ''; },
+    variation_connue: function () { return ofFamily() ? value('variant') : ''; },
     porteur: function () { return value('carrier'); },
     variations_incertaines: function (p) { return uncertain(p).join(fr() ? ' et ' : ' and '); }
   };
   // the names shown on the English page, and other ways to write a tag
   var ENGLISH = {
     sexe: 'sex', civilite: 'title', nom: 'last_name', prenom: 'first_name', Il: 'He', il: 'he', naissance: 'born', date_naissance: 'date_of_birth', date_courte: 'short_date',
-    type_cancer: 'cancers', pathologies: 'conditions', commentaire: 'clinical_history', variation_familiale: 'familial_variant', variation: 'variant', porteur: 'carrier',
+    type_cancer: 'cancers', pathologies: 'conditions', commentaire: 'clinical_history', variation_familiale: 'familial_variant', variation: 'variant', porteur: 'carrier', gene_familial: 'familial_gene', variation_connue: 'known_variant',
     d_un_cancer: 'of_cancer', famille: 'family', variations_incertaines: 'uncertain_variants'
   };
   var ALIAS = { genre: 'civilite', gender: 'sexe', elle: 'il', she: 'il', type_de_cancer: 'type_cancer', cancer: 'type_cancer', histoire: 'commentaire', histoire_familiale: 'commentaire',
     histoire_clinique: 'commentaire', family_history: 'commentaire', date_de_naissance: 'date_naissance', birth_date: 'date_naissance', surname: 'nom' };
   Object.keys(ENGLISH).forEach(function (k) { if (k !== 'Il') ALIAS[ENGLISH[k]] = k; });
-  var OF_SEX = { sexe: 1, civilite: 1, Il: 1, il: 1, e: 1 }, OF_VARIANT = { variation_familiale: 1, gene: 1, variation: 1, porteur: 1 };
+  var OF_SEX = { sexe: 1, civilite: 1, Il: 1, il: 1, e: 1 }, OF_VARIANT = { variation_familiale: 1, gene: 1, variation: 1, porteur: 1, gene_familial: 1, variation_connue: 1 };
 
   // ------------------------------------------------------------------ the passages
 
-  // the words after "|" of {{si …}}: the sex, when given, must agree; of the others, one is enough
+  // the words after "|" of {{si …}}: the sex, when given, must agree; of the others, one is enough; "a + b": both
   var WHEN = {
     oui: function () { return true; }, non: function () { return false; },      // the choice of the template: nothing read in the tree
     homme: 'M', man: 'M', male: 'M', femme: 'F', woman: 'F', female: 'F',
@@ -263,11 +268,13 @@
     if (!p || !when.length) return false;
     when.forEach(function (w) { (typeof WHEN[plain(w)] === 'string' ? sexes : others).push(w); });
     if (sexes.length && !sexes.some(function (w) { return WHEN[plain(w)] === p.sex; })) return false;
-    return !others.length || others.some(function (w) {
+    var one = function (w) {
+      if (typeof WHEN[plain(w)] === 'string') return WHEN[plain(w)] === p.sex;
       if (typeof WHEN[plain(w)] === 'function') return WHEN[plain(w)](p);
       if (isGene(w)) return w.toUpperCase() === String(value('gene') || '').trim().toUpperCase();
       return diseasesOf(p).some(function (d) { return ('_' + plain(d.text) + '_').indexOf('_' + plain(w)) >= 0; });      // "sein", "côlon"
-    });
+    };
+    return !others.length || others.some(function (w) { return w.split(/\s*\+\s*/).filter(Boolean).every(one); });
   }
   function isKept(b) { return b.bySex && /^[MF]$/.test(auto.sex) ? meets(b.when) : ticked[b.key] !== undefined ? ticked[b.key] : meets(b.when); }
   // A tag as written -> { key, name, known: a fact of the tree, words: [man, woman, not known] or other: the words by default }

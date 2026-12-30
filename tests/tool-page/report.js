@@ -363,6 +363,15 @@ test('18. a yes / no choice: its title and its default are those of the template
   await page.waitForTimeout(900);
   same((await passages(page)).join('|'), '+Choix patient : découverte incidentale|-Accord recherche|+Sample kept', 'another family: the default again');
 });
+test('19. the boxes of Word ticked by a passage: their sign and their state; the others left as they are', { lang: 'fr' }, async (page) => {
+  await change(page, { index: MARIE });
+  const state = (r) => (r.xml['word/document.xml'].match(/w14:checked w14:val="\d"/g) || []).map(x => x.slice(-2, -1)).join('');
+  let r = await create(page, at('cases-word.docx'));
+  same(r.text + '|' + state(r), '☒ majeur\n☐ mineur\n☐ à cocher DUPONT|100');
+  await tick(page, 'Majeur');
+  r = await create(page);
+  same(r.text + '|' + state(r), '☐ majeur\n☒ mineur\n☐ à cocher DUPONT|010');
+});
 
 (async () => {
   let failed = 0; const b = await chromium.launch(), only = process.argv[3];

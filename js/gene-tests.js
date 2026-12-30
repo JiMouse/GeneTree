@@ -31,8 +31,8 @@
 	var METHODS = ['sanger', 'panel', 'clinical_exome', 'exome', 'genome', 'mlpa', 'repeats', 'rna', 'other'];		// of a gene
 	// not of one gene ('methylation', no longer offered, is still read in the families saved with it)
 	var ANALYSES = ['panel_nancy', 'panel', 'cma', 'karyotype', 'clinical_exome', 'exome', 'genome', 'other'];
-	// the genes of the CanRisk file that the panel of Nancy reads (BARD1 and HOXB13 are not among them)
-	var NANCY_GENES = ['BRCA1', 'BRCA2', 'PALB2', 'CHEK2', 'ATM', 'RAD51C', 'RAD51D', 'BRIP1'];
+	// the genes of the CanRisk file that the panel of Nancy reads and reports, whatever the indication (HOXB13 is not among them)
+	var NANCY_GENES = ['BRCA1', 'BRCA2', 'PALB2', 'CHEK2', 'ATM', 'RAD51C', 'RAD51D', 'BRIP1', 'BARD1'];
 	// the genes of a cancer predisposition: a test of another gene does not make the family a cancer family
 	var CANCER_GENES = /^(BRCA[12]|PALB2|ATM|CHEK2|BARD1|BRIP1|RAD51[BCD]|HOXB13|TP53|PTEN|CDH1|CTNNA1|STK11|MLH1|MSH[236]|PMS2|EPCAM|APC|MUTYH|NTHL1|POLE|POLD1|AXIN2|GREM1|BMPR1A|SMAD4|CDKN2A|CDK4|BAP1|MITF|POT1|VHL|FLCN|FH|MET|MEN1|RET|SDH[ABCD]|SDHAF2|MAX|DICER1|NF[12]|SMARC[AB][14]|SMARCB1|RB1|WT1)$/;
 
