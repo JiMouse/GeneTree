@@ -294,6 +294,56 @@ test('15. the first line of the history and the rest; a relative seen for the va
   expect(/pour évaluation d'une éventuelle prédisposition familiale dans le cadre d'un cancer du sein/.test(await val(page, 'présentation')), 'the first of the family: ' + await val(page, 'présentation'));
 });
 
+const words = (page) => page.$$eval('#reportPassages .report-passage', l => l.map(x => { const w = x.querySelector('.report-words'); return w.offsetParent ? w.textContent.replace(/\u00a0/g, ' ') : ''; }));
+test('16. under each box, the words of the report: ticked, unticked, written instead; the missing fields on yellow', { lang: 'fr' }, async (page) => {
+  await change(page, { index: MARIE });
+  await add(page, at('choix.docx'));
+  same((await passages(page)).join('|'), '-Résultats limités|-Lynch');
+  same((await words(page)).join('|'), 'Écrit à la place : « Madame DUPONT souhaite connaître toutes les variations retrouvées »|Non écrit : « Coloscopie tous les 2 ans. Non opérée. » (et ailleurs dans le modèle)');
+  let r = await create(page);
+  same(r.text, 'Vu ce jour. Madame DUPONT souhaite connaître toutes les variations retrouvées.\nFin .', 'the report says what was announced');
+  await tick(page, 'Résultats limités'); await tick(page, 'Lynch');
+  same((await words(page))[0], 'Écrit : « Madame DUPONT souhaite connaître uniquement les variations du gène [gène demandé] »');
+  await tick(page, 'Déjà opérée');
+  same((await words(page)).slice(1).join('|'), 'Écrit : « Coloscopie tous les 2 ans. Opérée. » (et ailleurs dans le modèle)|Écrit : « Opérée. »');
+  const yellow = () => page.$$eval('#reportFields textarea', l => l.map(x => x.dataset.field + (x.classList.contains('report-missing') ? '!' : '')).join('|'));
+  same(await page.textContent('#reportFieldsTitle'), 'Champs manquants, à remplir'); same(await yellow(), 'gene_demande!|rythme');
+  same(await page.getAttribute('[data-field="rythme"]', 'placeholder'), 'Par défaut : tous les 2 ans');
+  await fill(page, 'gène demandé', 'BRCA1'); await fill(page, 'rythme', 'chaque année');
+  same(await page.textContent('#reportFieldsTitle'), 'Champs du modèle'); same(await yellow(), 'gene_demande|rythme');
+  await page.waitForFunction(() => /du gène BRCA1.*Coloscopie chaque année/.test(document.querySelector('#reportPassages').textContent));
+  r = await create(page);
+  same(r.text, 'Vu ce jour. Madame DUPONT souhaite connaître uniquement les variations du gène BRCA1.\nColoscopie chaque année.\nOpérée.\nFin Lynch.');
+  const sizes = await page.$$eval('#reportBlock .report-body *', l => [...new Set(l.filter(e => e.offsetParent && [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())).map(e => getComputedStyle(e).fontSize))]);
+  same(sizes.join('|'), '14px', 'one size of text');
+});
+test('17. a template added before the passages were read: at once from a copy, by the button from a file that Chrome asks for', { lang: 'fr' }, async (page) => {
+  const old = (change) => page.evaluate(change => new Promise(done => {
+    const open = indexedDB.open('genetree_reports', 1);
+    open.onsuccess = () => { const s = open.result.transaction('templates', 'readwrite').objectStore('templates'), all = s.getAll();
+      all.onsuccess = () => { const x = all.result[0]; if (change) { delete x.passages; s.put(x, x.id); } s.transaction.oncomplete = () => { open.result.close(); done(!!x.passages); }; }; };
+  }), change);
+  await add(page, at('choix.docx'));
+  await page.waitForTimeout(300); await old(true);
+  await page.reload({ waitUntil: 'networkidle' });
+  await page.waitForFunction(() => /toutes les variations/.test((document.querySelector('#reportPassages') || {}).textContent));
+  await page.waitForTimeout(300); same(await old(false), true, 'kept');
+  if ((process.env.BROWSER || 'chromium') !== 'chromium') return;
+  await page.click('#reportRemove'); await page.click('.ui-dialog:visible .ui-dialog-buttonset .ui-button:first-child');
+  await page.evaluate(async b64 => {
+    const h = await (await navigator.storage.getDirectory()).getFileHandle('Choix.docx', { create: true }), w = await h.createWritable();
+    await w.write(Uint8Array.from(atob(b64), c => c.charCodeAt(0))); await w.close();
+    window.showOpenFilePicker = async () => [h];
+  }, fs.readFileSync(at('choix.docx')).toString('base64'));
+  await page.click('#reportAdd'); await page.waitForFunction(() => /toutes les variations/.test(document.querySelector('#reportPassages').textContent));
+  await page.waitForTimeout(300); await old(true);
+  await page.addInitScript(() => { let ok = false; FileSystemHandle.prototype.queryPermission = async () => ok ? 'granted' : 'prompt'; FileSystemHandle.prototype.requestPermission = async () => { ok = true; return 'granted'; }; });
+  await page.reload({ waitUntil: 'networkidle' });
+  await page.click('#reportWordsShow');
+  await page.waitForFunction(() => /toutes les variations/.test(document.querySelector('#reportPassages').textContent));
+  expect(!(await page.isVisible('#reportWordsShow')) && await page.isVisible('#reportPassagesHint'), 'the button leaves');
+});
+
 (async () => {
   let failed = 0; const b = await chromium.launch(), only = process.argv[3];
   for (const { name, opts, fn } of tests) {

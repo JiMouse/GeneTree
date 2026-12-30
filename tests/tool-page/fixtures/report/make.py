@@ -73,4 +73,9 @@ d.add_table(1, 1).rows[0].cells[0].text = 'TABLEAU'
 for l in ['{{fin}}', '{{si Un VSI | VSI}}', 'VSI : {{variations_incertaines}}', '{{fin}}', '{{si Plusieurs VSI | plusieurs VSI}}', 'DES VSI : {{variations_incertaines}}', '{{fin}}',
           'Elle {{si Mélanome | mélanome}}surveille sa peau{{sinon}}va bien{{fin}}, {{si homme}}lui{{fin}}{{si femme}}elle{{fin}}.', 'Contexte {{d\'un cancer | d\'une histoire familiale}}.', 'P : {{présentation}}', '{{famille}}']: d.add_paragraph(l)
 d.save('passages.docx')
+# a passage whose other words say the opposite: unticked, it still writes something
+d = docx.Document()
+d.add_paragraph('Vu ce jour. {{civilite}} {{nom}} souhaite connaître {{si Résultats limités}}uniquement les variations du gène {{gène demandé}}{{sinon}}toutes les variations retrouvées{{fin}}.')
+for l in ['{{si Lynch | MLH1, MSH2}}', 'Coloscopie {{rythme | tous les 2 ans}}.', '{{si Déjà opérée}}', 'Opérée.', '{{sinon}}', 'Non opérée.', '{{fin}}', '{{fin}}', 'Fin {{si Lynch}}Lynch{{fin}}.']: d.add_paragraph(l)
+d.save('choix.docx')
 d = docx.Document(); d.add_paragraph('{{nom}}'); d.add_paragraph('{{si Lynch}}'); d.add_paragraph('A'); d.save('passage-ouvert.docx')
