@@ -52,16 +52,16 @@ const FR = { title: 'Prescription d\'une analyse génétique', example: 'Formula
   last: 'Nom :', first: 'Prénom :', born: 'Date de naissance :', sex: 'Sexe :', f: 'F', m: 'M', name: 'Nom :', licence: 'RPPS :', unit: 'Service :', date: 'Date :', sample: 'Prélèvement',
   blood: 'Sang EDTA', saliva: 'Salive', dna: 'ADN extrait', history: 'Histoire personnelle', test: 'Analyse demandée', index: 'Cas index : panel', relative: 'Apparenté : variation familiale connue',
   gene: 'Gène :', variant: 'Variation :', carrier: 'Identifiée chez :', urgent: 'Urgent', urgentYes: 'Urgent', yes: 'Oui', before: 'Réponse souhaitée le :', sign: 'Signature du prescripteur',
-  panels: [['Sein', 'si Sein | sein'], ['Ovaire', 'si Ovaire | ovaire'], ['Côlon, rectum', 'si Côlon, rectum | colon, rectum, colorectal'], ['Prostate', 'si Prostate | prostate'], ['Pancréas', 'si Pancréas | pancreas'], ['Autre', 'Autre panel']],
+  panels: [['Sein', 'si Sein | sein + sans variation familiale'], ['Ovaire', 'si Ovaire | ovaire + sans variation familiale'], ['Côlon, rectum', 'si Côlon, rectum | colon + sans variation familiale, rectum + sans variation familiale, colorectal + sans variation familiale'], ['Prostate', 'si Prostate | prostate + sans variation familiale'], ['Pancréas', 'si Pancréas | pancreas + sans variation familiale'], ['Autre', 'Autre panel']],
   t: { last: 'nom', first: 'prénom', born: 'date_naissance', f: 'si femme', m: 'si homme', name: 'prescripteur', licence: 'prescripteur RPPS', unit: 'prescripteur service', date: 'date_courte', history: 'pathologies | aucune pathologie notée',
-    index: 'si Cas index | sans variation familiale', relative: 'si Apparenté | variation familiale', gene: 'gène | ', variant: 'variation | ', carrier: 'porteur | ', before: 'réponse souhaitée le | ' } };
+    index: 'si Cas index | sans variation familiale', relative: 'si Apparenté | variation familiale', gene: 'gène familial | ', variant: 'variation connue | ', carrier: 'porteur | ', before: 'réponse souhaitée le | ' } };
 const EN = { title: 'Request for a genetic test', example: 'Example form of GeneTree, to adapt. It belongs to no laboratory.', patient: 'Patient', prescriber: 'Prescriber',
   last: 'Last name:', first: 'First name:', born: 'Date of birth:', sex: 'Sex:', f: 'F', m: 'M', name: 'Name:', licence: 'Licence:', unit: 'Department:', date: 'Date:', sample: 'Sample',
   blood: 'EDTA blood', saliva: 'Saliva', dna: 'Extracted DNA', history: 'Personal history', test: 'Test requested', index: 'Index case: panel', relative: 'Relative: known familial variant',
   gene: 'Gene:', variant: 'Variant:', carrier: 'Found in:', urgent: 'Urgent', urgentYes: 'Urgent', yes: 'Yes', before: 'Answer needed by:', sign: 'Signature of the prescriber',
-  panels: [['Breast', 'if Breast | breast'], ['Ovary', 'if Ovary | ovar'], ['Colon, rectum', 'if Colon, rectum | colon, rectum, colorectal'], ['Prostate', 'if Prostate | prostat'], ['Pancreas', 'if Pancreas | pancrea'], ['Other', 'Other panel']],
+  panels: [['Breast', 'if Breast | breast + no familial variant'], ['Ovary', 'if Ovary | ovar + no familial variant'], ['Colon, rectum', 'if Colon, rectum | colon + no familial variant, rectum + no familial variant, colorectal + no familial variant'], ['Prostate', 'if Prostate | prostat + no familial variant'], ['Pancreas', 'if Pancreas | pancrea + no familial variant'], ['Other', 'Other panel']],
   t: { last: 'last_name', first: 'first_name', born: 'date_of_birth', f: 'if woman', m: 'if man', name: 'prescriber', licence: 'prescriber licence', unit: 'prescriber department', date: 'short_date', history: 'conditions | no condition recorded',
-    index: 'if Index case | no familial variant', relative: 'if Relative | familial variant', gene: 'gene | ', variant: 'variant | ', carrier: 'carrier | ', before: 'answer needed by | ' } };
+    index: 'if Index case | no familial variant', relative: 'if Relative | familial variant', gene: 'familial_gene | ', variant: 'known_variant | ', carrier: 'carrier | ', before: 'answer needed by | ' } };
 
 (async () => {
   const out = (name) => path.join(root, 'data', 'report-templates', name), here = (name) => path.join(__dirname, name);
@@ -78,6 +78,7 @@ const EN = { title: 'Request for a genetic test', example: 'Example form of Gene
     p.field('remarque', 40, 540, 300, 50, true, 0);
     p.field('code', 40, 510, 60).setMaxLength(4);
     p.f.createCheckBox('si BRCA | BRCA1, BRCA2').addToPage(p.page, { x: 40, y: 480, width: 10, height: 10 });
+    p.field('_heure', 200, 510, 60).setText('8 h'); p.f.createCheckBox('_Autre').addToPage(p.page, { x: 120, y: 480, width: 10, height: 10 });
     p.f.createCheckBox('Consentement joint').addToPage(p.page, { x: 80, y: 480, width: 10, height: 10 });
     const radio = p.f.createRadioGroup('transport'); radio.addOptionToPage('A', p.page, { x: 40, y: 450, width: 10, height: 10 }); radio.select('A');
   });

@@ -6,6 +6,7 @@
 //   a box to tick   si Sein | sein          ticked beforehand as a passage of the Word templates (js/report.js, WHEN)
 //                   Sang EDTA               any other name: a box, not ticked
 //   a list          a tag; its value is chosen when it is one of the options
+// "_" at the start of a name: a field that GeneTree leaves as it is, to fill in by the user in the PDF.
 // "#2" at the end of a name is left out: two fields for one tag, for the software that wants different names.
 // The words already in a field are its default text. Signatures, buttons and radio buttons are left as they are.
 //
@@ -53,7 +54,7 @@
     var fields = doc.getForm().getFields().map(function (field) {
       var kind = field instanceof L.PDFTextField ? 'text' : field instanceof L.PDFDropdown ? 'list' : field instanceof L.PDFCheckBox ? 'box' : '';
       var tag = field.getName().replace(/#\d+\s*$/, '').replace(/^\s*\{\{|\}\}\s*$/g, '').trim(), w = field.acroField.getWidgets()[0];
-      if (!kind || !tag || !w) return null;
+      if (!kind || !tag || !w || tag.charAt(0) === '_') return null;
       if (kind === 'text' && tag.indexOf('|') < 0) {
         var written = '';
         try { written = field.getText() || ''; } catch (e) {}

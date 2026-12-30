@@ -51,7 +51,7 @@ Beta. The text is read in the browser, by rules, without any model or server, in
 - **Pregnancies**: ongoing ("P" in the symbol), miscarriage, termination, stillbirth and ectopic pregnancy, with their term. *End of the pregnancy* turns an ongoing pregnancy into a birth or a loss in one click.
 - **Consultand and carriers**: the index case has an arrow on the left, the consultand on the right; a carrier has a dot in the symbol, an obligate carrier a ring. The copy number, the gender identity and the role in assisted reproduction are written around the symbol.
 - **Adoption and twins**: brackets for an adopted person, with an arrow for one adopted out; *Twins* makes a brother or a sister already in the family a monozygotic or dizygotic twin.
-- **Genetic tests**: any gene, targeted or whole gene, positive, negative, VUS or pending (the default), with the variant, its ACMG class, the technique, the year and the number of repeats; and the analyses that are not of one gene (microarray, exome…). See [Genetic tests of the family](#genetic-tests-of-the-family). *Cancer panel, Nancy*, once negative, counts for eight genes in the CanRisk file.
+- **Genetic tests**: any gene, targeted or whole gene, positive, negative, VUS or pending (the default), with the variant, its ACMG class, the technique, the year and the number of repeats; and the analyses that are not of one gene (microarray, exome…). See [Genetic tests of the family](#genetic-tests-of-the-family). *Cancer panel, Nancy*, once negative, counts for nine genes in the CanRisk file.
 - **Merge with…** makes one person of two entries: you choose who is kept and which value to keep when they differ. A merge that makes no sense (a man and a woman, an ancestor, the other parent of a child) is refused, with the reason.
 - **Deleting**: with the person go their descendants. The index case and their ancestors cannot be deleted.
 
@@ -81,7 +81,7 @@ A *Tests* button appears above the drawing as soon as someone has a test, with t
 - **A relative tested** for the variants found in the family: each one is offered in the record with *Present*, *Absent* and *Pending*, one click each. The same is done for anyone from the list of the family. The test is targeted, with this variant and its class.
 - **Several variants**, of one gene or of several: each has its own line and its own answer. For one gene, the variant that the person carries is the one written in the CanRisk and BOADICEA files; while the answer for one of them is awaited, a negative one is not written.
 - **A panel, an exome or a genome** finds something or not ("RAS" in French). A variant written there with its gene is put with this gene. For the families saved before, a button in the list does it.
-- **The cancer panel of Nancy**, marked "Nothing found", is written as a negative search of BRCA1, BRCA2, PALB2, CHEK2, ATM, RAD51C, RAD51D and BRIP1 (`NANCY_GENES`, `js/gene-tests.js`) in the CanRisk and BOADICEA files. The record says so, and the *Genes* tab shows it. The drawing and the clinical history name the panel only. A test written for one of these genes comes first.
+- **The cancer panel of Nancy**, marked "Nothing found", is written as a negative search of BRCA1, BRCA2, PALB2, CHEK2, ATM, RAD51C, RAD51D, BRIP1 and BARD1 (`NANCY_GENES`, `js/gene-tests.js`) in the CanRisk and BOADICEA files. The record says so, and the *Genes* tab shows it. The drawing and the clinical history name the panel only. A test written for one of these genes comes first.
 - **On the drawing**: "BRCA1+", "PALB2 VUS", "ATM en cours", "HTT+ 17/42". The name of the variant is in the clinical history.
 - **CanRisk and BOADICEA**: these files have no code for a VUS, and CanRisk reads a negative test as the absence of a potentially pathogenic VUS ([Easton et al., 2026](https://doi.org/10.21203/rs.3.rs-10342247/v1)). A VUS, and the negative targeted search of a VUS, are written as not tested, and a message says so.
 - **Phenopacket**: the variants found, with their ACMG class. Their contribution to the disease is left unknown, and the disease of this interpretation is the general term "Disease or Disorder".
@@ -118,7 +118,9 @@ The section before the report fills in test requests and consent forms, as PDF f
 | Text | `last_name`, `date_of_birth`, `conditions \| none known` | A fact of the pedigree, or the default text |
 | Text | `prescriber licence` | A box to fill in once: a name that starts with `prescriber` (`prescripteur`) is kept on this computer for all the families |
 | Check box | `if Breast \| breast` | Ticked beforehand when the pedigree holds what follows the bar, to be checked |
+| Check box | `if Breast \| breast + no familial variant` | Ticked beforehand when both hold |
 | Check box | `EDTA blood` | Any other name: a box for the user to tick |
+| Any | `_time` | Starts with `_`: left as it is, to fill in in the PDF |
 
 - A text that does not fit is written smaller, down to 6 points. Below that it is not written, and the page says so: it is never cut.
 - The PDF made can still be corrected in a PDF reader. Signature fields, buttons and radio buttons are left as they are.
