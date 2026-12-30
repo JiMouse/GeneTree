@@ -541,6 +541,35 @@ $(document).ready(function() {
             return { text: u.text + (reasons[u.reason] ? ' (' + reasons[u.reason] + ')' : ''), places: u.places };
         }), ' ; ');
     }
+    function freeTextQuoted(words) { return load_lang === 'fr' ? '« ' + words + ' »' : '"' + words + '"'; }
+    // The words of the text that nothing above quotes (js/free-text-check.js), a few words around them
+    function freeTextUnread($out, unread) {
+        if (!unread.length) return;
+        freeTextJoin($('<div>').addClass('freeTextUnread').css({'color': 'var(--text-warning)', 'padding-top': '3px'}).text(lang.freeTextUnread).appendTo($out),
+            unread.map(function (u) { return { text: freeTextQuoted(u.text), places: u.places }; }), ' ; ');
+    }
+    // The children given to the index case, with the sentence they were read in, and a box to tick before they are added:
+    // a child of a relative, or the index case, read as his or her child is the most common mistake of person.
+    var freeTextConfirmed = null;       // the text whose children were confirmed: kept when the preview is shown again with the HPO signs
+    function freeTextToConfirm(plan) {
+        return freeTextConfirmed !== $('#freeText').val() && GeneTreeTextCheck.children($('#freeText').val(), plan).length > 0;
+    }
+    function freeTextChildren($out, plan) {
+        var text = $('#freeText').val(), children = GeneTreeTextCheck.children(text, plan);
+        if (!children.length) return;
+        var $box = $('<div>').addClass('freeTextChildren').append($('<strong>').text(lang.freeTextChildren)).appendTo($out), $list = $('<ul>').appendTo($box);
+        children.forEach(function (c) {
+            var $li = $('<div>').appendTo($('<li>').appendTo($list));
+            $li.append($('<span>').css('font-weight', 'bold').text(c.names.map(function (n) { return n.text; }).join(', ')));
+            if (c.text) $li.append(document.createTextNode(load_lang === 'fr' ? ' : ' : ': ')).append(freeTextSource(freeTextQuoted(c.text), c.places));
+        });
+        var $tick = $('<input type="checkbox" id="freeTextChildrenOk">').prop('checked', freeTextConfirmed === text).change(function () {
+            freeTextConfirmed = this.checked ? $('#freeText').val() : null;
+            $box.removeClass('ft-ask');
+        });
+        $('<label>').append($tick).append(document.createTextNode(' ' + lang.freeTextChildrenOk)).appendTo($box);
+        $('<div>').css('color', 'var(--text-note)').text(lang.freeTextChildrenElse).appendTo($box);
+    }
     $( "#freeTextAnalyse" ).click(function() {
         freeTextShow(freeTextPlan());
         if (freeTextEngine() || !window.GeneTreePhenotype) return;
@@ -556,6 +585,7 @@ $(document).ready(function() {
     function freeTextShow(plan) {
         var $out = $('#freeTextResult').empty();
         $('#freeTextApply').toggle(plan.lines.length > 0);
+        freeTextChildren($out, plan);
         if (plan.lines.length) {
             $out.append($('<div>').css('font-weight', 'bold').text(lang.freeTextPreview).append($('<span>').css({'font-weight': 'normal', 'color': 'var(--text-note)'}).text(' ' + lang.freeTextSeeHint)));
             var $list = $('<ul>').css({'padding-left': '18px', 'margin': '2px 0'});
@@ -571,10 +601,20 @@ $(document).ready(function() {
             $out.append($('<div>').css('color', 'var(--text-note)').text(lang.freeTextNone));
         }
         freeTextUnhandled($out, plan.unhandled);
+        freeTextUnread($out, GeneTreeTextCheck.unread($('#freeText').val(), plan));
     }
     $( "#freeTextApply" ).click(function() {
-        $('#freeTextFileStatus').text('');
         var plan = freeTextPlan();
+        if (freeTextToConfirm(plan)) {       // nothing is added: the box to tick is shown
+            if (!$('#freeTextChildrenOk').length) freeTextShow(plan);
+            $('.freeTextChildren').addClass('ft-ask');
+            $('#freeTextResult').scrollTop(0);
+            $('#freeTextChildrenOk').focus();
+            return;
+        }
+        var unread = GeneTreeTextCheck.unread($('#freeText').val(), plan);
+        freeTextConfirmed = null;
+        $('#freeTextFileStatus').text('');
         if (plan.lines.length) {
             hot.replaceData(plan.rows);      // Ctrl+Z in the table takes the text back
             loadFromHot();
@@ -582,6 +622,7 @@ $(document).ready(function() {
         $(this).hide();
         $('#freeTextResult').empty().append($('<div>').css('color', 'var(--text-ok)').text(lang.freeTextDone));
         freeTextUnhandled($('#freeTextResult'), plan.unhandled);
+        freeTextUnread($('#freeTextResult'), unread);
     });
     // "Charger un courrier": the text of a PDF, a Word or a .txt file put in the box (js/text-file.js)
     var freeTextTicket = 0;     // changes when the box is emptied: a file still being read is then dropped
@@ -611,6 +652,7 @@ $(document).ready(function() {
         $('#freeTextFileStatus').text('');
         if ($('#freeTextDictate').attr('aria-pressed') === 'true') $('#freeTextDictate').click();   // the dictation would go on writing
         $('#freeText').val('');
+        freeTextConfirmed = null;
         $('#freeTextResult').empty();
         $('#freeTextApply').hide();
     }
@@ -626,6 +668,7 @@ $(document).ready(function() {
     $( "#freeText" ).on('keydown', function(e) {
         if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) $('#freeTextAnalyse').click();
     }).on('input', function() { // the preview no longer matches the text
+        freeTextConfirmed = null;
         $('#freeTextApply').hide();
         $('#freeTextResult').empty();
     });

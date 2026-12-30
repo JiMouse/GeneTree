@@ -5,6 +5,7 @@ const path = require('path');
 const vm = require('vm');
 const { chromium, openTool } = require('./harness');
 const { parseFamilyText, planFamilyText } = require(path.join(__dirname, '../../js/text-family.js'));
+const { unread, children } = require(path.join(__dirname, '../../js/free-text-check.js'));
 const [url] = process.argv.slice(2);
 const expect = (cond, msg) => { if (!cond) throw new Error(msg); };
 
@@ -1220,6 +1221,52 @@ unit('"dMMR": in the comment, once when the text is applied twice', () => {
   expect(row(a, 'Père').comment === 'dMMR' && !row(a, 'Père').tumours && row(b, 'Père').comment === 'dMMR', JSON.stringify([row(a, 'Père'), row(b, 'Père')]));
 });
 
+// ---- the two checks of the preview (js/free-text-check.js): the words nothing quotes, the children of the index case
+const left = (text, expected, l) => unit('not used: ' + short(text), () => {
+  const p = plan(text, l), u = unread(text, p), got = u.map(x => x.places.map(q => text.slice(q[0], q[1])).join('+')).join(' / ');
+  expect(got === expected, '\n       got      ' + got + '\n       expected ' + expected + '\n       ' + summary(p));
+});
+left('Sa mère a eu un cancer du sein à 48 ans. Âgée de 70 ans.', '70 ans');
+left('Son oncle maternel a eu un cancer du côlon. Né en 1950.', '1950');
+left('Her brother and sister are well.', 'brother+sister', eng);
+left('Sa tante maternelle a eu un cancer du sein. Porteuse BRCA2.', 'BRCA2');
+left('Les enfants de sa sœur décédée ont 20 et 22 ans.', 'enfants');
+// nothing to say: all read, denied, a duration, an age that repeats the date of birth, "son" of "son père", the parents
+left('Sa mère a eu un cancer du sein à 48 ans. Son père va bien.', '');
+left('Pas de cancer dans la famille, ni de diabète.', '');
+left('Madame DUPONT Marie, née le 21/11/1960 (65 ans), suivie depuis 3 ans.', '');
+left('Un frère de 40 ans, une sœur de 38 ans.', '');
+left('Elle est adressée pour une prédisposition au cancer du sein.', '');
+// a passage already listed as "not added" is not listed again, even put together from words apart
+left('Polykystose rénale chez la mère, le frère, un cousin et ses trois enfants.', '');
+left('Une cousine a eu un cancer du sein à 40 ans.', '');
+unit('not used: a few words around, in the sentence; two words of one sentence are one item', () => {
+  const t = 'Sa mère a eu un cancer du sein à 48 ans. Âgée de 70 ans. Rien d\'autre.', u = unread(t, plan(t));
+  expect(u.length === 1 && u[0].text === 'Âgée de 70 ans.', JSON.stringify(u));
+  const e = 'Her brother and sister are well.', v = unread(e, plan(e, eng));
+  expect(v.length === 1 && v[0].text === 'Her brother and sister are well.' && v[0].places.length === 2, JSON.stringify(v));
+});
+unit('not used: accents, "œ" and "’" keep the places of the text', () => {
+  const t = 'L’œuf, le cœur, l’été. Sa sœur a été opérée d’un œil. Née en 1950.';
+  for (const x of unread(t, plan(t))) for (const q of x.places) expect(/^(?:1950|sœur)$/.test(t.slice(q[0], q[1])), JSON.stringify(x));
+});
+const kids = (text, expected, l, rows) => unit('children to confirm: ' + short(text), () => {
+  const got = children(text, plan(text, l, rows)).map(c => c.names.map(n => n.text).join('+') + ' < ' + c.text).join(' / ');
+  expect(got === expected, '\n       got      ' + got + '\n       expected ' + expected);
+});
+kids('Sa mère va bien. Elle a 2 filles et un fils. Son frère a un fils.', 'Fille+Fille2+Fils < Elle a 2 filles et un fils.');
+kids('Mme X. a consulté. Mariée, une fille de 12 ans.', 'Fille < Mariée, une fille de 12 ans.');
+kids('Sa fille va bien, son fils est épileptique.', 'Fille < Sa fille va bien, son fils est épileptique.');
+kids('Enfants :\n- un fils de 12 ans\n- une fille de 9 ans', 'Fils < - un fils de 12 ans / Fille < - une fille de 9 ans');
+kids('She has two sons.', 'Son+Son2 < She has two sons.', eng);
+// not asked: a nephew, a brother, a pregnancy or a loss; a child already in the table
+kids('Sa sœur a deux fils. Il a un frère.', '');
+kids('Elle a fait 2 fausses couches. Elle est enceinte de 14 SA.', '');
+unit('children to confirm: not asked again for a child already in the table', () => {
+  const t = 'Sa fille, 12 ans, a un asthme.', a = plan(t);
+  expect(children(t, a).length === 1 && children(t, plan(t, fr, a.rows)).length === 0, JSON.stringify(children(t, plan(t, fr, a.rows))));
+});
+
 // the corpus of invented histories (free-text-corpus/, plan in PLAN.md): every text read as a clinician expects
 unit('free-text corpus: every text read as expected (free-text-corpus/run.js)', () => {
   const bad = require('./free-text-corpus/run.js').all().filter(c => !c.result.pass).map(c => c.name);
@@ -1308,7 +1355,7 @@ test('the telegraphic history pasted in: 34 people drawn, great-grandparents inc
 test('twins in the text: Option column, drawn as twins', 'fr', async (page) => {
   await page.evaluate(() => $('#nuclear').click()); await page.waitForTimeout(400);
   await page.fill('#freeText', 'Elle a une sœur jumelle. Elle a deux fils, de vrais jumeaux.');
-  await page.click('#freeTextAnalyse'); await page.click('#freeTextApply'); await page.waitForTimeout(700);
+  await page.click('#freeTextAnalyse'); await page.check('#freeTextChildrenOk'); await page.click('#freeTextApply'); await page.waitForTimeout(700);
   const d = await data(page);
   expect(d[0].Option === 'JumDZ' && d.find(r => r.Name === 'Sœur').Option === 'JumDZ' && d.filter(r => r.Option === 'JumMZ').length === 2, JSON.stringify(d.map(r => [r.Name, r.Option])));
   const ped = await page.evaluate(() => window.__ped[window.__ped.length - 1]);
@@ -1365,6 +1412,55 @@ test('a click on a detail or a name of the preview selects its words in the text
   expect(await page.isVisible('#freeTextApply') && await page.$$eval('#freeTextResult li', l => l.length) > 1, 'the preview is gone');
   await page.click('#freeTextApply');
   expect(await page.inputValue('#freeText') === text, 'the text has changed');
+});
+
+test('children of the index case: nothing added before the box is ticked; the sentence can be found in the text', 'fr', async (page) => {
+  await page.evaluate(() => $('#nuclear').click()); await page.waitForTimeout(400);
+  const before = JSON.stringify(await data(page)), text = 'Sa mère va bien. Elle a deux filles de 12 et 9 ans.';
+  await page.fill('#freeText', text); await page.click('#freeTextAnalyse');
+  const asked = await page.textContent('.freeTextChildren');
+  expect(/Enfants du cas index, à confirmer/.test(asked) && /Fille, Fille2 : « Elle a deux filles de 12 et 9 ans\. »/.test(asked), asked);
+  await page.click('#freeTextApply'); await page.waitForTimeout(300);
+  expect(JSON.stringify(await data(page)) === before, 'added without the confirmation');
+  expect(await page.isVisible('.freeTextChildren.ft-ask') && await page.evaluate(() => document.activeElement.id === 'freeTextChildrenOk'), 'the box is not pointed out');
+  await page.click('.freeTextChildren .ft-source');
+  expect(await page.evaluate(() => { const b = document.getElementById('freeText'); return b.value.slice(b.selectionStart, b.selectionEnd); }) === 'Elle a deux filles de 12 et 9 ans.', 'sentence not selected');
+  await page.check('#freeTextChildrenOk'); await page.click('#freeTextApply'); await page.waitForTimeout(500);
+  expect((await data(page)).filter(r => /^Fille/.test(r.Name)).length === 2, JSON.stringify((await data(page)).map(r => r.Name)));
+});
+
+test('children of the index case: the text corrected or emptied, the confirmation is asked again; none without a child', 'fr', async (page) => {
+  await page.evaluate(() => $('#nuclear').click()); await page.waitForTimeout(400);
+  await page.fill('#freeText', 'Elle a un fils.'); await page.click('#freeTextAnalyse'); await page.check('#freeTextChildrenOk');
+  // the preview shown again for the same text (as when the HPO catalogue comes): still ticked
+  await page.click('#freeTextAnalyse');
+  expect(await page.isChecked('#freeTextChildrenOk'), 'tick lost for the same text');
+  await page.type('#freeText', ' Elle a une fille.'); await page.click('#freeTextAnalyse');
+  expect(!(await page.isChecked('#freeTextChildrenOk')), 'still ticked for another text');
+  await page.fill('#freeText', 'Le fils de sa sœur a un diabète.'); await page.click('#freeTextAnalyse');
+  expect(!(await page.$('.freeTextChildren')), 'asked for a nephew');
+  await page.click('#freeTextApply'); await page.waitForTimeout(400);
+  expect((await data(page)).some(r => /^Neveu/.test(r.Name)), 'nephew not added');
+});
+
+test('words of the text not used: in the preview, and still there once added; a click selects them', 'fr', async (page) => {
+  await page.evaluate(() => $('#nuclear').click()); await page.waitForTimeout(400);
+  await page.fill('#freeText', 'Sa mère a eu un cancer du sein à 48 ans. Âgée de 70 ans.'); await page.click('#freeTextAnalyse');
+  const said = await page.textContent('.freeTextUnread');
+  expect(said === 'Mots du texte non repris, à vérifier : « Âgée de 70 ans. »', said);
+  await page.click('.freeTextUnread .ft-source');
+  expect(await page.evaluate(() => { const b = document.getElementById('freeText'); return b.value.slice(b.selectionStart, b.selectionEnd); }) === '70 ans', 'words not selected');
+  await page.click('#freeTextApply'); await page.waitForTimeout(400);
+  expect(/Ajouté à l'arbre/.test(await page.textContent('#freeTextResult')) && await page.isVisible('.freeTextUnread'), await page.textContent('#freeTextResult'));
+  await page.fill('#freeText', 'Son père a eu un cancer du côlon à 50 ans.'); await page.click('#freeTextAnalyse');
+  expect(!(await page.$('.freeTextUnread')), 'said with nothing left');
+});
+
+test('English page: children to confirm and words not used', 'eng', async (page) => {
+  await page.evaluate(() => $('#nuclear').click()); await page.waitForTimeout(400);
+  await page.fill('#freeText', 'She has two sons. Her brother and sister are well.'); await page.click('#freeTextAnalyse');
+  const said = await page.textContent('#freeTextResult');
+  expect(/Children of the index case, to confirm:Son, Son2: "She has two sons\."/.test(said) && /Words of the text not used, to check: "Her brother and sister are well\."/.test(said) && !/undefined/.test(said), said);
 });
 
 test('nothing recognised: a hint, no button', 'fr', async (page) => {

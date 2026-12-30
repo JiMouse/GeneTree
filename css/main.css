@@ -474,6 +474,11 @@ body.gt-view-draw .gt-pop-buttons { display: inline; }
 /* what the preview of the free text says: a click selects the words it was read from (js/main_front.js) */
 .ft-source { display: inline; padding: 0; border: 0; border-bottom: 1px dotted var(--line-dotted); background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .ft-source:hover, .ft-source.ft-seen { background: var(--bg-source); }
+/* the children given to the index case, to confirm before they are added */
+.freeTextChildren { border-left: 3px solid var(--text-warning); padding: 2px 0 2px 8px; margin-bottom: 6px; }
+.freeTextChildren ul { padding-left: 18px; margin: 2px 0; }
+.freeTextChildren label { font-weight: normal; margin: 2px 0 0; cursor: pointer; }
+.freeTextChildren.ft-ask label { color: var(--text-error); font-weight: bold; }
 #freeText::selection { background: var(--bg-source-selected); color: var(--text-source-selected); }
 /* (the report is in the window of the clinical history, unless it is unticked) */
 body.gt-view-draw .gt-pop #freeTextBlock, body.gt-view-draw .gt-pop #storyBlock,

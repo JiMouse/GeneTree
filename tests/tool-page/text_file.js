@@ -101,6 +101,7 @@ async function loaded(page, sel = '#freeTextFileStatus') {
 async function put(page, name) { await page.setInputFiles('#freeTextFileInput', [].concat(name).map(n => typeof n === 'string' ? at(n) : n)[0]); return loaded(page); }
 const family = async (page) => {
   await page.click('#freeTextAnalyse'); await page.waitForFunction(() => !document.querySelector('.freeTextHpoWait'), null, { timeout: 30000 });
+  if (await page.$('#freeTextChildrenOk')) await page.check('#freeTextChildrenOk');
   await page.click('#freeTextApply'); await page.waitForTimeout(500);
   return page.evaluate(() => hot.getSourceData().map(r => [r.Sex, r.Age, r.Deceased, r.Disease1, r.Age1].map(v => v == null ? '' : v).join(' ')).sort().join('\n'));
 };

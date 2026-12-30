@@ -64,7 +64,7 @@ node tests/tool-page/bugs.js http://localhost:8000/GeneTree/tool.html
 
 | Suite | What it checks |
 |---|---|
-| `free_text.js` | `js/text-family.js`, sentence by sentence, then the section of the tool |
+| `free_text.js` | `js/text-family.js`, sentence by sentence, `js/free-text-check.js`, then the section of the tool |
 | `free_text_places.js` ● | Where each detail was read in the text |
 | `free_text_hpo.js` ○ | HPO signs of the family text given to the right person |
 | `text_file.js` ○ | PDF, Word and .txt letters (`fixtures/letters/`, made by `make.py`) |
