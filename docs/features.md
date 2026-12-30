@@ -109,6 +109,23 @@ A *Tests* button appears above the drawing as soon as someone has a test, with t
 - The cause of a death is written only when the free text gives it, or when the disease was found at the age of death.
 - **Corrected by hand**, the text is left as it is. A message says when the family has changed since; *Rebuild text* writes it again.
 
+## Prescription
+
+The section before the report fills in test requests and consent forms, as PDF forms. The page of the hospital is not changed: fields are put over it once, with Acrobat Pro or LibreOffice, and the name of each field is a tag, with or without braces.
+
+| Field | Name | Result |
+|---|---|---|
+| Text | `last_name`, `date_of_birth`, `conditions \| none known` | A fact of the pedigree, or the default text |
+| Text | `prescriber licence` | A box to fill in once: a name that starts with `prescriber` (`prescripteur`) is kept on this computer for all the families |
+| Check box | `if Breast \| breast` | Ticked beforehand when the pedigree holds what follows the bar, to be checked |
+| Check box | `EDTA blood` | Any other name: a box for the user to tick |
+
+- A text that does not fit is written smaller, down to 6 points. Below that it is not written, and the page says so: it is never cut.
+- The PDF made can still be corrected in a PDF reader. Signature fields, buttons and radio buttons are left as they are.
+- The letters are those of Western Europe. Others lose their accent (ş becomes s), and the page says which fields to check.
+- A name of a field has no full stop. A PDF with a password is refused.
+- Each section has its own list of templates, Word or PDF. The gene, the variant, the prescriber and the boxes typed in one serve the other.
+
 ## Consultation report
 
 GeneTree gives the facts, your Word template (.docx or .dotx) gives the words. The report is made in the browser. Tags go between double braces:

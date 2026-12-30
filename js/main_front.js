@@ -1497,7 +1497,7 @@ $(document).ready(function() {
         tableTreeSync = (function () {
             var TABLE_DELAY = 300, TREE_DELAY = 100;
             var READS_FAMILY = '.exportJson, [id^="export"], #boadicea_download, #save_canrisk, #save_canrisk_fromHot, #png_download, ' +
-                '#svg_download, #print, #folderSave, #reportCreate, #copyToClip, #icdCodes';
+                '#svg_download, #print, #folderSave, #prescCreate, #reportCreate, #copyToClip, #icdCodes';
             var tableTimer = null, treeTimer = null,
                 lastRows = null,    // the table as last drawn or as last written from the drawing
                 lastTree = null,    // the drawing as last written in the table or drawn from it

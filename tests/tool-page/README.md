@@ -87,6 +87,7 @@ node tests/tool-page/bugs.js http://localhost:8000/GeneTree/tool.html
 | `story_english.js` ●, `story_relatives.js` ● | Whole sentences in English; the relatives, in both languages |
 | `pregnancy_outcomes.js` ● | Pregnancies in the table, the drawing and the text |
 | `report.js` | Word templates (`fixtures/report/`, made by `make.py`) |
+| `report_pdf.js` | PDF forms, prescription and consent (`fixtures/report/`, made by `make-pdf.js`) |
 
 **Files**
 

@@ -211,7 +211,7 @@ test('9. Chrome: a link to the file is kept, a change made in Word is followed, 
 });
 test('10. refused with the reason, and not in the list: no tag (the "#" of before), not a .docx', { lang: 'fr' }, async (page) => {
   await page.evaluate(() => { window.showOpenFilePicker = undefined; });
-  for (const [file, why] of [[at('sans-balise.docx'), /aucune balise/], [path.join(__dirname, 'fixtures', 'letters', 'ancien.doc'), /n'est pas un modèle/], [path.join(__dirname, 'fixtures', 'letters', 'courrier.pdf'), /n'est pas un modèle/]]) {
+  for (const [file, why] of [[at('sans-balise.docx'), /aucune balise/], [path.join(__dirname, 'fixtures', 'letters', 'ancien.doc'), /n'est pas un modèle/], [path.join(__dirname, 'fixtures', 'letters', 'courrier.pdf'), /aucun champ à remplir/]]) {
     const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.click('#reportAdd')]);
     await chooser.setFiles(file);
     await page.waitForFunction(n => document.querySelector('#reportStatus').textContent.includes(n), path.basename(file));

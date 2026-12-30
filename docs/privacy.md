@@ -8,7 +8,7 @@ GeneTree is a static site: everything runs in the browser. GitHub, which hosts i
 - No third-party server is contacted: every library, model and catalogue is served from this repository.
 - GitHub receives the visitor's IP address, as any host does, never the family.
 - The current family is kept in the session storage of the browser tab, which is cleared when the tab is closed.
-- The settings (language, view, print, folder chosen, report templates) stay in the browser.
+- The settings (language, view, print, folder chosen, report templates and PDF forms, name and details of the prescriber) stay in the browser.
 - The CanRisk and BOADICEA files, which are given to a website, do not contain the names typed: each person is called by their place in the family. The name of the CanRisk file itself has the patient's name. *Write the names entered* (*View* menu) puts the names in the files.
 - The patient interface gives the patient a file to download. How it reaches the practitioner is the choice of the patient and the department.
 
@@ -16,7 +16,7 @@ GeneTree is a static site: everything runs in the browser. GitHub, which hosts i
 
 - The voice is turned into text on the computer. The audio and the text are sent nowhere. Chrome's ordinary dictation, which sends the audio to Google, is never used.
 - The first use of the Whisper model downloads about 105 MB from GeneTree's own site; the browser then keeps it.
-- Letters (PDF, Word, .txt) and report templates are read in the browser. The letters are not kept.
+- Letters (PDF, Word, .txt), report templates and PDF forms are read in the browser. The letters are not kept.
 
 ## Saving in a folder
 

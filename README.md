@@ -15,6 +15,7 @@ GeneTree is a web tool for clinical geneticists and genetic counsellors, in Fren
 - **Pedigree and table, linked**: complete the family in a spreadsheet-like table or directly on the drawing (Bennett notation, undo, printing on A4).
 - **Free text** (beta): a family history that is typed, dictated or loaded from a letter (PDF, Word, .txt) becomes a pedigree, after your check.
 - **Clinical history** written from the pedigree, in French or English, and a **consultation report** made from your own Word templates.
+- **Prescription and consent**: your hospital's PDF forms filled in from the pedigree, once their fields have the names of the tags.
 - **Cancer genetics, HPO and Orphanet terms, neurodevelopment, genetic tests, measurements** for each person.
 - **Files**: reads and writes CanRisk, BOADICEA, HL7 FHIR R4, GEDCOM and pedigree-mcp JSON; writes GA4GH Phenopacket, PED, TSV, SVG and picture.
 - **For the patient**: a questionnaire to fill in before the consultation, and an illustrated explanation of genetic tests.

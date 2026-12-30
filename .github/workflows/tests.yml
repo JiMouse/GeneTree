@@ -101,7 +101,7 @@ jobs:
             bugs)    run tool-page/bugs.js "$TOOL" ;;
             drawing) run tool-page/layout.js "$TOOL"; run tool-page/free_text.js "$TOOL"; run tool-page/move.js "$TOOL" ;;
             person)  for t in person_panel person_form person_extras disease_entry entry_and_menu phenotype gene_tests oncology panel_gaps icd10 neurodev consultand_carrier; do run tool-page/$t.js "$TOOL"; done ;;
-            files)   for t in data_safety folder_csp history merge genotree_json gedcom fhir exports_and_letter report text_file voice free_text_hpo other_language i18n guide; do run tool-page/$t.js "$TOOL"; done; run former_addresses.js "$SITE" ;;
+            files)   for t in data_safety folder_csp history merge genotree_json gedcom fhir exports_and_letter report report_pdf text_file voice free_text_hpo other_language i18n guide; do run tool-page/$t.js "$TOOL"; done; run former_addresses.js "$SITE" ;;
             display) for t in audit release one_tool grid_features drawing_mode drawing_settings drawing_texts family_edit complex_families view_settings selection_keyboard theme; do run tool-page/$t.js "$TOOL"; done; for t in biometry biometry_own biometry_prenatal; do run tool-page/$t.js "$SITE"biometrie.html; done; run theme_pages.js "$SITE" ;;
             patient) for t in bugs questionnaire live theme; do run patient-page/$t.js "$PATIENT"; done; run patient-page/genetic_test.js "$SITE"; run language/language.js "$SITE" ;;
           esac
@@ -165,7 +165,7 @@ jobs:
           run() { echo "::group::$*"; if ! node "$@"; then failed=1; echo "::error::$* failed"; fi; echo "::endgroup::"; }
           case "${{ matrix.group }}" in
             person)  for t in person_panel person_form disease_entry entry_and_menu selection_keyboard drawing_mode family_edit history merge move; do run tool-page/$t.js "$TOOL"; done ;;
-            files)   for t in free_text report exports_and_letter text_file other_language view_settings theme release guide; do run tool-page/$t.js "$TOOL"; done ;;
+            files)   for t in free_text report report_pdf exports_and_letter text_file other_language view_settings theme release guide; do run tool-page/$t.js "$TOOL"; done ;;
             patient) for t in questionnaire live theme bugs; do run patient-page/$t.js "$PATIENT"; done ;;
           esac
           exit $failed
