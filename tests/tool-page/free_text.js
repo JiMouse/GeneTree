@@ -1243,6 +1243,18 @@ same('Mère : cancer du sein 60aine. Père décédé dans la quarantaine d\'un c
 same('Sa mère a une trentaine de polypes. Son père a eu 10 à 12 polypes.', '~Mère: polypes, une trentaine de polypes / ~Père: polypes, 10 à 12 polypes');
 same('Goitre opéré à 45 ans chez la mère.', '~Mère: Goitre (45 ans)');
 same('Mère née en 1950, goitre opéré à 45 ans, maladie de Raynaud.', '~Mère: goitre (45 ans), maladie de Raynaud, né(e) en 1950');
+// D92: the disease before the relative, without "chez"
+same('K œsophage père', '~Père: K œsophage');
+same('K œsophage du père', '~Père: K œsophage');
+same('K œsophage père, K sein mère', '~Père: K œsophage / ~Mère: cancer sein');
+same('ATCD familiaux : K sein mère 50 ans, K œsophage père', '~Mère: cancer sein (50 ans) / ~Père: K œsophage');
+same('Mère K sein 50 ans, K œsophage père', '~Mère: cancer sein (50 ans) / ~Père: K œsophage');
+same('Antécédents familiaux : cancer du sein (mère à 50 ans), cancer du côlon (père à 60 ans)', '~Mère: cancer sein (50 ans) / ~Père: cancer colon (60 ans)');
+same('K sein mère DCD 60 ans, K côlon père', '~Mère: cancer sein, décédé(e) (60 ans) / ~Père: cancer colon');
+same('Cancer du sein mère cancer du côlon père', '~Mère: cancer sein / ~Père: cancer colon');
+same('K sein, mère K ovaire', '~Mère: cancer ovaire ! K sein, [orphan]');
+same('K sein sœur (2 filles), K côlon père', '+Sœur: cancer sein / +Conjoint(e) de Sœur / +Nièce / +Nièce2 / ~Père: cancer colon');
+same('1 frère décédé à 64 ans, infarctus (2 fils).', '+Frère: infarctus (64 ans), décédé(e) (64 ans) / +Conjoint(e) de Frère / +Neveu / +Neveu2');
 unit('a fourth disease, in the comment, applied twice (D4): once', () => {
   const t = 'Mère née en 1950, fibrome, diabète, asthme, psoriasis.', p = plan(t), q = plan(t, fr, p.rows);
   expect(row(q, 'Mère').comment === 'psoriasis', row(q, 'Mère').comment);
