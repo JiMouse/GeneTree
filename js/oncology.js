@@ -160,7 +160,8 @@
 		list.forEach(function (t) {
 			var name = diseaseName(t.disease), open = known(t) || !BREAST.test(t.disease);
 			name = name.charAt(0).toUpperCase() + name.slice(1) + when(t.age);
-			h += '<details class="on-tumour" data-disease="' + esc(t.disease) + '" data-age="' + esc(t.age) + '"' + (open ? ' open' : '') + '><summary>' + esc(name) + ' · ' + esc(L('on_mmr')) + '</summary><div class="on-grid">';
+			h += '<details class="on-tumour" data-disease="' + esc(t.disease) + '" data-age="' + esc(t.age) + '"' + (open ? ' open' : '') + '><summary>' + esc(name) + ' · ' + esc(L('on_mmr')) + '</summary>' +
+			     '<div class="on-mss-row"><button type="button" class="on-mss">MSS</button><span>' + esc(L('on_mss_hint')) + '</span></div><div class="on-grid">';
 			Object.keys(TESTS).forEach(function (k) {
 				h += '<label class="on-field"><span>' + esc(PROTEINS.indexOf(k) >= 0 ? k.toUpperCase() : L('on_label_' + k)) + '</span><select class="form-control input-sm" data-on="' + k + '">' +
 				     options(TESTS[k], PROTEINS.indexOf(k) >= 0 ? 'on_ihc_' : k === 'msi' ? 'on_msi_' : 'on_found_', t[k]) + '</select></label>';
@@ -170,6 +171,21 @@
 		h += '<div class="on-section">' + esc(L('on_polyps_label')) + '</div><input class="form-control input-sm" type="text" maxlength="200" data-on="polyps_note" aria-label="' + esc(L('on_polyps_label')) +
 		     '" placeholder="' + esc(L('on_polyps_hint')) + '" value="' + esc(p.polyps_note) + '">';
 		tumourBox.innerHTML = h;
+		// "MSS": the four proteins retained in one click, a second click empties them. The microsatellites are another test: not filled in
+		var proteins = function (tumour) { return PROTEINS.map(function (k) { return tumour.querySelector('[data-on="' + k + '"]'); }); };
+		var showMss = function (tumour) {
+			var on = proteins(tumour).every(function (x) { return x.value === 'kept'; });
+			tumour.querySelector('.on-mss').setAttribute('aria-pressed', String(on));
+		};
+		Array.prototype.forEach.call(tumourBox.querySelectorAll('.on-tumour'), showMss);
+		tumourBox.onclick = function (e) {
+			var b = e.target.closest ? e.target.closest('.on-mss') : null;
+			if (!b) return;
+			var tumour = b.closest('.on-tumour'), on = b.getAttribute('aria-pressed') === 'true';
+			proteins(tumour).forEach(function (x) { x.value = on ? '' : 'kept'; });
+			showMss(tumour);
+		};
+		tumourBox.onchange = function (e) { var tumour = e.target.closest('.on-tumour'); if (tumour) showMss(tumour); };
 		surgeryBox.innerHTML = '<div class="on-list">' + surgeries(p).map(surgeryRow).join('') + '</div><button type="button" class="btn btn-default btn-xs on-add">+ ' + esc(L('on_add')) + '</button>' +
 			'<div class="gt-field-msg on-msg" role="alert" style="display:none"></div>';
 		surgeryBox.onclick = function (e) {

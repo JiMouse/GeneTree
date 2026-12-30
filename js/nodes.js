@@ -285,6 +285,44 @@
 			.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/'/g, '&#39;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 	}
 
+	// ---------- the sections of the editor, folded by a click on their title ----------
+	// Kept in the browser, for everyone: with the diseases folded, what is below them is at hand for each person opened.
+	// Folded, a section says how many things are filled in it, and still shows its warnings (css/drawing.css).
+	var FOLD_KEY = 'genetree_editor_folded', foldedNow = null;		// foldedNow: also when the browser keeps nothing
+	function foldedParts() {
+		if (!foldedNow) {
+			try { foldedNow = JSON.parse(localStorage.getItem(FOLD_KEY) || '{}') || {}; } catch (e) { foldedNow = {}; }
+		}
+		return foldedNow;
+	}
+	function setFolded($title, folded) {
+		var $part = $title.next('.nm-part');
+		$part.toggleClass('nm-folded', folded);
+		$title.children('.nm-fold').attr('aria-expanded', String(!folded));
+		var n = !folded || $title.attr('data-part') === 'identity' ? 0 : $part.find('.nm-disease.nm-filled, .nm-gene, input:checkbox:checked').length +
+			$part.find('.nm-measure, .nm-twin-type, select[name], .nm-field > input[type=text][name]').filter(function () { return this.value !== ''; }).length;
+		$title.find('.nm-fold-n').text(n || '');
+	}
+	// each title becomes a button, what follows it (up to the next title) the part it shows or hides
+	function foldSections() {
+		$('#person_details .nm-section').each(function () {
+			var $title = $(this), part = $title.attr('data-part'), id = 'id_part_' + part;
+			$title.nextUntil('.nm-section').wrapAll("<div class='nm-part' id='" + id + "'></div>");
+			$title.wrapInner("<span></span>").wrapInner("<button type='button' class='nm-fold' aria-controls='" + id + "'></button>");
+			$title.children('.nm-fold').append("<b class='nm-fold-n'></b><i class='fa fa-chevron-down' aria-hidden='true'></i>").on('click', function () {
+				var parts = foldedParts();
+				if (parts[part]) delete parts[part]; else parts[part] = true;
+				try { localStorage.setItem(FOLD_KEY, JSON.stringify(parts)); } catch (e) { /* for this page only */ }
+				setFolded($title, !!parts[part]);
+			});
+			setFolded($title, !!foldedParts()[part]);
+		});
+	}
+	// a field of a folded section is asked for (floating menu, "Ajouter une pathologie"): the section opened
+	gtNodes.unfold = function(part) {
+		if (foldedParts()[part]) $('#person_details .nm-section[data-part="' + part + '"] .nm-fold').trigger('click');
+	};
+
 	// label of an attribute of the "other details" section
 	function otherLabel(k) {
 		var known = {comment: lang.ui_f_comment, civil_name: lang.ui_name, dbirth: lang.ui_dbirth, proband: 'Index'};
@@ -328,7 +366,7 @@
 		// oncology (risk factors, genes, pathology, operations; "canrisk") and NeuroDev: the two parts of the detailed form (js/indexWidgets.js),
 		// a button each
 		if (docked && window.openPersonInfoById) {
-			h += "<div id='id_info_part'><div class='nm-section nm-first'>" + esc(lang.ed_more) + "</div><div class='nm-info-tabs' id='id_info_tabs'>";
+			h += "<div id='id_info_part'><div class='nm-section nm-first' data-part='more'>" + esc(lang.ed_more) + "</div><div class='nm-info-tabs' id='id_info_tabs'>";
 			[['canrisk', 'fa-stethoscope', lang.ed_tab_canrisk, lang.ed_tab_canrisk_hint],
 			 ['neurodev', 'fa-child', lang.neurodevTab, lang.ed_tab_neurodev_hint]].forEach(function (b) {
 				h += "<button type='button' class='nm-btn nm-edit' data-info-tab='" + b[0] + "' title='" + esc(b[3]) + "'>" +
@@ -338,7 +376,7 @@
 		}
 
 		// identity
-		h += "<div class='nm-section" + (docked && window.openPersonInfoById ? "" : " nm-first") + "'>" + esc(lang.ed_identity) + "</div>";
+		h += "<div class='nm-section" + (docked && window.openPersonInfoById ? "" : " nm-first") + "' data-part='identity'>" + esc(lang.ed_identity) + "</div>";
 		// (the Id. beside the name: a line less above the diseases)
 		h += "<div class='nm-grid2 nm-name-id'><label class='nm-field'><span>" + esc(lang.ed_tree_name) + "</span>" +
 		     "<input class='nm-input' type='text' id='id_display_name' name='display_name' value='" + esc(p.display_name) + "'></label>" +
@@ -389,7 +427,7 @@
 		var exclude = ["children", "name", "parent_node", "top_level", "id", "noparents",
 			           "level", "age", "sex", "status", "display_name", "mother", "father",
 			           "yob", "mztwin", "dztwin", "famid", "civil_name", "last_name", "first_name", "dbirth", "comment", "death_cause"];
-		h += "<div class='nm-section'>" + esc(lang.ed_diseases) + "</div>";
+		h += "<div class='nm-section' data-part='diseases'>" + esc(lang.ed_diseases) + "</div>";
 		// fields without a name: neither read by personForm.read nor saved by the change of a field (see below)
 		h += "<div class='nm-dx-add'>" +
 		     "<input class='nm-input nm-dx-new' type='text' id='id_dx_new' list='id_dx_list' autocomplete='off' maxlength='80'" +
@@ -447,7 +485,7 @@
 
 		// pregnancy and adoption: chips
 		var switches = ["adopted_in", "adopted_out", "miscarriage", "stillbirth", "termination", "ectopic", "ongoing", "only_child"];
-		h += "<div class='nm-section'>" + esc(lang.ed_pregnancy) + "</div><div class='nm-chips'>";
+		h += "<div class='nm-section' data-part='pregnancy'>" + esc(lang.ed_pregnancy) + "</div><div class='nm-chips'>";
 		for(var iswitch=0; iswitch<switches.length; iswitch++){
 			var attr = switches[iswitch];
 			h += "<label class='nm-chip'><input type='checkbox' id='id_" + attr + "' name='" + attr + "' value='0'" +
@@ -457,7 +495,7 @@
 
 		// consultand (the person who consults, Bennett: an arrow on the right) and carriers (a dot; obligate: a ring).
 		// Carrier and obligate carrier: one or the other.
-		h += "<div class='nm-section'>" + esc(window.askNewProband ? lang.ed_marks_index : lang.ed_marks) + "</div><div class='nm-chips'>";
+		h += "<div class='nm-section' data-part='marks'>" + esc(window.askNewProband ? lang.ed_marks_index : lang.ed_marks) + "</div><div class='nm-chips'>";
 		// the index case: changed by making someone else the index case, never unticked
 		if (window.askNewProband) {
 			exclude.push('proband');
@@ -485,7 +523,7 @@
 		var ds = gtHistory.current(opts) || opts.dataset || [];
 		var mates = gtNodes.partnersOf(ds, p.name);
 		if (mates.length) {
-			h += "<div class='nm-section'>" + esc(lang.ed_couples) + "</div>";
+			h += "<div class='nm-section' data-part='couples'>" + esc(lang.ed_couples) + "</div>";
 			mates.forEach(function (q) {
 				var auto = family.consanguineous(ds, p.name, q.name);
 				h += "<div class='nm-couple' data-partner='" + esc(q.name) + "'><span class='nm-couple-name'>" + esc(q.display_name || q.name) + "</span>" +
@@ -501,7 +539,7 @@
 		// twins: a brother or a sister of the family made a twin, or no longer (the Option column of the table)
 		var me = family.get(ds, p.name), sibs = me && !me.no_children ? family.siblingsOf(ds, me).filter(function (q) { return !q.no_children && !q.hidden; }) : [];
 		if (sibs.length) {
-			h += "<div class='nm-section'>" + esc(lang.ed_twins) + "</div>";
+			h += "<div class='nm-section' data-part='twins'>" + esc(lang.ed_twins) + "</div>";
 			sibs.forEach(function (q) {
 				var now = ['mztwin', 'dztwin'].filter(function (k) { return family.twinOf(me, q, k); })[0] || '', who = q.display_name || q.name;
 				h += "<label class='nm-twin'><span>" + esc(who) + "</span><select class='nm-input nm-twin-type' data-sibling='" + esc(q.name) + "'" +
@@ -516,7 +554,7 @@
 
 		// height, weight and head circumference, with their standard deviations (js/biometry-core.js) on the day they
 		// were measured. hgt and wgt are those of the CanRisk tab.
-		h += "<div class='nm-section'>" + esc(lang.ed_measures) + "</div><div class='nm-grid3' id='id_measures'>";
+		h += "<div class='nm-section' data-part='measures'>" + esc(lang.ed_measures) + "</div><div class='nm-grid3' id='id_measures'>";
 		[['hgt', lang.ed_hgt, 30, 230], ['wgt', lang.ed_wgt, 0.3, 300], ['hc', lang.ed_hc, 20, 70]].forEach(function (m) {
 			h += "<label class='nm-field'><span>" + esc(m[1]) + "</span>" +
 			     "<input class='nm-input nm-measure' type='number' step='any' id='id_" + m[0] + "' name='" + m[0] + "' min='" + m[2] + "' max='" + m[3] + "' value='" + esc(p[m[0]]) + "'>" +
@@ -556,7 +594,7 @@
 			       (label ? " aria-label='" + esc(label + ' : ' + lang.gt_panel) + "'" : '') + " value='" + esc(value) + "'>";
 		}
 		h += "<datalist id='id_panel_list'>" + gtTests.panels(people).map(function (v) { return "<option value='" + esc(v) + "'></option>"; }).join('') + "</datalist>";
-		h += "<div class='nm-section'>" + esc(lang.ed_gene_tests) + "</div><div class='nm-genes'>";
+		h += "<div class='nm-section' data-part='genes'>" + esc(lang.ed_gene_tests) + "</div><div class='nm-genes'>";
 		tests.forEach(function (t) {
 			var opt = function (v, label, cur) { return "<option value='" + v + "'" + (cur === v ? " selected" : "") + ">" + esc(label) + "</option>"; };
 			var open = !!testsOpen[testId(t)], targeted = t.type === 'T', found = {yes: 'P', no: 'N', W: 'W', '-': '-'}[gtTests.foundIn(t.t)];
@@ -628,10 +666,11 @@
 			}
 	    });
 		if(other)
-			h += "<div class='nm-section'>" + esc(lang.ed_other) + "</div>" + other;
+			h += "<div class='nm-section' data-part='other'>" + esc(lang.ed_other) + "</div>" + other;
 		h += "</div>";
 
 		$('#node_properties').html(h);
+		foldSections();
 		$('#node_properties').dialog('open');
 
 		// the standard deviations shown, from what the fields say

@@ -244,7 +244,7 @@ const legend = (page) => page.evaluate(() => opts.diseases.map(d => d.type + ' '
     await ctx.close();
   });
 
-  await test('9. a disease without an age: its name alone under the symbol and in the legend of the print, no ":"; with an age, "name: age"', async () => {
+  await test('9. a disease without an age: its name alone under the symbol and in the legend of the print, no ":"; with an age, "name: age", in the legend "name à age ans"', async () => {
     const { ctx, page, errors } = await openTool(browser, url);
     await open(page, 'Père');
     await add(page, 'insuffisance rénale');
@@ -258,14 +258,14 @@ const legend = (page) => page.evaluate(() => opts.diseases.map(d => d.type + ' '
     l = await labels();
     assert.ok(l.includes('insuffisance rénale: 70') && !l.includes('insuffisance rénale'), l.join(' | '));
     // the legend of the printed page; an age missing from a file (null, spaces) as an empty one
-    const printed = await page.evaluate(() => [null, ' ', '', '70'].map(age => {
+    const printed = await page.evaluate(() => [null, ' ', '', '70', '1', '0', '56, 62', '44, ?', '2012', 'vers 50'].map(age => {
       const o = Object.assign({}, opts, { print_legend: true, name_mode: 'number', screen_names: false, dataset: JSON.parse(JSON.stringify(gtHistory.current(opts))) });
       o.dataset.find(p => p.display_name === 'Père')['insuffisance rénale_diagnosis_age'] = age;
       ptree.build(o);
-      return ptree.legends[o.targetDiv].map(x => x.diseases).filter(Boolean).join(' / ');
+      return ptree.legends[o.targetDiv].map(x => x.diseases).filter(Boolean).join(' / ').replace(/\u00a0/g, ' ');
     }));
-    const only = 'ca. colon: 61, insuffisance rénale';
-    assert.deepStrictEqual(printed, [only, only, only, only + ': 70']);
+    const only = 'ca. colon à 61 ans, insuffisance rénale';
+    assert.deepStrictEqual(printed, [only, only, only, only + ' à 70 ans', only + ' à 1 an', only + ': < 1 an', only + ' à 56 et 62 ans', only + ': 44, ?', only + ' en 2012', only + ': vers 50']);
     assert.deepStrictEqual(errors, []);
     await ctx.close();
   });

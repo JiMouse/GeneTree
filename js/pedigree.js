@@ -88,11 +88,11 @@
 		// diseases, and the comment when it is hidden from the drawing. With the names, the diseases stay
 		// under the symbols too. A comment shown on the drawing is never taken off it by the legend.
 		var legend = [];
-		var disease_text = function(d) {	// "ca. sein: 40, ca. ovaire: 49", as under the symbols
+		var disease_text = function(d) {	// "ca. sein à 40 ans, ca. ovaire à 49 ans"
 			var out = [];
 			for(var j=0; j<opts.diseases.length; j++) {
 				var t = opts.diseases[j].type;
-				if(t+'_diagnosis_age' in d.data) out.push(disease_text_of(t, d.data[t+'_diagnosis_age'], d.data[t+'_diagnosis_proof']));
+				if(t+'_diagnosis_age' in d.data) out.push(disease_text_long(t, d.data[t+'_diagnosis_age'], d.data[t+'_diagnosis_proof']));
 			}
 			return out.join(', ');
 		};
@@ -313,6 +313,16 @@
 		// found before one year: "mucoviscidose: < 1 an", as the age under the symbol
 		var La = (typeof lang !== 'undefined' && lang) || {};
 		return disease_label(type) + (a === '' ? '' : ': ' + (a === '0' ? '< 1 ' + (La.age_unit_one || 'an') : a)) + (proof === 'doc' ? '*' : '');
+	}
+	// the same in the legend of the print, where there is room for words: "ca. sein à 40 ans", "mélanome à 56 et 62 ans",
+	// "ca. colon en 2012"; an age in words or with a "?" ("44, ?") as under the symbol
+	function disease_text_long(type, age, proof) {
+		var La = (typeof lang !== 'undefined' && lang) || {}, ages = String(age === undefined || age === null ? '' : age).split(',').map(function(a) { return a.trim(); });
+		var all = function(re) { return ages.every(function(a) { return re.test(a); }); };
+		var say = all(/^(?:[1-9]\d?|1[0-4]\d)$/) ? (ages.length === 1 && ages[0] === '1' ? La.legend_at_one : La.legend_at) : all(/^\d{4}$/) ? La.legend_in : null;
+		if(!say) return disease_text_of(type, age, proof);
+		var list = ages.length < 2 ? ages[0] : ages.slice(0, -1).join(', ') + ' ' + La.on_and + ' ' + ages[ages.length-1];
+		return disease_label(type) + ' ' + say.replace('{n}', list) + (proof === 'doc' ? '*' : '');
 	}
 	// the fill of a disease: its colour, or the pattern drawn for it ("Motifs")
 	function fill_of(colour) {
@@ -1265,10 +1275,10 @@
 		}));
 	}
 
-	// Legend at the foot of the printed page: 4 columns. Its text is
-	// as large as the page allows, 12 pt for most families, smaller for a large one (over about 30 people).
+	// Legend at the foot of the printed page: 4 columns. Its text is in 9 pt, as the legend of the diseases and
+	// close to the texts of the drawing, which gets the rest of the page; 8 pt when the legend is very long.
 	// sizes: [text (pt), height (mm) the legend may take at that size], the last one whatever its height
-	ptree.LEGEND = {columns: 4, gap_mm: 5, margin_mm: 4, sizes: [[12, 62], [11, 62], [10, 70], [9, 80], [8, Infinity]]};
+	ptree.LEGEND = {columns: 4, gap_mm: 5, margin_mm: 4, sizes: [[9, 80], [8, Infinity]]};
 	ptree.legend_layout = function(entries) {
 		var L = ptree.LEGEND, columns = L.columns, layout;
 		for(var i=0; i<L.sizes.length; i++) {

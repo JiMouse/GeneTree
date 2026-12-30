@@ -134,6 +134,23 @@ async function test(name, fn) {
     await ctx.close();
   });
 
+  await test('5b. "MSS": the four proteins of this cancer retained in one click, emptied by a second; the microsatellites left alone', async () => {
+    const { ctx, page, errors } = await open();
+    await form(page, '2', 'bc_pathology');
+    const t = '.on-tumour[data-age="45"] ', b = t + '.on-mss', pressed = () => page.getAttribute(b, 'aria-pressed');
+    const values = () => page.$$eval(t + 'select', l => l.map(x => x.value).join());
+    await page.selectOption(t + '[data-on="mlh1"]', 'lost');
+    await page.click(b); assert.deepStrictEqual([await values(), await pressed()], ['kept,kept,kept,kept,,,', 'true']);
+    await page.selectOption(t + '[data-on="pms2"]', 'lost'); assert.strictEqual(await pressed(), 'false');
+    await page.click(b); await page.click(b); assert.deepStrictEqual([await values(), await pressed()], [',,,,,,', 'false']);
+    await page.click(b); await save(page);
+    assert.deepStrictEqual((await row(page, '2')).tumours, [{ disease: 'cancer_colon', age: '45', mlh1: 'kept', msh2: 'kept', msh6: 'kept', pms2: 'kept' }]);
+    assert.match(await story(page), /cancer du côlon à 45 ans\) : quatre protéines MMR conservées\./);
+    await form(page, '2', 'bc_pathology'); assert.strictEqual(await pressed(), 'true', 'opened again');
+    assert.deepStrictEqual(errors, []);
+    await ctx.close();
+  });
+
   await test('6. an aunt of whom only an operation is known is told; the box opened and saved changes nothing; the CanRisk file', async () => {
     const { ctx, page, errors } = await open(d => { d[5].surgeries = [{ type: 'mastectomy', side: 'B', age: '50', aim: 'risk' }]; d[0].surgeries = [{ type: 'salpingectomy', side: 'B', age: '39' }, { type: 'mastectomy', side: 'R' }, { type: 'mastectomy', side: 'L' }]; d[0].mast2 = 'Y'; });
     assert.match(await story(page), /mastectomie bilatérale à 50 ans \(réduction de risque\)/);

@@ -314,7 +314,7 @@
 			entries.forEach(function(e) {
 				var item = $('<div class="print-legend-item"></div>');
 				item.append($('<b></b>').text(e.key));
-				// "IV-5 Index — ca. sein: 40 — comment", "Jeanne Martin — ca. sein: 40"; a number alone: "IV-5 : ca. sein: 40"
+				// "IV-5 Index — ca. sein à 40 ans — comment", "Jeanne Martin — ca. sein à 40 ans"; a number alone: "IV-5 : ca. sein à 40 ans"
 				var text = (e.name ? ' ' + e.name : ''), sep = (e.name || !e.numbered ? ' — ' : ' : ');
 				[e.diseases, e.comment].forEach(function(t) { if(t) { text += sep + t; sep = ' — '; } });
 				item.append(document.createTextNode(text));

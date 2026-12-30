@@ -191,6 +191,38 @@ const url = process.argv[2] || 'http://localhost:8000/GeneTree/tool.html';
       }
     });
 
+  await test('13. a section folded by its title: for every person, after a reload, by the keyboard too; what is filled in it counted and kept, a warning still in view', 'fr', async page => {
+    await page.evaluate(() => { const r = hot.getSourceData().map(x => Object.assign({}, x)); Object.assign(r[2], { Disease1: 'cancer_sein', Age1: '48', Disease2: 'cancer_colon', Age2: '', Age: '60', Yob: '1966', comment: 'à revoir', hgt: '165' }); hot.loadData(r); tableTreeSync.toTree(); });
+    await page.waitForTimeout(500); await click(page, '3');
+    const title = part => `#person_details .nm-section[data-part="${part}"] .nm-fold`;
+    const state = async part => [await page.getAttribute(title(part), 'aria-expanded'), await page.isVisible(`#id_part_${part} > :not(.nm-warn)`), await page.textContent(title(part) + ' .nm-fold-n')];
+    const parts = await page.$$eval('#person_details .nm-section', l => l.map(e => e.getAttribute('data-part')));
+    for (const p of parts) assert.deepStrictEqual(await state(p), ['true', true, ''], p);
+    // an age typed, then the title clicked at once: saved, folded
+    await page.fill('#id_cancer_sein_diagnosis_age_0', '47'); await page.click(title('diseases')); await page.waitForTimeout(500);
+    assert.deepStrictEqual(await state('diseases'), ['false', false, '2']); assert.strictEqual(String((await row(page, '3')).Age1), '47');
+    // everything folded, then a change in one section: nothing else touched
+    for (const p of parts.filter(p => p !== 'diseases' && p !== 'marks')) await page.click(title(p));
+    assert.deepStrictEqual([await state('measures'), await state('identity')], [['false', false, '1'], ['false', false, '']]);
+    const was = await row(page, '3');
+    await page.click('#id_part_marks .nm-chip:has(#id_consultand)'); await page.waitForTimeout(500);
+    const now = await row(page, '3'); assert.ok(now.consultand); delete now.consultand;
+    assert.deepStrictEqual(now, was);
+    await page.click(title('identity')); await page.fill('#id_age', '40'); await page.press('#id_age', 'Tab'); await page.waitForTimeout(500);
+    assert.ok(await page.isVisible('#id_dx_warn'), 'an age at diagnosis above the age: said'); assert.strictEqual((await state('diseases'))[1], false);
+    await click(page, '2'); assert.deepStrictEqual(await state('diseases'), ['false', false, '']);
+    await page.reload({ waitUntil: 'networkidle' }); await page.waitForTimeout(800); await click(page, '2');
+    assert.strictEqual((await state('diseases'))[0], 'false', 'after a reload');
+    await page.focus(title('diseases')); await page.keyboard.press('Enter'); assert.strictEqual((await state('diseases'))[0], 'true');
+    await page.keyboard.press('Space'); assert.strictEqual((await state('diseases'))[0], 'false');
+  });
+  await test('14. "Ajouter une pathologie" of the floating menu opens the diseases when they are folded', 'fr', async page => {
+    await click(page, '3'); await page.click('#person_details .nm-section[data-part="diseases"] .nm-fold');
+    await page.evaluate(() => gtNodes.current.open(gtNodes.current.people().find(d => d.data.name === '3'))); await page.waitForTimeout(400);
+    await page.click(`#node_menu [title="${await page.evaluate(() => lang.nm_disease)}"]`); await page.waitForTimeout(300);
+    assert.strictEqual(await page.evaluate(() => document.activeElement.id), 'id_dx_new'); assert.ok(await page.isVisible('#id_dx_new'));
+  });
+
   await browser.close();
   console.log(`\n${pass} passed, ${fail} failed`);
   process.exit(fail ? 1 : 0);
