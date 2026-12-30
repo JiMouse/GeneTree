@@ -808,6 +808,7 @@ body.gt-view-draw .gt-privacy > span, body.gt-view-draw #demoMenuText { display:
 /* one size of text for the whole section; the titles are told by their weight, the hints by their colour */
 #reportBlock .report-body { padding: 12px 20px; font-size: 14px; }
 #reportBlock .report-body code, #reportBlock .report-body .form-control { font-size: inherit; }
+#reportBlock .report-beta { margin-left: 8px; background-color: var(--solid-brown); font-size: 12px; vertical-align: middle; }
 #reportBlock h4 { margin: 20px 0 4px; font-size: inherit; font-weight: 600; color: var(--text-strong); }
 #reportBlock .report-hint { margin: 0 0 10px; color: var(--text-muted); }
 #reportBlock .report-hint .btn-link { padding: 0; }

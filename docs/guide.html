@@ -226,6 +226,7 @@
 			<tr><th scope="row"><code>{{médecin traitant}}</code></th><td>Tout autre nom devient une case à remplir avant de créer le compte rendu</td></tr>
 			<tr><th scope="row"><code>{{présentation}}</code> <code>{{famille}}</code></th><td>La première ligne de l'histoire clinique, puis le reste (fratrie, enfants, parents…)</td></tr>
 			<tr><th scope="row"><code>{{si Lynch | MLH1, MSH2}}</code> … <code>{{fin}}</code></th><td>Un passage à garder ou non, avec une case à cocher. Elle est cochée d'avance si l'arbre contient ce qui suit la barre : à vérifier. Mettez chaque balise seule sur sa ligne, ou toutes dans la même phrase</td></tr>
+			<tr><th scope="row"><code>{{si Découverte incidentale | oui}}</code> … <code>{{sinon}}</code> … <code>{{fin}}</code></th><td>Un choix oui / non avec vos mots : la case porte votre titre, cochée par défaut (<code>non</code> ou rien : décochée). Cochée, le premier texte est écrit ; décochée, celui après <code>{{sinon}}</code>. GeneTree ne lit rien dans l'arbre</td></tr>
 			<tr><th scope="row"><code>{{si femme}}</code> … <code>{{sinon}}</code> … <code>{{fin}}</code></th><td>Un passage selon le sexe, sans case à cocher</td></tr></tbody></table></div>
 		<div class="table-responsive" lang="en"><table class="table table-bordered gt-table"><thead><tr><th scope="col">In the template</th><th scope="col">In the report</th></tr></thead>
 			<tbody><tr><th scope="row"><code>{{title}} {{first_name}} {{last_name}}</code></th><td>Ms Marie DUPONT</td></tr>
@@ -236,6 +237,7 @@
 			<tr><th scope="row"><code>{{referring doctor}}</code></th><td>Any other name becomes a box to fill in before the report is created</td></tr>
 			<tr><th scope="row"><code>{{presentation}}</code> <code>{{family}}</code></th><td>The first line of the clinical history, then the rest (brothers and sisters, children, parents…)</td></tr>
 			<tr><th scope="row"><code>{{if Lynch | MLH1, MSH2}}</code> … <code>{{end}}</code></th><td>A passage to keep or not, with a box to tick. It is ticked beforehand if the pedigree holds what follows the bar: to be checked. Put each tag alone on its line, or all of them in the same sentence</td></tr>
+			<tr><th scope="row"><code>{{if Incidental findings | yes}}</code> … <code>{{else}}</code> … <code>{{end}}</code></th><td>A yes / no choice in your own words: the box has your title, ticked by default (<code>no</code> or nothing: unticked). Ticked, the first text is written; unticked, the one after <code>{{else}}</code>. GeneTree reads nothing in the pedigree</td></tr>
 			<tr><th scope="row"><code>{{if woman}}</code> … <code>{{else}}</code> … <code>{{end}}</code></th><td>A passage by sex, without a box</td></tr></tbody></table></div>
 		<p lang="fr">La liste complète, avec la valeur de chaque balise pour la personne vue, est dans la section, sous « Comment faire un modèle » (6).</p>
 		<p lang="en">The full list, with the value of each tag for the person seen, is in the section, under "How to make a template" (6).</p>

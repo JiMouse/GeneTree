@@ -6,7 +6,7 @@
 //   {{sexe: né | née}}              the words for a man, for a woman (and, if given, when the sex is not known)
 //   {{médecin traitant}}            any other name: a box to fill in before the report is created
 //   {{si Lynch | MLH1, MSH2}} … {{sinon}} … {{fin}}     a passage: a box to tick, ticked beforehand when the tree meets the
-//                                   words after "|" (WHEN). {{si femme}}, {{si homme}}: by the sex, without a box
+//                                   words after "|" (WHEN), or as the template says: "oui", "non". {{si femme}}, {{si homme}}: by the sex, without a box
 // A tag left without a value stays in the report, on yellow.
 //
 // The person seen is always the index case of the tree: for a relative the pedigree is drawn from him or her. The
@@ -227,12 +227,13 @@
 
   // the words after "|" of {{si …}}: the sex, when given, must agree; of the others, one is enough
   var WHEN = {
+    oui: function () { return true; }, non: function () { return false; },      // the choice of the template: nothing read in the tree
     homme: 'M', man: 'M', male: 'M', femme: 'F', woman: 'F', female: 'F',
     cancer: function (p) { return diseasesOf(p).some(function (d) { return d.cancer; }); }, sans_cancer: function (p) { return !WHEN.cancer(p); },
     variation_familiale: function () { return auto.genes.length > 0; },
     vsi: function (p) { return uncertain(p).length === 1; }, plusieurs_vsi: function (p) { return uncertain(p).length > 1; }
   };
-  WHEN.no_cancer = WHEN.sans_cancer; WHEN.familial_variant = WHEN.variation_familiale; WHEN.vus = WHEN.vsi; WHEN.several_vus = WHEN.plusieurs_vsi;
+  WHEN.yes = WHEN.oui; WHEN.no = WHEN.non; WHEN.no_cancer = WHEN.sans_cancer; WHEN.familial_variant = WHEN.variation_familiale; WHEN.vus = WHEN.vsi; WHEN.several_vus = WHEN.plusieurs_vsi;
   function plain(s) { return String(s).trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[\s\u00a0'’_-]+/g, '_'); }
 
   // {{si title | words}} as written -> { key, title, when: [words], bySex: decided by the tree alone }

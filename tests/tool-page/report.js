@@ -343,6 +343,23 @@ test('17. a template added before the passages were read: at once from a copy, b
   await page.waitForFunction(() => /toutes les variations/.test(document.querySelector('#reportPassages').textContent));
   expect(!(await page.isVisible('#reportWordsShow')) && await page.isVisible('#reportPassagesHint'), 'the button leaves');
 });
+test('18. a yes / no choice: its title and its default are those of the template, whatever the tree', { lang: 'fr' }, async (page) => {
+  await add(page, at('oui-non.docx'));
+  for (const index of [MARIE, { ...MARIE, Sex: 'M', Disease1: '', Age1: '' }]) {
+    await change(page, { index });
+    same((await passages(page)).join('|'), '+Choix patient : découverte incidentale|-Accord recherche|+Sample kept');
+  }
+  expect(!(await page.isVisible('#reportVariant')), 'YES is not a gene');
+  let r = await create(page);
+  same(r.text, 'Monsieur DUPONT souhaite connaître toutes les variations.\nRecherche : non. Kept.');
+  await tick(page, 'découverte incidentale'); await tick(page, 'Accord recherche');
+  same((await words(page))[0], 'Écrit à la place : « Monsieur DUPONT souhaite connaître uniquement celles en lien avec son tableau »');
+  r = await create(page);
+  same(r.text, 'Monsieur DUPONT souhaite connaître uniquement celles en lien avec son tableau.\nRecherche : oui. Kept.');
+  await page.evaluate(() => document.querySelector('#nuclear').click());
+  await page.waitForTimeout(900);
+  same((await passages(page)).join('|'), '+Choix patient : découverte incidentale|-Accord recherche|+Sample kept', 'another family: the default again');
+});
 
 (async () => {
   let failed = 0; const b = await chromium.launch(), only = process.argv[3];
