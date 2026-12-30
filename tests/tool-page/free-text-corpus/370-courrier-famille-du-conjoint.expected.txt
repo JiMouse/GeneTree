@@ -1,0 +1,26 @@
+# courrier réel réécrit : la famille du père des enfants n'est pas celle du cas index ; la fille citée en tête est celle de la liste
+~Index: MARCHENOIR Sylvie, né(e) le 04/02/1960 (66 ans), cancer sein (66 ans), RO- RP- HER2-
++Fils: né(e) en 1988
++Fille: Capucine, né(e) en 1991
+~Père: décédé(e) (88 ans)
++Tante pat: cancer sein (68 ans), tuberculose, né(e) en 1944
++Cousin(e)
++Cousin(e)
++Grand-Père pat: décédé(e) (62 ans)
++Grand-Mère pat: décédé(e) (80 ans)
+~Mère: endométriose, goitre (36 ans), maladie de Raynaud, diabète, hystérectomie, annexectomie (entre 40 et 45 ans), décédé(e) (77 ans)
++Tante mat: cancer sein (60 ans), décédé(e) (69 ans)
++Cousine
++Oncle mat: né(e) en 1952
++Cousin(e)
++Cousin(e)
++Cousin(e)
++Oncle mat: cancer foie, né(e) en 1937
++Cousin(e)
++Cousin(e)
++Grand-Père mat: décédé(e) (92 ans)
++Grand-Mère mat: AVC (41 ans), décédé(e) (41 ans)
++Sœur: né(e) en 1966
++Nièce
+! Fratrie de 4 : 3 sœurs sans cancer [relative]
+! Père décédé vers 73 ans, lymphome et mère décédée à 79 ans sans cancer [relative]

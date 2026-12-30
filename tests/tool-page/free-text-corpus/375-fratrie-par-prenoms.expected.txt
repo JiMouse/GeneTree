@@ -1,0 +1,21 @@
+# fratries sans nombre, deux prénoms pour une année, puis une phrase sur chacun
+~Index: ARNOUX Solène, né(e) le 22/08/1985 (41 ans)
+?+Grand-Père pat
+?+Grand-Mère pat
+?+Grand-Père mat
+?+Grand-Mère mat
+~Père: né(e) en 1955
++Oncle pat: Alain, né(e) en 1950
++Cousin(e)
++Cousin(e)
++Cousin(e)
++Tante pat: cancer sein (47 ans), Chantal, né(e) en 1953
++Cousine
++Tante pat: cancer pancréas (60 ans), Josiane, né(e) en 1953, décédé(e) (60 ans)
+~Mère: né(e) en 1958
++Tante mat: né(e) en 1961
++Cousine
++Oncle mat: né(e) en 1964
++Sœur: Lucie, né(e) en 1988
++Neveu
++Frère: Marc Antoine, né(e) en 1991

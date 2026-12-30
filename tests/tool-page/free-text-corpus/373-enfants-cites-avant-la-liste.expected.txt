@@ -1,0 +1,8 @@
+# la liste « Enfants : » est complète : personne en plus ; Aurore est l'une des deux filles, le texte ne dit pas laquelle
+~Index: VAUTRIN Hélène, né(e) le 16/06/1958 (68 ans)
+~Père: diabète, décédé(e) (81 ans)
+~Mère: né(e) en 1934
++Fille: né(e) en 1982
++Fille: né(e) en 1985
++Fils: cancer du testicule (31 ans), né(e) en 1988
+! Sa fille Aurore [*]

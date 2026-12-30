@@ -1216,6 +1216,37 @@ same('Son père a eu un cancer du côlon à 50 ans, MMR déficient, et un cancer
 same('Son père a eu un cancer du côlon à 50 ans, dMMR. L\'IHC montre une perte de MSH2 et MSH6.', '~Père: cancer colon (50 ans), perte MSH2/MSH6');
 same('Son père a eu un cancer du côlon à 50 ans. Recherche de dMMR en cours.', '~Père: cancer colon (50 ans)');
 same('Mr Doe, 50, had colon cancer at 48. The tumor was mismatch repair deficient (dMMR).', '~Index: homme, cancer colon (48 ans), dMMR, 50 ans');
+
+// ---- letters of a consultation (D85 to D91, texts 369 to 377)
+// D85: a child whose parent is not said is listed, never given to the index case
+same('Père né en 1950. Remarié, 2 enfants.\nMère née en 1951.', '~Père: né(e) en 1950 / ~Mère: né(e) en 1951 ! 2 enfants [whoseChild]');
+same('Sa sœur a un cancer du sein. 2 enfants.', '+Sœur: cancer sein ! 2 enfants [whoseChild]');
+same('Zoé a 2 filles. Sa mère va bien.', ' ! Zoé a 2 filles [whoseChild]');
+same('Sa sœur Marie a eu un cancer du sein. Marie a 2 filles.', '+Sœur: cancer sein, Marie / +Conjoint(e) de Sœur / +Nièce / +Nièce2');
+same('Mme DUPONT Marie née le 01/02/1970. Marie a 2 filles.', '~Index: DUPONT Marie, né(e) le 01/02/1970 (56 ans) / +Conjoint(e) / +Fille / +Fille2');
+same('Un frère de 40 ans, une sœur de 38 ans, 2 enfants.', '+Frère: 40 ans / +Sœur: 38 ans / +Conjoint(e) / +Enfant / +Enfant2');
+same('Mme DUPONT Marie née le 01/02/1970. Sa fille née en 1965 a eu un cancer du sein.', '~Index: DUPONT Marie, né(e) le 01/02/1970 (56 ans) ! Sa fille née en 1965 a eu un cancer du sein [generation]');
+// D86: "Enfants : …" names them all
+same('Elle est venue avec sa fille Léa, 12 ans.\nEnfants : 2 filles de 12 et 9 ans.', '+Conjoint(e) / +Fille: Léa, 12 ans / +Fille2: 9 ans');
+same('Elle a deux enfants. Son fils a eu une leucémie à 6 ans.\nEnfants : 1 fils né en 2005 et 1 fille née en 2008.', '+Conjoint(e) / +Fils: leucémie (6 ans), né(e) en 2005 / +Fille: né(e) en 2008');
+// D87: the family of the partner
+same('Conjoint : né en 1968. Son père a eu un cancer du côlon à 60 ans.\nEnfants : 2 filles.', '+Conjoint(e): né(e) en 1968 / +Fille / +Fille2 ! Son père a eu un cancer du côlon à 60 ans [relative]');
+// D88: after the bracket of her children, the sister again
+same('Sa sœur Anne (1 fille de 10 ans) a eu un cancer du sein à 40 ans.', '+Sœur: cancer sein (40 ans), Anne / +Conjoint(e) de Sœur / +Nièce: 10 ans');
+same('Une sœur (2 enfants), 45 ans, cancer du sein à 40 ans.', '+Sœur: cancer sein (40 ans), 45 ans / +Conjoint(e) de Sœur / +Neveu/nièce / +Neveu/nièce2');
+same('2 sœurs nées en 1950 (1 fils) et 1953 (2 filles, cancer du sein à 50 ans).', '+Sœur: né(e) en 1950 / +Sœur2: cancer sein (50 ans), né(e) en 1953 / +Conjoint(e) de Sœur / +Neveu / +Conjoint(e) de Sœur2 / +Nièce / +Nièce2');
+// D89: "indemne de cancer"; the reason of the consultation is the cancer dated below
+same('Père né en 1950, indemne de tout cancer. Mère non indemne de cancer du sein.', '~Père: né(e) en 1950 / ~Mère: cancer sein');
+same('Il est adressé pour un cancer du côlon. Il a eu un cancer du côlon à 50 ans et un cancer de la prostate à 60 ans.', '~Index: homme, cancer colon (50 ans), cancer prostate (60 ans)');
+// D90: a decade in figures or in words (D9)
+same('Mère : cancer du sein 60aine. Père décédé dans la quarantaine d\'un cancer du poumon.', '~Mère: cancer sein (60 ans) / ~Père: cancer poumon (40 ans), décédé(e) (40 ans)');
+same('Sa mère a une trentaine de polypes. Son père a eu 10 à 12 polypes.', '~Mère: polypes, une trentaine de polypes / ~Père: polypes, 10 à 12 polypes');
+same('Goitre opéré à 45 ans chez la mère.', '~Mère: Goitre (45 ans)');
+same('Mère née en 1950, goitre opéré à 45 ans, maladie de Raynaud.', '~Mère: goitre (45 ans), maladie de Raynaud, né(e) en 1950');
+unit('a fourth disease, in the comment, applied twice (D4): once', () => {
+  const t = 'Mère née en 1950, fibrome, diabète, asthme, psoriasis.', p = plan(t), q = plan(t, fr, p.rows);
+  expect(row(q, 'Mère').comment === 'psoriasis', row(q, 'Mère').comment);
+});
 unit('"dMMR": in the comment, once when the text is applied twice', () => {
   const t = 'Son père a eu un cancer du côlon à 50 ans, dMMR.', a = plan(t), b = plan(t, fr, a.rows);
   expect(row(a, 'Père').comment === 'dMMR' && !row(a, 'Père').tumours && row(b, 'Père').comment === 'dMMR', JSON.stringify([row(a, 'Père'), row(b, 'Père')]));

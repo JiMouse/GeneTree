@@ -1,0 +1,17 @@
+# des enfants sur la ligne d'un apparenté : jamais au cas index ; signalés quand le texte ne dit pas de qui
+~Index: BELHADJ Karima, né(e) le 11/11/1970 (56 ans), cancer sein (54 ans)
+?+Grand-Père pat
+?+Grand-Mère pat
+?+Grand-Père mat
+?+Grand-Mère mat
+~Père: diabète, né(e) en 1940
++Oncle pat
++Oncle pat
++Tante pat
+~Mère: né(e) en 1944
++Oncle mat: décédé(e) (50 ans)
++Tante mat: cancer sein (60 ans), Zohra, né(e) en 1948
+?+Cousin
+?+Cousine
+! 3 enfants [*]
+! Deux enfants [*]

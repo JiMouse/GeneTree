@@ -1,0 +1,14 @@
+# la fratrie et la mère de la mère des enfants : signalées, pas données au cas index
+~Index: homme, TISSERAND Gérald, né(e) le 03/12/1964 (61 ans), cancer colon (60 ans)
+~Père: né(e) en 1936
++Tante pat
++Tante pat
+?+Grand-Père pat
+?+Grand-Mère pat
+~Mère: cancer utérus (70 ans), enfant unique, décédé(e) (70 ans)
++Conjoint(e): cancer sein (49 ans), né(e) en 1967
++Fils: né(e) en 1994
++Fils: né(e) en 1997
+! Fratrie de 2 : 1 frère né en 1970 (2 enfants) [relative]
+! GPP décédé à 60 ans [relative]
+! Mère cancer de l’ovaire à 66 ans [relative]
