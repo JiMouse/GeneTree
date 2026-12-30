@@ -1,13 +1,14 @@
 // What the tool page shows (menu "Affichage" / "View" of the bar at the top of tool.html).
 //
-//   - its parts, each shown or hidden: the free text, the table, the pedigree, the clinical history, the report
-//     (the elements marked data-gt-section="freetext" | "table" | "pedigree" | "story" | "report");
+//   - its parts, each shown or hidden: the free text, the table, the pedigree, the clinical history, the
+//     prescription, the report
+//     (the elements marked data-gt-section="freetext" | "table" | "pedigree" | "story" | "prescription" | "report");
 //   - the drawing mode: the pedigree alone, as tall as the window, without the title of the page,
 //     the editor of the person clicked docked on its right. Turned on, it leaves
 //     only the pedigree ticked; turned off, it shows every part again. Ticking another part leaves it.
 //
-// The report (js/report.js) is not touched by the drawing mode: ticked, it is under the clinical history, on the page
-// and in the window of the drawing mode; unticked, it is in neither, until it is ticked again.
+// The prescription and the report (js/report.js) are not touched by the drawing mode: ticked, they are under the clinical
+// history, on the page and in the window of the drawing mode; unticked, in neither, until ticked again.
 //
 // A part hidden is only hidden: the table, the drawing and the text are kept in step as before
 // (js/main_front.js, tableTreeSync), so the free text, the floating menu of the drawing and the
@@ -31,7 +32,7 @@
 //
 // The colours of the page (light, dark, automatic) are in the menu too; js/theme.js keeps the choice.
 //
-//   gtView.get()                 {freetext, table, pedigree, story, report, draw}
+//   gtView.get()                 {freetext, table, pedigree, story, prescription, report, draw}
 //   gtView.set(changes)          some of these changed, the page shown again, the choice saved
 //   gtView.drawMode()            true in the drawing mode
 //   gtView.drawingHeight()       the height of the drawing in the drawing mode (js/main_front.js, PedigreeArea)
@@ -47,7 +48,7 @@ var gtView = (function ($) {
 
 	var KEY = 'genetree_view';
 	var PARTS = ['freetext', 'table', 'pedigree', 'story'];
-	var DEFAULT = {freetext: true, table: true, pedigree: true, story: true, report: true, draw: false};
+	var DEFAULT = {freetext: true, table: true, pedigree: true, story: true, prescription: true, report: true, draw: false};
 	var state = read();
 	if (/[?&]vue=dessin(&|$)/.test(window.location.search)) {
 		state.draw = true;
@@ -68,6 +69,8 @@ var gtView = (function ($) {
 			Object.keys(DEFAULT).forEach(function (k) { if (typeof saved[k] === 'boolean') s[k] = saved[k]; });
 			// saved before the report had its box: it was hidden with the clinical history
 			if (typeof saved.report !== 'boolean' && saved.story === false && !saved.draw) s.report = false;
+			// saved before the prescription had its own box: as the report
+			if (typeof saved.prescription !== 'boolean') s.prescription = s.report;
 		} catch (e) { /* no storage, or a damaged record: the whole page */ }
 		if (s.draw) PARTS.forEach(function (p) { s[p] = (p === 'pedigree'); });
 		return s;
@@ -189,7 +192,7 @@ var gtView = (function ($) {
 		var body = document.body;
 		if (!body) return;
 		PARTS.forEach(function (p) { body.classList.toggle('gt-hide-' + p, !state[p]); });
-		body.classList.toggle('gt-hide-report', !state.report);
+		['prescription', 'report'].forEach(function (p) { body.classList.toggle('gt-hide-' + p, !state[p]); });
 		body.classList.toggle('gt-view-draw', !!state.draw);
 		$('#viewPanel input[data-gt-view]').each(function () { this.checked = !!state[this.getAttribute('data-gt-view')]; });
 		$('#viewDrawMode').prop('checked', !!state.draw);
@@ -218,7 +221,7 @@ var gtView = (function ($) {
 		var before = $.extend({}, state);
 		$.extend(state, changes);
 		if ('draw' in changes) {
-			// drawing mode on: the pedigree alone; off: the whole page (the report as the user left it)
+			// drawing mode on: the pedigree alone; off: the whole page (the prescription and the report as the user left them)
 			PARTS.forEach(function (p) { state[p] = changes.draw ? (p === 'pedigree') : true; });
 		} else if (state.draw && PARTS.some(function (p) { return p !== 'pedigree' && state[p]; })) {
 			state.draw = false;		// another part ticked: no longer the pedigree alone

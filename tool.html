@@ -72,6 +72,7 @@
 	<link rel="preload" href="js/old-word.js" as="script">
 	<link rel="preload" href="js/text-file.js" as="script">
 	<link rel="preload" href="js/docx-template.js" as="script">
+	<link rel="preload" href="js/pdf-template.js" as="script">
 	<link rel="preload" href="js/report.js" as="script">
 	<link rel="preload" href="js/phenotype-ui.js" as="script">
 	<link rel="preload" href="js/data-grid.js" as="script">
@@ -173,6 +174,7 @@
 	<script type="text/javascript" src="js/old-word.js" defer></script>
 	<script type="text/javascript" src="js/text-file.js" defer></script>
 	<script type="text/javascript" src="js/docx-template.js" defer></script>
+	<script type="text/javascript" src="js/pdf-template.js" defer></script>
 	<script type="text/javascript" src="js/report.js" defer></script>
 	<script type="text/javascript" src="js/phenotype-ui.js" defer></script>
 	<link rel="stylesheet" type="text/css" href="css/phenotype.css">
@@ -343,6 +345,7 @@
 									<label class="gt-view-item"><input type="checkbox" data-gt-view="table"><span id="viewTable" class="lang"></span></label>
 									<label class="gt-view-item"><input type="checkbox" data-gt-view="pedigree"><span id="viewPedigree" class="lang"></span></label>
 									<label class="gt-view-item"><input type="checkbox" data-gt-view="story"><span id="viewStory" class="lang"></span></label>
+									<label class="gt-view-item"><input type="checkbox" data-gt-view="prescription"><span id="viewPrescription" class="lang"></span></label>
 									<label class="gt-view-item"><input type="checkbox" data-gt-view="report"><span id="viewReport" class="lang"></span></label>
 									<div class="nm-section"><span id="viewThemeTitle" class="lang"></span></div>
 									<div class="nm-seg gt-view-theme" role="radiogroup" aria-labelledby="viewThemeTitle">
@@ -1314,7 +1317,7 @@
 
 
 
-		<!-- Story, and the report under it: two parts of the menu Affichage, in one window in the drawing mode -->
+		<!-- Story, the prescription and the report under it: three parts of the menu Affichage, in one window in the drawing mode -->
 		<div class='row' id="storyBlock" style="padding-top: 20px;">
 			<div data-gt-section="story">
 			<div class="panel">
@@ -1343,7 +1346,8 @@
 			</p>
 			</div>
 
-			<!-- The consultation report, started from the user's own Word template (js/report.js): nothing is sent -->
+			<!-- The consultation report, started from the user's own template: nothing is sent. js/report.js makes the section
+			     Prescription from this one, and puts it before -->
 			<div id="reportBlock" data-gt-section="report">
 				<div class="panel-heading" style="background-color: var(--bg-heading);">
 					<h3 style="margin: 0;"><span id="title_report" class="lang"></span> <span id="reportBetaText" class="lang label label-warning report-beta"></span></h3>
@@ -1360,7 +1364,7 @@
 						</span>
 						<span id="reportNoTemplate" class="lang"></span>
 						<button type="button" id="reportAdd" class="btn btn-default"><i class="fa fa-plus" aria-hidden="true"></i> <span id="reportAddText" class="lang"></span></button>
-						<input id="reportTemplateInput" type="file" accept=".docx,.dotx" multiple aria-labelledby="reportAddText" style="display: none;">
+						<input id="reportTemplateInput" type="file" accept=".docx,.dotx,.pdf" multiple aria-labelledby="reportAddText" style="display: none;">
 					</div>
 					<div id="reportVariant" style="display: none;">
 						<div class="report-fields">
@@ -1396,11 +1400,13 @@
 							<li><code id="reportSyntaxDefault" class="lang"></code> <span id="reportSyntaxDefaultText" class="lang"></span></li>
 							<li><code id="reportSyntaxSex" class="lang"></code> <span id="reportSyntaxSexText" class="lang"></span></li>
 							<li><code id="reportSyntaxOwn" class="lang"></code> <span id="reportSyntaxOwnText" class="lang"></span></li>
+							<li><code id="reportSyntaxPrescriber" class="lang"></code> <span id="reportSyntaxPrescriberText" class="lang"></span></li>
 							<li><code id="reportSyntaxPassage" class="lang"></code> <span id="reportSyntaxPassageText" class="lang"></span></li>
 						</ul>
+						<p><span id="reportPdfHint" class="lang"></span></p>
 						<p><span id="reportExamplesText" class="lang"></span>
-							<a id="reportExample" class="lang" href="data/report-templates/fr-cancer.docx" download></a>,
-							<a id="reportExample2" class="lang" href="data/report-templates/fr-general.docx" download></a></p>
+							<a id="reportExample" class="lang" href="data/report-templates/fr-cancer.docx" download></a><span class="report-word-only">,
+							<a id="reportExample2" class="lang" href="data/report-templates/fr-general.docx" download></a></span></p>
 						<table class="table table-condensed"><tbody id="reportTags"></tbody></table>
 					</details>
 				</div>

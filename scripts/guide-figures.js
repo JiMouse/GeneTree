@@ -81,6 +81,7 @@ async function figure(page, name, area, marks, first = 1, pad = 14, padY = pad) 
     await page.keyboard.press('Escape'); await wait(200);
 
     await page.evaluate(() => { window.showOpenFilePicker = undefined; });
+    await page.evaluate(() => gtView.set({ prescription: false }));        // the figure shows the report
     const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.click('#reportAdd')]);
     await chooser.setFiles(path.join(__dirname, '..', 'data', 'report-templates', short + '-cancer.docx')); await wait(900);
     await figure(page, short + '-5-report', ['#storyBlock'], [['#story', 'left'], ['#report_template', 'top'], ['#reportAdd', 'top'], ['#reportFields', 'left'], ['#reportCreate', 'left'], ['#reportTagsBox', 'left']], 1, 16, 0);

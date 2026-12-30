@@ -70,6 +70,7 @@ python3 -m http.server 8000        # from the folder that contains GeneTree/
 **Report**
 
 - `js/report.js`, `js/docx-template.js`: tags and templates, a Word file filled in without a library
+- `js/pdf-template.js`: a PDF form whose fields have the names of the tags, filled in with pdf-lib
 
 **Other pages**
 
@@ -124,6 +125,7 @@ A push to `master` publishes the site on GitHub Pages (`.github/workflows/pages.
 | What | How |
 |---|---|
 | PDF.js | Copy `legacy/build/pdf.min.mjs` and `pdf.worker.min.mjs` of `pdfjs-dist` into `package/vendor/pdfjs/`, and write the version in its `README.txt` |
+| pdf-lib | Copy `dist/pdf-lib.min.js` of `@cantoo/pdf-lib` into `package/vendor/pdf-lib/` without its `sourceMappingURL` line, and write the version in its `README.txt` |
 | Transformers.js | Copy `dist/transformers.min.js` of `@huggingface/transformers`, and `ort-wasm-simd-threaded.asyncify.mjs` and `.wasm` of the `onnxruntime-web` version it depends on, into `package/vendor/transformers/`. Write the versions in its `README.txt` |
 | HPO and Orphanet catalogue | `node scripts/build-phenotype-data.mjs --refresh` |
 | ICD-10 codes | `scripts/build-orpha-icd10.mjs` |

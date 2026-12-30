@@ -404,9 +404,11 @@ body.gt-hide-table [data-gt-section="table"],
 body.gt-hide-pedigree [data-gt-section="pedigree"],
 body.gt-hide-story [data-gt-section="story"],
 body.gt-hide-report [data-gt-section="report"],
-body.gt-hide-story.gt-hide-report #storyBlock,
+body.gt-hide-prescription [data-gt-section="prescription"],
+body.gt-hide-story.gt-hide-prescription.gt-hide-report #storyBlock,
 body.gt-view-draw #storyBlock { display: none !important; }
-body.gt-hide-story:not(.gt-view-draw) #reportBlock { margin-top: 0; }
+body.gt-hide-story:not(.gt-view-draw) #prescBlock,
+body.gt-hide-story.gt-hide-prescription:not(.gt-view-draw) #reportBlock { margin-top: 0; }
 body.gt-view-draw .footer,
 body.gt-view-draw .gt-pedigree-heading { display: none !important; }
 /* the tool page has one bar at the top, with the links of the site's bar (home, guide, language) */
@@ -482,7 +484,7 @@ body.gt-view-draw .gt-pop-buttons { display: inline; }
 .freeTextChildren label { font-weight: normal; margin: 2px 0 0; cursor: pointer; }
 .freeTextChildren.ft-ask label { color: var(--text-error); font-weight: bold; }
 #freeText::selection { background: var(--bg-source-selected); color: var(--text-source-selected); }
-/* (the report is in the window of the clinical history, unless it is unticked) */
+/* (the prescription and the report are in the window of the clinical history, unless unticked) */
 body.gt-view-draw .gt-pop #freeTextBlock, body.gt-view-draw .gt-pop #storyBlock,
 body.gt-view-draw .gt-pop [data-gt-section="story"] { display: block !important; }
 .gt-pop #freeTextBlock > .col-sm-12 { padding: 0; }
@@ -803,39 +805,40 @@ body.gt-view-draw .gt-privacy > span, body.gt-view-draw #demoMenuText { display:
 	body.gt-view-draw .gt-topbar .btn { padding-left: 9px; padding-right: 9px; }
 	body.gt-view-draw .gt-topbar .navbar-nav { column-gap: 3px; }
 }
-/* the consultation report under the clinical history (js/report.js) */
-#reportBlock { margin-top: 20px; }
+/* the prescription and the consultation report under the clinical history (js/report.js) */
+:is(#prescBlock, #reportBlock) { margin-top: 20px; }
 /* one size of text for the whole section; the titles are told by their weight, the hints by their colour */
-#reportBlock .report-body { padding: 12px 20px; font-size: 14px; }
-#reportBlock .report-body code, #reportBlock .report-body .form-control { font-size: inherit; }
-#reportBlock .report-beta { margin-left: 8px; background-color: var(--solid-brown); font-size: 12px; vertical-align: middle; }
-#reportBlock h4 { margin: 20px 0 4px; font-size: inherit; font-weight: 600; color: var(--text-strong); }
-#reportBlock .report-hint { margin: 0 0 10px; color: var(--text-muted); }
-#reportBlock .report-hint .btn-link { padding: 0; }
-#reportBlock .report-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; margin-bottom: 10px; }
-#reportBlock label { display: inline-flex; align-items: center; gap: 6px; margin: 0; font-weight: normal; }
-#reportBlock label .form-control { width: auto; }
-#reportBlock .report-templates { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-#reportBlock .report-templates .form-control { width: auto; min-width: 220px; max-width: 100%; }
-#reportBlock .report-templates .btn-link { padding: 4px; }
-#reportBlock .report-passages { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); gap: 10px 32px; }
-#reportBlock .report-passage label { display: flex; align-items: baseline; gap: 8px; cursor: pointer; }
-#reportBlock .report-passage input { margin: 0; flex: none; position: relative; top: 1px; }
-#reportBlock .report-words { margin: 2px 0 0 21px; color: var(--text-body); overflow-wrap: anywhere; }
-#reportBlock .report-words strong { font-weight: 600; }
-#reportBlock .report-say, #reportBlock .report-off { color: var(--text-muted); }
-#reportBlock .report-off strong { font-weight: normal; }
-#reportBlock .report-fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 12px 20px; }
-#reportBlock .report-fields label { display: block; }
-#reportBlock .report-fields label > span { display: block; margin-bottom: 3px; }
-#reportBlock .report-fields label > span::first-letter { text-transform: uppercase; }
-#reportBlock .report-fields .form-control { width: 100%; }
-#reportBlock .report-fields textarea { height: auto; min-height: 34px; resize: vertical; }
-@supports (field-sizing: content) { #reportBlock .report-fields textarea { field-sizing: content; resize: none; } }
-#reportBlock h4 .report-missing { padding: 2px 6px; margin-left: -6px; border-radius: 3px; }
-#reportBlock .report-create { margin-top: 20px; }
-#reportBlock .report-sentence { margin: 12px 0; padding: 6px 10px; border-left: 3px solid var(--solid-blue); background: var(--bg-quote); }
-#reportBlock details { margin-top: 10px; }
-#reportBlock summary { cursor: pointer; display: list-item; }
-#reportBlock td:first-child { white-space: nowrap; }
-#reportBlock .report-missing { background: var(--bg-missing); }
+:is(#prescBlock, #reportBlock) .report-body { padding: 12px 20px; font-size: 14px; }
+:is(#prescBlock, #reportBlock) .report-body code, :is(#prescBlock, #reportBlock) .report-body .form-control { font-size: inherit; }
+:is(#prescBlock, #reportBlock) .report-beta { margin-left: 8px; background-color: var(--solid-brown); font-size: 12px; vertical-align: middle; }
+:is(#prescBlock, #reportBlock) h4 { margin: 20px 0 4px; font-size: inherit; font-weight: 600; color: var(--text-strong); }
+:is(#prescBlock, #reportBlock) .report-hint { margin: 0 0 10px; color: var(--text-muted); }
+:is(#prescBlock, #reportBlock) .report-hint .btn-link { padding: 0; }
+:is(#prescBlock, #reportBlock) .report-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; margin-bottom: 10px; }
+:is(#prescBlock, #reportBlock) label { display: inline-flex; align-items: center; gap: 6px; margin: 0; font-weight: normal; }
+:is(#prescBlock, #reportBlock) label .form-control { width: auto; }
+:is(#prescBlock, #reportBlock) .report-templates { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+:is(#prescBlock, #reportBlock) .report-templates .form-control { width: auto; min-width: 220px; max-width: 100%; }
+:is(#prescBlock, #reportBlock) .report-templates .btn-link { padding: 4px; }
+:is(#prescBlock, #reportBlock) .report-passages { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); gap: 10px 32px; }
+:is(#prescBlock, #reportBlock) .report-passage label { display: flex; align-items: baseline; gap: 8px; cursor: pointer; }
+:is(#prescBlock, #reportBlock) .report-passage input { margin: 0; flex: none; position: relative; top: 1px; }
+:is(#prescBlock, #reportBlock) .report-words { margin: 2px 0 0 21px; color: var(--text-body); overflow-wrap: anywhere; }
+:is(#prescBlock, #reportBlock) .report-words strong { font-weight: 600; }
+:is(#prescBlock, #reportBlock) .report-say, :is(#prescBlock, #reportBlock) .report-off { color: var(--text-muted); }
+:is(#prescBlock, #reportBlock) .report-off strong { font-weight: normal; }
+:is(#prescBlock, #reportBlock) .report-fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 12px 20px; }
+:is(#prescBlock, #reportBlock) .report-fields label { display: block; }
+:is(#prescBlock, #reportBlock) .report-fields label > span { display: block; margin-bottom: 3px; }
+:is(#prescBlock, #reportBlock) .report-fields label > span::first-letter { text-transform: uppercase; }
+:is(#prescBlock, #reportBlock) .report-fields .form-control { width: 100%; }
+:is(#prescBlock, #reportBlock) .report-kept { color: var(--text-muted); font-size: inherit; }
+:is(#prescBlock, #reportBlock) .report-fields textarea { height: auto; min-height: 34px; resize: vertical; }
+@supports (field-sizing: content) { :is(#prescBlock, #reportBlock) .report-fields textarea { field-sizing: content; resize: none; } }
+:is(#prescBlock, #reportBlock) h4 .report-missing { padding: 2px 6px; margin-left: -6px; border-radius: 3px; }
+:is(#prescBlock, #reportBlock) .report-create { margin-top: 20px; }
+:is(#prescBlock, #reportBlock) .report-sentence { margin: 12px 0; padding: 6px 10px; border-left: 3px solid var(--solid-blue); background: var(--bg-quote); }
+:is(#prescBlock, #reportBlock) details { margin-top: 10px; }
+:is(#prescBlock, #reportBlock) summary { cursor: pointer; display: list-item; }
+:is(#prescBlock, #reportBlock) td:first-child { white-space: nowrap; }
+:is(#prescBlock, #reportBlock) .report-missing { background: var(--bg-missing); }

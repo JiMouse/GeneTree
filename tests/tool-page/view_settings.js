@@ -15,7 +15,7 @@ async function test(name, fn) {
 const shown = (page) => page.evaluate(() => {
   const vis = s => { const e = document.querySelector(s); return !!(e && e.offsetParent !== null && e.getBoundingClientRect().height > 0); };
   return {
-    freetext: vis('#freeText'), table: vis('#dataTable'), pedigree: vis('#pedigrees'), story: vis('#story'), report: vis('#reportCreate'),
+    freetext: vis('#freeText'), table: vis('#dataTable'), pedigree: vis('#pedigrees'), story: vis('#story'), prescription: vis('#prescCreate'), report: vis('#reportCreate'),
     footer: vis('.footer'),
     exportUnderDrawing: !!document.querySelector('#pedigreeButtons #exportMenu'),
     exportVisible: vis('#export'),
@@ -42,7 +42,7 @@ const personBox = (page, name) => page.evaluate(n => {
     await openMenu(page);
     const s = await shown(page);
     assert.deepStrictEqual([s.freetext, s.table, s.pedigree, s.story, s.report, s.footer], [true, true, true, true, true, true], JSON.stringify(s));
-    assert.strictEqual(s.boxes, 'freetext+ table+ pedigree+ story+ report+');
+    assert.strictEqual(s.boxes, 'freetext+ table+ pedigree+ story+ prescription+ report+');
     assert.strictEqual(s.draw, false);
     assert.ok(!s.exportUnderDrawing, 'the Export menu under the table');
     assert.match(await page.textContent('#viewMenu'), /Affichage/);
@@ -63,7 +63,7 @@ const personBox = (page, name) => page.evaluate(n => {
     await page.waitForTimeout(1000);
     s = await shown(page);
     assert.deepStrictEqual([s.freetext, s.table, s.pedigree, s.story], [false, true, true, false], 'after reloading: ' + JSON.stringify(s));
-    assert.strictEqual(s.boxes, 'freetext- table+ pedigree+ story- report+');
+    assert.strictEqual(s.boxes, 'freetext- table+ pedigree+ story- prescription+ report+');
     assert.deepStrictEqual(errors, []);
     await ctx.close();
   });
@@ -76,7 +76,7 @@ const personBox = (page, name) => page.evaluate(n => {
     await page.waitForTimeout(300);
     const s = await shown(page);
     assert.deepStrictEqual([s.freetext, s.table, s.pedigree, s.story, s.report, s.footer], [false, false, true, false, false, false], JSON.stringify(s));
-    assert.strictEqual(s.boxes, 'freetext- table- pedigree+ story- report+');
+    assert.strictEqual(s.boxes, 'freetext- table- pedigree+ story- prescription+ report+');
     assert.ok(s.exportUnderDrawing && s.exportVisible, 'the Export menu under the drawing');
     const m = await page.evaluate(() => ({
       svg: $('#pedigree > svg').height(), inner: innerHeight, page: document.documentElement.scrollHeight,
@@ -175,7 +175,7 @@ const personBox = (page, name) => page.evaluate(n => {
     assert.match(await page.textContent('#viewMenu'), /View/);
     const labels = await page.$$eval('#viewPanel .gt-view-item', ls => ls.map(l => l.textContent.trim()));
     assert.ok(labels.includes('Diseases and signs offered (HPO)') && labels.includes('Drawing mode'), labels.join());
-    assert.deepStrictEqual(labels.slice(0, 6), ['Free text', 'Table', 'Pedigree', 'Clinical history', 'Consultation report', 'Cancers offered (Onco)']);   // then the section Drawing (drawing_settings.js)
+    assert.deepStrictEqual(labels.slice(0, 7), ['Free text', 'Table', 'Pedigree', 'Clinical history', 'Prescription', 'Consultation report', 'Cancers offered (Onco)']);   // then the section Drawing (drawing_settings.js)
     assert.deepStrictEqual(errors, []);
     await ctx.close();
   });
@@ -209,6 +209,15 @@ const personBox = (page, name) => page.evaluate(n => {
     await page.uncheck(report);
     await page.uncheck('#viewDrawMode');
     assert.deepStrictEqual(await both(), [true, false], 'the drawing mode left, the report still hidden');
+    // the prescription has its own box, untouched by that of the report
+    const prescription = '#viewPanel input[data-gt-view="prescription"]';
+    assert.ok((await shown(page)).prescription, 'the prescription is still there');
+    await page.uncheck(prescription);
+    await reload();
+    assert.strictEqual((await shown(page)).prescription, false, 'hidden, after reloading');
+    await openMenu(page);
+    await page.check(prescription);
+    assert.ok((await shown(page)).prescription && !(await shown(page)).report, 'shown again, the report still hidden');
     // the report without the history
     await page.check(report);
     await page.uncheck(story);
