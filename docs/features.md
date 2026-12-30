@@ -59,7 +59,7 @@ Beta. The text is read in the browser, by rules, without any model or server, in
 
 - Drag a person to move them. Shift+click or Ctrl+click selects several, Shift+drag draws a selection box, Delete deletes the people selected after a question. *Rearrange* puts everyone back.
 - Arrow keys: ↑ father (Shift+↑ mother), ↓ first child (Shift+↓ all the children), ← → brothers and sisters.
-- The block of text of a person can also be dragged when it covers a line; a double-click puts it back.
+- The block of text of a person, outlined under the mouse, can also be dragged when it covers a line; a double-click puts it back.
 - Zoom with Ctrl + wheel, or the wheel alone in the *Drawing mode* and in full screen.
 
 ### Settings of the drawing

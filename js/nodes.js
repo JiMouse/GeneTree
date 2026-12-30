@@ -41,8 +41,9 @@
 		};
 		if(opts.edit && !opts.preview) boxSelect(opts, people);
 
-		// the box behind a person: shown under the mouse, and for the people selected
-		node.filter(function(d) { return !d.data.hidden || opts.DEBUG; }).append('rect')
+		// the box behind a person: shown under the mouse, and for the people selected. First in the group, under the
+		// symbol and the texts: over them, it would take the mouse from the block of texts to move (js/pedigree.js)
+		node.filter(function(d) { return !d.data.hidden || opts.DEBUG; }).insert('rect', ':first-child')
 			.attr('class', 'indi_rect')
 			.attr('rx', 6).attr('ry', 6)
 			.attr('x', -0.75*opts.symbol_size).attr('y', -opts.symbol_size)
@@ -75,12 +76,12 @@
 			})
 			.on('mouseover', function() {
 				d3.event.stopPropagation();
-				d3.select(this).select('rect').style('opacity', 0.2);
-				d3.select(this).selectAll('.indi_details').style('opacity', 0);
+				// over the texts, what a drag moves is their block, outlined (css/drawing.css), not the person
+				if($(d3.event.target).closest('.gt-labels[data-person]').length) return;
+				d3.select(this).select('.indi_rect').style('opacity', 0.2);
 			})
 			.on('mouseout', function(d) {
-				if(selected.indexOf(d) < 0) d3.select(this).select('rect').style('opacity', 0);
-				d3.select(this).selectAll('.indi_details').style('opacity', 1);
+				if(selected.indexOf(d) < 0) d3.select(this).select('.indi_rect').style('opacity', 0);
 			});
 	};
 

@@ -1,7 +1,7 @@
 // The section "Dessin" of the menu Affichage (js/view-settings.js, js/pedigree.js):
 // the generations numbered, the sibship by birth order, a person drawn twice, the legend of the diseases on
 // the drawing (moved with the mouse, under the family in the picture), the spacing; and the block of the ages,
-// diseases and comment of a person moved with the mouse (Labels).
+// diseases and comment of a person moved with the mouse (Labels), taken anywhere on it.
 //   node tests/tool-page/drawing_settings.js http://localhost:8000/GeneTree/tool.html
 const assert = require('assert');
 const path = require('path');
@@ -183,6 +183,59 @@ const xs = (page) => page.evaluate(() => {
     assert.deepStrictEqual(await page.evaluate(() => ['viewDrawingTitle', 'viewGenNumbers', 'viewBirthOrder', 'viewDrawTwice', 'viewLegend', 'viewSpacing'].map(i => document.getElementById(i).textContent)),
       ['Drawing', 'Generation numbers (I, II, III)', 'Sort siblings by birth order', 'Draw a person twice to avoid a crossing', 'Legend on the drawing', 'Spacing']);
     assert.deepStrictEqual((await page.$$eval('#pedigree g.gt-legend text', t => t.map(x => x.textContent))).slice(0, 3), ['Legend', 'Breast cancer', 'Prostate cancer']);
+    assert.deepStrictEqual(errors, []);
+    await ctx.close();
+  });
+
+  await test('10. the block of texts taken anywhere, the names not shown: never the person instead, never hidden under the mouse; a small shake is a click; moved over someone, taken again', async () => {
+    const { ctx, page, errors } = await openTool(browser, url);
+    // no name under the symbols: the block is high, on the box of the person
+    await page.evaluate(() => { sessionStorage.setItem('__keep', '1'); sessionStorage.setItem('__a4_default', '1'); localStorage.removeItem('genetree_a4'); });
+    await page.reload({ waitUntil: 'networkidle' }); await page.waitForTimeout(1200);
+    await page.evaluate(() => {
+      gtView.set({ draw: true });
+      const d = ptree.copy_dataset(gtHistory.current(opts)), p = d.find(x => x.proband);
+      gtNodes.addToLegend(opts, "Cancer de l'oesophage", true);
+      d.find(x => x.name === p.father)["Cancer de l'oesophage_diagnosis_age"] = '';
+      d.find(x => x.name === p.mother).cancer_sein_diagnosis_age = '60';
+      opts.dataset = d; ptree.rebuild(opts);
+    });
+    await page.waitForTimeout(700);
+    // the block of a person: its middle, the opacity of its texts, the points of it that the mouse gives to something else
+    const block = (who) => page.evaluate(who => {
+      const p = gtHistory.current(opts).find(x => x.proband), g = document.querySelector('#pedigree .gt-labels[data-person="' + p[who] + '"]'), r = g.getBoundingClientRect(), lost = [];
+      for (let i = 1; i < 10; i++) for (let j = 1; j < 10; j++) { const e = document.elementFromPoint(r.x + r.width * i / 10, r.y + r.height * j / 10); if (!g.contains(e)) lost.push(e && e.getAttribute('class')); }
+      const q = gtHistory.current(opts).find(x => x.name === p[who]);
+      return { x: r.x + r.width / 2, y: r.y + r.height / 2, lost, seen: [...g.querySelectorAll('text')].every(t => getComputedStyle(t).opacity === '1'),
+        box: +getComputedStyle(g.parentNode.querySelector('.indi_rect')).opacity, labels: q.Labels, position: q.Position };
+    }, who);
+    const drag = async (from, dx, dy) => { await page.mouse.move(from.x, from.y); await page.mouse.down(); await page.mouse.move(from.x + dx, from.y + dy, { steps: 5 }); await page.mouse.up(); await page.waitForTimeout(700); };
+    for (const who of ['father', 'mother']) {
+      const b = await block(who);
+      assert.deepStrictEqual(b.lost, [], who);
+      await page.mouse.move(b.x, b.y);
+      const over = await block(who);
+      assert.deepStrictEqual([over.seen, over.box], [true, 0], who + ': the texts seen, the box of the person not');
+    }
+    // on the symbol: the box of the person, the texts still there
+    const symbol = await page.evaluate(() => { const p = gtHistory.current(opts).find(x => x.proband), r = document.querySelector('#pedigree .gt-labels[data-person="' + p.mother + '"]').parentNode.querySelector('.indi_rect').getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; });
+    await page.mouse.move(...symbol);
+    const on = await block('mother');
+    assert.deepStrictEqual([on.seen, on.box], [true, 0.2]);
+    const steps = await page.evaluate(() => gtHistory.size(opts));
+    await drag(on, 2, 1);
+    assert.deepStrictEqual([(await block('mother')).labels, await page.evaluate(() => gtHistory.size(opts))], [undefined, steps], 'a shake moves nothing');
+    await page.keyboard.press('Escape'); await page.waitForTimeout(400);
+    // the texts of the father put on the symbol of the mother, then taken from there
+    const father = await block('father');
+    const at = await page.evaluate(() => { const p = gtHistory.current(opts).find(x => x.proband), r = document.querySelector('#pedigree .gt-labels[data-person="' + p.mother + '"]').parentNode.querySelector('.indi_rect').getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; });
+    await drag(father, at.x - father.x, at.y - father.y);
+    const moved = await block('father');
+    assert.ok(moved.labels && !moved.position, JSON.stringify(moved));
+    assert.deepStrictEqual(moved.lost, [], 'on the mother');
+    await drag(moved, 0, 90);
+    const again = await block('father');
+    assert.ok(again.labels !== moved.labels && !again.position && !(await block('mother')).position, JSON.stringify([moved, again]));
     assert.deepStrictEqual(errors, []);
     await ctx.close();
   });

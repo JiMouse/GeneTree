@@ -60,6 +60,8 @@ textarea.nm-comment { height: auto; min-height: 30px; resize: vertical; field-si
 .nm-delete:disabled .fa { color: var(--text-muted); }
 /* the person whose menu is open */
 .nm-selected .indi_rect { opacity: .35 !important; fill: #bfdbfe; }
+/* the block of texts under a symbol, outlined under the mouse: what a drag would move */
+#pedigree .gt-labels:hover .gt-label-hit { stroke: var(--solid-blue); stroke-width: 1px; stroke-dasharray: 3 2; vector-effect: non-scaling-stroke; }
 /* "Lier à un conjoint existant": waiting for the click on the partner */
 .nm-banner { position: fixed; z-index: 1001; top: 12px; left: 50%; transform: translateX(-50%);
 	background: var(--solid-dark); color: var(--on-solid); border-radius: 10px; padding: 8px 10px 8px 14px; font-size: 13px;
