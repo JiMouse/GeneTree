@@ -113,11 +113,11 @@ node tests/tool-page/grid_features.js http://localhost:8000/GeneTree/tool.html
 | [`tests/language/`](../tests/language/README.md) | Change of language on every page |
 | [`tests/formats/`](../tests/formats/README.md) | Exported files read by the official validators of CanRisk, GA4GH and HL7 |
 
-GitHub runs them on every pull request (`.github/workflows/tests.yml`): the tests without a browser, all the suites in Chromium, some of them in Firefox and in WebKit (Safari's engine), and the official validators.
+GitHub runs them on every pull request (`.github/workflows/tests.yml`): the tests without a browser, all the suites in Chromium, some of them in Firefox and in WebKit (Safari's engine), and the official validators. They run in groups side by side: about 9 minutes.
 
 ## Publication
 
-A push to `master` runs the tests, then publishes the site on GitHub Pages (`.github/workflows/pages.yml`). If a test fails, the site stays as it was.
+A push to `master` publishes the site on GitHub Pages (`.github/workflows/pages.yml`). After a merge, the code has usually passed the tests in its pull request: the site is published at once. Otherwise (`master` had moved, commit pushed directly, tests not finished), the tests run first, and if one fails the site stays as it was.
 
 ## Updating a library, the catalogues or the figures
 
