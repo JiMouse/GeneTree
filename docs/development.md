@@ -57,6 +57,7 @@ python3 -m http.server 8000        # from the folder that contains GeneTree/
 **Free text, letters and dictation**
 
 - `js/text-family.js`: `parseFamilyText()` finds the relatives and what is said of them, `planFamilyText()` gives the new table and the preview
+- `js/free-text-check.js`: what the preview asks to look at again: the words of the text nothing quotes, the children given to the index case
 - `js/text-file.js`, `js/old-word.js`: the text of a PDF, a .docx, a .txt or an old .doc
 - `js/voice-dictation.js`, `js/voice-whisper-worker.js`: choice of the engine, Whisper in a Web Worker
 

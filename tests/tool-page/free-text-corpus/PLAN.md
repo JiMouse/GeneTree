@@ -878,3 +878,24 @@ Reste : « Sa fille va bien, son fils est épileptique », sans âges, donne un 
 Vérifié en ajoutant « Décédé(e) à 97 ans. » après chaque phrase du corpus (731 ajouts) : jamais donné à deux personnes ; 4 ne sont ni placés ni signalés (après « Mr. », « Ms. », et deux phrases anglaises sur la famille). Non-régression : aucun texte du corpus ne change.
 
 Reste : « Âgée de 70 ans. », « Née en 1950. », dans une phrase à part, sont perdus sans être signalés ; « Porteuse d'une mutation BRCA1. », « Cancer de l'ovaire à 60 ans. » sont signalés, non saisis. « Her brother and sister are well. » n'ajoute personne.
+
+### 30/12/2026 : ce que l'aperçu demande de vérifier (`js/free-text-check.js`)
+
+Aucune règle de lecture ne change. L'aperçu montre deux choses de plus :
+
+1. **Mots du texte non repris** : âge, date, parenté (sauf père et mère), maladie, décès ou gène que ni l'aperçu ni les passages « non ajoutés » ne citent. Écartés : ce qui est nié, une durée, un âge juste après la date de naissance, une date sans « né », « décédé » ou « diagnostiqué », « risque de ».
+2. **Enfants du cas index, à confirmer** : la phrase où chacun a été lu, et une case à cocher avant l'ajout. Pas pour une grossesse ou une perte, ni pour un enfant déjà dans le tableau.
+
+Mesure sur les 365 textes : 68 passages « non repris », 305 textes (84 %) sans aucun ; confirmation demandée dans 121 textes (33 %).
+
+Ce que cela aurait montré : 70 textes (297 et suivants) relus avec la version du parseur d'avant leur correction, comparés à la lecture d'aujourd'hui. 142 écarts n'étaient pas signalés, une fois retirés 32 écarts de libellé ou de précision (tri à la main).
+
+| | Écarts |
+|---|---|
+| Montrés par « Mots du texte non repris » | 45 |
+| Perdus, toujours sans signalement (MMR, récepteurs, « aussi », « atteint »…) | 37 |
+| Lus, mais mal : personne ou valeur fausse | 60 |
+
+Dans 30 de ces 60 écarts, la personne est fausse, dont 22 fois un enfant donné à tort au cas index : c'est ce que vise la confirmation. Ces textes sont inventés, souvent pour viser un défaut : ces parts ne sont pas celles de vrais courriers.
+
+Reste : 317 (épilepsie débutée à 8 mois) et 328 (cataracte de la mère, opérée à 25 ans) sont comptés justes alors que ces mots sont perdus ; ils sont maintenant montrés, les attendus sont à compléter avec la règle.

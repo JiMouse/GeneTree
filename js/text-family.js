@@ -7,7 +7,7 @@
 //   plan.rows       the new table (nothing is changed until the caller loads it)
 //   plan.lines      what will be added or changed, for the preview: {name, isNew, details, sources, at}
 //                   sources[i]: where detail i was read in the text, [[start, end], …] ([] when it is worked out);
-//                   at: where the person is named
+//                   at: where the person is named; childOfIndex: a child of the index case, to confirm (js/free-text-check.js)
 //   plan.unhandled  pieces of text that could not be placed, for the user to enter by hand: {text, reason, places}
 //
 // parseFamilyText() is pure and does not depend on the page; planFamilyText() only needs
@@ -17,7 +17,7 @@
     'use strict';
 
     // Shown beside the "beta" label in GeneTree: change it with the rules.
-    var UPDATED = '2026-12-29';
+    var UPDATED = '2026-12-30';
 
     // ------------------------------------------------------------------ text
 
@@ -5083,7 +5083,9 @@
             var said = f_at[r.IndivID] || [], n = (details[r.IndivID] || []).length, from = sources[r.IndivID] || [];
             parsed.persons.forEach(function (p) { if (rowOf[p.id] === r) said = said.concat(p.at || []); });
             for (var i = 0; i < n; i++) from[i] = from[i] || [];
-            return { name: r.Name || ('Id. ' + r.IndivID), isNew: !!created[r.IndivID], details: details[r.IndivID] || [], sources: from, at: said };
+            // (not a pregnancy or a loss: "elle a fait 2 fausses couches")
+            var ofIndex = r !== index && !(r.Option && ['miscarriage', 'termination', 'stillbirth', 'ectopic', 'pregnancy'].some(function (k) { return r.Option === t(k, ''); })) && [r.FathID, r.MothID].some(function (x) { return x && String(x) === String(index.IndivID); });
+            return { name: r.Name || ('Id. ' + r.IndivID), isNew: !!created[r.IndivID], details: details[r.IndivID] || [], sources: from, at: said, childOfIndex: ofIndex };
         });
         // the passages not added, found again in the text (a line break there is a space here)
         unhandled = unhandled.map(function (u) {
@@ -5096,7 +5098,7 @@
             out.places = m ? [[m.index, m.index + m[0].length]] : [];
             return out;
         });
-        return { rows: obj, lines: lines, unhandled: unhandled };
+        return { rows: obj, lines: lines, unhandled: unhandled, english: !!parsed.english };
     }
 
     // A disease cell or field holding only the name of a cancer of the list: "Cancer du sein", "K sein", "cancer ovaire",

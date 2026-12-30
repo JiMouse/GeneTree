@@ -1797,7 +1797,7 @@ test('41. the names typed or pasted in the table of a new page are written on th
   expect(names === 'DURAND Claire,Paul', names);      // "Mère", the name GeneTree gave, stays hidden
 });
 test('42. two children of unknown sex: "Elle a deux enfants", not pregnancies, also after a change on the drawing', 'fr', async (page) => {
-  await page.fill('#freeText', 'Elle a 2 enfants de 12 et 9 ans.'); await page.click('#freeTextAnalyse'); await page.click('#freeTextApply'); await page.waitForTimeout(700);
+  await page.fill('#freeText', 'Elle a 2 enfants de 12 et 9 ans.'); await page.click('#freeTextAnalyse'); await page.check('#freeTextChildrenOk'); await page.click('#freeTextApply'); await page.waitForTimeout(700);
   await clickId(page, '2'); await page.fill('#id_yob', '1950'); await page.keyboard.press('Tab'); await page.waitForTimeout(500);
   const kids = (await data(page)).filter(r => r.Sex === 'U');
   expect(kids.length === 2 && kids.every(r => !r.Option), JSON.stringify(kids));
