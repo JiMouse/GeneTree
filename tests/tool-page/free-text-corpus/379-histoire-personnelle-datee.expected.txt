@@ -1,0 +1,5 @@
+# le mois avant ou après l'année ; aucune ligne ne prend l'âge de la précédente
+~Index: FAUCHEUX Odile, né(e) le 08/02/1970 (56 ans), migraine (18 ans), mélanome (39 ans), cancer sein (45 ans), cancer colon (55 ans)
+~Mère: cancer colon (58 ans), cancer utérus (58 ans), né(e) en 1944
+~Père: né(e) en 1941
+! Lupus infirmé [*]

@@ -1,0 +1,11 @@
+# un âge ou une année après deux organes : pour les deux ; chacun le sien s'ils en ont un chacun
+~Index: homme, LANCELIN Hervé, né(e) le 17/05/1968 (58 ans)
+~Mère: cancer sein (47 ans), cancer ovaire (61 ans), né(e) en 1940
++Tante mat: cancer sein (50 ans), cancer ovaire (50 ans), né(e) en 1945
++Sœur: cancer colon (49 ans), cancer utérus (49 ans), né(e) en 1971
+~Père: cancer prostate, cancer pancréas, né(e) en 1938
++Oncle pat: carcinome du nez et du front (70 ans)
+?+Grand-Père pat
+?+Grand-Mère pat
+?+Grand-Père mat
+?+Grand-Mère mat

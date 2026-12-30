@@ -342,7 +342,7 @@
         });
         // D51: "test présymptomatique de la maladie de Huntington": asked for, the index case does not have it. D31: "suspicion de
         // syndrome de Marfan", before any relative is named: listed, not entered
-        var DIS = NAMED_DISEASE + '(?:\\s+(?:de |d |du |des |type )?(?!(?:chez|dans|depuis|pour|avec|a|en|et|ou|qui|son|sa|ses)\\b)[a-z0-9-]+){0,4}';
+        var DIS = NAMED_DISEASE + '(?:[^\\S\\n]+(?:de |d |du |des |type )?(?!(?:chez|dans|depuis|pour|avec|a|en|et|ou|qui|son|sa|ses)\\b)[a-z0-9-]+){0,4}';
         sub(new RegExp('\\b((?:tests?|diagnostics?|depistages?|conseil|consultation|demarche)\\s+(?:genetique\\s+)?(?:pre-?symptomatiques?|predicti\\w+|genetiques?)\\s+(?:de|d|du|pour|concernant)\\s+(?:(?:la|le|l|une?)\\s+)?)(' + DIS + ')'), function (m_, a) {
             var s0 = a + m_[1].length;
             out.asked = out.asked || original(s0, s0 + m_[2].length);
@@ -967,6 +967,18 @@
     // no names of diseases, after "has" or "had"
     var EN_NOT_DISEASES = /^(?:(?:the |an? )?(?:normal|special|same|similar(?! (?:diseases?|symptoms?|illness(?:es)?|disorders?)$)|baby|son|daughter|child|(?:an? )?(?:un)?affected|as|one|traced|found|met|asked|moved|worked|lived|come|came|attended|requested|declined|good|average|clear|unremarkable|clean|no|his|her|been|become|passed|two|three|four|five|six|both|left|taken|had|done|undergone|genetic testing|negative|positive|healthy|relevant|unrelated|only|just|known|not|tested|testing|obligate|carrier|balanced|previous|new|partner|uncle|aunt)\b.*|.*\b(?:colonoscopy|mammogram|scan|mri|echo|ecg|biopsy|psa|pacemaker|icd|surgery|contact|testing|screening|classes|school|job|walker|cane)\b.*)$/;
 
+    // the date or the age that opens a line of the personal history: "2024 octobre (44 ans) :", "Oct. 2024 :", "04/2025 (55 ans)", "38 ans :"
+    var MONTH_WORD = '(?:janv(?:ier)?|f[ée]v(?:r(?:ier)?)?|mars|avr(?:il)?|mai|juin|juil(?:let)?|ao[uû]t|sept(?:embre)?|oct(?:obre)?|nov(?:embre)?|d[ée]c(?:embre)?)(?![a-zà-ÿ])\\.?';
+    var DATED_LINE = new RegExp('^(?:(?:(?:19|20)\\d\\d(?:\\s+' + MONTH_WORD + ')?|(?:\\d{1,2}\\s+)?' + MONTH_WORD + '\\s+(?:19|20)\\d\\d|(?:\\d{1,2}\\/)?\\d{1,2}\\/(?:19|20)\\d\\d)[ \\t]*(?:\\([ \\t]*\\d{1,3}[ \\t]*ans?[ \\t]*\\)[ \\t]*(?::|,|-|(?=[A-Za-zÀ-ÿ]))|:)|\\d{1,3}[ \\t]*ans?[ \\t]*:)', 'i');
+
+    var DATE_AWAITED = new RegExp('(?:^|[\\s\'’(])(?:en|le|la|les|de|du|des|d|à|a|au|vers|depuis|puis|et|ou|' + MONTH_WORD + '|\\d{1,2})$', 'i');
+    // the last heading of the text before: "Histoire personnelle :", not "Histoire familiale :"
+    function inPersonalHistory(before) {
+        var last = null, re = /(?:^|\n)[ \t]*(?:histoire|ant[ée]c[ée]dents?|atcd|contexte)\s+(?:m[ée]dica[a-zà-ÿ]+\s+)?(personnel|famili)/gi, m, from = 0;
+        while ((m = re.exec(before)) !== null) { last = m[1].toLowerCase(); from = re.lastIndex; }
+        return last === 'personnel' && !/\n[ \t>*•-]*(?:(?:sa|son|ses|la|le|les|une?|\d)\s+)?(?:m[èe]re|p[èe]re|parents|fratrie|fr[èe]res?|s(?:œ|oe)urs?|grands?-|gpp|gmp|gpm|gmm|oncles?|tantes?|cousine?s?|enfants?|fils|filles?|c[ôo]t[ée])(?![a-zà-ÿ])/i.test(before.slice(from));
+    }
+
     // A line break (or several, with blank lines: text copied from a PDF is often double
     // spaced) inside a sentence: the line before does not end a sentence and the next one
     // goes on in lower case, with a number or a bracket ("…cancer du sein\n(une fille, BRCA2+)").
@@ -977,6 +989,10 @@
         var next = src[j] || '', last = b >= 0 ? src[b] : '';
         if (next === '' || last === '' || /[.!?;:]/.test(last)) return false;
         if (last === ',' && !/[-•*]/.test(next)) return true;
+        // "Suspicion de … non confirmée\n2024 octobre (44 ans) : cancer du sein", "…\n1997 (12 ans) psoriasis": a line of its own, with its date,
+        // unless the line before waits for that date ("cancer du sein en\n2010 (38 ans) : …"). Only in the personal history: elsewhere,
+        // "Mère : cancer du sein\n52 ans : chimiothérapie" goes on
+        if (DATED_LINE.test(src.slice(j, j + 60)) && !DATE_AWAITED.test(src.slice(Math.max(0, b - 20), b + 1)) && inPersonalHistory(src.slice(0, i))) return false;
         return /[\d(]/.test(next) || (next !== next.toUpperCase() && next === next.toLowerCase());
     }
 
@@ -1590,6 +1606,14 @@
     var YEAR_AFTER = /^\s*,?\s*(?:en|in)\s+((?:19|20)\d\d)\b/;
     // after a disease: "diagnostiqué le 03/06/2022", "depuis 1999", "en avril 2021", "en cours de bilan débuté en avril 2021" (D22)
     var DATE_AFTER = /^\s*,?\s*\(?\s*(?:(?:en cours de bilan\s*,?\s*)?(?:diagnostiquee?s?|decouverte?s?|survenue?s?|apparue?s?|debutee?s?|diagnosed|found)\s+(?:en|le|in|on)|depuis|since|en|in)\s+(?:(\d{1,2})\s*[\/-]\s*(\d{1,2})\s*[\/-]\s*|(?:(\d{1,2})\s+)?([a-z]{3,9})\s+)?((?:19|20)\d\d)\b/;
+    // "décembre", "déc", "sept": 12, 12, 9
+    function monthNumber(word) {
+        if (MONTHS[word]) return MONTHS[word];
+        var full = String(word || '').length < 3 ? [] : ['janvier', 'fevrier', 'mars', 'avril', 'mai', 'juin', 'juillet', 'aout', 'septembre', 'octobre', 'novembre', 'decembre'].filter(function (m) { return m.indexOf(word) === 0; });
+        return full.length === 1 ? MONTHS[full[0]] : null;
+    }
+    // places of the skin after a first one: "et du cuir chevelu", ", de la joue et du front"
+    var SKIN_PLACES = /^(?:\s*(?:,|,?\s+et)\s+(?:au niveau\s+)?(?:du|de la|de l|des|de|d)\s+(?:cuir chevelu|crane|visage|face|front|tempes?|nez|joues?|oreilles?|paupieres?|levres?|menton|cou|nuque|epaules?|bras|avant-bras|coudes?|mains?|doigts?|dos|tronc|thorax|decollete|cuisses?|jambes?|mollets?|pieds?|orteils?)(?![a-z-])(?:\s+(?:gauches?|droite?s?))?)+/;
     function dateAfter(text) {
         var m = text.match(DATE_AFTER);
         if (!m || (m[4] && !MONTHS[m[4]])) return null;
@@ -1850,6 +1874,8 @@
             if (!d.label) return null;
             // "vue dans le contexte d'un cancer du sein": the reason of the consultation, told again with its date below (merge)
             if (!english && organ && organ.id && /\b(?:contexte|cadre|motif|pour|suite a|en raison|devant)\s+(?:(?:de|d|du|une?|son|sa|l)\s+)*$/.test(s.slice(Math.max(0, start - 40), start))) d.reason = true;
+            // "Suspicion de lupus non confirmée", "lupus infirmé": listed when said of the index case (D31, D95)
+            if (!english && (/\bsuspicions? (?:de |d |du |des )(?:(?:la|le|l|une?) )?$/.test(s.slice(Math.max(0, start - 25), start)) || /^\s*,?\s*\(?\s*(?:(?:finalement|non|pas)\s+)*(?:(?<=non\s+|pas\s+)(?:confirmee?s?|retenue?s?)|infirmee?s?|ecartee?s?|eliminee?s?|suspectee?s?)(?![a-z])/.test(s.slice(end)))) d.doubted = true;
             // "Syndrome de Williams." at the start of a sentence: one with "syndrome de Williams" in the legend
             if (!english && new RegExp('^' + ALONE + '\\b').test(s.slice(start, end))) d.label = d.label.replace(/^[A-Z](?=[a-zà-ÿ])/, function (c) { return c.toLowerCase(); });
             used.push([start, end]);
@@ -2351,6 +2377,9 @@
             var breast = /^(?:ccis?|cli)$/.test(m[1]);
             if (breast && !/\b(?:sein|mammaire)/.test(phrase) && (!/^[A-Z]+$/.test(view.original(start, start + m[1].length)) || /\b(?:pose|ablation|retrait|changement|infection|thrombose|mise en place|port|sur|via|par)\s+(?:(?:d|de|du|un|le|l|son)\s+)*$/.test(s.slice(Math.max(0, start - 40), start)))) continue;
             var organ = /^polyp/.test(m[1]) ? { id: 'polyps' } : breast ? { id: 'breast' } : organOf(phrase) || { id: null };
+            // "carcinome au niveau de la joue et du front": both places, in the words of the disease
+            var places = !english && !organ.id && !breast && /\b(?:du|de la|de l|des|au|aux)\b/.test(phrase) && s.slice(end).match(SKIN_PLACES);
+            if (places) { end += places[0].length; phrase = s.slice(start, end); }
             // "carcinome canalaire infiltrant", no organ written: the breast; said after the breast cancer, its type and not one more
             var inSitu = m[1] === 'ccis' ? 'carcinome canalaire in situ' : /\bin situ\b/.test(phrase) ? view.original(start, start + phrase.search(/\bin situ\b/) + 7) : '';
             if (breast || (!organ.id && /\b(?:canalaire|lobulaire|ductal|lobular)\b/.test(phrase) && !/\bcol\b|cervi/.test(phrase))) {
@@ -2364,7 +2393,7 @@
                 }
                 organ = { id: 'breast' };
             }
-            var stop = addDisease(start, end, organ);
+            var n1 = a.diseases.length, stop = addDisease(start, end, organ);
             if (stop && organ.id) inSituNote(inSitu, start, end);
             if (stop && a.diseases.length) a.diseases[a.diseases.length - 1].end_ = stop;
             // "néo sein BRCA1", "cancer du sein à 50 ans, BRCA1": the gene named with the cancer, no result written: as written in the comment
@@ -2379,7 +2408,17 @@
                 if (!more) break;
                 var s2 = stop + more[0].length, e2 = phraseEnd(s2), o2 = organOf(s.slice(s2, e2));
                 if (!o2 || !o2.id) break;
+                var n2 = a.diseases.length;
                 stop = addDisease(s2, e2, o2);
+                // "cancer du sein et des ovaires à 48 ans", "cancer du sein, du côlon et de l'ovaire en 1995": the age, or the year, of
+                // all (D93); not "cancer du sein, de l'ovaire à 45 ans", nor one that has its own ("cancer du sein à 40 ans, du côlon et de…")
+                var last_ = stop && /^\s*(?:et|and)\b/.test(more[0]) && a.diseases.length === n2 + 1 && a.diseases[n2], others_ = [];
+                for (var no = n2 - 1; no >= n1 && a.diseases[no].age == null && !a.diseases[no].year && !a.diseases[no].ago; no--) others_.push(a.diseases[no]);
+                if (last_ && (last_.age != null || last_.year || last_.ago))
+                    others_.forEach(function (d) {
+                        ['age', 'year', 'month', 'day', 'ago'].forEach(function (k) { if (last_[k] != null) d[k] = last_[k]; });
+                        d.src = (d.src || []).concat(last_.src || []);
+                    });
             }
         }
         // D57: "Mère : sein 45 ans", "GMM : pancréas 70 ans, DCD 71 ans": the organ alone, then its age, in a note: the cancer. Another
@@ -2794,6 +2833,9 @@
             var dated = function (x) { return x.age != null || x.year; }, organ_ = function (x) { return String(x.cancer || '').replace(/2$/, ''); };
             if (!d.cancer) return true;
             if (d.reason && !dated(d) && into.diseases.some(function (x) { return organ_(x) === organ_(d); })) return false;
+            // told again in the personal history without its date: still one
+            var again = d.personal && !dated(d) && into.diseases.filter(function (x) { return x.cancer === d.cancer && !dated(x) && x.reason; })[0];
+            if (again) { if (d.facts) again.facts = (again.facts || []).concat(d.facts); delete again.reason; return false; }
             var told = dated(d) && into.diseases.filter(function (x) { return x.cancer === d.cancer && !dated(x) && (x.reason || d.personal); })[0];
             if (!told) return true;
             ['age', 'year', 'month', 'day', 'src', 'recent'].forEach(function (k) { if (d[k] != null) told[k] = d[k]; });
@@ -4623,6 +4665,11 @@
                     if (who_) { merge(who_.attrs, { diseases: a.diseases, notes: opNotes, ops: a.ops, facts: a.facts, polyps: a.polyps, src: a.src }); a.facts = a.polyps = null; a.diseases = []; a.notes = a.notes.filter(function (x) { return opNotes.indexOf(x) < 0; }); }
                     else if (a.facts) skip(v.original(0, v.text.length), 'orphan');
                 }
+                // a disease suspected, or not confirmed, of the index case: listed, not entered (D31, D95)
+                if (!toks.length && a.diseases.some(function (d) { return d.doubted; }) && (personal || formLead || (introduced && (!kinSeen || stillIndex)))) {
+                    skip(v.original(0, v.text.length), 'suspected');
+                    a.diseases = a.diseases.filter(function (d) { return !d.doubted; });
+                }
                 if ((personal || formLead || (introduced && (!kinSeen || stillIndex))) && !toks.length && (a.diseases.length || a.notes.length || a.genes.length || a.facts || a.polyps)) {
                     if (formLead && a.diseases.length) {
                         var said = v.text.slice(a.diseases[0].at);
@@ -4633,14 +4680,21 @@
                         }
                     }
                     // the age or the year that opens the line: "38 ans : cancer…", "2025 (55 ans) adénocarcinome…", "2016 : …"
-                    var lead = v.text.match(/^\s*(?:((?:19|20)\d\d)\s*(?:\(\s*[a-z]{3,9}\s*\)\s*,?\s*)?(?:\(?\s*(\d{1,3})\s*ans?\b\s*\)?)?|(\d{1,3})\s*ans?)\s*(?::|-|,)?/);
+                    var lead = v.text.match(/^\s*(?:((?:19|20)\d\d)\s*(?:\(\s*[a-z]{3,9}\s*\)\s*,?\s*)?(?:\(?\s*(\d{1,3})\s*ans?\b\s*\)?)?|(\d{1,3})\s*ans?)\s*(?::|-|,)?/), leadMonth = null;
+                    // "2024 octobre (44 ans) : …", "Mars 2009 (39 ans) : …", "04/2025 : …"
+                    var monthly = v.text.match(/^\s*(?:((?:19|20)\d\d)\s+([a-z]{3,9})\.?|(?:\d{1,2}\s+)?([a-z]{3,9})\.?\s+((?:19|20)\d\d)|(?:\d{1,2}\/)?(\d{1,2})\/((?:19|20)\d\d))\s*(?:\(?\s*(\d{1,3})\s*ans?\b\s*\)?)?\s*(?::|-|,)?/);
+                    if (monthly) {
+                        leadMonth = monthly[5] ? +monthly[5] : monthNumber(monthly[2] || monthly[3]);
+                        if (leadMonth >= 1 && leadMonth <= 12) lead = [monthly[0], monthly[1] || monthly[4] || monthly[6], monthly[7]]; else leadMonth = null;
+                    }
                     a.diseases.forEach(function (d) {
                         if (d.age != null || !lead) return;
-                        if (lead[2] || lead[3]) d.age = +(lead[2] || lead[3]); else d.year = +lead[1];
+                        if (lead[2] || lead[3]) d.age = +(lead[2] || lead[3]); else { d.year = +lead[1]; if (leadMonth) d.month = leadMonth; }
                         d.src = v.placesOf(lead[0].search(/\S/), lead[0].replace(/[\s:,-]+$/, '').length).concat(d.src || []);
                     });
                     if (personal) a.diseases.forEach(function (d) { d.personal = true; });
                     merge(role('index').attrs, { diseases: a.diseases, notes: a.notes, ops: a.ops, facts: a.facts, polyps: a.polyps, genes: a.genes, src: a.src });
+                    if (a.receptors) role('index').lineReceptors = Object.assign({}, role('index').lineReceptors, a.receptors);
                     return;
                 }
                 if (a.diseases.length || (!norm.english && !toks.length && a.genes.length && !/\bfamil/.test(v.text))) skip(v.original(0, v.text.length), 'orphan');
@@ -4705,6 +4759,9 @@
             if (form.age && !id.dbirth && role('index').attrs.age == null) role('index').attrs.age = form.age;
         }
         if (id && !indexSex) indexSex = id.sex;
+        // "2025 (52 ans) : cancer du sein triple négatif": with several breast cancers, whose receptors is not said
+        if (roles.index && roles.index.lineReceptors && roles.index.attrs.diseases.filter(function (d) { return /^breast/.test(d.cancer || ''); }).length === 1)
+            roles.index.attrs.receptors = Object.assign({}, roles.index.lineReceptors, roles.index.attrs.receptors);
         // D25: the only cancer of the index case without age nor year, and the date of its operation: the date of diagnosis.
         // Not when two cancers have no age (which one was operated?), nor an operation of another cancer of that year
         var cancers = roles.index ? roles.index.attrs.diseases.filter(function (d) { return d.cancer ? d.cancer !== 'polyps' : new RegExp('^(?:' + CANCER_WORD.source + ')').test(normalise(d.label).text) && !/^polyp/i.test(d.label); }) : [];
@@ -5080,7 +5137,10 @@
             var bm = r === index && ident && ident.month ? ident.month : a.bmonth, bd = r === index && ident && ident.day ? ident.day : a.bday;
             var yearAge = function (d) {
                 if (!d.year || isNaN(yob) || d.year <= yob) return '';
-                return String(d.year - yob - (d.month && bm && (d.month < bm || (d.month === bm && d.day && bd && d.day < bd)) ? 1 : 0));
+                var then_ = d.year - yob - (d.month && bm && (d.month < bm || (d.month === bm && d.day && bd && d.day < bd)) ? 1 : 0);
+                // "cancer en 2026", the birthday of 2026 still to come: not older than today
+                if (d.year === today.getFullYear() && bm && (today.getMonth() + 1 < bm || (today.getMonth() + 1 === bm && bd && today.getDate() < bd))) then_ = Math.min(then_, d.year - yob - 1);
+                return String(then_);
             };
             var tumoursOf = [];
             a.diseases.forEach(function (d) {
