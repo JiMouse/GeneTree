@@ -2,7 +2,7 @@
 // The forms are invented: data/report-templates/*-prescription.pdf and fixtures/report/, made by make-pdf.js.
 // usage: node report_pdf.js <tool url>
 const fs = require('fs'), path = require('path');
-const { chromium, openTool } = require('./harness');
+const { chromium, openTool, rewritten } = require('./harness');
 const PDFLib = require('../../package/vendor/pdf-lib/pdf-lib.min.js');
 const [url] = process.argv.slice(2);
 if (!url) { console.error('usage: node report_pdf.js <tool url>'); process.exit(2); }
@@ -14,20 +14,23 @@ const test = (name, opts, fn) => tests.push({ name, opts, fn });
 const expect = (cond, msg) => { if (!cond) throw new Error(msg); };
 const same = (got, want, what) => expect(got === want, (what || 'text') + '\n     got:  ' + JSON.stringify(got) + '\n     want: ' + JSON.stringify(want));
 
-const change = (page, rows) => page.evaluate(rows => {
+const change = (page, rows) => rewritten(page, () => page.evaluate(rows => {
   const data = hot.getSourceData().map(r => Object.assign({}, r));
   for (const who in rows) {
     const index = data.find(r => r.proband == true) || data[0];
     Object.assign({ index: index, mother: data.find(x => x.IndivID == index.MothID) }[who], rows[who]);
   }
-  hot.loadData(data); gtReport.show();
-}, rows);
+  hot.loadData(data);
+}, rows));
 const MARIE = { civil_name: 'DUPONT Marie', last_name: 'DUPONT', first_name: 'Marie', Sex: 'F', Yob: '1980', Age: '46', Disease1: 'cancer_sein', Age1: '44' };
 const status = (page) => page.textContent('#prescStatus');
 async function add(page, file) {
-  await page.evaluate(() => { window.showOpenFilePicker = undefined; });
+  // A template is in the list before it is stored; once stored, the status is written (empty, or why the file was refused).
+  // A report made in between would have its own message wiped: wait for the end.
+  await page.evaluate(() => { window.showOpenFilePicker = undefined; document.querySelector('#prescStatus').textContent = 'being added'; });
   const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.click('#prescAdd')]);
   await chooser.setFiles(file);
+  await page.waitForFunction(() => document.querySelector('#prescStatus').textContent !== 'being added');
 }
 async function added(page, file) {
   await add(page, file);
@@ -44,7 +47,7 @@ async function create(page) {
 }
 const boxes = (page) => page.$$eval('#prescFields label', l => l.map(x => x.querySelector('span').textContent));
 const ticks = (page) => page.$$eval('#prescPassages label', l => l.map(x => (x.querySelector('input').checked ? '+' : '-') + x.textContent.trim()));
-const fill = (page, name, text) => page.locator('#prescFields label', { has: page.locator('span', { hasText: new RegExp('^' + name + '$') }) }).locator('textarea').fill(text);
+const fill = (page, name, text) => rewritten(page, () => page.locator('#prescFields label', { has: page.locator('span', { hasText: new RegExp('^' + name + '$') }) }).locator('textarea').fill(text));
 const ticked = (r) => Object.keys(r.fields).filter(k => r.fields[k] === true).join('|');
 
 test('1. an index case: the facts of the tree, the boxes ticked beforehand, nothing sent out', { lang: 'fr' }, async (page, t) => {
@@ -146,10 +149,10 @@ test('7. in English, in the words of the section', { lang: 'eng' }, async (page)
 test('8. two sections, the prescription first: each has its own list, kept after a reload; what is typed serves both', { lang: 'fr' }, async (page, t) => {
   const list = (id) => page.$$eval('#' + id + '_template option', l => l.map(o => o.textContent).join('|'));
   const addTo = async (id, file) => {
-    await page.evaluate(() => { window.showOpenFilePicker = undefined; });
+    await page.evaluate(id => { window.showOpenFilePicker = undefined; document.querySelector('#' + id + 'Status').textContent = 'being added'; }, id);
     const n = await page.locator('#' + id + '_template option').count(), [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.click('#' + id + 'Add')]);
     await chooser.setFiles(file);
-    await page.waitForFunction(([id, n]) => document.querySelectorAll('#' + id + '_template option').length > n, [id, n]);
+    await page.waitForFunction(([id, n]) => document.querySelector('#' + id + 'Status').textContent !== 'being added' && document.querySelectorAll('#' + id + '_template option').length > n, [id, n]);
   };
   same(await page.$$eval('#storyBlock > [data-gt-section]', l => l.map(x => x.dataset.gtSection).filter(x => x !== 'story').join('|')), 'prescription|report', 'order on the page');
   same(await page.evaluate(() => { const ids = [...document.querySelectorAll('[id]')].map(x => x.id); return ids.filter((x, i) => /^(presc|report)/.test(x) && ids.indexOf(x) !== i).join(); }), '', 'an id is used once');
