@@ -170,8 +170,9 @@ textarea.nm-comment { height: auto; min-height: 30px; resize: vertical; field-si
 .nm-gene { flex-wrap: wrap; }
 .nm-gene .nm-gene-more { flex: none; width: 22px; padding: 2px 0; border: 0; background: none; color: var(--text-muted); border-radius: 6px; cursor: pointer; }
 .nm-gene .nm-gene-more:hover, .nm-gene .nm-gene-more:focus-visible { background: var(--bg-hover); }
-.nm-gene .nm-gene-more[aria-expanded="true"] .fa { transform: rotate(180deg); }
 .nm-gene-said { flex: 1 1 100%; font-size: 11px; color: var(--text-label); overflow-wrap: anywhere; }
+.nm-gene .nm-gene-edit { display: block; font: inherit; font-size: 11px; padding: 2px 0; border: 0; background: none; text-align: left; cursor: pointer; }
+.nm-gene-edit:hover, .nm-gene-edit:focus-visible { color: var(--text-strong); text-decoration: underline; }
 .nm-gene-details { flex: 1 1 100%; padding: 2px 0 4px; }
 .nm-gene-details .nm-field { margin: 0 0 4px; }
 .nm-gene .nm-gene-details .nm-input { width: 100%; }

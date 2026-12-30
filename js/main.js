@@ -1005,7 +1005,7 @@ function saveBOADICEv4(family) {
         // gene tests (type and result, 0 0 when untested) and the receptors of a breast cancer
         let p = arrData[i], gt = BOADICEA_GENES, rowTest = [];
         gt.forEach(function (g) {
-            let t = gtTests.canrisk(p[g + '_gene_test']);        // a VUS: not tested
+            let t = gtTests.canrisk(gtTests.testOf(p, g + '_gene_test'));        // a VUS: not tested; a negative panel
             if (t) rowTest.push(t.type, t.result); else rowTest.push(0, 0);
         });
         let rowRecept = BOADICEA_RECEPTORS.map(function (r) { return (r + '_bc_pathology') in p ? p[r + '_bc_pathology'] : '0'; });
@@ -1784,7 +1784,7 @@ function storyPastDisease(name) { name = String(name).replace(/_/g, ' '); return
 function storyPastKey(key) { key = key.replace(/_diagnosis_age$/, ''); return storyPastDisease(key) || storyPastDisease(cleanDiseaseText(key)); }
 
 // The genetic tests of a person ("<gene>_gene_test"), told in the clinical history: {pos: ['BRCA1'], neg: ['BRCA2'],
-// vus: ['PALB2'], wait: ['ATM'], more: {BRCA1: 'c.68_69del, classe 5'}}. Without a result, and not awaited: not told. A gene whose result is already in the comment ("BRCA1+") is not told twice.
+// vus: ['PALB2'], wait: ['ATM'], more: {BRCA1: 'c.68_69del, classe 5'}, panel: 'N' or 'W', the cancer panel of Nancy}. Without a result, and not awaited: not told. A gene whose result is already in the comment ("BRCA1+") is not told twice.
 function storyGenes(p, evenInComment) {
     var out = {pos: [], neg: [], vus: [], wait: [], more: {}}, comment = evenInComment ? '' : String(p.comment == null ? '' : p.comment).toUpperCase();
     gtTests.list(p).forEach(function (x) {
@@ -1794,6 +1794,8 @@ function storyGenes(p, evenInComment) {
         out[kind].push(gene);
         if (more) out.more[gene] = more;
     });
+    // negative or awaited, without the list of its genes; what it found is told with its gene
+    gtTests.analyses(p).forEach(function (a) { if (a.method === 'panel_nancy' && /^[NW]$/.test(gtTests.result(a))) out.panel = gtTests.result(a); });
     return out;
 }
 
@@ -1829,6 +1831,7 @@ function storyOnco(obj) {
         storyDiseases(p).forEach(function (k) { ill = true; if (STORY_CANCER.test(k) || /^(?:cancer_|polypes?|polyps)/i.test(k)) cancer = true; });
         if (p.letter) ill = true;
         if (/cancer|carcinom|BRCA|PALB2|MLH1|MSH[26]|PMS2/i.test(p.comment || '') ||
+            gtTests.analyses(p).some(function (a) { return a.method === 'panel_nancy'; }) ||
             gtTests.list(p).some(function (x) { return gtTests.CANCER_GENES.test(x.gene.toUpperCase()); })) cancer = true;
     });
     return cancer || !ill;

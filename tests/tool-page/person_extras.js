@@ -2,7 +2,7 @@
 // of the family (js/checks.js):
 //   - the couple: divorced / separated (Bennett's two strokes), consanguineous (a double line), a couple related in
 //     the tree shown as such, the box greyed;
-//   - genetic tests: any gene, its test and result, "Panel négatif", drawn under the symbol ("BRCA2+");
+//   - genetic tests: any gene, its test and result, drawn under the symbol ("BRCA2+");
 //   - the ectopic pregnancy (GEU) of the floating menu: a triangle, "GEU 7 SA" under it, the table's option;
 //   - the checks: same name twice, a child born before a parent or after his/her death, an age at diagnosis above
 //     the age; a click on a line opens the person.
@@ -108,24 +108,23 @@ async function test(name, fn) {
     await ctx.close();
   });
 
-  await test('4. genetic tests: a gene added (FMR1), its result, "Panel négatif" (8 genes S/N, a positive one kept), drawn under the symbol, removed', async () => {
+  await test('4. genetic tests: a gene added (FMR1), awaited by default, its result, drawn under the symbol (a panel saved gene by gene is counted), removed', async () => {
     const { ctx, page, errors } = await open(MCP);
     await clickPerson(page, 'Claire');
     assert.deepStrictEqual(await page.$$eval('#person_details .nm-gene .nm-gene-name', e => e.map(x => x.textContent)), ['BRCA2']);
     await page.fill('#id_gene_new', 'fmr1');
     await page.press('#id_gene_new', 'Enter');
     await page.waitForTimeout(500);
-    assert.deepStrictEqual((await row(page, 'Claire')).fmr1_gene_test, { type: 'S', result: '-' });
+    assert.deepStrictEqual((await row(page, 'Claire')).fmr1_gene_test, { type: 'S', result: '-', pending: true });
     await page.selectOption('#person_details .nm-gene[data-gene="fmr1_gene_test"] .nm-gene-result', 'N');
     await page.waitForTimeout(500);
     assert.deepStrictEqual((await row(page, 'Claire')).fmr1_gene_test, { type: 'S', result: 'N' });
-    await page.click('#id_gene_panel');
-    await page.waitForTimeout(500);
-    const r = await row(page, 'Claire');
-    assert.deepStrictEqual(r.brca2_gene_test, { type: 'T', result: 'P' }, 'the positive one kept');
-    ['brca1', 'palb2', 'chek2', 'atm', 'rad51c', 'rad51d', 'brip1'].forEach(g => assert.deepStrictEqual(r[g + '_gene_test'], { type: 'S', result: 'N' }, g));
+    // a family saved with the former button "Panel négatif": one test for each gene
+    await page.evaluate(() => { tableTreeSync.toTable(); const d = hot.getSourceData().map(r => Object.assign({}, r)), me = d.find(r => r.Name === 'Claire'); ['brca1', 'palb2', 'chek2', 'atm', 'rad51c', 'rad51d', 'brip1'].forEach(g => { me[g + '_gene_test'] = { type: 'S', result: 'N' }; }); hot.loadData(d); tableTreeSync.toTree(); });
+    await page.waitForTimeout(700);
     const under = await page.evaluate(() => [...document.querySelectorAll('#pedigree .gt-labels[data-person="1"] text')].map(t => t.textContent));
     assert.ok(under.indexOf('BRCA2+, Panel \u2212, 8 gènes') >= 0, under.join(' | '));
+    await clickPerson(page, 'Claire');
     await page.click('#person_details .nm-gene[data-gene="brca2_gene_test"] .nm-gene-del');
     await page.waitForTimeout(500);
     assert.strictEqual((await row(page, 'Claire')).brca2_gene_test, undefined);
@@ -180,7 +179,7 @@ async function test(name, fn) {
     const { ctx, page, errors } = await open(MCP, 'eng');
     await clickPerson(page, 'Père');
     assert.deepStrictEqual(await page.$$eval('#person_details .nm-couple .nm-chip span', e => e.map(x => x.textContent)), ['Divorced / separated', 'Consanguineous']);
-    assert.strictEqual(await page.textContent('#id_gene_panel'), 'Negative panel (breast / ovary)');
+    assert.ok((await page.$$eval('#id_analysis_new option', l => l.map(o => o.textContent))).includes('Cancer panel, Nancy'));
     assert.ok(await page.locator('#node_menu .nm-choice[data-type="ectopic"]').count() === 1);
     assert.strictEqual(await page.textContent('#node_menu .nm-choice[data-type="ectopic"]'), 'Ectopic');
     assert.deepStrictEqual(errors, []);

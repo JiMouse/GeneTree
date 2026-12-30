@@ -15,6 +15,8 @@
 //                          the one that counts for CanRisk: a variant the person carries comes before one that is absent.
 // A result is typed or pasted as the laboratory wrote it, "NM_000059.4(BRCA2):c.1234dup p.(Leu412ProfsTer9) classe 5": parse()
 // The tests that are not of one gene are a list, "genetic_analyses": [{method, panel, year, result, pending, note}].
+// The method 'panel_nancy' is the cancer panel of the Nancy hospital: negative, it says so of NANCY_GENES in the CanRisk and
+// BOADICEA files (testOf). These genes are not written in the data, nor on the drawing.
 // A diagnosis: "<disease>_diagnosis_proof", 'doc' (the report was seen) or 'said' (told by the family).
 //
 // Nothing is interpreted: who carries a variant is listed beside the diseases, without a conclusion.
@@ -26,8 +28,11 @@
 	'use strict';
 
 	var KEY = /^(.+)_gene_test$/;
-	var METHODS = ['sanger', 'panel', 'exome', 'genome', 'mlpa', 'repeats', 'rna', 'other'];		// of a gene
-	var ANALYSES = ['cma', 'karyotype', 'panel', 'exome', 'genome', 'methylation', 'other'];	// not of one gene
+	var METHODS = ['sanger', 'panel', 'clinical_exome', 'exome', 'genome', 'mlpa', 'repeats', 'rna', 'other'];		// of a gene
+	// not of one gene ('methylation', no longer offered, is still read in the families saved with it)
+	var ANALYSES = ['panel_nancy', 'panel', 'cma', 'karyotype', 'clinical_exome', 'exome', 'genome', 'other'];
+	// the genes of the CanRisk file that the panel of Nancy reads (BARD1 and HOXB13 are not among them)
+	var NANCY_GENES = ['BRCA1', 'BRCA2', 'PALB2', 'CHEK2', 'ATM', 'RAD51C', 'RAD51D', 'BRIP1'];
 	// the genes of a cancer predisposition: a test of another gene does not make the family a cancer family
 	var CANCER_GENES = /^(BRCA[12]|PALB2|ATM|CHEK2|BARD1|BRIP1|RAD51[BCD]|HOXB13|TP53|PTEN|CDH1|CTNNA1|STK11|MLH1|MSH[236]|PMS2|EPCAM|APC|MUTYH|NTHL1|POLE|POLD1|AXIN2|GREM1|BMPR1A|SMAD4|CDKN2A|CDK4|BAP1|MITF|POT1|VHL|FLCN|FH|MET|MEN1|RET|SDH[ABCD]|SDHAF2|MAX|DICER1|NF[12]|SMARC[AB][14]|SMARCB1|RB1|WT1)$/;
 
@@ -68,6 +73,16 @@
 		return p && Array.isArray(p.genetic_analyses) ? p.genetic_analyses.filter(function (a) { return a && typeof a === 'object'; }) : [];
 	}
 
+	// The test that counts for a gene: the one written for it, else the negative panel of Nancy when it reads this gene
+	function testOf(p, key) {
+		var t = p && p[key];
+		if (isTest(t) && (result(t) !== '-' || t.variant || t.repeats)) return t;
+		return panelNegative(p) && NANCY_GENES.some(function (g) { return keyOf(g) === key; }) ? {type: 'S', result: 'N'} : t;
+	}
+	function panelNegative(p) { return analyses(p).some(function (a) { return a.method === 'panel_nancy' && a.result === 'N'; }); }
+	// the genes that are negative by this panel alone: ['BRCA1', ...]
+	function byPanel(p) { return !panelNegative(p) ? [] : NANCY_GENES.filter(function (g) { return testOf(p, keyOf(g)) !== p[keyOf(g)]; }); }
+
 	// the same variant written in two ways: "NM_007294.4:c.68_69delAG p.(Glu23fs)" and "c.68_69del"
 	function variantKey(v) {
 		var s = str(v).replace(/\s+/g, ' ').trim();
@@ -99,7 +114,7 @@
 		var p = person(ds, name);
 		return !p ? [] : familyVariants(ds, null, name).filter(function (v) {
 			if (v.acmg !== null && v.acmg < 3) return false;
-			return !entriesOf(p[v.key]).some(function (t) { return sameVariant(t.variant, v.variant) || (t.type === 'S' && /^[PNV]$/.test(t.result) && (t.variant || t.result === 'N')); });
+			return !entriesOf(testOf(p, v.key)).some(function (t) { return sameVariant(t.variant, v.variant) || (t.type === 'S' && /^[PNV]$/.test(t.result) && (t.variant || t.result === 'N')); });
 		});
 	}
 	function person(ds, name) { return (ds || []).filter(function (q) { return String(q.name) === String(name); })[0]; }
@@ -187,7 +202,7 @@
 		} else if (field === 'acmg') {
 			var k = classOf({acmg: value});
 			// a class chosen before the result: the variant was found (but in a search for a known variant)
-			if (k !== null && t.type !== 'T' && t.result === '-' && !t.pending) t.result = k >= 4 ? 'P' : 'V';
+			if (k !== null && t.type !== 'T' && t.result === '-') { t.result = k >= 4 ? 'P' : 'V'; delete t.pending; }
 			followClass(t, k);
 			if (t.variant) others = setClass(ds, key, t.variant, value, name);
 		} else if (field === 'variant') {
@@ -198,6 +213,7 @@
 		} else if (field === 'year') {
 			t.year = isYear(value) ? value : '';
 		} else t[field] = value;
+		if (field === 'repeats' && value) delete t.pending;		// their number is the result
 		if (t.method !== 'panel') delete t.panel;
 		clean(t);
 		settle(p, key);
@@ -213,12 +229,12 @@
 		p.genetic_analyses = list;
 	}
 	function isYear(v) { return /^(19[89]\d|20\d\d)$/.test(v) && +v <= new Date().getFullYear() + 1; }
-	// A gene added to a person: the whole gene, or the variants of the family when some are known, each on its line
+	// A gene added to a person, its result awaited: the whole gene, or the variants of the family when some are known, each on its line
 	function add(ds, name, key, symbol) {
 		var p = person(ds, name);
 		if (!p || filled(p[key])) return;
-		var known = familyVariants(ds, key, name), all = known.map(function (v) { return clean({type: 'T', result: '-', variant: v.variant, acmg: v.acmg}); });
-		p[key] = all[0] || {type: 'S', result: '-'};
+		var known = familyVariants(ds, key, name), all = known.map(function (v) { return clean({type: 'T', result: '-', pending: true, variant: v.variant, acmg: v.acmg}); });
+		p[key] = all[0] || {type: 'S', result: '-', pending: true};
 		if (all.length > 1) p[key].more = all.slice(1);
 		var s = str(symbol).trim().toUpperCase();
 		if (known[0] && known[0].gene) p[key].gene = known[0].gene; else if (/^[A-Z0-9]+-[A-Z0-9-]+$/.test(s) && s.length <= 15) p[key].gene = s;		// HLA-B, NKX2-5
@@ -326,6 +342,7 @@
 		if (found) setFound(t, found);
 		if (r.hom && carries(t)) t.hom = true;
 		if (!r.variant && r.acmg && !r.found) setFound(t, 'yes');		// "BRCA2 VUS"
+		if (result(t) === '-' && !t.repeats) t.pending = true;		// no answer said: awaited
 		clean(t);
 		p[key] = Object.assign({}, all[0]);
 		delete p[key].more;
@@ -352,7 +369,8 @@
 		said.forEach(function (r) {
 			var x = {gene: r.gene, variant: r.variant, acmg: r.acmg || (a.result === 'V' ? 3 : undefined), hom: r.hom, note: r.note, year: a.year, found: r.found || (a.pending && !typed ? 'W' : 'yes')};
 			// a panel, an exome read the whole gene; "Autre" does not say it, unless the variant is already known in the family
-			if (METHODS.indexOf(a.method) >= 0 && a.method !== 'other') { x.type = 'S'; x.method = a.method; x.panel = a.panel; }
+			if (a.method === 'panel_nancy') { x.type = 'S'; x.method = 'panel'; x.panel = L().gt_panel_nancy || 'oncogénétique Nancy'; }
+			else if (METHODS.indexOf(a.method) >= 0 && a.method !== 'other') { x.type = 'S'; x.method = a.method; x.panel = a.panel; }
 			else if (!familyVariants(ds, keyOf(r.gene), name).some(function (v) { return sameVariant(v.variant, r.variant); })) x.type = '-';
 			record(ds, name, x);
 		});
@@ -480,7 +498,7 @@
 		out.forEach(function (v) {
 			var alone = out.filter(function (w) { return w.key === v.key; }).length === 1;
 			people.forEach(function (p) {
-				var t = p[v.key];
+				var t = testOf(p, v.key);
 				if (!isTest(t) || v.carriers.indexOf(p.name) >= 0) return;
 				if (entriesOf(t).some(function (x) { return /^[PNV]$/.test(x.result) && (x.variant ? sameVariant(x.variant, v.variant) || x.type === 'S' : x.result === 'N' && (x.type === 'S' || alone)); })) v.without.push(p.name);
 				else if (!t.variant && t.result === 'P' && alone && v.acmg !== 3) v.carriers.push(p.name);		// "BRCA2+", the variant not typed
@@ -631,7 +649,7 @@
 
 	return {
 		METHODS: METHODS, ANALYSES: ANALYSES, CANCER_GENES: CANCER_GENES,
-		geneOf: geneOf, isTest: isTest, filled: filled, result: result, classOf: classOf, carries: carries, list: list, analyses: analyses,
+		geneOf: geneOf, isTest: isTest, filled: filled, result: result, classOf: classOf, carries: carries, list: list, analyses: analyses, testOf: testOf, byPanel: byPanel,
 		sameVariant: sameVariant, familyVariant: familyVariant, set: set, setClass: setClass, setAnalysis: setAnalysis, add: add,
 		canrisk: canrisk, notForCanrisk: notForCanrisk, labels: labels, label: label, details: details, panels: panels, inStory: inStory,
 		entries: entries, familyVariants: familyVariants, toLookFor: toLookFor, shortVariant: shortVariant, plainVariant: plainVariant, foundIn: foundIn, resultText: resultText,
