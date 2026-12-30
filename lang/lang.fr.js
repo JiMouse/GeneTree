@@ -347,7 +347,7 @@ var lang = {
     on_aim_risk:"réduction de risque", on_aim_treatment:"traitement",
     on_type_missing:"Choisissez le type de chaque chirurgie, ou retirez la ligne.", on_age_bad:"L'âge ou l'année d'une chirurgie n'est pas possible.",
     on_surgery:"Chirurgie : ", on_tumour:"Tumeur ({disease}) : ", on_polyps:"Polypes : ", on_tumour_inline:"tumeur : ", on_polyps_inline:"polypes : ",
-    on_mmr:"MMR / MSI", on_mss_hint:"les quatre protéines conservées", on_no_cancer:"Ajoutez d'abord le cancer de la personne : ses résultats se saisissent ici.",
+    on_mmr:"MMR / MSI", on_mss_hint:"quatre protéines conservées, microsatellites stables", on_no_cancer:"Ajoutez d'abord le cancer de la personne : ses résultats se saisissent ici.",
     on_ihc_kept:"conservée", on_ihc_lost:"perdue", on_msi_MSS:"MSS", on_msi_MSI:"MSI", on_found_P:"présente", on_found_N:"absente",
     on_label_msi:"Microsatellites", on_label_braf:"BRAF V600E", on_label_methylation:"Méthylation de MLH1",
     on_lost:"perte de {list}", on_lost_short:"perte {list}", on_kept:"{list} conservées", on_kept_one:"{list} conservée", on_kept_all:"quatre protéines MMR conservées",
