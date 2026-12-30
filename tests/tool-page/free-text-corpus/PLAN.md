@@ -210,13 +210,17 @@ Les attendus du corpus suivent ces règles.
 - **D83. « Sa fille de 36 ans…, son fils de 33 ans… »** : « son fils », dans la même phrase, est l'enfant de la personne citée juste avant, sauf si leurs âges le rendent impossible (moins de 12 ans d'écart) : c'est alors celui du cas index. Sans âge, rien ne change. 29/12/2026, à confirmer.
 - **D84. Une phrase qui commence par le décès, sans dire de qui** (« Sa mère a eu un cancer du sein à 48 ans. Décédée à 57 ans. ») : la personne de la phrase d'avant, sur la même ligne ; s'il y en a plusieurs, la seule du même sexe. Signalé, jamais deviné : autre sexe (« Son frère va bien. Décédée à 45 ans. »), cas index, « Décédés », âge actuel ou âge au décès différent déjà dit, ligne suivante. 29/12/2026, à confirmer.
 - **D85. Un enfant dont le texte ne dit pas le parent est signalé, jamais donné au cas index** : un enfant en trop est plus long à corriger qu'un enfant à ajouter. Sur la ligne d'un autre apparenté (« Père né en 1950. Remarié, 2 enfants. »), seul après une phrase sur lui (« Sa sœur a un cancer du sein. 2 enfants. »), ou après un prénom inconnu (« Zoé a 2 filles »). « Marie a 2 filles », si Marie a été nommée avant : les siennes. De même, un enfant ou un frère né moins de 12 ans après son parent supposé n'est pas ajouté. « Un frère de 40 ans, une sœur de 38 ans, 2 enfants » : ceux du cas index, comme avant. Décidé le 30/12/2026 ; le détail est à confirmer.
-- **D86. « Enfants : … » en tête de ligne nomme tous les enfants du cas index** : un enfant cité ailleurs est l'un d'eux (« Sa fille Léa était présente. … Enfants : 1 fils né en 2001 et 1 fille née en 2004 » : Léa, née en 2004). S'il peut être deux d'entre eux, ou aucun, il est signalé. « Fratrie de 3 : … » du cas index : les frères et sœurs cités avant sont ceux de la liste. 30/12/2026, à confirmer.
-- **D87. Ligne du conjoint** (« Père des enfants né en 1958. Fratrie de 3 : … Père décédé… Mère… ») : comme D64, la suite de la ligne est sa famille, signalée. Une demi-fratrie sur la ligne du père ou de la mère, après leur fratrie, est la leur. 30/12/2026, à confirmer.
+- **D86. « Enfants : … » en tête de ligne nomme tous les enfants du cas index** : un enfant cité ailleurs est l'un d'eux (« Sa fille Léa était présente. … Enfants : 1 fils né en 2001 et 1 fille née en 2004 » : Léa, née en 2004). S'il peut être deux d'entre eux, ou aucun, il est signalé. « Fratrie de 3 : … » du cas index : les frères et sœurs cités avant sont ceux de la liste. Confirmé le 30/12/2026.
+- **D87. Ligne du conjoint** (« Père des enfants né en 1958. Fratrie de 3 : … Père décédé… Mère… ») : comme D64, la suite de la ligne est sa famille, signalée. Une demi-fratrie sur la ligne du père ou de la mère, après leur fratrie, est la leur. Confirmé le 30/12/2026.
 - **D88. Ce qui suit la parenthèse des enfants** (« 1 sœur née en 1938 (2 enfants), cancer du sein à 60 ans ») est dit de la sœur ; « (2 filles, cancer du sein à 50 ans) » aussi. Confirmé le 30/12/2026.
 - **D89. Motif de la consultation** (« dans le contexte d'un cancer du sein ») puis le même cancer daté : un seul cancer. « Indemne de cancer » : aucun. Confirmé le 30/12/2026.
 - **D90. Dizaine** (« dans la soixantaine », « 60aine ») : 60 ans, comme D9, en français aussi ; « fin de la quarantaine » : 47, « milieu » : 45. L'attendu du texte 54 change. Confirmé le 30/12/2026.
 - **D91. « Goitre opéré à 45 ans »** : 45 ans pour le goitre, comme D25 pour un cancer. Confirmé le 30/12/2026.
 - **D92. Maladie écrite avant l'apparenté, sans « chez »** (« K œsophage père », « K sein mère 50 ans, K côlon père », « cancer du sein (mère à 50 ans) ») : elle est à lui, si rien d'autre qu'un âge ou un décès ne le suit jusqu'à la virgule. « K sein, mère K ovaire » et « K œsophage, père », avec une virgule entre les deux : comme avant, la première maladie est signalée. Jamais pour des enfants (« 1 frère, infarctus (2 fils) » : le frère). 30/12/2026, à confirmer.
+- **D93. Un âge (une année) après plusieurs organes** (« cancer du sein et des ovaires à 48 ans », « cancer du sein, du côlon et de l'ovaire en 1995 ») : celui de tous. Un organe qui a son propre âge le garde (« cancer du sein à 47 ans et de l'ovaire à 61 ans »). Sans « et » (« cancer du sein, de l'ovaire à 45 ans »), ou avec « un cancer » répété : comme avant, le dernier seulement. Confirmé le 30/12/2026.
+- **D94. Histoire personnelle, une ligne par date** (« 1997 (12 ans) … », « 2024 octobre (44 ans) : … », « 04/2025 : … »), sans point à la fin des lignes : chaque ligne a sa date, jamais celle de la ligne d'avant. Le mois est lu avant ou après l'année. Seulement sous « Histoire (antécédents) personnelle », jusqu'au premier apparenté. Un cancer daté de l'année en cours n'a jamais un âge supérieur à l'âge actuel. 30/12/2026, à confirmer.
+- **D95. « Suspicion de X », « X non confirmé(e), infirmé(e), écarté(e), suspecté(e) » chez le cas index** : signalé, non saisi, comme D31, pour toute maladie. D6 reste la règle pour un apparenté. 30/12/2026, à confirmer.
+- **D96. Récepteurs dans une ligne de l'histoire personnelle** (« 2025 (52 ans) : cancer du sein triple négatif ») : saisis si le cas index a un seul cancer du sein ; s'il en a plusieurs, non saisis. 30/12/2026, à confirmer.
 - **D5. Facteurs de risque** (« fumeur », « (tabac) ») : pas encore décidé ; aucun attendu ne les compte.
 
 ## 8. Passages
@@ -923,3 +927,21 @@ Avant, sur les quatre courriers : 96 personnes sur 109 retrouvées, 15 en trop, 
 Les neuf textes passent dans le corpus. Non-régression : 4 416 lectures (textes, lignes, phrases et chaînes des tests) comparées à `c8e0042` : 7 changent, relues une à une. Cinq gagnent un détail ; deux sont des morceaux de phrases sorties de leur texte, où un enfant né avant son parent supposé est maintenant signalé.
 
 Reste : « malformation biliaire depuis la naissance », « problèmes intestinaux », « problème prostate » ne sont pas lus (le premier seulement est montré dans les mots non repris) ; un cancer du rectum est écrit « cancer colon », faute de mieux dans la liste ; la famille du conjoint est à saisir à la main.
+
+### 30/12/2026 : lignes datées de l'histoire personnelle (textes 378 à 380, D93 à D96)
+
+Un courrier fourni par l'utilisateur, réécrit (378), et deux textes inventés sur les mêmes défauts, écrits avant toute correction. Avant : 0 texte juste sur 3, personnes 28/28, détails 39/49, signalés 1/2. Après écriture, un attendu a été corrigé : « mélanome de l'épaule » est écrit « mélanome », règle existante.
+
+| Gravité | Défaut | Signalé |
+|---|---|---|
+| Cancer en trop | Le motif de la consultation et le même cancer daté comptés deux fois (sein et controlatéral), quand la ligne d'avant n'a pas de point final | non |
+| Âge faux | Un cancer prenait l'âge de la ligne précédente (« 1997 (12 ans) … ») | non |
+| Âge perdu | « 2024 octobre (44 ans) : … », « Mars 2009 (39 ans) : … » ; premier de deux cancers avec un seul âge | en partie |
+| Maladie en trop | « Suspicion de … non confirmée » | non |
+| Détail perdu | « carcinome de la joue et du cuir chevelu » : le second endroit ; récepteurs dits seulement dans l'histoire personnelle | non |
+
+Cause des deux premiers : une ligne qui commence par un chiffre était collée à la précédente, comme une ligne coupée d'un PDF.
+
+Non-régression : 8 477 textes (corpus et fixtures, entiers, par ligne, par phrase, et sans leurs points de fin de ligne, chaînes des tests) comparés à `0ede432` : 4 changent, relus un à un, tous en mieux.
+
+Reste : l'âge d'un signe HPO (« nystagmus à 6 ans ») n'est pas repris ; « (pas d'enfant) » d'une sœur non plus.

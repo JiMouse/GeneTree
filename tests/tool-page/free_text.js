@@ -1255,6 +1255,26 @@ same('Cancer du sein mère cancer du côlon père', '~Mère: cancer sein / ~Pèr
 same('K sein, mère K ovaire', '~Mère: cancer ovaire ! K sein, [orphan]');
 same('K sein sœur (2 filles), K côlon père', '+Sœur: cancer sein / +Conjoint(e) de Sœur / +Nièce / +Nièce2 / ~Père: cancer colon');
 same('1 frère décédé à 64 ans, infarctus (2 fils).', '+Frère: infarctus (64 ans), décédé(e) (64 ans) / +Conjoint(e) de Frère / +Neveu / +Neveu2');
+// D93: one age, or one year, for several organs
+same('Sa sœur a eu un cancer du sein et des ovaires à 48 ans.', '+Sœur: cancer sein (48 ans), cancer ovaire (48 ans)');
+same('Mère née en 1945, cancer du sein, du côlon et de l\'ovaire en 1995.', '~Mère: cancer sein (50 ans), cancer colon (50 ans), cancer ovaire (50 ans), né(e) en 1945');
+same('Mère : cancer du sein à 40 ans, du côlon et de l\'ovaire à 45 ans.', '~Mère: cancer sein (40 ans), cancer colon (45 ans), cancer ovaire (45 ans)');
+same('Mère : cancer du sein à 47 ans et de l\'ovaire à 61 ans.', '~Mère: cancer sein (47 ans), cancer ovaire (61 ans)');
+same('Père : carcinome du nez, de la joue et du cuir chevelu à 70 ans.', '~Père: carcinome du nez, de la joue et du cuir chevelu (70 ans)');
+// D94: the personal history, one line for each date, without a full stop
+same('Histoire personnelle :\n1997 (12 ans) psoriasis\n2026 mars (36 ans) : cancer du sein', '~Index: psoriasis (12 ans), cancer sein (36 ans)');
+same('Elle consulte pour un cancer du sein.\nHistoire personnelle :\nMigraine\n2026 mars (36 ans) : cancer du sein', '~Index: cancer sein (36 ans), Migraine');
+same('Histoire personnelle :\n2020 mars (40 ans) cancer du sein droit\n05/2023 (43 ans) cancer du sein gauche', '~Index: cancer sein (40 ans), cancer sein2 (43 ans)');
+same('Mme DUPONT Marie née le 24/12/1988.\nHistoire personnelle :\n2026 : cancer du sein', '~Index: DUPONT Marie, né(e) le 24/12/1988 (37 ans), cancer sein (37 ans)');   // not older than today
+same('Histoire personnelle :\n2020 (40 ans) : migraine\nMère : cancer du sein\n52 ans : chimiothérapie', '~Index: migraine (40 ans) / ~Mère: cancer sein (52 ans)');   // a relative: the line goes on, as before
+same('Sa mère a eu un cancer du sein en\n2010 (58 ans), décédée en 2015.', '~Mère: cancer sein (58 ans), décédé(e) en 2015');
+// D95: suspected, or not confirmed
+same('Histoire personnelle :\nSuspicion de lupus non confirmée\n2020 (40 ans) : migraine', '~Index: migraine (40 ans) ! Suspicion de lupus non confirmée [suspected]');
+same('Histoire personnelle :\nLupus infirmé', ' ! Lupus infirmé [suspected]');
+same('Histoire personnelle :\nCancer du sein à 45 ans, métastases écartées.', '~Index: cancer sein (45 ans)');
+// D96: the receptors said in the personal history, of the only breast cancer
+same('Histoire personnelle :\n2025 (52 ans) : cancer du sein triple négatif.', '~Index: cancer sein (52 ans), RO- RP- HER2-');
+same('Histoire personnelle :\n2015 (42 ans) : cancer du sein droit.\n2025 (52 ans) : cancer du sein gauche triple négatif.', '~Index: cancer sein (42 ans), cancer sein2 (52 ans)');
 unit('a fourth disease, in the comment, applied twice (D4): once', () => {
   const t = 'Mère née en 1950, fibrome, diabète, asthme, psoriasis.', p = plan(t), q = plan(t, fr, p.rows);
   expect(row(q, 'Mère').comment === 'psoriasis', row(q, 'Mère').comment);

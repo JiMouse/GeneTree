@@ -1,0 +1,22 @@
+# lignes datées sans point final : chacune sa date ; suspicion non confirmée signalée ; un seul âge pour les deux cancers
+~Index: VERNOUX Sandrine, né(e) le 20/11/1984 (41 ans), psoriasis (11 ans), cancer sein (41 ans), Endométriose, RO- RP- HER2-
+~Père: diabète, carcinome au niveau de la joue et du cuir chevelu, né(e) en 1957
++Tante pat: cancer sein (52 ans), cancer ovaire (52 ans), né(e) en 1960
++Cousin
++Cousin
++Grand-Père pat: décédé(e) (81 ans)
++Grand-Mère pat: cancer sein (62 ans), né(e) en 1934
++Arrière-grand-père pat
++Arrière-grand-mère pat
++Grand-oncle pat: cancer colon
++Grand-oncle pat
++Grand-oncle pat
++Grand-tante pat: décédé(e) (70 ans)
++Grand-tante pat
+~Mère: né(e) en 1959
++Tante mat: polypose, né(e) en 1955
++Cousine
+?+Grand-Père mat
++Grand-Mère mat: maladie de Parkinson (74 ans), décédé(e) (83 ans)
++Fils: né(e) en 2012
+! Suspicion de maladie de Crohn non confirmée [*]

@@ -1,6 +1,6 @@
 # Résultats du corpus texte libre
 
-`js/text-family.js` du 2026-12-30. 374/374 textes justes · personnes 2748/2748 (100 %) · détails 3638/3638 (100 %) · en trop 0 · signalés 109/109.
+`js/text-family.js` du 2026-12-30. 377/377 textes justes · personnes 2776/2776 (100 %) · détails 3687/3687 (100 %) · en trop 0 · signalés 111/111.
 
 | Texte | | Personnes | Détails | En trop | Signalés |
 |---|---|---|---|---|---|
@@ -316,7 +316,10 @@
 | 375-fratrie-par-prenoms | OK | 16/16 | 19/19 | 0 |  |
 | 376-indemne-et-motif | OK | 6/6 | 11/11 | 0 |  |
 | 377-enfants-sans-parent-dit | OK | 8/8 | 10/10 | 0 | 2/2 |
+| 378-courrier-lignes-sans-point | OK | 19/19 | 23/23 | 0 | 1/1 |
+| 379-histoire-personnelle-datee | OK | 3/3 | 10/10 | 0 | 1/1 |
 | 38-pronoms-groupes | OK | 6/6 | 2/2 | 0 |  |
+| 380-deux-cancers-un-age | OK | 6/6 | 16/16 | 0 |  |
 | 39-tableau-copie-dpi | OK | 6/6 | 3/3 | 0 |  |
 | 40-negation-incertitude | OK | 3/3 | 3/3 | 0 |  |
 | 41-recomposee-parents | OK | 3/3 | 1/1 | 0 |  |
