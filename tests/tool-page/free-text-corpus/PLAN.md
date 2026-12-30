@@ -214,8 +214,8 @@ Les attendus du corpus suivent ces règles.
 - **D87. Ligne du conjoint** (« Père des enfants né en 1958. Fratrie de 3 : … Père décédé… Mère… ») : comme D64, la suite de la ligne est sa famille, signalée. Une demi-fratrie sur la ligne du père ou de la mère, après leur fratrie, est la leur. 30/12/2026, à confirmer.
 - **D88. Ce qui suit la parenthèse des enfants** (« 1 sœur née en 1938 (2 enfants), cancer du sein à 60 ans ») est dit de la sœur ; « (2 filles, cancer du sein à 50 ans) » aussi. 30/12/2026, à confirmer.
 - **D89. Motif de la consultation** (« dans le contexte d'un cancer du sein ») puis le même cancer daté : un seul cancer. « Indemne de cancer » : aucun. 30/12/2026, à confirmer.
-- **D90. Dizaine** (« dans la soixantaine », « 60aine ») : 60 ans, comme D9, en français aussi ; « fin de la quarantaine » : 47, « milieu » : 45. L'attendu du texte 54 change. 30/12/2026, à confirmer.
-- **D91. « Goitre opéré à 45 ans »** : 45 ans pour le goitre, comme D25 pour un cancer. 30/12/2026, à confirmer.
+- **D90. Dizaine** (« dans la soixantaine », « 60aine ») : 60 ans, comme D9, en français aussi ; « fin de la quarantaine » : 47, « milieu » : 45. L'attendu du texte 54 change. Confirmé le 30/12/2026.
+- **D91. « Goitre opéré à 45 ans »** : 45 ans pour le goitre, comme D25 pour un cancer. Confirmé le 30/12/2026.
 - **D5. Facteurs de risque** (« fumeur », « (tabac) ») : pas encore décidé ; aucun attendu ne les compte.
 
 ## 8. Passages
