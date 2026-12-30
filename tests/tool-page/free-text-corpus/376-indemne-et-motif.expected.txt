@@ -1,0 +1,9 @@
+# « indemne de cancer » n'est pas un cancer ; le motif de la consultation est le cancer daté plus bas
+~Index: homme, CORNILLE Bastien, né(e) le 30/01/1979 (47 ans), cancer colon (45 ans)
+~Père: né(e) en 1950
++Grand-Mère pat: décédé(e) (88 ans)
+?+Grand-Père pat
+~Mère: cancer utérus (50 ans), né(e) en 1952
++Oncle mat: cancer colon (40 ans), décédé(e) (40 ans)
++Grand-Père mat: décédé(e) (à quelques jours de vie)
+?+Grand-Mère mat

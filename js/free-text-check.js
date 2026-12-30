@@ -39,12 +39,12 @@
     var DENIED = /\b(?:pas|ni|sans|aucune?|absence|jamais|non|no|not|denies|without|never|negative for|indemnes?|neither|nor)\b[^.;:\n]{0,40}$/;
     var LEAVE = {
         age: function (before, after) {
-            return /\b(?:depuis|il y a|pendant|durant|for|over|suivie?s? a|tous les|every|dans)\s+$/.test(before) || /^\s*(?:ago|plus tard|later|apres)\b/.test(after)
+            return /\b(?:depuis|il y a|pendant|durant|for|over|suivie?s? a|tous les|every|dans)\s+(?:(?:plus de|moins de|environ|pres de)\s+)?$/.test(before) || /^\s*(?:ago|plus tard|later|apres)\b/.test(after)
                 || /(?:19|20)\d\d\s*\(\s*$/.test(before)                                                       // "née le 04/07/1968 (58 ans)"
-                || /\b(?:tabac|regles|menarche|menopause\w*|accouchement|grossesse|fume\w*|smok\w*|pilule|adoptee?)\b[^.;\n]{0,40}$/.test(before);
+                || /\b(?:tabac|mammo\w*|irm|surveillance|depistage|regles|menarche|menopause\w*|accouchement|grossesse|fume\w*|smok\w*|pilule|adoptee?)\b[^.;\n]{0,40}$/.test(before);
         },
         date: function (before) { return !/\b(?:nee?s?|naissance|born|dob|decede?e?s?|deces|dcd|died|morte?|diagnosti\w*|dx|decouvert\w*)\b[^.;:\n]{0,20}$/.test(before); },
-        relative: function (before, after) { return /^\s*(?:vivante?s?)?\s*:/.test(after) || /^\s+unique/.test(after); },     // "Enfants :", "Fille unique"
+        relative: function (before, after) { return /^\s*(?:vivante?s?|de)?\s*:/.test(after) || /^\s+unique/.test(after); },     // "Enfants :", "Fille unique"
         disease: function (before, after) {
             return /\b(?:predisposition|risque?|recherche|worried|concerned|contexte|assessment|history of|histoire de|suspicion)\b[^.;:\n]{0,40}$/.test(before) || /^\s*(?:risk|assessment)/.test(after);
         }
@@ -88,6 +88,8 @@
                 var start = m.index, end = start + m[0].length, before = s.slice(Math.max(0, start - 60), start), after = s.slice(end, end + 40);
                 if (m[0] === 'son' && !plan.english) continue;    // "son père"
                 if (DENIED.test(before) || (LEAVE[kind] && LEAVE[kind](before, after))) continue;
+                // "née le 03/06/1976" a second time: the same date, read where it was said first
+                if (kind === 'date' && /\D/.test(m[0]) && quoted.some(function (q) { return s.slice(q[0], q[1]).indexOf(m[0]) >= 0; })) continue;
                 if (overlaps(start, end, quoted) || unplaced.some(function (u) { return u.indexOf(m[0]) >= 0; })) continue;
                 found.push([start, end]);
             }

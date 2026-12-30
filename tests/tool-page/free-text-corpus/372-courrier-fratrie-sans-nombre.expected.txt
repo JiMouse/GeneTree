@@ -1,0 +1,23 @@
+# courrier réel réécrit : « Fratrie de : » sans nombre, six neveux et oncles donnés comme enfants du cas index
+~Index: GRANGIER Nathalie, né(e) le 21/11/1973 (52 ans), cancer sein (52 ans), RO- RP- HER2-
++Fille: né(e) en 2000
++Fils: né(e) en 2004
+~Père: enfant unique, né(e) en 1944
++Grand-Père pat: décédé(e) (72 ans)
++Grand-Mère pat: maladie d’Alzheimer, décédé(e) (86 ans)
+~Mère: asthme, diabète, né(e) en 1949
++Oncle mat: Jean Luc, né(e) en 1946
++Cousine: décédé(e) (43 ans)
++Cousin: décédé(e) (40 ans)
++Cousin(e)
++Cousin(e)
++Oncle mat: greffe de foie, Bertrand, né(e) en 1959
++Cousin
++Cousin
++Oncle mat: méningite (un an et demi), Hugo, né(e) en 1959, décédé(e) (un an et demi)
++Grand-Père mat: cancer poumon (67 ans), décédé(e) (67 ans)
++Grand-Mère mat: décédé(e) (81 ans)
++Frère: né(e) en 1970
++Neveu
+! Parents toujours en vie : mère née en 1946 cancer du poumon à 71 ans [relative]
+! La mère de sa mère a eu un cancer du sein [relative]

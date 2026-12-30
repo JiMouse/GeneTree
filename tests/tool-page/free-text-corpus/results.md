@@ -1,6 +1,6 @@
 # Résultats du corpus texte libre
 
-`js/text-family.js` du 2026-12-30. 365/365 textes justes · personnes 2601/2601 (100 %) · détails 3425/3425 (100 %) · en trop 0 · signalés 99/99.
+`js/text-family.js` du 2026-12-30. 374/374 textes justes · personnes 2748/2748 (100 %) · détails 3638/3638 (100 %) · en trop 0 · signalés 109/109.
 
 | Texte | | Personnes | Détails | En trop | Signalés |
 |---|---|---|---|---|---|
@@ -156,7 +156,7 @@
 | 227-en-man-letter-pronouns | OK | 10/10 | 12/12 | 0 |  |
 | 228-en-dictated-with-errors | OK | 7/7 | 6/6 | 0 |  |
 | 229-en-self-report-form | OK | 8/8 | 9/9 | 0 |  |
-| 23-telegraphique-annees | OK | 8/8 | 8/8 | 0 |  |
+| 23-telegraphique-annees | OK | 8/8 | 9/9 | 0 |  |
 | 230-en-genetics-mdt | OK | 8/8 | 14/14 | 0 |  |
 | 231-en-deaf-family | OK | 7/7 | 11/11 | 0 |  |
 | 232-en-sibship-dates | OK | 6/6 | 14/14 | 0 |  |
@@ -306,7 +306,16 @@
 | 366-en-recurrence | OK | 4/4 | 10/10 | 0 |  |
 | 367-deces-sans-sujet | OK | 10/10 | 14/14 | 0 | 1/1 |
 | 368-en-died-new-sentence | OK | 5/5 | 7/7 | 0 | 1/1 |
+| 369-courrier-apc-fratrie-nommee | OK | 26/26 | 43/43 | 0 |  |
 | 37-grande-famille | OK | 23/23 | 18/18 | 0 |  |
+| 370-courrier-famille-du-conjoint | OK | 23/23 | 29/29 | 0 | 2/2 |
+| 371-courrier-parenthese-non-fermee | OK | 34/34 | 50/50 | 0 |  |
+| 372-courrier-fratrie-sans-nombre | OK | 20/20 | 29/29 | 0 | 2/2 |
+| 373-enfants-cites-avant-la-liste | OK | 6/6 | 9/9 | 0 | 1/1 |
+| 374-famille-de-la-conjointe | OK | 8/8 | 12/12 | 0 | 3/3 |
+| 375-fratrie-par-prenoms | OK | 16/16 | 19/19 | 0 |  |
+| 376-indemne-et-motif | OK | 6/6 | 11/11 | 0 |  |
+| 377-enfants-sans-parent-dit | OK | 8/8 | 10/10 | 0 | 2/2 |
 | 38-pronoms-groupes | OK | 6/6 | 2/2 | 0 |  |
 | 39-tableau-copie-dpi | OK | 6/6 | 3/3 | 0 |  |
 | 40-negation-incertitude | OK | 3/3 | 3/3 | 0 |  |

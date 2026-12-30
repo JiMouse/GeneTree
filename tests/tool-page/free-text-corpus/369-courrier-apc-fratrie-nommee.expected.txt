@@ -1,0 +1,33 @@
+# courrier réel réécrit : fratrie déjà citée en tête, demi-fratrie du père sur la ligne du père
+~Index: homme, LAVERGNE Timothée, né(e) le 14/09/2011 (15 ans)
++Frère: LAVERGNE Jean-Baptiste, né(e) le 17/04/2007 (19 ans)
++Sœur: LAVERGNE Ophélie, né(e) le 23/10/2009 (17 ans)
+~Père: né(e) en 1973
++Tante pat: né(e) en 1970
++Demi-oncle pat: né(e) en 1985
++Demi-tante pat
++Grand-Père pat: né(e) en 1943
+?+Arrière-grand-père pat
+?+Arrière-grand-mère pat
++Grand-tante pat: cancer de la thyroïde
++Grand-tante pat: leucémie
++Grand-oncle pat: cancer colon (75 ans)
++Grand-oncle pat: décédé(e)
++Grand-tante pat: décédé(e)
++Grand-Mère pat: cancer utérus (68 ans), FABRY Colette, né(e) le 05/03/1950, décédé(e) (71 ans)
+?+Arrière-grand-père pat
+?+Arrière-grand-mère pat
++Grand-oncle pat: décédé(e) (77 ans)
++Grand-tante pat: cancer sein (65 ans), né(e) en 1945
+~Mère: cancer colon, polypose, APC+, OUDIN Marie Claire, né(e) le 02/08/1977 (49 ans)
++Oncle mat: né(e) en 1980
++Tante mat: né(e) en 1984
++Grand-Père mat: polypes, 2/3 polypes, né(e) en 1949
+?+Arrière-grand-père mat
++Arrière-grand-mère mat: cancer sein (70 ans)
++Grand-oncle mat: cancer colon (66 ans), décédé(e) (66 ans)
++Grand-tante mat: cancer sein (58 ans), décédé(e) (64 ans)
++Grand-Mère mat: polypes, né(e) en 1951
++Arrière-grand-père mat: cancer rein
+?+Arrière-grand-mère mat
++Grand-tante mat: cancer col utérus, né(e) en 1954

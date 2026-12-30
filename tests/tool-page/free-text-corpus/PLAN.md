@@ -209,6 +209,13 @@ Les attendus du corpus suivent ces règles.
 - **D82. Récidive, rechute, métastases avec un âge ou une date** (« récidive à 55 ans », « métastases osseuses en 2015 », « recurrence at 55 ») : en commentaire, tel quel. Jamais l'âge actuel, ni l'âge d'une maladie ; l'âge au diagnostic reste celui du premier cancer. « Sans récidive à 5 ans » : rien. Si c'est le seul âge dit (« une récidive à 55 ans d'un cancer du sein ») : l'âge du cancer, comme avant. 29/12/2026, à confirmer.
 - **D83. « Sa fille de 36 ans…, son fils de 33 ans… »** : « son fils », dans la même phrase, est l'enfant de la personne citée juste avant, sauf si leurs âges le rendent impossible (moins de 12 ans d'écart) : c'est alors celui du cas index. Sans âge, rien ne change. 29/12/2026, à confirmer.
 - **D84. Une phrase qui commence par le décès, sans dire de qui** (« Sa mère a eu un cancer du sein à 48 ans. Décédée à 57 ans. ») : la personne de la phrase d'avant, sur la même ligne ; s'il y en a plusieurs, la seule du même sexe. Signalé, jamais deviné : autre sexe (« Son frère va bien. Décédée à 45 ans. »), cas index, « Décédés », âge actuel ou âge au décès différent déjà dit, ligne suivante. 29/12/2026, à confirmer.
+- **D85. Un enfant dont le texte ne dit pas le parent est signalé, jamais donné au cas index** : un enfant en trop est plus long à corriger qu'un enfant à ajouter. Sur la ligne d'un autre apparenté (« Père né en 1950. Remarié, 2 enfants. »), seul après une phrase sur lui (« Sa sœur a un cancer du sein. 2 enfants. »), ou après un prénom inconnu (« Zoé a 2 filles »). « Marie a 2 filles », si Marie a été nommée avant : les siennes. De même, un enfant ou un frère né moins de 12 ans après son parent supposé n'est pas ajouté. « Un frère de 40 ans, une sœur de 38 ans, 2 enfants » : ceux du cas index, comme avant. Décidé le 30/12/2026 ; le détail est à confirmer.
+- **D86. « Enfants : … » en tête de ligne nomme tous les enfants du cas index** : un enfant cité ailleurs est l'un d'eux (« Sa fille Léa était présente. … Enfants : 1 fils né en 2001 et 1 fille née en 2004 » : Léa, née en 2004). S'il peut être deux d'entre eux, ou aucun, il est signalé. « Fratrie de 3 : … » du cas index : les frères et sœurs cités avant sont ceux de la liste. 30/12/2026, à confirmer.
+- **D87. Ligne du conjoint** (« Père des enfants né en 1958. Fratrie de 3 : … Père décédé… Mère… ») : comme D64, la suite de la ligne est sa famille, signalée. Une demi-fratrie sur la ligne du père ou de la mère, après leur fratrie, est la leur. 30/12/2026, à confirmer.
+- **D88. Ce qui suit la parenthèse des enfants** (« 1 sœur née en 1938 (2 enfants), cancer du sein à 60 ans ») est dit de la sœur ; « (2 filles, cancer du sein à 50 ans) » aussi. 30/12/2026, à confirmer.
+- **D89. Motif de la consultation** (« dans le contexte d'un cancer du sein ») puis le même cancer daté : un seul cancer. « Indemne de cancer » : aucun. 30/12/2026, à confirmer.
+- **D90. Dizaine** (« dans la soixantaine », « 60aine ») : 60 ans, comme D9, en français aussi ; « fin de la quarantaine » : 47, « milieu » : 45. L'attendu du texte 54 change. Confirmé le 30/12/2026.
+- **D91. « Goitre opéré à 45 ans »** : 45 ans pour le goitre, comme D25 pour un cancer. Confirmé le 30/12/2026.
 - **D5. Facteurs de risque** (« fumeur », « (tabac) ») : pas encore décidé ; aucun attendu ne les compte.
 
 ## 8. Passages
@@ -899,3 +906,19 @@ Ce que cela aurait montré : 70 textes (297 et suivants) relus avec la version d
 Dans 30 de ces 60 écarts, la personne est fausse, dont 22 fois un enfant donné à tort au cas index : c'est ce que vise la confirmation. Ces textes sont inventés, souvent pour viser un défaut : ces parts ne sont pas celles de vrais courriers.
 
 Reste : 317 (épilepsie débutée à 8 mois) et 328 (cataracte de la mère, opérée à 25 ans) sont comptés justes alors que ces mots sont perdus ; ils sont maintenant montrés, les attendus sont à compléter avec la règle.
+
+### 30/12/2026 : courriers de consultation (textes 369 à 377, D85 à D91)
+
+Quatre courriers fournis par l'utilisateur, relus à la main puis réécrits (369 à 372), et cinq textes inventés sur les mêmes défauts. Écrits avant toute correction ; les attendus ont ensuite été corrigés pour des libellés de l'aperçu, des grands-parents créés et un âge, et les maladies de 369 à 372 changées.
+
+Avant, sur les quatre courriers : 96 personnes sur 109 retrouvées, 15 en trop, et 12 enfants donnés au cas index au lieu de 5. Les causes :
+
+1. **Enfants d'un autre donnés au cas index** : « Fratrie de : Jean né en… (4 enfants dont…) », sans nombre ; un prénom repris dans la phrase suivante (« Bertrand a… et a 2 fils. ») ; la même fille citée deux fois ; des enfants nommés dans une parenthèse jamais fermée.
+2. **Famille du conjoint donnée aux parents du cas index** : âge au décès, leucémie, cancer du sein ou du poumon.
+3. **Cancer inventé** : « Indemne de tout cancer » ; le motif de la consultation compté comme un second cancer du sein.
+4. **Maladie des parents donnée aux enfants** : tout ce qui suit « (2 enfants) ». Trouvé en essayant des variantes, pas dans les courriers.
+5. Mots pris pour des maladies (« présente à la consultation », « identifiée chez sa mère »), âges décalés (goitre) ou perdus (« 60aine »), « nées en 1971 et 1973 » donnant deux fois la même année.
+
+Les neuf textes passent dans le corpus. Non-régression : 4 416 lectures (textes, lignes, phrases et chaînes des tests) comparées à `c8e0042` : 7 changent, relues une à une. Cinq gagnent un détail ; deux sont des morceaux de phrases sorties de leur texte, où un enfant né avant son parent supposé est maintenant signalé.
+
+Reste : « malformation biliaire depuis la naissance », « problèmes intestinaux », « problème prostate » ne sont pas lus (le premier seulement est montré dans les mots non repris) ; un cancer du rectum est écrit « cancer colon », faute de mieux dans la liste ; la famille du conjoint est à saisir à la main.

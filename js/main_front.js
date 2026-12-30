@@ -536,7 +536,8 @@ $(document).ready(function() {
         if (dates.length) freeTextJoin($('<div>').css({'color': 'var(--text-error)', 'padding-top': '3px'}).text(lang.freeTextDateOrder).appendTo($out), dates, ' ; ');
         unhandled = unhandled.filter(function (u) { return u.reason !== 'dateOrder'; });
         if (!unhandled.length) return;
-        var reasons = {side: lang.ft_reason_side, sex: lang.ft_reason_sex, sibship: lang.ft_reason_sibship, hpo: lang.ft_reason_hpo, suspected: lang.ft_reason_suspected, whose: lang.ft_reason_whose, gene: lang.ft_reason_gene};
+        var reasons = {side: lang.ft_reason_side, sex: lang.ft_reason_sex, sibship: lang.ft_reason_sibship, hpo: lang.ft_reason_hpo, suspected: lang.ft_reason_suspected, whose: lang.ft_reason_whose, gene: lang.ft_reason_gene,
+                       whoseChild: lang.ft_reason_whoseChild, childList: lang.ft_reason_childList, generation: lang.ft_reason_generation};
         freeTextJoin($('<div>').css({'color': 'var(--text-error)', 'padding-top': '3px'}).text(lang.freeTextUnhandled).appendTo($out), unhandled.map(function (u) {
             return { text: u.text + (reasons[u.reason] ? ' (' + reasons[u.reason] + ')' : ''), places: u.places };
         }), ' ; ');
