@@ -25,9 +25,12 @@ const change = (page, rows) => rewritten(page, () => page.evaluate(rows => {
 const MARIE = { civil_name: 'DUPONT Marie', last_name: 'DUPONT', first_name: 'Marie', Sex: 'F', Yob: '1980', Age: '46', Disease1: 'cancer_sein', Age1: '44' };
 const status = (page) => page.textContent('#prescStatus');
 async function add(page, file) {
-  await page.evaluate(() => { window.showOpenFilePicker = undefined; });
+  // A template is in the list before it is stored; once stored, the status is written (empty, or why the file was refused).
+  // A report made in between would have its own message wiped: wait for the end.
+  await page.evaluate(() => { window.showOpenFilePicker = undefined; document.querySelector('#prescStatus').textContent = 'being added'; });
   const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.click('#prescAdd')]);
   await chooser.setFiles(file);
+  await page.waitForFunction(() => document.querySelector('#prescStatus').textContent !== 'being added');
 }
 async function added(page, file) {
   await add(page, file);
@@ -146,10 +149,10 @@ test('7. in English, in the words of the section', { lang: 'eng' }, async (page)
 test('8. two sections, the prescription first: each has its own list, kept after a reload; what is typed serves both', { lang: 'fr' }, async (page, t) => {
   const list = (id) => page.$$eval('#' + id + '_template option', l => l.map(o => o.textContent).join('|'));
   const addTo = async (id, file) => {
-    await page.evaluate(() => { window.showOpenFilePicker = undefined; });
+    await page.evaluate(id => { window.showOpenFilePicker = undefined; document.querySelector('#' + id + 'Status').textContent = 'being added'; }, id);
     const n = await page.locator('#' + id + '_template option').count(), [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.click('#' + id + 'Add')]);
     await chooser.setFiles(file);
-    await page.waitForFunction(([id, n]) => document.querySelectorAll('#' + id + '_template option').length > n, [id, n]);
+    await page.waitForFunction(([id, n]) => document.querySelector('#' + id + 'Status').textContent !== 'being added' && document.querySelectorAll('#' + id + '_template option').length > n, [id, n]);
   };
   same(await page.$$eval('#storyBlock > [data-gt-section]', l => l.map(x => x.dataset.gtSection).filter(x => x !== 'story').join('|')), 'prescription|report', 'order on the page');
   same(await page.evaluate(() => { const ids = [...document.querySelectorAll('[id]')].map(x => x.id); return ids.filter((x, i) => /^(presc|report)/.test(x) && ids.indexOf(x) !== i).join(); }), '', 'an id is used once');

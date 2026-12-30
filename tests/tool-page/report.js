@@ -31,9 +31,12 @@ const status = (page) => page.textContent('#reportStatus');
 
 // Without the file window of Chrome, the templates go through <input type="file">, as in Firefox and Safari
 async function add(page, files) {
-  await page.evaluate(() => { window.showOpenFilePicker = undefined; });
+  // A template is in the list before it is stored; once stored, the status is written (empty, or why the file was refused).
+  // A report made in between would have its own message wiped: wait for the end.
+  await page.evaluate(() => { window.showOpenFilePicker = undefined; document.querySelector('#reportStatus').textContent = 'being added'; });
   const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.click('#reportAdd')]);
   await chooser.setFiles(files);
+  await page.waitForFunction(() => document.querySelector('#reportStatus').textContent !== 'being added');
   const last = path.basename([].concat(files).pop()).replace(/\.\w+$/, '');
   await page.waitForFunction(n => { const o = document.querySelector('#report_template').selectedOptions[0]; return o && o.textContent === n; }, last);
 }
