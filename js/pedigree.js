@@ -736,13 +736,15 @@
 			var o = ptree.label_offset(d.data) || {dx: 0, dy: 0};
 			block.attr('transform', (o.dx || o.dy) ? 'translate(' + o.dx*S + ',' + o.dy*S + ')' : null);
 			if(!opts.edit || opts.preview || opts.measure_only) return;
+			// texts moved over another person: in front of him/her, so that the mouse can take them again
+			if(o.dx || o.dy) this.parentNode.appendChild(this);
 			block.style('cursor', 'move').attr('data-person', d.data.name);
 			// the whole block takes the mouse, also between its lines (nothing is drawn)
 			var box = block.node().getBBox();
 			if(box.width) block.insert('path', ':first-child').attr('class', 'gt-label-hit')		// (not a rect: the one of the person selected, js/nodes.js)
 				.attr('d', 'M' + box.x + ',' + box.y + 'h' + box.width + 'v' + box.height + 'h' + -box.width + 'z')
 				.style('fill', 'none').style('pointer-events', 'all');
-			var at = {x: o.dx*S, y: o.dy*S}, moved = false;
+			var at = {x: o.dx*S, y: o.dy*S}, from = null, moved = false;
 			var save = function(dx, dy) {
 				var dataset = ptree.copy_dataset(gtHistory.current(opts));
 				var p = family.get(dataset, d.data.name);
@@ -755,13 +757,15 @@
 				ptree.rebuild(opts);
 			};
 			block.call(d3.drag()
-				.on('start', function() { moved = false; })
+				.clickDistance(4)		// a hand that shakes: still a click, as on a person (add_move)
+				.on('start', function() { moved = false; from = {x: at.x, y: at.y}; })
 				.on('drag', function() {
-					moved = true;
 					at.x += d3.event.dx; at.y += d3.event.dy;
+					if(!moved && Math.hypot(at.x - from.x, at.y - from.y) < 4) return;
+					moved = true;
 					block.attr('transform', 'translate(' + at.x + ',' + at.y + ')');
 				})
-				.on('end', function() { if(moved) save(at.x/S, at.y/S); }));
+				.on('end', function() { if(moved) save(at.x/S, at.y/S); else at = from; }));
 			block.on('dblclick', function() {
 				d3.event.stopPropagation();
 				d3.event.preventDefault();

@@ -255,8 +255,6 @@
 	gtExport.fittedSvg = function(opts) {
 		var live = $('#'+opts.targetDiv).find('svg').get(0);
 		if(!live) return null;
-		// the mouse over a person hides his/her age, diseases... on the screen: shown again
-		$(live).find('.indi_details').css('opacity', 1);
 		var diagram = $(live).find('.diagram').get(0), bb = null;
 		try { bb = drawn_bounds(diagram); } catch(e) { console.warn(e); }
 		var copy = $(live.cloneNode(true));
