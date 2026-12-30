@@ -6,7 +6,7 @@
 //   {{sexe: né | née}}              the words for a man, for a woman (and, if given, when the sex is not known)
 //   {{médecin traitant}}            any other name: a box to fill in before the report is created
 //   {{si Lynch | MLH1, MSH2}} … {{sinon}} … {{fin}}     a passage: a box to tick, ticked beforehand when the tree meets the
-//                                   words after "|" (WHEN). {{si femme}}, {{si homme}}: by the sex, without a box
+//                                   words after "|" (WHEN), or as the template says: "oui", "non". {{si femme}}, {{si homme}}: by the sex, without a box
 // A tag left without a value stays in the report, on yellow.
 //
 // The person seen is always the index case of the tree: for a relative the pedigree is drawn from him or her. The
@@ -23,9 +23,11 @@
   var chosen = {};         // typed by hand for this family: gene, variant, carrier
   var ticked = {};         // passages ticked or unticked by hand for this family: key -> true / false
   var fields = {};         // typed for this family in the boxes of the template: key of the tag -> text
-  var templates = [];      // { id, label, name (of the file), handle or file, tags: [as written in the template] }
+  var templates = [];      // { id, label, name (of the file), handle or file, tags: [as written in the template],
+                           //   passages: [their words] (js/docx-template.js, read); without it when added before 30/12/2026 }
   var current = null;      // the one chosen
   var auto = {};
+  var tried = {};          // the templates read again, once a visit, for the words of their passages
 
   function fr() { return load_lang === 'fr'; }
   function t(key, values) { return String(lang[key] || key).replace(/\{(\w+)\}/g, function (m, k) { return values && values[k] != null ? values[k] : m; }); }
@@ -225,12 +227,13 @@
 
   // the words after "|" of {{si …}}: the sex, when given, must agree; of the others, one is enough
   var WHEN = {
+    oui: function () { return true; }, non: function () { return false; },      // the choice of the template: nothing read in the tree
     homme: 'M', man: 'M', male: 'M', femme: 'F', woman: 'F', female: 'F',
     cancer: function (p) { return diseasesOf(p).some(function (d) { return d.cancer; }); }, sans_cancer: function (p) { return !WHEN.cancer(p); },
     variation_familiale: function () { return auto.genes.length > 0; },
     vsi: function (p) { return uncertain(p).length === 1; }, plusieurs_vsi: function (p) { return uncertain(p).length > 1; }
   };
-  WHEN.no_cancer = WHEN.sans_cancer; WHEN.familial_variant = WHEN.variation_familiale; WHEN.vus = WHEN.vsi; WHEN.several_vus = WHEN.plusieurs_vsi;
+  WHEN.yes = WHEN.oui; WHEN.no = WHEN.non; WHEN.no_cancer = WHEN.sans_cancer; WHEN.familial_variant = WHEN.variation_familiale; WHEN.vus = WHEN.vsi; WHEN.several_vus = WHEN.plusieurs_vsi;
   function plain(s) { return String(s).trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[\s\u00a0'’_-]+/g, '_'); }
 
   // {{si title | words}} as written -> { key, title, when: [words], bySex: decided by the tree alone }
@@ -271,6 +274,36 @@
       open.push({ on: isKept(b) });
     });
     return out;
+  }
+
+  // The words of the template as they will be in the report: tags filled in, passages inside kept or not
+  function rendered(raw) {
+    var open = [], out = '', at = 0, on = function () { return open.every(Boolean); };
+    raw.replace(/\{\{\s*([^{}]{1,500}?)\s*\}\}/g, function (whole, tag, from) {
+      if (on()) out += raw.slice(at, from);
+      at = from + whole.length;
+      var m = GeneTreeDocx.mark(tag);
+      if (!m) { if (on()) { var v = tagValue(tag); out += v.missing ? '[' + parse(tag).name + ']' : v.text; } }
+      else if (m.end) open.pop();
+      else if (m.other) open.push(!open.pop());
+      else open.push(keeps(m.title));
+      return '';
+    });
+    if (on()) out += raw.slice(at);
+    return out.replace(/\s+/g, ' ').trim();
+  }
+  // What a box does: { say: written, instead or not written, lead, text }; null when the words are not known.
+  // Unticked, a passage with {{sinon}} writes these other words: it is not only left out.
+  function effect(b) {
+    var places = (current && current.passages || []).filter(function (x) { return passage(x.title).key === b.key; });
+    var pick = function (key) {
+      var all = places.map(function (x) { return x[key] === undefined ? null : { lead: rendered(x.lead), text: rendered(x[key]) }; }).filter(function (x) { return x && x.text; });
+      return all.length ? { lead: all[0].lead, text: all[0].text, more: places.length > 1 } : null;
+    };
+    var got = pick(b.kept ? 'text' : 'other');
+    if (got) return $.extend(got, { say: b.kept ? 'report_written' : 'report_instead' });
+    got = b.kept ? null : pick('text');
+    return got && $.extend(got, { say: 'report_not_written' });
   }
 
   // A tag as written -> { key, name, known: a fact of the tree, words: [man, woman, not known] or other: the words by default }
@@ -333,7 +366,7 @@
       try {
         // the bytes are kept, not the File: Safari does not store one in a private window
         if (one.file) { one.bytes = await one.file.arrayBuffer(); delete one.file; }
-        one.tags = await GeneTreeDocx.tags(await templateBytes(one));
+        $.extend(one, await GeneTreeDocx.read(await templateBytes(one)));
         var old = null;
         for (var j = 0; j < templates.length && !old; j++) {
           var other = templates[j];
@@ -390,6 +423,27 @@
     });
     return out;
   }
+  // Empty, and nothing to write in its place: on yellow here as in the report
+  function showMissing() {
+    var missing = 0;
+    $('#reportFields textarea').each(function () {
+      var on = $(this).attr('data-default') === undefined && !filled(this.value);
+      $(this).toggleClass('report-missing', on);
+      if (on) missing++;
+    });
+    $('#reportFieldsTitle').text(t(missing ? 'report_fields_missing' : 'report_fields')).toggleClass('report-missing', missing > 0);
+    $('#reportFieldsHint').toggle(missing > 0);
+  }
+  // The words of the passages of a template added before they were read: at once when the browser allows it, else by the button
+  async function readAgain(template, ask) {
+    tried[template.id] = true;
+    try {
+      if (!ask && template.handle && await template.handle.queryPermission({ mode: 'read' }) !== 'granted') return;
+      $.extend(template, await GeneTreeDocx.read(await templateBytes(template)));
+      await store(template);
+      if (template === current) show();
+    } catch (e) { if (ask) say(reason(e, template.name), 'error'); }
+  }
   function show() {
     look();
     $('#report_template').empty().append(templates.map(function (x) { return $('<option>').val(x.id).text(x.label); })).val(current ? current.id : null);
@@ -404,13 +458,14 @@
     $('#reportVariant').toggle(used.some(function (k) { return OF_VARIANT[k]; }) || plan.passages.some(function (b) { return b.when.some(isGene); }));
     showPassages(plan.passages.filter(function (b) { return !(b.bySex && /^[MF]$/.test(auto.sex)); }));
     $('#reportSentence').toggle(used.indexOf('variation_familiale') >= 0).text(variantSentence() || t('report_no_carrier'));
-    var list = boxes(), $fields = $('#reportFields'), shape = JSON.stringify(list.map(function (b) { return [b.key, b.name, b.other]; }));
+    var list = boxes(), $fields = $('#reportFields'), shape = JSON.stringify(list.map(function (b) { return [b.key, b.name, b.other]; }).concat(load_lang));
     $('#reportFieldsBox').toggle(list.length > 0);
     if ($fields.data('shape') !== shape) {                            // not while the user types in one of them
       $fields.data('shape', shape).empty().append(list.map(function (b) {
-        return $('<label>').append($('<span>').text(b.name.replace(/_/g, ' ')), $('<textarea rows="1" class="form-control input-sm">').attr({ 'data-field': b.key, placeholder: b.other || '' }).val(fields[b.key] || ''));
+        return $('<label>').append($('<span>').text(b.name.replace(/_/g, ' ')), $('<textarea rows="1" class="form-control">').attr({ 'data-field': b.key, 'data-default': b.other, placeholder: b.other === undefined ? '' : b.other ? t('report_by_default', { text: b.other }) : t('report_optional') }).val(fields[b.key] || ''));
       }));
     }
+    showMissing();
     var fren = fr() ? 'fr' : 'en';
     $('#reportExample').attr('href', 'data/report-templates/' + fren + '-cancer.docx');
     $('#reportExample2').attr('href', 'data/report-templates/' + fren + '-general.docx');
@@ -420,9 +475,23 @@
     var $box = $('#reportPassages'), shape = JSON.stringify(list.map(function (b) { return [b.key, b.depth]; }));
     $('#reportPassagesBox').toggle(list.length > 0);
     if ($box.data('shape') !== shape) $box.data('shape', shape).empty().append(list.map(function (b) {   // else the box just ticked would lose the focus
-      return $('<label>').css('margin-left', b.depth * 20).append($('<input type="checkbox">').attr('data-passage', b.key), $('<span>').text(b.title));
+      return $('<div class="report-passage">').css('margin-left', b.depth * 24).append(
+        $('<label>').append($('<input type="checkbox">').attr({ 'data-passage': b.key, 'aria-describedby': 'reportWords_' + b.key }), $('<span>').text(b.title)),
+        $('<div class="report-words">').attr('id', 'reportWords_' + b.key));
     }));
-    list.forEach(function (b, i) { $box.find('input').eq(i).prop('checked', b.kept); });
+    list.forEach(function (b, i) {
+      var $one = $box.children().eq(i), e = effect(b);
+      $one.find('input').prop('checked', b.kept);
+      $one.find('.report-words').toggle(!!e).toggleClass('report-off', !!e && e.say === 'report_not_written').empty();
+      if (!e) return;
+      var lead = e.lead.length > 60 ? '…' + e.lead.slice(-60).replace(/^\S*\s/, ' ').trim() : e.lead, text = e.text.length > 180 ? e.text.slice(0, 180).replace(/\s\S*$/, '') + '…' : e.text;
+      $one.find('.report-words').append($('<span class="report-say">').text(t(e.say) + ' '), document.createTextNode(fr() ? '«\u00a0' : '"'), document.createTextNode(lead ? lead + ' ' : ''),
+        $('<strong>').text(text), document.createTextNode((fr() ? '\u00a0»' : '"') + (e.more ? ' ' + t('report_elsewhere') : '')));
+    });
+    var unknown = list.length > 0 && !current.passages;
+    $('#reportPassagesHint').toggle(!unknown);
+    $('#reportWordsShow').toggle(unknown);
+    if (unknown && !tried[current.id]) readAgain(current, false);
   }
   function showTags() {
     $('#reportTags').empty().append(Object.keys(TAGS).filter(function (k) { return fr() || k !== 'e'; }).map(function (k) {
@@ -445,14 +514,15 @@
     var template = current;
     say(t('report_working'), '');
     try {
-      var bytes = await templateBytes(template), tags = await GeneTreeDocx.tags(bytes);
+      var bytes = await templateBytes(template), now = await GeneTreeDocx.read(bytes), tags = now.tags, words = JSON.stringify(template.passages);
+      template.passages = now.passages;
       if (tags.join('\n') !== template.tags.join('\n')) {              // changed in Word since: its new boxes first
         var asked = function () { return boxes().concat(outline().passages).map(function (b) { return b.key; }); }, before = asked();
         template.tags = tags;
         await store(template);
         show();
         if (asked().some(function (k) { return before.indexOf(k) < 0; })) return say(t('report_new_boxes'), 'warn');
-      }
+      } else if (JSON.stringify(now.passages) !== words) await store(template);
       show();
       var result = await GeneTreeDocx.fill(bytes, tagValue, keeps), id = '', kept = outline().passages.filter(function (b) { return b.kept && !b.bySex; });
       try { id = familyIdentifier(hot.getSourceData()); } catch (e) {}
@@ -476,8 +546,9 @@
   $(function () {
     if (!document.getElementById('reportBlock') || typeof hot === 'undefined') return;
     $('#report_template').on('change', function () { var id = this.value; current = templates.filter(function (x) { return x.id === id; })[0] || null; remember(); say('', ''); show(); });
-    $('#reportFields').on('input', 'textarea', function () { fields[$(this).attr('data-field')] = this.value; });
+    $('#reportFields').on('input', 'textarea', function () { fields[$(this).attr('data-field')] = this.value; showMissing(); later(); });
     $('#reportPassages').on('change', 'input', function () { ticked[$(this).attr('data-passage')] = this.checked; show(); });
+    $('#reportWordsShow').on('click', function () { if (current) readAgain(current, true); });
     $('#reportRename').on('click', function () { rename(true); });
     $('#reportName').on('keydown', function (e) { if (e.key === 'Escape') rename(false); if (e.key === 'Enter') this.blur(); }).on('blur', function () {
       if (!$(this).is(':visible')) return;

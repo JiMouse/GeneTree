@@ -1,6 +1,8 @@
 // A Word template (.docx, .dotx) with tags between double braces, {{nom}}, filled in this browser: nothing is sent.
 //
-//   GeneTreeDocx.tags(bytes)               -> Promise of [every tag, as written between the braces, in the order of the letter]
+//   GeneTreeDocx.read(bytes)               -> Promise of { tags: [every tag, as written between the braces, in the order of the letter],
+//                                             passages: [{ title, lead, text, other }] }: the words of each passage, those after {{sinon}}
+//                                             (undefined without one), and the start of its sentence when it is inside one
 //   GeneTreeDocx.fill(bytes, value, keep)  -> Promise of { blob, tags: [], missing: [], byDefault: [] }
 //     value(tag) -> { text } | { text, byDefault: true } | { missing: true }
 //     keep(title) -> true when the passage is kept
@@ -176,6 +178,24 @@
     });
     return list;
   }
+  // The words of a passage, with their tags as written, for the choice of the user
+  function wording(b) {
+    var all = function (p) { return textsOf(p).map(function (t) { return t.textContent; }).join(''); };
+    var between = function (a, z) {
+      if (b.inside) return all(a.p).slice(a.to, z.from);
+      var out = [];
+      for (var n = a.p.nextSibling; n && n !== z.p; n = n.nextSibling) {
+        if (n.localName === 'p') out.push(all(n));
+        else if (n.nodeType === 1) Array.prototype.forEach.call(n.getElementsByTagNameNS(W, 'p'), function (p) { out.push(all(p)); });
+      }
+      return out.join('\n');
+    };
+    var lead = b.inside ? /[^.!?]*$/.exec(all(b.from.p).slice(0, b.from.from))[0] : '', m;
+    TAG.lastIndex = 0;
+    while ((m = TAG.exec(lead))) if (mark(m[1])) { lead = ''; break; }                // the start of another passage
+    if (/[{}]/.test(lead.replace(TAG, ''))) lead = '';                               // a tag cut at a full stop
+    return { title: b.title, lead: lead, text: between(b.from, b.other || b.to), other: b.other ? between(b.other, b.to) : undefined };
+  }
   function cutPassages(doc, keep) {
     var ranges = [], gone = [];                                       // ranges: inside a paragraph; gone: whole paragraphs and tables
     passages(doc).forEach(function (b) {
@@ -228,7 +248,7 @@
     if (typeof CompressionStream === 'undefined') throw fail('browser');
     if (bytes[0] === 0xD0 && bytes[1] === 0xCF) throw fail('doc');
     if (bytes[0] !== 0x50 || bytes[1] !== 0x4B) throw fail('type');
-    var files = root.GeneTreeTextFile.unzip(bytes), found = { tags: [], missing: [], byDefault: [] }, out = [];
+    var files = root.GeneTreeTextFile.unzip(bytes), found = { tags: [], missing: [], byDefault: [], passages: [] }, out = [];
     if (!files['word/document.xml']) throw fail('type');
     if (files['word/vbaProject.bin']) throw fail('macros');
     for (var name of Object.keys(files)) {
@@ -237,7 +257,7 @@
         var source = new TextDecoder().decode(await files[name]());
         var doc = new DOMParser().parseFromString(source, 'application/xml');
         if (doc.getElementsByTagName('parsererror').length) throw fail('damaged');
-        if (!keep) passages(doc);                                     // only read: refused now when a {{fin}} is missing
+        if (!keep) found.passages = found.passages.concat(passages(doc).map(wording));       // only read: refused now when a {{fin}} is missing
         else { var before = doc.getElementsByTagNameNS(W, 'p').length; cutPassages(doc, keep); if (doc.getElementsByTagNameNS(W, 'p').length < before) found.cut = true; }
         Array.prototype.slice.call(doc.getElementsByTagNameNS(W, 'p')).forEach(function (p) { fillParagraph(p, value, found); });
         var text = new XMLSerializer().serializeToString(doc);
@@ -255,11 +275,10 @@
   }
 
   // in the order of the letter; all of them, so that report.js knows which are inside a passage
-  async function tags(bytes) {
-    var list = [];
-    await fill(bytes, function (name) { list.push(name); return { missing: true }; });
-    return list;
+  async function read(bytes) {
+    var list = [], found = await fill(bytes, function (name) { list.push(name); return { missing: true }; });
+    return { tags: list, passages: found.passages };
   }
 
-  root.GeneTreeDocx = { fill: fill, tags: tags, mark: mark };
+  root.GeneTreeDocx = { fill: fill, read: read, mark: mark };
 })(window);
