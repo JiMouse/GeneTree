@@ -800,6 +800,9 @@ body.gt-view-draw .gt-privacy > span, body.gt-view-draw #demoMenuText { display:
 #reportBlock .report-templates { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 #reportBlock .report-templates .form-control { width: auto; min-width: 220px; max-width: 100%; }
 #reportBlock .report-templates .btn-link { padding: 4px; }
+#reportBlock .report-passages { columns: 260px; margin-bottom: 12px; }
+#reportBlock .report-passages label { display: flex; align-items: baseline; break-inside: avoid; padding: 2px 0; cursor: pointer; }
+#reportBlock .report-passages input { margin: 0; flex: none; }
 #reportBlock .report-fields { align-items: flex-start; }
 #reportBlock .report-fields textarea { width: 260px; min-height: 30px; resize: vertical; }
 #reportBlock .report-sentence { margin: 0 0 12px; padding: 6px 10px; border-left: 3px solid var(--solid-blue); background: var(--bg-quote); }

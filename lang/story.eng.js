@@ -250,11 +250,12 @@ function getPatho(obj, i, text_neg, text_pos, keys) {
       // "Ms Marie DUPONT, born in 1984 (42 years old), was seen…"; without a name "The patient, born…"
       let civil = textCivil(obj, i);
       result.index = (civilName(obj[i]) || 'The patient') + (/born/.test(civil) ? ',' + civil + ',' : civil);
-      result.index += " was seen for a genetic consultation" + (storyOnco(obj) ? " to assess a possible familial predisposition" : '');
+      let sought = storySought(obj, i);
+      result.index += " was seen for a genetic consultation" + (sought.length ? " to look for the " + andList(sought) + " variant known in the family" : storyOnco(obj) ? " to assess a possible familial predisposition" : '');
       
       // motif de consultation
       let text_neg = '. On the day of the consultation, ' + dico.pronom3[sex] + (storyOnco(obj) ? ' had no personal history of cancer' : ' had no notable medical history'),
-          text_pos = " in the context of a personal history of ";
+          text_pos = sought.length ? ". " + dico.pronom[sex] + " has a personal history of " : " in the context of a personal history of ";
       if (hasSigns(obj[i]) || storyCancerUnsure(obj[i])) text_neg = '';   // told by the sentence of the phenotype
       result.index += getPatho(obj, i,text_neg, text_pos)+'.';
       let inContext = result.index.indexOf(text_pos) > 0;

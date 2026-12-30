@@ -65,3 +65,12 @@ with zipfile.ZipFile('modele.docx') as a, zipfile.ZipFile('modele.dotx', 'w', zi
         x = a.read(n)
         b.writestr(n, x.replace(b'document.main+xml', b'template.main+xml') if n == '[Content_Types].xml' else x)
 d = docx.Document(); d.add_paragraph('Madame #nom, vue ce jour.'); d.save('sans-balise.docx')
+# passages kept or left out: alone on their lines (one inside another, a table, a list), in a sentence, by the sex, by a gene
+d = docx.Document()
+for l in ['Début {{gene}}', '{{si Lynch | MLH1, MSH2}}', 'LYNCH {{coloscopie}}', '{{si femme}}', 'ENDOMÈTRE', '{{fin}}', '{{si Déjà opérée}}', 'OPÉRÉE {{date opération}}', '{{sinon}}', 'NON OPÉRÉE', '{{fin}}', '{{fin}}',
+          '{{si Sein et ovaire | femme, BRCA1, BRCA2}}', 'SEIN']: d.add_paragraph(l)
+d.add_table(1, 1).rows[0].cells[0].text = 'TABLEAU'
+for l in ['{{fin}}', '{{si Un VSI | VSI}}', 'VSI : {{variations_incertaines}}', '{{fin}}', '{{si Plusieurs VSI | plusieurs VSI}}', 'DES VSI : {{variations_incertaines}}', '{{fin}}',
+          'Elle {{si Mélanome | mélanome}}surveille sa peau{{sinon}}va bien{{fin}}, {{si homme}}lui{{fin}}{{si femme}}elle{{fin}}.', 'Contexte {{d\'un cancer | d\'une histoire familiale}}.', 'P : {{présentation}}', '{{famille}}']: d.add_paragraph(l)
+d.save('passages.docx')
+d = docx.Document(); d.add_paragraph('{{nom}}'); d.add_paragraph('{{si Lynch}}'); d.add_paragraph('A'); d.save('passage-ouvert.docx')

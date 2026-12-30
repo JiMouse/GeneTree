@@ -345,11 +345,13 @@ function textIndex(obj, i){
   
   //civil
   result.index = textCivil(obj,i).trim();   // "Madame", "Madame (35 ans)", "Madame est née en 1980 (46 ans) et"
-  result.index += " se présente en consultation de génétique" + (storyOnco(obj) ? " pour évaluation d'une éventuelle prédisposition familiale" : '');
+  let sought = storySought(obj, i);   // a relative: "dans le cadre de la recherche d'une prédisposition liée à une variation familiale connue de BRCA2"
+  result.index += " se présente en consultation de génétique" + (sought.length ? " dans le cadre de la recherche " + (storyOnco(obj) ? "d'une prédisposition liée à une" : "d'une") + " variation familiale connue de " + joinEt(sought)
+    : storyOnco(obj) ? " pour évaluation d'une éventuelle prédisposition familiale" : '');
   
   // motif de consultation
   let text_neg = '. ' + dico.pronom[sex] + ' ne présente pas, au jour de la consultation, de pathologie ' + (storyOnco(obj) ? 'cancéreuse' : 'notable'),
-      text_pos = " dans le cadre d'un ";
+      text_pos = !sought.length ? " dans le cadre d'un " : {past: '. ' + dico.pronom[sex] + ' a présenté ', present: (storyDiseases(obj[i]).some(storyPastKey) ? '' : '. ' + dico.pronom[sex]) + ' présente '};
   if (hasSigns(obj[i]) || storyCancerUnsure(obj[i])) text_neg = '';   // told by the sentence of the phenotype
   result.index += getPatho(obj, i,text_neg, text_pos)+'.';
 
