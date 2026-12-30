@@ -122,9 +122,9 @@ const closeAll = page => page.evaluate(() => {
         await page.click('#pheno_edit_btn'); await page.waitForSelector('#gtpSearchInput'); await page.locator('#gtPhenotypeModal .gtp-tab').nth(2).click();
         await page.fill('#gtpFreeTextarea', 'Il a une épilepsie. Pas de surdité. Marche instable.'); await page.waitForTimeout(900);
       },
-      'drawing mode, a person': async () => { await page.evaluate(() => gtView.set({ draw: true })); await page.waitForTimeout(700); await person(page, 'Index');
+      'drawing mode, a person': async () => { await page.evaluate(() => gtView.set({ draw: true })); await page.waitForTimeout(700); await person(page, 'DUPONT Marie');
         await page.evaluate(() => document.querySelectorAll('.nm-toggle').forEach(e => e.classList.add('nm-open'))); },
-      'colour of a disease': async () => { await person(page, 'Index'); await page.locator('.nm-dot-btn:visible').first().click(); await page.waitForTimeout(200); },
+      'colour of a disease': async () => { await person(page, 'DUPONT Marie'); await page.locator('.nm-dot-btn:visible').first().click(); await page.waitForTimeout(200); },
       'diseases and colours': async () => { await page.click('#viewMenu'); await page.click('#fh_edit_settings'); await page.waitForTimeout(400); },
       'windows of the drawing mode': async () => { await page.evaluate(() => { gtView.pop('freetext'); gtView.pop('story'); }); await page.waitForTimeout(400); },
       'merging two people': async () => {
