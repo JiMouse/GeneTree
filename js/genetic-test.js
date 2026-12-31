@@ -225,10 +225,11 @@
 		const old = keep && S.mode !== 'denovo' && S.kids || [];
 		S.kids = SEXES.slice(0, S.children).map((sex, i) => old[i] || drawChild(i));
 	}
-	// what is written under a child, and its symbol: 0 empty, 1 a dot (carrier), 2 full (ill)
+	// what is written under a child, and its symbol, as in the pedigree of the tool (Bennett 2022): 0 empty, 1 half hatched (carrier),
+	// 2 full (ill), 3 a vertical line (the variant of a dominant disease, which does not always make ill)
 	function state(mode, copies, sex) {
 		const n = changed(copies), t = T.transmission.states;
-		if (mode === 'dominant') return n ? [t.got, 1] : [t.not, 0];
+		if (mode === 'dominant') return n ? [t.got, 3] : [t.not, 0];
 		if (mode === 'denovo') return n ? [t.ill, 2] : ['', 0];
 		if (mode === 'recessive') return n === 2 ? [t.ill, 2] : n ? [sex === 'F' ? t.carrierF : t.carrierM, 1] : [t.none, 0];
 		return n ? (sex === 'M' ? [t.ill, 2] : [t.carrierF, 1]) : [t.none, 0];
@@ -236,7 +237,8 @@
 	function symbol(x, y, sex, copies, text, look, narrow) {
 		const style = `fill="${look === 2 ? 'var(--variant)' : 'var(--paper)'}" stroke="var(--ink)" stroke-width="3.5"`;
 		let out = sex === 'M' ? `<rect x="${x - 24}" y="${y - 24}" width="48" height="48" ${style}/>` : `<circle cx="${x}" cy="${y}" r="26" ${style}/>`;
-		if (look === 1) out += `<circle cx="${x}" cy="${y}" r="8" fill="var(--variant)"/>`;
+		if (look === 1) out += `<path class="ct-carrier" d="${sex === 'M' ? `M${x} ${y - 22.5}H${x - 22.5}V${y + 22.5}H${x}Z` : `M${x} ${y - 24.5}A24.5 24.5 0 0 0 ${x} ${y + 24.5}Z`}" fill="url(#ctCarrier)"/>`;
+		if (look === 3) out += `<path class="ct-variant" d="M${x} ${y - (sex === 'M' ? 22.5 : 24.5)}V${y + (sex === 'M' ? 22.5 : 24.5)}" stroke="var(--variant)" stroke-width="5"/>`;
 		copies.forEach((c, i) => {
 			const at = x - 13 + i * 16;
 			out += `<rect x="${at}" y="${y + 34}" width="10" height="${c === 'Y' ? 20 : 38}" rx="5" fill="${c === 'Y' ? 'var(--soft)' : 'var(--blue)'}"/>`;
@@ -247,10 +249,10 @@
 		return out + `<text x="${x}" y="${y + 94}" text-anchor="middle" font-size="${narrow && /\S{10}/.test(text) ? 17 : 20}" font-weight="${look ? 700 : 400}">${lines}</text>`;
 	}
 	function pedigree(mode, kids) {
-		const [father, mother] = parents(mode), t = T.transmission, n = kids.length, gap = n === 5 ? 112 : 140;
+		const [father, mother] = parents(mode), t = T.transmission, n = kids.length, gap = n === 5 ? 112 : 140, has = mode === 'dominant' ? 3 : 1;
 		const at = kids.map((k, i) => 285 + (i - (n - 1) / 2) * gap);
-		return `<svg viewBox="0 0 570 ${n === 5 ? 370 : 346}" role="img" aria-label="${t.alt}"><path d="M214 60H346M285 60V188M${at[0]} 188H${at[n - 1]}${at.map(x => `M${x} 188V216`).join('')}" stroke="var(--ink)" stroke-width="3" fill="none"/>` +
-			symbol(190, 60, 'M', father, t.father, changed(father) ? 1 : 0) + symbol(372, 60, 'F', mother, t.mother, changed(mother) ? 1 : 0) +
+		return `<svg viewBox="0 0 570 ${n === 5 ? 370 : 346}" role="img" aria-label="${t.alt}"><defs><pattern id="ctCarrier" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><rect width="7" height="7" fill="var(--paper)"/><rect width="7" height="3" fill="var(--variant)"/></pattern></defs><path d="M214 60H346M285 60V188M${at[0]} 188H${at[n - 1]}${at.map(x => `M${x} 188V216`).join('')}" stroke="var(--ink)" stroke-width="3" fill="none"/>` +
+			symbol(190, 60, 'M', father, t.father, changed(father) ? has : 0) + symbol(372, 60, 'F', mother, t.mother, changed(mother) ? has : 0) +
 			kids.map((k, i) => { const [text, look] = state(mode, k, SEXES[i]); return symbol(at[i], 242, SEXES[i], k, text, look, n === 5); }).join('') + '</svg>';
 	}
 
@@ -289,6 +291,7 @@
 			const what = mode === 'recessive' ? 'ill' : 'got', n = S.kids.length, hit = S.kids.filter(k => counted(mode, k)).length;
 			const tally = n === 1 ? t.one[what][hit] : t.count[what][hit > 1 ? 1 : 0].replace('{n}', hit).replace('{t}', n);
 			return [(rare ? choice('mode', mode, Object.keys(t.modes).map(m => [m, t.modes[m].name])) : '') + pedigree(mode, S.kids) +
+				(t.marks[mode] ? `<p class="note">${t.marks[mode]}</p>` : '') +
 				`<div class="row" role="group" aria-label="${t.childrenLabel}"><span>${t.children}</span>${choice('children', S.children, SEXES.map((s, i) => [String(i + 1), String(i + 1)]))}</div>` +
 				(mode === 'denovo' ? '' : `<div class="row"><button type="button" class="on" data-do="draw">${t.draw}</button><span id="ctCount" aria-live="polite">${t.inThis} <b>${tally}</b></span></div>`),
 			t.modes[mode].title, `<p class="lead">${t.modes[mode].lead}</p>` +

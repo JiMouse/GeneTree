@@ -130,6 +130,27 @@ const plain = s => s.replace(/\u00a0/g, ' ');
     }
   });
 
+  await test('5c. the symbols of the pedigree of the tool (Bennett 2022): a line for a dominant variant, half hatched for a carrier, no dot; each explained', async () => {
+    for (const [lang, key] of [['fr', 'fr'], ['eng', 'en']]) {
+      const { ctx, page, errors } = await open('rare-transmission', { lang });
+      const T = TEXT[key].transmission, dots = () => page.locator('#ctPicture svg circle[r="8"]').count();
+      for (const [mode, mark, word] of [['dominant', '.ct-variant', T.states.got], ['recessive', '.ct-carrier', T.states.carrierM], ['x', '.ct-carrier', T.states.carrierF]]) {
+        await page.click(`[data-value="${mode}"]`);
+        for (let n = 0; n < 60 && !(await page.locator('#ctPicture svg text').allTextContents()).includes(word); n++) await page.click('[data-do="draw"]');
+        // the parents who have the variant, and each child said to have it
+        const said = (await page.locator('#ctPicture svg text').allTextContents()).filter(t => [T.states.got, T.states.carrierM, T.states.carrierF].includes(t)).length, parents = mode === 'recessive' ? 2 : 1;
+        assert.ok(said > 0, mode);
+        assert.deepStrictEqual([await page.locator('#ctPicture ' + mark).count(), await page.locator('#ctPicture .ct-variant, #ctPicture .ct-carrier').count(), await dots()], [said + parents, said + parents, 0], mode);
+        assert.ok(plain(await page.innerText('#ctPicture')).includes(plain(T.marks[mode].replace(/<[^>]+>/g, ''))), mode);
+      }
+      assert.strictEqual(await page.locator('#ctPicture pattern#ctCarrier').count(), 1);
+      await page.click('[data-value="denovo"]');
+      assert.strictEqual(await page.locator('#ctPicture .ct-variant, #ctPicture .ct-carrier').count(), 0);
+      assert.ok(!errors.length, errors.join());
+      await ctx.close();
+    }
+  });
+
   await test('6. inheritance: about 1 in 2, 1 in 4 when recessive; 1 to 5 children, those already drawn kept', async () => {
     const { ctx, page } = await open('rare-transmission');
     const kids = () => page.evaluate(() => [...document.querySelectorAll('#ctPicture svg text')].slice(2).map(t => t.textContent));
