@@ -148,7 +148,7 @@ var lang = {
     freeTextDateOrder:"À vérifier (lu jour/mois/année) : ",
     freeTextUnhandled:"Non ajoutés (à saisir dans le tableau) : ",
     freeTextUnread:"Mots du texte non repris, à vérifier : ",
-    freeTextChildren:"Enfants du consultant ou de la consultante, à confirmer :",
+    freeTextChildren:"Enfants du consultant, à confirmer :",
     freeTextChildrenOk:"Oui, ce sont bien ses enfants",
     freeTextChildrenElse:"Sinon (enfants d'un apparenté, ou la personne vue elle-même), précisez-le dans le texte, par exemple « le fils de sa sœur », puis « Analyser ».",
     freeTextFileText:"Charger un courrier",
