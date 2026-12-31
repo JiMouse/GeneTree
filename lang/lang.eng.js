@@ -684,6 +684,7 @@ var lang = {
     ed_marks:"Consultand, index case and carrier",
     ed_letters_own:"Letters and exports in his or her name.", ed_letters_of:"Letters and exports in the name of {name}.", ed_letters_take:"Put them in his or her name",
     legend_index_case:"Index case (proband)",
+    legend_presymptomatic:"Positive test, no disease: {genes}",
     // the two parts of the detailed form, buttons at the top of the editor: js/nodes.js
     ed_more:"Medical data", ed_tab_canrisk:"Cancer genetics",
     ed_tab_canrisk_hint:"Risk factors, genes, pathology, operations",
