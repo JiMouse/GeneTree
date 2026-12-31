@@ -523,15 +523,19 @@
 			.style('stroke', function(d) { return outline(d.data); })
 			.style('stroke-width', '.12em').style('fill', 'none');
 
-		// the copy number above the symbol (Het, Hom, CH), the ART role at its top right (E, S, Em, GC)
-		var BADGE = {copy_number: {het: 'Het', hom: 'Hom', compound_het: 'CH'}, donor_type: {egg: 'E', sperm: 'S', embryo: 'Em', surrogate: 'GC'}};
+		// assisted reproduction (Bennett 2022, figure 5): "D" in the symbol of a donor, "S" in that of a surrogate
+		people.filter(function(d) { return family.artLetter(d.data); }).append('text').attr('class', 'art-letter')
+			.attr('text-anchor', 'middle').attr('y', 0.14*S).attr('font-family', opts.font_family)
+			.style('font-size', 0.4*S + 'px').style('font-weight', 600).style('fill', '#1f2937').style('pointer-events', 'none')
+			.style('stroke', '#fff').style('stroke-width', 3).style('paint-order', 'stroke')
+			.text(function(d) { return family.artLetter(d.data); });
+
+		// the copy number above the symbol (Het, Hom, CH)
+		var BADGE = {copy_number: {het: 'Het', hom: 'Hom', compound_het: 'CH'}};
 		people.filter(function(d) { return BADGE.copy_number[d.data.copy_number]; }).append('text').attr('class', 'badge-copy')
 			.attr('text-anchor', 'start').attr('x', 3).attr('y', -0.62*S).style('fill', '#16a34a')		// beside the line to the parents, not over it
 			.style('font-size', '9px').style('font-weight', 700)
 			.text(function(d) { return BADGE.copy_number[d.data.copy_number]; });
-		people.filter(function(d) { return BADGE.donor_type[d.data.donor_type]; }).append('text').attr('class', 'badge-donor')
-			.attr('x', 0.62*S).attr('y', -0.56*S).style('fill', '#3b82f6').style('font-size', '8px').style('font-weight', 700)
-			.text(function(d) { return BADGE.donor_type[d.data.donor_type]; });
 
 		// deceased: a stroke across the symbol
 		node.filter(function(d) { return d.data.status == 1; }).append('line')
@@ -846,6 +850,9 @@
 			.concat(presymptomatic_entry(opts))
 			.concat(['AFAB', 'AMAB'].filter(function(k) { return (opts.dataset || []).some(function(p) { return !p.hidden && !p.no_children && family.assignedAtBirth(p) === k; }); }).map(function(k) {
 				return {type: k, letter: k, label: (typeof lang !== 'undefined' && lang && lang['legend_' + k]) || k};
+			}))
+			.concat(['D', 'S'].filter(function(k) { return (opts.dataset || []).some(function(p) { return !p.hidden && !p.no_children && family.artLetter(p) === k; }); }).map(function(k) {
+				return {type: 'art_' + k, letter: k, label: (typeof lang !== 'undefined' && lang && lang['legend_art_' + k]) || k};
 			}));
 	};
 	// The genes whose variant a carrier has: the positive tests; [''] when the gene is not entered; [] for someone else
@@ -1117,17 +1124,22 @@
 			var seg = {};
 			f.segments.forEach(function(s) { seg[s.key] = s; });
 			// the couple: its line (over the symbols between the partners), doubled when related, Bennett's two strokes when divorced
-			var d = f.segments.filter(function(s) { return s.kind === 'partner' || s.kind === 'partner2'; }).map(segPath).join('');
-			if(f.divorced) {
+			// a donor or a surrogate and the other parent (Bennett 2022, figure 5): not a couple, so no line between them; one line
+			// of descent from each, which meet above the children. Someone standing between the two: the usual line, over the symbols
+			var meet = family.artLetter(fa.data) || family.artLetter(mo.data), at_ = null;
+			if(meet && f.kids.length && !f.apart && !f.noChild && !(f.overSpans || []).length) at_ = f.midY + 0.5*(f.railY - f.midY);
+			var d = at_ === null ? f.segments.filter(function(s) { return s.kind === 'partner' || s.kind === 'partner2'; }).map(segPath).join('') :
+				f.partners.map(function(p) { return M(p.x + (p.x < f.midX ? 1 : -1)*0.45*S, p.y) + L(f.midX, at_); }).join('');
+			if(f.divorced && at_ === null) {
 				var mx = (f.partners[0].x + f.partners[1].x) / 2, my = f.midY - ((f.overSpans || {}).lift || 0);
 				(f.overSpans || []).forEach(function(sp) { if(mx > sp.lo && mx < sp.hi) my = sp.y; });
 				d += M(mx+4, my-6) + L(mx-8, my+6) + M(mx+8, my-6) + L(mx-4, my+6);
 			}
 			ped.insert("path", "g").datum({mother: mo, father: fa})
-				.attr("class", "partner").attr("fill", "none").attr("stroke", ink).attr("stroke-width", thick).attr("shape-rendering", "auto").attr("d", d);
+				.attr("class", at_ === null ? "partner" : "partner donor").attr("fill", "none").attr("stroke", ink).attr("stroke-width", thick).attr("shape-rendering", "auto").attr("d", d);
 			if(!f.kids.length) return;
 			var source = couple[f.partners[0].id + '|' + f.partners[1].id] || {x: f.midX, y: f.midY, data: {father: fa.data, mother: mo.data}};
-			var down = (f.straight ? '' : M(f.midX, f.startY) + 'V' + f.railY);
+			var down = (f.straight ? '' : M(f.midX, at_ === null ? f.startY : at_) + 'V' + f.railY);
 			var twinDone = {};
 			f.kids.forEach(function(k) {
 				var t = byName[k.id], path, dashed = false;
@@ -1147,7 +1159,7 @@
 					var c = seg[k.id];
 					if(!c) return;
 					dashed = !!c.dashed;
-					path = (f.straight ? segPath(c) : down + 'H' + c.x1 + 'V' + c.y2);
+					path = (f.straight ? (at_ === null ? segPath(c) : M(f.midX, at_) + L(c.x2, c.y2)) : down + 'H' + c.x1 + 'V' + c.y2);
 				}
 				ped.insert("path", "g").datum({source: source, target: t})
 					.attr("class", "link").attr("fill", "none").attr("stroke", ink).attr("stroke-width", thick)

@@ -290,9 +290,19 @@ function kinWords(k) {
 // anything to tell. "Elle est apparentée à son conjoint (cousins germains). Son conjoint est né en 1994 (32 ans). Il présente…"
 function partnersText(obj, i) {
   let p = obj[i], list = (p.partners || []).map(function (n) { return getRowByName(obj, n); }).filter(function (r) { return r !== undefined; }), out = '';
+  // a donor, a surrogate: not a partner. "Don de sperme : un fils, une grossesse en cours.", then what is known of him or her
+  let art = function (r) { return storyMarks(obj[r]).donor; }, ART = {sperm: ['Don de sperme', 'le donneur'], egg: ["Don d'ovocytes", 'la donneuse'], embryo: ["Don d'embryon", obj[i].sex == 'M' ? 'la donneuse' : 'le donneur'], surrogate: ['Gestation pour autrui', 'la gestatrice']},
+      couples = list.filter(function (r) { return !art(r); }).length;
   list.forEach(function (r) {
+    let gift = ART[art(r)];
+    if (gift) {
+      let n = storyArtChildren(obj, p, obj[r]), some = function (k, one, many) { return n[k] ? [n[k] > 1 ? inWords(n[k]) + ' ' + many : one] : []; },
+          kids = some('M', 'un fils', 'fils').concat(some('F', 'une fille', 'filles'), some('U', 'un enfant', 'enfants'), some('P', 'une grossesse en cours', 'grossesses en cours'));
+      out += '<br>' + gift[0] + (kids.length ? ' : ' + joinEt(kids) : '') + '.';
+      obj = obj.slice(); obj[r] = Object.assign({}, obj[r], {donor_type: ''});
+    }
     let q = obj[r], fem = q.sex == 'F', kin = p.related && p.related[q.name],
-        who = list.length > 1 ? (fem ? 'une de ses conjointes' : 'un de ses conjoints') : (fem ? 'sa conjointe' : 'son conjoint');
+        who = gift ? gift[1] : couples > 1 ? (fem ? 'une de ses conjointes' : 'un de ses conjoints') : (fem ? 'sa conjointe' : 'son conjoint');
     if (kin) out += '<br>' + dico.pronom[p.sex] + ' est apparenté' + ({M: '', F: 'e', U: '(e)'})[p.sex] + ' à ' + who + kinWords(kin) + '.';
     let line = '';
     if (hasPatho(q) || hasSigns(q) || genesText(storyGenes(q)) || oncoText(q) || marksList(q).length || String(q.comment == null ? '' : q.comment).trim())
@@ -300,7 +310,7 @@ function partnersText(obj, i) {
     out += line;
     // the partner's own family; with several partners, "d'un de ses conjoints", then "de ce conjoint"
     partnerRelatives(obj, i, r, hasSigns).forEach(function (f, n) {
-      let whose = list.length < 2 ? ' de ' + who : line || n ? (fem ? ' de cette conjointe' : ' de ce conjoint') : (fem ? " d'une de ses conjointes" : " d'un de ses conjoints");
+      let whose = gift ? (gift[1].indexOf('le ') === 0 ? ' du ' + gift[1].slice(3) : ' de ' + gift[1]) : couples < 2 ? ' de ' + who : line || n ? (fem ? ' de cette conjointe' : ' de ce conjoint') : (fem ? " d'une de ses conjointes" : " d'un de ses conjoints");
       out += '<br>' + partnerLabel(obj, f, whose) + textline(obj, f.row, 'distant');
     });
   });

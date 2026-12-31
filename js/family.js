@@ -150,6 +150,9 @@
 	}
 	function sexClash(p) { return !!p && (p.gender_identity === 'TM' && p.sex === 'M' || p.gender_identity === 'TF' && p.sex === 'F'); }
 
+	// assisted reproduction ("donor_type"; Bennett 2022, figure 5): 'D' for a donor of eggs, sperm or an embryo, 'S' for a surrogate
+	function artLetter(p) { return {egg: 'D', sperm: 'D', embryo: 'D', surrogate: 'S'}[p && p.donor_type] || ''; }
+
 	// How a person is related to another one by blood: {up, down, side, full}: `up` generations from `from` to the common
 	// ancestor, `down` from there; side 'pat' / 'mat'; full: both parents of the line in common. null: not by blood
 	function relation(ds, from, to) {
@@ -414,7 +417,7 @@
 		addSibling: addSibling, addChild: addChild, addParents: addParents, addPartner: addPartner, noChildren: noChildren,
 		deletePlan: deletePlan, remove: remove, checkTwins: checkTwins, makeTwins: makeTwins, syncTwins: syncTwins,
 		linkTwins: linkTwins, twinOf: twinOf, isPregnancy: isPregnancy, relation: relation,
-		shownSex: shownSex, saidSex: saidSex, assignedAtBirth: assignedAtBirth, sexClash: sexClash,
+		shownSex: shownSex, saidSex: saidSex, assignedAtBirth: assignedAtBirth, sexClash: sexClash, artLetter: artLetter,
 		isProband: isProband, probandIndex: probandIndex
 	};
 }));

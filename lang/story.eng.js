@@ -149,15 +149,25 @@ function getPatho(obj, i, text_neg, text_pos, keys) {
   // The partners of the index case: related to him or her, a disease, a sign, a genetic test, a comment (as in French)
   function partnersText(obj, i) {
     let p = obj[i], list = (p.partners || []).map(function (n) { return getRowByName(obj, n); }).filter(function (r) { return r !== undefined; }), out = '';
+    // a donor, a surrogate: not a partner. "Sperm donation: a son, an ongoing pregnancy.", then what is known of him or her
+    let art = function (r) { return storyMarks(obj[r]).donor; }, ART = {sperm: ['Sperm donation', 'The donor'], egg: ['Egg donation', 'The donor'], embryo: ['Embryo donation', 'The donor'], surrogate: ['Surrogacy', 'The surrogate']},
+        couples = list.filter(function (r) { return !art(r); }).length;
     list.forEach(function (r) {
-      let q = obj[r], who = list.length > 1 ? 'One of ' + dico.pronom2[p.sex].toLowerCase() + ' partners' : dico.pronom2[p.sex] + ' partner', kin = p.related && p.related[q.name],
+      let gift = ART[art(r)];
+      if (gift) {
+        let n = storyArtChildren(obj, p, obj[r]), some = function (k, one, many) { return n[k] ? [n[k] > 1 ? n[k] + ' ' + many : one] : []; },
+            kids = some('M', 'a son', 'sons').concat(some('F', 'a daughter', 'daughters'), some('U', 'a child', 'children'), some('P', 'an ongoing pregnancy', 'ongoing pregnancies'));
+        out += '<br>' + gift[0] + (kids.length ? ': ' + andList(kids) : '') + '.';
+        obj = obj.slice(); obj[r] = Object.assign({}, obj[r], {donor_type: ''});
+      }
+      let q = obj[r], who = gift ? gift[1] : couples > 1 ? 'One of ' + dico.pronom2[p.sex].toLowerCase() + ' partners' : dico.pronom2[p.sex] + ' partner', kin = p.related && p.related[q.name],
           ill = storyDiseases(q).length || hasSigns(q) || genesText(storyGenes(q)) || oncoText(q), line = '';
       if (kin) out += '<br>' + who + ' is a relative' + kinWords(kin) + '.';
       if (ill || marksList(q).length || String(q.comment == null ? '' : q.comment).trim()) line = '<br>' + who + textline(obj, r, ill ? 'distant' : 'grandparent').replace(/ (?:He|She) (?:is|was) one of .*$/, '');
       out += line;
       // the partner's own family; with several partners, "one of her partners", then "this partner"
       partnerRelatives(obj, i, r, hasSigns).forEach(function (f, n) {
-        out += '<br>' + partnerLabel(obj, f, list.length > 1 && (line || n) ? 'This partner' : who) + textline(obj, f.row, 'distant');
+        out += '<br>' + partnerLabel(obj, f, !gift && couples > 1 && (line || n) ? 'This partner' : who) + textline(obj, f.row, 'distant');
       });
     });
     return out;

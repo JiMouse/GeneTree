@@ -256,6 +256,29 @@ const row = (page, name) => page.evaluate(n => { tableTreeSync.toTable(); return
     await ctx.close();
   });
 
+  await test('10. assisted reproduction (Bennett 2022): D for a donor, S for a surrogate, in the symbol and the legend; no line of couple, a line of descent from each', async () => {
+    const { ctx, page, errors } = await openTool(browser, url);
+    await page.evaluate(() => {
+      const base = JSON.parse(JSON.stringify(hot.getSourceData()))[1], c = (id, n, s, f, m, o) => Object.assign({}, base, { IndivID: String(id), Name: n, Sex: s, FathID: String(f || 0), MothID: String(m || 0), Age: '', Yob: '' }, o || {});
+      hot.loadData([c(1, 'Index', 'F', 2, 3, { proband: true }), c(2, 'Père', 'M'), c(3, 'Mère', 'F'), c(4, 'Donor', 'M', 0, 0, { donor_type: 'sperm' }), c(5, 'Conjoint', 'M'), c(6, '', 'U', 5, 1, { Option: 'SansEnfant' }), c(7, 'Fils', 'M', 4, 1), c(8, 'Fille', 'F', 4, 1),
+        c(9, 'Frère', 'M', 2, 3), c(10, 'Surrogate', 'F', 0, 0, { donor_type: 'surrogate' }), c(11, 'Nièce', 'F', 9, 10)]);
+      tableTreeSync.toTree();
+    });
+    await page.waitForTimeout(600);
+    const d = await page.evaluate(() => ({
+      letters: [...document.querySelectorAll('#pedigree text.art-letter')].map(t => t.parentNode.__data__.data.display_name + ' ' + t.textContent).sort(),
+      donors: [...document.querySelectorAll('#pedigree path.partner.donor')].map(p => [p.__data__.father.data.display_name + '+' + p.__data__.mother.data.display_name, (p.getAttribute('d').match(/M/g) || []).length]).sort(),
+      couples: [...document.querySelectorAll('#pedigree path.partner:not(.donor)')].map(p => p.__data__.father.data.display_name + '+' + p.__data__.mother.data.display_name).sort(),
+      // the lines of the donors meet where the line to the children starts
+      meet: [...document.querySelectorAll('#pedigree path.partner.donor')].every(p => { const ends = p.getAttribute('d').match(/L([-\d.]+),([-\d.]+)/g).map(x => x.slice(1)); const kids = [...document.querySelectorAll('#pedigree path.link')].filter(l => l.__data__.source.data.father === p.__data__.father.data && l.__data__.source.data.mother === p.__data__.mother.data);
+        return ends[0] === ends[1] && kids.length && kids.every(l => l.getAttribute('d').startsWith('M' + ends[0])); }),
+    }));
+    assert.deepStrictEqual(d, { letters: ['Donor D', 'Surrogate S'], donors: [['Donor+Index', 2], ['Frère+Surrogate', 2]], couples: ['Conjoint+Index', 'Père+Mère'], meet: true });
+    assert.ok(/D.*Don de gamètes ou d'embryon.*S.*Gestatrice/.test(await page.textContent('#pedigree g.gt-legend')));
+    assert.deepStrictEqual(errors, []);
+    await ctx.close();
+  });
+
   await browser.close();
   console.log(`\n${pass} passed, ${fail} failed`);
   process.exit(fail ? 1 : 0);
