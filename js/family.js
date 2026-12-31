@@ -137,6 +137,19 @@
 			!p.miscarriage && !p.termination && !p.stillbirth && !p.ectopic;
 	}
 
+	// Gender identity and sex assigned at birth (Bennett 2022, figure 1). `sex` stays the sex assigned at birth, read by CanRisk,
+	// the parents and the list of cancers; the symbol, and the words of a letter, follow the gender identity ("gender_identity").
+	// The sex whose symbol is drawn: a square for a trans man, a circle for a trans woman, a diamond for someone non-binary
+	function shownSex(p) { return {TM: 'M', TF: 'F', NB: 'U', GNC: 'U'}[p && p.gender_identity] || (p && p.sex); }
+	// the words for a person ("il", "Madame"): as the symbol, but those of `sex` for someone neither man nor woman, for whom French has none
+	function saidSex(p) { return {TM: 'M', TF: 'F'}[p && p.gender_identity] || (p && p.sex); }
+	// "AFAB", "AMAB" under the symbol; '' without a gender identity, or when both say the same (a trans man, sex M): to be corrected
+	function assignedAtBirth(p) {
+		if (!p || !/^(TM|TF|NB|GNC)$/.test(p.gender_identity || '') || sexClash(p)) return '';
+		return {F: 'AFAB', M: 'AMAB'}[p.sex] || '';
+	}
+	function sexClash(p) { return !!p && (p.gender_identity === 'TM' && p.sex === 'M' || p.gender_identity === 'TF' && p.sex === 'F'); }
+
 	// How a person is related to another one by blood: {up, down, side, full}: `up` generations from `from` to the common
 	// ancestor, `down` from there; side 'pat' / 'mat'; full: both parents of the line in common. null: not by blood
 	function relation(ds, from, to) {
@@ -401,6 +414,7 @@
 		addSibling: addSibling, addChild: addChild, addParents: addParents, addPartner: addPartner, noChildren: noChildren,
 		deletePlan: deletePlan, remove: remove, checkTwins: checkTwins, makeTwins: makeTwins, syncTwins: syncTwins,
 		linkTwins: linkTwins, twinOf: twinOf, isPregnancy: isPregnancy, relation: relation,
+		shownSex: shownSex, saidSex: saidSex, assignedAtBirth: assignedAtBirth, sexClash: sexClash,
 		isProband: isProband, probandIndex: probandIndex
 	};
 }));

@@ -255,7 +255,7 @@
 			symbol_size: 35,
 			zoomIn: 3, zoomOut: 0.3,
 			diseases: (typeof DEFAULT_DISEASES !== 'undefined' ? $.extend(true, [], DEFAULT_DISEASES) : []),
-			labels: ['stillbirth', 'age', 'yob', 'alleles'],
+			labels: ['stillbirth', 'assigned_sex', 'age', 'yob', 'alleles'],
 			font_size: '.75em', font_family: 'Helvetica', font_weight: 700,
 			background: '#FFF',			// the drawing area
 			node_background: '#fdfdfd',		// a person without a disease
@@ -295,9 +295,9 @@
 	// a pregnancy that ended early (miscarriage, termination)
 	function shape_of(p) {
 		if(p.miscarriage || p.termination || p.ectopic) return d3.symbolTriangle;
-		return p.sex === 'F' ? d3.symbolCircle : d3.symbolSquare;
+		return family.shownSex(p) === 'F' ? d3.symbolCircle : d3.symbolSquare;
 	}
-	function turn_of(p) { return p.sex === 'U' && !(p.miscarriage || p.termination || p.ectopic) ? 'rotate(45)' : ''; }
+	function turn_of(p) { return family.shownSex(p) === 'U' && !(p.miscarriage || p.termination || p.ectopic) ? 'rotate(45)' : ''; }
 	// the outline: darker and thicker with both the age and the year of birth; dashed for a person excluded
 	function outline(p) { return p.age && p.yob && !p.exclude ? '#303030' : 'grey'; }
 
@@ -523,16 +523,12 @@
 			.style('stroke', function(d) { return outline(d.data); })
 			.style('stroke-width', '.12em').style('fill', 'none');
 
-		// the copy number above the symbol (Het, Hom, CH), the gender identity at its top left
-		// (TM, TF, NB, GNC), the ART role at its top right (E, S, Em, GC)
+		// the copy number above the symbol (Het, Hom, CH), the ART role at its top right (E, S, Em, GC)
 		var BADGE = {copy_number: {het: 'Het', hom: 'Hom', compound_het: 'CH'}, donor_type: {egg: 'E', sperm: 'S', embryo: 'Em', surrogate: 'GC'}};
 		people.filter(function(d) { return BADGE.copy_number[d.data.copy_number]; }).append('text').attr('class', 'badge-copy')
 			.attr('text-anchor', 'start').attr('x', 3).attr('y', -0.62*S).style('fill', '#16a34a')		// beside the line to the parents, not over it
 			.style('font-size', '9px').style('font-weight', 700)
 			.text(function(d) { return BADGE.copy_number[d.data.copy_number]; });
-		people.filter(function(d) { return /^(TM|TF|NB|GNC)$/.test(d.data.gender_identity || ''); }).append('text').attr('class', 'badge-gender')
-			.attr('x', -0.62*S).attr('y', -0.56*S).attr('text-anchor', 'end').style('fill', '#7c3aed').style('font-size', '8px').style('font-weight', 700)
-			.text(function(d) { return d.data.gender_identity; });
 		people.filter(function(d) { return BADGE.donor_type[d.data.donor_type]; }).append('text').attr('class', 'badge-donor')
 			.attr('x', 0.62*S).attr('y', -0.56*S).style('fill', '#3b82f6').style('font-size', '8px').style('font-weight', 700)
 			.text(function(d) { return BADGE.donor_type[d.data.donor_type]; });
@@ -558,6 +554,7 @@
 	}
 	// the text of a label of opts.labels for a person, undefined when there is nothing to write
 	function detail_text(p, label) {
+		if(label === 'assigned_sex') return family.assignedAtBirth(p) || undefined;		// first, above the age (Bennett 2022)
 		var v = p[label];
 		if(!v && label !== 'gene_tests') return undefined;
 		if(label === 'yob' && p.dbirth) return undefined;		// the full date of birth is written instead
@@ -846,7 +843,10 @@
 				var La = (typeof lang !== 'undefined' && lang) || {}, name = La.ed_carrier || 'Conducteur/trice';
 				return {type: 'carrier', mark: 'hatch', gene: gene, fill: 'url(#' + hatch_ids(opts, all)[gene] + ')', label: gene ? (La.legend_carrier || '{carrier} : {gene}').replace('{carrier}', name).replace('{gene}', function() { return gene; }) : name};
 			}))
-			.concat(presymptomatic_entry(opts));
+			.concat(presymptomatic_entry(opts))
+			.concat(['AFAB', 'AMAB'].filter(function(k) { return (opts.dataset || []).some(function(p) { return !p.hidden && !p.no_children && family.assignedAtBirth(p) === k; }); }).map(function(k) {
+				return {type: k, letter: k, label: (typeof lang !== 'undefined' && lang && lang['legend_' + k]) || k};
+			}));
 	};
 	// The genes whose variant a carrier has: the positive tests; [''] when the gene is not entered; [] for someone else
 	ptree.carried = function(p) {
@@ -916,20 +916,22 @@
 		var line = 18, w = 0;
 		// a pattern needs more room than a colour to be told from another
 		var wide = entries.some(function(e) { return /^url\(/.test(e.fill); }) ? 26 : 12;
+		var swatch = wide;
+		if(entries.some(function(e) { return e.letter && e.letter.length > 1; })) wide = 36;		// "AFAB"
 		var title = (typeof lang !== 'undefined' && lang && lang.legend_title) || 'Légende';
 		g.append('text').attr('class', 'gt-legend-title').attr('x', 8).attr('y', 16)
 			.attr('font-family', font_family).attr('font-size', '12px').attr('font-weight', 700).text(title);
 		entries.forEach(function(e, i) {
 			var y = 24 + i*line;
 			if(e.letter) g.append('text').attr('class', 'gt-legend-letter').attr('x', 8 + wide/2).attr('y', y + 12).attr('text-anchor', 'middle').attr('font-family', font_family).attr('font-size', '12px').attr('font-weight', 700).text(e.letter);
-			else if(e.mark === 'hatch') g.append('rect').attr('class', 'gt-legend-mark').attr('data-type', e.type).attr('data-gene', e.gene).attr('x', 8).attr('y', y + 2).attr('width', wide).attr('height', wide > 12 ? 15 : 12).attr('rx', 2)
+			else if(e.mark === 'hatch') g.append('rect').attr('class', 'gt-legend-mark').attr('data-type', e.type).attr('data-gene', e.gene).attr('x', 8).attr('y', y + 2).attr('width', swatch).attr('height', swatch > 12 ? 15 : 12).attr('rx', 2)
 				.style('fill', e.fill).style('stroke', '#555').style('stroke-width', 0.7);
 			else if(e.mark) {
 				var m = g.append('g').attr('class', 'gt-legend-mark').attr('data-type', e.type).attr('transform', 'translate(' + (8 + wide/2) + ',' + (y + 8) + ')');
 				m.append('circle').attr('r', 6).style('fill', '#fff').style('stroke', '#555');
 				m.append('line').attr('y1', -6).attr('y2', 6).style('stroke', '#1f2937').style('stroke-width', 1.5);
 			}
-			else g.append('rect').attr('class', 'gt-legend-colour').attr('data-type', e.type).attr('x', 8).attr('y', y + 2).attr('width', wide).attr('height', wide > 12 ? 15 : 12).attr('rx', 2)
+			else g.append('rect').attr('class', 'gt-legend-colour').attr('data-type', e.type).attr('x', 8).attr('y', y + 2).attr('width', swatch).attr('height', swatch > 12 ? 15 : 12).attr('rx', 2)
 				.style('fill', e.fill).style('stroke', '#555').style('stroke-width', 0.7);
 			g.append('text').attr('x', 14 + wide).attr('y', y + 12).attr('font-family', font_family).attr('font-size', '12px').text(e.label);
 			w = Math.max(w, e.label.length*6.6 + 22 + wide);

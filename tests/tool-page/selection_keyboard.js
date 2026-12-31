@@ -126,13 +126,16 @@ const selectedNames = (page) => page.evaluate(() => gtNodes.current.selected().m
     await page.selectOption('#id_copy_number', 'hom'); await page.waitForTimeout(300);
     await page.selectOption('#id_gender_identity', 'TM'); await page.waitForTimeout(300);
     await page.selectOption('#id_donor_type', 'egg'); await page.waitForTimeout(300);
-    const badges = await page.evaluate(() => ['badge-copy', 'badge-gender', 'badge-donor'].map(c => [...document.querySelectorAll('#pedigree text.' + c)].map(t => t.textContent).join()));
-    assert.deepStrictEqual(badges, ['Hom', 'TM', 'E']);
+    const badges = await page.evaluate(() => ['badge-copy', 'badge-donor'].map(c => [...document.querySelectorAll('#pedigree text.' + c)].map(t => t.textContent).join()));
+    assert.deepStrictEqual(badges, ['Hom', 'E']);
+    const assigned = () => page.evaluate(() => [...document.querySelectorAll('#pedigree text.indi_details')].map(t => t.textContent).filter(t => /^A[MF]AB$/.test(t)));
+    assert.deepStrictEqual(await assigned(), ['AFAB'], 'the sex assigned at birth, under the symbol');
     const r = await page.evaluate(() => { tableTreeSync.toTable(); return hot.getSourceData().find(x => x.Name === 'Sœur'); });
     assert.deepStrictEqual([r.carrier, r.copy_number, r.gender_identity, r.donor_type], [true, 'hom', 'TM', 'egg']);
     assert.strictEqual(await page.inputValue('#id_gender_identity'), 'TM', 'the editor shown again with the values');
     await page.selectOption('#id_gender_identity', ''); await page.waitForTimeout(300);
     assert.strictEqual(await page.evaluate(() => document.querySelectorAll('#pedigree text.badge-gender').length), 0);
+    assert.deepStrictEqual(await assigned(), []);
     assert.deepStrictEqual(errors, []);
     await ctx.close();
   });

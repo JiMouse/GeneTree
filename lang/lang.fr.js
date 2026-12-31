@@ -697,7 +697,11 @@ var lang = {
     // gender identity, ART role, copy number: js/nodes.js, js/pedigree.js
     ed_copy_number:"Nombre de copies", ed_gender_identity:"Identité de genre", ed_donor_type:"AMP / rôle de donneur",
     ed_none:"—", ed_het:"Hétérozygote (Het)", ed_hom:"Homozygote (Hom)", ed_compound_het:"Hétérozygote composite (CH)",
-    ed_TM:"Homme trans (TM)", ed_TF:"Femme trans (TF)", ed_NB:"Non-binaire (NB)", ed_GNC:"Genre non conforme (GNC)",
+    ed_TM:"Homme trans", ed_TF:"Femme trans", ed_NB:"Non-binaire", ed_GNC:"Genre non conforme",
+    ed_assigned:"« Sexe » est alors le sexe assigné à la naissance : CanRisk l'utilise, et l'arbre l'écrit sous le symbole (AFAB : féminin, AMAB : masculin). Le symbole suit l'identité de genre.",
+    ed_assigned_clash_TM:"Homme trans : mettez « Femme » dans « Sexe », le sexe assigné à la naissance. CanRisk l'utilise.",
+    ed_assigned_clash_TF:"Femme trans : mettez « Homme » dans « Sexe », le sexe assigné à la naissance. CanRisk l'utilise.",
+    legend_AFAB:"Sexe féminin assigné à la naissance", legend_AMAB:"Sexe masculin assigné à la naissance",
     ed_egg:"Don d'ovocytes (E)", ed_sperm:"Don de sperme (S)", ed_embryo:"Don d'embryon (Em)", ed_surrogate:"Gestation pour autrui (GC)",
     ed_consultand:"Consultant(e)",
     ed_index_case:"Cas index",
