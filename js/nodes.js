@@ -495,7 +495,7 @@
 			h += "<label class='nm-chip'><input type='checkbox' id='id_" + attr + "' name='" + attr + "' value='0'" +
 			     ((attr === 'ongoing' ? family.isPregnancy(gtHistory.current(opts) || opts.dataset || [], p) : p[attr]) ? " checked" : "") + "><span>" + esc(switches_fr[iswitch]) + "</span></label>";
 		}
-		h += "</div>";
+		h += "</div><div class='nm-warn' id='id_adopted_warn' role='alert' style='display:none'></div>";
 
 		// consultand (the person seen: an arrow), index case of the family (an arrow with a P) and carriers (half of the
 		// symbol hatched).
@@ -743,6 +743,12 @@
 		$('#id_first_consultand').on('click', function () { setFirst(true); });
 		// once it is saved: in whose name the letters are
 		if (window.askConsultand) $('#id_consultand').on('change', function () { setTimeout(function () { gtNodes.refreshEditor(opts, $('#id_name').val()); }, 0); });
+		// a child of two women or two men is an adopted one (js/family.js, sameSex)
+		$('#id_adopted_in').on('change', function () {
+			if (this.checked || !family.sameSex(gtHistory.current(opts) || [], p.father, p.mother)) return;
+			this.checked = true;
+			$('#id_adopted_warn').text(lang.ed_same_sex).show();
+		});
 		// "Grossesse en cours": not a loss, nor someone who has an age or children; the sex of the fetus is kept, known or not
 		$('#id_ongoing').on('change', function () {
 			if (!this.checked) return;

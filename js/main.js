@@ -1300,11 +1300,16 @@ function createFamily(famObj, hotObj){
     }
 
     function partner(obj,i) {
+        // someone of the other sex first: a donor, for a child of one of two women
+        let same;
         for (var j = 0; j < obj.length; j++) {
-            if (obj[i].IndivID==obj[j].FathID) return obj[j].MothID;
-            if (obj[i].IndivID==obj[j].MothID) return obj[j].FathID;  
+            let other = obj[i].IndivID==obj[j].FathID ? obj[j].MothID : obj[i].IndivID==obj[j].MothID ? obj[j].FathID : undefined;
+            if (other === undefined) continue;
+            let r = getRow(obj, other);
+            if (!obj[r] || obj[r].Sex != obj[i].Sex) return other;
+            if (same === undefined) same = other;
         };
-        return undefined
+        return same
     }
 
     function newChild(obj,i,sex, n=famObj[keys[j]],forceCreation){
@@ -1321,8 +1326,14 @@ function createFamily(famObj, hotObj){
             let fathID = (obj[i].Sex=='M' ? obj[i].IndivID : spouse),
                 mothID = (obj[i].Sex=='M' ? spouse : obj[i].IndivID);
             
+            // two women, two men: a child they adopted (js/family.js, sameSex)
+            let of = getRow(obj, spouse), tied = obj[of] && obj[of].Sex == obj[i].Sex && /^[MF]$/.test(obj[i].Sex) &&
+                obj.find(r => (r.FathID == spouse && r.MothID == obj[i].IndivID) || (r.MothID == spouse && r.FathID == obj[i].IndivID));
+            if (tied) { fathID = tied.FathID; mothID = tied.MothID; }
+
             //create child
             addNewInd(fathID, mothID, sex, obj, i, false, obj[i]);
+            if (tied) obj[i + 1].Option = lang.adopted_in;
         };
     };
 

@@ -151,6 +151,13 @@
 	}
 	function sexClash(p) { return !!p && (p.gender_identity === 'TM' && p.sex === 'M' || p.gender_identity === 'TF' && p.sex === 'F'); }
 
+	// Two men or two women: a couple (Bennett 2022, figures 3 to 5). The tree holds the genetic parents, so what they have together is the
+	// row that ties them ("SansEnfant", no bar drawn) or a child they adopted; a child by donation is of one of them and the donor
+	function sameSex(ds, a, b) {
+		var A = get(ds, a), B = get(ds, b);
+		return !!A && !!B && a !== b && A.sex === B.sex && /^[MF]$/.test(A.sex);
+	}
+
 	// assisted reproduction ("donor_type"; Bennett 2022, figure 5): 'D' for a donor of eggs, sperm or an embryo, 'S' for a surrogate
 	function artLetter(p) { return {egg: 'D', sperm: 'D', embryo: 'D', surrogate: 'S'}[p && p.donor_type] || ''; }
 
@@ -238,6 +245,7 @@
 		for (var k = 0; k < n; k++) {
 			var c = {name: makeId(ds), sex: sex,
 				mother: p.sex === 'F' ? name : partner, father: p.sex === 'F' ? partner : name};
+			if (sameSex(ds, name, partner)) { c.mother = kids[0].mother; c.father = kids[0].father; c.adopted_in = true; }
 			if (twin) c[twin] = id;
 			ds.splice(at, 0, c);
 			out.push(c);
@@ -270,9 +278,10 @@
 
 	// a partner, married in, and a son: a couple is drawn through a child; without: true,
 	// a partner and no child
-	function addPartner(ds, name, without) {
+	function addPartner(ds, name, without, same) {
 		var p = get(ds, name);
-		var q = founder(p.sex === 'F' ? 'M' : 'F', p);
+		if (same) without = true;		// a man for a man, a woman for a woman
+		var q = founder((p.sex === 'F') === !same ? 'M' : 'F', p);
 		q.name = makeId(ds);
 		if (q.top_level) { delete q.top_level; q.noparents = true; }
 		ds.splice(idx(ds, name) + 1, 0, q);
@@ -418,7 +427,7 @@
 		addSibling: addSibling, addChild: addChild, addParents: addParents, addPartner: addPartner, noChildren: noChildren,
 		deletePlan: deletePlan, remove: remove, checkTwins: checkTwins, makeTwins: makeTwins, syncTwins: syncTwins,
 		linkTwins: linkTwins, twinOf: twinOf, isPregnancy: isPregnancy, isOngoing: isOngoing, relation: relation,
-		shownSex: shownSex, saidSex: saidSex, assignedAtBirth: assignedAtBirth, sexClash: sexClash, artLetter: artLetter,
+		shownSex: shownSex, saidSex: saidSex, assignedAtBirth: assignedAtBirth, sexClash: sexClash, artLetter: artLetter, sameSex: sameSex,
 		isProband: isProband, probandIndex: probandIndex
 	};
 }));

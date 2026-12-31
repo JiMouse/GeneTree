@@ -260,13 +260,16 @@ function buildStoryText(obj) { //Meta function to build story
   if (typeof gtNeurodev !== 'undefined' && obj[indexRow].neurodev) text += ' ' + gtNeurodev.narrative(obj[indexRow].neurodev, 'fr');
   text += partnersText(obj, indexRow) + '<br>';
   if (obj[indexRow].related && obj[indexRow].related.parents) text += '<br>Ses parents sont apparentés' + kinWords(obj[indexRow].related.parents) + '.';
-  if (father !== undefined) text += '<br>' + "Son père" + textline(obj, father);
-  if (mother !== undefined) text += '<br>' + "Sa mère" + textline(obj, mother);
+  // adopted by two women, two men
+  let both = father !== undefined && mother !== undefined && obj[father].sex === obj[mother].sex ? obj[father].sex : '',
+      words = {F: ['Une de ses mères', 'Son autre mère'], M: ['Un de ses pères', 'Son autre père']}[both] || ['Son père', 'Sa mère'];
+  if (father !== undefined) text += '<br>' + words[0] + textline(obj, father);
+  if (mother !== undefined) text += '<br>' + words[1] + textline(obj, mother);
 
   // a grandparent with nothing to tell has no line; "ne présente pas de pathologie cancéreuse" is not written for them
   [[gpp, "Son grand-père paternel"], [gmp, "Sa grand-mère paternelle"], [gpm, "Son grand-père maternel"], [gmm, "Sa grand-mère maternelle"]].forEach(function (g) {
     let line = g[0] === undefined ? '' : textline(obj, g[0], 'grandparent');
-    if (line) text += '<br>' + g[1] + line;
+    if (line) text += '<br>' + (!/^[MF]$/.test(both) ? g[1] : /père/.test(g[1]) ? 'Un de ses grands-pères' : 'Une de ses grands-mères') + line;
   });
   // the more distant relatives, only those with a disease
   distantRelatives(obj, indexRow, hasSigns).forEach(function (r) { text += '<br>' + distantLabel(obj, r) + textline(obj, r.row, 'distant'); });

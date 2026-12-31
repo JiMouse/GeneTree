@@ -319,6 +319,55 @@ const row = (page, name) => page.evaluate(n => { tableTreeSync.toTable(); return
     await ctx.close();
   });
 
+  await test('12. two women, two men (Bennett 2022): a couple from the card, no bar; an adopted child; a pregnancy with a donor; the same after the file; a child of both not adopted is refused, said why', async () => {
+    const { ctx, page, errors, alerts } = await openTool(browser, url);
+    const all = () => page.evaluate(() => ({
+      couples: [...document.querySelectorAll('#pedigree path.partner')].map(p => [p.__data__.father.data, p.__data__.mother.data].map(q => q.display_name).sort().join('+') + (p.classList.contains('donor') ? ' D' : '')).sort(),
+      kids: [...document.querySelectorAll('#pedigree path.link')].map(l => l.__data__.target.data.display_name + (l.getAttribute('stroke-dasharray') ? ' dashed' : '')).sort(),
+      problem: $('#syncProblem').is(':visible') ? $('#syncProblem').text().replace(/\s+/g, ' ') : '' }));
+    const card = async (name, button) => { await openPerson(page, name); await page.click('#node_menu ' + button); await page.waitForTimeout(500); };
+    await card('Index', '.nm-samesex');
+    let d = await all();
+    const partner = await page.evaluate(() => { const ds = gtHistory.current(opts), i = ds.find(p => p.proband), q = family.get(ds, family.partnersOf(ds, i.name)[0]); return [q.sex, q.display_name]; });
+    assert.strictEqual(partner[0], 'F');
+    assert.deepStrictEqual(d, { couples: [['Index', partner[1]].sort().join('+'), 'Mère+Père'].sort(), kids: ['Index'], problem: '' }, 'the line of the couple, no bar');
+    // a son: adopted by both; the box stays ticked
+    assert.ok(/enfant adopté/.test(await page.textContent('#node_menu .nm-samesex-hint')));
+    await page.click('#node_menu button:has-text("Fils")'); await page.waitForTimeout(500);
+    d = await all();
+    assert.ok(d.kids.length === 2 && d.kids.some(k => / dashed$/.test(k)) && !d.problem, JSON.stringify(d));
+    const son = d.kids.find(k => / dashed$/.test(k)).replace(' dashed', '');
+    await openPerson(page, son); await tick(page, 'id_adopted_in'); await page.waitForTimeout(400);
+    assert.ok(await page.isChecked('#id_adopted_in') && /même sexe/.test(await page.textContent('#id_adopted_warn')));
+    // a pregnancy: with a donor
+    await openPerson(page, 'Index'); await page.evaluate(() => { const b = [...document.querySelectorAll('#node_menu button')].find(x => /grossesse/i.test(x.textContent)); b.click(); }); await page.waitForTimeout(300);
+    await page.evaluate(() => { const b = [...document.querySelectorAll('#node_menu button')].filter(x => x.offsetParent && /^Ajouter$/.test(x.textContent.trim()))[0]; if (b) b.click(); }); await page.waitForTimeout(500);
+    d = await all();
+    assert.ok(d.couples.includes('Donneur+Index D') && !d.problem, JSON.stringify(d));
+    const story = await page.evaluate(() => { tableTreeSync.toTable(); return storyOfTable(); });
+    assert.ok(/Don de sperme : une grossesse en cours/.test(story) && !/undefined/.test(story), story);
+    // the file saved and opened: the same drawing
+    const [dl] = await Promise.all([page.waitForEvent('download'), page.evaluate(() => $('#exportJson0').click())]);
+    const file = await dl.path() + '-gt.json'; await dl.saveAs(file);
+    await page.setInputFiles('#submitLoad', file); await page.waitForTimeout(800);
+    assert.deepStrictEqual(await all(), d);
+    // typed in the table: a child of two women, not adopted
+    await page.evaluate(n => { const r = JSON.parse(JSON.stringify(hot.getSourceData())); r.find(x => x.Name === n).Option = ''; hot.loadData(r); tableTreeSync.toTree(); }, son); await page.waitForTimeout(500);
+    assert.match((await all()).problem, /deux personnes de même sexe/);
+    assert.deepStrictEqual([errors, alerts], [[], []]);
+    await ctx.close();
+  });
+
+  await test('13. a child adopted by two men: the words of the history; two men in the file of the table', async () => {
+    const { ctx, page, errors } = await openTool(browser, url);
+    await page.evaluate(() => { const r = JSON.parse(JSON.stringify(hot.getSourceData())); r[0].Option = 'Adopté'; r[2].Sex = 'M'; r[2].Name = 'Père 2'; r[2].Disease1 = 'cancer_prostate'; r[2].Age1 = '60'; hot.loadData(r); tableTreeSync.toTree(); });
+    await page.waitForTimeout(800);
+    const story = await page.textContent('#story');
+    assert.ok(/Un de ses pères ne présente pas/.test(story) && /Son autre père a présenté un cancer de la prostate à 60 ans/.test(story) && !/Sa mère/.test(story), story);
+    assert.deepStrictEqual(errors, []);
+    await ctx.close();
+  });
+
   await browser.close();
   console.log(`\n${pass} passed, ${fail} failed`);
   process.exit(fail ? 1 : 0);

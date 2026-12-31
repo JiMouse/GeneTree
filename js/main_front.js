@@ -1244,6 +1244,11 @@ $(document).ready(function() {
             let r = rows.find(function (x) { return String(x.IndivID) === m[2]; }) || {}, msg = L['alert_no_children_' + m[1]];
             if (msg) return msg.split('{name}').join(r.Name || ('Id. ' + m[2]));
         }
+        m = String(error && error.message || '').match(/^same_sex_parents:(.*)$/);
+        if (m && L.alert_same_sex) {
+            let r = rows.find(function (x) { return String(x.IndivID) === m[1]; }) || {};
+            return L.alert_same_sex.split('{name}').join(r.Name || ('Id. ' + m[1]));
+        }
         m = String(error && error.message || '').match(/^own_ancestor:(.*)$/);
         if (m && L.alert_own_ancestor) {
             let r = rows.find(function (x) { return String(x.IndivID) === m[1]; }) || {};

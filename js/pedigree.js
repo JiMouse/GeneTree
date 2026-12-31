@@ -627,9 +627,13 @@
 				if(!mother) fail('The mother (IndivID: ' + p.mother + ') of family member ' + who + ' is missing from the pedigree.');
 				if(!father) fail('The father (IndivID: ' + p.father + ') of family member ' + who + ' is missing from the pedigree.');
 				if(mother.ongoing === true || father.ongoing === true) fail('An ongoing pregnancy has children: ' + who + '.');		// (told by js/main_front.js)
-				if(mother.sex !== 'F')
+				// two women, two men: a couple with no child of both, a child they adopted, a partner placed like them (noparents)
+				if(family.sameSex(ds, p.father, p.mother)) {
+					if(!p.no_children && !p.adopted_in && !p.noparents) fail('same_sex_parents:' + p.name);
+				}
+				else if(mother.sex !== 'F')
 					fail('The mother of family member ' + who + " is not specified as female. All mothers in the pedigree must have sex specified as 'F'.");
-				if(father.sex !== 'M')
+				else if(father.sex !== 'M')
 					fail('The father of family member ' + who + " is not specified as male. All fathers in the pedigree must have sex specified as 'M'.");
 			}
 			if(!p.name) fail(who + ' has no IndivID.');
@@ -1153,6 +1157,7 @@
 					path = down + 'H' + obl.x1 + L(obl.x2, obl.y2) + (bar && !twinDone[g] ? segPath(bar) : '');
 					twinDone[g] = true;
 				} else if(f.noChild && f.noChild.id === k.id) {
+					if(family.sameSex(opts.dataset, f.partners[0].id, f.partners[1].id)) return;		// (the row only ties them)
 					// no children: a short line from the couple, a bar as wide as a symbol
 					var nc = f.noChild;
 					path = M(f.midX, f.startY) + 'V' + nc.y1 + 'H' + nc.x + 'V' + nc.ybar + segPath(seg['ncbar-' + k.id]);

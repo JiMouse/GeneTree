@@ -121,13 +121,16 @@ function getPatho(obj, i, text_neg, text_pos, keys) {
     if (typeof gtNeurodev !== 'undefined' && obj[indexID].neurodev) text += ' ' + gtNeurodev.narrative(obj[indexID].neurodev, 'en');
     text += partnersText(obj, indexID) + '<br>';
     if (obj[indexID].related && obj[indexID].related.parents) text += '<br>' + dico.pronom2[sex] + ' parents are related' + kinWords(obj[indexID].related.parents) + '.';
-    if (father !== undefined) text += '<br>' + dico.pronom2[sex] +" father" + textline(obj, father);
-    if (mother !== undefined) text += '<br>' + dico.pronom2[sex] +" mother" + textline(obj, mother);
+    // adopted by two women, two men
+    let both = father !== undefined && mother !== undefined && obj[father].sex === obj[mother].sex ? obj[father].sex : '', his = dico.pronom2[sex], one = 'One of ' + his.toLowerCase(),
+        words = {F: [one + ' mothers', his + ' other mother'], M: [one + ' fathers', his + ' other father']}[both] || [his + ' father', his + ' mother'];
+    if (father !== undefined) text += '<br>' + words[0] + textline(obj, father);
+    if (mother !== undefined) text += '<br>' + words[1] + textline(obj, mother);
   
     // a grandparent with nothing to tell has no line; "has no history of cancer" is not written for them
     [[gpp, ' paternal grandfather'], [gmp, ' paternal grandmother'], [gpm, ' maternal grandfather'], [gmm, ' maternal grandmother']].forEach(function (g) {
       let line = g[0] === undefined ? '' : textline(obj, g[0], 'grandparent');
-      if (line) text += '<br>' + dico.pronom2[sex] + g[1] + line;
+      if (line) text += '<br>' + (/^[MF]$/.test(both) ? one + (/father/.test(g[1]) ? ' grandfathers' : ' grandmothers') : dico.pronom2[sex] + g[1]) + line;
     });
     // the more distant relatives, only those with a disease
     distantRelatives(obj, indexID, hasSigns).forEach(function (r) { text += '<br>' + distantLabel(obj, r, dico.pronom2[sex]) + textline(obj, r.row, 'distant'); });

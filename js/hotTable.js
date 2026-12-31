@@ -52,6 +52,7 @@ document.addEventListener("DOMContentLoaded", function() {
         });
         kids.forEach(function (k) {
             let f = rowOf(rows, rows[k].FathID), m = rowOf(rows, rows[k].MothID);
+            if (f >= 0 && m >= 0 && rows[f].Sex === rows[m].Sex) return;        // two women, two men
             if ((f >= 0 && rows[f].Sex === 'F') || (m >= 0 && rows[m].Sex === 'M')) {
                 let t = rows[k].FathID; rows[k].FathID = rows[k].MothID; rows[k].MothID = t;
                 touched.push(personLabel(rows[k]));
