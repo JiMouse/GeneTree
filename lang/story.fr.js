@@ -133,13 +133,13 @@ function directText(obj, what) {
   return DIRECT[what] + ' ' + ({M: 'du consultant', F: 'de la consultante'}[sex] || 'de la personne vue');
 }
 
-// What the boxes of the sheet say (storyMarks, js/main.js): "est adoptée", "est porteuse à l'état hétérozygote", "est donneur de sperme"
+// What the boxes of the sheet say (storyMarks, js/main.js): "est adoptée", "est conductrice, à l'état hétérozygote", "est donneur de sperme"
 function marksList(p) {
   let m = storyMarks(p), fem = p.sex == 'F', e = dico.accord[p.sex], out = [],
-      copy = {het: " à l'état hétérozygote", hom: " à l'état homozygote", compound_het: " à l'état hétérozygote composite"}[m.copy] || '',
+      copy = {het: ", à l'état hétérozygote", hom: ", à l'état homozygote", compound_het: ", à l'état hétérozygote composite"}[m.copy] || '',
       donor = {M: 'donneur', F: 'donneuse', U: 'donneur(se)'}[p.sex];
   if (m.adopted) out.push(m.adopted == 'in' ? 'adopté' + e : 'confié' + e + " à l'adoption");
-  if (m.carrier) out.push({M: 'porteur', F: 'porteuse', U: 'porteur(se)'}[p.sex] + (m.carrier == 'obligate' ? ' obligatoire' : '') + copy);
+  if (m.carrier) out.push({M: 'conducteur', F: 'conductrice', U: 'conducteur ou conductrice'}[p.sex] + (m.carrier == 'obligate' ? ' obligatoire' : '') + copy);
   if (m.donor) out.push(m.donor == 'surrogate' ? 'gestatrice (gestation pour autrui)' : donor + {sperm: ' de sperme', egg: " d'ovocytes", embryo: " d'embryon"}[m.donor]);
   return out;
 }
@@ -516,7 +516,7 @@ function textline(obj, i, kind){
   let genes = genesText(storyGenes(obj[i]));
   let onco = oncoText(obj[i]);
   let marks = marksText(obj[i]), said = String(obj[i].comment == null ? '' : obj[i].comment).trim();
-  // a relative of whom only this is known: "La mère de son conjoint est porteuse (test en 2019).", "Un frère de son conjoint : …"
+  // a relative of whom only this is known: "La mère de son conjoint est conductrice (test en 2019).", "Un frère de son conjoint : …"
   if (kind == 'distant' && !other && !obj[i].letter && result.civil == '' && (marks || said))
     return name + (marks ? marks + (said ? ' (' + said + ')' : '') : ' : ' + said.replace(/\.$/, '')) + '.' + (genes ? ' Test génétique : ' + genes + '.' : '') + (onco ? ' ' + onco : '');
   if (genes) result.patho += ' Test génétique : ' + genes + '.';

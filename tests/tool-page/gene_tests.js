@@ -247,7 +247,7 @@ const family = () => [
     assert.deepStrictEqual((await row(page, 'Anne'))[B2], { type: 'T', result: '-', pending: true, variant: 'c.7G>A', acmg: 3 });
     await page.selectOption(gene('.nm-gene-result'), 'P'); await settle(page);
     await page.click('.gt-tests-btn');
-    assert.match(await page.textContent('.gt-tests-variant'), /Porteurs : Anne \(.*ovaire 60\), Claire \(.*sein 38\)/);
+    assert.match(await page.textContent('.gt-tests-variant'), /Variation présente : Anne \(.*ovaire 60\), Claire \(.*sein 38\)/);
     await page.selectOption('.gt-tests-variant select', '5'); await settle(page);
     assert.deepStrictEqual([(await row(page, 'Claire'))[B2].result, (await row(page, 'Anne'))[B2].result], ['P', 'P']);
     assert.ok(await page.isVisible('#gtTestsPanel'), 'the list stays open');
@@ -394,7 +394,7 @@ const family = () => [
     await page.click('.gt-tests-file button'); await settle(page);
     assert.deepStrictEqual([(await row(page, 'Claire'))[B2].type, (await row(page, 'Anne'))[B2].type], ['S', 'T']);
     assert.ok(!(await page.$('.gt-tests-file')));
-    assert.match(await page.textContent('.gt-tests-variant'), /Porteurs :.*Claire/);
+    assert.match(await page.textContent('.gt-tests-variant'), /Variation présente :.*Claire/);
     assert.match(await story(page), /BRCA2\+/);
     assert.deepStrictEqual(errors, []);
     await ctx.close();

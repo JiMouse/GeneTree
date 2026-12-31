@@ -242,9 +242,9 @@
 			out += `<rect x="${at}" y="${y + 34}" width="10" height="${c === 'Y' ? 20 : 38}" rx="5" fill="${c === 'Y' ? 'var(--soft)' : 'var(--blue)'}"/>`;
 			if (c === 1) out += `<rect x="${at - 1.5}" y="${y + 46}" width="13" height="9" fill="var(--variant)"/>`;
 		});
-		const cut = narrow && text.length > 9 ? text.lastIndexOf(' ') : -1;   // five children: a long name on two lines
+		const cut = narrow && text.length > 9 ? text.lastIndexOf(' ') : -1;   // five children: a long name on two lines, a long word a little smaller
 		const lines = cut < 0 ? text : `${text.slice(0, cut)} <tspan x="${x}" dy="23">${text.slice(cut + 1)}</tspan>`;
-		return out + `<text x="${x}" y="${y + 94}" text-anchor="middle" font-size="20" font-weight="${look ? 700 : 400}">${lines}</text>`;
+		return out + `<text x="${x}" y="${y + 94}" text-anchor="middle" font-size="${narrow && /\S{10}/.test(text) ? 17 : 20}" font-weight="${look ? 700 : 400}">${lines}</text>`;
 	}
 	function pedigree(mode, kids) {
 		const [father, mother] = parents(mode), t = T.transmission, n = kids.length, gap = n === 5 ? 112 : 140;
