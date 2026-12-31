@@ -57,26 +57,41 @@ $(document).ready(function(){
 
 	// The person shown: obj is a working copy of the table, index his/her row in it, before the row as it was when
 	// the box opened. "Sauvegarder" writes in the table, as it is then, only what the box changed.
-	var before = null, probandChanged = false, fromEditor = false;
+	var before = null, consultandNow, fromEditor = false;
 	var GENE_TESTS = ['brca1', 'brca2', 'palb2', 'atm', 'chek2', 'rad51d', 'rad51c', 'brip1', 'bard1', 'hoxb13'];
 	var $info = $( "#supp_info" );
 	function clone(o) { return JSON.parse(JSON.stringify(o)); }
 	function sexRadios() { return $info.find('input[name=sex]'); }	// the person editor of the drawing has its own "sex"
 
-	//switch proband
-	$("#proband").on('click', function() {
-		if(!$(this).is(':checked')) return;
-		askNewProband(function() {
-			probandChanged = true;
-			$('#proband').prop("disabled", true);
-		}, function() { $("#proband").prop({checked: false, disabled: false}); });
+	// "Consultant(e)": the one whom the files and the letters are about ("proband"), or seen with him or her ("consultand")
+	$("#proband").on('click', function(e) {
+		if(!$(this).is(':checked')) { consultandNow = null; return; }
+		e.preventDefault();		// ticked by the answer
+		let first = obj.find(function(r) { return r.proband === true || r.proband === 'true'; }), named = function(r) { return r ? $.trim(r.civil_name || r.Name || '') : ''; };
+		askConsultand(named(first), named(obj[index]), function() {
+			consultandNow = 'with';
+			$('#proband').prop('checked', true);
+		}, function() {
+			consultandNow = 'first';
+			$('#proband').prop({checked: true, disabled: true});
+		});
 	});
-	// "use this individual as proband?": yes or no (also the box of the editor of the drawing, js/nodes.js)
-	window.askNewProband = function(yes, no) {
-		var agreed = false;
-		$('<div id="msgDialog"></div>').text(lang.probandSwith_dialog).dialog({
-			title: lang.probandSwith_title,
-			width: 350,
+	// row i is the consultand the files and the letters are about; keep: the one before stays a consultand
+	window.setFirstConsultand = function(rows, i, keep) {
+		rows.forEach(function(r, j) {
+			let was = r.proband === true || r.proband === 'true';
+			if(j === i) { r.proband = true; delete r.consultand; return; }
+			delete r.proband;
+			if(was) { if(keep) r.consultand = true; else delete r.consultand; }
+		});
+	};
+	// someone is the consultand already: this person too, or instead? (also the box of the editor of the drawing, js/nodes.js)
+	window.askConsultand = function(first, name, add, replace) {
+		var agreed = null, fill = function(s) { return s.replace(/\{(first|name)\}/g, function(m, k) { return k === 'first' ? first : name; }); };
+		var answer = function(what) { return function() { agreed = what; $( this ).dialog( "close" ); }; };
+		$('<div id="msgDialog" style="white-space: pre-line"></div>').text(fill(lang.consultand_dialog)).dialog({
+			title: lang.consultand_title,
+			width: Math.min(420, window.innerWidth - 20),
 			// modal: true,
 			classes: {
 				"ui-dialog": "custom-background",
@@ -86,19 +101,14 @@ $(document).ready(function(){
 				"ui-dialog-content": "custom-background",
 				"ui-dialog-buttonpane": "custom-background"
 			},
-			buttons: [{
-					text: "OK",
-					click: function() {
-						agreed = true;
-						$( this ).dialog( "close" );
-					}
-				},{
-					text: lang.probandSwith_cancel,
-					click: function() { $( this ).dialog( "close" ); }
-				}],
+			buttons: [
+				{ text: lang.consultand_add, click: answer(add) },
+				{ text: lang.consultand_replace, click: answer(replace) },
+				{ text: lang.consultand_cancel, click: answer(null) }
+			],
 			close: function() {
 				$( this ).dialog( "destroy" ).remove();
-				if(agreed) yes(); else no();
+				if(agreed) agreed();
 			}
 		});
 		$(".ui-dialog-buttonset .ui-button").not('.gt-info-dialog .ui-button').addClass('custom-btn');
@@ -116,7 +126,7 @@ $(document).ready(function(){
 		$('#dbirth_msg').hide();
 		oc_use = undefined; alcohol = 0;
 		$('#mht_use_detail').hide();
-		probandChanged = false;
+		consultandNow = undefined;
 	}
 
 	// another family (file, template, reset...): the person shown is no longer there
@@ -246,7 +256,7 @@ $(document).ready(function(){
 
 		//proband
 		let proband = me.proband === true || me.proband === 'true';
-		$("#proband").prop({checked: proband, disabled: proband});
+		$("#proband").prop({checked: proband || me.consultand === true, disabled: proband});
 
 		//civil_name, date of birth, comment
 		let civilParts = civilNameParts(me);
@@ -410,7 +420,9 @@ $(document).ready(function(){
 			if(JSON.stringify(before[key]) === JSON.stringify(me[key])) return;
 			if(me[key] === undefined || me[key] === null) delete rows[i][key]; else rows[i][key] = me[key];
 		});
-		if(probandChanged) rows.forEach(function(r, j) { if(j === i) r.proband = true; else delete r.proband; });
+		if(consultandNow === 'first') setFirstConsultand(rows, i, false);
+		else if(consultandNow === 'with') rows[i].consultand = true;
+		else if(consultandNow === null) delete rows[i].consultand;
 
 		//sex changed: the partners and the children follow, after the same question as in the table
 		let touched = me['Sex'] !== before.Sex ? changeSexInRows(rows, i) : [];

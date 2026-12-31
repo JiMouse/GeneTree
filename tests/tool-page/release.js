@@ -168,7 +168,7 @@ const PAGES = ['index.html', 'tool.html', 'phenotype.html', 'biometrie.html', 'd
       assert.deepStrictEqual(await ids(family('', 'Adopté')), ['1:2:3', '2:0:0', '3:0:0', '6:7:1', '7:0:0']);
       assert.ok(alerts.length === 1 && /Mamie/.test(alerts[0]) && !/Papa|est adopté :/.test(alerts[0]), alerts.join());
       assert.deepStrictEqual(await ids(family('Adopté', '')), ['1:0:0', '6:7:1', '7:0:0']);
-      assert.ok(alerts.length === 1 && /cas index est adopté/.test(alerts[0]) && /Maman/.test(alerts[0]) && /Mamie/.test(alerts[0]), alerts.join());
+      assert.ok(alerts.length === 1 && /consultant est adopté/.test(alerts[0]) && /Maman/.test(alerts[0]) && /Mamie/.test(alerts[0]), alerts.join());
       assert.strictEqual((await ids(family('', ''))).length, 7);
       assert.strictEqual(alerts.length, 0);
       await ctx.close();

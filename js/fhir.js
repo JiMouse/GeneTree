@@ -187,7 +187,7 @@
 					{url: 'reference', valueReference: {reference: to}}]});
 			});
 			if (str(r.Option).trim()) res.extension.push({url: GT + 'option', valueString: str(r.Option).trim()});
-			['consultand', 'carrier', 'obligate'].forEach(function (k) { if (r[k] === true) res.extension.push({url: GT + k, valueBoolean: true}); });
+			['consultand', 'index_case', 'carrier', 'obligate'].forEach(function (k) { if (r[k] === true) res.extension.push({url: GT + k.replace('_', '-'), valueBoolean: true}); });
 			var born = fhirDate(r);
 			if (born) res.bornDate = born;
 			if (str(r.Deceased) === '1') { if (!setAge(res, 'deceased', r.Age)) res.deceasedBoolean = true; }
@@ -295,7 +295,7 @@
 			row.Age = getAge(r, 'deceased') || getAge(r, 'age') || (gtAge && gtAge.valueDecimal !== undefined ? String(gtAge.valueDecimal) : '');
 			var opt = ext(r, GT + 'option');
 			if (opt && opt.valueString) row.Option = opt.valueString;
-			['consultand', 'carrier', 'obligate'].forEach(function (k) { var e = ext(r, GT + k); if (e && e.valueBoolean) row[k] = true; });
+			['consultand', 'index_case', 'carrier', 'obligate'].forEach(function (k) { var e = ext(r, GT + k.replace('_', '-')); if (e && e.valueBoolean) row[k] = true; });
 			if (r.__id === indexRes.__id) row.proband = true;
 
 			var diseases = [], hpo = [], orpha = [];

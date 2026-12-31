@@ -80,13 +80,13 @@ unit('clinical history: related parents, a relative who is also a parent of the 
   const ds = [P(1, 'M', 2, 3, { proband: true, age: '5', yob: '2021' }), P(2, 'M', 4, 5), P(3, 'F', 7, 6), P(4, 'M'), P(5, 'F'), P(6, 'F', 4, 5), P(7, 'M'), P(8, 'M', 2, 3)];
   const f = story(fr, ds), e = story(eng, ds);
   expect(f.includes('Ses parents sont apparentés (oncle et nièce).'), f.join('\n'));
-  expect(f.some(l => /^Sa grand-mère maternelle .* : un frère \(père du cas index\)\.$/.test(l)) && f.some(l => /^Son père .* : une sœur \(grand-mère maternelle du cas index\)\.$/.test(l)), f.join('\n'));
-  expect(e.some(l => /a brother \(father of the index case\)\./.test(l)), e.join('\n'));
+  expect(f.some(l => /^Sa grand-mère maternelle .* : un frère \(père du consultant\)\.$/.test(l)) && f.some(l => /^Son père .* : une sœur \(grand-mère maternelle du consultant\)\.$/.test(l)), f.join('\n'));
+  expect(e.some(l => /a brother \(father of the consultand\)\./.test(l)), e.join('\n'));
   expect(f.join(' ').split("L'enfant").length === 2, 'the index case told twice: ' + f.join('\n'));
 });
 unit('clinical history: a father and his daughter', () => {
   const ds = [P(1, 'M', 2, 3, { proband: true, age: '4' }), P(2, 'M'), P(3, 'F', 2, 4), P(4, 'F'), P(5, 'F', 2, 4)], f = story(fr, ds);
-  expect(f.includes('Ses parents sont apparentés (père et fille).') && f.some(l => /une sœur de père \(mère du cas index\)/.test(l)) && f.some(l => /un frère de père \(le cas index\)/.test(l)), f.join('\n'));
+  expect(f.includes('Ses parents sont apparentés (père et fille).') && f.some(l => /une sœur de père \(mère du consultant\)/.test(l)) && f.some(l => /un frère de père \(le consultant\)/.test(l)), f.join('\n'));
   expect(story(eng, ds).includes('His parents are related (father and daughter).'), story(eng, ds).join('\n'));
 });
 unit('clinical history: the affected family of the partner, which no other line told', () => {

@@ -129,7 +129,7 @@ const family = () => [
         NodeMenu.openMerge(opts, ds, family.mergePlan(ds, 'dup', '1'));
       });
       await page.waitForSelector('#merge_dialog');
-      assert.match(await page.textContent('#merge_dialog'), /The index case is always the person kept/);
+      assert.match(await page.textContent('#merge_dialog'), /The consultand is always the person kept/);
       assert.ok(await page.isDisabled('#merge_dialog input[name=merge_keep][value="dup"]'));
       await page.click('.nm-merge-ok');
       await page.waitForTimeout(400);

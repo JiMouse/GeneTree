@@ -22,4 +22,4 @@ python3 tests/formats/check_fhir.py validator_cli.jar /tmp/exports/fhir     # Ja
 
 What this does not test: the upload to the canrisk.org website (its page reads the file with its own code before the web service does), the risks, the reading of the files by other software.
 
-A family whose index case has no age or year of birth cannot be computed by CanRisk. It is counted apart, and the test checks that GeneTree said so.
+A family whose consultand has no age or year of birth cannot be computed by CanRisk. It is counted apart, and the test checks that GeneTree said so.

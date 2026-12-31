@@ -125,9 +125,13 @@ function deathDiseases(obj, i, had) {
   return getPatho(silent, 0, '', " d'un ", cause) + getPatho(obj, i, '', {past: had}, others);
 }
 
-// Related parents: "une sœur (mère du cas index)", who has a line of her own (storyFamily, js/main.js)
-var DIRECT = {index: 'le cas index', father: 'père du cas index', mother: 'mère du cas index', gpp: 'grand-père paternel du cas index', gmp: 'grand-mère paternelle du cas index',
-  gpm: 'grand-père maternel du cas index', gmm: 'grand-mère maternelle du cas index'};
+// Related parents: "une sœur (mère de la consultante)", who has a line of her own (storyFamily, js/main.js)
+var DIRECT = {father: 'père', mother: 'mère', gpp: 'grand-père paternel', gmp: 'grand-mère paternelle', gpm: 'grand-père maternel', gmm: 'grand-mère maternelle'};
+function directText(obj, what) {
+  let i = getIndexRow(obj), sex = i === undefined ? '' : obj[i].sex;
+  if (what == 'index') return {M: 'le consultant', F: 'la consultante'}[sex] || 'la personne vue';
+  return DIRECT[what] + ' ' + ({M: 'du consultant', F: 'de la consultante'}[sex] || 'de la personne vue');
+}
 
 // What the boxes of the sheet say (storyMarks, js/main.js): "est adoptée", "est porteuse à l'état hétérozygote", "est donneur de sperme"
 function marksList(p) {
@@ -156,7 +160,7 @@ var toldWith = {};
 function relativesList(obj, list, words, suffix, more, self, of) {
   let told = [], unknown = 0, other = false, children = words === dico.enfant;
   list.forEach(function (k) {
-    if (obj[k].direct) { told.push(words[obj[k].sex] + (suffix || '') + ' (' + DIRECT[obj[k].direct] + ')'); return; }
+    if (obj[k].direct) { told.push(words[obj[k].sex] + (suffix || '') + ' (' + directText(obj, obj[k].direct) + ')'); return; }
     let ill = diedIll(obj[k]), civil = textCivil(obj, k, ill),
         twin = self ? storyTwin(self, obj[k]) : '',
         details = civil + marksInline(obj[k], twin ? '' : storyTwinIn(obj, list, k)) + (ill ? deathText(obj, k, civil) + deathDiseases(obj, k, ', ayant présenté ')

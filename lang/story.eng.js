@@ -379,9 +379,9 @@ function getPatho(obj, i, text_neg, text_pos, keys) {
     return out + (dead ? ' (deceased)' : '');
   }
 
-  // Related parents: "a sister (mother of the index case)", who has a line of her own (storyFamily, js/main.js)
-  var DIRECT = {index: 'the index case', father: 'father of the index case', mother: 'mother of the index case', gpp: 'paternal grandfather of the index case', gmp: 'paternal grandmother of the index case',
-    gpm: 'maternal grandfather of the index case', gmm: 'maternal grandmother of the index case'};
+  // Related parents: "a sister (mother of the consultand)", who has a line of her own (storyFamily, js/main.js)
+  var DIRECT = {index: 'the consultand', father: 'father of the consultand', mother: 'mother of the consultand', gpp: 'paternal grandfather of the consultand', gmp: 'paternal grandmother of the consultand',
+    gpm: 'maternal grandfather of the consultand', gmm: 'maternal grandmother of the consultand'};
 
   // What the boxes of the sheet say, as in French: "adopted", "an obligate carrier", "the sperm donor"
   function marksList(p) {

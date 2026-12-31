@@ -1,10 +1,10 @@
 """CanRisk files against the parser and the checks of the CanRisk web service (CCGE-BOADICEA/bws, GPL-3.0,
 University of Cambridge): the code that reads a file sent to canrisk.org before BOADICEA is run. No risk is computed.
 
-A family whose index case has no age or no year of birth is counted apart ("incomplete"): CanRisk cannot compute
+A family whose consultand has no age or no year of birth is counted apart ("incomplete"): CanRisk cannot compute
 anything for it, and GeneTree says so when it writes the file (checked in summary.json, written by export.js).
 Two rules of the format specification (version 4) that bws does not check are added: HOXB13 is "T:HET", "T:HOM" or
-"T:N", and the first line may end with the surgery of the index case (";OVARY2=y"), which only the website reads.
+"T:N", and the first line may end with the surgery of the consultand (";OVARY2=y"), which only the website reads.
 
   git clone https://github.com/CCGE-BOADICEA/bws <bws>; pip install "Django>=5.2,<6" djangorestframework
   python3 check_canrisk.py <bws> <output folder>/canrisk [report.json]
@@ -48,7 +48,7 @@ for path in sorted(glob.glob(os.path.join(folder, '*.txt'))):
         print('ok   ', name)
     except Exception as e:                                          # the errors of bws have several classes
         message = re.sub(r'\s+', ' ', str(getattr(e, 'detail', None) or e))[:300]
-        if INCOMPLETE.search(message) and re.search('cas index|index case', said.get(name, '')):
+        if INCOMPLETE.search(message) and re.search('consultant|consultand', said.get(name, '')):
             report.append({'family': name, 'ok': True, 'incomplete': True})
             print('ok   ', name, '(incomplete, and said so)')
             continue

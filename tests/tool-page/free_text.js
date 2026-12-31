@@ -1504,7 +1504,7 @@ test('children of the index case: nothing added before the box is ticked; the se
   const before = JSON.stringify(await data(page)), text = 'Sa mère va bien. Elle a deux filles de 12 et 9 ans.';
   await page.fill('#freeText', text); await page.click('#freeTextAnalyse');
   const asked = await page.textContent('.freeTextChildren');
-  expect(/Enfants du cas index, à confirmer/.test(asked) && /Fille, Fille2 : « Elle a deux filles de 12 et 9 ans\. »/.test(asked), asked);
+  expect(/Enfants du consultant, à confirmer/.test(asked) && /Fille, Fille2 : « Elle a deux filles de 12 et 9 ans\. »/.test(asked), asked);
   await page.click('#freeTextApply'); await page.waitForTimeout(300);
   expect(JSON.stringify(await data(page)) === before, 'added without the confirmation');
   expect(await page.isVisible('.freeTextChildren.ft-ask') && await page.evaluate(() => document.activeElement.id === 'freeTextChildrenOk'), 'the box is not pointed out');
@@ -1545,7 +1545,7 @@ test('English page: children to confirm and words not used', 'eng', async (page)
   await page.evaluate(() => $('#nuclear').click()); await page.waitForTimeout(400);
   await page.fill('#freeText', 'She has two sons. Her brother and sister are well.'); await page.click('#freeTextAnalyse');
   const said = await page.textContent('#freeTextResult');
-  expect(/Children of the index case, to confirm:Son, Son2: "She has two sons\."/.test(said) && /Words of the text not used, to check: "Her brother and sister are well\."/.test(said) && !/undefined/.test(said), said);
+  expect(/Children of the consultand, to confirm:Son, Son2: "She has two sons\."/.test(said) && /Words of the text not used, to check: "Her brother and sister are well\."/.test(said) && !/undefined/.test(said), said);
 });
 
 test('nothing recognised: a hint, no button', 'fr', async (page) => {

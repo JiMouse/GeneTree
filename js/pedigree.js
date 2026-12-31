@@ -567,8 +567,9 @@
 		return v;
 	}
 
-	// the index case: an arrow pointing to the lower left of his/her symbol; a consultand (the person who
-	// consults, when it is not the index case): an arrow pointing to the lower right
+	// Bennett (1995, figure 1): an arrow pointing to the lower left of the symbol of each consultand (the person seen: "proband"
+	// in the data, one only, whom the files and the letters are about; "consultand": seen with him or her), and the same
+	// arrow with a "P" for the index case of the family (the first affected person who came: "index_case").
 	// beside the symbol, above its foot: lower, the arrow crossed the name written under it
 	function draw_proband_arrow(opts, ped, flattenNodes) {
 		var S = opts.symbol_size;
@@ -577,15 +578,17 @@
 			.append('path').attr('d', 'M 0 0 12 6 0 12 3 6').style('fill', 'black');
 		var drawn = function(name) { return flattenNodes.filter(function(n) { return n.data && n.data.name === name && !n.data.hidden; })[0]; };
 		var at = family.probandIndex(opts.dataset);
-		var d = at !== undefined && drawn(opts.dataset[at].name);
-		if(d) ped.append('line').attr('class', 'proband-arrow')
-			.attr('x1', d.x - 1.1*S - 4).attr('y1', d.y + 0.48*S).attr('x2', d.x - S/2 - 7).attr('y2', d.y + 0.2*S)
-			.attr('stroke-width', 1).attr('stroke', 'black').attr('marker-end', 'url(#triangle)');
-		(opts.dataset || []).forEach(function(p) {
-			var c = p.consultand && drawn(p.name);
-			if(c) ped.append('line').attr('class', 'consultand-arrow')
-				.attr('x1', c.x + 1.1*S + 4).attr('y1', c.y + 0.48*S).attr('x2', c.x + S/2 + 7).attr('y2', c.y + 0.2*S)
+		(opts.dataset || []).forEach(function(p, i) {
+			var seen = i === at ? 'proband-arrow' : p.consultand ? 'consultand-arrow' : '';
+			var d = (seen || p.index_case) && drawn(p.name);
+			if(!d) return;
+			ped.append('line').attr('class', seen || 'index-arrow')
+				.attr('x1', d.x - 1.1*S - 4).attr('y1', d.y + 0.48*S).attr('x2', d.x - S/2 - 7).attr('y2', d.y + 0.2*S)
 				.attr('stroke-width', 1).attr('stroke', 'black').attr('marker-end', 'url(#triangle)');
+			// between the line of the couple, the line down to the children and the arrow
+			if(p.index_case) ped.append('text').attr('class', 'index-case-p').text('P')
+				.attr('x', d.x - 1.1*S - 2).attr('y', d.y + 0.48*S - 8).attr('text-anchor', 'start')
+				.attr('font-family', opts.font_family).attr('font-size', Math.round(0.3*S) + 'px').attr('font-weight', 700).style('fill', 'black');
 		});
 	}
 
@@ -820,7 +823,7 @@
 		}).map(function(dis) {
 			var n = names[String(dis.type).toLowerCase()] || String(dis.type).replace(/_/g, ' ');
 			return {type: dis.type, label: n.charAt(0).toUpperCase() + n.slice(1), fill: fill_of(fills[dis.type])};
-		});
+		}).concat((opts.dataset || []).some(function(p) { return p.index_case && !p.hidden; }) ? [{type: 'index_case', label: (typeof lang !== 'undefined' && lang && lang.legend_index_case) || 'Cas index', letter: 'P'}] : []);
 	};
 	var LEGEND_POS = 'genetree_legend_pos';
 	ptree.legend_position = function() {
@@ -837,7 +840,8 @@
 			.attr('font-family', font_family).attr('font-size', '12px').attr('font-weight', 700).text(title);
 		entries.forEach(function(e, i) {
 			var y = 24 + i*line;
-			g.append('rect').attr('class', 'gt-legend-colour').attr('data-type', e.type).attr('x', 8).attr('y', y + 2).attr('width', wide).attr('height', wide > 12 ? 15 : 12).attr('rx', 2)
+			if(e.letter) g.append('text').attr('class', 'gt-legend-letter').attr('x', 8 + wide/2).attr('y', y + 12).attr('text-anchor', 'middle').attr('font-family', font_family).attr('font-size', '12px').attr('font-weight', 700).text(e.letter);
+			else g.append('rect').attr('class', 'gt-legend-colour').attr('data-type', e.type).attr('x', 8).attr('y', y + 2).attr('width', wide).attr('height', wide > 12 ? 15 : 12).attr('rx', 2)
 				.style('fill', e.fill).style('stroke', '#555').style('stroke-width', 0.7);
 			g.append('text').attr('x', 14 + wide).attr('y', y + 12).attr('font-family', font_family).attr('font-size', '12px').text(e.label);
 			w = Math.max(w, e.label.length*6.6 + 22 + wide);

@@ -1,5 +1,5 @@
-// Consultand and carriers: the boxes of the person editor, the drawing (Bennett: an arrow on the
-// right of the consultand, a dot for a carrier, a ring for an obligate carrier), the table and the files.
+// Consultands, index case and carriers: the boxes of the person editor, the drawing (Bennett: an arrow for each consultand, with
+// a P for the index case; a dot for a carrier, a ring for an obligate carrier), the table and the files.
 //   node tests/tool-page/consultand_carrier.js http://localhost:8000/GeneTree/tool.html
 const assert = require('assert');
 const { chromium, openTool } = require('./harness');
@@ -8,7 +8,7 @@ const url = process.argv[2] || 'http://localhost:8000/GeneTree/tool.html';
 let pass = 0, fail = 0;
 async function test(name, fn) {
   try { await fn(); pass++; console.log('ok   ' + name); }
-  catch (e) { fail++; console.log('FAIL ' + name + '\n     ' + (e.message || e).split('\n').slice(0, 4).join('\n     ')); }
+  catch (e) { fail++; console.log('FAIL ' + name + '\n     ' + (e.message || e).split('\n').slice(0, 14).join('\n     ')); }
 }
 
 // a click on a person of the drawing, found by the name the table gives him/her: the editor opens docked
@@ -35,9 +35,13 @@ const drawn = (page) => page.evaluate(() => {
     obligate: [...document.querySelectorAll('#pedigree circle.obligate')].map(who),
     consultand: [...document.querySelectorAll('#pedigree line.consultand-arrow')].map(near),
     proband: [...document.querySelectorAll('#pedigree line.proband-arrow')].map(near),
+    index: [...document.querySelectorAll('#pedigree line.index-arrow')].map(near),
+    left: [...document.querySelectorAll('#pedigree line[class$="-arrow"]')].every(l => +l.getAttribute('x1') < +l.getAttribute('x2')),
+    P: document.querySelectorAll('#pedigree text.index-case-p').length,
   };
 });
 const tick = (page, id) => page.click('label.nm-chip:has(#' + id + ')');
+const answer = async (page, text) => { await page.click('.ui-dialog-buttonset button:visible:has-text("' + text + '")'); await page.waitForTimeout(500); };
 const row = (page, name) => page.evaluate(n => { tableTreeSync.toTable(); return hot.getSourceData().find(r => r.Name === n); }, name);
 
 (async () => {
@@ -46,14 +50,14 @@ const row = (page, name) => page.evaluate(n => { tableTreeSync.toTable(); return
   await test('1. the editor: consultand, carrier, obligate carrier; drawn, in the table, one Undo step each', async () => {
     const { ctx, page, errors } = await openTool(browser, url);
     await openPerson(page, 'Père');
-    assert.match(await page.textContent('#person_details'), /Cas index, consultant et porteur/);
-    assert.deepStrictEqual(await page.$$eval('#person_details .nm-chip input[name="consultand"], #person_details .nm-chip input[name="carrier"], #person_details .nm-chip input[name="obligate"]',
-      bs => bs.map(b => b.closest('label').textContent.trim())), ['Consultant(e)', 'Porteur(se)', 'Porteur(se) obligatoire']);
+    assert.match(await page.textContent('#person_details'), /Consultant, cas index et porteur/);
+    assert.deepStrictEqual(await page.$$eval('#person_details .nm-chip input[name="consultand"], #person_details .nm-chip input[name="index_case"], #person_details .nm-chip input[name="carrier"], #person_details .nm-chip input[name="obligate"]',
+      bs => bs.map(b => b.closest('label').textContent.trim())), ['Consultant(e)', 'Cas index', 'Porteur(se)', 'Porteur(se) obligatoire']);
     await tick(page, 'id_consultand');
-    await page.waitForTimeout(300);
+    await answer(page, 'Ajouter');
     let d = await drawn(page);
     assert.deepStrictEqual(d.consultand, ['Père'], 'the arrow of the consultand');
-    assert.deepStrictEqual(d.proband, ['Index'], 'the arrow of the index case kept');
+    assert.deepStrictEqual(d.proband, ['Index'], 'the arrow of the first consultand kept');
     assert.strictEqual((await row(page, 'Père')).consultand, true);
     await openPerson(page, 'Mère');
     await tick(page, 'id_carrier');
@@ -83,21 +87,21 @@ const row = (page, name) => page.evaluate(n => { tableTreeSync.toTable(); return
     const { ctx, page, errors } = await openTool(browser, url);
     const rows = await page.evaluate(() => hot.getSourceData());
     const father = rows.find(r => r.Name === 'Père'), mother = rows.find(r => r.Name === 'Mère');
-    father.carrier = true; mother.obligate = true; rows.find(r => r.Name === 'Index').consultand = true;
+    father.carrier = true; mother.obligate = true; rows.find(r => r.Name === 'Index').consultand = true; mother.index_case = true;     // the first consultand ticked too, as before 0.9: one arrow
     await page.evaluate(r => { hot.loadData(r); tableTreeSync.toTree(); }, rows);
     await page.waitForTimeout(300);
     const d = await drawn(page);
-    assert.deepStrictEqual([d.carrier, d.obligate, d.consultand], [['Père'], ['Mère'], ['Index']]);
+    assert.deepStrictEqual([d.carrier, d.obligate, d.consultand, d.proband, d.index, d.P], [['Père'], ['Mère'], [], ['Index'], ['Mère'], 1]);
     const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#exportJson0')]);
     const saved = JSON.parse(require('fs').readFileSync(await dl.path(), 'utf8'));
     const by = n => saved.find(r => r.Name === n);
-    assert.ok(by('Père').carrier === true && by('Mère').obligate === true && by('Index').consultand === true, JSON.stringify(saved));
+    assert.ok(by('Père').carrier === true && by('Mère').obligate === true && by('Index').consultand === true && by('Mère').index_case === true, JSON.stringify(saved));
     // opened again: the same drawing
     await page.evaluate(() => sessionStorage.clear());
     await page.setInputFiles('#submitLoad', await dl.path());
     await page.waitForTimeout(800);
     const again = await drawn(page);
-    assert.deepStrictEqual([again.carrier, again.obligate, again.consultand], [['Père'], ['Mère'], ['Index']]);
+    assert.deepStrictEqual([again.carrier, again.obligate, again.consultand, again.proband, again.index, again.P], [['Père'], ['Mère'], [], ['Index'], ['Mère'], 1]);
     assert.deepStrictEqual(errors, []);
     await ctx.close();
   });
@@ -105,9 +109,66 @@ const row = (page, name) => page.evaluate(n => { tableTreeSync.toTable(); return
   await test('3. in English', async () => {
     const { ctx, page, errors } = await openTool(browser, url, 'eng');
     await openPerson(page, 'Father');
-    assert.match(await page.textContent('#person_details'), /Index case, consultand and carrier/);
-    assert.deepStrictEqual(await page.$$eval('#person_details input[name="consultand"], #person_details input[name="carrier"], #person_details input[name="obligate"]',
-      bs => bs.map(b => b.closest('label').textContent.trim())), ['Consultand', 'Carrier', 'Obligate carrier']);
+    assert.match(await page.textContent('#person_details'), /Consultand, index case and carrier/);
+    assert.deepStrictEqual(await page.$$eval('#person_details input[name="consultand"], #person_details input[name="index_case"], #person_details input[name="carrier"], #person_details input[name="obligate"]',
+      bs => bs.map(b => b.closest('label').textContent.trim())), ['Consultand', 'Index case', 'Carrier', 'Obligate carrier']);
+    assert.deepStrictEqual(errors, []);
+    await ctx.close();
+  });
+
+  await test('4. two consultands: the files and the letters in the name of one, then of the other, in one click and one Undo step', async () => {
+    const { ctx, page, errors } = await openTool(browser, url);
+    await page.evaluate(() => { const r = JSON.parse(JSON.stringify(hot.getSourceData())); r[0].civil_name = 'DUPONT Marie'; r[0].Name = 'Marie'; r[2].civil_name = 'DUPONT Anne'; r[2].Name = 'Anne'; hot.loadData(r); tableTreeSync.toTree(); });
+    await page.waitForTimeout(400);
+    const name = () => page.evaluate(() => { tableTreeSync.toTable(); return familyIdentifier(hot.getSourceData()); });
+    const who = () => page.evaluate(() => { tableTreeSync.toTable(); return hot.getSourceData().map(r => (r.proband ? 'first' : '') + (r.consultand ? 'also' : '')).join(); });
+    await openPerson(page, 'Marie');
+    assert.strictEqual(await page.locator('.nm-consultand').count(), 0, 'one consultand: nothing more to read');
+    await page.waitForTimeout(500); await openPerson(page, 'Anne'); await page.waitForTimeout(500);
+    await tick(page, 'id_consultand');
+    assert.match(await page.textContent('#msgDialog'), /DUPONT Marie[^]*DUPONT Anne/);
+    await answer(page, 'Ajouter');
+    assert.deepStrictEqual([await who(), await name()], ['first,,also', 'DUPONT_Marie']);
+    let d = await drawn(page);
+    assert.deepStrictEqual([d.proband, d.consultand, d.left, d.P], [['Marie'], ['Anne'], true, 0]);
+    assert.match(await page.textContent('.nm-consultand'), /au nom de DUPONT Marie/);
+    await page.click('#id_first_consultand'); await page.waitForTimeout(500);
+    assert.deepStrictEqual([await who(), await name()], ['also,,first', 'DUPONT_Anne']);
+    assert.match(await page.textContent('.nm-consultand'), /à son nom/);
+    await page.click('#pedigree_history .fa-undo'); await page.waitForTimeout(400);
+    assert.deepStrictEqual([await who(), await name()], ['first,,also', 'DUPONT_Marie']);
+    // no longer seen: unticked without a question
+    await openPerson(page, 'Anne'); await page.waitForTimeout(500); await tick(page, 'id_consultand'); await page.waitForTimeout(400);
+    assert.strictEqual(await who(), 'first,,');
+    assert.deepStrictEqual(errors, []);
+    await ctx.close();
+  });
+
+  await test('5. the index case: one in a family, a P by the arrow and in the legend; also the consultand', async () => {
+    const { ctx, page, errors } = await openTool(browser, url);
+    await openPerson(page, 'Mère'); await tick(page, 'id_index_case'); await page.waitForTimeout(400);
+    let d = await drawn(page);
+    assert.deepStrictEqual([d.index, d.proband, d.P], [['Mère'], ['Index'], 1]);
+    assert.match(await page.evaluate(() => ptree.legend_entries(opts).map(e => e.letter + ' ' + e.label).join()), /P Cas index/);
+    await openPerson(page, 'Index'); await tick(page, 'id_index_case'); await page.waitForTimeout(400);
+    d = await drawn(page);
+    assert.deepStrictEqual([d.index, d.proband, d.P], [[], ['Index'], 1], 'the mother no longer, one arrow for the consultand');
+    assert.ok(!(await row(page, 'Mère')).index_case && (await row(page, 'Index')).index_case === true);
+    assert.deepStrictEqual(errors, []);
+    await ctx.close();
+  });
+
+  await test('6. the detailed form of the table: added, replaced, unticked', async () => {
+    const { ctx, page, errors } = await openTool(browser, url);
+    const open = async (n) => { await page.evaluate(n => { hot.selectCell(n, 0); $('#cancerList').dialog('close'); $('#supp_edit_info').click(); }, n); await page.waitForTimeout(400); };
+    const save = async () => { await page.click('.gt-info-dialog:visible .ui-dialog-buttonset button:first-child'); await page.waitForTimeout(500); };
+    const who = () => page.evaluate(() => hot.getSourceData().map(r => (r.proband ? 'first' : '') + (r.consultand ? 'also' : '')).join());
+    await open(2); await page.click('#proband'); await answer(page, 'Ajouter'); assert.ok(await page.isChecked('#proband')); await save();
+    assert.strictEqual(await who(), 'first,,also');
+    await open(2); assert.ok(await page.isChecked('#proband') && await page.isEnabled('#proband')); await page.click('#proband'); await save();
+    assert.strictEqual(await who(), 'first,,');
+    await open(1); await page.click('#proband'); await answer(page, 'Remplacer'); await save();
+    assert.strictEqual(await who(), ',first,');
     assert.deepStrictEqual(errors, []);
     await ctx.close();
   });

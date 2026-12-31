@@ -6,8 +6,8 @@
 //   personForm.save(opts)            the person of the editor (#id_name) updated in a copy of the family, drawn again
 (function(personForm, $) {
 
-	// pregnancy and adoption; consultand and carriers (one kind of carrier at a time)
-	var SWITCHES = ['adopted_in', 'adopted_out', 'miscarriage', 'stillbirth', 'termination', 'ectopic', 'only_child', 'consultand', 'carrier', 'obligate'];
+	// pregnancy and adoption; consultand, index case and carriers (one kind of carrier at a time)
+	var SWITCHES = ['adopted_in', 'adopted_out', 'miscarriage', 'stillbirth', 'termination', 'ectopic', 'only_child', 'consultand', 'index_case', 'carrier', 'obligate'];
 
 	personForm.read = function(person, $form) {
 		var radio = function(group) { var r = $form.find('input[type=radio][name=' + group + ']:checked'); return r.length ? r.val() : null; };
@@ -68,6 +68,7 @@
 		var person = family.get(dataset, $('#id_name').val());
 		if(!person) { console.warn('person not found when saving details'); return; }
 		personForm.read(person, $('#person_details'));
+		if(person.index_case) dataset.forEach(function(q) { if(q !== person) delete q.index_case; });		// one index case in a family
 		family.syncTwins(dataset, person);
 		opts.dataset = dataset;
 		ptree.rebuild(opts);
