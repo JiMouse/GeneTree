@@ -5,7 +5,7 @@ type: software
 authors:
   - family-names: Ravel
     given-names: Jean-Marie
-version: 0.8.0
+version: 0.8.1
 date-released: 2026-12-31
 license: GPL-3.0
 url: "https://jimouse.github.io/GeneTree/"
