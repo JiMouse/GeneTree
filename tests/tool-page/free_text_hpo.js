@@ -105,6 +105,15 @@ unit('without the engine, or its catalogue not loaded: no sign, the reading of b
   expect(!without.rows.some(r => r.phenotype) && JSON.stringify(without) === JSON.stringify(unloaded), 'differs');
 });
 
+// D102: "fœtus masculin, agénésie rénale": of the fetus or of her? Listed, never given to the person seen
+unit('a sign after the fetus, in the same sentence: listed, not the index case\'s; one with "avec": of the pregnancy', () => {
+  const index = p => ((p.rows.find(r => String(r.IndivID) === '1').phenotype || {}).hpo || []).length;
+  const a = plan('Elle est enceinte de 22 SA, fœtus masculin, agénésie rénale bilatérale.', 'fr');
+  expect(!index(a) && a.unhandled.some(u => u.reason === 'hpo' && /agénésie/.test(u.text)), JSON.stringify(a.unhandled));
+  const b = plan('Elle est enceinte de 22 SA, fœtus masculin avec microcéphalie. Elle a une scoliose.', 'fr');
+  expect(index(b) === 1 && b.rows.some(r => r.Option === 'Grossesse' && r.Disease1 === 'microcéphalie'), JSON.stringify(b.rows.map(r => [r.Name, r.Disease1])));
+});
+
 // the rule shared with the Phénotype HPO window (js/phenotype-core.js)
 unit('hasFreeColumn and commentWithHpo: the comment holds the signs present not pinned, the rest of it as written', () => {
   const ph = { diseases: [], hpo: [
@@ -149,7 +158,7 @@ unit('every text of the repository: the same rows, preview and list with the eng
   const strip = (p, base) => JSON.stringify({
     rows: p.rows.map((r, i) => withoutSigns(r, base ? base.rows[i] : null)),
     lines: p.lines.map(l => ({ name: l.name, isNew: l.isNew, details: l.details.filter(d => !/\(HPO\)$/.test(d)) })).filter(l => l.isNew || l.details.length),
-    unhandled: p.unhandled.filter(u => u.reason !== 'hpo'),
+    unhandled: p.unhandled.filter(u => u.reason !== 'hpo').map(u => ({ text: u.text, reason: u.reason, places: u.places })),       // what is shown
   });
   const bad = [];
   let n = 0, withSigns = 0;

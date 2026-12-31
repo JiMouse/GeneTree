@@ -308,6 +308,115 @@
         var OF_FETUS = '(?:du (?:foetus|futur bebe|bebe a venir)|de (?:l|cet) enfant a (?:naitre|venir)|de (?:la|cette) grossesse)';
         sub(new RegExp('\\b(?:(?:le|au) )?(?:pere|papa) ' + OF_FETUS + '\\b'), 'son conjoint');
         sub(new RegExp('\\b(?:(?:la|a la) )?(?:mere|maman) ' + OF_FETUS + '\\b'), 'la patiente');
+        // D102: what is said of the child she expects goes to the pregnancy, never to a child already born: "enceinte d'une fille", "Elle attend un
+        // garçon", "(16 SA, fœtus féminin)", "de jumelles". Put after the word "enceinte", the term first: "enceinte 16 sa foetus feminin"
+        var KID = '(?:(?:premiere?|deuxieme|seconde?|troisieme|quatrieme|cinquieme|futur|petite?) )*', BORN = '(?!\\s*,?\\s*\\(?\\s*(?:agee? (?:de )?|de )?\\d{1,2} (?:ans|mois)\\b)(?!\\s*,?\\s*(?:nee?|decedee?|en bonne)\\b)(?! d une (?:autre|premiere|precedente|deuxieme) )';
+        sub(new RegExp('\\b(attend|attendent) (?=(?:(?:une?|des|deux) ' + KID + '(?:enfants?|bebes?|garcons?|fils|filles?|jumeaux|jumelles)|(?:son|leur) (?:(?:premier|deuxieme|second|troisieme|quatrieme|cinquieme) )?(?:enfant|bebe))\\b' + BORN + ')'), 'est enceinte de ');
+        sub(/\bils est enceinte\b/, 'la patiente est enceinte');
+        // "Grossesse en cours (12 SA)", "Enceinte de 14 SA" alone at the start of a sentence: hers
+        sub(/(^\s*|[.;\n]\s*)(enceinte|(?:une )?grossesse (?:en cours|evolutive|actuelle))\b(?!\s*:?\s*\(?\s*(?:non|aucune?|pas|0|\?))/, '$1elle est enceinte');
+        out.fetus = { findings: [], sex: 'U', twins: 0, twinSex: {}, after: [] };
+        var SEX_ = function (w) { return /^(?:masc|garc|fils)/.test(w) ? 'masculin' : /^(?:fem|fille)/.test(w) ? 'feminin' : ''; };
+        var KIDS = '(enfant|bebe|foetus|garcon|fils|fillette|fille)\\b(?: (?:unique|singleton))?(?: (?:de )?(?:sexe )?(masculin|feminin)\\b)?', OPEN = '^\\s*[,:;(-]?\\s*\\(?\\s*', CLOSE = '\\s*\\)?';
+        var EXPECTED = [
+            ['term', new RegExp(OPEN + '(?:(?:a|de|au terme de|terme) ?:? ?)?(\\d{1,2})(?: ?\\+ ?\\d)?\\s*(?:sa|semaines?(?: d amenorrhee)?|sem)\\b' + CLOSE)],
+            ['months', /^\s*\(?\s*(?:de )?\d{1,2} mois(?: et demi)?\b\s*\)?(?=\s*,?\s*(?:de |d )(?:une?|son|jum|deux)\b)/],
+            ['twins', new RegExp(OPEN + '(?:de |d )(?:des )?(?:(?:deux|vrais|vraies|faux|fausses) )*(jumeaux|jumelles)\\b(?: (?:(?:mono|di|bi)[a-z]+))*(?:\\s*[,:(]\\s*(?:(?:(un garcon et une fille|une fille et un garcon)|(deux garcons)|(deux filles))\\b))?' + CLOSE)],
+            ['twins', new RegExp(OPEN + '(?:de |d )(?:(?:(un garcon et d une fille|un garcon et une fille|une fille et un garcon|une fille et d un garcon)|(deux garcons)|(deux filles))\\b)' + CLOSE)],
+            ['kid', new RegExp(OPEN + '(?:de |d |du )(?:(?:une?|son|sa|leur|l|cet|cette) )?' + KID + KIDS + BORN + CLOSE)],
+            // "C'est un garçon", "Il s'agit d'une fille", in the next sentence too
+            ['said', new RegExp('^\\s*[.,:;(-]?\\s*(?:et )?(?:c est|il s agit|ce sera) (?:de |d )?(?:une? |le )?' + KID + KIDS + BORN + CLOSE)],
+            ['said', new RegExp('^\\s*[.,:;(-]?\\s*\\(?\\s*(?:(?:le|un|ce) )?(foetus)(?: unique)?(?: est| serait)?(?: apparemment)? (?:de )?(?:sexe )?(masculin|feminin)\\b' + CLOSE)],
+            ['said', new RegExp(OPEN + '(?:de )?(sexe)(?: du foetus| foetal)?\\s*:? (masculin|feminin)\\b' + CLOSE)],
+            ['said', new RegExp('^\\s*,?\\s*(?:\\(\\s*)?(garcon|fille)(?=\\s*(?:\\)|[.;\\n]|$|,\\s*\\d{1,2} ?sa\\b))' + CLOSE)],
+            ['bare', /^\s*[.,:;(-]?\s*\(?\s*(?:(?:le|un) )?foetus(?= (?:avec|presentant|presente|porteur|atteint) (?!(?:une? |des |d une? )?(?:croissance|morphologie|biometrie|bonne?|aucune?|pas|normal\w*|mouvements|activite)\b))/],
+            // not sure: to be said by the reader
+            ['unsure', new RegExp('^\\s*[.,:;(-]?\\s*\\(?\\s*(?:c est |il s agit )?(?:tres )?(?:probablement|a priori|sans doute|peut-etre|vraisemblablement|plutot|semble-t-il) (?:de |d )?(?:une? )?' + KID + KIDS + BORN + CLOSE)]
+        ];
+        var ILL = /^\s*,?\s*(?:(?:avec|presentant|presente|porteur d|porteur de|atteint d|atteint de)\s+(?!(?:une? |des |d une? )?(?:croissance|morphologie|biometrie|bonne?|aucune?|pas|normal\w*|mouvements|activite)\b)(?:une? |des |d une? )?)([^.;,()\n]{3,70}?)(?=\s*(?:[.;,()\n]|$|\b(?:consulte|adressee?|vue?)\b))/;
+        var readAt = [], from_h = 0, HEAD = /\b(?:enceinte|grossesse (?:en cours|evolutive|actuelle))\b/g, h_;
+        while (HEAD.lastIndex = from_h, (h_ = HEAD.exec(text)) !== null) {
+            var start_ = h_.index + h_[0].length, at_h = start_, term_ = '', sexes = [], kid_ = false, twins_ = false, go = true, open_ = 0;
+            from_h = start_;
+            if (/\b(?:pas|jamais|non|ni)(?: ete)? $/.test(text.slice(Math.max(0, h_.index - 12), h_.index))) continue;
+            while (go) {
+                go = false;
+                for (var e_ = 0; e_ < EXPECTED.length && !go; e_++) {
+                    var kind_ = EXPECTED[e_][0], x_ = EXPECTED[e_][1].exec(text.slice(at_h));
+                    // "un deuxième enfant, une fille"
+                    if (!x_ && kind_ === 'said' && kid_ && !sexes.length) x_ = new RegExp('^\\s*,\\s*une? ' + KID + '(garcon|fille)\\b(?=\\s*(?:[.,;)\\n]|$))' + BORN).exec(text.slice(at_h));
+                    if (!x_ || (kind_ === 'term' && term_) || (!/^(?:term|unsure|bare|months)$/.test(kind_) && sexes.length) || (kind_ === 'kid' && (kid_ || twins_)) || (kind_ === 'twins' && kid_)) continue;
+                    if (kind_ === 'bare' && kid_) continue;
+                    x_[0] = x_[0].replace(/\s+$/, '');
+                    if (kind_ === 'term') term_ = x_[1];
+                    else if (kind_ === 'bare') kid_ = true;
+                    else if (kind_ === 'months') { /* not weeks: left to be typed */ }
+                    else if (kind_ === 'twins') {
+                        twins_ = true;
+                        var both_ = x_.length > 4 ? x_.slice(2) : x_.slice(1), girls = x_[1] === 'jumelles';
+                        sexes = both_[0] ? ['masculin', 'feminin'] : both_[1] ? ['masculin', 'masculin'] : both_[2] || girls ? ['feminin', 'feminin'] : ['inconnu', 'inconnu'];
+                    }
+                    else if (kind_ === 'unsure') out.listed.push({ start: map[at_h + x_[0].search(/[a-z]/)], end: map[at_h + x_[0].replace(/[\s)]+$/, '').length - 1] + 1, reason: 'sex' });
+                    else {
+                        var sx = SEX_(x_[2] || '') || SEX_(x_[1]);
+                        if (!sx && kind_ === 'said') continue;
+                        if (sx) sexes = [sx];
+                        kid_ = true;
+                    }
+                    open_ += (x_[0].match(/\(/g) || []).length - (x_[0].match(/\)/g) || []).length;
+                    at_h += x_[0].length; go = true;
+                }
+            }
+            // "fœtus masculin avec agénésie rénale": of the pregnancy, not hers (D32)
+            var ill = ILL.exec(text.slice(at_h));
+            if (ill && kid_) {
+                var ill0 = at_h + ill[0].lastIndexOf(ill[1]);
+                out.fetus.findings.push({ start: map[ill0], end: map[ill0 + ill[1].length - 1] + 1, twin: '' });
+                at_h += ill[0].length;
+            }
+            // what follows the fetus up to the end of the sentence, or to someone else: whose sign it is is not said
+            if (/\bfoetus\b/.test(text.slice(start_, at_h))) {
+                var tail_ = /^[^.;\n]*/.exec(text.slice(at_h))[0], cut_ = tail_.search(/\b(?:elle|il|qui|consulte|suivie|adressee?|son|sa|ses|la patiente|frere|soeur|mere|pere|tante|oncle|mari|conjoint)\b/);
+                if (cut_ >= 0) tail_ = tail_.slice(0, cut_);
+                if (tail_.trim()) out.fetus.after.push({ start: map[at_h], end: map[at_h + tail_.length - 1] + 1 });
+            }
+            // "L'échographie montre un fœtus masculin", in the same sentence or the next one, no loss in between
+            if (!sexes.length) {
+                var later = /^([^.;\n]*(?:[.;\n][^.;\n]*)?)/.exec(text.slice(at_h))[1], seen_ = /\b(?:(?:le |un |d un )?foetus(?: est)?|bebe) (?:de )?(?:sexe )?(masculin|feminin)\b/.exec(later);
+                if (seen_ && !/\b(?:img|mfiu|fcs|fausses?|interruption|mort|deces|decede|perdu|soeur|belle-soeur|cousine|fille)\b/.test(later.slice(0, seen_.index))) { sexes = [seen_[1]]; readAt.push(map[at_h + seen_.index + seen_[0].lastIndexOf(seen_[1])]);
+                    // "a montré un fœtus de sexe masculin, porteur d'une hernie diaphragmatique"
+                    var p0 = at_h + seen_.index + seen_[0].length, ill2 = ILL.exec(text.slice(p0));
+                    if (ill2) {
+                        var ill20 = p0 + ill2[0].lastIndexOf(ill2[1]);
+                        out.fetus.findings.push({ start: map[ill20], end: map[ill20 + ill2[1].length - 1] + 1, twin: '' });
+                        text = text.slice(0, p0) + ' '.repeat(ill2[0].length) + text.slice(p0 + ill2[0].length);
+                    }
+                }
+            }
+            if (at_h === start_ && !sexes.length) continue;
+            var whole = text.slice(h_.index, at_h), past = /\b(?:etait|a ete|avait ete|fut|est tombee)(?: alors| deja)? $/.test(text.slice(Math.max(0, h_.index - 22), h_.index)), put;
+            if (past && (kid_ || twins_ || sexes.length)) {          // "elle était enceinte d'une fille": born, or lost? Not told
+                out.listed.push({ start: map[h_.index], end: map[at_h - 1] + 1, reason: 'orphan' });
+                put = ' '.repeat(whole.length);
+            }
+            else put = h_[0] + (term_ ? ' ' + term_ + ' sa' : '') + (sexes.length ? ' foetus ' + sexes.join(' et foetus ') : '') + (open_ > 0 ? ' (' : '');
+            if (put === whole) continue;
+            var here = h_.index;
+            sub(new RegExp(whole.replace(/[()\[\].*+?^${}|\\]/g, '\\$&')), function (m_, a) { return a === here ? put : null; });
+            from_h = here + put.length;
+        }
+        // "Le fœtus est de sexe masculin", further on: of the only pregnancy under way; else to be said by the reader. That of a loss: read with it
+        var told_ = (text.match(/\b(?:enceinte|grossesse (?:en cours|evolutive|actuelle))\b(?:\s*,?\s*\(?\s*(?:a |de )?\d{1,2} ?sa\b\s*\)?)?(?!\s*foetus)/g) || []).length;
+        if (told_) text.split(/([.;\n])/).reduce(function (at_, part) {
+            var f_ = /\b(?:foetus|bebe a (?:naitre|venir))(?: est)? (?:de )?(?:sexe )?(masculin|feminin)\b/.exec(part), LOST = /\b(?:img|mfiu|fcs|fausses?|interruption|morts?|deces|decede|perdu|enceinte|grossesse)\b/;
+            if (f_ && !LOST.test(part.slice(0, f_.index)) && readAt.indexOf(map[at_ + f_.index + f_[0].lastIndexOf(f_[1])]) < 0)
+                out.fetus.later = (out.fetus.later || []).concat({ sex: f_[1], start: map[at_ + f_.index], end: map[at_ + f_.index + f_[0].length - 1] + 1 });
+            return at_ + part.length;
+        }, 0);
+        var later_ = out.fetus.later || [], elsewhere = /\b(?:img|mfiu|fcs|fausses?[- ]couches?|interruption|mort-nee?|mort foetale)\b/.test(text);
+        if (later_.length === 1 && told_ === 1 && !elsewhere && !/\benceinte\b[^.;\n]* foetus /.test(text))
+            sub(/\b(?:enceinte|grossesse (?:en cours|evolutive|actuelle))\b(?:\s*,?\s*\(?\s*(?:a |de )?\d{1,2} ?sa\b\s*\)?)?/, function (m_) { return m_[0] + ' foetus ' + later_[0].sex; });
+        else later_.forEach(function (x) { out.listed.push({ start: x.start, end: x.end, reason: 'sex' }); });
         // "Couple adressé pour… Madame, 34 ans… Monsieur, 36 ans": she is the index case, he is her partner
         // "Mme LEROY Sarah, née le…, et M. LEROY Kévin, né le…": the same
         var couple = /^\s*(?:(?:un|ce|le)\s+)?couple\b/.test(text) || /^\s*(?:madame|mme)\b[^.;\n]{0,120}?\bet (?:monsieur|mr)\b/.test(text);
@@ -656,6 +765,8 @@
         // ---- signs and headers
         sub(/["“”«»]/, ' ');
         sub(/†\s*(?=(?:19|20)\d\d\b)/, 'died in '); sub(/†\s*(?=\d{1,3}\b)/, 'died ');
+        // D102: "She is expecting a girl": a pregnancy, not a daughter already born
+        sub(/\b(is|are) expecting (?=(?:twins|(?:an? |her |their )[a-z ]{0,24}\b(?:baby|child|boy|girl|son|daughter|twins))\b(?!,? aged|,? \(?\d{1,2} ?(?:yo|y\/o|years?)))/, '$1 pregnant with ');
         var prenatal = /\b(?:pregnan\w*|gestation\w*|prenatal|f?o?etal|f?o?etus|g\d\s?p\d|preconception|trimester|anatomy scan)\b/.test(text);
         // "Phone triage:", "Quick note from partner call:": the heading of the note, nobody of the family
         sub(/(?:^|\n)[ ]*(?:[a-z]+ ){0,2}(?:note|call|triage|referral|memo)(?: (?:from|with|by|of) [a-z ]{1,25})?\s*:/, blank);
@@ -987,6 +1098,17 @@
             sub(new RegExp('\\bf(?:o)?etal (?!(?:medicine|movement|growth|heart rate|sex|dna|loss|demise|death)\\b)' + FIND), function (m, a) {
                 if (/\b(?:terminations?|top|tfmr)\b[^.;\n]*$/.test(text.slice(Math.max(0, a - 80), a))) return null;       // "termination for fetal hydrops": that pregnancy, not the one under way
                 finding(a, a + m[0].length); return blank(m);
+            });
+            // D102: "16 weeks pregnant with a girl", "pregnant with twins, a boy and a girl": said of the pregnancy, as in French (frenchNotes)
+            var KID_EN = '(?:(?:first|second|third|fourth|fifth|baby|healthy|little) )*', W_EN = '((?:\\s*,?\\s*\\(?\\s*(?:at )?\\d{1,2} weeks\\s*\\)?)?)';
+            var CAN = function (w) { return /^(?:boy|son)/.test(w) ? 'masculin' : 'feminin'; };
+            sub(new RegExp('\\b(pregnant)' + W_EN + ' with ' + KID_EN + 'twins\\b(?:\\s*[,:(]\\s*(?:an? )?(boy|girl) and (?:an? )?(boy|girl)\\b\\)?|\\s*[,:(]\\s*(?:two |both )?(boys|girls)\\b\\)?)?' + W_EN), function (m) {
+                var w = ((m[2] || '') + (m[6] || '')).match(/\d+/);
+                return m[1] + (w ? ' ' + w[0] + ' weeks' : '') + ' foetus ' + (m[3] ? CAN(m[3]) + ' et foetus ' + CAN(m[4]) : m[5] ? CAN(m[5]) + ' et foetus ' + CAN(m[5]) : 'inconnu et foetus inconnu');
+            });
+            sub(new RegExp('\\b(pregnant)' + W_EN + ' with (?:an? |her |their )?' + KID_EN + '(?:(?:child|baby)\\s*,\\s*an? )?(boy|girl|son|daughter)\\b(?!,? aged|,? \\(?\\d{1,2} ?(?:yo|y\\/o|years?))' + W_EN), function (m) {
+                var w = ((m[2] || '') + (m[4] || '')).match(/\d+/);
+                return m[1] + (w ? ' ' + w[0] + ' weeks' : '') + ' foetus ' + CAN(m[3]);
             });
         }
         return { text: text, map: map, extra: extra };
@@ -2336,11 +2458,18 @@
             if (sbWhy) { var sbAt = sbEnd + sbWhy[0].indexOf(sbWhy[1]); a.stillbirths.slice(-nsb).forEach(function (x) { x.reason = view.original(sbAt, sbAt + sbWhy[1].length); }); sbEnd = sbAt + sbWhy[1].length; }
             used.push([mc.index, sbEnd]);
         }
-        var PREG = new RegExp('\\b(?:enceinte|pregnant)\\b' + TERM + '|\\b(?:(?:1|une|a|one)\\s+)?(?:grossesse (?:en cours|evolutive|actuelle)|ongoing pregnancy|current pregnancy)\\b' + TERM
-                              + '|\\b(\\d{1,2})[- ]weeks?\'?[- ]pregnant\\b', 'g');
+        // (what is known of the fetus: put there by frenchNotes, D102)
+        var FET = '(?:\\s*foetus (masculin|feminin|inconnu)(?: et foetus (masculin|feminin|inconnu))?)?';
+        var PREG = new RegExp('\\b(?:enceinte|pregnant)\\b' + TERM + FET + '|\\b(?:(?:1|une|a|one)\\s+)?(?:grossesse (?:en cours|evolutive|actuelle)|ongoing pregnancy|current pregnancy)\\b' + TERM + FET
+                              + '|\\b(\\d{1,2})[- ]weeks?\'?[- ]pregnant\\b' + FET, 'g');
         while ((mc = PREG.exec(s)) !== null) {
             if (!free(mc.index, mc.index + mc[0].length) || NEGATION.test(s.slice(Math.max(0, mc.index - 15), mc.index)) || a.pregnancies) continue;
-            a.pregnancies = [{ sex: 'U', term: mc[1] || mc[2] || mc[3] ? parseInt(mc[1] || mc[2] || mc[3], 10) : null }];
+            var weeks_ = mc[1] || mc[4] || mc[7], sexes_ = [mc[2] || mc[5] || mc[8], mc[3] || mc[6] || mc[9]].filter(Boolean);
+            a.pregnancies = (sexes_.length ? sexes_ : ['']).map(function (x) {
+                var one_ = { sex: 'U', term: weeks_ ? parseInt(weeks_, 10) : null };
+                if (/^(?:masculin|feminin)$/.test(x)) one_.fetusSex = x === 'masculin' ? 'M' : 'F';
+                return one_;
+            });
             used.push([mc.index, mc.index + mc[0].length]);
         }
         // death first: "décédé à 60 ans", "DCD 70 ans"
@@ -4936,7 +5065,7 @@
         if (norm.french.note) (role('index').attrs.notes = role('index').attrs.notes || []).push(norm.french.note);
         if (norm.french.firstName && !civilOfIndex && !form && !role('index').attrs.civil) role('index').attrs.civil = norm.french.firstName;
         // D32: what is said of the fetus goes to the pregnancy, never to the woman
-        var fx = norm.extra && norm.extra.fetus;
+        var fx = norm.extra && norm.extra.fetus || norm.french && norm.french.fetus;
         if (fx && (fx.findings.length || fx.twins || fx.sex !== 'U')) {
             var preg = roles.index && roles.index.attrs.pregnancies, words_ = function (f) { return norm.src.slice(f.start, f.end).replace(/\s+/g, ' ').trim(); };
             if (!preg) fx.findings.forEach(function (f) { unhandled.push({ text: words_(f), reason: 'relative' }); });
@@ -4948,6 +5077,11 @@
             }
             takeBack(fx.findings);
         }
+        (norm.french && norm.french.fetus && norm.french.fetus.after || []).forEach(function (z) {
+            var theirs = function (sp) { return sp.start >= z.start && sp.end <= z.end; }, had = [];
+            if (roles.index && roles.index.attrs.hpo) had = roles.index.attrs.hpo.filter(theirs);
+            hpoSpans.concat(had).filter(function (sp, i, all) { return theirs(sp) && all.indexOf(sp) === i; }).forEach(function (sp) { sp.uncertain = true; });
+        });
         if (norm.extra) takeBack(norm.extra.listed);
         if (norm.lossReasons) takeBack(norm.lossReasons);
         if (hpoSpans.length) placeHpo(hpoSpans, persons, function () { return role('index'); }, unhandled, norm.src);

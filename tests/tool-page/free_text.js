@@ -536,6 +536,20 @@ same('La jeune Éléonore, âgée de sept ans, est porteuse d\'une neurofibromat
 // a record from the patient file: "Age: 64 | Sexe: F", "Fratrie_1", "1G (8a)", "Neoplasie: Oui"
 same('Mere: Decedee | Age_deces: 51 | Cause_deces: Carcinome mammaire | Neoplasie: Oui\nFratrie_1: Sexe: F | Age: 38 | Pathologie: RAS\nEnfants_Propositus: Nombre: 2 | Detail: 1G (8a, sain), 1F (5a, saine)\nBranche_Mat: Oncle_1 (DCD 60a, K poumon)',
   '+Sœur: 38 ans / +Conjoint(e) / +Fils: 8 ans / +Fille: 5 ans / +Grand-Père mat / +Grand-Mère mat / +Oncle mat: cancer poumon (60 ans), décédé(e) (60 ans) / ~Mère: cancer sein (51 ans), décédé(e) (51 ans)');
+// D102: the child expected and the sex of the fetus go to the pregnancy, never to a child already born
+same('Elle est enceinte de 16 SA, fœtus féminin.', '+Conjoint(e) / +Grossesse: 16 SA, fœtus féminin');
+same("Elle est enceinte d'un garçon (16 SA).", '+Conjoint(e) / +Grossesse: 16 SA, fœtus masculin');
+same("Elle est enceinte de 16 SA. C'est un garçon.", '+Conjoint(e) / +Grossesse: 16 SA, fœtus masculin');
+same("Sa sœur, 30 ans, est enceinte d'une fille.", '+Sœur: 30 ans / +Conjoint(e) de Sœur / +Grossesse: fœtus féminin');
+same('Elle a deux filles et attend un garçon.', '+Conjoint(e) / +Fille / +Fille2 / +Grossesse: fœtus masculin');
+same('Elle est enceinte de 16 SA de jumelles.', '+Conjoint(e) / +Grossesse: 16 SA, fœtus féminin / +Grossesse2: 16 SA, fœtus féminin');
+same('Elle est enceinte de 22 SA, fœtus masculin avec agénésie rénale bilatérale.', '+Conjoint(e) / +Grossesse: 22 SA, fœtus masculin, agénésie rénale bilatérale');
+same('Elle est enceinte de 16 SA, une fille de 3 ans.', '+Conjoint(e) / +Fille: 3 ans / +Grossesse: 16 SA');
+same('Elle est enceinte de 16 SA, probablement une fille.', '+Conjoint(e) / +Grossesse: 16 SA ! probablement une fille [sex]');
+same("Elle a été enceinte d'une fille en 2015.", " ! enceinte d'une fille [orphan]");
+same('Elle a eu une IMG à 22 SA (fœtus masculin). Elle est enceinte de 14 SA.', '+Conjoint(e) / +IMG: 22 SA / +Grossesse: 14 SA');
+same('Mme D., 30 ans. Grossesse en cours : non.', '~Index: D., 30 ans');
+same('Her sister is 20 weeks pregnant with a boy.', '+Sister / +Partner of Sister / +pregnancy: 20 wk, male fetus', eng);
 unit('MFIU and Grossesse rows (D11, D12): children of the couple, option, sex, term in the comment; not added again', () => {
   const T = 'Elle a eu une mort fœtale in utero à 26 SA (fœtus féminin). Elle est enceinte de 14 SA.', p = plan(T);
   const sb = row(p, 'MFIU'), pr = row(p, 'Grossesse'), idx = p.rows.find(r => r.proband === true || r.proband === 'true');
@@ -1487,6 +1501,17 @@ test('twins in the text: Option column, drawn as twins', 'fr', async (page) => {
   expect(d[0].Option === 'Jum?' && d.find(r => r.Name === 'Sœur').Option === 'Jum?' && d.filter(r => r.Option === 'JumMZ').length === 2, JSON.stringify(d.map(r => [r.Name, r.Option])));
   const ped = await page.evaluate(() => window.__ped[window.__ped.length - 1]);
   expect(ped.filter(p => p.utwin).length === 2 && ped.filter(p => p.mztwin).length === 2, JSON.stringify(ped.map(p => [p.display_name, p.mztwin, p.utwin])));
+});
+
+test('the sex of the fetus in the text: a circle with a "P", said in the clinical history', 'fr', async (page) => {
+  await page.evaluate(() => $('#nuclear').click()); await page.waitForTimeout(400);
+  await page.fill('#freeText', "Elle est enceinte de 16 SA d'une fille.");
+  await page.click('#freeTextAnalyse'); await page.click('#freeTextApply'); await page.waitForTimeout(700);
+  const d = await data(page), p = d.filter(r => r.Option === 'Grossesse');
+  expect(p.length === 1 && p[0].Sex === 'F' && !d.some(r => /^Fille/.test(r.Name)), JSON.stringify(d.map(r => [r.Name, r.Sex, r.Option])));
+  await page.evaluate(() => $('#loadStory').click());
+  const story = await page.evaluate(() => document.getElementById('story').innerText);
+  expect(/Grossesse en cours \(16 SA, fœtus féminin\)/.test(story), story);
 });
 
 test('half-siblings and a grandparent drawn in the pedigree', 'fr', async (page) => {

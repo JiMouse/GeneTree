@@ -226,6 +226,7 @@ Les attendus du corpus suivent ces règles.
 - **D99. « Elle », « il » juste après un apparenté sans place dans l'arbre** (cousin(e), nièce, grand-oncle, conjoint et sa famille : « Sa cousine a eu un cancer du sein à 38 ans. Elle est décédée à 45 ans. ») : signalé avec lui, jamais donné à la personne vue. Restent à la personne vue : « elle consulte », « elle souhaite », « elle a une sœur » ; et, après « Elle a une cousine… » ou à la ligne, tout sauf un décès. 31/12/2026, à confirmer.
 - **D100. « Vue pour des antécédents familiaux de cancer du sein », « seen for a family history of… »** : dit de la famille, jamais donné à la personne vue. Signalé, sauf si le même cancer est dit plus loin d'un apparenté, ou s'il est nié. « … chez sa mère à 50 ans » : à la mère, comme avant. « Antécédents personnels et familiaux de… » : aussi à la personne vue. 31/12/2026, à confirmer.
 - **D101. Jumeaux dont la zygotie n'est pas dite** (« un frère jumeau », « deux sœurs jumelles », « twin sons ») : « Jum? » (zygotie inconnue, « ? » sur l'arbre, Bennett 2022) et non plus « JumDZ » ; un garçon et une fille restent dizygotes. 31/12/2026, à confirmer.
+- **D102. Sexe du fœtus, enfant attendu** (« enceinte d'une fille », « fœtus de sexe masculin », « attend un garçon », « C'est une fille » juste après, « pregnant with a girl ») : dit de la grossesse, jamais d'un enfant déjà né. Une ligne Grossesse par jumeau attendu. « fœtus masculin, agénésie rénale » (une virgule, sans « avec ») : signe HPO signalé, donné à personne. « Probablement un garçon » : signalé, sexe non saisi. « Était enceinte d'une fille » : signalé, rien de créé (née ou perdue ?). « Grossesse en cours » en début de phrase : celle de la personne vue, ou de celle que dirait « elle ». 31/12/2026, à confirmer.
 - **D5. Facteurs de risque** (« fumeur », « (tabac) ») : pas encore décidé ; aucun attendu ne les compte.
 
 ## 8. Passages
@@ -992,3 +993,19 @@ Trouvé en écrivant le texte 388. Deux textes inventés (tests ciblés). Avant 
 Non-régression : 4 047 lectures (corpus et fixtures, entiers, par ligne, par phrase, chaînes des tests) comparées à la version précédente : 4 changent, relues une à une. Deux changent seulement d'ordre dans les passages signalés, une perd une maladie en trop (« family history of sudden death »), une signale un passage de plus.
 
 Reste : « vue pour un cancer du sein familial » reste donné à la personne vue (peut être le sien) ; « antécédents familiaux de cancer du sein (mère à 50 ans, tante à 45 ans) » est signalé en entier, à saisir à la main.
+
+### 31/12/2026 : l'enfant attendu et le sexe du fœtus (textes 391 à 396, D102)
+
+Six textes inventés, attendus écrits avant la lecture. Avant : 0 texte juste sur 6, personnes 27/32, détails 33/45, 7 personnes en trop, signalés 0/1.
+
+| Gravité | Défaut | Signalé |
+|---|---|---|
+| Personne en trop | « enceinte d'une fille », « attend des jumeaux », « pregnant with a girl » : un enfant déjà né en plus de la grossesse ; « sa sœur est enceinte d'un garçon » : un fils de la personne vue | non |
+| Maladie donnée à la mauvaise personne | « fœtus masculin avec agénésie rénale » : à la personne vue | non |
+| Perdu | « fœtus féminin », « sexe masculin » ; le terme écrit après l'enfant (« d'un garçon, à 24 SA ») ; « Grossesse en cours » en début de phrase | non |
+
+Premier passage après la règle : 3 textes justes sur 6. Corrigés ensuite : l'anomalie dite dans la phrase de l'échographie (392), « is expecting twins » (396). Le texte 394 a été simplifié : « conductrice DMD » et « Frère DCD (Duchenne) », abrégés, ne sont pas lus et n'ont pas de rapport avec la grossesse.
+
+Non-régression : 4 075 lectures (corpus et fixtures, entiers, par ligne, par phrase, chaînes des tests) comparées à la 0.9.0 : aucune ne change.
+
+Reste : « enceinte de 6 mois » n'a pas de terme ; « Enceinte de 16 SA. Une fille. » donne une fille née (peut être son enfant) ; « grossesse gémellaire » ne donne qu'une grossesse ; l'anomalie du fœtus d'une apparentée est signalée ; le sexe après une IMG n'est lu qu'entre parenthèses.
