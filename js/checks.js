@@ -20,6 +20,7 @@
 	'use strict';
 
 	var TEXT = {	// French by default; the page gives its own (lang.chk_*, lang/lang.fr.js and lang/lang.eng.js)
+		chk_group: "{name} : plusieurs personnes dans un symbole, mais avec un conjoint, un enfant, un jumeau ou une consultation. Séparez-les (menu de la personne).",
 		chk_dup: "Deux personnes s'appellent « {name} » : la même personne saisie deux fois ? (« Fusionner avec… » les réunit)",
 		chk_child_older: "{child} (naissance en {cy}) n'est pas plus jeune que son parent {parent} (naissance en {py}).",
 		chk_parent_young: "{child} est né(e) quand son parent {parent} avait {age} ans.",
@@ -75,6 +76,11 @@
 			if (seen[k].length < 2) return;
 			out.push({level: 'warn', kind: 'dup', people: seen[k].map(function (p) { return str(p.name); }),
 				text: fill(T('chk_dup'), {name: str(seen[k][0].display_name).trim()})});
+		});
+
+		// several people in one symbol ("3"), one of whom has a place of his/her own in the family
+		if (typeof family !== 'undefined' && family.groupSize) people.forEach(function (p) {
+			if (family.groupSize(p) !== 1 && !family.canGroup(dataset, p)) out.push({level: 'warn', kind: 'group', people: [str(p.name)], text: fill(T('chk_group'), {name: label(p)})});
 		});
 
 		// parents and children

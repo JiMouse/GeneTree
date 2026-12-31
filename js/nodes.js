@@ -423,6 +423,12 @@
 		h += "<div class='nm-field'><span>" + esc(lang.ed_status) + "</span>" +
 		     seg('status', 'id_status', [['0', lang.alive, '', String(p.status) !== '1'], ['1', lang.dead, 'nm-dead', String(p.status) === '1']]) +
 		     "</div>";
+		// several people in one symbol (Bennett 2022): not for someone who has a partner, a child, a twin (js/family.js, canGroup)
+		var people_ = gtHistory.current(opts) || opts.dataset || [], single = family.get(people_, p.name) || p;
+		if (family.canGroup(people_, single) || family.groupSize(single) !== 1)
+			h += "<label class='nm-field' id='id_count_row' title='" + esc(lang.ed_count_title) + "'><span>" + esc(lang.ed_count) + "</span>" +
+			     "<input class='nm-input nm-own' type='text' id='id_count' maxlength='2' autocomplete='off' placeholder='1' value='" + esc(family.groupSize(single) === 1 ? '' : family.groupSize(single)) + "'></label>" +
+			     "<div class='nm-warn' id='id_count_warn' role='alert' style='display:none'></div>";
 		h += "<label class='nm-field'><span>" + esc(lang.ui_f_comment) + "</span>" +
 		     "<textarea class='nm-input nm-comment' id='id_comment' name='comment' rows='1'>" + esc(p.comment) + "</textarea></label>";
 
@@ -430,7 +436,7 @@
 		// diseases first, then the others of the legend
 		var exclude = ["children", "name", "parent_node", "top_level", "id", "noparents",
 			           "level", "age", "sex", "status", "display_name", "mother", "father",
-			           "yob", "mztwin", "dztwin", "utwin", "famid", "civil_name", "last_name", "first_name", "dbirth", "comment", "death_cause"];
+			           "yob", "mztwin", "dztwin", "utwin", "famid", "civil_name", "last_name", "first_name", "dbirth", "comment", "death_cause", "count"];
 		h += "<div class='nm-section' data-part='diseases'>" + esc(lang.ed_diseases) + "</div>";
 		// fields without a name: neither read by personForm.read nor saved by the change of a field (see below)
 		h += "<div class='nm-dx-add'>" +
@@ -963,6 +969,18 @@
 		$('#node_properties .nm-couple-box').on('change', function () {
 			var dataset = ptree.copy_dataset(gtHistory.current(opts));
 			gtNodes.setCoupleFlag(dataset, p.name, $(this).closest('.nm-couple').attr('data-partner'), $(this).attr('data-field'), this.checked);
+			opts.dataset = dataset;
+			ptree.rebuild(opts);
+			gtNodes.refreshEditor(opts, p.name);
+		});
+		// several people in one symbol: 2 to 99, or n; empty or 1, one person
+		$('#id_count').on('change', function () {
+			var v = this.value.trim().toLowerCase(), ok = /^(|n|[1-9]\d?)$/.test(v);
+			$('#id_count_warn').text(ok ? '' : lang.ed_count_bad).toggle(!ok);
+			if (!ok) return;
+			var dataset = ptree.copy_dataset(gtHistory.current(opts)), person = family.get(dataset, p.name);
+			if (!person) return;
+			if (v === '' || v === '1') delete person.count; else person.count = v;
 			opts.dataset = dataset;
 			ptree.rebuild(opts);
 			gtNodes.refreshEditor(opts, p.name);

@@ -160,8 +160,16 @@ var toldWith = {};
 // more: what follows each one (the children of a brother). Those whose sex is not given and of whom nothing is known are
 // counted at the end; self: the person whose brothers and sisters these are, for "une sœur jumelle dizygote". The count: "deux frères ou sœurs", "un autre enfant" (their brothers and sisters: shortFrat)
 // of: the row of the parent, for a list of children
+// Several people in one symbol ("3", "n"; family.expandGroups): "trois frères (45 ans)", "plusieurs filles"
+function groupWords(p, words, suffix, details, children) {
+  let noun = p.sex == 'U' ? (children ? 'enfants' : 'frères ou sœurs') : words[p.sex].split(' ')[1].replace(/([^s])$/, '$1s');
+  return (p.groupSize === 'n' ? 'plusieurs' : inWords(p.groupSize)) + ' ' + noun + suffix +
+    details.replace(/(^|[\s(])((?:né|décédé|adopté|confié)(?:e|\(e\))?|conducteur|conductrice)(?![\wÀ-ÿ(])/g, '$1$2s');
+}
+// "deux", or "au moins deux" with a group whose number is not known
+function atLeast(obj, list, n) { return (list.some(function (k) { return obj[k].groupSize === 'n'; }) ? 'au moins ' : '') + inWords(n); }
 function relativesList(obj, list, words, suffix, more, self, of) {
-  let told = [], unknown = 0, other = false, children = words === dico.enfant;
+  let told = [], unknown = 0, other = false, children = words === dico.enfant, groups = {};
   list.forEach(function (k) {
     if (obj[k].direct) { told.push(words[obj[k].sex] + (suffix || '') + ' (' + directText(obj, obj[k].direct) + ')'); return; }
     let ill = diedIll(obj[k]), civil = textCivil(obj, k, ill),
@@ -169,6 +177,14 @@ function relativesList(obj, list, words, suffix, more, self, of) {
         details = civil + marksInline(obj[k], twin ? '' : storyTwinIn(obj, list, k)) + (ill ? deathText(obj, k, civil) + deathDiseases(obj, k, ', ayant présenté ')
           : getPatho(obj, k, '', {past: ' ayant présenté ', present: ' présentant '}))
           + phenoInline(obj[k]) + genesInline(obj[k]) + gtOnco.inline(obj[k]) + (more ? more(k) : '');
+    if (obj[k].groupOf !== undefined && (details || suffix || obj[k].groupSize === 'n')) {
+      if (groups[obj[k].groupOf]) return;
+      groups[obj[k].groupOf] = true;
+      if (of !== undefined && toldWith[obj[k].name] !== undefined && toldWith[obj[k].name] !== of) { told.push(groupWords(obj[k], words, '', ' (déjà cités)', children)); return; }
+      toldWith[obj[k].name] = of;
+      told.push(groupWords(obj[k], words, suffix || '', details, children));
+      return;
+    }
     if (of !== undefined && details) {
       if (toldWith[obj[k].name] === undefined) toldWith[obj[k].name] = of;
       else if (toldWith[obj[k].name] !== of) { told.push(words[obj[k].sex] + ' (déjà cité' + dico.accord[obj[k].sex] + ')'); return; }
@@ -680,7 +696,7 @@ function getChildList(obj,i,text_child_neg, suffixe='.') {
   });
   // text
   if(unions.length > 1) {
-    child = inWords(child1.length) + ' enfants de ' + inWords(unions.length) + ' unions : ' + unions.map(function (u) {
+    child = atLeast(obj, child1, child1.length) + ' enfants de ' + inWords(unions.length) + ' unions : ' + unions.map(function (u) {
       let words = ': ' + childText(u.list);        // (shortFrat expects the words before the list)
       ['M', 'F'].forEach(function (x) { words = shortFrat(words, dico.enfant[x], dico.enfant[x].split(' ')[1]); });
       return words.replace(/^[:,\s]+/, '');
@@ -688,7 +704,7 @@ function getChildList(obj,i,text_child_neg, suffixe='.') {
     child += storyLosses(child, [[fcs1,'fausses-couches','fausse-couche'],[img1,'IMG','IMG'],[mfiu1,'MFIU','MFIU'],[geu1,'GEU','GEU']], lost);
     return withOngoing(dico.pronom[sex] + ' a ' + child + suffixe);
   } else {
-    child = (child1.length>0 ? inWords(child1.length):'aucun') + (child1.length>1 ? ' enfants' : ' enfant');
+    child = (child1.length>0 ? atLeast(obj, child1, child1.length):'aucun') + (child1.length>1 ? ' enfants' : ' enfant');
     // "deux enfants", of whom nothing else is known
     if (childText(child1) != child) child += ' : ' + childText(child1);
   }
@@ -786,7 +802,7 @@ function getFratList(obj,i,text_frat_neg) {
   }
   
   //text
-  frat = dico.pronom[sex] + ' ' + dico.etre[status] + ' ' + dico.issu[sex] + " d'une fratrie de " + inWords(fratpm.length+1) + ' enfants' + ' : ';
+  frat = dico.pronom[sex] + ' ' + dico.etre[status] + ' ' + dico.issu[sex] + " d'une fratrie " + (/^au/.test(atLeast(obj, fratpm, 1)) ? "d'" : 'de ') + atLeast(obj, fratpm, fratpm.length+1) + ' enfants' + ' : ';
   frat += fratText(fratpm);
   frat += '.';
 

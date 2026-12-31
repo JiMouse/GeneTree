@@ -419,12 +419,21 @@ function getPatho(obj, i, text_neg, text_pos, keys) {
   // A list of relatives. of: the row of the parent, for a list of children. Those with nothing to tell are counted, after the others:
   // "a sister (50 years old), another sister, two brothers"
   function relativesText(obj, list, words, side, more, self, of) {
-    let told = [], plain = {}, seen = {};
+    let told = [], plain = {}, seen = {}, groups = {};
     list.forEach(function (k) {
       if (obj[k].direct) { told.push(words[obj[k].sex] + side + ' (' + DIRECT[obj[k].direct] + ')'); seen[obj[k].sex] = true; return; }
       let p = obj[k], ill = diedIll(p), civil = textCivil(obj, k, ill),
           twin = self ? storyTwin(self, p) : '',          // "a dizygotic twin sister"
           details = civil + marksInline(p, twin ? '' : storyTwinIn(obj, list, k)) + (ill ? deathText(obj, k, civil) + deathDiseases(obj, k, ', with a history of ') : getPatho(obj, k, '', ' with a history of ')) + phenoInline(p) + genesInline(p) + gtOnco.inline(p) + (more ? more(k) : '');
+      // several people in one symbol ("3", "n"; family.expandGroups): "three brothers (45 years old)", "several daughters"
+      if (p.groupOf !== undefined && (details || p.groupSize === 'n')) {
+        if (groups[p.groupOf]) return;
+        groups[p.groupOf] = seen[p.sex] = true;
+        let noun = words[p.sex].replace(/^an? /, ''), again = of !== undefined && toldWith[p.name] !== undefined && toldWith[p.name] !== of;
+        if (!again) toldWith[p.name] = of;
+        told.push((p.groupSize === 'n' ? 'several' : numberWord(p.groupSize)) + ' ' + (noun === 'child' ? 'children' : noun + 's') + side + (again ? ' (already mentioned)' : details));
+        return;
+      }
       if (of !== undefined && details) {
         if (toldWith[p.name] === undefined) toldWith[p.name] = of;
         else if (toldWith[p.name] !== of) { told.push(words[p.sex] + ' (already mentioned)'); seen[p.sex] = true; return; }
@@ -455,6 +464,9 @@ function lossKind(obj, k) {
 // an ongoing pregnancy (unknown sex, not a loss) is not told among the children
 function isPregnancy(p) { return isStoryPregnancy(p); }
 
+  // with a group whose number is not known ("n" in the symbol)
+  function atLeast(obj, list) { return list.some(function (k) { return obj[k].groupSize === 'n'; }) ? 'at least ' : ''; }
+
   // The index case: "She has two children: a son (10 years old), a daughter. Other pregnancies: one miscarriage."
   // A relative (between brackets, no suffix): "mother of a son (10 years old), one miscarriage"
   function getChildList(obj, i, text_child_neg, suffixe='.') {
@@ -472,7 +484,7 @@ function isPregnancy(p) { return isStoryPregnancy(p); }
     if (!children.length && !lost.length) return text_child_neg + ongoing;
     // "a son (10 years old)" / "two children: a son, a daughter" / "two sons"
     let list = relativesText(obj, children, dico.enfant, '', undefined, undefined, i),
-        text = children.length > 1 && /, /.test(list) ? numberWord(children.length) + ' children: ' + list : list;
+        text = children.length > 1 && /, /.test(list) ? atLeast(obj, children) + numberWord(children.length) + ' children: ' + list : list;
     if (obj[i].proband == true) {
       let has = dico.pronom[sex] + ' ' + dico.presenter[obj[i].hasOwnProperty('status') ? 'décés' : 'vie'] + ' ';
       return has + (children.length ? text : 'no children') + (lost.length ? (children.length ? '. Other pregnancies: ' : '. Pregnancies: ') + lost.join(', ') : '') + suffixe + ongoing;
@@ -506,7 +518,7 @@ function isPregnancy(p) { return isStoryPregnancy(p); }
     // the children of a brother or a sister: " (mother of a son (10 years old))"
     let more = function (k) { let t = getChildList(obj, k, '', ''); return t ? ' (' + t + ')' : ''; };
     let who = dico.pronom[sex] + ' ', has = who + dico.presenter[status] + ' ';
-    if (full.length) out.push(who + dico.etre[status] + ' one of ' + numberWord(full.length + 1) + ' children: ' + relativesText(obj, full, dico.fratrie, '', more, obj[i]) + '.');
+    if (full.length) out.push(who + dico.etre[status] + ' one of ' + atLeast(obj, full) + numberWord(full.length + 1) + ' children: ' + relativesText(obj, full, dico.fratrie, '', more, obj[i]) + '.');
     else out.push(paternal.length || maternal.length ? has + 'no full siblings.' : text_frat_neg.trim());
     if (lost.length) out.push(own + ' parents had ' + andList(lost) + '.');
     if (paternal.length) out.push(has + relativesText(obj, paternal, half, ' on ' + own.toLowerCase() + " father's side", more) + '.');

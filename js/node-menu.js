@@ -390,8 +390,14 @@
 		// (js/family.js: the parents given to a partner to place him/her, noparents, are not his/her parents)
 		if (!family.realParents(dataset, p))
 			m.appendChild(button('nm-full', 'fa-level-up', t('nm_parents'), addParents));
-		var partners = family.partnersOf(dataset, p.name);
-		if (partners.length < 5) {
+		var partners = family.partnersOf(dataset, p.name), size = family.groupSize(p);
+		if (size !== 1) {		// several people in one symbol: no partner nor child for all of them
+			m.appendChild(el('div', 'nm-hint nm-group-hint', t(size === 'n' ? 'nm_group_n' : 'nm_group_hint')));
+			if (size !== 'n') m.appendChild(button('nm-full nm-group-split', 'fa-th-large', t('nm_group_split').replace('{n}', size), function () {
+				apply(function (dataset, node) { family.splitGroup(dataset, node.name); }, true);
+			}));
+		}
+		else if (partners.length < 5) {
 			m.appendChild(button('nm-full', 'fa-user-plus', t('nm_partner'), function () { addPartner(false); }, t('nm_partner_title')));
 			m.appendChild(button('nm-full nm-nochild', 'fa-user-plus', t('nm_partner_nochild'), function () { addPartner(true); }, t('nm_partner_nochild_title')));
 			if (/^[MF]$/.test(p.sex)) m.appendChild(button('nm-full nm-samesex', 'fa-user-plus', t(p.sex === 'F' ? 'nm_partner_same_f' : 'nm_partner_same_m'), function () { addPartner(true, true); }, t('nm_partner_same_title')));
@@ -424,11 +430,12 @@
 		}
 		var kids = el('div', 'nm-row');
 		if (partners.some(function (n) { return family.sameSex(dataset, p.name, n); })) m.appendChild(el('div', 'nm-hint nm-samesex-hint', t('nm_same_hint')));
+		if (size !== 1) kids.style.display = 'none';
 		kids.appendChild(button('nm-m', 'fa-user-plus', t('nm_son'), function () { addChild('M'); }));
 		kids.appendChild(button('nm-f', 'fa-user-plus', t('nm_daughter'), function () { addChild('F'); }));
 		m.appendChild(kids);
 
-		if (hasParents) {
+		if (hasParents && size === 1) {
 			var twins = el('div', 'nm-sub');
 			twins.appendChild(button('nm-m', null, t('nm_twin_dz_m'), function () { addSibling('M', 'dztwin'); }));
 			twins.appendChild(button('nm-f', null, t('nm_twin_dz_f'), function () { addSibling('F', 'dztwin'); }));
@@ -463,9 +470,9 @@
 		fetus.appendChild(button('nm-full nm-confirm', null, t('nm_fetus_add'), function () {
 			addFetus(outcome, parseInt(weeks.value, 10) || null);
 		}));
-		m.appendChild(toggle('fa-circle-o', t('nm_fetus'), fetus, 'nm-fetus'));
+		if (size === 1) m.appendChild(toggle('fa-circle-o', t('nm_fetus'), fetus, 'nm-fetus'));
 
-		m.appendChild(button('nm-full', 'fa-link', t('nm_link'), function () { startLink('partner'); }));
+		if (size === 1) m.appendChild(button('nm-full', 'fa-link', t('nm_link'), function () { startLink('partner'); }));
 
 		// merge and delete on one row: the card no taller than before
 		var last = el('div', 'nm-row nm-last');
