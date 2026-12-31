@@ -218,6 +218,8 @@ $(document).ready(function(){
 		let unread = [];
 		members.people.forEach(function(p) { canriskCancersUnread(p).forEach(function(d) { unread.push((p.display_name || p.name) + lang.canrisk_colon + d); }); });
 		if(unread.length) notes.unshift(lang.canrisk_cancer_unread + '\n   - ' + unread.join('\n   - '));
+		let several = members.people.filter(function(p) { return family.groupSize(p) === 'n'; });
+		if(several.length) notes.push(lang.canrisk_group_n + '\n   - ' + several.map(function(p) { return p.display_name || p.name; }).join('\n   - '));
 		let vus = gtTests.notForCanrisk(members.people, format === 'BOADICEA' ? BOADICEA_GENES : canriskGenes(4));
 		if(vus.length) notes.push(lang.canrisk_vus + '\n   - ' + vus.join('\n   - '));
 		let inComment = canriskGenesInComments(members.people, format);
@@ -386,7 +388,7 @@ $(document).ready(function(){
 	// left out, and the children of someone left out written without parents.
 	get_pedigree = function(dataset, famid, meta, isanon, version) {
 		version = version || 4;
-		dataset = canriskMembers(dataset).people;
+		dataset = canriskMembers(family.expandGroups(dataset)).people;		// ("3" in a symbol: three people)
 		famid = famid || 'XXXX';
 		if(isanon === undefined) isanon = true;
 		let members = {};

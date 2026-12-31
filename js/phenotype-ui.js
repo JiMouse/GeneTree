@@ -385,7 +385,8 @@
     var rows = JSON.parse(JSON.stringify((typeof hot !== 'undefined' && hot.getSourceData()) || []));
     if (withDraft && rows[state.rowIndex]) rows[state.rowIndex].phenotype = state.draft;
     rows.forEach(function (r, i) { if (!(withDraft && i === state.rowIndex)) r.conditions = rowConditionsList(r); });
-    return typeof window.withoutNoChildrenRows === 'function' ? window.withoutNoChildrenRows(rows) : rows;
+    rows = typeof window.withoutNoChildrenRows === 'function' ? window.withoutNoChildrenRows(rows) : rows;
+    return window.family && window.family.expandGroups ? window.family.expandGroups(rows) : rows;      // "3" in a symbol: three people
   }
 
   function safePersonStem(row) {

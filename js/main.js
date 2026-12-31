@@ -619,7 +619,7 @@ function fhirEnv() {
 }
 
 function ExportFHIR(rows, identifier) {
-    var bundle = gtFhir.toBundle(rows, fhirEnv());
+    var bundle = gtFhir.toBundle(family.expandGroups(rows), fhirEnv());
     var a = document.createElement("a");
     a.href = 'data:application/fhir+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(bundle, null, 1));
     a.style = "visibility:hidden";
@@ -951,7 +951,7 @@ function ExportBOADICEv4(JSONData) {
 }
 function saveBOADICEv4(family) {
     var
-        arrData = withoutTypedNames(canriskMembers(family).people),
+        arrData = withoutTypedNames(canriskMembers(window.family.expandGroups(family)).people),		// ("3" in a symbol: three people)
         twins = canriskTwins(arrData),
         CSV = '',   
         row = "BOADICEA import pedigree file format 4.0",
@@ -1718,6 +1718,7 @@ function storyDiagnosisAges(ages) {
 // couples who are related, in the tree or by the box "Consanguins": {parents: kin, <Id. of a partner>: kin}
 function storyFamily(dataset, F) {
     F = F || family;
+    dataset = F.expandGroups(dataset, {many: 2, mark: true});       // "3" in a symbol: told together by lang/story.*.js
     var rest = withoutNoChildren(dataset), at = getIndexRow(dataset), index = dataset[at === undefined ? 0 : at];
     if (!index) return rest;
     var kin = function (a, b) {

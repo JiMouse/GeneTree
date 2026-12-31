@@ -16,6 +16,7 @@
 //   family.remove(ds, names)         the dataset without them, twins checked
 //   family.consanguineous(ds, a, b)  an ancestor in common
 //   family.mergePlan(ds, a, b)       two people who are one (entered twice): {error} or {keep, remove, conflicts, children}
+//   family.expandGroups(ds)         several people in one symbol ("3"): one entry for each, for the files
 //   family.merge(ds, keep, remove, choices)  the dataset with one person: the other's details added
 (function (root, factory) {
 	var api = factory();
@@ -162,6 +163,53 @@
 
 	// assisted reproduction ("donor_type"; Bennett 2022, figure 5): 'D' for a donor of eggs, sperm or an embryo, 'S' for a surrogate
 	function artLetter(p) { return {egg: 'D', sperm: 'D', embryo: 'D', surrogate: 'S'}[p && p.donor_type] || ''; }
+
+	// Several people in one symbol (Bennett 2022, figure 1), all alike: `count`, "3" or "n" when the number is not known.
+	// 'n', a number from 2 to 99, or 1 (also for the index case, who is always one person)
+	function groupSize(p) {
+		var c = p && !isProband(p) && !p.no_children ? String(p.count === undefined || p.count === null ? '' : p.count).trim() : '';
+		return /^n$/i.test(c) ? 'n' : /^[1-9]\d?$/.test(c) ? Number(c) : 1;
+	}
+	// someone who can stand for several: nobody who is named by another one of the family (a partner, a child, a twin), nor a consultand
+	function canGroup(ds, p) {
+		return !!p && !isProband(p) && !p.no_children && !p.hidden && !p.consultand && !p.index_case && !twinKind(p) && !p.donor_type &&
+			!p.miscarriage && !p.termination && !p.stillbirth && !p.ectopic && !isPregnancy(ds, p) &&
+			!ds.some(function (c) { return c.father === p.name || c.mother === p.name; });
+	}
+	// The family with one entry for each person, for the files of other programs and the clinical history. It works on the drawing's people
+	// (name, display_name) and on the rows of the table (IndivID, Name). "n": o.many people (1 if not given). o.mark: `groupOf`
+	// (the first one) and `groupSize` left on each, to tell them together. The list itself when nobody stands for several
+	function expandGroups(ds, o) {
+		o = o || {};
+		if (!ds || !ds.some(function (p) { return groupSize(p) !== 1; })) return ds;
+		var rows = ds.some(function (p) { return p.IndivID !== undefined; }), id = rows ? 'IndivID' : 'name', label = rows ? 'Name' : 'display_name', out = [];
+		var next = ds.reduce(function (m, p) { return /^\d+$/.test(String(p[id])) ? Math.max(m, Number(p[id])) : m; }, 0);
+		ds.forEach(function (p) {
+			var size = groupSize(p), n = size === 'n' ? o.many || 1 : size;
+			if (size === 1) { out.push(p); return; }
+			for (var k = 0; k < n; k++) {
+				var c = JSON.parse(JSON.stringify(p));
+				delete c.count;
+				if (k) { c[id] = String(++next); delete c.Position; delete c.Labels; }
+				if (n > 1 && c[label]) c[label] += '-' + (k + 1);
+				if (o.mark) { c.groupOf = p[id]; c.groupSize = size; }
+				out.push(c);
+			}
+		});
+		return out;
+	}
+	// one symbol made as many people (not "n"): the first keeps the name, the others come after with none
+	function splitGroup(ds, name) {
+		var p = get(ds, name), n = groupSize(p);
+		if (n === 'n' || n < 2) return;
+		delete p.count;
+		for (var k = 1; k < n; k++) {
+			var c = JSON.parse(JSON.stringify(p));
+			c.name = makeId(ds);
+			delete c.display_name; delete c.Position; delete c.Labels;
+			ds.splice(idx(ds, name) + k, 0, c);
+		}
+	}
 
 	// How a person is related to another one by blood: {up, down, side, full}: `up` generations from `from` to the common
 	// ancestor, `down` from there; side 'pat' / 'mat'; full: both parents of the line in common. null: not by blood
@@ -436,6 +484,7 @@
 		deletePlan: deletePlan, remove: remove, TWINS: TWINS, twinKind: twinKind, checkTwins: checkTwins, makeTwins: makeTwins, syncTwins: syncTwins,
 		linkTwins: linkTwins, twinOf: twinOf, isPregnancy: isPregnancy, isOngoing: isOngoing, relation: relation,
 		shownSex: shownSex, saidSex: saidSex, assignedAtBirth: assignedAtBirth, sexClash: sexClash, artLetter: artLetter, sameSex: sameSex,
+		groupSize: groupSize, canGroup: canGroup, expandGroups: expandGroups, splitGroup: splitGroup,
 		isProband: isProband, probandIndex: probandIndex
 	};
 }));

@@ -75,8 +75,12 @@
 			var bygen = {};
 			flattenNodes.forEach(function(d) { if(!d.data.hidden && !d.data.no_children) (bygen[d.depth] = bygen[d.depth] || []).push(d); });
 			Object.keys(bygen).sort(function(a, b){ return a-b; }).forEach(function(depth, g) {
-				bygen[depth].sort(function(a, b){ return a.x - b.x; }).forEach(function(d, i) {
-					bennett_numbers[d.data.name] = (roman[g+1] || (g+1)) + '-' + (i+1);
+				var i = 0;
+				bygen[depth].sort(function(a, b){ return a.x - b.x; }).forEach(function(d) {
+					var n = family.groupSize(d.data);		// three people in one symbol: "II-3–5"
+					n = (n === 'n' ? 1 : n);
+					bennett_numbers[d.data.name] = (roman[g+1] || (g+1)) + '-' + (i+1) + (n > 1 ? '–' + (i+n) : '');
+					i += n;
 				});
 			});
 		}
@@ -529,6 +533,13 @@
 			.style('font-size', 0.4*S + 'px').style('font-weight', 600).style('fill', '#1f2937').style('pointer-events', 'none')
 			.style('stroke', '#fff').style('stroke-width', 3).style('paint-order', 'stroke')
 			.text(function(d) { return family.artLetter(d.data); });
+
+		// several people in one symbol (Bennett 2022, figure 1): their number, "n" when it is not known
+		people.filter(function(d) { return family.groupSize(d.data) !== 1; }).append('text').attr('class', 'group-count')
+			.attr('text-anchor', 'middle').attr('y', 0.16*S).attr('font-family', opts.font_family)
+			.style('font-size', 0.46*S + 'px').style('font-weight', 600).style('fill', '#1f2937').style('pointer-events', 'none')
+			.style('stroke', '#fff').style('stroke-width', 3).style('paint-order', 'stroke')
+			.text(function(d) { return family.groupSize(d.data); });
 
 		// the copy number above the symbol (Het, Hom, CH)
 		var BADGE = {copy_number: {het: 'Het', hom: 'Hom', compound_het: 'CH'}};
@@ -1548,7 +1559,7 @@
 	// what the A4 settings depend on: the people, their links and what is written under them
 	function a4_signature(options) {
 		var keep = ['name', 'display_name', 'mother', 'father', 'sex', 'noparents', 'mztwin', 'dztwin', 'utwin',
-					'age', 'yob', 'stillbirth', 'ectopic', 'comment', 'dbirth', 'civil_name', 'alleles'];
+					'age', 'yob', 'count', 'stillbirth', 'ectopic', 'comment', 'dbirth', 'civil_name', 'alleles'];
 		var rows = (options.dataset || []).map(function(p) {
 			var r = {};
 			keep.forEach(function(k) { if(k in p) r[k] = p[k]; });

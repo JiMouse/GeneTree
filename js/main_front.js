@@ -931,7 +931,7 @@ $(document).ready(function() {
     });
     $( "#exportGEDCOM" ).click(function() {
         let myDeepClone = JSON.stringify(hot.getSourceData()),
-            Tdata = withoutNoChildren(FormatToDrawing(JSON.parse(myDeepClone)));
+            Tdata = family.expandGroups(withoutNoChildren(FormatToDrawing(JSON.parse(myDeepClone))));
         ExportGEDCOM(Tdata);
     });
     $( "#exportGenoTree" ).click(function() {
@@ -944,7 +944,7 @@ $(document).ready(function() {
     });
     $( "#savePed" ).click(function() {
         let toKeep = ['FamID','IndivID','FathID','MothID','Sex','Affected'];
-        JSONToPEDConvertor(withoutNoChildrenRows(hot.getSourceData()), toKeep);
+        JSONToPEDConvertor(family.expandGroups(withoutNoChildrenRows(hot.getSourceData())), toKeep);
     });
     $( "#export_file" ).click(function() {
         var exportPlugin1 = hot.getPlugin('exportFile');
