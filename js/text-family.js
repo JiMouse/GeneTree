@@ -4504,7 +4504,7 @@
                 if ((a.genes.length || a.carrier) && /\b(?:s|si|whether|if)\s+(?:(?:la|le|the)\s+)?$/.test(sentence.slice(0, t.start)) && !/^\s*(?:a|avait|has|had) ete testee?\b/.test(sentence.slice(t.end))) { a.genes = a.genes.filter(function (g) { return !/\+$/.test(g); }); a.carrier = null; }
                 if (t.foundToo) a.diseases = a.diseases.filter(function (d) { return !/^(?:identifi|retrouv|trouv|mise? en|decouvert|detect|connu|decrit|present|absent|found|known)/.test(normalise(d.label).text); });
                 // no gene said: the variant of the text (carriersOf)
-                if (t.foundToo && !a.genes.length && !a.carrier && !/\b(?:non|not|pas|absente?)\b/.test(sentence.slice(leads[k][0], leads[k][1]))) a.carrier = { positive: true, text: norm.english ? 'carrier' : t.targets[0].sex === 'M' ? 'porteur' : 'porteuse' };
+                if (t.foundToo && !a.genes.length && !a.carrier && !/\b(?:non|not|pas|absente?)\b/.test(sentence.slice(leads[k][0], leads[k][1]))) a.carrier = { positive: true, text: norm.english ? 'carrier' : 'variation présente' };
                 if (t.ageSaid != null && a.age == null && !a.deceased) a.age = t.ageSaid;
                 // "cancer du sein en rémission chez la mère à 70 ans": her age at diagnosis, as in "cancer du sein chez la mère à 70 ans"
                 if (t.chez && !norm.english && tails[k] && a.age != null && !a.deceased && a.diseases.length && a.diseases.every(function (d) { return d.age == null && !d.year; })

@@ -70,7 +70,7 @@ GENETIC_TEST_TEXT.fr = {
 		},
 		genes: {
 			FMR1: ["Syndrome de l'X fragile", "On compte les répétitions du motif CGG : habituellement moins de 55. Entre 55 et 200, on parle de prémutation : elle peut s'allonger à la génération suivante et avoir ses propres effets sur la santé. Au-delà de 200, c'est la mutation complète."],
-			CFTR: ['Mucoviscidose et maladies liées à CFTR', 'On cherche deux variations, une sur chaque copie du gène. Le test de la sueur complète souvent le diagnostic. Une seule variation : on est en général porteur sain.']
+			CFTR: ['Mucoviscidose et maladies liées à CFTR', 'On cherche deux variations, une sur chaque copie du gène. Le test de la sueur complète souvent le diagnostic. Une seule variation : on est en général conducteur, sans être malade.']
 		},
 		scale: 'Plus on lit large, plus on a de chances de trouver, mais aussi de tomber sur des résultats incertains ou inattendus.',
 		more: 'Comment ça se passe ?',
@@ -85,7 +85,7 @@ GENETIC_TEST_TEXT.fr = {
 			x: { name: "Liée à l'X", title: "Le risque dépend du sexe de l'enfant", lead: "La mère a une copie modifiée sur l'un de ses deux X. Un garçon qui en hérite est en général malade, car il n'a qu'un X. Une fille peut avoir des signes, souvent plus légers." },
 			denovo: { name: 'Nouvelle variation', title: 'Parfois, la variation est nouvelle', lead: 'Elle est apparue par hasard, sans que les parents aient fait quoi que ce soit. Le risque pour une autre grossesse est faible, mais pas nul.' }
 		},
-		states: { got: 'héritée', not: 'non héritée', ill: 'malade', carrierM: 'porteur sain', carrierF: 'porteuse', none: 'non porteur' },
+		states: { got: 'héritée', not: 'non héritée', ill: 'malade', carrierM: 'conducteur', carrierF: 'conductrice', none: 'non héritée' },
 		draw: 'Nouvelle famille', children: 'Enfants :', childrenLabel: "Nombre d'enfants", inThis: 'Dans cette famille :',
 		one: { got: ["l'enfant n'en a pas hérité", "l'enfant en a hérité"], ill: ["l'enfant n'est pas malade", "l'enfant est malade"] },
 		count: { got: ['{n} enfant sur {t} en a hérité', '{n} enfants sur {t} en ont hérité'], ill: ['{n} enfant sur {t} est malade', '{n} enfants sur {t} sont malades'] },

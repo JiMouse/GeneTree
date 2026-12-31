@@ -93,7 +93,7 @@ unit('clinical history: the affected family of the partner, which no other line 
   // 20 the partner: his father a carrier, his brother and his nephew with cystic fibrosis, a half-sister, a son of another union
   const ds = base(P(20, 'M', 30, 31), P(21, 'M', 20, 1), P(30, 'M', 0, 0, { carrier: true }), P(31, 'F'), P(32, 'M', 30, 31, { status: '1', age: '24', 'mucoviscidose_diagnosis_age': '0' }),
     P(33, 'F', 30, 31), P(34, 'M'), P(35, 'M', 34, 33, { age: '6', 'mucoviscidose_diagnosis_age': '' }), P(36, 'F', 30, 37, { comment: 'test négatif' }), P(37, 'F'), P(38, 'F'), P(39, 'M', 20, 38, { status: '1', age: '12', comment: 'mort subite' }));
-  same(story(fr, ds).filter(l => /conjoint/.test(l)).join('|'), ['Le père de son conjoint est porteur.', 'Un fils de son conjoint (autre union) est décédé à 12 ans (mort subite).',
+  same(story(fr, ds).filter(l => /conjoint/.test(l)).join('|'), ['Le père de son conjoint est conducteur.', 'Un fils de son conjoint (autre union) est décédé à 12 ans (mort subite).',
     'Un frère de son conjoint est décédé à 24 ans. Il avait présenté une mucoviscidose diagnostiquée avant 1 an.', 'Une sœur de père de son conjoint : test négatif.', 'Un neveu de son conjoint est âgé de 6 ans. Il présente une mucoviscidose.'].join('|'));
   same(story(eng, ds).filter(l => /partner/.test(l)).length, 5);
   expect(story(eng, ds).includes('The father of her partner is a carrier.'), story(eng, ds).join('\n'));
@@ -105,9 +105,9 @@ unit('clinical history: carriers, adoption, gamete donors, from the boxes of the
   const ds = base(P(9, 'M', 2, 3, { adopted_in: true, age: '2' }), P(10, 'M', 2, 3, { adopted_out: true }));
   Object.assign(ds[0], { carrier: true, copy_number: 'het' }); Object.assign(ds[1], { donor_type: 'sperm' }); Object.assign(ds[2], { carrier: true, comment: 'conductrice DMD' }); Object.assign(ds[4], { obligate: true });
   const f = story(fr, ds), e = story(eng, ds);
-  expect(/ Elle est porteuse à l'état hétérozygote\.$/.test(f[0]) && /un frère \(2 ans, adopté\), un frère \(confié à l'adoption\)/.test(f[1]), f.join('\n'));
-  expect(f.some(l => /^Son père .* Il est donneur de sperme\./.test(l)) && f.includes('Sa grand-mère paternelle est porteuse obligatoire.'), f.join('\n'));
-  expect(!/Elle est porteuse/.test(f.find(l => /^Sa mère/.test(l))), 'a carrier told twice: ' + f.join('\n'));
+  expect(/ Elle est conductrice, à l'état hétérozygote\.$/.test(f[0]) && /un frère \(2 ans, adopté\), un frère \(confié à l'adoption\)/.test(f[1]), f.join('\n'));
+  expect(f.some(l => /^Son père .* Il est donneur de sperme\./.test(l)) && f.includes('Sa grand-mère paternelle est conductrice obligatoire.'), f.join('\n'));
+  expect(!/Elle est conductrice/.test(f.find(l => /^Sa mère/.test(l))), 'a carrier told twice: ' + f.join('\n'));
   expect(/ She is a carrier \(heterozygous\)\.$/.test(e[0]) && e.some(l => /He is the sperm donor\./.test(l)) && e.includes('Her paternal grandmother is an obligate carrier.'), e.join('\n'));
 });
 unit('clinical history: two brothers married to two sisters: their child told once; double first cousins; twins of the family', () => {

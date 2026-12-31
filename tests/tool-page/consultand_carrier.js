@@ -50,9 +50,9 @@ const row = (page, name) => page.evaluate(n => { tableTreeSync.toTable(); return
   await test('1. the editor: consultand, carrier, obligate carrier; drawn, in the table, one Undo step each', async () => {
     const { ctx, page, errors } = await openTool(browser, url);
     await openPerson(page, 'Père');
-    assert.match(await page.textContent('#person_details'), /Consultant, cas index et porteur/);
+    assert.match(await page.textContent('#person_details'), /Consultant, cas index et conducteur/);
     assert.deepStrictEqual(await page.$$eval('#person_details .nm-chip input[name="consultand"], #person_details .nm-chip input[name="index_case"], #person_details .nm-chip input[name="carrier"], #person_details .nm-chip input[name="obligate"]',
-      bs => bs.map(b => b.closest('label').textContent.trim())), ['Consultant(e)', 'Cas index', 'Porteur(se)', 'Porteur(se) obligatoire']);
+      bs => bs.map(b => b.closest('label').textContent.trim())), ['Consultant(e)', 'Cas index', 'Conducteur/trice', 'Conducteur/trice obligatoire']);
     await tick(page, 'id_consultand');
     await answer(page, 'Ajouter');
     let d = await drawn(page);

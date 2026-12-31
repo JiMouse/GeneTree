@@ -499,7 +499,7 @@
 			.style('stroke', function(d) { return outline(d.data); })
 			.style('stroke-width', '.12em').style('fill', 'none');
 
-		// carriers (Bennett): a dot in the middle; an obligate carrier, a ring
+		// carriers: a dot in the middle (Bennett 2008, figure 4); an obligate carrier, a ring (as in GenoTree, not in Bennett)
 		people.filter(function(d) { return d.data.carrier && !d.data.obligate; }).append('circle')
 			.attr('class', 'carrier').attr('r', S/5.5).style('fill', '#1f2937');
 		people.filter(function(d) { return d.data.obligate; }).append('circle')
