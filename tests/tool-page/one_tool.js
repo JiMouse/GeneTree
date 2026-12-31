@@ -127,7 +127,7 @@ const back = p => G.toDataset([p], env).individuals[0].canrisk;
     await page.fill('#id_measured_on', '2025-11-11'); await page.waitForTimeout(400);
     assert.notStrictEqual(await page.textContent('#id_measures .nm-ds >> nth=0'), want[0]);
     assert.strictEqual((await rows(page))[0].measured_on, '2025-11-11');
-    assert.match(await page.textContent('#story'), /périmètre crânien est de 48 cm/);
+    assert.match(await page.textContent('#story'), /Mensurations le 11\/11\/2025, à l.âge de 5 ans : taille 105 cm \(.*périmètre crânien 48 cm \(/);
     await end(t);
   });
   await test('8. the SD without a full date of birth are approximate; none without an age; no weight SD for an adult', async () => {

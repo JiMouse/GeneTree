@@ -410,6 +410,8 @@ $(document).ready(function(){
 			for (let j = 0; j < Canriskfield.length; j++) {  
 				addKeyToObject(obj, index, Canriskfield[j])
 			};
+			//a height or a weight typed over an older one: measured today, not on the day of the last visit (js/measures.js)
+			if(before.measured_on && gtMeasures.changes(before, me).changed.length) me.measured_on = gtMeasures.dayAfter(before, me);
 		}
 
 		//the table as it is now, with what changed here

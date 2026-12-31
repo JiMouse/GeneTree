@@ -105,6 +105,8 @@ A *Tests* button appears above the drawing as soon as someone has a test, with t
   - The operations and the MMR / MSI are in the clinical history, not on the drawing, unless *Operations and MMR / MSI under the symbols* is ticked in the *View* menu.
 - **Neurodevelopment** (detailed form): milestones, diagnoses, assessments (Bayley, WISC, WAIS, Vineland), regression, schooling, functional level. The diagnoses ticked are also diseases of the person.
 - **Measurements**: height, weight and head circumference, with their SD at the age of the day they were measured. Without the full date of birth the SD are marked approximate (≈). There is no SD for the weight after 10 years, nor for the BMI of an adult.
+  - One visit is kept. A value typed over the one of an earlier day is a new measurement: the day becomes today, the record says so and can put the former day back. A value typed in an empty field keeps the day.
+  - The clinical history gives, for a child, the day, the age that day and the SD of each measurement; for an adult, the SD of the head circumference, that of the height from 2 SD, and the day when it is not today. Without the day of the measurement, no SD is written.
 
 ## Clinical history
 
