@@ -1306,6 +1306,25 @@ same('M. GARNIER, 52 ans, souhaite savoir s\'il est porteur de la variation MSH2
 same('Mme DURAND, 40 ans, veut savoir si elle a hérité de la variation BRCA1.', '~Index: DURAND, 40 ans');
 same('Sa sœur a été testée, elle est porteuse de la variation BRCA1.', '+Sœur: BRCA1+');
 
+// D99: "elle", "il" right after a relative who has no place in the tree: of that relative, listed, never the patient's
+same('Mme DURAND, 40 ans. Sa cousine a eu un cancer du sein à 38 ans. Elle est décédée à 45 ans.',
+  '~Index: DURAND, 40 ans ! Sa cousine a eu un cancer du sein à 38 ans [relative] | Elle est décédée à 45 ans [relative]');
+same('Mme DURAND, 40 ans. Une cousine maternelle a un cancer du sein. Elle est porteuse d\'une variation BRCA1.',
+  '~Index: DURAND, 40 ans ! Une cousine maternelle a un cancer du sein [relative] | Elle est porteuse d\'une variation BRCA1 [relative]');
+same('Mme DURAND, 40 ans. Le père de son conjoint a eu un cancer. Il est décédé à 45 ans.',
+  '~Index: DURAND, 40 ans ! Le père de son conjoint a eu un cancer [relative] | Il est décédé à 45 ans [relative]');
+same('Mme DURAND, 40 ans. Elle a une cousine atteinte d\'un cancer du sein. Elle est décédée à 45 ans.',
+  '~Index: DURAND, 40 ans ! une cousine atteinte d\'un cancer du sein [relative] | Elle est décédée à 45 ans [relative]');
+same('A 40-year-old woman. Her cousin had breast cancer at 38. She died at 45.',
+  '~Index: 40 ans ! Her cousin had breast cancer at 38 [relative] | She died at 45 [relative]');
+// still the patient: she is seen, she was the one spoken of, or of the other sex
+same('Mme DURAND, 40 ans. Sa cousine a eu un cancer du sein. Elle consulte pour un avis. Elle a eu un cancer du sein à 39 ans.',
+  '~Index: DURAND, cancer sein (39 ans), 40 ans ! Sa cousine a eu un cancer du sein [relative]');
+same('Mme DURAND, 40 ans, adressée par sa cousine. Elle a eu un cancer du sein à 38 ans.',
+  '~Index: DURAND, cancer sein (38 ans), 40 ans ! sa cousine [relative]');
+same('M. DURAND, 40 ans. Sa cousine a eu un cancer du sein à 38 ans. Il a un frère.',
+  '~Index: homme, DURAND, 40 ans / +Frère ! Sa cousine a eu un cancer du sein à 38 ans [relative]');
+
 // ---- the two checks of the preview (js/free-text-check.js): the words nothing quotes, the children of the index case
 const left = (text, expected, l) => unit('not used: ' + short(text), () => {
   const p = plan(text, l), u = unread(text, p), got = u.map(x => x.places.map(q => text.slice(q[0], q[1])).join('+')).join(' / ');

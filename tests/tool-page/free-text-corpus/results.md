@@ -1,6 +1,6 @@
 # Résultats du corpus texte libre
 
-`js/text-family.js` du 2026-12-31. 382/382 textes justes · personnes 2802/2802 (100 %) · détails 3721/3721 (100 %) · en trop 0 · signalés 114/114.
+`js/text-family.js` du 2026-12-31. 385/385 textes justes · personnes 2812/2812 (100 %) · détails 3732/3732 (100 %) · en trop 0 · signalés 126/126.
 
 | Texte | | Personnes | Détails | En trop | Signalés |
 |---|---|---|---|---|---|
@@ -325,6 +325,9 @@
 | 383-cas-index-non-nomme | OK | 4/4 | 6/6 | 0 | 3/3 |
 | 384-notes-mere-cas-index | OK | 6/6 | 9/9 | 0 |  |
 | 385-en-index-case-is-the-mother | OK | 6/6 | 6/6 | 0 |  |
+| 386-cousine-puis-elle-est-decedee | OK | 3/3 | 4/4 | 0 | 6/6 |
+| 387-conjoint-et-sa-famille-puis-il | OK | 4/4 | 3/3 | 0 | 4/4 |
+| 388-cousin-died-then-patient | OK | 3/3 | 4/4 | 0 | 2/2 |
 | 39-tableau-copie-dpi | OK | 6/6 | 3/3 | 0 |  |
 | 40-negation-incertitude | OK | 3/3 | 3/3 | 0 |  |
 | 41-recomposee-parents | OK | 3/3 | 1/1 | 0 |  |

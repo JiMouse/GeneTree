@@ -1,0 +1,8 @@
+~Index: mélanome (31 ans), 35 ans
++Enfant
++Enfant
+~Père: 66 ans
+! Le père de son conjoint [relative]
+! Il est décédé à 58 ans [relative]
+! Une nièce a eu une leucémie [relative]
+! Elle est décédée à 6 ans [relative]
