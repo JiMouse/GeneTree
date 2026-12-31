@@ -275,7 +275,8 @@ function buildStoryText(obj) { //Meta function to build story
   if(mother !== undefined && !obj[mother].hasOwnProperty('noparents')) var gmm = getRowByName(obj, obj[mother].mother);
   
   text = textIndex(obj, indexRow);
-  // neurodevelopment of the index case (js/neurodev.js)
+  // the pregnancy and the birth of the index case (js/birth.js), then the neurodevelopment (js/neurodev.js)
+  if (typeof gtBirth !== 'undefined' && obj[indexRow].birth) text += ' ' + gtBirth.narrative(obj[indexRow].birth, 'fr');
   if (typeof gtNeurodev !== 'undefined' && obj[indexRow].neurodev) text += ' ' + gtNeurodev.narrative(obj[indexRow].neurodev, 'fr');
   text += partnersText(obj, indexRow) + '<br>';
   if (obj[indexRow].related && obj[indexRow].related.parents) text += '<br>Ses parents sont apparentés' + kinWords(obj[indexRow].related.parents) + '.';

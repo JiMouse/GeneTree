@@ -53,7 +53,7 @@ const row = () => ({ Name: 'Index', Disease1: 'cancer_sein', Age1: '40', Disease
       await page.click('#neurodev .nd-add');
       await page.selectOption('#neurodev .nd-assessment select', 'WISC');
       await page.fill('#neurodev .nd-assessment input[type=number]', '62');
-      await page.fill('#neurodev textarea', 'Suivi en CAMSP');
+      await page.fill('#neurodev textarea[data-nd="neurodev_notes"]', 'Suivi en CAMSP');
       await page.click('.gt-info-dialog .ui-dialog-buttonset button:first-child');
       await page.waitForTimeout(600);
     };

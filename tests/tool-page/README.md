@@ -60,6 +60,7 @@ node tests/tool-page/bugs.js http://localhost:8000/GeneTree/tool.html
 | `consultand_carrier.js`, `selection_keyboard.js` | Consultands, index case and carriers; selection and arrow keys |
 | `bennett_2022.js` | Bennett 2022, figures 1 and 3: twins whose zygosity is not known, infertility, several people in one symbol |
 | `disease_entry.js`, `neurodev.js` ○ | A disease added in one step; neurodevelopment |
+| `birth.js` ○ | Pregnancy and birth: fields, values that cannot be, clinical history, file |
 | `measures.js` ○ | Height, weight, head circumference: day of a new measurement, SD, sentences of the clinical history |
 
 **Free text, letters and dictation**

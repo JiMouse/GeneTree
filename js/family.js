@@ -454,11 +454,11 @@
 				k[key] = (Array.isArray(k[key]) ? k[key] : []).concat(y.filter(function (a) { return had.indexOf(JSON.stringify(a)) < 0; }));
 				return;
 			}
-			// the NeuroDev tab: what the kept person does not say is taken from the other
-			if (key === 'neurodev' && y && typeof y === 'object' && k.neurodev && typeof k.neurodev === 'object') {
-				var nd = Object.assign({}, k.neurodev);
+			// the NeuroDev tab, the pregnancy and the birth: what the kept person does not say is taken from the other
+			if ((key === 'neurodev' || key === 'birth') && y && typeof y === 'object' && k[key] && typeof k[key] === 'object') {
+				var nd = Object.assign({}, k[key]);
 				Object.keys(y).forEach(function (f) { if (empty(nd[f])) nd[f] = y[f]; });
-				k.neurodev = nd;
+				k[key] = nd;
 				return;
 			}
 			if (choices[key] === 'remove' || empty(k[key])) { if (!empty(y)) k[key] = y; }
