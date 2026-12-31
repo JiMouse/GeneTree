@@ -5483,7 +5483,8 @@
                         note(f, f.comment, lossAt);
                     }
                     if (it && it.reason) { f.comment = (f.comment ? f.comment + ', ' : '') + it.reason; note(f, it.reason, lossAt); }      // D33: the reason of a termination
-                    if (it && it.fetusSex) {                  // the row stays of unknown sex, as the tool draws a pregnancy
+                    if (it && it.fetusSex) {                  // a square or a circle with a "P" (Bennett 2022, figure 4); how it is known stays to be typed
+                        f.Sex = it.fetusSex;
                         var fs1 = t(it.fetusSex === 'M' ? 'ft_fetusM' : 'ft_fetusF', it.fetusSex === 'M' ? 'fœtus masculin' : 'fœtus féminin');
                         f.comment = (f.comment ? f.comment + ', ' : '') + fs1; note(f, fs1, lossAt);
                     }

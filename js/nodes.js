@@ -743,15 +743,13 @@
 		$('#id_first_consultand').on('click', function () { setFirst(true); });
 		// once it is saved: in whose name the letters are
 		if (window.askConsultand) $('#id_consultand').on('change', function () { setTimeout(function () { gtNodes.refreshEditor(opts, $('#id_name').val()); }, 0); });
-		// "Grossesse en cours": of unknown sex, not a loss; a boy or a girl is no longer one
+		// "Grossesse en cours": not a loss, nor someone who has an age or children; the sex of the fetus is kept, known or not
 		$('#id_ongoing').on('change', function () {
 			if (!this.checked) return;
-			if (family.childrenOf(gtHistory.current(opts) || [], p.name).length) { this.checked = false; return; }
-			$('#id_sex input').prop('checked', false).filter('[value="U"]').prop('checked', true);
+			if (family.childrenOf(gtHistory.current(opts) || [], p.name).length || parseFloat($('#id_age').val()) > 0) { this.checked = false; return; }
 			$('#id_miscarriage, #id_stillbirth, #id_termination, #id_ectopic').prop('checked', false);
 		});
 		$('#id_miscarriage, #id_stillbirth, #id_termination, #id_ectopic').on('change', function () { if (this.checked) $('#id_ongoing').prop('checked', false); });
-		$('#id_sex input').on('change', function () { if (this.value !== 'U') $('#id_ongoing').prop('checked', false); });
 		// the sex of someone who has children: the partner and the children follow after the same question as in
 		// the table (the family could not be drawn otherwise). Returns true when it is dealt with here.
 		function changeSex(sex) {

@@ -133,7 +133,7 @@ $(document).ready(function(){
 		let hasParents = function(p) { return p.father !== undefined && p.mother !== undefined && !('noparents' in p) && !p.adopted_in; };
 		let sexOfParent = {};
 		people.forEach(function(p) { if(hasParents(p)) { sexOfParent[p.father] = 'M'; sexOfParent[p.mother] = 'F'; } });
-		let isPregnancy = function(p) { return p.miscarriage || p.termination || p.stillbirth || p.ectopic; };
+		let isPregnancy = function(p) { return p.miscarriage || p.termination || p.stillbirth || p.ectopic || p.ongoing === true; };
 		let out = [], kept = people.filter(function(p) {
 			if(sexOfParent[p.name] || p.proband || (!isPregnancy(p) && (p.sex === 'M' || p.sex === 'F'))) return true;
 			if(!isPregnancy(p)) out.push(p);

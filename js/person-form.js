@@ -22,9 +22,9 @@
 			if(box.is(':checked')) person[k] = true; else delete person[k];
 		});
 
-		// unknown sex: an ongoing pregnancy, or someone whose sex is not known
+		// an ongoing pregnancy, or someone whose sex is not known
 		var ongoing = $form.find('#id_ongoing');
-		if(ongoing.length) { if(person.sex === 'U') person.ongoing = ongoing.is(':checked'); else delete person.ongoing; }
+		if(ongoing.length) { if(person.sex === 'U' || ongoing.is(':checked')) person.ongoing = ongoing.is(':checked'); else delete person.ongoing; }
 
 		// the lists: copy number, gender identity, ART role
 		$form.find('select[name=copy_number], select[name=gender_identity], select[name=donor_type]').each(function() {

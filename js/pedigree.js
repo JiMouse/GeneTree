@@ -626,6 +626,7 @@
 				var mother = family.get(ds, p.mother), father = family.get(ds, p.father);
 				if(!mother) fail('The mother (IndivID: ' + p.mother + ') of family member ' + who + ' is missing from the pedigree.');
 				if(!father) fail('The father (IndivID: ' + p.father + ') of family member ' + who + ' is missing from the pedigree.');
+				if(mother.ongoing === true || father.ongoing === true) fail('An ongoing pregnancy has children: ' + who + '.');		// (told by js/main_front.js)
 				if(mother.sex !== 'F')
 					fail('The mother of family member ' + who + " is not specified as female. All mothers in the pedigree must have sex specified as 'F'.");
 				if(father.sex !== 'M')
