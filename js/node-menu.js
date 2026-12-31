@@ -99,10 +99,10 @@
 	function addParents() {
 		apply(function (dataset, node) { family.addParents(dataset, node.name); }, true);
 	}
-	function addPartner(without) {
+	function addPartner(without, same) {
 		apply(function (dataset, node) {
-			var added = family.addPartner(dataset, node.name, without);
-			if (without) added[1].display_name = t('no_children_name');
+			var added = family.addPartner(dataset, node.name, without, same);
+			if (without || same) added[1].display_name = t('no_children_name');
 			chosen = {name: node.name, partner: added[0].name};		// the next child is with this partner
 		}, true);
 	}
@@ -110,7 +110,8 @@
 	var chosen = null;
 	function withPartner(dataset, name) {
 		var list = family.partnersOf(dataset, name);
-		return chosen && chosen.name === name && list.indexOf(chosen.partner) >= 0 ? chosen.partner : list[0];
+		if (chosen && chosen.name === name && list.indexOf(chosen.partner) >= 0) return chosen.partner;
+		return list.filter(function (n) { return !family.sameSex(dataset, name, n); })[0] || list[0];
 	}
 	function addSibling(sex, twin) {
 		apply(function (dataset, node) {
@@ -123,7 +124,15 @@
 	}
 	function addFetus(type, weeks) {
 		apply(function (dataset, node) {
-			var c = family.addChild(dataset, node.name, 'U', 1, undefined, withPartner(dataset, node.name))[0];
+			var mate = withPartner(dataset, node.name), c;
+			if (mate && family.sameSex(dataset, node.name, mate)) {		// two women, two men: with a donor, or a surrogate, just added
+				var added = family.addPartner(dataset, node.name, false), woman = node.sex === 'F';
+				added[0].donor_type = woman ? 'sperm' : 'surrogate';
+				added[0].display_name = t(woman ? 'nm_donor_name' : 'nm_surrogate_name');
+				chosen = {name: node.name, partner: added[0].name};
+				c = added[1]; c.sex = 'U';
+			}
+			else c = family.addChild(dataset, node.name, 'U', 1, undefined, mate)[0];
 			if (type === 'pregnancy') c.ongoing = true;
 			if (type === 'miscarriage') c.miscarriage = true;
 			if (type === 'ectopic') c.ectopic = true;
@@ -220,8 +229,8 @@
 			openMerge(opts, dataset, plan);
 			return;
 		}
-		// another person, of the other sex, who is neither an ancestor nor a descendant
-		if (other.name === from.name || other.sex === from.sex || other.sex === 'U' || from.sex === 'U' ||
+		// another person, whose sex is known, who is neither an ancestor nor a descendant
+		if (other.name === from.name || other.sex === 'U' || from.sex === 'U' ||
 		    lineage(dataset, from.name)[other.name] || lineage(dataset, other.name)[from.name]) {
 			$(banner).find('.nm-banner-text').text(t('nm_link_bad'));
 			return;
@@ -385,6 +394,7 @@
 		if (partners.length < 5) {
 			m.appendChild(button('nm-full', 'fa-user-plus', t('nm_partner'), function () { addPartner(false); }, t('nm_partner_title')));
 			m.appendChild(button('nm-full nm-nochild', 'fa-user-plus', t('nm_partner_nochild'), function () { addPartner(true); }, t('nm_partner_nochild_title')));
+			if (/^[MF]$/.test(p.sex)) m.appendChild(button('nm-full nm-samesex', 'fa-user-plus', t(p.sex === 'F' ? 'nm_partner_same_f' : 'nm_partner_same_m'), function () { addPartner(true, true); }, t('nm_partner_same_title')));
 		}
 
 		var hasParents = !!family.realParents(dataset, p);
@@ -413,6 +423,7 @@
 			m.appendChild(unions);
 		}
 		var kids = el('div', 'nm-row');
+		if (partners.some(function (n) { return family.sameSex(dataset, p.name, n); })) m.appendChild(el('div', 'nm-hint nm-samesex-hint', t('nm_same_hint')));
 		kids.appendChild(button('nm-m', 'fa-user-plus', t('nm_son'), function () { addChild('M'); }));
 		kids.appendChild(button('nm-f', 'fa-user-plus', t('nm_daughter'), function () { addChild('F'); }));
 		m.appendChild(kids);
