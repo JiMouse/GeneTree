@@ -315,7 +315,7 @@
         sub(/\bils est enceinte\b/, 'la patiente est enceinte');
         // "Grossesse en cours (12 SA)", "Enceinte de 14 SA" alone at the start of a sentence: hers
         sub(/(^\s*|[.;\n]\s*)(enceinte|(?:une )?grossesse (?:en cours|evolutive|actuelle))\b(?!\s*:?\s*\(?\s*(?:non|aucune?|pas|0|\?))/, '$1elle est enceinte');
-        out.fetus = { findings: [], sex: 'U', twins: 0, twinSex: {} };
+        out.fetus = { findings: [], sex: 'U', twins: 0, twinSex: {}, after: [] };
         var SEX_ = function (w) { return /^(?:masc|garc|fils)/.test(w) ? 'masculin' : /^(?:fem|fille)/.test(w) ? 'feminin' : ''; };
         var KIDS = '(enfant|bebe|foetus|garcon|fils|fillette|fille)\\b(?: (?:unique|singleton))?(?: (?:de )?(?:sexe )?(masculin|feminin)\\b)?', OPEN = '^\\s*[,:;(-]?\\s*\\(?\\s*', CLOSE = '\\s*\\)?';
         var EXPECTED = [
@@ -373,6 +373,12 @@
                 var ill0 = at_h + ill[0].lastIndexOf(ill[1]);
                 out.fetus.findings.push({ start: map[ill0], end: map[ill0 + ill[1].length - 1] + 1, twin: '' });
                 at_h += ill[0].length;
+            }
+            // what follows the fetus up to the end of the sentence, or to someone else: whose sign it is is not said
+            if (/\bfoetus\b/.test(text.slice(start_, at_h))) {
+                var tail_ = /^[^.;\n]*/.exec(text.slice(at_h))[0], cut_ = tail_.search(/\b(?:elle|il|qui|consulte|suivie|adressee?|son|sa|ses|la patiente|frere|soeur|mere|pere|tante|oncle|mari|conjoint)\b/);
+                if (cut_ >= 0) tail_ = tail_.slice(0, cut_);
+                if (tail_.trim()) out.fetus.after.push({ start: map[at_h], end: map[at_h + tail_.length - 1] + 1 });
             }
             // "L'échographie montre un fœtus masculin", in the same sentence or the next one, no loss in between
             if (!sexes.length) {
@@ -5071,6 +5077,11 @@
             }
             takeBack(fx.findings);
         }
+        (norm.french && norm.french.fetus && norm.french.fetus.after || []).forEach(function (z) {
+            var theirs = function (sp) { return sp.start >= z.start && sp.end <= z.end; }, had = [];
+            if (roles.index && roles.index.attrs.hpo) had = roles.index.attrs.hpo.filter(theirs);
+            hpoSpans.concat(had).filter(function (sp, i, all) { return theirs(sp) && all.indexOf(sp) === i; }).forEach(function (sp) { sp.uncertain = true; });
+        });
         if (norm.extra) takeBack(norm.extra.listed);
         if (norm.lossReasons) takeBack(norm.lossReasons);
         if (hpoSpans.length) placeHpo(hpoSpans, persons, function () { return role('index'); }, unhandled, norm.src);
