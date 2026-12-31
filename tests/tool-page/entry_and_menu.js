@@ -128,7 +128,7 @@ const url = process.argv[2] || 'http://localhost:8000/GeneTree/tool.html';
     await page.fill('#freeText', "Sa mère, 70 ans, a eu un cancer du sein triple négatif à 50 ans et sa sœur un cancer de l'ovaire à 55 ans.");
     await page.click('#freeTextAnalyse'); await page.waitForTimeout(500);
     const seen = await page.innerText('#freeTextResult');
-    assert.ok(/RO- RP- HER2-/.test(seen) && /du cas index, ou de la personne citée/.test(seen), seen);
+    assert.ok(/RO- RP- HER2-/.test(seen) && /du consultant, ou de la personne citée/.test(seen), seen);
     await page.click('#freeTextApply'); await page.waitForTimeout(700);
     const m = await row(page, '3');
     assert.deepStrictEqual([m.er_bc_pathology, m.pr_bc_pathology, m.her2_bc_pathology, await page.evaluate(() => hot.getSourceData().length)], ['N', 'N', 'N', 3]);

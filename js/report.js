@@ -13,7 +13,7 @@
 //                                   words after "|" (WHEN; "sein + sans variation familiale": both), or as the template says: "oui", "non". {{si femme}}, {{si homme}}: by the sex, without a box
 // A tag left without a value stays in the report, on yellow.
 //
-// The person seen is always the index case of the tree: for a relative the pedigree is drawn from him or her. The
+// The person seen is the consultand of the tree ("proband" in the data): for a relative the pedigree is drawn from him or her. The
 // variant known in the family comes from the genetic tests of the tree (gene, carrier, and its name if it was typed there).
 //
 // The templates stay on this computer. Chrome and Edge keep a link to the file, read again each time (a change made in
@@ -156,6 +156,21 @@
     auto.carrier = said.indexOf(undefined) >= 0 ? '' : inWordsOf(said, relatives);   // a distant relative: to be typed
   }
   function value(key) { return chosen[key] !== undefined ? chosen[key] : auto[key]; }
+
+  // A box about the index case of the family ("nom du cas index", "lien avec le cas index"), when someone is ticked as such in
+  // the tree: filled in beforehand, to be checked, since a laboratory may call so the first person tested
+  function proposed(key) {
+    if (!/(?:^|_)(?:cas_index|propositus|index_case|proband)(?:_|$)/.test(key) || !auto.index) return '';
+    var list = people(), who = list.filter(function (p) { return p.index_case; })[0];
+    if (!who) return '';
+    if (/(?:^|_)(?:lien|parente|relationship)(?:_|$)/.test(key)) {     // what the person seen is to him or her: "nièce du cas index"
+      var r = relativesOf(list, who).filter(function (x) { return x.person.name === auto.index.name; })[0];
+      var word = r && (fr() ? FR : EN)[r.kind][{ M: 0, F: 1 }[r.person.sex] === undefined ? 2 : { M: 0, F: 1 }[r.person.sex]];
+      return word ? word + (fr() ? ' du cas index' : ' of the index case') : '';
+    }
+    return /^(?:nom|name|identite|nom_(?:et_)?prenom|nom_du|name_of|cas_index|index_case|propositus|proband)(?:_|$)/.test(key) && filled(who.civil_name) ? String(who.civil_name).trim() : '';
+  }
+  function inBox(key) { return typed(key) !== undefined ? typed(key) : proposed(key); }
 
   // ------------------------------------------------------------------ the tags
 
@@ -302,7 +317,7 @@
     var tag = parse(written), v = fact(tag);
     if (v === null) return { text: '' };
     if (v !== '') return { text: v };
-    if (filled(typed(tag.key))) return { text: String(typed(tag.key)).trim() };
+    if (filled(inBox(tag.key))) return { text: String(inBox(tag.key)).trim() };
     return tag.other !== undefined ? { text: tag.other, byDefault: tag.other !== '' } : { missing: true };   // "{{x | }}": nothing, as asked
   }
 
@@ -500,7 +515,7 @@
             isPrescriber(b.key) ? $('<small class="report-kept">').text(t('report_prescriber')) : null);
         }));
       }
-      $fields.find('textarea').each(function () { if (this !== document.activeElement) this.value = typed($(this).attr('data-field')) || ''; });   // typed in the other section
+      $fields.find('textarea').each(function () { if (this !== document.activeElement) this.value = inBox($(this).attr('data-field')) || ''; });   // typed in the other section
       showMissing();
       $(P + 'FieldsHint').text(t(isPdf() ? 'report_pdf_fields_hint' : 'reportFieldsHint'));
       $(P + 'PassagesText').text(t(isPdf() ? 'report_pdf_boxes' : 'reportPassagesText'));

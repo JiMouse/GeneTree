@@ -88,14 +88,14 @@ const url = process.argv[2] || 'http://localhost:8000/GeneTree/tool.html';
     await page.evaluate(() => $('#pedigrees .fa-undo').click()); await page.waitForTimeout(500);
     assert.strictEqual((await row(page, '3')).comment, 'ligne 1\nligne 2');
   });
-  await test('5. the index case changed in the editor: after the question only, one index case', 'fr', async page => {
+  await test('5. another consultand in the editor: after the question only, one whom the files are about', 'fr', async page => {
     const index = async () => (await rows(page)).filter(r => r.proband === true || r.proband === 'true').map(r => String(r.IndivID));
     await click(page, '1');
     assert.ok(await page.isChecked('#id_proband') && await page.isDisabled('#id_proband'));
     await click(page, '3');
-    await page.click('.nm-chip:has(#id_proband)'); await page.click('.ui-dialog-buttonset button:visible:has-text("Non")'); await page.waitForTimeout(300);
-    assert.ok(!(await page.isChecked('#id_proband'))); assert.deepStrictEqual(await index(), ['1']);
-    await page.click('.nm-chip:has(#id_proband)'); await page.click('.ui-dialog-buttonset button:visible:has-text("OK")'); await page.waitForTimeout(600);
+    await page.click('.nm-chip:has(#id_consultand)'); await page.click('.ui-dialog-buttonset button:visible:has-text("Annuler")'); await page.waitForTimeout(300);
+    assert.ok(!(await page.isChecked('#id_consultand'))); assert.deepStrictEqual(await index(), ['1']);
+    await page.click('.nm-chip:has(#id_consultand)'); await page.click('.ui-dialog-buttonset button:visible:has-text("Remplacer")'); await page.waitForTimeout(600);
     assert.deepStrictEqual(await index(), ['3']);
     assert.ok(await page.isChecked('#id_proband') && await page.isDisabled('#id_proband'));
     assert.strictEqual(await page.evaluate(() => gtHistory.current(opts).filter(p => p.proband).map(p => p.name).join()), '3');
@@ -133,7 +133,7 @@ const url = process.argv[2] || 'http://localhost:8000/GeneTree/tool.html';
   await test('9. in English', 'eng', async page => {
     await click(page, '3');
     assert.deepStrictEqual(await page.$$eval('#id_info_tabs button', l => l.map(b => b.textContent)), ['Cancer genetics', 'Neurodevelopment']);
-    assert.match(await page.textContent('#person_details'), /Medical data.*Comment.*Index case/s);
+    assert.match(await page.textContent('#person_details'), /Medical data.*Comment.*Consultand, index case/s);
     await open(page, 'canrisk'); assert.deepStrictEqual(await tabs(page), ['Risk factors', 'Genes', 'Anatomopathology', 'Operations']);
   });
   await test('10. the editor stays where it is scrolled to: a genetic test added, its result, its type, removed, the panel, a disease removed', 'fr', async page => {
@@ -207,8 +207,8 @@ const url = process.argv[2] || 'http://localhost:8000/GeneTree/tool.html';
     for (const p of parts.filter(p => p !== 'diseases' && p !== 'marks')) await page.click(title(p));
     assert.deepStrictEqual([await state('measures'), await state('identity')], [['false', false, '1'], ['false', false, '']]);
     const was = await row(page, '3');
-    await page.click('#id_part_marks .nm-chip:has(#id_consultand)'); await page.waitForTimeout(500);
-    const now = await row(page, '3'); assert.ok(now.consultand); delete now.consultand;
+    await page.click('#id_part_marks .nm-chip:has(#id_index_case)'); await page.waitForTimeout(500);
+    const now = await row(page, '3'); assert.ok(now.index_case); delete now.index_case;
     assert.deepStrictEqual(now, was);
     await page.click(title('identity')); await page.fill('#id_age', '40'); await page.press('#id_age', 'Tab'); await page.waitForTimeout(500);
     assert.ok(await page.isVisible('#id_dx_warn'), 'an age at diagnosis above the age: said'); assert.strictEqual((await state('diseases'))[1], false);

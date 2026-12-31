@@ -199,8 +199,8 @@
 			openEditDialog(opts, d);
 	};
 
-	// consultand and carriers (js/person-form.js saves them as the switches: true, or absent)
-	var MARKS = ['consultand', 'carrier', 'obligate'];
+	// consultand, index case of the family and carriers (js/person-form.js saves them as the switches: true, or absent)
+	var MARKS = ['consultand', 'index_case', 'carrier', 'obligate'];
 	var PROOFS = ['', 'doc', 'said'];		// of a diagnosis: not said, report seen, told by the family
 	var targetedNext = null;		// the person whose next variant typed was looked for alone ("Recherche ciblée")
 	var REPEAT_GENES = /^(?:HTT|FMR1|AFF2|C9orf72|DMPK|CNBP|FXN|AR|ATXN\d+|ATN1|TBP|CACNA1A|JPH3|PPP2R2B|PABPN1|RFC1|FGF14|PHOX2B|CSTB|NOP56|ARX|NOTCH2NLC|HOXD13)$/;
@@ -237,6 +237,9 @@
 	// the values of a person changed elsewhere (table, "Fiche détaillée") or by a button of the editor (a genetic test, a
 	// disease…): shown again in the open editor, made again where it was scrolled to
 	// typing: the field being typed in keeps the focus and what is typed, saved when it is left (the table drawn meanwhile)
+	// a person in a sentence: the name entered, or the place in the family ("Mère")
+	gtNodes.nameOf = function(p) { return p ? $.trim(p.civil_name || p.display_name || p.name || '') : ''; };
+
 	gtNodes.refreshEditor = function(opts, name, typing) {
 		var $ed = $('#node_properties');
 		if (!$ed.hasClass('ui-dialog-content') || !$ed.dialog('isOpen')) return;
@@ -494,21 +497,28 @@
 		}
 		h += "</div>";
 
-		// consultand (the person who consults, Bennett: an arrow on the right) and carriers (a dot; obligate: a ring).
+		// consultand (the person seen: an arrow), index case of the family (an arrow with a P) and carriers (a dot; obligate: a ring).
 		// Carrier and obligate carrier: one or the other.
-		h += "<div class='nm-section' data-part='marks'>" + esc(window.askNewProband ? lang.ed_marks_index : lang.ed_marks) + "</div><div class='nm-chips'>";
-		// the index case: changed by making someone else the index case, never unticked
-		if (window.askNewProband) {
+		h += "<div class='nm-section' data-part='marks'>" + esc(lang.ed_marks) + "</div><div class='nm-chips'>";
+		// one box for the consultands: the one whom the files and the letters are about ("proband") cannot be unticked, only changed
+		var index = p.proband === true || p.proband === 'true';
+		if (window.askConsultand) {
 			exclude.push('proband');
-			var index = p.proband === true || p.proband === 'true';
-			h += "<label class='nm-chip" + (index ? " nm-ro" : "") + "'><input type='checkbox' id='id_proband'" +
-			     (index ? " checked disabled" : "") + "><span>" + esc(lang.ed_proband) + "</span></label>";
+			if (index) h += "<label class='nm-chip nm-ro'><input type='checkbox' id='id_proband' checked disabled><span>" + esc(lang.ed_consultand) + "</span></label>";
 		}
 		MARKS.forEach(function (attr) {
-			h += "<label class='nm-chip'><input type='checkbox' id='id_" + attr + "' name='" + attr + "' value='0'" +
+			if (attr === 'consultand' && index && window.askConsultand) return;
+			h += "<label class='nm-chip'" + (lang['ed_' + attr + '_hint'] ? " title='" + esc(lang['ed_' + attr + '_hint']) + "'" : '') + "><input type='checkbox' id='id_" + attr + "' name='" + attr + "' value='0'" +
 			     (p[attr] ? " checked" : "") + "><span>" + esc(lang['ed_' + attr]) + "</span></label>";
 		});
 		h += "</div>";
+		// seen with someone else: whom the files and the letters are about
+		var seen = window.askConsultand ? (gtHistory.current(opts) || opts.dataset || []).filter(function (q) { return q.proband || q.consultand; }) : [];
+		if (seen.length > 1 && (index || p.consultand)) {
+			var first = seen.filter(function (q) { return q.proband; })[0];
+			h += "<div class='nm-consultand'>" + esc(index ? lang.ed_letters_own : lang.ed_letters_of.replace('{name}', function () { return gtNodes.nameOf(first); })) +
+			     (index ? "" : " <button type='button' class='nm-btn' id='id_first_consultand'>" + esc(lang.ed_letters_take) + "</button>") + "</div>";
+		}
 		// the copy number of a carrier; gender identity and ART role, drawn beside the symbol
 		function choice(key, values, cls) {
 			var out = "<label class='nm-field " + (cls || '') + "'><span>" + esc(lang['ed_' + key]) + "</span><select class='nm-input' id='id_" + key + "' name='" + key + "'>" +
@@ -707,24 +717,30 @@
 			openPersonInfoById($('#id_name').val(), $(this).attr('data-info-tab'));
 		});
 		showInfoTabs();
-		// the index case: after the same question as in the detailed form of the table
-		$('#id_proband').on('change', function () {
+		// another consultand: added, or instead of the first one, after the same question as in the detailed form of the table
+		function setFirst(keep) {
+			var name = $('#id_name').val(), at = family.idx(gtHistory.current(opts) || [], name);
+			tableTreeSync.toTable();
+			var rows = JSON.parse(JSON.stringify(hot.getSourceData()));
+			var i = rows.findIndex(function (r) { return String(r.IndivID) === String(name); });
+			if (i < 0) i = at;		// added on the drawing: its Id. became a number in the table
+			if (!rows[i]) return;
+			setFirstConsultand(rows, i, keep);
+			hot.loadData(rows);
+			tableTreeSync.toTree();
+			gtNodes.refreshEditor(opts, rows[i].IndivID);
+		}
+		if (window.askConsultand) $('#id_consultand').on('click', function (e) {
 			var box = this;
 			if (!box.checked) return;
+			e.preventDefault();		// ticked by the answer
 			if (window.NodeMenu) NodeMenu.close();		// it would cover the question
-			askNewProband(function () {
-				var name = $('#id_name').val(), at = family.idx(gtHistory.current(opts) || [], name);
-				tableTreeSync.toTable();
-				var rows = JSON.parse(JSON.stringify(hot.getSourceData()));
-				var i = rows.findIndex(function (r) { return String(r.IndivID) === String(name); });
-				if (i < 0) i = at;		// added on the drawing: its Id. became a number in the table
-				if (!rows[i]) { box.checked = false; return; }
-				rows.forEach(function (r, j) { if (j === i) r.proband = true; else delete r.proband; });
-				hot.loadData(rows);
-				tableTreeSync.toTree();
-				gtNodes.refreshEditor(opts, rows[i].IndivID);
-			}, function () { box.checked = false; });
+			var first = (gtHistory.current(opts) || []).filter(function (q) { return q.proband; })[0];
+			askConsultand(gtNodes.nameOf(first), gtNodes.nameOf(p), function () { $(box).prop('checked', true).trigger('change'); }, function () { setFirst(false); });
 		});
+		$('#id_first_consultand').on('click', function () { setFirst(true); });
+		// once it is saved: in whose name the letters are
+		if (window.askConsultand) $('#id_consultand').on('change', function () { setTimeout(function () { gtNodes.refreshEditor(opts, $('#id_name').val()); }, 0); });
 		// "Grossesse en cours": of unknown sex, not a loss; a boy or a girl is no longer one
 		$('#id_ongoing').on('change', function () {
 			if (!this.checked) return;
@@ -835,7 +851,7 @@
 			checkDiagnosisAges();
 		});
 		$('#node_properties select[name]').on('change', function() { readDiagnoses(); personForm.save(opts); });
-		$('#node_properties input[type=radio], #node_properties input[type=checkbox], #node_properties input[type=text], #node_properties input[type=number], #node_properties textarea').not('.nm-dx-new, .nm-gene-new, .nm-own, #id_proband').change(function() {
+		$('#node_properties input[type=radio], #node_properties input[type=checkbox], #node_properties input[type=text], #node_properties input[type=number], #node_properties textarea').not('.nm-dx-new, .nm-gene-new, .nm-own').change(function() {
 			readIdentity();
 			readDiagnoses();
 			if (this.name === 'sex' && this.value !== p.sex && changeSex(this.value)) return;

@@ -122,6 +122,8 @@ textarea.nm-comment { height: auto; min-height: 30px; resize: vertical; field-si
 .nm-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 4px; }
 .nm-chip { position: relative; margin: 0 5px 5px 0; font-weight: normal; }
 .nm-chips .nm-chip { margin: 0; }
+.nm-consultand { margin: 2px 0 8px; font-size: 12px; }
+.nm-consultand .nm-btn { display: inline-block; width: auto; margin: 4px 0 0; }
 .nm-chip span { display: inline-block; padding: 4px 10px; border: 1px solid var(--line-field); border-radius: 999px; cursor: pointer; color: var(--text-label); background: var(--bg-surface); }
 .nm-chip span:hover { background: var(--bg-soft); }
 .nm-chip input:checked + span { background: var(--bg-amber); border-color: var(--line-amber); color: var(--text-amber); }

@@ -16,7 +16,7 @@ The exact behaviour of each part of GeneTree, for those who want more than the [
 
 ## Creating a family
 
-- *New family* creates a standard or custom structure. *Open*, or a file dropped on the page, reads a family. *Examples* opens one of two invented families: a BRCA1 breast and ovarian cancer family, complete for CanRisk, with the name and date of birth of the index case and the pathogenic variant of her mother, to try the prescriptions and the reports; and a child with HPO signs and his parents, for the Phenopacket.
+- *New family* creates a standard or custom structure. *Open*, or a file dropped on the page, reads a family. *Examples* opens one of two invented families: a BRCA1 breast and ovarian cancer family, complete for CanRisk, with the name and date of birth of the consultand and the pathogenic variant of her mother, to try the prescriptions and the reports; and a child with HPO signs and his parents, for the Phenopacket.
 - *Folder* saves the families in a folder chosen once, for example on the hospital network, and opens them from it. Choose a subfolder (`Documents\GeneTree`): the browser refuses the Documents, Downloads and Desktop folders themselves. Chrome and Edge only; Firefox and Safari can open a folder read-only. See [Privacy](privacy.md#saving-in-a-folder).
 - A person added gets the next number as *Id.*, kept from then on, a name that says their place in the family ("Uncle pat"), and the row after the person they were added to. This is the same from the table and from the drawing.
 
@@ -31,7 +31,7 @@ The exact behaviour of each part of GeneTree, for those who want more than the [
 
 Beta. The text is read in the browser, by rules, without any model or server, in French or English.
 
-- **What is read**: siblings, half-siblings, children, parents, grandparents, uncles and aunts, and the children of a named relative; their diseases and ages at diagnosis, death, twins, the size of a sibship, genetic results, first names, operations; the identity of the index case. For example: "Elle a 2 sœurs dont une décédée d'un cancer du sein à 45 ans. Sa mère : K ovaire à 52 ans, DCD à 60 ans."
+- **What is read**: siblings, half-siblings, children, parents, grandparents, uncles and aunts, and the children of a named relative; their diseases and ages at diagnosis, death, twins, the size of a sibship, genetic results, first names, operations; the identity of the consultand. For example: "Elle a 2 sœurs dont une décédée d'un cancer du sein à 45 ans. Sa mère : K ovaire à 52 ans, DCD à 60 ans."
 - **Operations, MMR / MSI and polyps** go to the *Cancer genetics* part of the record, not to the comment:
   - mastectomy, salpingo-oophorectomy, oophorectomy, salpingectomy, hysterectomy and colectomy, with the side, the age (or the date, turned into an age) and the aim when it is written. Any other operation stays in the comment; one that is planned, offered or refused too, with that word.
   - the proteins lost and kept, the microsatellites, BRAF V600E and the methylation of MLH1, on the cancer they are said of. For a person with several cancers, when the text does not say which one, they stay in the comment. "dMMR" with no protein named is written in the comment. A test asked for, awaited or not done is not a result.
@@ -49,11 +49,11 @@ Beta. The text is read in the browser, by rules, without any model or server, in
 - A click on a person opens a floating menu (add a relative, a twin, a pregnancy, a disease; merge; delete) and the record of the person. *Cancer genetics* and *Neurodevelopment*, at the top of the record, open the detailed form.
 - **Couples**: up to five partners, with the choice of the partner for the next child; *Partner, no children* (Bennett's barred line); *Divorced / separated*; *Consanguineous*, drawn without ticking it when the tree shows it. *Link to an existing partner* ties two people of the tree, such as two cousins.
 - **Pregnancies**: ongoing ("P" in the symbol), miscarriage, termination, stillbirth and ectopic pregnancy, with their term. *End of the pregnancy* turns an ongoing pregnancy into a birth or a loss in one click.
-- **Consultand and carriers**: the index case has an arrow on the left, the consultand on the right; a carrier has a dot in the symbol, an obligate carrier a ring. The copy number, the gender identity and the role in assisted reproduction are written around the symbol.
+- **Consultand, index case and carriers**: the consultand is the person seen, with an arrow. Several people can be seen together; the files, the clinical history and the letters are about one of them, and one click in the record of another passes them to his or her name. The index case, when it is ticked, is the first affected person of the family who came to medical attention: the arrow has a P (Bennett). A carrier has a dot in the symbol, an obligate carrier a ring. The copy number, the gender identity and the role in assisted reproduction are written around the symbol.
 - **Adoption and twins**: brackets for an adopted person, with an arrow for one adopted out; *Twins* makes a brother or a sister already in the family a monozygotic or dizygotic twin.
 - **Genetic tests**: any gene, targeted or whole gene, positive, negative, VUS or pending (the default), with the variant, its ACMG class, the technique, the year and the number of repeats; and the analyses that are not of one gene (microarray, exome…). See [Genetic tests of the family](#genetic-tests-of-the-family). *Cancer panel, Nancy*, once negative, counts for nine genes in the CanRisk file.
 - **Merge with…** makes one person of two entries: you choose who is kept and which value to keep when they differ. A merge that makes no sense (a man and a woman, an ancestor, the other parent of a child) is refused, with the reason.
-- **Deleting**: with the person go their descendants. The index case and their ancestors cannot be deleted.
+- **Deleting**: with the person go their descendants. The consultand and their ancestors cannot be deleted.
 
 ### Moving around
 
@@ -97,15 +97,15 @@ A *Tests* button appears above the drawing as soon as someone has a test, with t
 - **Cancer genetics** (detailed form), in four tabs:
   - *Risk factors* (women) and *Genes*, as the CanRisk file takes them.
   - *Anatomopathology*: the receptors of a breast cancer (women); for each cancer of the person, the four MMR proteins, the microsatellites, BRAF V600E and the methylation of MLH1; the polyps, in free text. The *MSS* button marks the four proteins retained and the microsatellites stable in one click (a second click empties them). Two cancers of the same organ are two tumours. The results are told, nothing is concluded from them.
-  - *Operations*: type, side, age or year, aim (risk reduction or treatment), details. For CanRisk, both ovaries or both breasts removed are written for the index case; the tubes alone are not.
+  - *Operations*: type, side, age or year, aim (risk reduction or treatment), details. For CanRisk, both ovaries or both breasts removed are written for the consultand; the tubes alone are not.
   - The operations and the MMR / MSI are in the clinical history, not on the drawing, unless *Operations and MMR / MSI under the symbols* is ticked in the *View* menu.
 - **Neurodevelopment** (detailed form): milestones, diagnoses, assessments (Bayley, WISC, WAIS, Vineland), regression, schooling, functional level. The diagnoses ticked are also diseases of the person.
 - **Measurements**: height, weight and head circumference, with their SD at the age of the day they were measured. Without the full date of birth the SD are marked approximate (≈). There is no SD for the weight after 10 years, nor for the BMI of an adult.
 
 ## Clinical history
 
-- Written from the table, in French or English: the index case, the parents, the grandparents when something is known of them, their brothers and sisters with their children, and any more distant blood relative with a disease.
-- It says when the parents, or the index case and the partner, are related, and gives the diseases of the partner and of the partner's relatives. Children of several unions are told apart.
+- Written from the table, in French or English: the consultand, the parents, the grandparents when something is known of them, their brothers and sisters with their children, and any more distant blood relative with a disease.
+- It says when the parents, or the consultand and the partner, are related, and gives the diseases of the partner and of the partner's relatives. Children of several unions are told apart.
 - The cause of a death is written only when the free text gives it, or when the disease was found at the age of death.
 - **Corrected by hand**, the text is left as it is. A message says when the family has changed since; *Rebuild text* writes it again.
 
@@ -139,18 +139,19 @@ GeneTree gives the facts, your Word template (.docx or .dotx) gives the words. T
 | `{{cancers \| no known cancer}}` | The words after the bar are used when the pedigree has no value |
 | `{{sex: his \| her}}` | The words for a man, for a woman and, if given, when the sex is not known |
 | `{{familial_variant}}` or `{{variation_familiale}}` | The variant found in a relative, from the positive genetic tests. The name of the variant is the one of these tests, or is typed |
+| `{{name of the index case}}`, `{{relationship to the index case}}` | A box, filled in beforehand when someone is ticked *Index case* in the pedigree, to be checked |
 | `{{referring doctor}}` | Any other name becomes a box to fill in |
 
-A tag without a value stays in the report, on yellow. The person seen is the index case. Chrome and Edge keep a link to each template, the other browsers a copy. Examples are in [`data/report-templates/`](../data/report-templates/).
+A tag without a value stays in the report, on yellow. The person seen is the consultand. Chrome and Edge keep a link to each template, the other browsers a copy. Examples are in [`data/report-templates/`](../data/report-templates/).
 
 ## Files
 
 The table of the formats and their versions is on [Formats, validation and data](https://jimouse.github.io/GeneTree/docs/formats.html). Some rules to know:
 
 - **GeneTree JSON** is the only file that keeps everything.
-- **CanRisk and BOADICEA** leave out pregnancies, people of unknown sex and people with no blood link to the index case, adopted people included, because CanRisk refuses a whole file for one of them. An adopted index case is written without the adoptive family. A message names the people left out who have something to tell. The names typed are replaced by the place in the family, unless *Write the names entered* is ticked.
+- **CanRisk and BOADICEA** leave out pregnancies, people of unknown sex and people with no blood link to the consultand, adopted people included, because CanRisk refuses a whole file for one of them. An adopted consultand is written without the adoptive family. A message names the people left out who have something to tell. The names typed are replaced by the place in the family, unless *Write the names entered* is ticked.
 - **PED**: the status is 2 for a person with a disease or an HPO sign, 0 when it is only suspected, 1 otherwise. PED is written, not read.
-- **FHIR R4**: a Bundle with the index case as a Patient and a FamilyMemberHistory for each person. Excluded signs and suspected diseases are not written, since a FHIR condition is something the person has. GeneTree's own extensions are defined in [`fhir/`](../fhir/). The files of [Open Pedigree](https://github.com/phenotips/open-pedigree) (GA4GH Pedigree profile) are read.
+- **FHIR R4**: a Bundle with the consultand as a Patient and a FamilyMemberHistory for each person. Excluded signs and suspected diseases are not written, since a FHIR condition is something the person has. GeneTree's own extensions are defined in [`fhir/`](../fhir/). The files of [Open Pedigree](https://github.com/phenotips/open-pedigree) (GA4GH Pedigree profile) are read.
 - **[pedigree-mcp](https://github.com/zzgael/pedigree-mcp) JSON**, version 1.x: read and written. What GeneTree does not use is kept and written back; an answer it cannot hold is not guessed.
 
 ## Printing

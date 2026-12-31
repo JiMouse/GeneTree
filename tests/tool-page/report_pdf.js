@@ -173,6 +173,25 @@ test('8. two sections, the prescription first: each has its own list, kept after
   expect(t.errors.length === 0, t.errors.join(' | '));
 });
 
+test('9. the index case ticked in the tree: name and relationship proposed in the boxes of the form, kept as corrected, nothing without the tick', { lang: 'fr' }, async (page) => {
+  const doc = await PDFLib.PDFDocument.create(), sheet = doc.addPage([400, 200]);
+  ['nom', 'nom du cas index', 'lien avec le cas index'].forEach((n, i) => doc.getForm().createTextField(n).addToPage(sheet, { x: 20, y: 150 - 30 * i, width: 300, height: 18 }));
+  const file = path.join(fs.mkdtempSync(path.join(require('os').tmpdir(), 'gt-')), 'cas-index.pdf');
+  fs.writeFileSync(file, await doc.save());
+  const seen = () => page.$$eval('#prescFields textarea', l => l.map(x => x.value).join(' / '));
+  await change(page, { index: MARIE });
+  await added(page, file);
+  same(await seen(), ' / ');
+  await change(page, { mother: { civil_name: 'DURAND Anne', index_case: true } });
+  same(await seen(), 'DURAND Anne / fille du cas index');
+  let r = await create(page);
+  same([r.fields.nom, r.fields['nom du cas index'], r.fields['lien avec le cas index']].join(' / '), 'DUPONT / DURAND Anne / fille du cas index');
+  await fill(page, 'nom du cas index', 'DURAND Paul');         // the laboratory's index case is somebody else
+  await fill(page, 'lien avec le cas index', '');
+  r = await create(page);
+  same([r.fields['nom du cas index'], r.fields['lien avec le cas index']].join(' / '), 'DURAND Paul / ');
+});
+
 (async () => {
   let failed = 0; const b = await chromium.launch(), only = process.argv[3];
   for (const { name, opts, fn } of tests) {
