@@ -84,6 +84,11 @@ GENETIC_TEST_TEXT.en = {
 			denovo: { name: 'New variant', title: 'Sometimes, the variant is new', lead: 'It appeared by chance, through nothing the parents did. The risk for another pregnancy is low, but not zero.' }
 		},
 		states: { got: 'inherited', not: 'not inherited', ill: 'ill', carrierM: 'carrier', carrierF: 'carrier', none: 'not a carrier' },
+		marks: {
+			dominant: '<b>Vertical line</b>: the variant is present. It does not always cause illness.',
+			recessive: '<b>Half hatched</b>: a single changed copy. The person is a carrier, usually without being ill.',
+			x: '<b>Half hatched</b>: a changed copy on one of the two X chromosomes.'
+		},
 		draw: 'New family', children: 'Children:', childrenLabel: 'Number of children', inThis: 'In this family:',
 		one: { got: ['the child did not inherit it', 'the child inherited it'], ill: ['the child is not ill', 'the child is ill'] },
 		count: { got: ['{n} child out of {t} inherited it', '{n} children out of {t} inherited it'], ill: ['{n} child out of {t} is ill', '{n} children out of {t} are ill'] },

@@ -86,6 +86,11 @@ GENETIC_TEST_TEXT.fr = {
 			denovo: { name: 'Nouvelle variation', title: 'Parfois, la variation est nouvelle', lead: 'Elle est apparue par hasard, sans que les parents aient fait quoi que ce soit. Le risque pour une autre grossesse est faible, mais pas nul.' }
 		},
 		states: { got: 'héritée', not: 'non héritée', ill: 'malade', carrierM: 'conducteur', carrierF: 'conductrice', none: 'non héritée' },
+		marks: {
+			dominant: '<b>Trait vertical</b> : la variation est présente. Elle ne rend pas forcément malade.',
+			recessive: '<b>Moitié hachurée</b> : une seule copie modifiée. La personne est conductrice, en général sans être malade.',
+			x: "<b>Moitié hachurée</b> : une copie modifiée sur l'un des deux X."
+		},
 		draw: 'Nouvelle famille', children: 'Enfants :', childrenLabel: "Nombre d'enfants", inThis: 'Dans cette famille :',
 		one: { got: ["l'enfant n'en a pas hérité", "l'enfant en a hérité"], ill: ["l'enfant n'est pas malade", "l'enfant est malade"] },
 		count: { got: ['{n} enfant sur {t} en a hérité', '{n} enfants sur {t} en ont hérité'], ill: ['{n} enfant sur {t} est malade', '{n} enfants sur {t} sont malades'] },
