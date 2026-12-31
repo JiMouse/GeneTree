@@ -20,7 +20,7 @@ const dialogText = (page) => page.evaluate(() => $('.ui-dialog:visible .ui-dialo
 
 test('1. summary text: no "undefined" for a person of unknown sex ("Grossesse")', 'fr', async (page) => {
   await template(page, 'nuclear');
-  await page.evaluate(() => { hot.setDataAtRowProp(0, 'Option', 'Grossesse'); hot.setDataAtRowProp(0, 'Yob', 1981); });
+  await page.evaluate(() => { hot.setDataAtRowProp(0, 'Sex', 'U'); hot.setDataAtRowProp(0, 'Option', 'Grossesse'); hot.setDataAtRowProp(0, 'Yob', 1981); });
   await page.waitForTimeout(300);
   await page.evaluate(() => $('#loadStory').click());
   const story = await page.evaluate(() => document.getElementById('story').innerHTML);
