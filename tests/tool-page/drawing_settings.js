@@ -101,7 +101,7 @@ const xs = (page) => page.evaluate(() => {
       return g && { items: [...g.querySelectorAll('text')].map(t => t.textContent), t: g.getAttribute('transform') };
     });
     const l = await legend();
-    assert.deepStrictEqual(l.items, ['Légende', 'Cancer du sein', 'Cancer de la prostate', 'Type 2 diabetes', 'Test positif, pas de maladie : BRCA2']);
+    assert.deepStrictEqual(l.items, ['Légende', 'Cancer du sein', 'Cancer de la prostate', 'Type 2 diabetes', 'Conducteur/trice : BRCA2', 'Conducteur/trice', 'Test positif, pas de maladie : BRCA2']);
     assert.strictEqual(l.t, 'translate(12,12)');
     const box = await page.locator('#pedigree g.gt-legend').boundingBox();
     const view = await page.evaluate(() => d3.zoomTransform(document.querySelector('#pedigree svg')).toString());
@@ -116,7 +116,7 @@ const xs = (page) => page.evaluate(() => {
     assert.strictEqual((await legend()).t, 'translate(112,62)');
     // the picture: the legend under the family, not where it is on the screen
     const svg = await page.evaluate(() => { const s = gtExport.exportSvg(opts).get(0); return { screen: !!s.querySelector('.gt-legend'), exp: [...s.querySelectorAll('.gt-legend-export text')].map(t => t.textContent) }; });
-    assert.deepStrictEqual(svg, { screen: false, exp: ['Légende', 'Cancer du sein', 'Cancer de la prostate', 'Type 2 diabetes', 'Test positif, pas de maladie : BRCA2'] });
+    assert.deepStrictEqual(svg, { screen: false, exp: ['Légende', 'Cancer du sein', 'Cancer de la prostate', 'Type 2 diabetes', 'Conducteur/trice : BRCA2', 'Conducteur/trice', 'Test positif, pas de maladie : BRCA2'] });
     await page.evaluate(() => gtView.setDrawing({ show_legend: false }));
     assert.strictEqual(await legend(), null);
     assert.strictEqual(await page.evaluate(() => !!gtExport.exportSvg(opts).get(0).querySelector('.gt-legend-export')), false);

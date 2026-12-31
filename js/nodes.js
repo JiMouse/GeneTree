@@ -200,7 +200,7 @@
 	};
 
 	// consultand, index case of the family and carriers (js/person-form.js saves them as the switches: true, or absent)
-	var MARKS = ['consultand', 'index_case', 'carrier', 'obligate'];
+	var MARKS = ['consultand', 'index_case', 'carrier'];
 	var PROOFS = ['', 'doc', 'said'];		// of a diagnosis: not said, report seen, told by the family
 	var targetedNext = null;		// the person whose next variant typed was looked for alone ("Recherche ciblée")
 	var REPEAT_GENES = /^(?:HTT|FMR1|AFF2|C9orf72|DMPK|CNBP|FXN|AR|ATXN\d+|ATN1|TBP|CACNA1A|JPH3|PPP2R2B|PABPN1|RFC1|FGF14|PHOX2B|CSTB|NOP56|ARX|NOTCH2NLC|HOXD13)$/;
@@ -497,8 +497,8 @@
 		}
 		h += "</div>";
 
-		// consultand (the person seen: an arrow), index case of the family (an arrow with a P) and carriers (a dot; obligate: a ring).
-		// Carrier and obligate carrier: one or the other.
+		// consultand (the person seen: an arrow), index case of the family (an arrow with a P) and carriers (half of the
+		// symbol hatched).
 		h += "<div class='nm-section' data-part='marks'>" + esc(lang.ed_marks) + "</div><div class='nm-chips'>";
 		// one box for the consultands: the one whom the files and the letters are about ("proband") cannot be unticked, only changed
 		var index = p.proband === true || p.proband === 'true';
@@ -834,13 +834,9 @@
 			$('#id_civil_last').val(parts.last); $('#id_civil_first').val(parts.first);
 		});
 		$('#id_civil_confirm').on('click', function() { $('#id_civil_last').trigger('change'); });
-		// a carrier or an obligate carrier, not both: the other box unticked before saving
-		$('#id_carrier, #id_obligate').on('change', function() {
-			if (this.checked) $(this.id === 'id_carrier' ? '#id_obligate' : '#id_carrier').prop('checked', false);
-		});
 		// the copy number: for a carrier (or a value already given)
-		var copyShown = function () { $('#node_properties .nm-copy').toggle($('#id_carrier').is(':checked') || $('#id_obligate').is(':checked') || !!$('#id_copy_number').val()); };
-		$('#id_carrier, #id_obligate').on('change', copyShown);
+		var copyShown = function () { $('#node_properties .nm-copy').toggle($('#id_carrier').is(':checked') || !!$('#id_copy_number').val()); };
+		$('#id_carrier').on('change', copyShown);
 		copyShown();
 		// alive <-> deceased: the age of today is not the age at death (deathChanges, js/main.js). Before the change is saved
 		$('#id_status input').on('change', function () {

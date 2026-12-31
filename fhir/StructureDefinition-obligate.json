@@ -5,10 +5,10 @@
  "version": "1.0.0",
  "name": "GeneTreeObligate",
  "title": "GeneTree: obligate",
- "status": "active",
+ "status": "retired",
  "date": "2026-12-23",
  "publisher": "GeneTree",
- "description": "Obligate carrier (ring in the symbol).",
+ "description": "Obligate carrier. No longer written: read as a carrier (extension carrier).",
  "fhirVersion": "4.0.1",
  "kind": "complex-type",
  "abstract": false,
@@ -26,8 +26,8 @@
    {
     "id": "Extension",
     "path": "Extension",
-    "short": "Obligate carrier (ring in the symbol).",
-    "definition": "Obligate carrier (ring in the symbol).",
+    "short": "Obligate carrier. No longer written: read as a carrier (extension carrier).",
+    "definition": "Obligate carrier. No longer written: read as a carrier (extension carrier).",
     "min": 0,
     "max": "1"
    },

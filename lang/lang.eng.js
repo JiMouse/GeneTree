@@ -684,6 +684,7 @@ var lang = {
     ed_marks:"Consultand, index case and carrier",
     ed_letters_own:"Letters and exports in his or her name.", ed_letters_of:"Letters and exports in the name of {name}.", ed_letters_take:"Put them in his or her name",
     legend_index_case:"Index case (proband)",
+    legend_carrier:"{carrier}: {gene}",
     legend_presymptomatic:"Positive test, no disease: {genes}",
     // the two parts of the detailed form, buttons at the top of the editor: js/nodes.js
     ed_more:"Medical data", ed_tab_canrisk:"Cancer genetics",
@@ -698,9 +699,7 @@ var lang = {
     ed_index_case:"Index case",
     ed_index_case_hint:"First affected person of the family who came to medical attention (proband). Arrow with a P on the pedigree.",
     ed_carrier:"Carrier",
-    ed_carrier_hint:"Has the variant without being ill (recessive or X-linked disease). A dot in the symbol.",
-    ed_obligate:"Obligate carrier",
-    ed_obligate_hint:"Must have the variant, from the pedigree. A ring in the symbol.",
+    ed_carrier_hint:"Has the variant of a recessive or X-linked disease. Part of the symbol is hatched.",
     ed_couples:"Couple",
     ed_twins:"Twins",
     ed_twin_none:"No",

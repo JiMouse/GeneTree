@@ -23,7 +23,7 @@ const FAMILY = [
     comment: 'BRCA1+', consultand: true, phenotype: { hpo: [{ id: 'HP:0001250', label: "Crises d'épilepsie", labelEn: 'Seizure', status: 'present' }, { id: 'HP:0000252', label: 'Microcéphalie', labelEn: 'Microcephaly', status: 'excluded' }],
       diseases: [{ id: 'ORPHA:145', label: 'Syndrome HBOC', labelEn: 'HBOC syndrome', status: 'confirmed' }, { id: 'ORPHA:558', label: 'Syndrome de Marfan', labelEn: 'Marfan syndrome', status: 'suspected' }] } }),
   R(2, 'Père', 'M', 4, 5, { Deceased: '1', Age: '70', Disease1: 'cancer_prostate', Age1: '65' }),
-  R(3, 'Mère', 'F', 6, 7, { obligate: true, Age: '72' }),
+  R(3, 'Mère', 'F', 6, 7, { carrier: true, Age: '72' }),
   R(4, 'Grand-Père pat', 'M', 0, 0), R(5, 'Grand-Mère pat', 'F', 0, 0, { Deceased: '1' }),
   R(6, 'Grand-Père mat', 'M', 0, 0), R(7, 'Grand-Mère mat', 'F', 0, 0),
   R(8, 'Frère', 'M', 2, 3, { Option: 'JumDZ' }), R(9, 'Demi-sœur', 'F', 10, 3), R(10, '', 'M', 0, 0),

@@ -8,7 +8,7 @@
  "status": "active",
  "date": "2026-12-23",
  "publisher": "GeneTree",
- "description": "Carrier (dot in the symbol).",
+ "description": "Carrier (part of the symbol hatched).",
  "fhirVersion": "4.0.1",
  "kind": "complex-type",
  "abstract": false,
@@ -26,8 +26,8 @@
    {
     "id": "Extension",
     "path": "Extension",
-    "short": "Carrier (dot in the symbol).",
-    "definition": "Carrier (dot in the symbol).",
+    "short": "Carrier (part of the symbol hatched).",
+    "definition": "Carrier (part of the symbol hatched).",
     "min": 0,
     "max": "1"
    },

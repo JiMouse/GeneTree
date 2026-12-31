@@ -1,5 +1,5 @@
 // Consultands, index case and carriers: the boxes of the person editor, the drawing (Bennett: an arrow for each consultand, with
-// a P for the index case; a dot for a carrier, a ring for an obligate carrier), the table and the files.
+// a P for the index case; a hatched section for a carrier, a vertical line for a positive test without a disease), the table and the files.
 //   node tests/tool-page/consultand_carrier.js http://localhost:8000/GeneTree/tool.html
 const assert = require('assert');
 const { chromium, openTool } = require('./harness');
@@ -31,8 +31,7 @@ const drawn = (page) => page.evaluate(() => {
     return best;
   };
   return {
-    carrier: [...document.querySelectorAll('#pedigree circle.carrier')].map(who),
-    obligate: [...document.querySelectorAll('#pedigree circle.obligate')].map(who),
+    carrier: [...document.querySelectorAll('#pedigree path.carrier')].map(who),
     consultand: [...document.querySelectorAll('#pedigree line.consultand-arrow')].map(near),
     proband: [...document.querySelectorAll('#pedigree line.proband-arrow')].map(near),
     index: [...document.querySelectorAll('#pedigree line.index-arrow')].map(near),
@@ -47,12 +46,12 @@ const row = (page, name) => page.evaluate(n => { tableTreeSync.toTable(); return
 (async () => {
   const browser = await chromium.launch();
 
-  await test('1. the editor: consultand, carrier, obligate carrier; drawn, in the table, one Undo step each', async () => {
+  await test('1. the editor: consultand, carrier; drawn, in the table, one Undo step each', async () => {
     const { ctx, page, errors } = await openTool(browser, url);
     await openPerson(page, 'Père');
     assert.match(await page.textContent('#person_details'), /Consultant, cas index et conducteur/);
     assert.deepStrictEqual(await page.$$eval('#person_details .nm-chip input[name="consultand"], #person_details .nm-chip input[name="index_case"], #person_details .nm-chip input[name="carrier"], #person_details .nm-chip input[name="obligate"]',
-      bs => bs.map(b => b.closest('label').textContent.trim())), ['Consultant(e)', 'Cas index', 'Conducteur/trice', 'Conducteur/trice obligatoire']);
+      bs => bs.map(b => b.closest('label').textContent.trim())), ['Consultant(e)', 'Cas index', 'Conducteur/trice']);
     await tick(page, 'id_consultand');
     await answer(page, 'Ajouter');
     let d = await drawn(page);
@@ -63,22 +62,13 @@ const row = (page, name) => page.evaluate(n => { tableTreeSync.toTable(); return
     await tick(page, 'id_carrier');
     await page.waitForTimeout(300);
     d = await drawn(page);
-    assert.deepStrictEqual([d.carrier, d.obligate], [['Mère'], []]);
-    // obligate carrier: the carrier box unticked, the ring instead of the dot
-    await tick(page, 'id_obligate');
-    await page.waitForTimeout(300);
-    assert.ok(!(await page.isChecked('#id_carrier')), 'one kind of carrier at a time');
-    d = await drawn(page);
-    assert.deepStrictEqual([d.carrier, d.obligate], [[], ['Mère']]);
-    const r = await row(page, 'Mère');
-    assert.ok(r.obligate === true && !r.carrier, JSON.stringify(r));
-    // not listed again with the other details of the editor
-    assert.strictEqual(await page.locator('#person_details input[name="obligate"]').count(), 1);
-    // Undo: back to the carrier, then to nothing
+    assert.deepStrictEqual(d.carrier, ['Mère']);
+    assert.strictEqual((await row(page, 'Mère')).carrier, true);
+    // Undo: one step
     await page.click('#pedigree_history .fa-undo');
     await page.waitForTimeout(300);
     d = await drawn(page);
-    assert.deepStrictEqual([d.carrier, d.obligate], [['Mère'], []], 'one Undo step');
+    assert.deepStrictEqual([d.carrier, d.consultand], [[], ['Père']], 'one Undo step');
     assert.deepStrictEqual(errors, []);
     await ctx.close();
   });
@@ -87,11 +77,12 @@ const row = (page, name) => page.evaluate(n => { tableTreeSync.toTable(); return
     const { ctx, page, errors } = await openTool(browser, url);
     const rows = await page.evaluate(() => hot.getSourceData());
     const father = rows.find(r => r.Name === 'Père'), mother = rows.find(r => r.Name === 'Mère');
-    father.carrier = true; mother.obligate = true; rows.find(r => r.Name === 'Index').consultand = true; mother.index_case = true;     // the first consultand ticked too, as before 0.9: one arrow
+    father.carrier = true; mother.obligate = true;     // "Conducteur/trice obligatoire", of the files saved before 2027: a carrier
+    rows.find(r => r.Name === 'Index').consultand = true; mother.index_case = true;     // the first consultand ticked too, as before 0.9: one arrow
     await page.evaluate(r => { hot.loadData(r); tableTreeSync.toTree(); }, rows);
     await page.waitForTimeout(300);
     const d = await drawn(page);
-    assert.deepStrictEqual([d.carrier, d.obligate, d.consultand, d.proband, d.index, d.P], [['Père'], ['Mère'], [], ['Index'], ['Mère'], 1]);
+    assert.deepStrictEqual([d.carrier, d.consultand, d.proband, d.index, d.P], [['Père', 'Mère'], [], ['Index'], ['Mère'], 1]);
     const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#exportJson0')]);
     const saved = JSON.parse(require('fs').readFileSync(await dl.path(), 'utf8'));
     const by = n => saved.find(r => r.Name === n);
@@ -101,7 +92,12 @@ const row = (page, name) => page.evaluate(n => { tableTreeSync.toTable(); return
     await page.setInputFiles('#submitLoad', await dl.path());
     await page.waitForTimeout(800);
     const again = await drawn(page);
-    assert.deepStrictEqual([again.carrier, again.obligate, again.consultand, again.proband, again.index, again.P], [['Père'], ['Mère'], [], ['Index'], ['Mère'], 1]);
+    assert.deepStrictEqual([again.carrier, again.consultand, again.proband, again.index, again.P], [['Père', 'Mère'], [], ['Index'], ['Mère'], 1]);
+    assert.deepStrictEqual(await page.evaluate(() => hot.getSourceData().map(r => [r.Name, r.carrier === true, 'obligate' in r])), [['Index', false, false], ['Père', true, false], ['Mère', true, false]], 'opened: one kind of carrier in the table');
+    // the box unticked: no longer a carrier (the legend, over the mother here, out of the way)
+    await page.evaluate(() => gtView.setDrawing({ show_legend: false }));
+    await openPerson(page, 'Mère'); await tick(page, 'id_carrier'); await page.waitForTimeout(400);
+    assert.deepStrictEqual((await drawn(page)).carrier, ['Père']);
     assert.deepStrictEqual(errors, []);
     await ctx.close();
   });
@@ -111,7 +107,7 @@ const row = (page, name) => page.evaluate(n => { tableTreeSync.toTable(); return
     await openPerson(page, 'Father');
     assert.match(await page.textContent('#person_details'), /Consultand, index case and carrier/);
     assert.deepStrictEqual(await page.$$eval('#person_details input[name="consultand"], #person_details input[name="index_case"], #person_details input[name="carrier"], #person_details input[name="obligate"]',
-      bs => bs.map(b => b.closest('label').textContent.trim())), ['Consultand', 'Index case', 'Carrier', 'Obligate carrier']);
+      bs => bs.map(b => b.closest('label').textContent.trim())), ['Consultand', 'Index case', 'Carrier']);
     assert.deepStrictEqual(errors, []);
     await ctx.close();
   });
@@ -198,6 +194,34 @@ const row = (page, name) => page.evaluate(n => { tableTreeSync.toTable(); return
     await draw({ Index: { carrier: undefined, brca1_gene_test: { type: 'T', result: 'N' } }, 'Père': { brca2_gene_test: P } });
     assert.deepStrictEqual(await lines(), ['Père']);
     assert.ok((await legend()).includes('Test positif, pas de maladie : BRCA2'));
+    assert.deepStrictEqual(errors, []);
+    await ctx.close();
+  });
+
+  await test('8. a carrier: a hatched section for each gene, named in the legend (Bennett 2022); beside a disease; not a pattern of the diseases', async () => {
+    const { ctx, page, errors } = await openTool(browser, url);
+    const P = { type: 'T', result: 'P' };
+    const draw = change => page.evaluate(([change]) => {
+      const r = JSON.parse(JSON.stringify(hot.getSourceData()));
+      Object.keys(change).forEach(n => Object.assign(r.find(x => x.Name === n), change[n])); hot.loadData(r); tableTreeSync.toTree();
+    }, [change]).then(() => page.waitForTimeout(500));
+    const sections = (root = '#pedigree') => page.evaluate(root => { const out = {}; document.querySelectorAll(root + ' path.pienode').forEach(p => {
+      let g = p; while (!(g.__data__ && g.__data__.data && g.__data__.data.name)) g = g.parentNode; (out[g.__data__.data.display_name] = out[g.__data__.data.display_name] || []).push(p.style.fill.replace(/^url\("?#|"?\)$/g, '')); }); return out; }, root);
+    const legend = () => page.evaluate(() => [...document.querySelectorAll('#pedigree .gt-legend-mark')].map(m => [m.nextSibling.textContent, m.style.fill.replace(/^url\("?#|"?\)$/g, '')]));
+    await draw({ Index: { carrier: true, cftr_gene_test: P, hexa_gene_test: P }, 'Père': { carrier: true }, 'Mère': { carrier: true, atm_gene_test: P, Disease1: 'cancer_sein', Age1: '44' } });
+    const s = await sections(), l = await legend(), of = name => l.find(x => x[0] === name)[1];
+    assert.deepStrictEqual(l.map(x => x[0]).sort(), ['Conducteur/trice', 'Conducteur/trice : ATM', 'Conducteur/trice : CFTR', 'Conducteur/trice : HEXA']);
+    assert.strictEqual(new Set(l.map(x => x[1])).size, 4, 'one hatching for each');
+    assert.deepStrictEqual(s.Index, [of('Conducteur/trice : CFTR'), of('Conducteur/trice : HEXA')]);
+    assert.ok(s['Père'].length === 2 && s['Père'][1] === of('Conducteur/trice') && !/hatch/.test(s['Père'][0]), 'no gene entered: half of the symbol');
+    assert.ok(s['Mère'].length === 2 && s['Mère'][1] === of('Conducteur/trice : ATM') && !/hatch/.test(s['Mère'][0]), 'the disease, then the gene');
+    assert.strictEqual(await page.locator('#pedigree line.presymptomatic').count(), 0);
+    // the picture has the hatchings it uses
+    assert.deepStrictEqual(await page.evaluate(() => { const svg = gtExport.exportSvg(opts).get(0), ids = [...new Set(svg.outerHTML.match(/gt-hatch-[\w-]+/g))]; return ids.filter(id => !svg.querySelector('pattern[id="' + id + '"]')); }), []);
+    // a disease drawn with a pattern: the carriers have others
+    const like = await page.evaluate(() => { opts.use_patterns = true; ptree.rebuild(opts); return [...document.querySelectorAll('#pedigree .gt-legend-colour')].map(c => c.style.fill); });
+    assert.strictEqual(like.length, 1);
+    assert.strictEqual(new Set((await legend()).map(x => x[1])).size, 4);
     assert.deepStrictEqual(errors, []);
     await ctx.close();
   });
