@@ -70,6 +70,11 @@ const by = (list, field, value) => list.find(p => p[field] === value);
     assert.deepStrictEqual([P('Père').carrier, P('Père').copy_number], [true, 'het']);
     assert.deepStrictEqual(P('Père').brca2_gene_test, { type: 'T', result: 'P' });
     assert.strictEqual(P('Claire').gender_identity, 'NB');
+    // the sex assigned at birth, when the file gives it: GeneTree's sex
+    const trans = gt.fromDataset({ individuals: [{ name: 'a', sex: 'M', gender: 'TM', sex_assigned_at_birth: 'F', proband: true }] }, { lang: 'fr', term: 'SA' })[0];
+    assert.deepStrictEqual([trans.sex, trans.gender_identity], ['F', 'TM']);
+    const back = gt.toDataset([trans], {}).individuals[0];
+    assert.deepStrictEqual([back.sex, back.gender, back.sex_assigned_at_birth], ['F', 'TM', 'F']);
     assert.deepStrictEqual([P('Sœur').carrier, P('Sœur').obligate, P('Sœur').donor_type, P('Sœur').divorced], [true, undefined, 'egg', P('Conjoint').name]);
     assert.strictEqual(P('Grand-mère').ashkenazi, 1);
     assert.deepStrictEqual([P('Grand-père').status, P('Grand-père').age, P('Grand-père').cancer_prostate_diagnosis_age], [1, '70', '66']);

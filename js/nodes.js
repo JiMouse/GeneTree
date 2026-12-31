@@ -528,6 +528,8 @@
 		}
 		h += choice('copy_number', ['het', 'hom', 'compound_het'], 'nm-copy');
 		h += "<div class='nm-grid2'>" + choice('gender_identity', ['TM', 'TF', 'NB', 'GNC']) + choice('donor_type', ['egg', 'sperm', 'embryo', 'surrogate']) + "</div>";
+		// with a gender identity, the sex above is the one assigned at birth (CanRisk reads it); a trans man entered as a man: to be corrected
+		h += "<div class='nm-assigned' id='nm_assigned' role='status'></div>";
 
 		// the couples of the person: divorced or separated (Bennett: two strokes on the line of the
 		// couple), consanguineous (a double line). A couple related in the tree is consanguineous without the box.
@@ -838,6 +840,13 @@
 		var copyShown = function () { $('#node_properties .nm-copy').toggle($('#id_carrier').is(':checked') || !!$('#id_copy_number').val()); };
 		$('#id_carrier').on('change', copyShown);
 		copyShown();
+		// what the sex and the gender identity give on the drawing
+		var assignedShown = function () {
+			var me = {sex: $('#id_sex input:checked').val(), gender_identity: $('#id_gender_identity').val()}, clash = family.sexClash(me);
+			$('#nm_assigned').text(!me.gender_identity ? '' : clash ? lang['ed_assigned_clash_' + me.gender_identity] : lang.ed_assigned).toggleClass('nm-warn', clash).toggle(!!me.gender_identity);
+		};
+		$('#id_gender_identity, #id_sex input').on('change', assignedShown);
+		assignedShown();
 		// alive <-> deceased: the age of today is not the age at death (deathChanges, js/main.js). Before the change is saved
 		$('#id_status input').on('change', function () {
 			if (typeof deathChanges !== 'function') return;

@@ -226,6 +226,36 @@ const row = (page, name) => page.evaluate(n => { tableTreeSync.toTable(); return
     await ctx.close();
   });
 
+  await test('9. gender identity (Bennett 2022): the symbol follows it, the sex assigned at birth under it and in the legend; the words of the texts; CanRisk keeps the sex', async () => {
+    const { ctx, page, errors } = await openTool(browser, url);
+    await page.evaluate(() => {
+      const r = JSON.parse(JSON.stringify(hot.getSourceData())), c = (id, n, s, g) => Object.assign({}, r[0], { IndivID: id, Name: n, Sex: s, gender_identity: g, Age: '30', Yob: '1996' });
+      Object.assign(r[0], { gender_identity: 'TM', Age: '34', Yob: '1992', civil_name: 'DUPONT Paul' });
+      r.push(c('4', 'Trans woman', 'M', 'TF'), c('5', 'Non-binary', 'F', 'NB'), c('6', 'To correct', 'M', 'TM'), c('7', 'Cis', 'F'));
+      r.slice(3).forEach(x => { delete x.proband; }); hot.loadData(r); tableTreeSync.toTree();
+    });
+    await page.waitForTimeout(600);
+    const shown = await page.evaluate(() => { const out = {}; document.querySelectorAll('#pedigree .diagram > g').forEach(g => { const d = g.__data__; if (!d || !d.data || d.data.hidden) return;
+      const n = g.querySelector('path.node'), arc = /A/i.test(n.getAttribute('d')), turned = /rotate\(45\)/.test(n.getAttribute('transform') || '');
+      out[d.data.display_name] = [arc ? 'circle' : turned ? 'diamond' : 'square', [...g.querySelectorAll('text')].map(t => t.textContent).filter(t => /^A[MF]AB$/.test(t)).join()]; }); return out; });
+    assert.deepStrictEqual(shown, { Index: ['square', 'AFAB'], 'Père': ['square', ''], 'Mère': ['circle', ''], 'Trans woman': ['circle', 'AMAB'], 'Non-binary': ['diamond', 'AFAB'], 'To correct': ['square', ''], Cis: ['circle', ''] });
+    assert.ok(/AFAB.*Sexe féminin assigné à la naissance.*AMAB.*Sexe masculin/.test(await page.textContent('#pedigree g.gt-legend')));
+    const story = await page.textContent('#story');
+    assert.ok(/^\s*Monsieur DUPONT Paul/.test(story) && /Il ne présente pas/.test(story), story);
+    // the CanRisk file: the sex assigned at birth
+    const file = await page.evaluate(() => get_non_anon_pedigree(gtHistory.current(opts), []));
+    const head = file.split('\n').find(l => /^##\s*FamID/.test(l)).replace(/^##\s*/, '').split(/\s+/), lines = file.split('\n').filter(l => l && !/^#/.test(l)).map(l => l.split('\t'));
+    assert.strictEqual(lines.map(l => l[head.indexOf('Sex')]).join(''), 'FMFMFMF', file);
+    // a trans man entered as a man: said in the record, no longer once corrected
+    await openPerson(page, 'To correct');
+    assert.match(await page.getAttribute('#nm_assigned', 'class'), /nm-warn/);
+    assert.match(await page.textContent('#nm_assigned'), /mettez « Femme »/);
+    await page.click('#id_sex label:has(input[value="F"])'); await page.waitForTimeout(500);
+    assert.doesNotMatch(await page.getAttribute('#nm_assigned', 'class'), /nm-warn/);
+    assert.deepStrictEqual(errors, []);
+    await ctx.close();
+  });
+
   await browser.close();
   console.log(`\n${pass} passed, ${fail} failed`);
   process.exit(fail ? 1 : 0);

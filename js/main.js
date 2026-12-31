@@ -1647,12 +1647,17 @@ var storyEdited = false;  // the user has typed in the text: kept until the butt
 $(document).on('gtFamilyReplaced', function () { storyEdited = false; });
 // The people told by the clinical history: without an age or a year of birth that is not one ("née en 2030 (-4 ans)",
 // "72 ans ans"), which stay marked in the table; `months` for a child under two.
+// A trans man is "il", a trans woman "elle" (js/family.js); not a relative who is a parent in the tree, whose `sex` says which side
+// the others are on ("paternel", "maternel")
 function storyPeople(obj) {
+    var parents = {};
+    obj.forEach(function (p) { parents[p.father] = parents[p.mother] = true; });
     return obj.map(function (p) {
         let q = Object.assign({}, p), age = ageCell(q.age === undefined || q.age === null ? '' : String(q.age)), months;
         if (q.age !== undefined && q.age !== null) q.age = isBadAge(age) ? '' : age;
         if (q.yob !== undefined && q.yob !== null) q.yob = isBadBirthCell(q.yob) || String(q.yob) === '0' ? '' : q.yob;
         if ((months = ageInMonths(q)) !== null) q.months = months;
+        if (/^T[MF]$/.test(q.gender_identity || '') && (q.proband || !parents[q.name])) q.sex = family.saidSex(q);
         return q;
     });
 }

@@ -12,7 +12,7 @@
 // The fields GeneTree does not use are kept in the row, and written back.
 //
 // Written (toDataset): the fields of the first, with pedigree-mcp's names beside them where they differ
-// (gene_copy_number, art_type, gender, obligate_carrier, terminated_age, pregnancy_outcome,
+// (gene_copy_number, art_type, gender, sex_assigned_at_birth, terminated_age, pregnancy_outcome,
 // no_children_by_choice, {gene}_gene_test), so that the list of people is read by both.
 //
 //   gtGenoTree.isDataset(data)           an object (or list) in this format, not GeneTree's table nor its drawing's data
@@ -299,7 +299,10 @@
 			var copy = COPY[str(s.copy_number || s.gene_copy_number)];
 			if (copy) p.copy_number = copy;
 			var gender = str(s.gender_identity || s.gender);
-			if (/^(TM|TF|NB|GNC)$/.test(gender)) p.gender_identity = gender;
+			if (/^(TM|TF|NB|GNC)$/.test(gender)) {
+				p.gender_identity = gender;		// GeneTree's sex is then the one assigned at birth, when the file gives it
+				if (/^[MF]$/.test(str(s.sex_assigned_at_birth))) p.sex = s.sex_assigned_at_birth;
+			}
 			var donor = DONOR[str(s.donor_type || s.art_type)];
 			if (donor) p.donor_type = donor;
 			if (num(s.ashkenazi) === 1 || s.ashkenazi === true) p.ashkenazi = 1;
@@ -491,7 +494,7 @@
 			if (p.consultand) o.consultand = true;
 			if (p.carrier || p.obligate) o.carrier = true;
 			if (COPY_MCP[p.copy_number]) { o.copy_number = p.copy_number; o.gene_copy_number = COPY_MCP[p.copy_number]; }
-			if (/^(TM|TF|NB|GNC)$/.test(str(p.gender_identity))) { o.gender_identity = p.gender_identity; o.gender = p.gender_identity; }
+			if (/^(TM|TF|NB|GNC)$/.test(str(p.gender_identity))) { o.gender_identity = p.gender_identity; o.gender = p.gender_identity; if (/^[MF]$/.test(str(p.sex))) o.sex_assigned_at_birth = p.sex; }
 			if (DONOR_MCP[p.donor_type]) { o.donor_type = p.donor_type; o.art_type = DONOR_MCP[p.donor_type]; }
 			if (num(p.ashkenazi) === 1) o.ashkenazi = 1;
 			// gene tests: the list, and the "<gene>_gene_test" of pedigree-mcp kept beside it

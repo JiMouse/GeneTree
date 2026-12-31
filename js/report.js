@@ -96,17 +96,19 @@
     });
     return out;
   }
+  // a trans man is "son frère", but a parent keeps the word of the tree (js/family.js)
+  function wordSex(r) { return /parent|greatgrand/.test(r.kind) ? r.person.sex : family.saidSex(r.person); }
   function plural(word) {
     return word.split('-').map(function (w) { return /^(demi|arrière|half|great)$/.test(w) ? w : w === 'child' ? 'children' : /s$/.test(w) && fr() ? w : w === 'neveu' ? 'neveux' : w + 's'; }).join('-');
   }
   // the relatives in words, together when they are the same: "sa mère et deux de ses sœurs"
   function inWordsOf(carriers, relatives) {
-    var french = fr(), WORDS = french ? FR : EN, own = french ? null : { M: 'his', F: 'her' }[auto.sex] || 'their', groups = {};
-    var key = function (r) { return r.kind + r.side + r.person.sex; };
+    var french = fr(), WORDS = french ? FR : EN, own = french ? null : { M: 'his', F: 'her' }[auto.index ? family.saidSex(auto.index) : auto.sex] || 'their', groups = {};
+    var key = function (r) { return r.kind + r.side + wordSex(r); };
     carriers.forEach(function (r) { (groups[key(r)] = groups[key(r)] || []).push(r); });
     var said = Object.keys(groups).map(function (k) {
-      var g = groups[k], r = g[0], female = r.person.sex === 'F', all = relatives.filter(function (x) { return key(x) === k; }).length;
-      var word = WORDS[r.kind][{ M: 0, F: 1 }[r.person.sex] === undefined ? 2 : { M: 0, F: 1 }[r.person.sex]];
+      var g = groups[k], r = g[0], female = wordSex(r) === 'F', all = relatives.filter(function (x) { return key(x) === k; }).length;
+      var word = WORDS[r.kind][{ M: 0, F: 1 }[wordSex(r)] === undefined ? 2 : { M: 0, F: 1 }[wordSex(r)]];
       if (!word) return '';                                            // sex unknown and no word for it: to be typed
       if (french) {
         var side = r.side ? ' ' + (r.side === 'pat' ? 'paternel' : 'maternel') + (female ? 'le' : '') : '';
@@ -165,7 +167,7 @@
     if (!who) return '';
     if (/(?:^|_)(?:lien|parente|relationship)(?:_|$)/.test(key)) {     // what the person seen is to him or her: "nièce du cas index"
       var r = relativesOf(list, who).filter(function (x) { return x.person.name === auto.index.name; })[0];
-      var word = r && (fr() ? FR : EN)[r.kind][{ M: 0, F: 1 }[r.person.sex] === undefined ? 2 : { M: 0, F: 1 }[r.person.sex]];
+      var word = r && (fr() ? FR : EN)[r.kind][{ M: 0, F: 1 }[wordSex(r)] === undefined ? 2 : { M: 0, F: 1 }[wordSex(r)]];
       return word ? word + (fr() ? ' du cas index' : ' of the index case') : '';
     }
     return /^(?:nom|name|identite|nom_(?:et_)?prenom|nom_du|name_of|cas_index|index_case|propositus|proband)(?:_|$)/.test(key) && filled(who.civil_name) ? String(who.civil_name).trim() : '';
@@ -219,12 +221,12 @@
   // tag -> its value, '' when there is none; null: written as nothing ("né" for a man)
   var TAGS = {
     sexe: function (p) { return { M: fr() ? 'homme' : 'man', F: fr() ? 'femme' : 'woman' }[p.sex]; },
-    civilite: function (p) { if (storyMinor(p)) return fr() ? "L'enfant" : null; return { M: fr() ? 'Monsieur' : 'Mr', F: fr() ? 'Madame' : 'Ms' }[p.sex]; },
+    civilite: function (p) { if (storyMinor(p)) return fr() ? "L'enfant" : null; return { M: fr() ? 'Monsieur' : 'Mr', F: fr() ? 'Madame' : 'Ms' }[family.saidSex(p)]; },
     nom: function (p) { return civilNameParts(p).last; },
     prenom: function (p) { return civilNameParts(p).first; },
-    Il: function (p) { return { M: fr() ? 'Il' : 'He', F: fr() ? 'Elle' : 'She' }[p.sex]; },
-    il: function (p) { return { M: fr() ? 'il' : 'he', F: fr() ? 'elle' : 'she' }[p.sex]; },
-    e: function (p) { return { M: null, F: fr() ? 'e' : null }[p.sex]; },
+    Il: function (p) { return { M: fr() ? 'Il' : 'He', F: fr() ? 'Elle' : 'She' }[family.saidSex(p)]; },
+    il: function (p) { return { M: fr() ? 'il' : 'he', F: fr() ? 'elle' : 'she' }[family.saidSex(p)]; },
+    e: function (p) { return { M: null, F: fr() ? 'e' : null }[family.saidSex(p)]; },
     naissance: function (p) {                                          // "né{{e}} {{naissance}}": "née le 12/03/1980", "née en 1980"
       return filled(p.dbirth) ? (fr() ? 'le ' : 'on ') + p.dbirth : filled(p.yob) ? (fr() ? 'en ' : 'in ') + p.yob : '';
     },
@@ -306,7 +308,7 @@
   function fact(tag) {
     if (!tag.known || !auto.index) return '';
     if (tag.words) {
-      var w = tag.words[{ M: 0, F: 1 }[auto.index.sex] === undefined ? 2 : { M: 0, F: 1 }[auto.index.sex]];
+      var w = tag.words[{ M: 0, F: 1 }[family.saidSex(auto.index)] === undefined ? 2 : { M: 0, F: 1 }[family.saidSex(auto.index)]];
       return w === undefined || tag.words.length < 2 ? '' : w === '' ? null : w;
     }
     var v = TAGS[tag.key](auto.index);

@@ -693,7 +693,11 @@ var lang = {
     // gender identity, ART role, copy number: js/nodes.js, js/pedigree.js
     ed_copy_number:"Copy number", ed_gender_identity:"Gender identity", ed_donor_type:"ART / donor role",
     ed_none:"—", ed_het:"Heterozygous (Het)", ed_hom:"Homozygous (Hom)", ed_compound_het:"Compound heterozygous (CH)",
-    ed_TM:"Trans male (TM)", ed_TF:"Trans female (TF)", ed_NB:"Non-binary (NB)", ed_GNC:"Gender non-conforming (GNC)",
+    ed_TM:"Trans man", ed_TF:"Trans woman", ed_NB:"Non-binary", ed_GNC:"Gender non-conforming",
+    ed_assigned:"\"Sex\" is then the sex assigned at birth: CanRisk uses it, and it is written under the symbol (AFAB: female, AMAB: male). The symbol follows the gender identity.",
+    ed_assigned_clash_TM:"Trans man: choose \"Woman\" in \"Sex\", the sex assigned at birth. CanRisk uses it.",
+    ed_assigned_clash_TF:"Trans woman: choose \"Man\" in \"Sex\", the sex assigned at birth. CanRisk uses it.",
+    legend_AFAB:"Assigned female at birth", legend_AMAB:"Assigned male at birth",
     ed_egg:"Egg donor (E)", ed_sperm:"Sperm donor (S)", ed_embryo:"Embryo donor (Em)", ed_surrogate:"Surrogate / gestational carrier (GC)",
     ed_consultand:"Consultand",
     ed_index_case:"Index case",
