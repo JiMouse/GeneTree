@@ -221,6 +221,8 @@ Les attendus du corpus suivent ces règles.
 - **D94. Histoire personnelle, une ligne par date** (« 1997 (12 ans) … », « 2024 octobre (44 ans) : … », « 04/2025 : … »), sans point à la fin des lignes : chaque ligne a sa date, jamais celle de la ligne d'avant. Le mois est lu avant ou après l'année. Seulement sous « Histoire (antécédents) personnelle », jusqu'au premier apparenté. Un cancer daté de l'année en cours n'a jamais un âge supérieur à l'âge actuel. 30/12/2026, à confirmer.
 - **D95. « Suspicion de X », « X non confirmé(e), infirmé(e), écarté(e), suspecté(e) » chez le cas index** : signalé, non saisi, comme D31, pour toute maladie. D6 reste la règle pour un apparenté. 30/12/2026, à confirmer.
 - **D96. Récepteurs dans une ligne de l'histoire personnelle** (« 2025 (52 ans) : cancer du sein triple négatif ») : saisis si le cas index a un seul cancer du sein ; s'il en a plusieurs, non saisis. 30/12/2026, à confirmer.
+- **D97. « Cas index », « propositus » dit d'un apparenté** (« Sa sœur, cas index, a eu… », « Mère (cas index) : … », « Le cas index est sa tante », « chez le cas index, sa sœur ») : ce qui suit est à lui, et « le cas index » reste cette personne dans la suite du texte. Si la personne vue est nommée autrement (« Patiente de 40 ans », « Mme X ») et que le texte ne dit pas qui est le cas index : signalé, jamais donné à la personne vue. Sans rien de tel, le cas index reste la personne vue. 31/12/2026, correction demandée par l'utilisateur.
+- **D98. « Souhaite savoir s'il est porteur de… », « si elle a hérité de… »** : une question, pas un résultat ; rien n'est saisi. 31/12/2026, à confirmer.
 - **D5. Facteurs de risque** (« fumeur », « (tabac) ») : pas encore décidé ; aucun attendu ne les compte.
 
 ## 8. Passages
@@ -945,3 +947,17 @@ Cause des deux premiers : une ligne qui commence par un chiffre était collée �
 Non-régression : 8 477 textes (corpus et fixtures, entiers, par ligne, par phrase, et sans leurs points de fin de ligne, chaînes des tests) comparés à `0ede432` : 4 changent, relus un à un, tous en mieux.
 
 Reste : l'âge d'un signe HPO (« nystagmus à 6 ans ») n'est pas repris ; « (pas d'enfant) » d'une sœur non plus.
+
+### 31/12/2026 : le cas index est un apparenté (textes 381 à 385, D97 et D98)
+
+Cinq textes inventés (tests ciblés). Avant : 0 texte juste sur 5, détails 26/33, signalés 0/3, sans aucune alerte.
+
+| Gravité | Défaut | Signalé |
+|---|---|---|
+| Cancer donné à la mauvaise personne | « Sa sœur, cas index, a eu un cancer du sein à 38 ans », « Mère (cas index) : … » : donné à la personne vue | non |
+| Résultat génétique faux | « variation identifiée chez le cas index, sa tante » ; « souhaite savoir s'il est porteur de la variation MSH2 » : la personne vue notée porteuse | non |
+| Décès faux | « Le cas index a eu… Il est décédé à 44 ans. » | non |
+
+Non-régression : 3 983 lectures (corpus et fixtures, entiers, par ligne, par phrase, chaînes des tests) comparées à `676dbcd` : 13 changent, toutes dans les cinq nouveaux textes.
+
+Reste : après un apparenté non placé, « Sa cousine a eu un cancer du sein à 38 ans. Elle est décédée à 45 ans. » donne encore le décès à la personne vue (déjà le cas avant).

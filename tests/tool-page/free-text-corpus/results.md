@@ -1,6 +1,6 @@
 # Résultats du corpus texte libre
 
-`js/text-family.js` du 2026-12-30. 377/377 textes justes · personnes 2776/2776 (100 %) · détails 3687/3687 (100 %) · en trop 0 · signalés 111/111.
+`js/text-family.js` du 2026-12-31. 382/382 textes justes · personnes 2802/2802 (100 %) · détails 3721/3721 (100 %) · en trop 0 · signalés 114/114.
 
 | Texte | | Personnes | Détails | En trop | Signalés |
 |---|---|---|---|---|---|
@@ -320,6 +320,11 @@
 | 379-histoire-personnelle-datee | OK | 3/3 | 10/10 | 0 | 1/1 |
 | 38-pronoms-groupes | OK | 6/6 | 2/2 | 0 |  |
 | 380-deux-cancers-un-age | OK | 6/6 | 16/16 | 0 |  |
+| 381-test-cible-tante-cas-index | OK | 6/6 | 6/6 | 0 |  |
+| 382-soeur-cas-index-puis-reprise | OK | 4/4 | 7/7 | 0 |  |
+| 383-cas-index-non-nomme | OK | 4/4 | 6/6 | 0 | 3/3 |
+| 384-notes-mere-cas-index | OK | 6/6 | 9/9 | 0 |  |
+| 385-en-index-case-is-the-mother | OK | 6/6 | 6/6 | 0 |  |
 | 39-tableau-copie-dpi | OK | 6/6 | 3/3 | 0 |  |
 | 40-negation-incertitude | OK | 3/3 | 3/3 | 0 |  |
 | 41-recomposee-parents | OK | 3/3 | 1/1 | 0 |  |

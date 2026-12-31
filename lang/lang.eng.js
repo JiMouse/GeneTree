@@ -134,6 +134,7 @@ var lang = {
     ft_reason_whoseChild:"whose child: of the index case, or of the person the line is about?",
     ft_reason_childList:"not in the list of children, or which one?",
     ft_reason_generation:"born too early for this relationship: whose child?",
+    ft_reason_familyIndex:"index case: which relative? If this is the person seen, write \"the patient\"",
     ft_reason_sex:"sex to be given",
     ft_reason_sibship:"more brothers and sisters named than counted: is the index case one of them?",
     ft_reason_hpo:"HPO sign: whose, or present? To enter in the HPO phenotype window",

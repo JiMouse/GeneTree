@@ -1,0 +1,7 @@
+# D97, en notes : une ligne par personne, « (cas index) » après l'apparenté
+~Index: ROUX, 29 ans
+~Père: 60 ans
+~Mère: cancer sein (44 ans), BRCA1+, RO- RP- HER2-
++Frère: 27 ans
++Grand-Père mat
++Grand-Mère mat: cancer ovaire (63 ans), décédé(e) (63 ans)

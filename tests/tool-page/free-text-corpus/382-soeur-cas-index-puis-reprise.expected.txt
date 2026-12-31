@@ -1,0 +1,5 @@
+# D97 : « le cas index » reste la sœur dans la suite du texte
+~Index: 35 ans
++Sœur: cancer sein (33 ans), BRCA1+, Hélène
+~Mère: cancer ovaire (58 ans), décédé(e) (61 ans)
++Frère: 30 ans

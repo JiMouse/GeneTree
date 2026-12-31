@@ -17,7 +17,7 @@
     'use strict';
 
     // Shown beside the "beta" label in GeneTree: change it with the rules.
-    var UPDATED = '2026-12-30';
+    var UPDATED = '2026-12-31';
 
     // ------------------------------------------------------------------ text
 
@@ -1354,7 +1354,8 @@
         // the index case
         scan(NOT_IN_WORD + '(?:(?:le|la|du|de la|chez le|chez la|the)\\s+)?(patiente?|consultante?|probande?|propositus|proposita|cas index|index case|proband|index)\\b', function (m) {
             return { type: 'person', roles: ['index'], sexHint: ctx && ctx.english && !/^propos/.test(m[1]) ? '' : /e$|^proposita$/.test(m[1]) ? 'F' : (/^(patient|consultant|proband|propositus)$/.test(m[1]) ? 'M' : ''),
-                     strongSex: /^proposit(?:us|a)$/.test(m[1]) };     // "le propositus": a boy, "la proposita": a girl
+                     strongSex: /^proposit(?:us|a)$/.test(m[1]),        // "le propositus": a boy, "la proposita": a girl
+                     indexWord: !/^(?:patient|consultant)/.test(m[1]), familyWord: /^(?:cas index|index case)$/.test(m[1]) };
         });
         scan(NOT_IN_WORD + '(?:de |chez )?(?:(la|le) jeune|l enfant|la fillette|le garconnet)\\b(?!\\s+(?:soeur|frere|fille|fils|cousine?|niece|neveu|oncle|tante|femme|homme|mere|pere|couple))', function (m) {
             return { type: 'person', roles: ['index'], sexHint: m[1] === 'la' || /fillette/.test(m[0]) ? 'F' : m[1] === 'le' || /garconnet/.test(m[0]) ? 'M' : '' };
@@ -3175,6 +3176,8 @@
         // until "Histoire familiale :"
         var personal = false;
         // English notes: the sentences before the first relative ("Pt 48M. Just diagnosed with …") are about the index case
+        // "cas index", "propositus": the person seen, unless the text says it of a relative ("Sa sœur, cas index, …")
+        var familyIndex = null, indexIsSeen = false, seenNamed = false, unnamedIndex = false;
         var semiGroup = null, kinSeen = false, introduced = false, stillIndex = false, partnerAll = false;
         if (norm.extra && norm.extra.indexName && norm.extra.indexName.sex) civilSex = norm.extra.indexName.sex;
         else if (norm.extra && norm.extra.sexSaid) civilSex = norm.extra.sexSaid;
@@ -3293,6 +3296,54 @@
             return free.length >= n ? free.slice(0, n) : null;
         }
         function skip(t, reason) { if (t) unhandled.push({ text: t, reason: reason }); }
+        // Whose word is "cas index", "propositus", "index case"? Of the relative it is said of ("Sa sœur, cas index, a eu…", "Le cas
+        // index est sa tante"), here and in the rest of the text. "Patiente de 40 ans. … chez le cas index", who is not said to
+        // be the patient: a relative the text does not name, listed (D97). Otherwise the person seen.
+        function whoIsIndex(toks, sentence, base) {
+            var SAID = '(?:(?:qui |who |elle meme |lui meme )?(?:est|etait|etant|is|was|being)\\s+(?:(?:donc|aussi|egalement|also)\\s+)?(?:considere\\w* comme\\s+)?)?(?:(?:le|la|l|the|our)\\s+)?';
+            var AGED = '(?:\\(?\\s*(?:de\\s+|agee?\\s+de\\s+|aged\\s+)?\\d{1,3}\\s*(?:ans|a|yo|years?(?: old)?)?\\b\\s*\\)?|\\(?\\s*nee? (?:en|le) [\\d/ .-]+\\)?)?';
+            var AFTER = new RegExp('^\\s*[,:(-]?\\s*' + AGED + '\\s*[,:(-]?\\s*' + SAID + '$'), AGE_FIRST = /^\s*:?\s*\(?\s*\d{1,3}\s*(?:ans|a|yo|years?)\b/;
+            var BEFORE = /^\s*(?:,|:|\(|-)?\s*(?:(?:qui |who )?(?:est|etait|serait|is|was)\s+(?:donc\s+)?)?$/, LATE = /(?:^|[\s,;(])(?:c est|c etait|il s agit de|it is|this is)\s*$/, JOINED = /^\s*,?\s*(?:(?:et|and|ainsi que)\s*)?(?:(?:chez|sa|son|le|la|l|her|his|the)\s*)*$/;
+            var isSeen = function (t) { return !!t && t.type === 'person' && !!t.roles && t.roles[0] === 'index' && !t.indexWord; };
+            var kin = function (t) { return !!t && !isSeen(t) && !t.indexWord && (/^(?:person|absorb|named|pronoun)$/.test(t.type) || (t.type === 'group' && t.n === 1)); };
+            var between = function (x, y) {        // without the name: "Sa sœur Julie, cas index"
+                var g = sentence.slice(x.end, y.start), named = !norm.english && norm.src.slice(norm.map[base + x.end], norm.map[base + y.start]).match(/^\s*(?:(?:Mme|Mlle|M\.|Mr)\s+)?((?:[A-ZÀ-Þ][\wÀ-ÿ'-]*\s*){1,3})(?=[,:(]|est\b|$)/);
+                return named ? g.replace(new RegExp('^\\s*(?:(?:mme|mlle|m|mr)\\b\\.?\\s*)?(?:[\\w-]+\\s*){' + named[1].trim().split(/[\s'-]+/).length + '}'), '') : g;
+            };
+            var out = toks.slice();
+            toks.forEach(function (t, k) {
+                if (!t.indexWord) return;
+                var p = toks[k - 1], n = toks[k + 1], q = toks[k + 2], to = n ? sentence.slice(t.end, n.start) : '', rest = sentence.slice(t.end);
+                var gap = p ? between(p, t) : '', listed = n && JOINED.test(to) && /^\s*(?:,|et\b|and\b|ainsi\b)/.test(rest);
+                if (p && (isSeen(p) || kin(p)) && AFTER.test(gap) && !(listed && /^\s*,?\s*$/.test(gap.replace(/\b(?:le|la|l|the)\s*$/, ''))) && !(/\d/.test(gap) && AGE_FIRST.test(rest))) {
+                    if (isSeen(p)) { indexIsSeen = true; return; }
+                    familyIndex = p; out.splice(out.indexOf(t), 1);
+                    return;
+                }
+                if (n && isSeen(n) && BEFORE.test(to)) { indexIsSeen = true; return; }
+                if (/\b(?:comme|en tant que|as|as the|as an)\s*$/.test(sentence.slice(0, t.start))) { if (p && isSeen(p)) indexIsSeen = true; return; }
+                var others = q && JOINED.test(sentence.slice(n.end, q.start));
+                var aChild = n && n.type === 'group' && n.kind === 'child' && !/\b(?:sa|son|her|his)\s*$/.test(to);       // "Le proband est un garçon de 4 ans"
+                if (kin(n) && n.type !== 'pronoun' && !aChild && ((BEFORE.test(to) && !(/^\s*,?\s*$/.test(to) && others)) || (LATE.test(to) && !/\d\s*(?:enfants|children)/.test(to)))) {
+                    familyIndex = n; t.sexHint = ''; t.strongSex = false;
+                    // "Le cas index est sa mère, qui a eu…": her line; "Elle…" after it is the mother
+                    if (k === 0 && BEFORE.test(to) && !/[a-z]/.test(sentence.slice(0, t.start))) { out.splice(out.indexOf(t), 1); n.start = t.start; return; }
+                    // "identifiée chez le cas index, sa tante paternelle, …": one person; "Le cas index a eu …, c'est sa sœur": all of it hers
+                    if (/^(?:chez|in)\b/.test(sentence.slice(t.start, t.end)) || /\b(?:chez|in)\s*(?:the\s*)?$/.test(sentence.slice(0, t.start))) { n.start = t.start; out.splice(out.indexOf(t), 1); }
+                    else if (LATE.test(to)) t.sameAs = n;
+                    return;
+                }
+                if (familyIndex) {
+                    var who = (familyIndex.targets || [])[0];
+                    if (who && who.role === 'index') { familyIndex = null; indexIsSeen = true; return; }
+                    if (who) { t.type = 'back'; t.of = familyIndex; t.kids = {}; t.roles = null; } else { t.type = 'absorb'; t.roles = null; }
+                } else if (t.familyWord && !indexIsSeen && (seenNamed || toks.slice(0, k).some(isSeen))) {
+                    t.type = 'absorb'; t.roles = null; t.why = 'familyIndex'; unnamedIndex = true;
+                }
+            });
+            if (toks.some(isSeen)) seenNamed = true;
+            return out;
+        }
         // the father or mother of any relative: one each
         function parentOf(owner, sex) {
             for (var i = 0; i < persons.length; i++) if (persons[i].role === 'parentOf' && persons[i].ownerId === owner.id && persons[i].sex === sex) return persons[i];
@@ -3438,6 +3489,15 @@
                                             upper: function (i, before) { var p = norm.map[base + i]; return before ? new RegExp('[' + UP + "'’-]{2,}\\s*$").test(norm.src.slice(Math.max(0, p - 20), p)) : new RegExp('^\\s*[' + UP + '][' + UP + "'’-]").test(norm.src.slice(p, p + 5)); } });
             if (toks.droppedCivil.length && !civilOfIndex) civilOfIndex = { at: norm.map[base + toks.droppedCivil[0].start] };
             toks.forEach(function (t) { t.sentence = sentence; });
+            var unnamedBefore = unnamedIndex; unnamedIndex = false;
+            toks = whoIsIndex(toks, sentence, base);
+            // the index case of the family is not named: "Le cas index a deux sœurs", or "Elle est décédée à 45 ans." after it, neither of the patient
+            if (unnamedIndex ? toks[0].why && toks.length > 1 && /^\s*(?:a|avait|has|had|:)\s/.test(sentence.slice(toks[0].end))
+                : unnamedBefore && toks[0] && toks[0].type === 'pronoun' && !toks[0].plural && toks.length === 1 && !/\b(?:consult|vient|souhait|adress|demand|vue?\b|seeks?|wish|refer)/.test(sentence)) {
+                skip(originalOf(norm, base, base + sentence.length).trim(), 'familyIndex');
+                unnamedIndex = true; subject = null;
+                continue;
+            }
             // "… et la plus jeune": after "dont l'aînée", in the same sentence, or right after the group ("2 filles : la première a eu…, la seconde…")
             toks.forEach(function (t, k) {
                 if (!t.rank) return;
@@ -3529,6 +3589,12 @@
                 return c && [t.end + c[0], t.end + c[1]];
             };
             prevSubject = subject; subject = null;
+            // "La mère du cas index a eu…", the index case being a cousin, or somebody the text does not name (D97)
+            if (/\b(?:mere|pere|parents|freres?|soeurs?|fratrie|fils|filles?|enfants?|oncles?|tantes?|cousins?|cousines?|neveux?|nieces?|grands?[- ](?:mere|pere|parents))\s+(?:(?:maternel|paternel|germaine?|cadette?|ainee?)(?:le)?s?\s+)?(?:du|de la|d un|of the)\s+(?:cas index|index case|propositus|proposita|probande?)\b/.test(sentence)
+                && (familyIndex ? !(familyIndex.targets || []).some(function (p) { return /^(?:index|sibling)$/.test(p.role); }) : seenNamed && !indexIsSeen && !toks.some(function (x) { return x.type === 'person' && x.roles && x.roles[0] === 'index' && !x.indexWord; }))) {
+                skip(originalOf(norm, base, base + sentence.length).trim(), 'familyIndex');
+                continue;
+            }
             prevVerb = saidVerb; saidVerb = /\b(?:a|est|avait|etait|va|vit|presente)\b/.test(sentence);
             // D3: "les parents sont cousins germains (la mère du père et le père de la mère sont frère et sœur)":
             // consanguinity, listed for the user; the relatives it names are not added
@@ -3716,7 +3782,7 @@
                         t.targets = sMembers;
                     }
                 }
-                else if (t.type === 'absorb') { skip(raw(t), 'relative'); t.skipped = unhandled[unhandled.length - 1]; if (k === 0 && partnerTalk) partnerSkip = t.skipped; }
+                else if (t.type === 'absorb') { skip(raw(t), t.why || 'relative'); t.skipped = unhandled[unhandled.length - 1]; if (k === 0 && partnerTalk) partnerSkip = t.skipped; }
                 else if (t.type === 'person' && t.civil && prev && prev.type === 'person' && prev.targets.length === 1 && /^\s*,?\s*$/.test(gapBefore)) {
                     // "Son père, Monsieur DUPONT Jean, …": the father, not the index case
                     t.targets = prev.targets.slice();
@@ -4291,6 +4357,12 @@
             });
             // "K du pancréas chez son père à 52 ans et chez sa GMP à 81 ans, K gastrique chez 2 oncles à 48 et 55 ans":
             // before a relative named after "chez", the age right after the one before is still that one's
+            // "Le cas index a eu un cancer du sein à 38 ans, c'est sa sœur": the sister's
+            toks.forEach(function (t) {
+                if (!t.sameAs) return;
+                t.targets = (t.sameAs.targets || []).slice();
+                if (!t.targets.length) skip(originalOf(norm, base + t.start, base + t.sameAs.start).trim(), 'relative');
+            });
             var tails = toks.map(function (t, k) {
                 var next = toks[k + 1];
                 if (!(next && next.chez)) return [t.end, next ? next.start : sentence.length];
@@ -4428,6 +4500,8 @@
                 }
                 var unnamed = t.chez && !norm.english && !t.deathAt && !t.targets.some(function (p) { return p.role === 'index'; });
                 var a = attributes(new View(norm, ranges), !t.chez && tails[k] && (tails[k][0] === t.end || t.cutTail) && /^(?:person|group|named|subset)$/.test(t.type) && !(t.type === 'group' && t.targets.length === 1 && t.counted), unnamed ? leads[k][1] - leads[k][0] : 0, t.targets.length === 1 && t.targets[0].role === 'index');
+                // "souhaite savoir s'il est porteur de la variation MSH2", "whether she carries": a question, not a result (D98)
+                if ((a.genes.length || a.carrier) && /\b(?:s|si|whether|if)\s+(?:(?:la|le|the)\s+)?$/.test(sentence.slice(0, t.start)) && !/^\s*(?:a|avait|has|had) ete testee?\b/.test(sentence.slice(t.end))) { a.genes = a.genes.filter(function (g) { return !/\+$/.test(g); }); a.carrier = null; }
                 if (t.foundToo) a.diseases = a.diseases.filter(function (d) { return !/^(?:identifi|retrouv|trouv|mise? en|decouvert|detect|connu|decrit|present|absent|found|known)/.test(normalise(d.label).text); });
                 // no gene said: the variant of the text (carriersOf)
                 if (t.foundToo && !a.genes.length && !a.carrier && !/\b(?:non|not|pas|absente?)\b/.test(sentence.slice(leads[k][0], leads[k][1]))) a.carrier = { positive: true, text: norm.english ? 'carrier' : t.targets[0].sex === 'M' ? 'porteur' : 'porteuse' };
