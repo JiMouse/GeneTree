@@ -310,6 +310,7 @@ var lang = {
     adopted_in:'adopted',
     mztwin:"mztwin",
     dztwin:"dztwin",
+    utwin:"twin?",
     pregnancy:"pregnancy",
     no_children:"no children",
     no_children_name:"No children",
@@ -523,6 +524,7 @@ var lang = {
     halfUncleAuntMat:"Maternal half-uncle/aunt",
     ft_mztwin:"identical twin",
     ft_dztwin:"fraternal twin",
+    ft_utwin:"twin of unknown zygosity",
     ft_adopted:"adopted",
     father:"Father",
     mother:"Mother",
@@ -600,6 +602,9 @@ var lang = {
     nm_twin_dz_f:"DZ twin sister",
     nm_twin_mz_m:"MZ twin brother",
     nm_twin_mz_f:"MZ twin sister",
+    nm_twin_u_m:"Twin brother (?)",
+    nm_twin_u_f:"Twin sister (?)",
+    nm_twin_u_title:"Zygosity unknown: \"?\" on the pedigree",
     nm_fetus:"Add a pregnancy",
     nm_end:"End of the pregnancy",
     nm_end_boy:"Born (boy)",
@@ -713,7 +718,9 @@ var lang = {
     ed_twin_none:"No",
     ed_twin_mztwin:"Monozygotic",
     ed_twin_dztwin:"Dizygotic",
+    ed_twin_utwin:"Zygosity unknown",
     ed_twin_no_sex:"Monozygotic twins have the same sex.",
+    ed_twin_no_sexes:"Twins of different sexes are dizygotic.",
     ed_twin_no_yob:"Their years of birth differ: correct them first.",
     ed_twin_no_full:"Too many twins in the family.",
     ed_divorced:"Divorced / separated",
@@ -1193,7 +1200,7 @@ var dataset = [
 var switches_fr = ["Adopted (in)", "Adopted (out)", "Miscarriage", "Stillbirth", "Termination", "Ectopic", "Ongoing pregnancy", "Only child"];
 
 var optionList = function(){
-    return ['miscarriage', 'termination', 'stillbirth', 'ectopic', 'pregnancy','mztwin', 'dztwin', 'adopted', 'no children'];
+    return ['miscarriage', 'termination', 'stillbirth', 'ectopic', 'pregnancy','mztwin', 'dztwin', 'twin?', 'adopted', 'no children'];
 }
 
 var cols_header = ['Name', 'Id.', 'Father', 'Mother', 'Gender', 'Deceased', 'Age', 'Yob', 'Option', 'Disease1', 'Age1', 'Disease2', 'Age2', 'Disease3', 'Age3','Comment.'];

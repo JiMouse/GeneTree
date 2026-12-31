@@ -225,6 +225,7 @@ Les attendus du corpus suivent ces règles.
 - **D98. « Souhaite savoir s'il est porteur de… », « si elle a hérité de… »** : une question, pas un résultat ; rien n'est saisi. 31/12/2026, à confirmer.
 - **D99. « Elle », « il » juste après un apparenté sans place dans l'arbre** (cousin(e), nièce, grand-oncle, conjoint et sa famille : « Sa cousine a eu un cancer du sein à 38 ans. Elle est décédée à 45 ans. ») : signalé avec lui, jamais donné à la personne vue. Restent à la personne vue : « elle consulte », « elle souhaite », « elle a une sœur » ; et, après « Elle a une cousine… » ou à la ligne, tout sauf un décès. 31/12/2026, à confirmer.
 - **D100. « Vue pour des antécédents familiaux de cancer du sein », « seen for a family history of… »** : dit de la famille, jamais donné à la personne vue. Signalé, sauf si le même cancer est dit plus loin d'un apparenté, ou s'il est nié. « … chez sa mère à 50 ans » : à la mère, comme avant. « Antécédents personnels et familiaux de… » : aussi à la personne vue. 31/12/2026, à confirmer.
+- **D101. Jumeaux dont la zygotie n'est pas dite** (« un frère jumeau », « deux sœurs jumelles », « twin sons ») : « Jum? » (zygotie inconnue, « ? » sur l'arbre, Bennett 2022) et non plus « JumDZ » ; un garçon et une fille restent dizygotes. 31/12/2026, à confirmer.
 - **D5. Facteurs de risque** (« fumeur », « (tabac) ») : pas encore décidé ; aucun attendu ne les compte.
 
 ## 8. Passages

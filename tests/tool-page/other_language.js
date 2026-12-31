@@ -72,7 +72,7 @@ const EXPECTED = ['1:0:0', '2:0:0', '3:50:60'];
     await test('each word of the Option list is understood, in ' + lang, async () => {
       const { ctx, page } = await openTool(browser, url, lang);
       assert.deepStrictEqual(await page.evaluate(() => optionList().map(optionKind)),
-        ['miscarriage', 'termination', 'stillbirth', 'ectopic', 'pregnancy', 'mztwin', 'dztwin', 'adopted_in', 'no_children']);
+        ['miscarriage', 'termination', 'stillbirth', 'ectopic', 'pregnancy', 'mztwin', 'dztwin', 'utwin', 'adopted_in', 'no_children']);
       assert.deepStrictEqual(await page.evaluate(() => [optionKind('Adopted'), optionKind(''), optionKind(null), optionKind('autre')]), ['adopted_in', '', '', '']);
       await ctx.close();
     });

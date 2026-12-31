@@ -373,7 +373,7 @@ function isDiagnosisKey(k) {
 // language: an adoption or a miscarriage not recognized would be written in the exports as an ordinary relative.
 var OPTION_WORDS = {
     miscarriage: ['FCS', 'miscarriage'], termination: ['IMG', 'termination'], stillbirth: ['MFIU', 'stillbirth'],
-    ectopic: ['GEU', 'ectopic'], pregnancy: ['Grossesse', 'pregnancy'], mztwin: ['JumMZ', 'mztwin'], dztwin: ['JumDZ', 'dztwin'],
+    ectopic: ['GEU', 'ectopic'], pregnancy: ['Grossesse', 'pregnancy'], mztwin: ['JumMZ', 'mztwin'], dztwin: ['JumDZ', 'dztwin'], utwin: ['Jum?', 'twin?'],
     adopted_in: ['Adopté', 'adopted'], no_children: ['SansEnfant', 'no children']
 };
 function optionKind(value) {
@@ -398,7 +398,7 @@ function UpdateOptions(o,i) {
     else if ('Option' in o[i]) delete o[i][ "ongoing" ];        // a boy or a girl: a pregnancy only with that option, below
     if (!kind) return;
     delete o[i][ "Option" ];
-    if (kind === 'mztwin' || kind === 'dztwin') o[i][kind] = "1";
+    if (/^(mz|dz|u)twin$/.test(kind)) o[i][kind] = "1";
     else if (kind === 'pregnancy') {        // the sex of the fetus kept, when it is known
         if (!/^[MF]$/.test(o[i][ "sex" ] || '')) o[i][ "sex" ] = "U";
         o[i][ "ongoing" ] = true;
@@ -445,6 +445,7 @@ function FormatToTable(JSONData) {
             if(obj[i].hasOwnProperty('adopted_in')) opt =  lang.adopted_in;
             if(obj[i].hasOwnProperty('mztwin')) opt =  lang.mztwin;
             if(obj[i].hasOwnProperty('dztwin')) opt =  lang.dztwin;
+            if(obj[i].hasOwnProperty('utwin')) opt =  lang.utwin;
             if(isOngoingPregnancy(obj[i])) opt = lang.pregnancy;
             if(obj[i].stillbirth) opt = lang.stillbirth;
             if(obj[i].ectopic) opt = lang.ectopic;   // ectopic pregnancy (GEU)
@@ -470,7 +471,7 @@ function FormatToTable(JSONData) {
 
         //save all other fields in other object
         const toRemove = new Set(['famid','display_name','name','father','mother','sex', 'affected', 'status','yob','age'
-                                    ,'proband','top_level','noparents','miscarriage','termination','adopted_in','mztwin','dztwin','ectopic'
+                                    ,'proband','top_level','noparents','miscarriage','termination','adopted_in','mztwin','dztwin','utwin','ectopic'
                                     , 'Option', 'level', 'no_children', 'ongoing']);
         let otherKeys = keys.filter( x => !toRemove.has(x) && !isDiagnosisKey(x) );
         let otherObj = {};
@@ -1687,8 +1688,8 @@ function storyCancerUnsure(p) { return /(?:cancer|maladie) ?: ne sait pas|(?:can
 function storyChildrenUnsure(p) { return /enfants ?: sans réponse|children: not answered/i.test(p.comment || ''); }
 // "(mort subite)" in the comment of someone deceased: "ne présentait pas de pathologie notable" is not written before it
 function storySudden(p) { return p.hasOwnProperty('status') && /mort subite|sudden (?:cardiac |unexplained )?death/i.test(p.comment || ''); }
-// a twin of the person among the brothers and sisters: 'mztwin', 'dztwin' or ''
-function storyTwin(p, q) { return ['mztwin', 'dztwin'].filter(function (t) { return p[t] && String(p[t]) === String(q[t]); })[0] || ''; }
+// a twin of the person among the brothers and sisters: 'mztwin', 'dztwin', 'utwin' or ''
+function storyTwin(p, q) { return ['mztwin', 'dztwin', 'utwin'].filter(function (t) { return p[t] && String(p[t]) === String(q[t]); })[0] || ''; }
 // the ongoing pregnancies ("Grossesse" in the Option column), those kept by the test: [{term: '12', sex: 'F'}], from "12 SA" in the comment
 function storyOngoing(obj, test) {
     return obj.filter(function (p) { return p.ongoing === true && isStoryPregnancy(p) && !p.hasOwnProperty('noparents') && test(p); })
@@ -1902,7 +1903,7 @@ function storyMarks(p) {
     if (/^(sperm|egg|embryo|surrogate)$/.test(p.donor_type)) out.donor = p.donor_type;
     return out;
 }
-// Among brothers and sisters or children: the twin of another one of the list ('mztwin', 'dztwin'), told of both
+// Among brothers and sisters or children: the twin of another one of the list ('mztwin', 'dztwin', 'utwin'), told of both
 function storyTwinIn(obj, list, k) {
     return list.map(function (j) { return j === k ? '' : storyTwin(obj[k], obj[j]); }).filter(Boolean)[0] || '';
 }

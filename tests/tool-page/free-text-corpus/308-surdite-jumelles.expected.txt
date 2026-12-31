@@ -1,6 +1,6 @@
 ~Index: surdité congénitale bilatérale profonde, 4 mois
-+Sœur: surdité, 5 ans, jumeau/jumelle dizygote
-+Sœur: 5 ans, jumeau/jumelle dizygote
++Sœur: surdité, 5 ans, jumeau/jumelle de zygotie inconnue
++Sœur: 5 ans, jumeau/jumelle de zygotie inconnue
 ! cousins [relative]
 ! un grand-oncle maternel [relative]
 ! consanguinité également [relative]

@@ -1146,6 +1146,11 @@
 			var source = couple[f.partners[0].id + '|' + f.partners[1].id] || {x: f.midX, y: f.midY, data: {father: fa.data, mother: mo.data}};
 			var down = (f.straight ? '' : M(f.midX, at_ === null ? f.startY : at_) + 'V' + f.railY);
 			var twinDone = {};
+			// twins whose zygosity is not known: "?" between their two lines
+			(f.unknownTwins || []).forEach(function(q) {
+				ped.insert('text', 'g').datum({twins: q.ids}).attr('class', 'twin-unknown').attr('x', q.x).attr('y', q.y).attr('dy', '.35em').attr('text-anchor', 'middle')
+					.attr('font-family', opts.font_family).attr('font-size', 0.42*S + 'px').attr('font-weight', 700).attr('fill', ink).text('?');
+			});
 			f.kids.forEach(function(k) {
 				var t = byName[k.id], path, dashed = false;
 				if(!t) return;
@@ -1535,7 +1540,7 @@
 
 	// what the A4 settings depend on: the people, their links and what is written under them
 	function a4_signature(options) {
-		var keep = ['name', 'display_name', 'mother', 'father', 'sex', 'noparents', 'mztwin', 'dztwin',
+		var keep = ['name', 'display_name', 'mother', 'father', 'sex', 'noparents', 'mztwin', 'dztwin', 'utwin',
 					'age', 'yob', 'stillbirth', 'ectopic', 'comment', 'dbirth', 'civil_name', 'alleles'];
 		var rows = (options.dataset || []).map(function(p) {
 			var r = {};

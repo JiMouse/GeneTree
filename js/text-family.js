@@ -1153,14 +1153,14 @@
     }
 
     // ------------------------------------------------------------------ twins
-    // "vrais jumeaux", "jumeaux monozygotes" -> MZ; "faux jumeaux", "dizygotes", nothing said -> DZ
+    // "vrais jumeaux", "jumeaux monozygotes" -> MZ; "faux jumeaux", "dizygotes" -> DZ; nothing said -> "?"
     var ZYG = '(?:vraie?s?|fausse?s?|identical|fraternal|monozygotes?|homozygotes?|univitellin\\w*|identiques?|mz|dizygotes?|bivitellin\\w*|dz)';
     var TWIN_ZYG_BEFORE = '((?:vraie?s?|fausse?s?|identical|fraternal)\\s+)?';
     var TWIN_AFTER = new RegExp('^\\s+((?:vraie?s?|fausse?s?)\\s+)?(jumea(?:u|ux)|jumelles?|twins?)\\b(?:\\s+(' + ZYG + ')\\b)?');
     function zygosity(words) {
         if (/vrai|identi|monozyg|homozyg|univitell|monochori|\bmz\b/.test(words || '')) return 'MZ';
         if (/faux|fausse|fratern|dizyg|bivitell|\bdz\b/.test(words || '')) return 'DZ';
-        return '?';                                                   // not said: dizygotic in the table
+        return '?';                                                   // not said: "Jum?" in the table (dizygotic when they are of two sexes)
     }
 
     // ------------------------------------------------------------------ tokens
@@ -5515,7 +5515,7 @@
             r.Option = t('adopted_in', 'Adopté');
             note(r, t('ft_adopted', 'adopté(e)'), (p.attrs.src || {}).adopted);
         });
-        // twins: the Option column ("JumMZ" / "JumDZ"); identical twins have the same sex
+        // twins: the Option column ("JumMZ", "JumDZ", "Jum?" when the zygosity is not said); identical twins have the same sex
         var twinRows = {}, twinAt = {};
         parsed.persons.forEach(function (p) {
             var r = rowOf[p.id];
@@ -5527,14 +5527,15 @@
             var g = twinRows[k];
             if (g.rows.length < 2) return;
             var sexes = g.rows.map(function (r) { return r.Sex; }).filter(function (x) { return x === 'M' || x === 'F'; });
-            var zyg = (g.zyg === 'MZ' && sexes.every(function (x) { return x === sexes[0]; })) ? 'MZ' : 'DZ';   // "?" (not said): DZ
+            var zyg = sexes.every(function (x) { return x === sexes[0]; }) ? g.zyg : 'DZ';   // a boy and a girl: dizygotic, said or not
             if (g.zyg === 'MZ' && zyg !== 'MZ') g.rows.forEach(function (r) { if (r !== index) unhandled.push({ text: (r.Name || 'Id. ' + r.IndivID) + ' : ' + t('ft_mztwin', 'jumeau/jumelle monozygote'), reason: 'sex' }); });
             if (zyg === 'MZ' && sexes.length) g.rows.forEach(function (r) { if (r.Sex !== 'M' && r.Sex !== 'F') r.Sex = sexes[0]; });
-            var label = zyg === 'MZ' ? t('mztwin', 'JumMZ') : t('dztwin', 'JumDZ');
+            var label = zyg === 'MZ' ? t('mztwin', 'JumMZ') : zyg === 'DZ' ? t('dztwin', 'JumDZ') : t('utwin', 'Jum?'),
+                words = zyg === 'MZ' ? t('ft_mztwin', 'jumeau/jumelle monozygote') : zyg === 'DZ' ? t('ft_dztwin', 'jumeau/jumelle dizygote') : t('ft_utwin', 'jumeau/jumelle de zygotie inconnue');
             g.rows.forEach(function (r) {
                 if (r.Option) return;
                 r.Option = label;
-                note(r, String(t(zyg === 'MZ' ? 'ft_mztwin' : 'ft_dztwin', zyg === 'MZ' ? 'jumeau/jumelle monozygote' : 'jumeau/jumelle dizygote')), twinAt[r.IndivID]);
+                note(r, String(words), twinAt[r.IndivID]);
             });
         });
 

@@ -430,7 +430,7 @@
 		// diseases first, then the others of the legend
 		var exclude = ["children", "name", "parent_node", "top_level", "id", "noparents",
 			           "level", "age", "sex", "status", "display_name", "mother", "father",
-			           "yob", "mztwin", "dztwin", "famid", "civil_name", "last_name", "first_name", "dbirth", "comment", "death_cause"];
+			           "yob", "mztwin", "dztwin", "utwin", "famid", "civil_name", "last_name", "first_name", "dbirth", "comment", "death_cause"];
 		h += "<div class='nm-section' data-part='diseases'>" + esc(lang.ed_diseases) + "</div>";
 		// fields without a name: neither read by personForm.read nor saved by the change of a field (see below)
 		h += "<div class='nm-dx-add'>" +
@@ -554,10 +554,10 @@
 		if (sibs.length) {
 			h += "<div class='nm-section' data-part='twins'>" + esc(lang.ed_twins) + "</div>";
 			sibs.forEach(function (q) {
-				var now = ['mztwin', 'dztwin'].filter(function (k) { return family.twinOf(me, q, k); })[0] || '', who = q.display_name || q.name;
+				var now = family.TWINS.filter(function (k) { return family.twinOf(me, q, k); })[0] || '', who = q.display_name || q.name;
 				h += "<label class='nm-twin'><span>" + esc(who) + "</span><select class='nm-input nm-twin-type' data-sibling='" + esc(q.name) + "'" +
 				     " aria-label='" + esc(lang.ed_twins + ' : ' + who) + "'>";
-				['', 'mztwin', 'dztwin'].forEach(function (k) {
+				[''].concat(family.TWINS).forEach(function (k) {
 					h += "<option value='" + k + "'" + (k === now ? " selected" : "") + ">" + esc(lang['ed_twin_' + (k || 'none')]) + "</option>";
 				});
 				h += "</select></label>";

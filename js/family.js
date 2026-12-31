@@ -93,12 +93,14 @@
 	}
 	// what twins share, from p to his/her twins: the sex of identical twins, the year of birth, the age while alive
 	// (the ids of twins are those of a sibship: the table writes 1 for all of them, js/main.js)
+	var TWINS = ['mztwin', 'dztwin', 'utwin'];		// identical, fraternal, zygosity unknown ("?" on the drawing, Bennett 2022)
+	function twinKind(p) { return TWINS.filter(function (k) { return p && p[k]; })[0] || null; }
 	function twinOf(p, q, type) {
 		var same = function (k) { return (p.noparents ? '' : p[k] || '') === (q.noparents ? '' : q[k] || ''); };
 		return q !== p && q.name !== p.name && !!q[type] && q[type] == p[type] && same('father') && same('mother');
 	}
 	function syncTwins(ds, p) {
-		var type = p.mztwin ? 'mztwin' : (p.dztwin ? 'dztwin' : null);
+		var type = twinKind(p);
 		if (!type) return;
 		ds.forEach(function (q) {
 			if (!twinOf(p, q, type)) return;
@@ -108,18 +110,18 @@
 		});
 	}
 	function alive(p) { return p.status == 0 || !p.status; }
-	// two brothers or sisters already in the family made twins ('mztwin', 'dztwin'), or no longer (null). Nothing known
-	// is overwritten: why it cannot be done is returned ('sex': identical twins of two sexes; 'yob': two years of birth)
+	// two brothers or sisters already in the family made twins ('mztwin', 'dztwin', 'utwin'), or no longer (null). Nothing known
+	// is overwritten: why it cannot be done is returned ('sex': identical twins of two sexes; 'sexes': zygosity unknown, of two sexes, so dizygotic; 'yob': two years of birth)
 	function linkTwins(ds, p, q, type) {
 		if (!type) {
-			delete q.mztwin; delete q.dztwin;
+			TWINS.forEach(function (k) { delete q[k]; });
 			checkTwins(ds);
 			return null;
 		}
 		if (type === 'mztwin' && p.sex !== q.sex) return 'sex';
+		if (type === 'utwin' && /^[MF]$/.test(p.sex) && /^[MF]$/.test(q.sex) && p.sex !== q.sex) return 'sexes';
 		if (p.yob && q.yob && String(p.yob) !== String(q.yob)) return 'yob';
-		var other = type === 'mztwin' ? 'dztwin' : 'mztwin';
-		delete p[other]; delete q[other];
+		TWINS.forEach(function (k) { if (k !== type) { delete p[k]; delete q[k]; } });
 		if (!p[type] && q[type]) p[type] = q[type];
 		if (!p.yob && q.yob) p.yob = q.yob;
 		if (!p.age && q.age && alive(p) && alive(q)) p.age = q.age;
@@ -195,7 +197,7 @@
 
 	// a twin alone (the other deleted): no longer a twin
 	function checkTwins(ds) {
-		['mztwin', 'dztwin'].forEach(function (type) {
+		TWINS.forEach(function (type) {
 			ds.forEach(function (p) {
 				if (p[type] && !ds.some(function (q) { return twinOf(p, q, type); })) delete p[type];
 			});
@@ -209,7 +211,7 @@
 		return p;
 	}
 
-	// a brother or sister, next to the person (lhs: on the left); a twin with twin 'mztwin' or 'dztwin'
+	// a brother or sister, next to the person (lhs: on the left); a twin with twin 'mztwin', 'dztwin' or 'utwin'
 	function addSibling(ds, name, sex, lhs, twin) {
 		var p = get(ds, name), pr = realParents(ds, p);
 		var s = {name: makeId(ds), sex: sex};
@@ -222,7 +224,7 @@
 		return s;
 	}
 
-	// n children (a twin: 'mztwin' or 'dztwin'), with the partner named (several unions), else the partner of the first
+	// n children (a twin: 'mztwin', 'dztwin' or 'utwin'), with the partner named (several unions), else the partner of the first
 	// children, else a new partner. The couple is no longer one with no children (its "SansEnfant" row goes)
 	function addChild(ds, name, sex, n, twin, withPartner) {
 		var p = get(ds, name), kids = childrenOf(ds, name), partner, at;
@@ -425,7 +427,7 @@
 		get: get, idx: idx, makeId: makeId, realParents: realParents, childrenOf: childrenOf, partnersOf: partnersOf,
 		siblingsOf: siblingsOf, ancestors: ancestors, consanguineous: consanguineous, indexLine: indexLine,
 		addSibling: addSibling, addChild: addChild, addParents: addParents, addPartner: addPartner, noChildren: noChildren,
-		deletePlan: deletePlan, remove: remove, checkTwins: checkTwins, makeTwins: makeTwins, syncTwins: syncTwins,
+		deletePlan: deletePlan, remove: remove, TWINS: TWINS, twinKind: twinKind, checkTwins: checkTwins, makeTwins: makeTwins, syncTwins: syncTwins,
 		linkTwins: linkTwins, twinOf: twinOf, isPregnancy: isPregnancy, isOngoing: isOngoing, relation: relation,
 		shownSex: shownSex, saidSex: saidSex, assignedAtBirth: assignedAtBirth, sexClash: sexClash, artLetter: artLetter, sameSex: sameSex,
 		isProband: isProband, probandIndex: probandIndex

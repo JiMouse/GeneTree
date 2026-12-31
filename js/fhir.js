@@ -402,7 +402,7 @@
 				if (kin !== 'KIN:048') a.row.consanguineous = b.id;
 				if (kin !== 'KIN:030') a.row.divorced = b.id;
 			}
-			else if (/^KIN:0(?:09|10|11)$/.test(kin)) [a, b].forEach(function (p) { p.row.Option = p.row.Option || (kin === 'KIN:010' ? 'JumMZ' : 'JumDZ'); });
+			else if (/^KIN:0(?:09|10|11)$/.test(kin)) [a, b].forEach(function (p) { p.row.Option = p.row.Option || {'KIN:010': 'JumMZ', 'KIN:011': 'JumDZ'}[kin] || 'Jum?'; });
 		});
 		patients.forEach(function (p) {
 			if (p.father) { p.row.FathID = p.father.id; if (p.father.row.Sex === 'U') p.father.row.Sex = 'M'; }
