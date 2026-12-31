@@ -5110,7 +5110,7 @@
         function existing(test, sex) {
             for (var i = 0; i < obj.length; i++) {
                 var r = obj[i];
-                if (/^(sans ?enfant|no ?children)$/i.test(String(r.Option || '').trim())) continue;   // a couple with no children: not a person
+                if (/^(sans ?enfant|no ?children|infertilit(?:é|e|y))$/i.test(String(r.Option || '').trim())) continue;   // a couple with no children: not a person
                 if (!created[r.IndivID] && !used[r.IndivID] && (sex === 'U' || r.Sex === sex) && test(r)) return r;
             }
             return null;

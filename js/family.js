@@ -262,6 +262,12 @@
 		return {name: makeId(ds), sex: 'U', no_children: true, mother: A.sex === 'F' ? a : b, father: A.sex === 'F' ? b : a};
 	}
 
+	// the row of a couple with no children: null when they have some, or are not a couple
+	function noChildrenOf(ds, a, b) {
+		var kids = ds.filter(function (c) { return !c.hidden && !c.noparents && (c.father === a && c.mother === b || c.father === b && c.mother === a); });
+		return kids.length && kids.every(function (c) { return c.no_children; }) ? kids[0] : null;
+	}
+
 	// (the people added come after the person, as in the table: the index case stays on its first row)
 	// a father and a mother for someone who has none (or only those of a partner)
 	function addParents(ds, name) {
@@ -426,7 +432,7 @@
 		mergePlan: mergePlan, merge: merge,
 		get: get, idx: idx, makeId: makeId, realParents: realParents, childrenOf: childrenOf, partnersOf: partnersOf,
 		siblingsOf: siblingsOf, ancestors: ancestors, consanguineous: consanguineous, indexLine: indexLine,
-		addSibling: addSibling, addChild: addChild, addParents: addParents, addPartner: addPartner, noChildren: noChildren,
+		addSibling: addSibling, addChild: addChild, addParents: addParents, addPartner: addPartner, noChildren: noChildren, noChildrenOf: noChildrenOf,
 		deletePlan: deletePlan, remove: remove, TWINS: TWINS, twinKind: twinKind, checkTwins: checkTwins, makeTwins: makeTwins, syncTwins: syncTwins,
 		linkTwins: linkTwins, twinOf: twinOf, isPregnancy: isPregnancy, isOngoing: isOngoing, relation: relation,
 		shownSex: shownSex, saidSex: saidSex, assignedAtBirth: assignedAtBirth, sexClash: sexClash, artLetter: artLetter, sameSex: sameSex,

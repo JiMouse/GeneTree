@@ -278,7 +278,7 @@ function getPatho(obj, i, text_neg, text_pos, keys) {
       if (marksText(obj[i])) result.index += ' ' + dico.pronom[sex] + marksText(obj[i]) + '.';
   
       //enfant & conjoint
-      let text_child_neg = storyChild(obj[i]) || storyChildrenUnsure(obj[i]) ? '' : " " + dico.pronom[sex] + ' ' + dico.presenter[status] + " no children.";
+      let text_child_neg = storyChild(obj[i]) || storyChildrenUnsure(obj[i]) ? '' : " " + dico.pronom[sex] + ' ' + dico.presenter[status] + " no children" + (obj[i].infertile === undefined ? '' : ' (' + infertileText(obj[i]) + ')') + '.';
       result.child = spaced(getChildList(obj,i,text_child_neg), fetusText(obj, undefined, obj[i].name));
   
       //fratrie
@@ -406,8 +406,10 @@ function getPatho(obj, i, text_neg, text_pos, keys) {
     return out;
   }
   function marksText(p) { let list = marksList(p); return list.length ? (p.hasOwnProperty('status') ? ' was ' : ' is ') + andList(list) : ''; }
+  function infertileText(p) { return 'infertility of the couple' + (p.infertile ? ': ' + p.infertile : ''); }
   function marksInline(p, twin) {
     let list = marksList(p).map(function (w) { return w.replace(/^(?:an?|the) /, ''); });
+    if (p.infertile !== undefined) list.push(infertileText(p));
     if (twin) list.push(({mztwin: 'monozygotic ', dztwin: 'dizygotic '}[twin] || '') + 'twin');
     return list.length ? ' (' + list.join(', ') + ')' : '';
   }

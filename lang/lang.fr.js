@@ -315,6 +315,8 @@ var lang = {
     pregnancy:"Grossesse",
     no_children:"SansEnfant",
     no_children_name:"Sans enfant",
+    infertility:"Infertilité",
+    infertility_name:"Infertilité",
     Acknowledgment: "Outil initié au sein du service de génétique clinique du CHRU de Nancy.",
     contact:" Me contacter",
     pos:"Positif",
@@ -719,6 +721,8 @@ var lang = {
     ed_carrier:"Conducteur/trice",
     ed_carrier_hint:"A la variation d'une maladie récessive ou liée à l'X. Une partie du symbole est hachurée.",
     ed_couples:"Couple",
+    ed_infertility:"Infertilité",
+    ed_nochild_why:"Sans enfant : raison, si connue",
     ed_twins:"Jumeaux",
     ed_twin_none:"Non",
     ed_twin_mztwin:"Monozygotes",
@@ -1203,7 +1207,7 @@ var dataset = [
 var switches_fr = ["Adopté (dans)", "Adopté (hors)", "Fausse-couche", "Mort-né", "IMG", "GEU", "Grossesse en cours", "Enfant unique"];
 
 var optionList = function(){
-    return ['FCS', 'IMG', 'MFIU', 'GEU', 'Grossesse','JumMZ', 'JumDZ', 'Jum?', 'Adopté', 'SansEnfant'];
+    return ['FCS', 'IMG', 'MFIU', 'GEU', 'Grossesse','JumMZ', 'JumDZ', 'Jum?', 'Adopté', 'SansEnfant', 'Infertilité'];
 }
 
 var cols_header = ['Nom', 'Id.', 'Père', 'Mère', 'Sexe', 'Décès', 'Âge', 'Ddn', 'Option', 'Maladie1', 'Âge1', 'Maladie2', 'Âge2', 'Maladie3', 'Âge3','Comment.'];

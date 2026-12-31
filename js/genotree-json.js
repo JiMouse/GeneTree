@@ -343,18 +343,20 @@
 			var others = order.filter(function (o) { return o !== s && group(o) === g; });
 			if (others.length) byId[id][twins[id]] = '1';
 		});
-		// no children by choice (pedigree-mcp): GeneTree's "SansEnfant" row under the couple, when it has no child
+		// no children by choice, infertility (pedigree-mcp): GeneTree's "SansEnfant" or "Infertilité" row under the couple, when it has no child
 		order.forEach(function (s) {
-			if (!s.no_children_by_choice) return;
+			if (!s.no_children_by_choice && s.infertility !== true || s.no_children) return;
 			var id = idOf[str(s.name)], ps = partners[id] || [];
 			var spouse = ps[0] || null;
 			if (!spouse) {	// no child at all: the partner is the one who has the same mark, if there is one
-				var other = order.filter(function (o) { return o !== s && o.no_children_by_choice && o.sex !== s.sex; })[0];
+				var other = order.filter(function (o) { return o !== s && (o.no_children_by_choice || o.infertility === true) && !o.no_children && o.sex !== s.sex; })[0];
 				spouse = other ? idOf[str(other.name)] : null;
 			}
 			if (!spouse || out.some(function (c) { return (c.father === id || c.mother === id) && (c.father === spouse || c.mother === spouse); })) return;
 			var me = byId[id], fa = me.sex === 'M' ? id : spouse, mo = me.sex === 'M' ? spouse : id;
-			out.push({famid: famid, name: String(out.length + 1), display_name: '', sex: 'U', father: fa, mother: mo, no_children: true});
+			var none = {famid: famid, name: String(out.length + 1), display_name: '', sex: 'U', father: fa, mother: mo, no_children: true};
+			if (s.infertility === true) none.infertility = true;
+			out.push(none);
 		});
 		// the partners again, with the couples of the "SansEnfant" rows
 		out.forEach(function (c) {
@@ -446,9 +448,11 @@
 			if (p.no_children) {
 				o.display_name = ''; o.sex = 'U'; o.top_level = false; o.proband = false; o.status = 0;
 				o.conditions = []; o.no_children = true;
+				if (p.infertility) o.infertility = true;		// GeneTree's own, as the reason
+				if (p.comment) o.comment = str(p.comment);
 				if (father) o.father = father;
 				if (mother) o.mother = mother;
-				[father, mother].forEach(function (x) { if (x && byName[x]) byName[x].__nochild = true; });
+				[father, mother].forEach(function (x) { if (x && byName[x]) byName[x][p.infertility ? '__infertile' : '__nochild'] = true; });
 				return o;
 			}
 			o.display_name = (p.display_name !== undefined && p.display_name !== null) ? str(p.display_name) : id;
@@ -550,7 +554,10 @@
 			if (m) { m.pregnant = true; if (f.pregnancy_weeks) m.pregnancy_weeks = f.pregnancy_weeks; }
 		});
 		// no children: pedigree-mcp's mark on both partners
-		rows.forEach(function (p, i) { if (p.__nochild) { individuals[i].no_children_by_choice = true; delete p.__nochild; } });
+		rows.forEach(function (p, i) {
+			if (p.__nochild) { individuals[i].no_children_by_choice = true; delete p.__nochild; }
+			if (p.__infertile) { individuals[i].infertility = true; delete p.__infertile; }
+		});
 		var out = {familyId: famid, individuals: individuals};
 		if (Object.keys(positions).length) out._positions = positions;
 		return out;

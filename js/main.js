@@ -130,8 +130,11 @@ function FormatToDrawing(JSONData, UpdateLevel=true) {
 function isNoChildrenOption(value) {
     var v = String(value == null ? '' : value).trim().toLowerCase();
     return v !== '' && (v === 'sansenfant' || v === 'sans enfant' || v === 'no children' || v === 'nochildren'
-        || (typeof lang !== 'undefined' && lang.no_children && v === String(lang.no_children).toLowerCase()));
+        || (typeof lang !== 'undefined' && lang.no_children && v === String(lang.no_children).toLowerCase())
+        || isInfertilityOption(v));
 }
+// "Infertilité": the same row, for a couple with no children because of an infertility (Bennett 2022, figure 3: two bars)
+function isInfertilityOption(value) { return /^(infertilité|infertilite|infertility)$/i.test(String(value == null ? '' : value).trim()); }
 
 // someone among his or her own ancestors (a wrong Id. in the columns Père / Mère): told by name, not drawn
 function checkLoop(obj) {
@@ -374,9 +377,10 @@ function isDiagnosisKey(k) {
 var OPTION_WORDS = {
     miscarriage: ['FCS', 'miscarriage'], termination: ['IMG', 'termination'], stillbirth: ['MFIU', 'stillbirth'],
     ectopic: ['GEU', 'ectopic'], pregnancy: ['Grossesse', 'pregnancy'], mztwin: ['JumMZ', 'mztwin'], dztwin: ['JumDZ', 'dztwin'], utwin: ['Jum?', 'twin?'],
-    adopted_in: ['Adopté', 'adopted'], no_children: ['SansEnfant', 'no children']
+    adopted_in: ['Adopté', 'adopted'], no_children: ['SansEnfant', 'no children'], infertility: ['Infertilité', 'infertility']
 };
 function optionKind(value) {
+    if (isInfertilityOption(value)) return 'infertility';
     if (isNoChildrenOption(value)) return 'no_children';
     var v = String(value == null ? '' : value).trim().toLowerCase();
     if (v === '') return '';
@@ -387,6 +391,7 @@ function optionKind(value) {
 
 function UpdateOptions(o,i) {
     if (isNoChildrenOption(o[i][ "Option" ])) {   // a couple with no children: no symbol, a bar under the couple
+        if (isInfertilityOption(o[i][ "Option" ])) o[i][ "infertility" ] = true;
         o[i][ "no_children" ] = true;
         o[i][ "sex" ] = "U";
         delete o[i][ "Option" ];
@@ -449,7 +454,7 @@ function FormatToTable(JSONData) {
             if(isOngoingPregnancy(obj[i])) opt = lang.pregnancy;
             if(obj[i].stillbirth) opt = lang.stillbirth;
             if(obj[i].ectopic) opt = lang.ectopic;   // ectopic pregnancy (GEU)
-            if(obj[i].no_children) opt = lang.no_children;
+            if(obj[i].no_children) opt = obj[i].infertility ? lang.infertility : lang.no_children;
             return opt;
         }
 
@@ -472,7 +477,7 @@ function FormatToTable(JSONData) {
         //save all other fields in other object
         const toRemove = new Set(['famid','display_name','name','father','mother','sex', 'affected', 'status','yob','age'
                                     ,'proband','top_level','noparents','miscarriage','termination','adopted_in','mztwin','dztwin','utwin','ectopic'
-                                    , 'Option', 'level', 'no_children', 'ongoing']);
+                                    , 'Option', 'level', 'no_children', 'ongoing'].concat(obj[i].no_children ? ['infertility'] : []));
         let otherKeys = keys.filter( x => !toRemove.has(x) && !isDiagnosisKey(x) );
         let otherObj = {};
         // more diseases than the table's columns: the others stay in the drawing's form
@@ -1731,8 +1736,12 @@ function storyFamily(dataset, F) {
     note(index.name, 'index');
     (parents || []).forEach(function (n, i) { note(n, ['father', 'mother'][i]); });
     (parents || []).forEach(function (n, i) { (F.realParents(dataset, F.get(dataset, n)) || []).forEach(function (g, j) { note(g, [['gpp', 'gmp'], ['gpm', 'gmm']][i][j]); }); });
+    // a couple with no children because of an infertility: the reason ('' unknown), on each of the two
+    var infertile = {};
+    dataset.forEach(function (p) { if (p.no_children && p.infertility) [p.father, p.mother].forEach(function (n) { infertile[n] = String(p.comment == null ? '' : p.comment).trim(); }); });
     rest = rest.map(function (p) {
         if (direct[p.name]) p = Object.assign({}, p, {direct: direct[p.name]});
+        if (infertile[p.name] !== undefined) p = Object.assign({}, p, {infertile: infertile[p.name]});
         return p.name === index.name ? Object.assign({}, p, {partners: partners, related: related}) : p;
     });
     partners.forEach(function (n) { if (!F.get(rest, n)) rest.push(Object.assign({}, F.get(dataset, n), {noparents: true})); });

@@ -49,7 +49,7 @@
 
 	function str(v) { return v === undefined || v === null ? '' : String(v); }
 	function zero(id) { return str(id) === '' || str(id) === '0'; }
-	function isNoChildren(r) { return /^(sansenfant|sans enfant|no ?children)$/i.test(str(r.Option).trim()); }
+	function isNoChildren(r) { return /^(sansenfant|sans enfant|no ?children|infertilit(?:é|e|y))$/i.test(str(r.Option).trim()); }
 
 	// ---------- relationships to the index case ----------
 

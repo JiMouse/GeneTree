@@ -1165,7 +1165,14 @@
 					if(family.sameSex(opts.dataset, f.partners[0].id, f.partners[1].id)) return;		// (the row only ties them)
 					// no children: a short line from the couple, a bar as wide as a symbol
 					var nc = f.noChild;
-					path = M(f.midX, f.startY) + 'V' + nc.y1 + 'H' + nc.x + 'V' + nc.ybar + segPath(seg['ncbar-' + k.id]);
+					path = M(f.midX, f.startY) + 'V' + nc.y1 + 'H' + nc.x + 'V' + nc.ybar + segPath(seg['ncbar-' + k.id]) + (seg['ncbar2-' + k.id] ? segPath(seg['ncbar2-' + k.id]) : '');
+					// the reason, under the bar (vasectomy, azoospermia): the comment of the row, hidden with the comments
+					var why = opts.show_comments !== false && t.data.comment ? comment_lines(String(t.data.comment), 16, 3) : [], size = parseFloat(opts.font_size) || 0.75;
+					if(why.length) {
+						var label = ped.insert('text', 'g').datum({reason_of: k.id}).attr('class', 'nochild-reason').attr('text-anchor', 'middle').attr('font-family', opts.font_family)
+							.attr('font-size', opts.font_size).attr('font-weight', opts.font_weight);
+						why.forEach(function(l, i) { label.append('tspan').attr('x', nc.x).attr('y', nc.bottom).attr('dy', (1.2 + 1.1*i) + 'em').text(l); });
+					}
 				} else {
 					var c = seg[k.id];
 					if(!c) return;

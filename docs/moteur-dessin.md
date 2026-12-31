@@ -40,7 +40,7 @@ La règle est celle du tableau (`js/hotTable.js`) : le cas index et ses ascendan
 | Deux rails à la même hauteur qui se chevauchent | seules les familles qui se chevauchent sont décalées |
 | Enfant unique presque sous le couple | trait droit, sans décrochement |
 | Jumeaux | V partant du rail ; barre des jumeaux monozygotes aux 2/3 du V |
-| Couple sans enfant (« SansEnfant ») | trait court sous le couple, barre de la largeur d'un symbole |
+| Couple sans enfant (« SansEnfant ») | trait court sous le couple, barre de la largeur d'un symbole ; deux barres pour une infertilité (`infertility`), la raison dessous (`comment`) |
 
 ## Tests
 
