@@ -26,12 +26,27 @@ async function openTool(browser, url, lang = 'fr') {
   page.on('dialog', d => { if (d.type() !== 'beforeunload') alerts.push(d.message()); d.accept(); });
   await page.goto(url, { waitUntil: 'networkidle' });
   await page.waitForTimeout(1200);
+  await settled(page);
   await page.evaluate(() => {
     const orig = window.FormatToDrawing;
     window.__ped = [];
     window.FormatToDrawing = function (obj, ...rest) { const r = orig.call(this, obj, ...rest); window.__ped.push(JSON.parse(JSON.stringify(r))); return r; };
   });
   return { ctx, page, errors, alerts };
+}
+
+// The drawing and the page stay where they are for 400 ms (10 s at most). The first page of a browser just started, WebKit above all,
+// is still being laid out after the wait above: a click made then is lost, as below.
+async function settled(page) {
+  await page.evaluate(() => new Promise((done) => {
+    const where = () => [...document.querySelectorAll('#pedigree, #pedigree .diagram > g')].map(e => { const r = e.getBoundingClientRect(); return [r.x, r.y, r.width].map(Math.round).join(); }).join(';') + document.body.scrollHeight;
+    let last = where(), since = performance.now(), start = since;
+    const look = setInterval(() => {
+      const now = where(), t = performance.now();
+      if (now !== last) { last = now; since = t; }
+      if (t - since >= 400 || t - start > 10000) { clearInterval(look); done(); }
+    }, 50);
+  }));
 }
 
 // A family changed, or a box of the report typed in: the clinical history (250 ms later), then the sections Prescription and
