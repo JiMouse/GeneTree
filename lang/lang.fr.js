@@ -688,6 +688,7 @@ var lang = {
     ed_marks:"Consultant, cas index et conducteur",
     ed_letters_own:"Documents et exports à son nom.", ed_letters_of:"Documents et exports au nom de {name}.", ed_letters_take:"Les passer à son nom",
     legend_index_case:"Cas index (propositus)",
+    legend_carrier:"{carrier} : {gene}",
     legend_presymptomatic:"Test positif, pas de maladie : {genes}",
     // the two parts of the detailed form, buttons at the top of the editor: js/nodes.js
     ed_more:"Données médicales", ed_tab_canrisk:"Oncogénétique",
@@ -703,9 +704,7 @@ var lang = {
     ed_index_case_hint:"Premier atteint de la famille venu consulter (propositus). Flèche avec un P sur l'arbre.",
     // "conducteur", never "porteur"
     ed_carrier:"Conducteur/trice",
-    ed_carrier_hint:"A la variation sans être malade (maladie récessive ou liée à l'X). Un point dans le symbole.",
-    ed_obligate:"Conducteur/trice obligatoire",
-    ed_obligate_hint:"A forcément la variation, d'après l'arbre. Un anneau dans le symbole.",
+    ed_carrier_hint:"A la variation d'une maladie récessive ou liée à l'X. Une partie du symbole est hachurée.",
     ed_couples:"Couple",
     ed_twins:"Jumeaux",
     ed_twin_none:"Non",

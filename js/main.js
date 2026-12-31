@@ -68,6 +68,15 @@ function JSONToPEDConvertor(JSONData, toKeep) {
     }   
 }
 
+// "Conducteur/trice obligatoire" of the families saved before 2027: a carrier (Bennett 2022 has one kind). -> the row
+function oneKindOfCarrier(row) {
+    if (row && 'obligate' in row) {
+        if (row.obligate === true || row.obligate === 'true' || row.obligate == 1) row.carrier = true;
+        delete row.obligate;
+    }
+    return row;
+}
+
 function FormatToDrawing(JSONData, UpdateLevel=true) {
     var obj = typeof JSONData != 'object' ? JSON.parse(JSONData) : JSONData
 
@@ -78,6 +87,7 @@ function FormatToDrawing(JSONData, UpdateLevel=true) {
     for (var i = 0; i < obj.length; i++) {
         UpdateKeys(obj, i, old_key, new_key);
         UpdateFields(obj, i);
+        oneKindOfCarrier(obj[i]);
         // the numbers of the people as text, whatever the file or the patient's questionnaire gave: compared with ===
         // from here on (8 is not '8': the children of a person numbered 8 had no line to their parents)
         ['name', 'father', 'mother'].forEach(function (k) { if (typeof obj[i][k] === 'number') obj[i][k] = String(obj[i][k]); });
@@ -1486,7 +1496,7 @@ function rowsInPageLanguage(rows) {
     var to = window.GT_LANG === 'eng' ? 'eng' : 'fr';
     return familyInLanguage(rows, [], to === 'eng' ? 'fr' : 'eng', to, {}).rows.map(function (r) {
         ['Disease1', 'Disease2', 'Disease3'].forEach(function (c) { if (r[c]) r[c] = diseaseCell(r[c]); });
-        return r;
+        return oneKindOfCarrier(r);
     });
 }
 function coloursInPageLanguage(colours) {
@@ -1858,14 +1868,14 @@ function isStoryPregnancy(p) {
     return p.sex == 'U' && !isStoryLoss(p) && !storyDiseases(p).some(function (k) { return STORY_CANCER.test(k); });
 }
 
-// What the boxes of the person's sheet say (js/nodes.js), told in the clinical history: {adopted: 'in' / 'out', carrier:
-// 'carrier' / 'obligate', copy: 'het' / 'hom' / 'compound_het', donor: 'sperm' / 'egg' / 'embryo' / 'surrogate'}. A carrier
+// What the boxes of the person's sheet say (js/nodes.js), told in the clinical history: {adopted: 'in' / 'out', carrier: true,
+// copy: 'het' / 'hom' / 'compound_het', donor: 'sperm' / 'egg' / 'embryo' / 'surrogate'}. A carrier
 // whose comment says it already ("conductrice DMD", "porteuse F508del") is not told twice.
 function storyMarks(p) {
     var out = {}, on = function (v) { return v === true || v === 1 || v === '1' || v === 'true'; };
     if (on(p.adopted_in)) out.adopted = 'in'; else if (on(p.adopted_out)) out.adopted = 'out';
     if (!/(^|[^a-zà-ÿ])(porteur|porteuse|conducteur|conductrice|carrier)/i.test(String(p.comment == null ? '' : p.comment).replace(/(?:non|not? an?|pas)[ -]+(?:porteu(?:r|se)|conduct(?:eur|rice)|carrier)/gi, ''))) {
-        if (on(p.obligate)) out.carrier = 'obligate'; else if (on(p.carrier)) out.carrier = 'carrier';
+        if (on(p.carrier) || on(p.obligate)) out.carrier = true;
         if (out.carrier && /^(het|hom|compound_het)$/.test(p.copy_number)) out.copy = p.copy_number;
     }
     if (/^(sperm|egg|embryo|surrogate)$/.test(p.donor_type)) out.donor = p.donor_type;

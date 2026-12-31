@@ -106,9 +106,9 @@ unit('clinical history: carriers, adoption, gamete donors, from the boxes of the
   Object.assign(ds[0], { carrier: true, copy_number: 'het' }); Object.assign(ds[1], { donor_type: 'sperm' }); Object.assign(ds[2], { carrier: true, comment: 'conductrice DMD' }); Object.assign(ds[4], { obligate: true });
   const f = story(fr, ds), e = story(eng, ds);
   expect(/ Elle est conductrice, à l'état hétérozygote\.$/.test(f[0]) && /un frère \(2 ans, adopté\), un frère \(confié à l'adoption\)/.test(f[1]), f.join('\n'));
-  expect(f.some(l => /^Son père .* Il est donneur de sperme\./.test(l)) && f.includes('Sa grand-mère paternelle est conductrice obligatoire.'), f.join('\n'));
+  expect(f.some(l => /^Son père .* Il est donneur de sperme\./.test(l)) && f.includes('Sa grand-mère paternelle est conductrice.'), f.join('\n'));
   expect(!/Elle est conductrice/.test(f.find(l => /^Sa mère/.test(l))), 'a carrier told twice: ' + f.join('\n'));
-  expect(/ She is a carrier \(heterozygous\)\.$/.test(e[0]) && e.some(l => /He is the sperm donor\./.test(l)) && e.includes('Her paternal grandmother is an obligate carrier.'), e.join('\n'));
+  expect(/ She is a carrier \(heterozygous\)\.$/.test(e[0]) && e.some(l => /He is the sperm donor\./.test(l)) && e.includes('Her paternal grandmother is a carrier.'), e.join('\n'));
 });
 unit('clinical history: two brothers married to two sisters: their child told once; double first cousins; twins of the family', () => {
   const ds = [P(1, 'M', 2, 3, { proband: true }), P(2, 'M', 4, 5), P(3, 'F', 6, 7), P(4, 'M', 10, 11), P(5, 'F', 12, 13), P(6, 'M', 10, 11), P(7, 'F', 12, 13), P(10, 'M'), P(11, 'F'), P(12, 'M'), P(13, 'F'),

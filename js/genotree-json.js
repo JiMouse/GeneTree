@@ -295,8 +295,7 @@
 			else if (adoption === 'in' || adoption === 'foster' || s.adopted_in) p.adopted_in = true;
 			if (adoption === 'foster') p.adoption_type = 'foster';
 			if (s.consultand) p.consultand = true;
-			if (s.obligate || s.obligate_carrier) p.obligate = true;
-			else if (s.carrier) p.carrier = true;
+			if (s.carrier || s.obligate || s.obligate_carrier) p.carrier = true;		// Bennett has one kind of carrier
 			var copy = COPY[str(s.copy_number || s.gene_copy_number)];
 			if (copy) p.copy_number = copy;
 			var gender = str(s.gender_identity || s.gender);
@@ -490,8 +489,7 @@
 			if (p.adopted_out) o.adoption_type = 'out';
 			else if (p.adopted_in) o.adoption_type = p.adoption_type === 'foster' ? 'foster' : 'in';
 			if (p.consultand) o.consultand = true;
-			if (p.obligate) { o.obligate = true; o.obligate_carrier = true; }
-			else if (p.carrier) o.carrier = true;
+			if (p.carrier || p.obligate) o.carrier = true;
 			if (COPY_MCP[p.copy_number]) { o.copy_number = p.copy_number; o.gene_copy_number = COPY_MCP[p.copy_number]; }
 			if (/^(TM|TF|NB|GNC)$/.test(str(p.gender_identity))) { o.gender_identity = p.gender_identity; o.gender = p.gender_identity; }
 			if (DONOR_MCP[p.donor_type]) { o.donor_type = p.donor_type; o.art_type = DONOR_MCP[p.donor_type]; }

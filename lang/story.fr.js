@@ -139,7 +139,7 @@ function marksList(p) {
       copy = {het: ", à l'état hétérozygote", hom: ", à l'état homozygote", compound_het: ", à l'état hétérozygote composite"}[m.copy] || '',
       donor = {M: 'donneur', F: 'donneuse', U: 'donneur(se)'}[p.sex];
   if (m.adopted) out.push(m.adopted == 'in' ? 'adopté' + e : 'confié' + e + " à l'adoption");
-  if (m.carrier) out.push({M: 'conducteur', F: 'conductrice', U: 'conducteur ou conductrice'}[p.sex] + (m.carrier == 'obligate' ? ' obligatoire' : '') + copy);
+  if (m.carrier) out.push({M: 'conducteur', F: 'conductrice', U: 'conducteur ou conductrice'}[p.sex] + copy);
   if (m.donor) out.push(m.donor == 'surrogate' ? 'gestatrice (gestation pour autrui)' : donor + {sperm: ' de sperme', egg: " d'ovocytes", embryo: " d'embryon"}[m.donor]);
   return out;
 }

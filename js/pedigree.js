@@ -308,7 +308,7 @@
 	// A variant that causes disease found in someone who has no disease nor sign written (Bennett 2022, figure 2: asymptomatic or
 	// presymptomatic carrier): the genes, ['BRCA1']. A carrier of a recessive condition is ticked as such, and has another mark
 	ptree.presymptomatic = function(opts, p) {
-		if(!p || p.hidden || p.no_children || p.exclude || p.affected || p.carrier || p.obligate || p.miscarriage || p.termination || p.stillbirth || p.ectopic) return [];
+		if(!p || p.hidden || p.no_children || p.exclude || p.affected || p.carrier || p.miscarriage || p.termination || p.stillbirth || p.ectopic) return [];
 		if(Object.keys(p).some(function(k) { return /_diagnosis_age$/.test(k); }) || (opts.diseases || []).some(function(dis) { return has_disease(dis.type, p); })) return [];
 		var ph = p.phenotype || {};
 		if((ph.hpo || []).some(function(h) { return h.status === 'present'; }) || (ph.diseases || []).some(function(d) { return d.status === 'confirmed' || d.status === 'suspected'; })) return [];
@@ -463,14 +463,21 @@
 			.attr('transform', function(d) { return turn_of(d.data); })
 			.attr('d', symbol(S*S));
 		var arc = d3.arc().innerRadius(0).outerRadius(S), pie = d3.pie().sort(null).value(function() { return 1; });
+		var hatch = draw_hatches(opts, d3.select(node.node() && node.node().parentNode));
 		people.each(function(d, i) {
 			var p = d.data, ill = opts.diseases.filter(function(dis) { return has_disease(dis.type, p); });
-			var slices = pie(ill.length ? ill : [null]);
+			// a carrier (Bennett 2022): one section for each variant carried, hatched, beside those of the diseases; with nothing
+			// else, on the left half
+			var carried = ptree.carried(p).map(function(gene) { return {gene: gene}; });
+			var slices = pie(ill.length || carried.length > 1 ? ill.concat(carried) : [null].concat(carried));
 			d3.select(this).append('g').selectAll('path').data(slices).enter().append('path')
 				.attr('clip-path', 'url(#' + clip + i + ')')
 				.attr('class', 'pienode')
 				.attr('d', arc)
+				.classed('carrier', function(sl) { return !!sl.data && 'gene' in sl.data; })
+				.style('stroke', function() { return carried.length && slices.length > 1 && slices[0].data ? '#334155' : null; })
 				.style('fill', function(sl) {
+					if(sl.data && 'gene' in sl.data) return hatch[sl.data.gene];
 					if(p.exclude) return 'lightgrey';
 					if(!sl.data) return p.affected ? 'darkgrey' : opts.node_background;
 					return fill_of((opts._fills || {})[sl.data.type] || sl.data.colour);
@@ -492,10 +499,11 @@
 				family.isPregnancy(opts.dataset, p) && !family.childrenOf(opts.dataset, p.name).length;
 		}).append('text').attr('class', 'pregnancy-mark')
 			.attr('text-anchor', 'middle')
-			.attr('y', function(d) { return (d.data.carrier || d.data.obligate ? -0.22 : 0.14)*S; })		// above the mark of a carrier
+			.attr('y', 0.14*S)
 			.attr('font-family', opts.font_family)
-			.style('font-size', function(d) { return (d.data.carrier || d.data.obligate ? 0.28 : 0.4)*S + 'px'; })
+			.style('font-size', 0.4*S + 'px')
 			.style('font-weight', 600).style('fill', '#1f2937').style('pointer-events', 'none')
+			.style('stroke', '#fff').style('stroke-width', 3).style('paint-order', 'stroke')		// read over the hatching of a carrier
 			.text('P');
 
 		// adopted (in or out): brackets on both sides of the symbol (Bennett; the line to the parents who adopted is dashed)
@@ -514,12 +522,6 @@
 			.attr('d', 'M' + 0.56*S + ',' + 0.36*S + 'H' + 0.92*S + 'M' + 0.81*S + ',' + 0.27*S + 'L' + 0.92*S + ',' + 0.36*S + 'L' + 0.81*S + ',' + 0.45*S)
 			.style('stroke', function(d) { return outline(d.data); })
 			.style('stroke-width', '.12em').style('fill', 'none');
-
-		// carriers: a dot in the middle (Bennett 2008, figure 4); an obligate carrier, a ring (as in GenoTree, not in Bennett)
-		people.filter(function(d) { return d.data.carrier && !d.data.obligate; }).append('circle')
-			.attr('class', 'carrier').attr('r', S/5.5).style('fill', '#1f2937');
-		people.filter(function(d) { return d.data.obligate; }).append('circle')
-			.attr('class', 'obligate').attr('r', S/4).style('fill', 'none').style('stroke', '#1f2937').style('stroke-width', 2);
 
 		// the copy number above the symbol (Het, Hom, CH), the gender identity at its top left
 		// (TM, TF, NB, GNC), the ART role at its top right (E, S, Em, GC)
@@ -840,8 +842,62 @@
 			var n = names[String(dis.type).toLowerCase()] || String(dis.type).replace(/_/g, ' ');
 			return {type: dis.type, label: n.charAt(0).toUpperCase() + n.slice(1), fill: fill_of(fills[dis.type])};
 		}).concat((opts.dataset || []).some(function(p) { return p.index_case && !p.hidden; }) ? [{type: 'index_case', label: (typeof lang !== 'undefined' && lang && lang.legend_index_case) || 'Cas index', letter: 'P'}] : [])
+			.concat(carried_genes(opts).map(function(gene, i, all) {
+				var La = (typeof lang !== 'undefined' && lang) || {}, name = La.ed_carrier || 'Conducteur/trice';
+				return {type: 'carrier', mark: 'hatch', gene: gene, fill: 'url(#' + hatch_ids(opts, all)[gene] + ')', label: gene ? (La.legend_carrier || '{carrier} : {gene}').replace('{carrier}', name).replace('{gene}', function() { return gene; }) : name};
+			}))
 			.concat(presymptomatic_entry(opts));
 	};
+	// The genes whose variant a carrier has: the positive tests; [''] when the gene is not entered; [] for someone else
+	ptree.carried = function(p) {
+		if(!p || !p.carrier || p.hidden || p.no_children) return [];
+		var genes = gtTests.list(p).filter(function(x) { return x.result === 'P'; }).map(function(x) { return x.gene; });
+		return genes.length ? genes : [''];
+	};
+	function carried_genes(opts) {
+		var out = [];
+		(opts.dataset || []).forEach(function(p) { ptree.carried(p).forEach(function(g) { if(out.indexOf(g) < 0) out.push(g); }); });
+		return out;
+	}
+	// One hatching for each gene, drawn in the family itself (the picture and the print keep it). `like`: the pattern of a disease
+	// ("Motifs") it could be taken for, then not used while another one is free. No vertical lines: that is a positive test, no disease
+	var HATCHES = [
+		{like: 'lightstripe', turn: 45, lines: [2.5]},
+		{like: 'horizontal-stripe-2', turn: 0, lines: [2.5]},
+		{like: 'diagonal-stripe-1', turn: -45, lines: [2.5]},
+		{like: 'crosshatch', turn: 45, lines: [3], step: 6, cross: true},
+		{like: 'horizontal-stripe-2', turn: 0, lines: [1.5, 3.5], step: 9},
+		{like: 'diagonal-stripe-1', turn: -45, lines: [1.5, 3.5], step: 9}
+	];
+	function hatch_ids(opts, genes) {
+		var used = [], fills = ptree.fills(opts), ids = {}, prefix = 'gt-hatch-' + (opts.targetDiv || 'svg').replace(/[^\w-]/g, '-') + '-';
+		Object.keys(fills).forEach(function(type) {
+			if((opts.dataset || []).some(function(p) { return !p.no_children && has_disease(type, p); })) used.push(String(fill_of(fills[type])).replace(/^url\(#|\)$/g, ''));
+		});
+		var free = HATCHES.map(function(h, i) { return i; }), clear = free.filter(function(i) { return used.indexOf(HATCHES[i].like) < 0; });
+		var order = clear.concat(free.filter(function(i) { return clear.indexOf(i) < 0; }));
+		genes.forEach(function(g, n) { ids[g] = prefix + order[n % order.length]; });
+		return ids;
+	}
+	// -> {gene: 'url(#…)'}
+	function draw_hatches(opts, parent) {
+		var genes = carried_genes(opts), ids = hatch_ids(opts, genes), out = {}, done = {};
+		if(!genes.length) return out;
+		var defs = parent.insert('svg:defs', ':first-child');
+		genes.forEach(function(g) {
+			var id = ids[g], h = HATCHES[+id.replace(/^.*-/, '')], step = h.step || 5;
+			out[g] = 'url(#' + id + ')';
+			if(done[id]) return;
+			done[id] = true;
+			var pat = defs.append('svg:pattern').attr('id', id).attr('width', step).attr('height', step).attr('patternUnits', 'userSpaceOnUse').attr('patternTransform', 'rotate(' + h.turn + ')');
+			pat.append('rect').attr('width', step).attr('height', step).style('fill', '#fff');
+			h.lines.forEach(function(y) {
+				pat.append('line').attr('x2', step).attr('y1', y).attr('y2', y).style('stroke', '#1f2937').style('stroke-width', 1.2);
+				if(h.cross) pat.append('line').attr('y2', step).attr('x1', y).attr('x2', y).style('stroke', '#1f2937').style('stroke-width', 1.2);
+			});
+		});
+		return out;
+	}
 	// the vertical line in the legend, with the genes it stands for (Bennett: "document condition(s) in legend")
 	function presymptomatic_entry(opts) {
 		var genes = [];
@@ -866,6 +922,8 @@
 		entries.forEach(function(e, i) {
 			var y = 24 + i*line;
 			if(e.letter) g.append('text').attr('class', 'gt-legend-letter').attr('x', 8 + wide/2).attr('y', y + 12).attr('text-anchor', 'middle').attr('font-family', font_family).attr('font-size', '12px').attr('font-weight', 700).text(e.letter);
+			else if(e.mark === 'hatch') g.append('rect').attr('class', 'gt-legend-mark').attr('data-type', e.type).attr('data-gene', e.gene).attr('x', 8).attr('y', y + 2).attr('width', wide).attr('height', wide > 12 ? 15 : 12).attr('rx', 2)
+				.style('fill', e.fill).style('stroke', '#555').style('stroke-width', 0.7);
 			else if(e.mark) {
 				var m = g.append('g').attr('class', 'gt-legend-mark').attr('data-type', e.type).attr('transform', 'translate(' + (8 + wide/2) + ',' + (y + 8) + ')');
 				m.append('circle').attr('r', 6).style('fill', '#fff').style('stroke', '#555');

@@ -383,11 +383,11 @@ function getPatho(obj, i, text_neg, text_pos, keys) {
   var DIRECT = {index: 'the consultand', father: 'father of the consultand', mother: 'mother of the consultand', gpp: 'paternal grandfather of the consultand', gmp: 'paternal grandmother of the consultand',
     gpm: 'maternal grandfather of the consultand', gmm: 'maternal grandmother of the consultand'};
 
-  // What the boxes of the sheet say, as in French: "adopted", "an obligate carrier", "the sperm donor"
+  // What the boxes of the sheet say, as in French: "adopted", "a carrier", "the sperm donor"
   function marksList(p) {
     let m = storyMarks(p), out = [];
     if (m.adopted) out.push(m.adopted == 'in' ? 'adopted' : 'placed for adoption');
-    if (m.carrier) out.push((m.carrier == 'obligate' ? 'an obligate carrier' : 'a carrier') + ({het: ' (heterozygous)', hom: ' (homozygous)', compound_het: ' (compound heterozygous)'}[m.copy] || ''));
+    if (m.carrier) out.push('a carrier' + ({het: ' (heterozygous)', hom: ' (homozygous)', compound_het: ' (compound heterozygous)'}[m.copy] || ''));
     if (m.donor) out.push({sperm: 'the sperm donor', egg: 'the egg donor', embryo: 'the embryo donor', surrogate: 'the gestational carrier'}[m.donor]);
     return out;
   }
