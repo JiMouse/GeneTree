@@ -1,0 +1,95 @@
+// Symbols and lines of Bennett 2022 (figures 1 and 3): twins whose zygosity is not known. Drawing, table, record of the person, files.
+//   node tests/tool-page/bennett_2022.js http://localhost:8000/GeneTree/tool.html
+const assert = require('assert');
+const { chromium, openTool } = require('./harness');
+
+const url = process.argv[2] || 'http://localhost:8000/GeneTree/tool.html';
+let pass = 0, fail = 0;
+async function test(name, fn) {
+  try { await fn(); pass++; console.log('ok   ' + name); }
+  catch (e) { fail++; console.log('FAIL ' + name + '\n     ' + (e.message || e).split('\n').slice(0, 14).join('\n     ')); }
+}
+
+// an invented family in the table: [Id., name, sex, father, mother, more]
+async function family(page, rows) {
+  await page.evaluate((rows) => {
+    const base = JSON.parse(JSON.stringify(hot.getSourceData()))[1];
+    hot.loadData(rows.map(r => Object.assign({}, base, { IndivID: String(r[0]), Name: r[1], Sex: r[2], FathID: String(r[3] || 0), MothID: String(r[4] || 0), Age: '', Yob: '', Option: '' }, r[5] || {})));
+    tableTreeSync.toTree();
+  }, rows);
+  await page.waitForTimeout(900);
+}
+const CLOSE = [[1, 'Index', 'F', 2, 3, { proband: true, Age: '40', Yob: '1986' }], [2, 'Père', 'M'], [3, 'Mère', 'F']];
+async function clickPerson(page, name) {
+  const b = await page.evaluate(n => {
+    const g = [...document.querySelectorAll('#pedigree .diagram > g')].find(g => g.__data__ && g.__data__.data && g.__data__.data.display_name === n);
+    g.scrollIntoView({ block: 'center' });
+    const r = g.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + 12 };
+  }, name);
+  await page.mouse.click(b.x, b.y);
+  await page.waitForSelector('#person_details');
+}
+const row = (page, name) => page.evaluate(n => { tableTreeSync.toTable(); return hot.getSourceData().find(r => r.Name === n); }, name);
+const dataset = (page) => page.evaluate(() => JSON.parse(JSON.stringify(gtHistory.current(opts))));
+const story = (page) => page.evaluate(() => { $('#loadStory').click(); return document.getElementById('story').innerText; });
+
+(async () => {
+  const browser = await chromium.launch();
+
+  await test('1. twins, zygosity unknown: "?" between the two lines, no bar; the table, the history, CanRisk', async () => {
+    const { ctx, page, errors } = await openTool(browser, url);
+    await family(page, CLOSE.concat([[4, 'Rose', 'F', 2, 3, { Option: 'Jum?' }], [5, 'Lise', 'F', 2, 3, { Option: 'Jum?' }], [6, 'Marc', 'M', 2, 3]]));
+    const q = await page.evaluate(() => [...document.querySelectorAll('#pedigree text.twin-unknown')].map(t => {
+      const at = n => [...document.querySelectorAll('#pedigree .diagram > g')].map(g => g.__data__).find(d => d && d.data && d.data.display_name === n);
+      return [t.textContent, +t.getAttribute('x') === (at('Rose').x + at('Lise').x) / 2, +t.getAttribute('y') < at('Rose').y];
+    }));
+    assert.deepStrictEqual(q, [['?', true, true]]);
+    assert.strictEqual((await row(page, 'Rose')).Option, 'Jum?');
+    const text = await story(page);
+    assert.match(text, /jumelle/);
+    assert.ok(!/zygote/.test(text), text);
+    const mz = await page.evaluate(() => { const p = canriskMembers(gtHistory.current(opts)).people; return canriskTwins(p); });
+    assert.deepStrictEqual(mz, {}, 'not written as identical twins');
+    assert.deepStrictEqual(errors, []);
+    await ctx.close();
+  });
+
+  await test('2. twins, zygosity unknown: from the menu and the record; refused for a brother and a sister', async () => {
+    const { ctx, page } = await openTool(browser, url);
+    await family(page, CLOSE.concat([[4, 'Rose', 'F', 2, 3], [6, 'Marc', 'M', 2, 3]]));
+    await clickPerson(page, 'Index');
+    const list = n => page.locator('.nm-twin', { hasText: n }).locator('select');
+    await list('Marc').selectOption('utwin');
+    assert.match(await page.textContent('#id_twin_warn'), /dizygotes/);
+    await list('Rose').selectOption('utwin');
+    await page.waitForTimeout(400);
+    let ds = await dataset(page);
+    assert.deepStrictEqual(ds.filter(p => p.utwin).map(p => p.display_name).sort(), ['Index', 'Rose']);
+    await list('Rose').selectOption('mztwin');        // the answer known later
+    await page.waitForTimeout(400);
+    ds = await dataset(page);
+    assert.deepStrictEqual([ds.filter(p => p.utwin).length, ds.filter(p => p.mztwin).length], [0, 2]);
+    await clickPerson(page, 'Marc');
+    await page.locator('#node_menu button', { hasText: 'Ajouter un jumeau' }).click();
+    await page.locator('#node_menu button', { hasText: 'Jumeau (?)' }).click();
+    await page.waitForTimeout(500);
+    ds = await dataset(page);
+    assert.deepStrictEqual(ds.filter(p => p.utwin).map(p => p.sex), ['M', 'M']);
+    await ctx.close();
+  });
+
+  await test('3. twins, zygosity unknown: kept by the GenoTree file', async () => {
+    const { ctx, page } = await openTool(browser, url);
+    await family(page, CLOSE.concat([[4, 'Rose', 'F', 2, 3, { Option: 'Jum?' }], [5, 'Lise', 'F', 2, 3, { Option: 'Jum?' }]]));
+    const back = await page.evaluate(() => {
+      const file = gtGenoTree.toDataset(JSON.parse(JSON.stringify(gtHistory.current(opts))), genoTreeEnv());
+      return FormatToTable(gtGenoTree.fromDataset(JSON.parse(JSON.stringify(file)), genoTreeEnv())).filter(r => r.Option === 'Jum?').map(r => r.Name);
+    });
+    assert.deepStrictEqual(back, ['Rose', 'Lise']);
+    await ctx.close();
+  });
+
+  console.log(`\n${pass} passed, ${fail} failed`);
+  await browser.close();
+  process.exit(fail ? 1 : 0);
+})();

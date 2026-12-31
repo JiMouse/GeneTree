@@ -311,6 +311,7 @@ var lang = {
     adopted_in:'Adopté',
     mztwin:"JumMZ",
     dztwin:"JumDZ",
+    utwin:"Jum?",
     pregnancy:"Grossesse",
     no_children:"SansEnfant",
     no_children_name:"Sans enfant",
@@ -526,6 +527,7 @@ var lang = {
     halfUncleAuntMat:"Demi-oncle/tante mat",
     ft_mztwin:"jumeau/jumelle monozygote",
     ft_dztwin:"jumeau/jumelle dizygote",
+    ft_utwin:"jumeau/jumelle de zygotie inconnue",
     ft_adopted:"adopté(e)",
     father:"Père",
     mother:"Mère",
@@ -604,6 +606,9 @@ var lang = {
     nm_twin_dz_f:"Fausse jumelle",
     nm_twin_mz_m:"Vrai jumeau",
     nm_twin_mz_f:"Vraie jumelle",
+    nm_twin_u_m:"Jumeau (?)",
+    nm_twin_u_f:"Jumelle (?)",
+    nm_twin_u_title:"Zygotie inconnue : « ? » sur l'arbre",
     nm_fetus:"Ajouter une grossesse",
     nm_end:"Fin de grossesse",
     nm_end_boy:"Né (garçon)",
@@ -718,7 +723,9 @@ var lang = {
     ed_twin_none:"Non",
     ed_twin_mztwin:"Monozygotes",
     ed_twin_dztwin:"Dizygotes",
+    ed_twin_utwin:"Zygotie inconnue",
     ed_twin_no_sex:"Des jumeaux monozygotes sont de même sexe.",
+    ed_twin_no_sexes:"Des jumeaux de sexe différent sont dizygotes.",
     ed_twin_no_yob:"Leurs années de naissance sont différentes : corrigez-les d'abord.",
     ed_twin_no_full:"Trop de jumeaux dans la famille.",
     ed_divorced:"Divorcés / séparés",
@@ -1196,7 +1203,7 @@ var dataset = [
 var switches_fr = ["Adopté (dans)", "Adopté (hors)", "Fausse-couche", "Mort-né", "IMG", "GEU", "Grossesse en cours", "Enfant unique"];
 
 var optionList = function(){
-    return ['FCS', 'IMG', 'MFIU', 'GEU', 'Grossesse','JumMZ', 'JumDZ', 'Adopté', 'SansEnfant'];
+    return ['FCS', 'IMG', 'MFIU', 'GEU', 'Grossesse','JumMZ', 'JumDZ', 'Jum?', 'Adopté', 'SansEnfant'];
 }
 
 var cols_header = ['Nom', 'Id.', 'Père', 'Mère', 'Sexe', 'Décès', 'Âge', 'Ddn', 'Option', 'Maladie1', 'Âge1', 'Maladie2', 'Âge2', 'Maladie3', 'Âge3','Comment.'];

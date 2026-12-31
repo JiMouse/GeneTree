@@ -179,7 +179,7 @@ const COLOURED = { conditions: [{ name: 'Breast cancer', age: 40, color: '#11223
   await test('8. in English', async () => {
     const t = await open(file({}), 'eng'), page = t.page;
     await click(page, 'Lea');
-    assert.deepStrictEqual(await page.locator('.nm-twin').first().locator('option').allTextContents(), ['No', 'Monozygotic', 'Dizygotic']);
+    assert.deepStrictEqual(await page.locator('.nm-twin').first().locator('option').allTextContents(), ['No', 'Monozygotic', 'Dizygotic', 'Zygosity unknown']);
     await page.fill('#id_dx_new', 'Migraine'); await page.fill('#id_dx_new_age', '2000'); await page.click('#id_dx_add');
     assert.match(await page.textContent('#id_dx_new_warn'), /year or date of birth/);
     await done(t);

@@ -16,6 +16,7 @@ function toDataset(rows) {
     if (r.FathID !== '0') { p.father = r.FathID; p.mother = r.MothID; }
     if (r.Option === 'JumMZ') p.mztwin = '1';
     if (r.Option === 'JumDZ') p.dztwin = '1';
+    if (r.Option === 'Jum?') p.utwin = '1';
     if (r.Option === 'SansEnfant') p.no_children = true;
     if (r.proband) p.proband = true;
     return p;
@@ -47,7 +48,7 @@ for (const fx of index) {
   // twins side by side: nobody between them
   const sibs = {};
   ds.forEach(p => { if (p.father) (sibs[p.father + '|' + p.mother] = sibs[p.father + '|' + p.mother] || []).push(p); });
-  Object.values(sibs).forEach(sib => ['mztwin', 'dztwin'].forEach(k => {
+  Object.values(sibs).forEach(sib => ['mztwin', 'dztwin', 'utwin'].forEach(k => {
     const tw = sib.filter(p => p[k]);
     if (tw.length < 2) return;
     const xs = tw.map(p => childX(p.name)), lo = Math.min(...xs), hi = Math.max(...xs), g = childGen(tw[0].name);

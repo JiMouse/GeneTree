@@ -2,7 +2,7 @@
 //
 //   pedigree_layout.compute(dataset, options) -> {x: {name: units}, gen: {name: generation}, ngen, span, score}
 //
-// dataset: the data of the drawing (name, sex, father, mother, yob, noparents, mztwin, dztwin, proband).
+// dataset: the data of the drawing (name, sex, father, mother, yob, noparents, mztwin, dztwin, utwin, proband).
 // A partner with noparents has been given the parents of their partner by UpdateLevels (js/main.js): not real parents.
 //
 // 1. Generations: a child one generation below its parents, partners on the same generation, people
@@ -31,7 +31,7 @@
 	var W_DUP = 600, cache = {};
 	function compute(dataset, options) {
 		options = options || {};
-		var key = JSON.stringify([options, dataset.map(function (p) { return [p.name, p.sex, p.father, p.mother, p.noparents, p.yob, p.mztwin, p.dztwin, p.proband]; })]);
+		var key = JSON.stringify([options, dataset.map(function (p) { return [p.name, p.sex, p.father, p.mother, p.noparents, p.yob, p.mztwin, p.dztwin, p.utwin, p.proband]; })]);
 		if (cache[key]) return cache[key];
 		var best = computeOne(dataset, options);
 		if (!best) throw new Error('loop');		// someone among his or her own ancestors
@@ -41,7 +41,7 @@
 			dataset.forEach(function (p) { byName[p.name] = p; });
 			var real = function (p) { return p && !p.noparents && p.father && byName[p.father] && byName[p.mother]; };
 			var cands = dataset.filter(function (p) {
-				if (!real(p) || p.mztwin || p.dztwin) return false;
+				if (!real(p) || p.mztwin || p.dztwin || p.utwin) return false;
 				return dataset.some(function (c) {
 					if (!real(c)) return false;
 					var other = c.father === p.name ? byName[c.mother] : (c.mother === p.name ? byName[c.father] : null);
@@ -105,7 +105,7 @@
 			if (!p || !p.name || P[p.name]) return;
 			P[p.name] = {id: p.name, sex: p.sex, yob: (p.yob && !isNaN(+p.yob)) ? +p.yob : null, idx: i,
 				father: (!p.noparents && p.father) || null, mother: (!p.noparents && p.mother) || null,
-				twin: p.mztwin ? 'mz' + p.mztwin : (p.dztwin ? 'dz' + p.dztwin : null), proband: !!p.proband,
+				twin: p.mztwin ? 'mz' + p.mztwin : (p.dztwin ? 'dz' + p.dztwin : (p.utwin ? 'u' + p.utwin : null)), proband: !!p.proband,
 				copy_of: p.copy_of || null, couples: []};
 			ids.push(p.name);
 		});

@@ -15,7 +15,7 @@
 
 ## Les données
 
-- Une entrée par personne : `name` (l'Id.), `display_name`, `sex`, `father`, `mother`, `status`, `age`, `yob`, `top_level`, `noparents`, `mztwin`, `dztwin`, `proband`, et `<maladie>_diagnosis_age`.
+- Une entrée par personne : `name` (l'Id.), `display_name`, `sex`, `father`, `mother`, `status`, `age`, `yob`, `top_level`, `noparents`, `mztwin`, `dztwin`, `utwin` (zygotie inconnue), `proband`, et `<maladie>_diagnosis_age`.
 - Un conjoint venu d'ailleurs (`noparents`) reçoit les parents de son partenaire, pour être placé seulement : ils ne comptent jamais comme les siens (`family.realParents`).
 - Les personnes ajoutées par le dessin n'ont que leurs vrais parents.
 - Le dessin a un nœud par personne et un nœud caché par couple avec enfants (`flat_nodes`), sans arbre.

@@ -52,7 +52,7 @@
 
 	// fields of this format turned into the table's, or about the layout: not kept as they are
 	var READ = ['name', 'display_name', 'sex', 'father', 'mother', 'status', 'age', 'yob', 'proband', 'top_level',
-		'noparents', 'level', 'generation', 'x', 'y', 'id', 'conditions', 'mztwin', 'dztwin', 'terminated', 'terminated_type',
+		'noparents', 'level', 'generation', 'x', 'y', 'id', 'conditions', 'mztwin', 'dztwin', 'utwin', 'terminated', 'terminated_type',
 		'terminated_age', 'pregnancy_outcome', 'pregnancy_weeks', 'pregnant', 'foetus', 'ectopic', 'adoption_type',
 		'carrier', 'obligate', 'obligate_carrier', 'consultand', 'copy_number', 'gene_copy_number', 'gender', 'gender_identity',
 		'sex_assigned_at_birth', 'donor_type', 'art_type', 'divorced', 'consanguineous', 'gene_tests', 'gene_test_details', 'no_children',
@@ -289,7 +289,7 @@
 				comment = (comment ? comment + ', ' : '') + weeks + ' ' + term;
 			if (s.foetus) p.ongoing = true;		// GeneTree's "Grossesse", its sex when it is known
 			else if (p.sex === 'U') p.ongoing = false;		// someone whose sex is not known
-			if (s.mztwin) twins[id] = 'mztwin'; else if (s.dztwin) twins[id] = 'dztwin';
+			if (s.mztwin) twins[id] = 'mztwin'; else if (s.dztwin) twins[id] = 'dztwin'; else if (s.utwin) twins[id] = 'utwin';
 			var adoption = str(s.adoption_type).toLowerCase();
 			if (adoption === 'out' || s.adopted_out) p.adopted_out = true;
 			else if (adoption === 'in' || adoption === 'foster' || s.adopted_in) p.adopted_in = true;
@@ -336,7 +336,7 @@
 		});
 
 		// twins: the same option, for those of a group with someone else of their sibship
-		var group = function (s) { return s.mztwin ? 'mz' + s.mztwin : s.dztwin ? 'dz' + s.dztwin : ''; };
+		var group = function (s) { return s.mztwin ? 'mz' + s.mztwin : s.dztwin ? 'dz' + s.dztwin : s.utwin ? 'u' + s.utwin : ''; };
 		order.forEach(function (s) {
 			var id = idOf[str(s.name)], g = group(s);
 			if (!twins[id]) return;
@@ -423,7 +423,7 @@
 	// fields of the drawing's format written above as this format's, or GeneTree's own about the drawing
 	var WRITTEN = ['name', 'display_name', 'sex', 'father', 'mother', 'status', 'age', 'yob', 'proband', 'top_level',
 		'noparents', 'level', 'famid', 'affected', 'Option', 'miscarriage', 'termination', 'stillbirth', 'ectopic', 'mztwin',
-		'dztwin', 'adopted_in', 'adopted_out', 'adoption_type', 'consultand', 'obligate', 'carrier', 'copy_number',
+		'dztwin', 'utwin', 'adopted_in', 'adopted_out', 'adoption_type', 'consultand', 'obligate', 'carrier', 'copy_number',
 		'gender_identity', 'donor_type', 'ashkenazi', 'canrisk', 'divorced', 'consanguineous', 'comment', 'phenotype',
 		'neurodev', 'Position', 'yod', 'no_children', 'hidden', 'id', 'parent', 'parent_node', 'children', 'bmi'].concat([].concat.apply([], CANRISK.map(function (g) { return g.mine; })));
 
@@ -484,9 +484,9 @@
 				if (outcome === 'stillbirth') o.status = 1;
 			} else if ((p.ongoing === true || o.sex === 'U' && p.ongoing !== false) && father && mother) o.foetus = true;		// GeneTree's "Grossesse"
 			if (weeks && (outcome || o.foetus)) { o.pregnancy_weeks = +weeks; o.terminated_age = +weeks; }
-			if (p.mztwin || p.dztwin) {
-				var kind = p.mztwin ? 'mztwin' : 'dztwin', key = kind + '|' + father + '|' + mother;
-				if (!twinGroup[key]) twinGroup[key] = (kind === 'mztwin' ? 'mz' : 'dz') + (nextTwin++);
+			if (p.mztwin || p.dztwin || p.utwin) {		// (utwin, zygosity unknown: GeneTree's own)
+				var kind = p.mztwin ? 'mztwin' : p.dztwin ? 'dztwin' : 'utwin', key = kind + '|' + father + '|' + mother;
+				if (!twinGroup[key]) twinGroup[key] = {mztwin: 'mz', dztwin: 'dz', utwin: 'u'}[kind] + (nextTwin++);
 				o[kind] = twinGroup[key];
 			}
 			if (p.adopted_out) o.adoption_type = 'out';

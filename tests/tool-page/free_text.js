@@ -221,25 +221,25 @@ unit('identity: a "Nom Prénom" or a date of birth already in the table is kept'
   const i = row(plan('Madame DUPONT Marie, née le 21/11/1960.', fr, rows), 'Index');
   expect(i.civil_name === 'DUPONT Marie-Claire' && i.dbirth === '01/02/1961' && i.Yob === '1961', JSON.stringify(i));
 });
-// twins: the Option column, dizygotic unless said otherwise; identical twins have the same sex
-same('Elle a une sœur jumelle.', '+Sœur: jumeau/jumelle dizygote / ~Index: jumeau/jumelle dizygote');
+// twins: the Option column, zygosity unknown unless it is said or they are of two sexes; identical twins have the same sex
+same('Elle a une sœur jumelle.', '+Sœur: jumeau/jumelle de zygotie inconnue / ~Index: jumeau/jumelle de zygotie inconnue');
 same('Elle a une sœur jumelle monozygote, décédée à 40 ans.', '+Sœur: décédé(e) (40 ans), jumeau/jumelle monozygote / ~Index: jumeau/jumelle monozygote');
 same('Elle a une sœur jumelle, de vraies jumelles.', '+Sœur: jumeau/jumelle monozygote / ~Index: jumeau/jumelle monozygote');
-same('Sa sœur a une jumelle.', '+Sœur: jumeau/jumelle dizygote / +Sœur2: jumeau/jumelle dizygote');
-same('Elle et sa sœur sont jumelles.', '+Sœur: jumeau/jumelle dizygote / ~Index: jumeau/jumelle dizygote');
-same('Elle est jumelle.', '+Frère/sœur: jumeau/jumelle dizygote / ~Index: jumeau/jumelle dizygote');
-same('Elle a deux frères jumeaux et une sœur.', '+Frère: jumeau/jumelle dizygote / +Frère2: jumeau/jumelle dizygote / +Sœur');
+same('Sa sœur a une jumelle.', '+Sœur: jumeau/jumelle de zygotie inconnue / +Sœur2: jumeau/jumelle de zygotie inconnue');
+same('Elle et sa sœur sont jumelles.', '+Sœur: jumeau/jumelle de zygotie inconnue / ~Index: jumeau/jumelle de zygotie inconnue');
+same('Elle est jumelle.', '+Frère/sœur: jumeau/jumelle de zygotie inconnue / ~Index: jumeau/jumelle de zygotie inconnue');
+same('Elle a deux frères jumeaux et une sœur.', '+Frère: jumeau/jumelle de zygotie inconnue / +Frère2: jumeau/jumelle de zygotie inconnue / +Sœur');
 same('Il a deux frères, de vrais jumeaux.', '+Frère: jumeau/jumelle monozygote / +Frère2: jumeau/jumelle monozygote');
-same('Elle a des jumeaux de 5 ans.', '+Conjoint(e) / +Enfant: 5 ans, jumeau/jumelle dizygote / +Enfant2: 5 ans, jumeau/jumelle dizygote');
+same('Elle a des jumeaux de 5 ans.', '+Conjoint(e) / +Enfant: 5 ans, jumeau/jumelle de zygotie inconnue / +Enfant2: 5 ans, jumeau/jumelle de zygotie inconnue');
 same('Ses deux fils sont jumeaux monozygotes.', '+Conjoint(e) / +Fils: jumeau/jumelle monozygote / +Fils2: jumeau/jumelle monozygote');
 same('Elle a un fils et une fille jumeaux.', '+Conjoint(e) / +Fils: jumeau/jumelle dizygote / +Fille: jumeau/jumelle dizygote');
-same('Son père a un frère jumeau.', '+Grand-Père pat / +Grand-Mère pat / +Oncle pat: jumeau/jumelle dizygote / ~Père: jumeau/jumelle dizygote');
+same('Son père a un frère jumeau.', '+Grand-Père pat / +Grand-Mère pat / +Oncle pat: jumeau/jumelle de zygotie inconnue / ~Père: jumeau/jumelle de zygotie inconnue');
 same('Elle a un frère jumeau monozygote.', '+Frère: jumeau/jumelle dizygote / ~Index: jumeau/jumelle dizygote ! Frère : jumeau/jumelle monozygote [sex]');
 same('She has an identical twin sister.', '+Sister: identical twin / ~Index: identical twin', eng);
-same('She has twin daughters.', '+Partner / +Daughter: fraternal twin / +Daughter2: fraternal twin', eng);
-unit('twins: "JumDZ" / "JumMZ" in the Option column', () => {
+same('She has twin daughters.', '+Partner / +Daughter: twin of unknown zygosity / +Daughter2: twin of unknown zygosity', eng);
+unit('twins: "Jum?" / "JumMZ" in the Option column', () => {
   const p = plan('Elle a une sœur jumelle. Elle a deux fils, de vrais jumeaux.');
-  expect(row(p, 'Index').Option === 'JumDZ' && row(p, 'Sœur').Option === 'JumDZ' && row(p, 'Fils').Option === 'JumMZ' && row(p, 'Fils2').Option === 'JumMZ',
+  expect(row(p, 'Index').Option === 'Jum?' && row(p, 'Sœur').Option === 'Jum?' && row(p, 'Fils').Option === 'JumMZ' && row(p, 'Fils2').Option === 'JumMZ',
     JSON.stringify(p.rows.map(r => [r.Name, r.Option])));
 });
 
@@ -513,7 +513,7 @@ same('Moi c\'est Kévin, 31 ans, j\'ai des problèmes de reins (polykystose). Mo
 same('J\'ai une grande sœur Mélanie (34 ans) qui a passé une échographie et elle a aussi des kystes, et son petit garçon Léo (6 ans) n\'a pas été vérifié.',
   '+Sœur: kystes, Mélanie, 34 ans / +Conjoint(e) de Sœur / +Neveu: Léo, 6 ans');
 same('Mon papa avait un frère jumeau (tonton Patrick) qui est mort dans un accident de moto à 25 ans, et une petite sœur (tata Sandrine, 52 ans).',
-  '+Grand-Père pat / +Grand-Mère pat / +Oncle pat: Patrick, accident de moto (25 ans), décédé(e) (25 ans), jumeau/jumelle dizygote / +Tante pat: Sandrine, 52 ans / ~Père: jumeau/jumelle dizygote');
+  '+Grand-Père pat / +Grand-Mère pat / +Oncle pat: Patrick, accident de moto (25 ans), décédé(e) (25 ans), jumeau/jumelle de zygotie inconnue / +Tante pat: Sandrine, 52 ans / ~Père: jumeau/jumelle de zygotie inconnue');
 same('Mon papy paternel est mort des reins vers 60 ans.', '+Grand-Père pat: reins (60 ans), décédé(e) (60 ans) / +Grand-Mère pat');
 // "Mlle", deafness, GJB2; "ayant chacune deux enfants"; a table squashed on one line ("F 39")
 same('Cas index : Mlle Sarah L., 22 ans, surdité de perception (mutation GJB2 homozygote). Deux tantes maternelles (52 et 44 ans), ayant chacune deux enfants (3 garçons et 1 ﬁlle).',
@@ -649,7 +649,7 @@ same('La patiente, née en 1953, a eu un cancer bilatéral du sein droit (tumore
   '~Index: cancer sein (54 ans), cancer sein2 (68 ans), tumorectomie, né(e) en 1953');
 // the daughter named twice, her children, the twins among the three
 same('Mme VASSELIN Huguette est accompagnée de sa fille Anne Sophie VASSELIN née en 1969. Enfants : une fille Mme le Dr VASSELIN Anne Sophie présente ce jour, trois enfants trois filles nées en 1997, et deux jumelles en 2002',
-  '~Index: VASSELIN Huguette / +Conjoint(e) / +Fille: VASSELIN Anne Sophie, né(e) en 1969 / +Conjoint(e) de Fille / +Petite-fille: né(e) en 1997 / +Petite-fille2: né(e) en 2002, jumeau/jumelle dizygote / +Petite-fille3: né(e) en 2002, jumeau/jumelle dizygote');
+  '~Index: VASSELIN Huguette / +Conjoint(e) / +Fille: VASSELIN Anne Sophie, né(e) en 1969 / +Conjoint(e) de Fille / +Petite-fille: né(e) en 1997 / +Petite-fille2: né(e) en 2002, jumeau/jumelle de zygotie inconnue / +Petite-fille3: né(e) en 2002, jumeau/jumelle de zygotie inconnue');
 same('Mère AUBRY épouse TOURNIER Denise née en 1942, cancer du sein à 50 ans.', '~Mère: cancer sein (50 ans), AUBRY Denise, né(e) en 1942');
 unit('"(34 ans)", the age at the consultation, applied twice (D4): the age today is kept', () => {
   const T = 'Votre patiente, Mme Elodie CHARVIN, née le 19/08/1985 (35 ans).', p = plan(T);
@@ -1484,9 +1484,9 @@ test('twins in the text: Option column, drawn as twins', 'fr', async (page) => {
   await page.fill('#freeText', 'Elle a une sœur jumelle. Elle a deux fils, de vrais jumeaux.');
   await page.click('#freeTextAnalyse'); await page.check('#freeTextChildrenOk'); await page.click('#freeTextApply'); await page.waitForTimeout(700);
   const d = await data(page);
-  expect(d[0].Option === 'JumDZ' && d.find(r => r.Name === 'Sœur').Option === 'JumDZ' && d.filter(r => r.Option === 'JumMZ').length === 2, JSON.stringify(d.map(r => [r.Name, r.Option])));
+  expect(d[0].Option === 'Jum?' && d.find(r => r.Name === 'Sœur').Option === 'Jum?' && d.filter(r => r.Option === 'JumMZ').length === 2, JSON.stringify(d.map(r => [r.Name, r.Option])));
   const ped = await page.evaluate(() => window.__ped[window.__ped.length - 1]);
-  expect(ped.filter(p => p.dztwin).length === 2 && ped.filter(p => p.mztwin).length === 2, JSON.stringify(ped.map(p => [p.display_name, p.mztwin, p.dztwin])));
+  expect(ped.filter(p => p.utwin).length === 2 && ped.filter(p => p.mztwin).length === 2, JSON.stringify(ped.map(p => [p.display_name, p.mztwin, p.utwin])));
 });
 
 test('half-siblings and a grandparent drawn in the pedigree', 'fr', async (page) => {

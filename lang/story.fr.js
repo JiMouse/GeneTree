@@ -146,7 +146,7 @@ function marksList(p) {
 function marksText(p) { let list = marksList(p); return list.length ? ' ' + dico.etre[p.hasOwnProperty('status') ? 'décés' : 'vie'] + ' ' + joinEt(list) : ''; }
 function marksInline(p, twin) {
   let list = marksList(p);
-  if (twin) list.push(({M: 'jumeau', F: 'jumelle'}[p.sex] || 'jumeau ou jumelle') + (twin == 'mztwin' ? ' monozygote' : ' dizygote'));
+  if (twin) list.push(({M: 'jumeau', F: 'jumelle'}[p.sex] || 'jumeau ou jumelle') + ({mztwin: ' monozygote', dztwin: ' dizygote'}[twin] || ''));
   return list.length ? ' (' + list.join(', ') + ')' : '';
 }
 
@@ -171,7 +171,7 @@ function relativesList(obj, list, words, suffix, more, self, of) {
       else if (toldWith[obj[k].name] !== of) { told.push(words[obj[k].sex] + ' (déjà cité' + dico.accord[obj[k].sex] + ')'); return; }
     }
     if (twin) {
-      told.push(({M: 'un frère jumeau', F: 'une sœur jumelle'}[obj[k].sex] || 'un jumeau ou une jumelle') + (twin == 'mztwin' ? ' monozygote' : ' dizygote') + (suffix || '') + details);
+      told.push(({M: 'un frère jumeau', F: 'une sœur jumelle'}[obj[k].sex] || 'un jumeau ou une jumelle') + ({mztwin: ' monozygote', dztwin: ' dizygote'}[twin] || '') + (suffix || '') + details);
       return;
     }
     if (obj[k].sex == 'U' && !details && !suffix) { unknown++; return; }

@@ -13,5 +13,5 @@
 +Grand-Mère mat: décédé(e)
 +Fille: TARRAGON Claire Agnès
 +Petite-fille: né(e) en 1998
-+Petite-fille: né(e) en 2003, jumeau/jumelle dizygote
-+Petite-fille: né(e) en 2003, jumeau/jumelle dizygote
++Petite-fille: né(e) en 2003, jumeau/jumelle de zygotie inconnue
++Petite-fille: né(e) en 2003, jumeau/jumelle de zygotie inconnue

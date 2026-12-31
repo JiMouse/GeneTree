@@ -222,7 +222,7 @@ function relationshipGeometry(nodes, data, opts = {}) {
     for (const f of fams) {
         const points = [], groups = new Map();
         for (const k of f.kids) {
-            const g = k.ind?.mztwin ? `mz:${k.ind.mztwin}` : k.ind?.dztwin ? `dz:${k.ind.dztwin}` : null;
+            const g = k.ind?.mztwin ? `mz:${k.ind.mztwin}` : k.ind?.dztwin ? `dz:${k.ind.dztwin}` : k.ind?.utwin ? `u:${k.ind.utwin}` : null;
             if (!g) { points.push(k.n.x); continue; }
             if (!groups.has(g)) groups.set(g, []);
             groups.get(g).push(k);
@@ -423,6 +423,8 @@ function relationshipGeometry(nodes, data, opts = {}) {
                 });
                 add(`${g}-bar`, 'twin', Math.min(...barXs), barY, Math.max(...barXs), barY);
             }
+            // zygosity unknown: a "?" between the two lines (Bennett 2022, figure 3), low enough to have room
+            if (g.startsWith('u:')) (f.unknownTwins = f.unknownTwins || []).push({ ids: ks.map(k => k.id), x: twinMidX, y: vertexY + (avgTopY - vertexY) * 0.72 });
         }
     }
     return fams;

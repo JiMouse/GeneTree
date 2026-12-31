@@ -408,7 +408,7 @@ function getPatho(obj, i, text_neg, text_pos, keys) {
   function marksText(p) { let list = marksList(p); return list.length ? (p.hasOwnProperty('status') ? ' was ' : ' is ') + andList(list) : ''; }
   function marksInline(p, twin) {
     let list = marksList(p).map(function (w) { return w.replace(/^(?:an?|the) /, ''); });
-    if (twin) list.push(twin === 'mztwin' ? 'monozygotic twin' : 'dizygotic twin');
+    if (twin) list.push(({mztwin: 'monozygotic ', dztwin: 'dizygotic '}[twin] || '') + 'twin');
     return list.length ? ' (' + list.join(', ') + ')' : '';
   }
   // the children told with one of their parents: with the other one, in another line, they are not told as other people
@@ -427,7 +427,7 @@ function getPatho(obj, i, text_neg, text_pos, keys) {
         if (toldWith[p.name] === undefined) toldWith[p.name] = of;
         else if (toldWith[p.name] !== of) { told.push(words[p.sex] + ' (already mentioned)'); seen[p.sex] = true; return; }
       }
-      if (twin) { told.push(words[p.sex].replace(/^an? /, twin === 'mztwin' ? 'a monozygotic twin ' : 'a dizygotic twin ') + side + details); seen[p.sex] = true; }
+      if (twin) { told.push(words[p.sex].replace(/^an? /, {mztwin: 'a monozygotic twin ', dztwin: 'a dizygotic twin '}[twin] || 'a twin ') + side + details); seen[p.sex] = true; }
       else if (details) { told.push(words[p.sex] + side + details); seen[p.sex] = true; }
       else plain[p.sex] = (plain[p.sex] || 0) + 1;
     });

@@ -435,6 +435,10 @@
 			if (p.sex === 'M' || p.sex === 'F')
 				twins.appendChild(button(p.sex === 'M' ? 'nm-m' : 'nm-f', null, t(p.sex === 'M' ? 'nm_twin_mz_m' : 'nm_twin_mz_f'),
 					function () { addSibling(p.sex, 'mztwin'); }));
+			// (of two sexes, they are dizygotic)
+			if (p.sex === 'M' || p.sex === 'F')
+				twins.appendChild(button(p.sex === 'M' ? 'nm-m' : 'nm-f', null, t(p.sex === 'M' ? 'nm_twin_u_m' : 'nm_twin_u_f'),
+					function () { addSibling(p.sex, 'utwin'); }, t('nm_twin_u_title')));
 			m.appendChild(toggle('fa-clone', t('nm_twin'), twins));
 		}
 
