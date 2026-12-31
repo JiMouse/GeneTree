@@ -164,7 +164,7 @@ jobs:
           failed=0
           run() { echo "::group::$*"; if ! node "$@"; then failed=1; echo "::error::$* failed"; fi; echo "::endgroup::"; }
           case "${{ matrix.group }}" in
-            person)  for t in person_panel person_form disease_entry entry_and_menu selection_keyboard drawing_mode family_edit history merge move; do run tool-page/$t.js "$TOOL"; done ;;
+            person)  for t in person_panel person_form disease_entry entry_and_menu selection_keyboard drawing_mode family_edit history merge move measures; do run tool-page/$t.js "$TOOL"; done ;;
             files)   for t in free_text report report_pdf exports_and_letter text_file other_language view_settings theme release guide; do run tool-page/$t.js "$TOOL"; done ;;
             patient) for t in questionnaire live theme bugs; do run patient-page/$t.js "$PATIENT"; done ;;
           esac

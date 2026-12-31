@@ -120,9 +120,23 @@ const FORMS = [
     assert.deepStrictEqual(saved.forms.map(s => s.form), FORMS);
     for (const s of saved.forms) {
       const form = Object.assign({}, s.form), mine = B.compute(form);
-      assert.deepStrictEqual(plain(mine), s.results, JSON.stringify(s.form));
+      // (saved before the corrected age: without a term, the age of the curves is the age)
+      const { curveAge, beforeTerm, correctedMonths, ...results } = plain(mine);
+      assert.deepStrictEqual([curveAge, beforeTerm, correctedMonths], [mine.ageDecimal, false, null]);
+      assert.deepStrictEqual(results, s.results, JSON.stringify(s.form));
       for (const lang of ['fr', 'en']) assert.strictEqual(B.clinicalText(form, mine, lang), s[lang], lang + ' text for ' + JSON.stringify(s.form));
     }
+  });
+
+  await test('2b. the corrected age: born before 37 weeks, until 2 years, to 40 weeks; none before the term', () => {
+    assert.deepStrictEqual([B.correction(32), B.correction('32', '3'), B.correction(37), B.correction(''), B.correction(12), B.correction(36, 6)].map(y => Math.round(y * 365.25)), [56, 53, 0, 0, 0, 22]);
+    const f = { sex: 'M', dob: '2026-01-10', dateConsult: '2026-07-10', height: '63', termWeeks: '32' }, r = B.compute(f);
+    assert.strictEqual(r.heightSD, B.computeSD(B.REFS.height.M, r.ageDecimal - 56 / 365.25, 63));
+    assert.strictEqual(r.correctedMonths, 4);
+    assert.match(B.clinicalText(f, r, 'fr'), /^Ce jour, à l'âge de 6 mois \(âge corrigé 4 mois\), la taille est de 63 cm \(/);
+    const at = date => B.compute(Object.assign({}, f, { dateConsult: date, height: '85' }));
+    assert.strictEqual(at('2028-01-11').heightSD, B.computeSD(B.REFS.height.M, at('2028-01-11').ageDecimal, 85), 'from 2 years, the age itself');
+    assert.deepStrictEqual([at('2026-02-01').heightSD, at('2026-02-01').beforeTerm], [null, true]);
   });
 
   await test('3. known values: a boy of 10 years 9 months, 128 cm, is at -2.1 SD; target height 177 cm', async () => {

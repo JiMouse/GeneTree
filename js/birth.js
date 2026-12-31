@@ -52,6 +52,7 @@
 			apgar1: 'Apgar à 1 min', apgar5: 'Apgar à 5 min', apgar10: 'Apgar à 10 min',
 			neonatal: 'Période néonatale', resuscitation: 'Réanimation en salle de naissance', nicu: 'Hospitalisation en néonatologie', nicu_days: 'Durée de l\'hospitalisation (jours)',
 			hypotonia: 'Hypotonie', feeding: 'Difficultés de succion ou d\'alimentation', seizures: 'Convulsions',
+			curves: 'Pas de DS calculée à la naissance. À comparer aux', audipog: 'courbes AUDIPOG',
 			notes: 'Notes (non reprises dans l\'histoire clinique)', wrong: 'À vérifier : attendu entre {a} et {b}',
 			opt: {t21_risk: {low: 'Risque faible', high: 'Risque augmenté', not_done: 'Non fait'}, nipt: {negative: 'Négatif', positive: 'Positif'},
 				ultrasound: {normal: 'Sans anomalie', abnormal: 'Anomalie'}, sampling: {none: 'Aucun', cvs: 'Biopsie de trophoblaste', amnio: 'Amniocentèse'},
@@ -70,6 +71,7 @@
 			apgar1: 'Apgar at 1 min', apgar5: 'Apgar at 5 min', apgar10: 'Apgar at 10 min',
 			neonatal: 'Neonatal period', resuscitation: 'Resuscitation at birth', nicu: 'Neonatal unit', nicu_days: 'Length of stay (days)',
 			hypotonia: 'Hypotonia', feeding: 'Sucking or feeding difficulties', seizures: 'Seizures',
+			curves: 'No SD computed at birth. Compare with the', audipog: 'AUDIPOG curves (France)',
 			notes: 'Notes (not in the clinical history)', wrong: 'Please check: expected between {a} and {b}',
 			opt: {t21_risk: {low: 'Low risk', high: 'Increased risk', not_done: 'Not done'}, nipt: {negative: 'Negative', positive: 'Positive'},
 				ultrasound: {normal: 'Normal', abnormal: 'Anomaly'}, sampling: {none: 'None', cvs: 'Chorionic villus sampling', amnio: 'Amniocentesis'},
@@ -108,7 +110,8 @@
 			grid([number('nt_mm', t), select('t21_risk', t), select('nipt', t), select('ultrasound', t), text('ultrasound_note', t), select('sampling', t), text('sampling_result', t)]) +
 			checks('signs', SIGNS, t) + checks('exposures', EXPOSURES, t) + text('exposure_note', t) + checks('mother', MOTHER, t) + text('mother_note', t) + '</details>' +
 			'<details class="nd-fold" data-fold="birth"><summary class="nd-section">' + esc(t.birth) + '</summary>' +
-			grid(all(number, ['term_weeks', 'term_days']).concat(select('delivery', t))) + grid(all(number, ['weight_g', 'length_cm', 'hc_cm'])) + grid(all(number, ['apgar1', 'apgar5', 'apgar10'])) +
+			grid(all(number, ['term_weeks', 'term_days']).concat(select('delivery', t))) + grid(all(number, ['weight_g', 'length_cm', 'hc_cm'])) +
+			'<p class="nd-hint">' + esc(t.curves) + ' <a href="https://www.audipog.net/Courbes-morpho" target="_blank" rel="noopener noreferrer">' + esc(t.audipog) + '</a></p>' + grid(all(number, ['apgar1', 'apgar5', 'apgar10'])) +
 			checks('neonatal', NEONATAL, t) + number('nicu_days', t) +
 			'<label class="nd-field nd-notes"><span>' + esc(t.notes) + '</span><textarea class="form-control input-sm" rows="2" data-birth="notes"></textarea></label></details>';
 		var show = function () {

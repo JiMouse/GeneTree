@@ -106,10 +106,14 @@ A *Tests* button appears above the drawing as soon as someone has a test, with t
 - **Pregnancy and birth** (detailed form, top of *Neurodevelopment*; each part is folded when empty):
   - *Pregnancy*: nuchal translucency, trisomy 21 screening, NIPT, scans, sampling and its result, fetal signs, exposures (alcohol, tobacco, drugs, valproate, other medicine), disease of the mother.
   - *Birth*: term, delivery, weight in grams, length, head circumference, Apgar at 1, 5 and 10 minutes, neonatal period.
-  - They are in the clinical history of the consultand, but not the notes. A value that cannot be (a weight in kilograms) is marked and not told. No SD is given at birth, and no sign is added to the phenotype. They are kept in the GeneTree file and are not in the CanRisk, FHIR and Phenopacket files.
+  - They are in the clinical history of the consultand, but not the notes. A value that cannot be (a weight in kilograms) is marked and not told. No sign is added to the phenotype, and no SD is given at birth: the AUDIPOG curves, used in France, cannot be reproduced without a written agreement. The page of these curves is linked. They are kept in the GeneTree file and are not in the CanRisk, FHIR and Phenopacket files.
 - **Neurodevelopment** (detailed form): milestones, diagnoses, assessments (Bayley, WISC, WAIS, Vineland), regression, schooling, functional level. The diagnoses ticked are also diseases of the person.
 - **Measurements**: height, weight and head circumference, with their SD at the age of the day they were measured. Without the full date of birth the SD are marked approximate (≈). There is no SD for the weight after 10 years, nor for the BMI of an adult.
-  - One visit is kept. A value typed over the one of an earlier day is a new measurement: the day becomes today, the record says so and can put the former day back. A value typed in an empty field keeps the day.
+  - Every visit is kept. A value typed over the one of an earlier day is a new visit, of today; the record says so, and a button tells it was a correction. A value typed in an empty field keeps the day.
+  - *Measurements and curve*, in the record: all the visits in a table, with the age and the SD of each, to type those of a health record in one go; the growth curve (height, weight, BMI, head circumference), with the target height when the heights of both parents are in the pedigree.
+  - A child born before 37 weeks (term entered in *Pregnancy and birth*) is compared at the corrected age, to 40 weeks, until 2 years. Before the term, no SD is given.
+  - *Growth assessment* opens that page with the last visit and the one before. The values are handed over by the browser, not in the address, and are not kept.
+  - CanRisk reads the last visit. The height and the head circumference of an adult stay with it.
   - The clinical history gives, for a child, the day, the age that day and the SD of each measurement; for an adult, the SD of the head circumference, that of the height from 2 SD, and the day when it is not today. Without the day of the measurement, no SD is written.
 
 ## Clinical history
@@ -202,7 +206,7 @@ The table of the formats and their versions is on [Formats, validation and data]
 
 ### Growth assessment
 
-[biometrie.html](https://jimouse.github.io/GeneTree/biometrie.html) gives SD scores, the growth curve, target height, growth velocity, bone age and the paragraph of the letter.
+[biometrie.html](https://jimouse.github.io/GeneTree/biometrie.html) gives SD scores (at the corrected age for a child born before 37 weeks, until 2 years), the growth curve, target height, growth velocity, bone age and the paragraph of the letter.
 
 | Measure | Reference |
 |---|---|

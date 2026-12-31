@@ -67,7 +67,8 @@ python3 -m http.server 8000        # from the folder that contains GeneTree/
 - `js/hpo-suggest.js`, `js/hpo-suggest-worker.js`: the signs proposed "to check"
 - `js/icd10.js`, `js/neurodev.js`: ICD-10 codes, neurodevelopment
 - `js/birth.js`: pregnancy and birth, at the top of the neurodevelopment tab
-- `js/measures.js`: height, weight and head circumference of a person, their day and their SD (references of `js/biometry-core.js`)
+- `js/measures.js`: height, weight and head circumference of a person, their visits and their SD (references of `js/biometry-core.js`)
+- `js/growth.js`: the window of the measurements and the growth curve; `js/growth-chart.js`: the curve, shared with the growth assessment
 
 **Report**
 
