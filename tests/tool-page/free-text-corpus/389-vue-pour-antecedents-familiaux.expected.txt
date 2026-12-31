@@ -1,0 +1,8 @@
+~Index: 47 ans
++Fille
++Fille
+~Mère: cancer sein (58 ans), 74 ans
++Grand-Père mat
++Grand-Mère mat
++Tante mat: 70 ans
+! antécédents familiaux de cancer du sein et de l'ovaire [orphan]

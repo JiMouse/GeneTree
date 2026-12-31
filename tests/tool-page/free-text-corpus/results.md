@@ -1,6 +1,6 @@
 # Résultats du corpus texte libre
 
-`js/text-family.js` du 2026-12-31. 385/385 textes justes · personnes 2812/2812 (100 %) · détails 3732/3732 (100 %) · en trop 0 · signalés 126/126.
+`js/text-family.js` du 2026-12-31. 387/387 textes justes · personnes 2822/2822 (100 %) · détails 3740/3740 (100 %) · en trop 0 · signalés 128/128.
 
 | Texte | | Personnes | Détails | En trop | Signalés |
 |---|---|---|---|---|---|
@@ -328,7 +328,9 @@
 | 386-cousine-puis-elle-est-decedee | OK | 3/3 | 4/4 | 0 | 6/6 |
 | 387-conjoint-et-sa-famille-puis-il | OK | 4/4 | 3/3 | 0 | 4/4 |
 | 388-cousin-died-then-patient | OK | 3/3 | 4/4 | 0 | 2/2 |
+| 389-vue-pour-antecedents-familiaux | OK | 7/7 | 4/4 | 0 | 1/1 |
 | 39-tableau-copie-dpi | OK | 6/6 | 3/3 | 0 |  |
+| 390-seen-for-a-family-history | OK | 3/3 | 4/4 | 0 | 1/1 |
 | 40-negation-incertitude | OK | 3/3 | 3/3 | 0 |  |
 | 41-recomposee-parents | OK | 3/3 | 1/1 | 0 |  |
 | 42-atcdf-dpi | OK | 8/8 | 4/4 | 0 |  |

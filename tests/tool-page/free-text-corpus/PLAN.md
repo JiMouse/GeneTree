@@ -224,6 +224,7 @@ Les attendus du corpus suivent ces règles.
 - **D97. « Cas index », « propositus » dit d'un apparenté** (« Sa sœur, cas index, a eu… », « Mère (cas index) : … », « Le cas index est sa tante », « chez le cas index, sa sœur ») : ce qui suit est à lui, et « le cas index » reste cette personne dans la suite du texte. Si la personne vue est nommée autrement (« Patiente de 40 ans », « Mme X ») et que le texte ne dit pas qui est le cas index : signalé, jamais donné à la personne vue. Sans rien de tel, le cas index reste la personne vue. 31/12/2026, correction demandée par l'utilisateur.
 - **D98. « Souhaite savoir s'il est porteur de… », « si elle a hérité de… »** : une question, pas un résultat ; rien n'est saisi. 31/12/2026, à confirmer.
 - **D99. « Elle », « il » juste après un apparenté sans place dans l'arbre** (cousin(e), nièce, grand-oncle, conjoint et sa famille : « Sa cousine a eu un cancer du sein à 38 ans. Elle est décédée à 45 ans. ») : signalé avec lui, jamais donné à la personne vue. Restent à la personne vue : « elle consulte », « elle souhaite », « elle a une sœur » ; et, après « Elle a une cousine… » ou à la ligne, tout sauf un décès. 31/12/2026, à confirmer.
+- **D100. « Vue pour des antécédents familiaux de cancer du sein », « seen for a family history of… »** : dit de la famille, jamais donné à la personne vue. Signalé, sauf si le même cancer est dit plus loin d'un apparenté, ou s'il est nié. « … chez sa mère à 50 ans » : à la mère, comme avant. « Antécédents personnels et familiaux de… » : aussi à la personne vue. 31/12/2026, à confirmer.
 - **D5. Facteurs de risque** (« fumeur », « (tabac) ») : pas encore décidé ; aucun attendu ne les compte.
 
 ## 8. Passages
@@ -975,4 +976,18 @@ Trois textes inventés (tests ciblés). Avant : 0 texte juste sur 3, personnes 1
 
 Non-régression : 4 000 lectures (corpus et fixtures, entiers, par ligne, par phrase, chaînes des tests) comparées à `491c753` : aucune ne change.
 
-Reste : « vue pour des antécédents familiaux de cancer du sein », « seen for a family history of cancer » donnent ce cancer à la personne vue, sans alerte (trouvé en écrivant 388 ; déjà le cas avant).
+Reste : « vue pour des antécédents familiaux de cancer du sein » donnait encore ce cancer à la personne vue : voir ci-dessous.
+
+### 31/12/2026 : « vue pour des antécédents familiaux de… » (textes 389 et 390, D100)
+
+Trouvé en écrivant le texte 388. Deux textes inventés (tests ciblés). Avant : 0 texte juste sur 2, personnes 10/10, détails 8/8 mais trois cancers en trop, signalés 1/2.
+
+| Gravité | Défaut | Signalé |
+|---|---|---|
+| Cancer en trop | « vue pour des antécédents familiaux de cancer du sein », « adressée pour histoire familiale de cancer du sein et de l'ovaire », « seen for a family history of colon cancer » : ces cancers donnés à la personne vue | non |
+| Cancer en trop | « sans antécédent familial de cancer » : un cancer donné à la personne vue | non |
+| Maladie en trop | « a personal and family history of… » : une maladie « personal » | non |
+
+Non-régression : 4 047 lectures (corpus et fixtures, entiers, par ligne, par phrase, chaînes des tests) comparées à la version précédente : 4 changent, relues une à une. Deux changent seulement d'ordre dans les passages signalés, une perd une maladie en trop (« family history of sudden death »), une signale un passage de plus.
+
+Reste : « vue pour un cancer du sein familial » reste donné à la personne vue (peut être le sien) ; « antécédents familiaux de cancer du sein (mère à 50 ans, tante à 45 ans) » est signalé en entier, à saisir à la main.
