@@ -110,6 +110,12 @@ unit('clinical history: carriers, adoption, gamete donors, from the boxes of the
   expect(!/Elle est conductrice/.test(f.find(l => /^Sa mère/.test(l))), 'a carrier told twice: ' + f.join('\n'));
   expect(/ She is a carrier \(heterozygous\)\.$/.test(e[0]) && e.some(l => /He is the sperm donor\./.test(l)) && e.includes('Her paternal grandmother is a carrier.'), e.join('\n'));
 });
+unit('clinical history: a donor, a surrogate are not partners', () => {
+  const ds = [P(1, 'F', 2, 3, { proband: true }), P(2, 'M'), P(3, 'F'), P(4, 'M', undefined, undefined, { donor_type: 'sperm', cancer_colon_diagnosis_age: '40' }), P(5, 'M', undefined, undefined, { cancer_prostate_diagnosis_age: '60' }), P(6, 'M', 4, 1), P(7, 'M', 4, 1), P(8, 'F', 5, 1)];
+  const f = story(fr, ds), e = story(eng, ds);
+  expect(f.includes('Don de sperme : deux fils.') && f.some(l => /^Le donneur a présenté un cancer du côlon/.test(l)) && f.some(l => /^Son conjoint a présenté un cancer de la prostate/.test(l)) && !f.some(l => /un de ses conjoints/i.test(l)), f.join('\n'));
+  expect(e.includes('Sperm donation: 2 sons.') && e.some(l => /^The donor had a? ?col/i.test(l) || /^The donor /.test(l)) && !e.some(l => /One of her partners/.test(l)), e.join('\n'));
+});
 unit('clinical history: two brothers married to two sisters: their child told once; double first cousins; twins of the family', () => {
   const ds = [P(1, 'M', 2, 3, { proband: true }), P(2, 'M', 4, 5), P(3, 'F', 6, 7), P(4, 'M', 10, 11), P(5, 'F', 12, 13), P(6, 'M', 10, 11), P(7, 'F', 12, 13), P(10, 'M'), P(11, 'F'), P(12, 'M'), P(13, 'F'),
     P(20, 'M', 4, 5), P(21, 'F', 6, 7), P(22, 'F', 20, 21, { age: '1', 'surdité_diagnosis_age': '0' }), P(23, 'M', 2, 3, { mztwin: '1' }), P(24, 'M', 2, 3, { mztwin: '1' })];

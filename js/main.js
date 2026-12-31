@@ -1938,6 +1938,15 @@ function storyBlood(obj) {
 // The family of a partner of the index case, which no other line tells: half of the genes of their children. The relatives
 // by blood of the partner with something to tell (a comment is enough for a parent, a brother, a sister or a child), but
 // for those of the index case: [{row, up, down, side, half}], the closest first; half: 'pat' or 'mat', of a half-brother
+// The children of two people, one of them a donor or a surrogate (donor_type): {M: 1, F: 0, U: 0, P: 1 (ongoing pregnancies)}
+function storyArtChildren(obj, a, b) {
+    var out = {M: 0, F: 0, U: 0, P: 0};
+    obj.forEach(function (p) {
+        if (p.hasOwnProperty('noparents') || isStoryLoss(p) || !((p.father === a.name && p.mother === b.name) || (p.father === b.name && p.mother === a.name))) return;
+        out[isStoryPregnancy(p) ? 'P' : /^[MF]$/.test(p.sex) ? p.sex : 'U']++;
+    });
+    return out;
+}
 function partnerRelatives(obj, index, partner, hasSigns) {
     var blood = storyBlood(obj), own = blood.climb(index), theirs = blood.climb(partner), out = [];
     obj.forEach(function (p, k) {
