@@ -223,6 +223,7 @@ Les attendus du corpus suivent ces règles.
 - **D96. Récepteurs dans une ligne de l'histoire personnelle** (« 2025 (52 ans) : cancer du sein triple négatif ») : saisis si le cas index a un seul cancer du sein ; s'il en a plusieurs, non saisis. 30/12/2026, à confirmer.
 - **D97. « Cas index », « propositus » dit d'un apparenté** (« Sa sœur, cas index, a eu… », « Mère (cas index) : … », « Le cas index est sa tante », « chez le cas index, sa sœur ») : ce qui suit est à lui, et « le cas index » reste cette personne dans la suite du texte. Si la personne vue est nommée autrement (« Patiente de 40 ans », « Mme X ») et que le texte ne dit pas qui est le cas index : signalé, jamais donné à la personne vue. Sans rien de tel, le cas index reste la personne vue. 31/12/2026, correction demandée par l'utilisateur.
 - **D98. « Souhaite savoir s'il est porteur de… », « si elle a hérité de… »** : une question, pas un résultat ; rien n'est saisi. 31/12/2026, à confirmer.
+- **D99. « Elle », « il » juste après un apparenté sans place dans l'arbre** (cousin(e), nièce, grand-oncle, conjoint et sa famille : « Sa cousine a eu un cancer du sein à 38 ans. Elle est décédée à 45 ans. ») : signalé avec lui, jamais donné à la personne vue. Restent à la personne vue : « elle consulte », « elle souhaite », « elle a une sœur » ; et, après « Elle a une cousine… » ou à la ligne, tout sauf un décès. 31/12/2026, à confirmer.
 - **D5. Facteurs de risque** (« fumeur », « (tabac) ») : pas encore décidé ; aucun attendu ne les compte.
 
 ## 8. Passages
@@ -960,4 +961,18 @@ Cinq textes inventés (tests ciblés). Avant : 0 texte juste sur 5, détails 26/
 
 Non-régression : 3 983 lectures (corpus et fixtures, entiers, par ligne, par phrase, chaînes des tests) comparées à `676dbcd` : 13 changent, toutes dans les cinq nouveaux textes.
 
-Reste : après un apparenté non placé, « Sa cousine a eu un cancer du sein à 38 ans. Elle est décédée à 45 ans. » donne encore le décès à la personne vue (déjà le cas avant).
+Reste : après un apparenté non placé, « Sa cousine a eu un cancer du sein à 38 ans. Elle est décédée à 45 ans. » donnait encore le décès à la personne vue : voir ci-dessous.
+
+### 31/12/2026 : « elle », « il » après un apparenté non placé (textes 386 à 388, D99)
+
+Trois textes inventés (tests ciblés). Avant : 0 texte juste sur 3, personnes 10/10, détails 8/11, signalés 6/12, sans aucune alerte sur les six phrases perdues.
+
+| Gravité | Défaut | Signalé |
+|---|---|---|
+| Décès faux | « Sa cousine a eu… Elle est décédée à 45 ans. », « Le père de son conjoint… Il est décédé à 58 ans. », « Her cousin… She died at 41. » : la personne vue notée décédée | non |
+| Résultat génétique faux | « Une cousine maternelle… Elle est porteuse d'une variation BRCA2. » : la personne vue notée porteuse | non |
+| Maladie donnée à la mauvaise personne | « Sa cousine… Elle a eu un cancer de l'ovaire à 50 ans. » | non |
+
+Non-régression : 4 000 lectures (corpus et fixtures, entiers, par ligne, par phrase, chaînes des tests) comparées à `491c753` : aucune ne change.
+
+Reste : « vue pour des antécédents familiaux de cancer du sein », « seen for a family history of cancer » donnent ce cancer à la personne vue, sans alerte (trouvé en écrivant 388 ; déjà le cas avant).

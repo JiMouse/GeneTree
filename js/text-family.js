@@ -317,14 +317,24 @@
         // in the letter of a couple, "Le frère de Monsieur…", and "Sa sœur…", "Il a une sœur…" after what is said of him
         var KIN = '(?:(?:demi|belles?|beaux?|petite?s?|arriere)-)?(?:meres?|peres?|parents|grands?-(?:peres?|meres?|parents)|freres?|soeurs?|oncles?|tantes?|cousine?s?|neveux?|nieces?|fratrie)';
         var KIN_OF = new RegExp('\\b' + KIN + '(?:\\s+(?:paternel|maternel|germain)(?:le)?s?)?\\s+(?:de |d )(?:son (?:conjoint|mari|epoux|compagnon)|sa (?:conjointe|femme|epouse|compagne)' + (couple ? '|monsieur|mr' : '') + ')\\b');
-        var said_of = 'F', from_ = 0, blanks = [];
+        var said_of = 'F', from_ = 0, blanks = [], kinSex = null, gap_ = '';
         text.split(/([.;\n]+)/).forEach(function (part, i) {
             var start = from_;
             from_ += part.length;
-            if (i % 2 || !part.trim()) return;
+            if (i % 2) { gap_ = part; return; }
+            if (!part.trim()) return;
             var kinOf = KIN_OF.test(part), he = part.search(/\b(?:son conjoint|monsieur|mr)\b/), she = Math.max(part.search(/\b(?:madame|mme|la patiente)\b(?!\s*(?:adressee?|vue?|consult))/), -1);
             var his = couple && said_of === 'M' && he < 0 && she < 0 && new RegExp('^\\s*(?:(?:son|sa|ses|leurs?)\\s+' + KIN + '\\b|il (?:a|avait|est issu d)\\s[^,]*?\\b' + KIN + '\\b)').test(part);
-            if (kinOf || his) { blanks.push([start, start + part.length]); return; }
+            if (kinOf || his) {
+                var kin_ = (part.match(new RegExp('\\b' + KIN + '\\b')) || [''])[0];
+                kinSex = /s$/.test(kin_) ? null : /(?:mere|soeur|tante|cousine|niece)$/.test(kin_) ? 'elle' : /fratrie/.test(kin_) ? null : 'il';
+                blanks.push([start, start + part.length]);
+                return;
+            }
+            // "Le père de son conjoint a eu un cancer. Il est décédé à 45 ans.": the same man (D99)
+            if (kinSex && new RegExp('^\\s*(?:et |puis |mais )?' + kinSex + ' (?!vient\\b|souhait|consult)').test(part) && !new RegExp('\\b(?:' + KIN + '|enfants?|fils|filles?|consulte\\w*|adressee?|vue?)\\b').test(part)
+                && (!/\n/.test(gap_) || /\bdeced|\bmorte?\b|\bdcd\b/.test(part))) { blanks.push([start, start + part.length]); return; }
+            kinSex = null;
             if (he >= 0 || she >= 0) said_of = he > she ? 'M' : 'F';
             else if (/^\s*elle\b/.test(part)) said_of = 'F';
         });
@@ -3177,7 +3187,7 @@
         var personal = false;
         // English notes: the sentences before the first relative ("Pt 48M. Just diagnosed with …") are about the index case
         // "cas index", "propositus": the person seen, unless the text says it of a relative ("Sa sœur, cas index, …")
-        var familyIndex = null, indexIsSeen = false, seenNamed = false, unnamedIndex = false;
+        var familyIndex = null, indexIsSeen = false, seenNamed = false, unnamedIndex = false, lastToks = null;
         var semiGroup = null, kinSeen = false, introduced = false, stillIndex = false, partnerAll = false;
         if (norm.extra && norm.extra.indexName && norm.extra.indexName.sex) civilSex = norm.extra.indexName.sex;
         else if (norm.extra && norm.extra.sexSaid) civilSex = norm.extra.sexSaid;
@@ -3296,6 +3306,21 @@
             return free.length >= n ? free.slice(0, n) : null;
         }
         function skip(t, reason) { if (t) unhandled.push({ text: t, reason: reason }); }
+        function lineFirstAt(at) { while (at > 0 && norm.text[at - 1] === ' ') at--; return at === 0 || norm.text[at - 1] === '\n'; }
+        // The sentence begins with "elle", "il", and the last person of the one before is a relative who has no place in the tree
+        // (a cousin, the partner, a great-uncle), of that sex. On a new line, or after "Elle a une cousine…", only a death. "Elle a une sœur", "Elle consulte": the patient
+        function saidOfUnplaced(before, toks, sentence, newLine) {
+            var t = toks[0], who = before.filter(function (x) { return x.type !== 'branch'; }).pop();
+            if (!t || t.type !== 'pronoun' || t.plural || t.distrib || !/^\s*(?:(?:et|puis|mais|and|but|then)\s+)?$/.test(sentence.slice(0, t.start))) return false;
+            if (!who || !(who.type === 'absorb' || who.ofOther || who.type === 'group' && who.kind === 'other' && who.n === 1) || who.targets && who.targets.length) return false;
+            var said = who.sentence.slice(who.start, who.end), word = said.match(/\b(?:(cousine|tante|niece|fille|soeur|mere|epouse|conjointe|femme|compagne|marraine|aunt|sister|mother|wife|daughter|grandmother)|(cousin|oncle|neveu|fils|frere|pere|epoux|conjoint|mari|compagnon|uncle|nephew|brother|father|husband|son|grandfather))\b(?!s)/);
+            if (!word || /\b(?:deux|trois|quatre|cinq|six|plusieurs|des|les|two|three|four|several)\b/.test(said)) return false;
+            if (word[0] === 'cousin' && norm.english ? false : (word[1] ? 'F' : 'M') !== t.sex) return false;
+            if (/\b(?:consult|vient|souhait|adress|demand|vue?\b|seeks?|wish|refer|attend|present(?:s|ed)\b)/.test(sentence)) return false;
+            var others = toks.slice(1), partner = /^(?:epouse|conjointe?|femme|compagne|epoux|mari|compagnon|wife|husband)$/.test(word[0]);
+            if (others.some(function (x) { return !(x.type === 'group' && x.kind === 'child' && !partner) && x.type !== 'pronoun'; })) return false;
+            return !newLine && !before.some(function (x) { return x !== who && (x.type === 'pronoun' || x.type === 'person' && x.roles && x.roles[0] === 'index'); }) || /\b(?:decedee?|morte?|dcd|died|deceased|dead)\b/.test(sentence);
+        }
         // Whose word is "cas index", "propositus", "index case"? Of the relative it is said of ("Sa sœur, cas index, a eu…", "Le cas
         // index est sa tante"), here and in the rest of the text. "Patiente de 40 ans. … chez le cas index", who is not said to
         // be the patient: a relative the text does not name, listed (D97). Otherwise the person seen.
@@ -3498,6 +3523,13 @@
                 unnamedIndex = true; subject = null;
                 continue;
             }
+            // "Sa cousine a eu un cancer du sein à 38 ans. Elle est décédée à 45 ans.": the cousin, who is listed, never the patient (D99)
+            if (lastToks && saidOfUnplaced(lastToks, toks, sentence, lineFirstAt(base))) {
+                skip(originalOf(norm, base, base + sentence.length).trim(), 'relative');
+                subject = null;
+                continue;
+            }
+            if (toks.some(function (x) { return x.type !== 'branch'; })) lastToks = toks;
             // "… et la plus jeune": after "dont l'aînée", in the same sentence, or right after the group ("2 filles : la première a eu…, la seconde…")
             toks.forEach(function (t, k) {
                 if (!t.rank) return;
