@@ -603,7 +603,7 @@ $(document).ready(function(){
 
     // the legend of the diseases, under the drawing: there is no free corner for it in a small drawing
     window.showPatientLegend = function () {
-        var box = $('#pedigree_legend').empty(), entries = ptree.legend_entries(opts).filter(function (e) { return !e.letter; });
+        var box = $('#pedigree_legend').empty(), entries = ptree.legend_entries(opts).filter(function (e) { return !e.letter && !e.mark; });
         entries.forEach(function (e) {
             var swatch = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
             var colour = document.createElementNS('http://www.w3.org/2000/svg', 'rect');

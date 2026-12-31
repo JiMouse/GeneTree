@@ -305,6 +305,16 @@
 	function has_disease(type, data) {
 		return !!data && Object.keys(data).some(function(k) { return k === type || k === type + '_diagnosis_age'; });
 	}
+	// A variant that causes disease found in someone who has no disease nor sign written (Bennett 2022, figure 2: asymptomatic or
+	// presymptomatic carrier): the genes, ['BRCA1']. A carrier of a recessive condition is ticked as such, and has another mark
+	ptree.presymptomatic = function(opts, p) {
+		if(!p || p.hidden || p.no_children || p.exclude || p.affected || p.carrier || p.obligate || p.miscarriage || p.termination || p.stillbirth || p.ectopic) return [];
+		if(Object.keys(p).some(function(k) { return /_diagnosis_age$/.test(k); }) || (opts.diseases || []).some(function(dis) { return has_disease(dis.type, p); })) return [];
+		var ph = p.phenotype || {};
+		if((ph.hpo || []).some(function(h) { return h.status === 'present'; }) || (ph.diseases || []).some(function(d) { return d.status === 'confirmed' || d.status === 'suspected'; })) return [];
+		if(family.isPregnancy(opts.dataset, p)) return [];
+		return gtTests.list(p).filter(function(x) { return x.result === 'P'; }).map(function(x) { return x.gene; });
+	};
 	function disease_label(type) { return type.replace('_', ' ').replace('cancer', 'ca.'); }
 	// a disease and its age at diagnosis, "ca. sein: 40"; the name alone when the age is not given
 	// proof 'doc': the report was seen, "*" (Bennett: documented evaluation)
@@ -466,6 +476,12 @@
 					return fill_of((opts._fills || {})[sl.data.type] || sl.data.colour);
 				});
 		});
+
+		// a positive genetic test, no disease: a vertical line from the top to the foot of the symbol
+		people.filter(function(d) { return ptree.presymptomatic(opts, d.data).length; }).append('g')
+			.attr('clip-path', function(d) { return 'url(#' + d3.select(this.parentNode).select('clipPath').attr('id') + ')'; })
+			.append('line').attr('class', 'presymptomatic').attr('y1', -S).attr('y2', S)
+			.style('stroke', '#1f2937').style('stroke-width', roomy(opts) ? 2.4 : 1.6);
 
 		// an ongoing pregnancy (Bennett): a "P" in the symbol. A child of unknown sex who is alive, without an age, a past
 		// year of birth or children: someone else of unknown sex has none
@@ -823,8 +839,17 @@
 		}).map(function(dis) {
 			var n = names[String(dis.type).toLowerCase()] || String(dis.type).replace(/_/g, ' ');
 			return {type: dis.type, label: n.charAt(0).toUpperCase() + n.slice(1), fill: fill_of(fills[dis.type])};
-		}).concat((opts.dataset || []).some(function(p) { return p.index_case && !p.hidden; }) ? [{type: 'index_case', label: (typeof lang !== 'undefined' && lang && lang.legend_index_case) || 'Cas index', letter: 'P'}] : []);
+		}).concat((opts.dataset || []).some(function(p) { return p.index_case && !p.hidden; }) ? [{type: 'index_case', label: (typeof lang !== 'undefined' && lang && lang.legend_index_case) || 'Cas index', letter: 'P'}] : [])
+			.concat(presymptomatic_entry(opts));
 	};
+	// the vertical line in the legend, with the genes it stands for (Bennett: "document condition(s) in legend")
+	function presymptomatic_entry(opts) {
+		var genes = [];
+		(opts.dataset || []).forEach(function(p) { ptree.presymptomatic(opts, p).forEach(function(g) { if(genes.indexOf(g) < 0) genes.push(g); }); });
+		if(!genes.length) return [];
+		var text = (typeof lang !== 'undefined' && lang && lang.legend_presymptomatic) || 'Test positif, pas de maladie : {genes}';
+		return [{type: 'presymptomatic', mark: 'line', label: text.replace('{genes}', function() { return genes.slice(0, 5).join(', ') + (genes.length > 5 ? '…' : ''); })}];
+	}
 	var LEGEND_POS = 'genetree_legend_pos';
 	ptree.legend_position = function() {
 		try { var p = JSON.parse(localStorage.getItem(LEGEND_POS) || 'null'); if(p && isFinite(p.x) && isFinite(p.y)) return p; } catch(e) {}
@@ -841,6 +866,11 @@
 		entries.forEach(function(e, i) {
 			var y = 24 + i*line;
 			if(e.letter) g.append('text').attr('class', 'gt-legend-letter').attr('x', 8 + wide/2).attr('y', y + 12).attr('text-anchor', 'middle').attr('font-family', font_family).attr('font-size', '12px').attr('font-weight', 700).text(e.letter);
+			else if(e.mark) {
+				var m = g.append('g').attr('class', 'gt-legend-mark').attr('data-type', e.type).attr('transform', 'translate(' + (8 + wide/2) + ',' + (y + 8) + ')');
+				m.append('circle').attr('r', 6).style('fill', '#fff').style('stroke', '#555');
+				m.append('line').attr('y1', -6).attr('y2', 6).style('stroke', '#1f2937').style('stroke-width', 1.5);
+			}
 			else g.append('rect').attr('class', 'gt-legend-colour').attr('data-type', e.type).attr('x', 8).attr('y', y + 2).attr('width', wide).attr('height', wide > 12 ? 15 : 12).attr('rx', 2)
 				.style('fill', e.fill).style('stroke', '#555').style('stroke-width', 0.7);
 			g.append('text').attr('x', 14 + wide).attr('y', y + 12).attr('font-family', font_family).attr('font-size', '12px').text(e.label);

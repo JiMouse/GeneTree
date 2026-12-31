@@ -173,6 +173,35 @@ const row = (page, name) => page.evaluate(n => { tableTreeSync.toTable(); return
     await ctx.close();
   });
 
+  await test('7. a positive test and no disease: a vertical line (Bennett 2022), the genes in the legend', async () => {
+    const { ctx, page, errors } = await openTool(browser, url);
+    const draw = change => page.evaluate(([change]) => {
+      const r = JSON.parse(JSON.stringify(hot.getSourceData()));
+      Object.keys(change).forEach(n => Object.assign(r.find(x => x.Name === n), change[n])); hot.loadData(r); tableTreeSync.toTree();
+    }, [change]).then(() => page.waitForTimeout(500));
+    const lines = () => page.evaluate(() => [...document.querySelectorAll('#pedigree line.presymptomatic')].map(l => l.closest('g').parentNode.__data__.data.display_name).sort());
+    const legend = () => page.$$eval('#pedigree g.gt-legend text', t => t.map(x => x.textContent));
+    const P = { type: 'T', result: 'P' };
+    await draw({ Index: { brca1_gene_test: P }, 'Père': { brca2_gene_test: { type: 'S', result: 'V' } }, 'Mère': { brca1_gene_test: P, Disease1: 'cancer_sein', Age1: '44' } });
+    assert.deepStrictEqual(await lines(), ['Index'], 'neither a VUS, nor someone who is ill');
+    assert.deepStrictEqual(await legend(), ['Légende', 'Cancer du sein', 'Test positif, pas de maladie : BRCA1']);
+    // the picture and the print have it too
+    assert.strictEqual(await page.evaluate(() => gtExport.exportSvg(opts).get(0).querySelectorAll('line.presymptomatic').length), 1);
+    assert.ok(await page.evaluate(() => /pas de maladie : BRCA1/.test(gtExport.exportSvg(opts).get(0).querySelector('.gt-legend-export').textContent)));
+    // a sign of the phenotype, a carrier, a negative test, a loss: no line
+    await draw({ Index: { phenotype: { hpo: [{ code: 'HP:0001250', label: 'Crises', status: 'present' }] } } });
+    assert.deepStrictEqual(await lines(), []);
+    await draw({ Index: { phenotype: { hpo: [{ code: 'HP:0001250', label: 'Crises', status: 'excluded' }] } } });
+    assert.deepStrictEqual(await lines(), ['Index']);
+    await draw({ Index: { carrier: true } });
+    assert.deepStrictEqual(await lines(), []);
+    await draw({ Index: { carrier: undefined, brca1_gene_test: { type: 'T', result: 'N' } }, 'Père': { brca2_gene_test: P } });
+    assert.deepStrictEqual(await lines(), ['Père']);
+    assert.ok((await legend()).includes('Test positif, pas de maladie : BRCA2'));
+    assert.deepStrictEqual(errors, []);
+    await ctx.close();
+  });
+
   await browser.close();
   console.log(`\n${pass} passed, ${fail} failed`);
   process.exit(fail ? 1 : 0);
