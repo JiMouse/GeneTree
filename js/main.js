@@ -395,10 +395,14 @@ function UpdateOptions(o,i) {
     var kind = optionKind(o[i][ "Option" ]);
     // a person of unknown sex: an ongoing pregnancy only when the table says so (Option "Grossesse")
     if (o[i][ "sex" ] === 'U' && 'Option' in o[i]) o[i][ "ongoing" ] = (kind === 'pregnancy');
+    else if ('Option' in o[i]) delete o[i][ "ongoing" ];        // a boy or a girl: a pregnancy only with that option, below
     if (!kind) return;
     delete o[i][ "Option" ];
     if (kind === 'mztwin' || kind === 'dztwin') o[i][kind] = "1";
-    else if (kind === 'pregnancy') { o[i][ "sex" ] = "U"; o[i][ "ongoing" ] = true; }
+    else if (kind === 'pregnancy') {        // the sex of the fetus kept, when it is known
+        if (!/^[MF]$/.test(o[i][ "sex" ] || '')) o[i][ "sex" ] = "U";
+        o[i][ "ongoing" ] = true;
+    }
     else {
         o[i][kind] = true;
         // a stillbirth (MFIU), as Bennett draws it: the symbol of the sex (a diamond if unknown), struck through, "SB" under it
@@ -409,7 +413,8 @@ function UpdateOptions(o,i) {
 // An ongoing pregnancy in the drawing's format: the key ongoing (false: someone whose sex is not known). A file written
 // before it: someone of unknown sex named "Grossesse", or of whom only a term is known ("14 SA")
 function isOngoingPregnancy(p) {
-    if (p.sex != 'U' || p.miscarriage || p.termination || p.stillbirth || p.ectopic || p.no_children) return false;
+    if (p.sex != 'U' && p.ongoing !== true) return false;
+    if (p.miscarriage || p.termination || p.stillbirth || p.ectopic || p.no_children) return false;
     if (p.ongoing !== undefined) return !!p.ongoing;
     if (/^(grossesse|pregnancy)\s*\d*$/i.test(String(p.display_name || '').trim())) return true;
     var none = function (v) { return v === undefined || v === null || String(v).trim() === ''; };
@@ -1673,10 +1678,10 @@ function storyChildrenUnsure(p) { return /enfants ?: sans réponse|children: not
 function storySudden(p) { return p.hasOwnProperty('status') && /mort subite|sudden (?:cardiac |unexplained )?death/i.test(p.comment || ''); }
 // a twin of the person among the brothers and sisters: 'mztwin', 'dztwin' or ''
 function storyTwin(p, q) { return ['mztwin', 'dztwin'].filter(function (t) { return p[t] && String(p[t]) === String(q[t]); })[0] || ''; }
-// the ongoing pregnancies ("Grossesse" in the Option column), those kept by the test: [{term: '12'}], from "12 SA" in the comment
+// the ongoing pregnancies ("Grossesse" in the Option column), those kept by the test: [{term: '12', sex: 'F'}], from "12 SA" in the comment
 function storyOngoing(obj, test) {
     return obj.filter(function (p) { return p.ongoing === true && isStoryPregnancy(p) && !p.hasOwnProperty('noparents') && test(p); })
-        .map(function (p) { let t = /\b(\d{1,2})\s*(?:SA|sem\w*|weeks?|wk)\b/i.exec(p.comment || ''); return {term: t ? t[1] : ''}; });
+        .map(function (p) { let t = /\b(\d{1,2})\s*(?:SA|sem\w*|weeks?|wk)\b/i.exec(p.comment || ''); return {term: t ? t[1] : '', sex: p.sex}; });
 }
 // The ages at diagnosis known, sorted: {ages: ['44'], years: ['2001'] (no year of birth), words: ['vers 50', 'je ne sais pas']}
 function storyDiagnosisAges(ages) {
@@ -1870,7 +1875,7 @@ function isStoryLoss(p) { return !!(p.miscarriage || p.termination || p.stillbir
 // An ongoing pregnancy is left out of the lists of relatives; with a cancer, it is a relative
 function isStoryPregnancy(p) {
     if (p.ongoing === false) return false;       // someone whose sex is not known (Option empty in the table)
-    return p.sex == 'U' && !isStoryLoss(p) && !storyDiseases(p).some(function (k) { return STORY_CANCER.test(k); });
+    return (p.sex == 'U' || p.ongoing === true) && !isStoryLoss(p) && !storyDiseases(p).some(function (k) { return STORY_CANCER.test(k); });
 }
 
 // What the boxes of the person's sheet say (js/nodes.js), told in the clinical history: {adopted: 'in' / 'out', carrier: true,

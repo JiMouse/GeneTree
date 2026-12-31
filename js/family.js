@@ -130,10 +130,11 @@
 		checkTwins(ds);
 		return null;
 	}
-	// an ongoing pregnancy ("Grossesse"): of unknown sex, not a loss (ongoing false: a brother, a child...
-	// whose sex is not given)
+	// an ongoing pregnancy ("Grossesse"), not a loss: said so (ongoing true), whatever is known of the sex of the fetus, or someone of
+	// unknown sex of whom nothing is said (ongoing false: a brother, a child... whose sex is not given)
+	function isOngoing(p) { return !!p && (p.ongoing === true || (p.sex === 'U' && p.ongoing !== false)); }
 	function isPregnancy(ds, p) {
-		return !!p && p.sex === 'U' && p.ongoing !== false && !p.no_children && !p.hidden && !!realParents(ds, p) &&
+		return isOngoing(p) && !p.no_children && !p.hidden && !!realParents(ds, p) &&
 			!p.miscarriage && !p.termination && !p.stillbirth && !p.ectopic;
 	}
 
@@ -416,7 +417,7 @@
 		siblingsOf: siblingsOf, ancestors: ancestors, consanguineous: consanguineous, indexLine: indexLine,
 		addSibling: addSibling, addChild: addChild, addParents: addParents, addPartner: addPartner, noChildren: noChildren,
 		deletePlan: deletePlan, remove: remove, checkTwins: checkTwins, makeTwins: makeTwins, syncTwins: syncTwins,
-		linkTwins: linkTwins, twinOf: twinOf, isPregnancy: isPregnancy, relation: relation,
+		linkTwins: linkTwins, twinOf: twinOf, isPregnancy: isPregnancy, isOngoing: isOngoing, relation: relation,
 		shownSex: shownSex, saidSex: saidSex, assignedAtBirth: assignedAtBirth, sexClash: sexClash, artLetter: artLetter,
 		isProband: isProband, probandIndex: probandIndex
 	};

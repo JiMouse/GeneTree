@@ -294,7 +294,8 @@ function getPatho(obj, i, text_neg, text_pos, keys) {
   // "ongoing pregnancy", "ongoing pregnancy (12 weeks)", "ongoing pregnancy (2 fetuses)"
   function ongoingText(list) {
     let term = list.map(function (g) { return g.term; }).filter(Boolean)[0],
-        said = [list.length > 1 ? list.length + ' fetuses' : '', term ? term + ' weeks' : ''].filter(Boolean).join(', ');
+        sexes = list.every(function (g) { return /^[MF]$/.test(g.sex); }) ? andList(list.map(function (g) { return g.sex === 'M' ? 'male' : 'female'; })) : '',
+        said = [list.length > 1 ? list.length + ' fetuses' + (sexes ? ', ' + sexes : '') : '', term ? term + ' weeks' : '', list.length === 1 && sexes ? sexes + ' fetus' : ''].filter(Boolean).join(', ');
     return list.length ? 'ongoing pregnancy' + (said ? ' (' + said + ')' : '') : '';
   }
   

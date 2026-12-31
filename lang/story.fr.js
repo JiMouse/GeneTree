@@ -479,7 +479,8 @@ function onlyChild(p) {
 // "grossesse en cours", "grossesse en cours (12 SA)", "grossesse en cours (2 fœtus)"
 function ongoingText(list) {
   let term = list.map(function (g) { return g.term; }).filter(Boolean)[0],
-      said = [list.length > 1 ? list.length + ' fœtus' : '', term ? term + ' SA' : ''].filter(Boolean).join(', ');
+      sexes = list.every(function (g) { return /^[MF]$/.test(g.sex); }) ? joinEt(list.map(function (g) { return g.sex === 'M' ? 'masculin' : 'féminin'; })) : '',
+      said = [list.length > 1 ? list.length + ' fœtus' + (sexes ? ' ' + sexes : '') : '', term ? term + ' SA' : '', list.length === 1 && sexes ? 'fœtus ' + sexes : ''].filter(Boolean).join(', ');
   return list.length ? 'grossesse en cours' + (said ? ' (' + said + ')' : '') : '';
 }
 

@@ -279,6 +279,46 @@ const row = (page, name) => page.evaluate(n => { tableTreeSync.toTable(); return
     await ctx.close();
   });
 
+  await test('11. a pregnancy whose sex is known (Bennett 2022): a square or a circle with a P; the sheet, the table, the history, the files; born, no P', async () => {
+    const { ctx, page, errors } = await openTool(browser, url);
+    await page.evaluate(() => {
+      const base = JSON.parse(JSON.stringify(hot.getSourceData()))[1], c = (id, n, s, f, m, o) => Object.assign({}, base, { IndivID: String(id), Name: n, Sex: s, FathID: String(f || 0), MothID: String(m || 0), Age: '', Yob: '' }, o || {});
+      hot.loadData([c(1, 'Index', 'F', 2, 3, { proband: true, Age: '34', Yob: '1992' }), c(2, 'Père', 'M'), c(3, 'Mère', 'F'), c(4, 'Conjoint', 'M'), c(5, 'Fetus', 'U', 4, 1, { Option: 'Grossesse', comment: '16 SA' }), c(6, 'Fils', 'M', 4, 1, { Age: '3', Yob: '2023' })]);
+      tableTreeSync.toTree();
+    });
+    await page.waitForTimeout(600);
+    const shape = () => page.evaluate(() => { const g = [...document.querySelectorAll('#pedigree .diagram > g')].find(g => g.__data__ && g.__data__.data && g.__data__.data.display_name === 'Fetus'), n = g.querySelector('path.node');
+      return (/A/i.test(n.getAttribute('d')) ? 'circle' : /rotate\(45\)/.test(n.getAttribute('transform') || '') ? 'diamond' : 'square') + ' ' + [...g.querySelectorAll('text.pregnancy-mark')].map(t => t.textContent).join(); });
+    assert.strictEqual(await shape(), 'diamond P');
+    await openPerson(page, 'Fetus');
+    for (const [sex, drawnAs, said] of [['F', 'circle P', 'féminin'], ['M', 'square P', 'masculin']]) {
+      await page.click('#id_sex label:has(input[value="' + sex + '"])'); await page.waitForTimeout(500);
+      assert.strictEqual(await shape(), drawnAs);
+      assert.ok(await page.isChecked('#id_ongoing'), 'still a pregnancy');
+      const r = await row(page, 'Fetus');
+      assert.deepStrictEqual([r.Sex, r.Option], [sex, 'Grossesse']);
+      await page.waitForTimeout(400);
+      assert.ok((await page.textContent('#story')).includes('Elle a un fils né en 2023 (3 ans). Grossesse en cours (16 SA, fœtus ' + said + ')'), await page.textContent('#story'));
+    }
+    // not a member of the CanRisk family; the same after the GeneTree file and the FHIR file
+    assert.ok(await page.evaluate(() => !canriskMembers(gtHistory.current(opts)).people.some(p => p.display_name === 'Fetus')));
+    for (const button of ['#exportJson0', '#exportFHIR']) {
+      const [dl] = await Promise.all([page.waitForEvent('download'), page.evaluate(b => $(b).click(), button)]);
+      const file = await dl.path() + (button === '#exportFHIR' ? '-fhir.json' : '-gt.json'); await dl.saveAs(file);
+      await page.setInputFiles('#submitLoad', file); await page.waitForTimeout(800);
+      assert.strictEqual(await shape(), 'square P', button);
+    }
+    // the box unticked: a boy, no longer a pregnancy
+    await openPerson(page, 'Fetus'); await tick(page, 'id_ongoing'); await page.waitForTimeout(400);
+    assert.strictEqual(await shape(), 'square ');
+    assert.strictEqual((await row(page, 'Fetus')).Option, '');
+    // someone with an age is not a pregnancy
+    await openPerson(page, 'Fils'); await tick(page, 'id_ongoing'); await page.waitForTimeout(400);
+    assert.ok(!(await page.isChecked('#id_ongoing')));
+    assert.deepStrictEqual(errors, []);
+    await ctx.close();
+  });
+
   await browser.close();
   console.log(`\n${pass} passed, ${fail} failed`);
   process.exit(fail ? 1 : 0);
