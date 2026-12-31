@@ -144,8 +144,11 @@ function marksList(p) {
   return out;
 }
 function marksText(p) { let list = marksList(p); return list.length ? ' ' + dico.etre[p.hasOwnProperty('status') ? 'décés' : 'vie'] + ' ' + joinEt(list) : ''; }
+// a couple with no children because of an infertility, the reason when it is written (storyFamily, js/main.js)
+function infertileText(p) { return 'infertilité du couple' + (p.infertile ? ' : ' + p.infertile : ''); }
 function marksInline(p, twin) {
   let list = marksList(p);
+  if (p.infertile !== undefined) list.push(infertileText(p));
   if (twin) list.push(({M: 'jumeau', F: 'jumelle'}[p.sex] || 'jumeau ou jumelle') + ({mztwin: ' monozygote', dztwin: ' dizygote'}[twin] || ''));
   return list.length ? ' (' + list.join(', ') + ')' : '';
 }
@@ -467,7 +470,7 @@ function textIndex(obj, i){
   result.fratrie = spaced(getFratList(obj,i,text_frat_neg), obj[i].hasOwnProperty('noparents') || !obj[i].father ? '' : fetusText(obj, obj[i].father, obj[i].mother, obj[i].name));
 
   //enfant & conjoint
-  let text_child_neg = storyChild(obj[i]) || storyChildrenUnsure(obj[i]) ? '' : "" + dico.pronom[sex] + " n'a pas d'enfant.";
+  let text_child_neg = storyChild(obj[i]) || storyChildrenUnsure(obj[i]) ? '' : "" + dico.pronom[sex] + " n'a pas d'enfant" + (obj[i].infertile === undefined ? '' : ' (' + infertileText(obj[i]) + ')') + '.';
   result.child = spaced(getChildList(obj,i,text_child_neg), fetusText(obj, undefined, obj[i].name));
 
   //final

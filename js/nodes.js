@@ -538,14 +538,17 @@
 		if (mates.length) {
 			h += "<div class='nm-section' data-part='couples'>" + esc(lang.ed_couples) + "</div>";
 			mates.forEach(function (q) {
-				var auto = family.consanguineous(ds, p.name, q.name);
+				var auto = family.consanguineous(ds, p.name, q.name), none = family.sameSex(ds, p.name, q.name) ? null : family.noChildrenOf(ds, p.name, q.name);
 				h += "<div class='nm-couple' data-partner='" + esc(q.name) + "'><span class='nm-couple-name'>" + esc(q.display_name || q.name) + "</span>" +
 				     "<label class='nm-chip'><input type='checkbox' class='nm-couple-box' data-field='divorced'" +
 				     (gtNodes.coupleFlag(ds, p.name, q.name, 'divorced') ? " checked" : "") + "><span>" + esc(lang.ed_divorced) + "</span></label>" +
 				     "<label class='nm-chip" + (auto ? " nm-ro" : "") + "'" + (auto ? " title='" + esc(lang.ed_consang_auto) + "'" : "") + ">" +
 				     "<input type='checkbox' class='nm-couple-box' data-field='consanguineous'" +
 				     (auto || gtNodes.coupleFlag(ds, p.name, q.name, 'consanguineous') ? " checked" : "") + (auto ? " disabled" : "") +
-				     "><span>" + esc(lang.ed_consanguineous) + "</span></label></div>";
+				     "><span>" + esc(lang.ed_consanguineous) + "</span></label>" +
+				     // a couple with no children (Bennett 2022): an infertility or not, and the reason, under the bar
+				     (none ? "<label class='nm-chip'><input type='checkbox' class='nm-own nm-infertility'" + (none.infertility ? " checked" : "") + "><span>" + esc(lang.ed_infertility) + "</span></label>" +
+				      "<input type='text' class='nm-input nm-own nm-nochild-why' maxlength='60' autocomplete='off' aria-label='" + esc(lang.ed_nochild_why) + "' placeholder='" + esc(lang.ed_nochild_why) + "' value='" + esc(none.comment) + "'>" : "") + "</div>";
 			});
 		}
 
@@ -960,6 +963,19 @@
 		$('#node_properties .nm-couple-box').on('change', function () {
 			var dataset = ptree.copy_dataset(gtHistory.current(opts));
 			gtNodes.setCoupleFlag(dataset, p.name, $(this).closest('.nm-couple').attr('data-partner'), $(this).attr('data-field'), this.checked);
+			opts.dataset = dataset;
+			ptree.rebuild(opts);
+			gtNodes.refreshEditor(opts, p.name);
+		});
+		// a couple with no children: an infertility, the reason (kept on the row that ties them)
+		$('#node_properties .nm-infertility, #node_properties .nm-nochild-why').on('change', function () {
+			var dataset = ptree.copy_dataset(gtHistory.current(opts)), $c = $(this).closest('.nm-couple');
+			var row = family.noChildrenOf(dataset, p.name, $c.attr('data-partner')), why = $c.find('.nm-nochild-why').val().trim();
+			if (!row) { gtNodes.refreshEditor(opts, p.name); return; }		// (a child added since the record was opened)
+			var on = $c.find('.nm-infertility').prop('checked');
+			if (on) row.infertility = true; else delete row.infertility;
+			row.display_name = on ? lang.infertility_name : lang.no_children_name;
+			if (why) row.comment = why; else delete row.comment;
 			opts.dataset = dataset;
 			ptree.rebuild(opts);
 			gtNodes.refreshEditor(opts, p.name);

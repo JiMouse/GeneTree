@@ -1,4 +1,4 @@
-// Symbols and lines of Bennett 2022 (figures 1 and 3): twins whose zygosity is not known. Drawing, table, record of the person, files.
+// Symbols and lines of Bennett 2022 (figures 1 and 3): twins whose zygosity is not known, infertility. Drawing, table, record of the person, files.
 //   node tests/tool-page/bennett_2022.js http://localhost:8000/GeneTree/tool.html
 const assert = require('assert');
 const { chromium, openTool } = require('./harness');
@@ -87,6 +87,77 @@ const story = (page) => page.evaluate(() => { $('#loadStory').click(); return do
     });
     assert.deepStrictEqual(back, ['Rose', 'Lise']);
     await ctx.close();
+  });
+
+  const COUPLES = CLOSE.concat([[4, 'Rose', 'F', 2, 3], [5, 'Conjoint', 'M'], [6, 'Infertilité', 'U', 5, 4, { Option: 'Infertilité', comment: 'azoospermie' }],
+    [7, 'Marc', 'M', 2, 3], [8, 'Conjointe', 'F'], [9, 'Sans enfant', 'U', 7, 8, { Option: 'SansEnfant', comment: 'vasectomie' }]]);
+  // the bars (horizontal strokes) and the reason of each couple with no children
+  const bars = (page) => page.evaluate(() => [...document.querySelectorAll('#pedigree path.link')].filter(p => p.__data__.target.data.no_children).map(p => {
+    const id = p.__data__.target.data.name, why = [...document.querySelectorAll('#pedigree text.nochild-reason')].find(t => t.__data__.reason_of === id);
+    return [(p.getAttribute('d').match(/M[^ML]+L/g) || []).length, why ? why.textContent : ''];
+  }));
+
+  await test('4. infertility: two bars, one for a couple with no children, the reason under them; not a person', async () => {
+    const { ctx, page, errors } = await openTool(browser, url);
+    await family(page, COUPLES);
+    assert.deepStrictEqual((await bars(page)).sort(), [[1, 'vasectomie'], [2, 'azoospermie']]);
+    assert.strictEqual((await row(page, 'Infertilité')).Option, 'Infertilité');
+    assert.strictEqual((await row(page, 'Infertilité')).comment, 'azoospermie');
+    const text = await story(page);
+    assert.match(text, /une sœur \(infertilité du couple : azoospermie\)/);
+    assert.ok(!/vasectomie/.test(text), text);
+    assert.deepStrictEqual(await page.evaluate(() => canriskMembers(gtHistory.current(opts)).people.map(p => p.display_name)), ['Index', 'Père', 'Mère', 'Rose', 'Marc']);
+    await page.click('#comments_toggle');        // the comments hidden: the reasons too
+    await page.waitForTimeout(400);
+    assert.deepStrictEqual((await bars(page)).map(b => b[1]), ['', '']);
+    assert.deepStrictEqual(errors, []);
+    await ctx.close();
+  });
+
+  await test('5. infertility: from the record of a partner, one Undo step each; gone with the first child; said of the index case', async () => {
+    const { ctx, page } = await openTool(browser, url);
+    await family(page, CLOSE.concat([[5, 'Conjoint', 'M'], [6, 'Sans enfant', 'U', 5, 1, { Option: 'SansEnfant' }]]));
+    await clickPerson(page, 'Index');
+    await page.click('label.nm-chip:has(.nm-infertility)');
+    await page.waitForTimeout(400);
+    await page.fill('.nm-nochild-why', 'endométriose');
+    await page.press('.nm-nochild-why', 'Tab');
+    await page.waitForTimeout(400);
+    assert.deepStrictEqual(await bars(page), [[2, 'endométriose']]);
+    assert.match(await story(page), /Elle n'a pas d'enfant \(infertilité du couple : endométriose\)\./);
+    await page.evaluate(() => $('#pedigree_history .fa-undo').first().click());
+    await page.waitForTimeout(400);
+    assert.deepStrictEqual(await bars(page), [[2, '']]);
+    await clickPerson(page, 'Index');
+    await page.locator('#node_menu button', { hasText: 'Fils' }).first().click();
+    await page.waitForTimeout(500);
+    assert.deepStrictEqual(await bars(page), []);
+    assert.ok(!(await dataset(page)).some(p => p.no_children));
+    await clickPerson(page, 'Père');
+    await clickPerson(page, 'Index');
+    await page.waitForTimeout(300);
+    assert.strictEqual(await page.locator('.nm-infertility').count(), 0);
+    await ctx.close();
+  });
+
+  await test('6. infertility: the GenoTree file (its mark on both partners, read back), the English page, a person without the couple', async () => {
+    const { ctx, page } = await openTool(browser, url);
+    await family(page, COUPLES);
+    const r = await page.evaluate(() => {
+      const file = gtGenoTree.toDataset(JSON.parse(JSON.stringify(gtHistory.current(opts))), genoTreeEnv());
+      const ours = FormatToTable(gtGenoTree.fromDataset(JSON.parse(JSON.stringify(file)), genoTreeEnv()));
+      const theirs = JSON.parse(JSON.stringify(file)); theirs.individuals = theirs.individuals.filter(p => !p.no_children);
+      const marks = theirs.individuals.filter(p => p.infertility).map(p => p.display_name), choice = theirs.individuals.filter(p => p.no_children_by_choice).map(p => p.display_name);
+      theirs.individuals = theirs.individuals.filter(p => !p.no_children_by_choice);
+      return { marks, choice, ours: ours.map(o => [o.Option, o.comment || '']).filter(o => /^(Inf|Sans)/.test(o[0])), theirs: FormatToTable(gtGenoTree.fromDataset(theirs, genoTreeEnv())).map(o => o.Option).filter(Boolean) };
+    });
+    assert.deepStrictEqual(r, { marks: ['Rose', 'Conjoint'], choice: ['Marc', 'Conjointe'], ours: [['Infertilité', 'azoospermie'], ['SansEnfant', 'vasectomie']], theirs: ['Infertilité'] });
+    await ctx.close();
+    const eng = await openTool(browser, url, 'eng');
+    await family(eng.page, COUPLES);              // a French file on the English page
+    assert.deepStrictEqual((await bars(eng.page)).sort(), [[1, 'vasectomie'], [2, 'azoospermie']]);
+    assert.match(await story(eng.page), /infertility of the couple: azoospermie/);
+    await eng.ctx.close();
   });
 
   console.log(`\n${pass} passed, ${fail} failed`);

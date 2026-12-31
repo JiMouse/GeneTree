@@ -314,6 +314,8 @@ var lang = {
     pregnancy:"pregnancy",
     no_children:"no children",
     no_children_name:"No children",
+    infertility:"infertility",
+    infertility_name:"Infertility",
     Acknowledgment: "Tool initiated in the clinical genetics service of the CHRU of Nancy.",
     contact:" Contact me",
     pos:"Positive",
@@ -714,6 +716,8 @@ var lang = {
     ed_carrier:"Carrier",
     ed_carrier_hint:"Has the variant of a recessive or X-linked disease. Part of the symbol is hatched.",
     ed_couples:"Couple",
+    ed_infertility:"Infertility",
+    ed_nochild_why:"No children: reason, if known",
     ed_twins:"Twins",
     ed_twin_none:"No",
     ed_twin_mztwin:"Monozygotic",
@@ -1200,7 +1204,7 @@ var dataset = [
 var switches_fr = ["Adopted (in)", "Adopted (out)", "Miscarriage", "Stillbirth", "Termination", "Ectopic", "Ongoing pregnancy", "Only child"];
 
 var optionList = function(){
-    return ['miscarriage', 'termination', 'stillbirth', 'ectopic', 'pregnancy','mztwin', 'dztwin', 'twin?', 'adopted', 'no children'];
+    return ['miscarriage', 'termination', 'stillbirth', 'ectopic', 'pregnancy','mztwin', 'dztwin', 'twin?', 'adopted', 'no children', 'infertility'];
 }
 
 var cols_header = ['Name', 'Id.', 'Father', 'Mother', 'Gender', 'Deceased', 'Age', 'Yob', 'Option', 'Disease1', 'Age1', 'Disease2', 'Age2', 'Disease3', 'Age3','Comment.'];

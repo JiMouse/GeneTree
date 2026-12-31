@@ -386,7 +386,9 @@ function relationshipGeometry(nodes, data, opts = {}) {
             add(`nc-${k.id}-b`, 'child', f.midX, y1, k.n.x, y1);
             add(`nc-${k.id}-c`, 'child', k.n.x, y1, k.n.x, ybar);
             add(`ncbar-${k.id}`, 'nochild', k.n.x - S / 2, ybar, k.n.x + S / 2, ybar);
-            f.noChild = { id: k.id, x: k.n.x, y1, ybar };
+            // infertility (Bennett 2022, figure 3): a second bar under the first
+            if (k.ind.infertility) add(`ncbar2-${k.id}`, 'nochild', k.n.x - S / 2, ybar + 0.13 * S, k.n.x + S / 2, ybar + 0.13 * S);
+            f.noChild = { id: k.id, x: k.n.x, y1, ybar, bottom: ybar + (k.ind.infertility ? 0.13 * S : 0) };
             continue;
         }
 
