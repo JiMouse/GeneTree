@@ -135,6 +135,7 @@ var lang = {
     ft_reason_whoseChild:"enfant de qui : du cas index, ou de la personne dont parle la ligne ?",
     ft_reason_childList:"pas dans la liste « Enfants : … », ou lequel ?",
     ft_reason_generation:"né(e) trop tôt pour ce lien de parenté : de qui est-ce l\'enfant ?",
+    ft_reason_familyIndex:"cas index : quel apparenté ? S'il s'agit de la personne vue, écrivez « la patiente » ou « le patient »",
     ft_reason_sex:"sexe à préciser",
     ft_reason_sibship:"plus de frères et sœurs cités que comptés : la personne index est-elle l\'une d\'elles ?",
     ft_reason_hpo:"signe HPO : de qui, ou présent ? À saisir dans la fenêtre Phénotype HPO",

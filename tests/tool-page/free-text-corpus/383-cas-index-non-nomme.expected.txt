@@ -1,0 +1,8 @@
+# D97 : le cas index n'est pas la personne vue, et le texte ne dit pas qui c'est : signalé, rien n'est donné à M. Garnier
+~Index: homme, GARNIER Paul, 52 ans
+~Père: cancer colon (60 ans)
++Fille: 20 ans
++Fille: 17 ans
+! chez le cas index [familyIndex]
+! Le cas index a eu un cancer du côlon à 39 ans [familyIndex]
+! Il est décédé à 44 ans [familyIndex]

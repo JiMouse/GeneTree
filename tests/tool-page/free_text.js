@@ -1284,6 +1284,28 @@ unit('"dMMR": in the comment, once when the text is applied twice', () => {
   expect(row(a, 'Père').comment === 'dMMR' && !row(a, 'Père').tumours && row(b, 'Père').comment === 'dMMR', JSON.stringify([row(a, 'Père'), row(b, 'Père')]));
 });
 
+// D97: "cas index" said of a relative: his or hers, here and further on; not said of whom: listed, never the patient's
+same('Patiente de 40 ans. Sa sœur, cas index, a eu un cancer du sein à 38 ans.', '+Sœur: cancer sein (38 ans) / ~Index: 40 ans');
+same('Patiente de 40 ans. Sa sœur Julie, cas index, a eu un cancer du sein à 38 ans.', '+Sœur: cancer sein (38 ans), Julie / ~Index: 40 ans');
+same('Patiente de 40 ans. Sa mère, qui est le cas index, a eu un cancer du sein à 45 ans.', '~Index: 40 ans / ~Mère: cancer sein (45 ans)');
+same('Patiente de 40 ans. Le cas index a eu un cancer du sein à 38 ans, c\'est sa sœur.', '+Sœur: cancer sein (38 ans) / ~Index: 40 ans');
+same('Patiente de 40 ans. Le cas index est sa sœur. Le cas index a eu un cancer du sein à 38 ans.', '+Sœur: cancer sein (38 ans) / ~Index: 40 ans');
+same('Patiente de 40 ans. Le cas index est sa mère, qui a eu un cancer du sein à 45 ans. Elle est porteuse d\'une variation BRCA1.', '~Index: 40 ans / ~Mère: cancer sein (45 ans), BRCA1+');
+same('Patiente de 40 ans. Variation BRCA2 identifiée chez le cas index.', '~Index: 40 ans ! chez le cas index Variation BRCA2 identifiée [familyIndex]');
+same('Patiente de 40 ans. Le cas index est sa cousine. La mère du cas index a eu un cancer du sein à 60 ans.',
+  '~Index: 40 ans ! Le cas index est sa cousine [relative] | La mère du cas index a eu un cancer du sein à 60 ans [familyIndex]');
+same('A 40-year-old woman. Her sister, the index case, had breast cancer at 38.', '+Sœur: cancer sein (38 ans) / ~Index: 40 ans');
+// still the person seen: said of the patient, nobody else named, or one of a list
+same('Madame DURAND est le cas index de la famille. Elle a eu un cancer du sein à 45 ans.', '~Index: DURAND, cancer sein (45 ans)');
+same('Mme DURAND, 40 ans, cas index, a eu un cancer du sein à 38 ans. Le cas index a une sœur.', '~Index: DURAND, cancer sein (38 ans), 40 ans / +Sœur');
+same('La mère du cas index a eu un cancer du sein à 60 ans.', '~Mère: cancer sein (60 ans)');
+same('Sa mère, le cas index et sa sœur ont eu un cancer du sein.', '+Sœur: cancer sein / ~Mère: cancer sein / ~Index: cancer sein');
+same('Père 70 ans, cas index 45 ans, sœur 40 ans.', '+Sœur: 40 ans / ~Père: 70 ans / ~Index: 45 ans');
+// D98: a question, not a result
+same('M. GARNIER, 52 ans, souhaite savoir s\'il est porteur de la variation MSH2.', '~Index: homme, GARNIER, 52 ans');
+same('Mme DURAND, 40 ans, veut savoir si elle a hérité de la variation BRCA1.', '~Index: DURAND, 40 ans');
+same('Sa sœur a été testée, elle est porteuse de la variation BRCA1.', '+Sœur: BRCA1+');
+
 // ---- the two checks of the preview (js/free-text-check.js): the words nothing quotes, the children of the index case
 const left = (text, expected, l) => unit('not used: ' + short(text), () => {
   const p = plan(text, l), u = unread(text, p), got = u.map(x => x.places.map(q => text.slice(q[0], q[1])).join('+')).join(' / ');

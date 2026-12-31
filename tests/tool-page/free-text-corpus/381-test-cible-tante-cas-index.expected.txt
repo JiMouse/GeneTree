@@ -1,0 +1,7 @@
+# D97 : « le cas index, sa tante paternelle » : la variation et le cancer sont à la tante, jamais à la personne vue
+~Index: LEFORT Claire, 41 ans
+~Père: 68 ans
++Grand-Père pat
++Grand-Mère pat
++Tante pat: cancer sein (47 ans), BRCA2+
++Sœur: 38 ans
