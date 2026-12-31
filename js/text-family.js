@@ -201,6 +201,15 @@
         return { text: out + text.slice(last), map: m2.concat(map.slice(last)) };
     }
 
+    // The cancers of "antécédents familiaux de cancer du sein" are told of relatives further on in the text: nothing to list
+    function toldLater(phrase, after, kin) {
+        if (!kin.test(after)) return false;
+        if (/\batteinte?s?\b/.test(after)) return true;            // of it: the disease of the family
+        var words = (phrase.match(/[a-z]{4,}/g) || []).filter(function (w) {
+            return !/^(?:antecedents?|atcds?|histoire|contexte|heredite|famil\w+|dans|maternel\w*|paternel\w*|maternal|paternal|proches?|important\w*|evocat\w+|suspect\w*|compatible|fort\w*|faveur|multiples?|plusieurs|cancers?|maladies?|syndromes?|history|strong|significant|positive|known|suggestive|with|both|other|types?|disease)$/.test(w);
+        });
+        return words.length ? words.every(function (w) { return after.indexOf(w.replace(/s$/, '')) >= 0; }) : /\b(?:cancer|carcinom|tume?o|melanom|neo|leucemi|leukaemi|leukemi|lymphom)/.test(after);
+    }
     // French letters outside cancer genetics, put in the words the rules below read. -> {text, map, sex, months, firstName, asked, listed}
     //   sex, months, firstName: of the index case, said by the first words ("Garçon de 5 ans adressé pour…", "Nourrisson de 4 mois",
     //   "Léo est né le…"); asked: the disease of a presymptomatic test, which the index case does not have (D51); listed: suspected (D31)
@@ -350,6 +359,24 @@
             if (losses_ < 2) out.listed.push({ start: map[a], end: map[a + m_[0].length - 1] + 1, reason: 'orphan' });
             return m_[0].replace(/./g, ' ');
         });
+        // D100: "vue pour des antécédents familiaux de cancer du sein": of the family, never of the person seen. "chez sa mère" in it: read
+        // as written. "antécédents personnels et familiaux de…": hers too
+        var KIN_FR = /\b(?:meres?|peres?|parents|freres?|soeurs?|oncles?|tantes?|cousine?s?|grands?[- ]\w+|fratrie|fils|filles?|nieces?|neveux?|jumeaux?|jumelles?)\b/;
+        var FAM_LINK = '(?:(?:maternel|paternel|proche|charge|important|evocat(?:eur|rice)|suspect|compatible|fort|multiple|en faveur)(?:le)?e?s?\\s+)*(?:de |d |du |des |avec )(?:(?:la |le |l |les |une? |plusieurs |multiples )+)?';
+        var FAM_END = '((?:(?!\\s+(?:et|mais|avec|qui|pour|ainsi que)\\s+(?:elle|il|a|ont|avait|est|pour|une?|ses|son|sa|antecedents?|personnels?|vue?|consulte|souhaite|demande)\\b)'
+            + '(?!,(?!\\s*(?:de|du|des|d|l|et|ou|ovaires?|colon|pancreas|prostate|endometre|estomac|rectum|reins?|thyroide|melanomes?|digestifs?)\\b))[^.;:()\\n])+)(\\s*\\([^()\\n]*\\))?';
+        var ofFamily = function (m_, a, said) {
+            if (KIN_FR.test(m_[2] === undefined ? m_[0] : m_[0].slice(0, -m_[2].length)) || /^\s*:/.test(text.slice(a + m_[0].length)) || /\b(?:heredite|transmission) (?:auto|domin|recess|liee|mendel|mater|pater|mito)/.test(m_[0])) return null;
+            var part = m_[2] && !KIN_FR.test(m_[2]) ? m_[0].slice(0, -m_[2].length) : m_[0];       // "(mère à 50 ans, tante maternelle)": what they had is said before: all of it listed
+            if (said && !/,|\b(?:et|ou)\b/.test(said)) out.told = out.told || said;
+            if (!toldLater(part, text.slice(a + m_[0].length), KIN_FR) && !NEGATION.test(text.slice(Math.max(0, a - 15), a))) out.listed.push({ start: map[a], end: map[a + part.trim().length - 1] + 1, reason: 'orphan' });
+            return part.replace(/./g, ' ') + m_[0].slice(part.length);
+        };
+        sub(new RegExp('\\b(?:antecedents?|atcds?|histoire|contexte|heredite)\\s+famili(?:al|ale|aux|ales)\\s+' + FAM_LINK + FAM_END), function (m_, a) {
+            var end = a + m_[0].length - (m_[2] || '').length;
+            return ofFamily(m_, a, original(end - m_[1].length, end));
+        });
+        sub(/\b(?:antecedents?|atcds?|histoire)\s+(?:de |d |du )(?:(?!personnel)[^.,;:()\n]){3,60}?\s(?:dans (?:la|sa) famille|familia(?:ux|le))\b(?!\s+et personnel)(\s*\([^()\n]*\))?/, function (m_, a) { return ofFamily([m_[0], '', m_[1]], a, ''); });
         // D51: "test présymptomatique de la maladie de Huntington": asked for, the index case does not have it. D31: "suspicion de
         // syndrome de Marfan", before any relative is named: listed, not entered
         var DIS = NAMED_DISEASE + '(?:[^\\S\\n]+(?:de |d |du |des |type )?(?!(?:chez|dans|depuis|pour|avec|a|en|et|ou|qui|son|sa|ses)\\b)[a-z0-9-]+){0,4}';
@@ -831,6 +858,15 @@
 
         // ---- history, diagnosis
         sub(/\b(?:fhx?|family hx)\b/, 'family history'); sub(/\bhx\b/, 'history');
+        // D100: "seen for a family history of breast cancer": of the family, never of the person seen. "in her mother" in it: read as written
+        sub(/\bpersonal (?:and|&|or) family history\b/, 'history');
+        sub(/\b(?:(?:maternal|paternal) )?family history (?:of|for|suggestive of|suspicious for|consistent with) ((?:(?!\s+(?:and|but|as|with|who|which)\s+(?:she|he|an?|has|had|was|is|her|his|the|personal|no|one|two|wishes|wants)\b)(?!,(?!\s*(?:and|or|breast|ovarian|colon|colorectal|bowel|pancreatic|prostate|gastric|stomach|uterine|endometrial|lung|thyroid|kidney|melanoma)\b))[^.;:()\n])+)(\s*\([^()\n]*\))?/, function (m, a) {
+            if (EN_KIN.test(m[1]) || /\b(?:no|not|without|denies|denied|unremarkable|negative|neither)\b[^.;]{0,40}$/.test(text.slice(Math.max(0, a - 60), a)) || /^(?:note|significance|interest)\b/.test(m[1])) return null;
+            if (m[2] && EN_KIN.test(m[2])) { list(a, a + m[0].length, 'orphan'); return blank(m); }        // "(mother at 50, aunt at 45)": what they had is said before
+            if (m[2]) m = [m[0].slice(0, -m[2].length), m[1], m[2]];
+            if (!toldLater(m[0], text.slice(a + m[0].length), EN_KIN)) list(a, a + m[0].length, 'orphan');
+            return blank(m) + (m[2] || '');
+        });
         sub(/\b(?:with|after|has|had) an? \d{1,2}[- ]years?[- ]history of\b/, 'with');
         sub(/\bwith (?:an? )?(?:known |personal |past )?history of\b/, 'with');
         // "autism spectrum disorder (ASD)", "Huntington disease (HD)": the acronym of the words just before
@@ -3196,7 +3232,8 @@
         (norm.french.listed || []).forEach(function (x) { unhandled.push({ text: norm.src.slice(x.start, x.end).replace(/\s+/g, ' ').trim(), reason: x.reason || 'suspected' }); });
         var before_ = {};                   // the person said just before: ill, with which disease ("son frère aussi", "le même tableau")
         var familyDisease = null;           // D52: the disease of the presymptomatic test, else the only one named so far
-        if (norm.french.asked) { var fdn = normalise('Il est atteint de ' + norm.french.asked), fdd = attributes(new View(fdn, [[0, fdn.text.length]])).diseases[0]; familyDisease = fdd ? { label: fdd.label, cancer: fdd.cancer, asked: true } : { label: norm.french.asked, cancer: null, asked: true }; }
+        var askedOf = norm.french.asked || norm.french.told;        // "vue pour une histoire familiale de…": until another one is named
+        if (askedOf) { var fdn = normalise('Il est atteint de ' + askedOf), fdd = attributes(new View(fdn, [[0, fdn.text.length]])).diseases[0]; familyDisease = fdd ? { label: fdd.label, cancer: fdd.cancer, asked: !!norm.french.asked } : { label: askedOf, cancer: null, asked: !!norm.french.asked }; }
         // "He was adopted at birth …": the text begins with the index case
         var opens = norm.english && !civilSex && norm.text.match(/^\s*(he|she) (?:is|was|has|had)\b/);
         if (opens) civilSex = opens[1] === 'he' ? 'M' : 'F';

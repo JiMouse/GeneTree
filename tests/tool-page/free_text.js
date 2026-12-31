@@ -1325,6 +1325,29 @@ same('Mme DURAND, 40 ans, adressée par sa cousine. Elle a eu un cancer du sein 
 same('M. DURAND, 40 ans. Sa cousine a eu un cancer du sein à 38 ans. Il a un frère.',
   '~Index: homme, DURAND, 40 ans / +Frère ! Sa cousine a eu un cancer du sein à 38 ans [relative]');
 
+// D100: "antécédents familiaux de…", "family history of…": of the family, never of the person seen; listed unless it is told of relatives
+same('Mme DURAND, 40 ans, vue pour des antécédents familiaux de cancer du sein.',
+  '~Index: DURAND, 40 ans ! antécédents familiaux de cancer du sein [orphan]');
+same('Mme DURAND, 40 ans, vue pour des antécédents familiaux de cancer du sein. Sa mère a eu un cancer du sein à 50 ans.',
+  '~Index: DURAND, 40 ans / ~Mère: cancer sein (50 ans)');
+same('Mme DURAND, 40 ans, vue pour une histoire familiale de maladie de Huntington. Sa mère est atteinte.',
+  '~Index: DURAND, 40 ans / ~Mère: maladie de Huntington');
+same('Mme DURAND, 40 ans, cancer du sein à 38 ans, sans antécédent familial de cancer.',
+  '~Index: DURAND, cancer sein (38 ans), 40 ans');
+same('Mme DURAND, 40 ans, vue pour des antécédents familiaux de cancer du sein et a eu un mélanome à 30 ans.',
+  '~Index: DURAND, mélanome (30 ans), 40 ans ! antécédents familiaux de cancer du sein [orphan]');
+same('Mme DURAND, 40 ans, vue pour des antécédents de cancer du sein dans la famille.',
+  '~Index: DURAND, 40 ans ! antécédents de cancer du sein dans la famille [orphan]');
+same('A 44-year-old woman was seen for a family history of breast cancer.',
+  '~Index: 44 ans ! family history of breast cancer [orphan]');
+same('A 44-year-old woman was seen for a family history of breast cancer in her mother at 50.',
+  '~Index: 44 ans / ~Mère: cancer sein (50 ans)');
+// hers too
+same('Mme DURAND, 40 ans, vue pour des antécédents personnels et familiaux de cancer du sein.',
+  '~Index: DURAND, cancer sein, 40 ans');
+same('A 44-year-old woman seen for a personal and family history of breast cancer.',
+  '~Index: cancer sein, 44 ans');
+
 // ---- the two checks of the preview (js/free-text-check.js): the words nothing quotes, the children of the index case
 const left = (text, expected, l) => unit('not used: ' + short(text), () => {
   const p = plan(text, l), u = unread(text, p), got = u.map(x => x.places.map(q => text.slice(q[0], q[1])).join('+')).join(' / ');
