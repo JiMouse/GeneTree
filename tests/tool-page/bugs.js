@@ -1190,14 +1190,13 @@ test('34b. floating menu: pregnancies (ongoing, FCS with its term, MFIU, IMG) as
   expect(JSON.stringify(options) === JSON.stringify(['FCS', 'Grossesse', 'IMG', 'MFIU']), 'table options: ' + JSON.stringify(options));
 });
 
-test('34c. floating menu: link to an existing partner (a couple and a child of unknown sex), Esc cancels, a person of the same sex or a descendant refused', 'fr', async (page) => {
+test('34c. floating menu: link to an existing partner (a couple and a child of unknown sex), Esc cancels, a descendant refused', 'fr', async (page) => {
   await drawExtended(page);
   let ds = await family(page);
   const idx = ds.find(p => p.proband);
   // the paternal grandfather and the maternal grandmother (two families of the drawing)
   const father = ds.find(p => p.name === ds.find(q => q.name === idx.father).father);
   const other = ds.find(p => p.name === ds.find(q => q.name === idx.mother).mother);
-  const same = ds.find(p => p.name === ds.find(q => q.name === idx.mother).father);
   const n = ds.length;
 
   await clickPerson(page, father.name); await menuButton(page, 'Lier à un conjoint existant');
@@ -1206,14 +1205,29 @@ test('34c. floating menu: link to an existing partner (a couple and a child of u
   expect(!(await page.evaluate(() => $('#node_menu_banner').length)), 'banner kept after Esc');
 
   await clickPerson(page, father.name); await menuButton(page, 'Lier à un conjoint existant');
-  await clickPerson(page, same.name);
-  expect((await family(page)).length === n && /autre sexe/.test(await page.evaluate(() => $('#node_menu_banner').text())), 'same sex accepted');
   await clickPerson(page, idx.name);
-  expect((await family(page)).length === n, 'a granddaughter accepted as partner');
+  expect((await family(page)).length === n && /ni ascendant ni descendant/.test(await page.evaluate(() => $('#node_menu_banner').text())), 'a granddaughter accepted as partner');
   await clickPerson(page, other.name);
   ds = await family(page);
   const c = ds.find(p => p.sex === 'U' && ((p.father === father.name && p.mother === other.name) || (p.mother === father.name && p.father === other.name)));
   expect(ds.length === n + 1 && c, 'link: ' + (ds.length - n) + ' added');
+});
+
+test('34c2. floating menu: link two men (Bennett 2022): a couple, their child adopted, the drawing valid', 'fr', async (page) => {
+  await drawExtended(page);
+  let ds = await family(page);
+  const idx = ds.find(p => p.proband), before = ds.map(p => p.name), n = ds.length;
+  const father = ds.find(p => p.name === ds.find(q => q.name === idx.father).father);
+  const same = ds.find(p => p.name === ds.find(q => q.name === idx.mother).father);
+  await clickPerson(page, father.name); await menuButton(page, 'Lier à un conjoint existant');
+  await clickPerson(page, same.name);
+  ds = await family(page);
+  const added = ds.filter(p => before.indexOf(p.name) < 0), pair = [father.name, same.name].sort().join();
+  expect(ds.length === n + 1 && added.length === 1 && [added[0].father, added[0].mother].sort().join() === pair, 'link: ' + JSON.stringify(added));
+  expect(added[0].adopted_in || added[0].no_children || added[0].noparents, 'a genetic child of two men: ' + JSON.stringify(added[0]));
+  expect(!(await page.evaluate(() => $('#node_menu_banner').length)), 'still linking');
+  const bad = await page.evaluate(() => { try { ptree.validate_pedigree($.extend({}, opts, {validate: true, dataset: gtHistory.current(opts)})); return ''; } catch (e) { return String(e.message || e); } });
+  expect(bad === '', 'the drawing is not valid: ' + bad);
 });
 
 test('34d. floating menu: delete a person (index case and ancestors refused); the eng page', 'eng', async (page) => {
