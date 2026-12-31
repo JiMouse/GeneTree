@@ -406,12 +406,9 @@ function textIndex(obj, i){
   let first_birth = obj[i]['first_birth'];
   let oc_use      = obj[i]['oc_use'];
   let mht_use     = obj[i]['mht_use'];
-  let bmi         = obj[i]['bmi'];
   let alcohol     = obj[i]['alcohol'];
   let menopause   = obj[i]['menopause'];
   let mdensity    = obj[i]['mdensity'];
-  let hgt         = obj[i]['hgt'];
-  let wgt         = obj[i]['wgt'];
   let tl          = obj[i]['tl'];
   let endo        = obj[i]['endo'];
 
@@ -446,14 +443,7 @@ function textIndex(obj, i){
     else if(obj[i]['mht_use_type']) msg += (mht_use === 'E' ? " par œstrogènes seuls" : '') + " (au cours des cinq dernières années)";
     msg += (obj[i]['mht_use_yrs'] !== undefined ? ' pendant une durée cumulée de '+enAns(obj[i]['mht_use_yrs'])+'.':'.')
   }
-  if(bmi !== undefined)
-    msg += " Son IMC est calculé à "+String(bmi).replace('.',',') +" kg/m².";
-  if(hgt !== undefined)
-    msg += " Sa taille est de "+hgt+" cm.";
-  if(wgt !== undefined)
-    msg += " Son poids est de "+wgt+" kg.";
-  if(obj[i]['hc'] !== undefined)
-    msg += " Son périmètre crânien est de "+String(obj[i]['hc']).replace('.',',')+" cm.";
+  gtMeasures.sentences(obj[i], 'fr').forEach(function (s) { msg += ' ' + s; });   // BMI, height, weight, head circumference
   if(alcohol !== undefined)
     msg += " Sa consommation alcoolique quotidienne moyenne est de "+(isNaN(alcohol) ? alcohol : String(Math.round(alcohol*10)/10).replace('.',','))+" g/j.";
   if(menopause === 'N')   // a CanRisk file: not yet

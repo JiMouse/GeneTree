@@ -240,10 +240,7 @@ function getPatho(obj, i, text_neg, text_pos, keys) {
     if (p.mht_use === 'N') out.push(who + ' has not taken hormone replacement therapy');
     else if (known('mht_use')) out.push(who + ' has taken hormone replacement therapy' + (p.mht_use === 'F' ? ' (stopped more than five years ago)'
       : p.mht_use_type ? (p.mht_use === 'E' ? ', oestrogen only' : '') + ' (within the last five years)' : '') + (known('mht_use_yrs') ? ', for ' + p.mht_use_yrs + ' years in total' : ''));
-    if (known('bmi')) out.push(poss + ' BMI is ' + p.bmi + ' kg/m²');
-    if (known('hgt')) out.push(poss + ' height is ' + p.hgt + ' cm');
-    if (known('wgt')) out.push(poss + ' weight is ' + p.wgt + ' kg');
-    if (known('hc')) out.push(poss + ' head circumference is ' + p.hc + ' cm');
+    gtMeasures.sentences(p, 'en').forEach(function (s) { out.push(s.replace(/\.$/, '')); });   // BMI, height, weight, head circumference
     if (known('alcohol')) out.push(poss + ' mean daily alcohol intake is ' + (isNaN(p.alcohol) ? p.alcohol : Math.round(p.alcohol * 10) / 10) + ' g');
     if (p.menopause === 'N') out.push(who + ' is not menopausal');
     else if (known('menopause')) out.push(who + ' was ' + p.menopause + ' at menopause');

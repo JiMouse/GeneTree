@@ -66,6 +66,7 @@ python3 -m http.server 8000        # from the folder that contains GeneTree/
 - `js/phenotype-core.js`, `js/phenotype-letter.js`, `js/phenotype-ui.js`: HPO and Orphanet search, reading of a text, Phenopacket
 - `js/hpo-suggest.js`, `js/hpo-suggest-worker.js`: the signs proposed "to check"
 - `js/icd10.js`, `js/neurodev.js`: ICD-10 codes, neurodevelopment
+- `js/measures.js`: height, weight and head circumference of a person, their day and their SD (references of `js/biometry-core.js`)
 
 **Report**
 

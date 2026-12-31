@@ -362,7 +362,7 @@
 		              anchor ? {my: 'left top', at: 'right+12 top-8', of: anchor, collision: 'flipfit'}
 		                     : {my: 'center', at: 'center', of: window},
 		    open: function () { if (docked && window.PedigreeArea) PedigreeArea.dock(true); },
-		    close: function () { if (docked && window.PedigreeArea) PedigreeArea.dock(false); }
+		    close: function () { visit = null; if (docked && window.PedigreeArea) PedigreeArea.dock(false); }
 		});
 
 		var h = "<div id='person_details' class='nm-form'>";
@@ -584,7 +584,7 @@
 		});
 		h += "</div><label class='nm-field' id='id_measured_row'><span>" + esc(lang.ed_measured_on) + "</span>" +
 		     "<input class='nm-input' type='date' id='id_measured_on' value='" + esc(p.measured_on) + "'></label>" +
-		     "<div class='nm-ds-note' id='id_ds_note'></div>";
+		     "<div class='nm-ds-note' id='id_measured_note' role='status'></div><div class='nm-ds-note' id='id_ds_note'></div>";
 		$.merge(exclude, ['hgt', 'wgt', 'hc', 'bmi', 'measured_on']);
 
 		// genetic tests: any gene, its test (S: the whole gene searched, T: only a known variant looked for, as in the CanRisk file) and its result (P, N).
@@ -713,14 +713,27 @@
 		}
 		function decimal(t) { return window.GT_LANG === 'eng' ? t : t.replace('.', ','); }
 		function sdText(v) { return decimal(GTBio.formatSD(v, lang.ed_ds)); }
-		// a measurement typed: made today, unless another day is said
+		// a measurement typed: made today, unless another day is said; the day is told when it is not the one expected
+		var last = visitOf(p), old = last.was.measured_on && last.was.measured_on !== last.day ? last.was.measured_on : '';
+		function typedMeasures() { return {hgt: $('#id_hgt').val(), wgt: $('#id_wgt').val(), hc: $('#id_hc').val()}; }
+		function setDay(day) { last.byHand = true; $('#id_measured_on').val(day); showSD(); showDay(); readDiagnoses(); personForm.save(opts); }
+		function showDay() {
+			var c = gtMeasures.changes(last.was, typedMeasures()), $note = $('#id_measured_note').empty(), en = window.GT_LANG === 'eng';
+			if (!old || last.byHand) return;
+			var was = gtMeasures.dayWords(old, !en), moved = c.changed.length > 0;
+			if (!moved && !c.added.length) return;
+			$note.text(lang[moved ? 'ed_measured_moved' : 'ed_measured_kept'].replace('{d}', was) + ' ' + (moved && c.same.length ? lang.ed_measured_check + ' ' : ''));
+			$('<button type="button" class="btn btn-link btn-xs"></button>').text(moved ? lang.ed_measured_back.replace('{d}', was) : lang.ed_measured_today)
+				.on('click', function () { setDay(moved ? old : last.day); }).appendTo($note);
+		}
 		$('#id_measures input').on('input', function () {
-			if (!$('#id_measured_on').val()) $('#id_measured_on').val(gtNodes.today());
-			showSD();
+			if (!last.byHand) $('#id_measured_on').val(gtMeasures.dayAfter(last.was, typedMeasures()) || $('#id_measured_on').val());
+			else if (!$('#id_measured_on').val()) $('#id_measured_on').val(gtNodes.today());
+			showSD(); showDay();
 		});
 		$('#id_measured_on, #id_dbirth, #id_yob, #id_age').on('input change', showSD);
-		$('#id_measured_on').on('change', function () { readDiagnoses(); personForm.save(opts); });
-		showSD();
+		$('#id_measured_on').on('change', function () { last.byHand = true; showDay(); readDiagnoses(); personForm.save(opts); });
+		showSD(); showDay();
 
 		$('#id_info_tabs button').on('click', function () {
 			// added on the drawing a moment ago: the Id. of the person may have changed, the field has the one drawn
@@ -1186,41 +1199,17 @@
 
 	// ---------- height, weight, head circumference ----------
 
-	gtNodes.today = function () {
-		var d = new Date(), two = function (n) { return (n < 10 ? '0' : '') + n; };
-		return d.getFullYear() + '-' + two(d.getMonth() + 1) + '-' + two(d.getDate());
-	};
-	// Standard deviations (references of js/biometry-core.js) at the age of the day of the measurements (today
-	// without a day). From the full date of birth; else from the year or the age, to about six months: approx. The
-	// weight has none after 10 years nor the BMI of an adult; the height and the head of an adult are compared with 19 and 18 years.
-	//   -> {sd: {hgt, wgt, hc, bmi}, bmi, approx, reason: 'sex' | 'age' | null}
-	gtNodes.measureSD = function (m) {
-		var out = {sd: {hgt: null, wgt: null, hc: null, bmi: null}, bmi: null, approx: false, reason: null};
-		var n = function (v) { v = parseFloat(String(v === undefined || v === null ? '' : v).replace(',', '.')); return v > 0 ? v : null; };
-		var hgt = n(m.hgt), wgt = n(m.wgt), hc = n(m.hc);
-		out.bmi = GTBio.calcBMI(wgt, hgt) || null;
-		if (!hgt && !wgt && !hc) return out;
-		if (m.sex !== 'M' && m.sex !== 'F') { out.reason = 'sex'; return out; }
-		var day = /^\d{4}-\d\d-\d\d$/.test(m.measured_on || '') ? m.measured_on : gtNodes.today();
-		var full = /^(\d\d)\/(\d\d)\/(\d{4})$/.exec($.trim(m.dbirth || '')), year = parseInt(m.yob, 10), years = null, age;
-		if (full) {
-			age = GTBio.calcAge(full[3] + '-' + full[2] + '-' + full[1], day);
-			years = age && age.decimal;
-		} else {
-			out.approx = true;
-			if (year > 1850) {
-				if (String(year) === day.slice(0, 4)) years = null;		// born that year: the month matters too much
-				else { age = GTBio.calcAge(year + '-07-01', day); years = age && age.decimal; }
-			} else if (String(m.status) !== '1' && n(m.age)) years = n(m.age) + 0.5;
-		}
-		if (years === null || years === undefined) { out.reason = 'age'; return out; }
-		if (years >= 18.5) out.approx = false;		// the same reference whatever the month
-		var sd = function (table, v) { return v ? GTBio.computeSD(GTBio.REFS[table][m.sex], years, v) : null; };
-		out.sd.hgt = sd('height', hgt);
-		out.sd.hc = sd('hc', hc);
-		if (years < 19) { out.sd.wgt = sd('weight', wgt); out.sd.bmi = sd('bmi', out.bmi); }
-		return out;
-	};
+	gtNodes.today = gtMeasures.today;
+	gtNodes.measureSD = gtMeasures.sd;		// (js/measures.js)
+
+	// The visit of the person when the record was opened, to tell a new measurement from the last ones (js/measures.js, dayAfter):
+	// {name, day, was: {hgt, wgt, hc, measured_on}, byHand: the day was chosen}
+	var visit = null;
+	function visitOf(p) {
+		if (!visit || visit.name !== p.name || visit.day !== gtNodes.today())
+			visit = {name: p.name, day: gtNodes.today(), was: {hgt: p.hgt, wgt: p.wgt, hc: p.hc, measured_on: p.measured_on}, byHand: false};
+		return visit;
+	}
 
 	// a value that a number field can show ("" included)
 	function isNumber(v) { return v === undefined || v === null || /^\s*(?:-?\d+(?:\.\d+)?)?\s*$/.test(String(v)); }
