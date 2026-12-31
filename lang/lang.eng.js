@@ -706,7 +706,7 @@ var lang = {
     // the two parts of the detailed form, buttons at the top of the editor: js/nodes.js
     ed_more:"Medical data", ed_tab_canrisk:"Cancer genetics",
     ed_tab_canrisk_hint:"Risk factors, genes, pathology, operations",
-    ed_tab_neurodev_hint:"Milestones, diagnoses and assessments",
+    ed_tab_neurodev_hint:"Pregnancy and birth, milestones, diagnoses and assessments",
     // gender identity, ART role, copy number: js/nodes.js, js/pedigree.js
     ed_copy_number:"Copy number", ed_gender_identity:"Gender identity", ed_donor_type:"ART / donor role",
     ed_none:"—", ed_het:"Heterozygous (Het)", ed_hom:"Homozygous (Hom)", ed_compound_het:"Compound heterozygous (CH)",

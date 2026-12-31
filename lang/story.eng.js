@@ -117,7 +117,8 @@ function getPatho(obj, i, text_neg, text_pos, keys) {
     if(mother !== undefined && !obj[mother].hasOwnProperty('noparents')) var gmm = getRowByName(obj, obj[mother].mother);
     
     text = textIndex(obj, indexID);
-    // neurodevelopment of the index case (js/neurodev.js)
+    // the pregnancy and the birth of the index case (js/birth.js), then the neurodevelopment (js/neurodev.js)
+    if (typeof gtBirth !== 'undefined' && obj[indexID].birth) text += ' ' + gtBirth.narrative(obj[indexID].birth, 'en');
     if (typeof gtNeurodev !== 'undefined' && obj[indexID].neurodev) text += ' ' + gtNeurodev.narrative(obj[indexID].neurodev, 'en');
     text += partnersText(obj, indexID) + '<br>';
     if (obj[indexID].related && obj[indexID].related.parents) text += '<br>' + dico.pronom2[sex] + ' parents are related' + kinWords(obj[indexID].related.parents) + '.';

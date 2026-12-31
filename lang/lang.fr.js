@@ -710,7 +710,7 @@ var lang = {
     // the two parts of the detailed form, buttons at the top of the editor: js/nodes.js
     ed_more:"Données médicales", ed_tab_canrisk:"Oncogénétique",
     ed_tab_canrisk_hint:"Facteurs de risque, gènes, anatomopathologie, chirurgies",
-    ed_tab_neurodev_hint:"Étapes du développement, diagnostics et bilans",
+    ed_tab_neurodev_hint:"Grossesse et naissance, étapes du développement, diagnostics et bilans",
     // gender identity, ART role, copy number: js/nodes.js, js/pedigree.js
     ed_copy_number:"Nombre de copies", ed_gender_identity:"Identité de genre", ed_donor_type:"AMP / rôle de donneur",
     ed_none:"—", ed_het:"Hétérozygote (Het)", ed_hom:"Homozygote (Hom)", ed_compound_het:"Hétérozygote composite (CH)",

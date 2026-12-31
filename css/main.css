@@ -731,6 +731,14 @@ body.gt-view-draw .gt-pop [data-gt-section="story"] { display: block !important;
 #neurodev .nd-assessment input[type=number] { flex: 0 0 80px; }
 #neurodev .nd-assessment input[type=date] { flex: 0 0 150px; }
 #neurodev .nd-notes { margin-top: 8px; }
+/* the pregnancy and the birth (js/birth.js), folded when empty */
+#neurodev summary.nd-section { display: list-item; cursor: pointer; }
+#neurodev #birthData { margin-bottom: 12px; }
+#neurodev #birthData .nd-fold + .nd-fold summary { margin-top: 14px; }
+#neurodev #birthData .nd-grid { margin-bottom: 6px; }
+#neurodev .nd-group { margin: 8px 0 2px; font-size: 12px; font-weight: 600; color: var(--text-label); }
+#neurodev .nd-wrong { font-size: 12px; font-style: normal; color: var(--text-red-strong); }
+#neurodev .nd-wrong:empty { display: none; }
 
 /* checks of the family drawn (js/checks.js): the button above the drawing and its list */
 #pedigree_history .gt-checks-btn { margin-left: 10px; padding: 1px 8px; border: 1px solid var(--line-amber); border-radius: 999px;

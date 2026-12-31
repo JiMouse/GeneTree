@@ -317,6 +317,10 @@ $(document).ready(function(){
 		if(window.gtNeurodev && document.getElementById('neurodev')) {
 			gtNeurodev.render(document.getElementById('neurodev'), window.GT_LANG === 'eng' ? 'en' : 'fr');
 			gtNeurodev.fill(document.getElementById('neurodev'), me.neurodev);
+			//the pregnancy and the birth, above (js/birth.js)
+			let born = $('<div id="birthData"></div>').prependTo('#neurodev').get(0);
+			gtBirth.render(born, window.GT_LANG === 'eng' ? 'en' : 'fr');
+			gtBirth.fill(born, me.birth);
 		}
 
 		//operations, MMR and polyps (js/oncology.js)
@@ -395,6 +399,12 @@ $(document).ready(function(){
 				if(nd) me.neurodev = nd; else delete me.neurodev;
 				gtNeurodev.syncDiseases(me, before.neurodev, nd, window.GT_LANG === 'eng' ? 'en' : 'fr');
 			}
+		}
+
+		//the pregnancy and the birth
+		if(document.getElementById('birthData')) {
+			let b = gtBirth.read(document.getElementById('birthData'));
+			if(b) me.birth = b; else delete me.birth;
 		}
 
 		//operations, MMR and polyps: an age that cannot be is said, and nothing is saved
