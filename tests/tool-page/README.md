@@ -61,6 +61,7 @@ node tests/tool-page/bugs.js http://localhost:8000/GeneTree/tool.html
 | `bennett_2022.js` | Bennett 2022, figures 1 and 3: twins whose zygosity is not known, infertility, several people in one symbol |
 | `disease_entry.js`, `neurodev.js` ○ | A disease added in one step; neurodevelopment |
 | `birth.js` ○ | Pregnancy and birth: fields, values that cannot be, clinical history, file |
+| `segregation.js` ○ | Cosegregation files of shinyseg and COOL: names of the cancers, what is proposed for each person, order of the people, the window |
 | `references.js` ○ | INTERGROWTH-21st against its published tables; reference curves of the user: birth by term, growth; kept, shared with the growth assessment |
 | `measures.js` ○ | Height, weight, head circumference: visits, SD, corrected age, clinical history; the window with the curve |
 

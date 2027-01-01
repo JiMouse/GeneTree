@@ -52,6 +52,7 @@ python3 -m http.server 8000        # from the folder that contains GeneTree/
 **Files**
 
 - `js/canrisk_file.js`, `js/fhir.js`, `js/gedcom_parser.js`: CanRisk, FHIR R4, GEDCOM
+- `js/segregation.js`: the cosegregation files of shinyseg and COOL, and their window
 - `js/folder-storage.js`: the *Folder* menu
 
 **Free text, letters and dictation**

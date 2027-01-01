@@ -641,6 +641,7 @@
 			var site = toolboxUrl(v.gene, {variant: v.variant, acmg: v.acmg, note: typed && typed.t.note});
 			if (site) $('<a class="gt-toolbox" target="_blank" rel="noopener noreferrer"></a>').attr({href: site, title: T.gt_toolbox_hint}).text(T.gt_toolbox + ' ')
 				.append('<i class="fa fa-external-link" aria-hidden="true"></i>').appendTo(box);
+			if (root.gtSegregation) $('<button type="button" class="gt-toolbox gt-tests-seg"></button>').text(T.gt_segregation).on('click', function () { gtSegregation.open(gtHistory.current(opts), opts, v); }).appendTo(box);
 			[['carriers', T.gt_carriers], ['without', T.gt_without]].forEach(function (g) {
 				if (!v[g[0]].length) return;
 				var line = $('<div></div>').append($('<span class="gt-tests-group"></span>').text(g[1])).appendTo(box);
