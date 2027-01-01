@@ -292,39 +292,56 @@
 	// ---------- the sections of the editor, folded by a click on their title ----------
 	// Kept in the browser, for everyone: with the diseases folded, what is below them is at hand for each person opened.
 	// Folded, a section says how many things are filled in it, and still shows its warnings (css/drawing.css).
+	// Kept for a section: true folded, false open. Nothing kept: open, but for the seldom used ones (SELDOM), folded while empty.
+	// 'others_onco', 'others': the list of the diseases nobody of the family has, in cancer genetics and elsewhere; folded unless false.
 	var FOLD_KEY = 'genetree_editor_folded', foldedNow = null;		// foldedNow: also when the browser keeps nothing
+	var SELDOM = ['pregnancy', 'marks', 'measures'];
+	var inSight = {name: null, parts: {}};		// the sections open for the person shown: not folded under the hand once emptied
 	function foldedParts() {
 		if (!foldedNow) {
 			try { foldedNow = JSON.parse(localStorage.getItem(FOLD_KEY) || '{}') || {}; } catch (e) { foldedNow = {}; }
 		}
 		return foldedNow;
 	}
+	function keepFolded(part, folded) {		// folded: true, false, or null for what is done without a choice
+		var parts = foldedParts();
+		if (folded === null) delete parts[part]; else parts[part] = folded;
+		try { localStorage.setItem(FOLD_KEY, JSON.stringify(parts)); } catch (e) { /* for this page only */ }
+	}
+	// how many things are filled in a section
+	function filledIn($part) {
+		return $part.find('.nm-disease.nm-filled, .nm-gene, input:checkbox:checked').length +
+			$part.find('.nm-measure, .nm-twin-type, select[name], .nm-field > input[type=text][name]').filter(function () { return this.value !== ''; }).length;
+	}
+	// nothing in it to be seen: the box of the consultand, ticked and locked, is said by the arrow of the drawing
+	function isEmpty($part) { return filledIn($part) === $part.find('#id_proband:checked').length && !$part.find('.nm-consultand').length; }
 	function setFolded($title, folded) {
-		var $part = $title.next('.nm-part');
+		var $part = $title.next('.nm-part'), part = $title.attr('data-part');
+		inSight.parts[part] = !folded;
 		$part.toggleClass('nm-folded', folded);
 		$title.children('.nm-fold').attr('aria-expanded', String(!folded));
-		var n = !folded || $title.attr('data-part') === 'identity' ? 0 : $part.find('.nm-disease.nm-filled, .nm-gene, input:checkbox:checked').length +
-			$part.find('.nm-measure, .nm-twin-type, select[name], .nm-field > input[type=text][name]').filter(function () { return this.value !== ''; }).length;
-		$title.find('.nm-fold-n').text(n || '');
+		$title.find('.nm-fold-n').text((folded && part !== 'identity' && filledIn($part)) || '');
 	}
 	// each title becomes a button, what follows it (up to the next title) the part it shows or hides
-	function foldSections() {
+	function foldSections(name) {
+		if (inSight.name !== name) inSight = {name: name, parts: {}};
 		$('#person_details .nm-section').each(function () {
 			var $title = $(this), part = $title.attr('data-part'), id = 'id_part_' + part;
 			$title.nextUntil('.nm-section').wrapAll("<div class='nm-part' id='" + id + "'></div>");
 			$title.wrapInner("<span></span>").wrapInner("<button type='button' class='nm-fold' aria-controls='" + id + "'></button>");
 			$title.children('.nm-fold').append("<b class='nm-fold-n'></b><i class='fa fa-chevron-down' aria-hidden='true'></i>").on('click', function () {
-				var parts = foldedParts();
-				if (parts[part]) delete parts[part]; else parts[part] = true;
-				try { localStorage.setItem(FOLD_KEY, JSON.stringify(parts)); } catch (e) { /* for this page only */ }
-				setFolded($title, !!parts[part]);
+				var $part = $title.next('.nm-part'), fold = !$part.hasClass('nm-folded'), usual = SELDOM.indexOf(part) >= 0 && isEmpty($part);
+				keepFolded(part, fold === usual ? null : fold);
+				setFolded($title, fold);
 			});
-			setFolded($title, !!foldedParts()[part]);
+			var kept = foldedParts()[part];
+			setFolded($title, typeof kept === 'boolean' ? kept : SELDOM.indexOf(part) >= 0 && !inSight.parts[part] && isEmpty($title.next('.nm-part')));
 		});
+		$('#person_details .nm-dx-more').on('toggle', function () { keepFolded($(this).attr('data-list'), this.open ? false : null); });
 	}
 	// a field of a folded section is asked for (floating menu, "Ajouter une pathologie"): the section opened
 	gtNodes.unfold = function(part) {
-		if (foldedParts()[part]) $('#person_details .nm-section[data-part="' + part + '"] .nm-fold').trigger('click');
+		$('#person_details .nm-section[data-part="' + part + '"] .nm-fold[aria-expanded="false"]').trigger('click');
 	};
 
 	// label of an attribute of the "other details" section
@@ -397,10 +414,9 @@
 		// a name written in one piece (older file, free text): the two fields are a guess
 		if(!civilParts.sure) h += "<div class='nm-warn' id='id_civil_check'>" + esc(lang.civil_check_txt) +
 		     " <button type='button' class='btn btn-link btn-xs' id='id_civil_confirm'>" + esc(lang.civil_confirm_txt) + "</button></div>";
-		h += "<label class='nm-field'><span>" + esc(lang.ui_dbirth) + "</span>" +
+		h += "<div class='nm-grid3 nm-when'><label class='nm-field'><span>" + esc(lang.ui_dbirth) + "</span>" +
 		     "<input class='nm-input' type='text' id='id_dbirth' name='dbirth' placeholder='" + esc(lang.ed_dbirth_hint) + "' value='" + esc(p.dbirth) + "'></label>";
-		h += "<div class='nm-grid2'>" +
-		     "<label class='nm-field'><span id='id_age_label'>" + esc(String(p.status) === '1' ? lang.ed_age_death : lang.age) + "</span>" +
+		h += "<label class='nm-field'><span id='id_age_label'>" + esc(String(p.status) === '1' ? lang.ed_age_death : lang.age) + "</span>" +
 		     "<input class='nm-input' type='" + (isNumber(p.age) ? "number" : "text") + "' id='id_age' min='0' max='2100' name='age' value='" + esc(p.age) + "'></label>" +
 		     "<label class='nm-field'><span>" + esc(lang.yob) + "</span>" +
 		     "<input class='nm-input' type='" + (isNumber(p.yob) ? "number" : "text") + "' id='id_yob' min='1900' max='2050' name='yob' value='" + esc(p.yob) + "'></label>" +
@@ -449,9 +465,9 @@
 		     "<datalist id='id_dx_list'></datalist></div>";
 		h += "<div class='nm-warn' id='id_dx_new_warn' role='alert' style='display:none'></div>";
 		h += "<div class='nm-diseases'>";
-		// outside cancer genetics (mode HPO, or a family whose diseases are not cancers): the cancers nobody has are folded
+		// the diseases of the legend that nobody of the family has: folded under one line (the field above adds them too)
 		var rows = {filled: '', family: '', empty: ''}, fills = ptree.fills(opts), people = gtHistory.current(opts) || opts.dataset || [],
-		    onco = typeof storyOnco !== 'function' || storyOnco(people), folded = 0;
+		    others = typeof storyOnco !== 'function' || storyOnco(people) ? 'others_onco' : 'others', folded = 0;
 		// the colour of the disease, or its pattern: a click changes it (js/disease-colour.js)
 		function dot(v, name) {
 			var at = patterns().indexOf(fills[v.type]), label = esc((lang.colour_of || '') + ' ' + name);
@@ -473,7 +489,7 @@
 			// a disease without age ("" in the data): shown as the person's, kept when the editor saves
 			var noage = diagnosis_age === '';
 			var name = diseaseName(v.type), mine = filled || noage;
-			var had = !mine && people.some(function (q) { return (v.type + '_diagnosis_age') in q; }), fold = !onco && !mine && !had;
+			var had = !mine && people.some(function (q) { return (v.type + '_diagnosis_age') in q; }), fold = !mine && !had;
 			if (fold) folded++;
 			rows[mine ? 'filled' : had ? 'family' : 'empty'] += "<label class='nm-disease" + (mine ? " nm-filled" : "") + "'>" +
 			     dot(v, name) +
@@ -490,7 +506,7 @@
 			             "<i class='fa fa-times' aria-hidden='true'></i></button>" : "<i class='nm-dx-del-space'></i>") +
 			     "</label>";
 		});
-		h += rows.filled + rows.family + (folded ? "<details class='nm-dx-more'><summary>" + esc(lang.ed_dx_others.replace('{n}', folded)) + "</summary>" + rows.empty + "</details>" : rows.empty) + "</div>";
+		h += rows.filled + rows.family + (folded ? "<details class='nm-dx-more' data-list='" + others + "'" + (foldedParts()[others] === false ? " open" : "") + "><summary>" + esc(lang.ed_dx_others.replace('{n}', folded)) + "</summary>" + rows.empty + "</details>" : "") + "</div>";
 		h += "<div class='nm-warn' id='id_dx_warn' role='alert' style='display:none'></div>";
 
 		// pregnancy and adoption: chips
@@ -700,7 +716,7 @@
 		h += "</div>";
 
 		$('#node_properties').html(h);
-		foldSections();
+		foldSections(p.name);
 		$('#node_properties').dialog('open');
 
 		// the standard deviations shown, from what the fields say

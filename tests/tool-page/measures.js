@@ -108,7 +108,8 @@ const child = { sex: 'F', dbirth: '11/11/2020', yob: '2020', age: '6', hgt: '105
     };
     const edit = async page => {
       const at = await page.evaluate(() => { const g = [...document.querySelectorAll('#pedigree .diagram > g')].find(e => e.__data__ && e.__data__.data.proband); g.scrollIntoView({ block: 'center' }); const r = g.querySelector('path').getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; });
-      await page.mouse.click(at[0], at[1]); await page.waitForSelector('#id_hgt', { state: 'visible' });
+      await page.mouse.click(at[0], at[1]); await page.waitForSelector('#id_hgt', { state: 'attached' });
+      await page.evaluate(() => gtNodes.unfold('measures')); await page.waitForSelector('#id_hgt', { state: 'visible' });
     };
     const type = async (page, k, v) => { await page.fill('#id_' + k, v); await page.press('#id_' + k, 'Tab'); await page.waitForTimeout(400); };
     const day = page => page.inputValue('#id_measured_on');

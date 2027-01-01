@@ -118,6 +118,7 @@ const back = p => G.toDataset([p], env).individuals[0].canrisk;
     const t = await open(file(undefined, { conditions: [], yob: 2020, age: 6 })), { page } = t;
     await click(page, p => p.proband);
     await page.fill('#id_dbirth', '11/11/2020'); await page.press('#id_dbirth', 'Tab'); await page.waitForTimeout(400);
+    await page.click('#person_details .nm-section[data-part="measures"] .nm-fold');
     for (const [k, v] of [['hgt', '105'], ['wgt', '16'], ['hc', '48']]) { await page.fill('#id_' + k, v); await page.press('#id_' + k, 'Tab'); await page.waitForTimeout(300); }
     const want = await page.evaluate(() => { const s = (k, v) => GTBio.formatSD(GTBio.computeSD(GTBio.REFS[k].F, GTBio.calcAge('2020-11-11', '2026-11-11').decimal, v), 'DS').replace('.', ','); return [s('height', 105), s('weight', 16), s('hc', 48)]; });
     assert.deepStrictEqual(await page.$$eval('#id_measures .nm-ds', l => l.map(e => e.textContent)), want);

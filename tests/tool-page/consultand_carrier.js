@@ -2,7 +2,7 @@
 // a P for the index case; a hatched section for a carrier, a vertical line for a positive test without a disease), the table and the files.
 //   node tests/tool-page/consultand_carrier.js http://localhost:8000/GeneTree/tool.html
 const assert = require('assert');
-const { chromium, openTool } = require('./harness');
+const { chromium, openTool, settled } = require('./harness');
 
 const url = process.argv[2] || 'http://localhost:8000/GeneTree/tool.html';
 let pass = 0, fail = 0;
@@ -13,13 +13,18 @@ async function test(name, fn) {
 
 // a click on a person of the drawing, found by the name the table gives him/her: the editor opens docked
 async function openPerson(page, name) {
-  const b = await page.evaluate(n => {
-    const g = [...document.querySelectorAll('#pedigree .diagram > g')].find(g => g.__data__ && g.__data__.data && g.__data__.data.display_name === n);
-    g.scrollIntoView({ block: 'center' });
-    const r = g.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + 12 };
-  }, name);
-  await page.mouse.click(b.x, b.y);
-  await page.waitForSelector('#person_details');
+  // (again when the click fell beside the person: the drawing moves when the editor opens)
+  for (let left = 3; left; left--) {
+    await settled(page);
+    const b = await page.evaluate(n => {
+      const g = [...document.querySelectorAll('#pedigree .diagram > g')].find(g => g.__data__ && g.__data__.data && g.__data__.data.display_name === n);
+      g.scrollIntoView({ block: 'center' });
+      const r = g.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + 12 };
+    }, name);
+    await page.mouse.click(b.x, b.y);
+    try { return await page.waitForFunction(n => $('#person_details').is(':visible') && $('#id_display_name').val() === n, name, { timeout: 2000 }); }
+    catch (e) { if (left === 1) throw e; }
+  }
 }
 const drawn = (page) => page.evaluate(() => {
   const who = (el) => { let g = el.closest('g'); while (g && !(g.__data__ && g.__data__.data)) g = g.parentNode.closest('g'); return g ? g.__data__.data.display_name : null; };
@@ -39,7 +44,12 @@ const drawn = (page) => page.evaluate(() => {
     P: document.querySelectorAll('#pedigree text.index-case-p').length,
   };
 });
-const tick = (page, id) => page.click('label.nm-chip:has(#' + id + ')');
+// (the section of the box opened first: folded while nothing is filled in it)
+const tick = async (page, id) => {
+  const title = page.locator('#person_details .nm-section:has(+ .nm-part #' + id + ') .nm-fold[aria-expanded="false"]');
+  if (await title.count()) await title.click();
+  await page.click('label.nm-chip:has(#' + id + ')');
+};
 const answer = async (page, text) => { await page.click('.ui-dialog-buttonset button:visible:has-text("' + text + '")'); await page.waitForTimeout(500); };
 const row = (page, name) => page.evaluate(n => { tableTreeSync.toTable(); return hot.getSourceData().find(r => r.Name === n); }, name);
 

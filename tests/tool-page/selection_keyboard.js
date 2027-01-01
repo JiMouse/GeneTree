@@ -122,6 +122,7 @@ const selectedNames = (page) => page.evaluate(() => gtNodes.current.selected().m
     const p = await pos(page, 'Sœur');
     await page.mouse.click(p.x, p.y); await page.waitForTimeout(300);
     assert.ok(!(await page.isVisible('#id_copy_number')), 'copy number: for a carrier');
+    await page.click('#person_details .nm-section[data-part="marks"] .nm-fold');
     await page.click('label.nm-chip:has(#id_carrier)'); await page.waitForTimeout(300);
     await page.selectOption('#id_copy_number', 'hom'); await page.waitForTimeout(300);
     await page.selectOption('#id_gender_identity', 'TM'); await page.waitForTimeout(300);
