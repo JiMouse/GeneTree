@@ -52,6 +52,7 @@ python3 -m http.server 8000        # from the folder that contains GeneTree/
 **Files**
 
 - `js/canrisk_file.js`, `js/fhir.js`, `js/gedcom_parser.js`: CanRisk, FHIR R4, GEDCOM
+- `js/genotree-json.js`: pedigree-mcp JSON
 - `js/segregation.js`: the cosegregation files of shinyseg and COOL, and their window
 - `js/folder-storage.js`: the *Folder* menu
 
@@ -96,7 +97,7 @@ python3 -m http.server 8000        # from the folder that contains GeneTree/
 
 - **No inline script**: the Content-Security-Policy blocks an inline `<script>` and `onclick="…"` attributes. Scripts stay in `.js` files. Nothing is loaded from another site.
 - **Two languages**: every text exists in French and in English, under the same key.
-- **Version**: change `js/version.js`, `CITATION.cff` and `package.json` together (checked by `tests/tool-page/release.js`).
+- **Version**: change `js/version.js`, `CITATION.cff` and `package.json` together (checked by `tests/tool-page/release.js`), and the version and the date of the validation on `docs/formats.html` (not checked).
 - **Free text**: change the `UPDATED` date of `js/text-family.js` with the rules; it is shown on the page.
 - **Validation results**: the numbers on `docs/formats.html` come from `tests/formats/`. Change them with the tests.
 - **No patient data**: the repository is public. Test families and letters are invented.
@@ -136,6 +137,7 @@ A push to `master` publishes the site on GitHub Pages (`.github/workflows/pages.
 | HPO and Orphanet catalogue | `node scripts/build-phenotype-data.mjs --refresh` |
 | ICD-10 codes | `scripts/build-orpha-icd10.mjs` |
 | Growth references | `scripts/build-growth.mjs` |
+| Size at birth (INTERGROWTH-21st) | `scripts/birth-reference.py`, with a clone of [gigs](https://github.com/ropensci/gigs) |
 | HPO signs "to check" | `scripts/train-hpo-suggest.py`, then `scripts/train-hpo-suggest-filter.mjs`. An expression added to `data/hpo-expressions.txt` is used at once, without training |
 | Figures of the guide | `node scripts/guide-figures.js`, when the interface changes |
 
