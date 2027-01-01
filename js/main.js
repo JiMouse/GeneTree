@@ -917,6 +917,9 @@ function isBadAge(value) {
 }
 // A year of diagnosis that waits for the year of birth ("2001", from the patient's questionnaire)
 function isDiagnosisYear(value) { return /^\s*(?:18[5-9]|19\d|20\d)\d\s*$/.test(String(value === undefined || value === null ? '' : value)); }
+// "about 30": age_approx holds the age it was said of; another age typed since is not approximate
+function isAboutAge(p) { return p.age_approx !== undefined && p.age_approx !== null && String(p.age_approx) !== '' && String(p.age_approx) === String(p.age); }
+
 // The age of a living child under two, in months: from the full date of birth. null for the others.
 function ageInMonths(p) {
     let born = String(p.status) === '1' ? null : readBirthDate(p.dbirth), today = new Date();
@@ -941,7 +944,22 @@ function linkedAgeYob(field, value, dead, year) {
 
 // Which of the age and the year of birth was typed last for a person, the other one worked out from it: {Id: {field, age}}
 var ageTyped = {};
-function rememberAgeTyped(id, field, age) { ageTyped[id] = {field: field, age: String(age == null ? '' : age)}; }
+function rememberAgeTyped(id, field, age, kept) { ageTyped[id] = {field: field, age: String(age == null ? '' : age)}; if (kept !== undefined) ageTyped[id].kept = String(kept); }
+// The age and the year of birth, both typed: "14 ans", born in 2012, before the birthday. They agree, a year apart: neither is
+// worked out from the other. field: the one typed now; other: the one typed before, in the other field
+function typedTogether(id, field, value, other) {
+    var t = ageTyped[id], sum = Number(value) + Number(other);
+    if (!t || String(other == null ? '' : other) === '' || isNaN(sum)) return false;
+    return ((t.field !== field && t.age === String(other)) || t.kept === String(other)) && new Date().getFullYear() - sum === 1;
+}
+// The year of birth worked out from the age that was typed: 2013, or 2012. Kept beside it (yob_from_age: "2013"), for the
+// clinical history, which says then the age only. Nothing once the year is typed
+function yobFromAge(id, person) {
+    var t = ageTyped[id];
+    if (!t) return person.yob_from_age;
+    var worked = t.field === 'age' && t.kept === undefined && !person.dbirth && t.age === String(person.age) && Number(person.yob) + Number(person.age) === new Date().getFullYear();
+    return worked ? String(person.yob) : undefined;
+}
 
 // "Décès" ticked or taken off (table, person editor, patient questionnaire). While someone lives, the age and the year
 // of birth follow each other: this age is the one of today, not the age at death. Ticked, the one that was worked out is
@@ -1523,6 +1541,7 @@ function familyInLanguage(rows, diseases, from, to, oldTexts) {
         if (Array.isArray(q.tumours)) q.tumours.forEach(function (t) { if (t && map[t.disease]) t.disease = map[t.disease]; });
         colsDiseases.concat('death_cause').forEach(function (c) { if (map[q[c]]) q[c] = map[q[c]]; });
         if (typeof q.Name === 'string') q.Name = given(q.Name);
+        if (q.comment && !(q.patient_note && q.comment === q.patient_note)) q.comment = commentInLanguage(q.comment, to);
         var kind = optionKind(q.Option);
         if (kind && col[to] !== undefined) q.Option = OPTION_WORDS[kind][col[to]];
         return q;
@@ -1550,6 +1569,43 @@ function coloursInPageLanguage(colours) {
         out[k ? pairs[k][to] : type] = colours[type];
     });
     return out;
+}
+
+// What the questionnaire of the patient writes in a comment, in the two languages (lang.ui_…, both files are not loaded
+// together): the file of a patient who answered in English is read in French by the doctor. A comment typed stays as it is.
+var COMMENT_MARKS = [['cancer : ne sait pas', 'cancer: does not know'], ['cancer : sans réponse', 'cancer: not answered'],
+    ['maladie : ne sait pas', 'disease: does not know'], ['maladie : sans réponse', 'disease: not answered'],
+    ['enfants : sans réponse', 'children: not answered'], ['autre parent : sans réponse', 'other parent: not answered'],
+    ['frères et sœurs : ne sait pas', 'brothers and sisters: does not know'], ['parenté des parents : ne sait pas', 'parents related: does not know']];
+var COMMENT_UNTYPED = [['cancer, type non précisé', 'cancer, type not given'], ['maladie, non précisée', 'disease, not given']];
+var COMMENT_SAID = [['décès à ', 'died at '], ['âge : ', 'age: '], ['diagnostic à ', 'diagnosed at '], ['début à ', 'began at ']];
+var COMMENT_FIELDS = [['âge ou année du diagnostic', 'age or year of diagnosis'], ['âge ou année du début', 'age or year it began'],
+    ['âge au décès', 'age at death'], ['âge', 'age'], ['année de naissance', 'year of birth'], ['date de naissance', 'date of birth']];
+var COMMENT_CHECK = ['à vérifier, tel que saisi :', 'to check, as typed:'];
+var COMMENT_UNITS = [['environ', 'about'], ['moins d\'un', 'less than one'], ['mois', 'months'], ['mois', 'month'], ['semaines', 'weeks'], ['semaine', 'week'], ['jours', 'days'], ['jour', 'day'], ['ans', 'years'], ['an', 'year']];
+function commentInLanguage(comment, to) {
+    if (typeof comment !== 'string' || !comment) return comment;
+    var b = to === 'eng' ? 1 : 0, a = 1 - b, at = comment.indexOf(COMMENT_CHECK[a]), check = '', text = comment;
+    if (at >= 0) {
+        check = comment.slice(at + COMMENT_CHECK[a].length); text = comment.slice(0, at);
+        check = check.replace(/([^«»“”(),]+?) ?(?:« ([^»]*) »|“([^”]*)”)/g, function (all, label, fr, en) {
+            var field = COMMENT_FIELDS.filter(function (f) { return f[a] === label.trim(); })[0];
+            return !field ? all : ' ' + field[b] + ' ' + (b ? '“' + (fr === undefined ? en : fr) + '”' : '« ' + (en === undefined ? fr : en) + ' »');
+        });
+        check = COMMENT_CHECK[b] + check;
+    }
+    COMMENT_UNTYPED.forEach(function (m) { if (text.indexOf(m[a]) === 0 || text.indexOf(', ' + m[a]) >= 0) text = text.replace(m[a], m[b]); });
+    text = text.split(', ').map(function (part) {
+        var mark = COMMENT_MARKS.filter(function (m) { return m[a] === part.trim(); })[0];
+        if (mark) return mark[b];
+        for (var i = 0; i < COMMENT_SAID.length; i++) {
+            var of = COMMENT_SAID[i], k = part.indexOf(of[a]), value = part.slice(k + of[a].length);
+            if (k < 0 || (k > 0 && !/: ?$/.test(part.slice(0, k))) || !/^(?:(?:environ|about) )?\d{1,3} (?:mois|months?|semaines?|weeks?|jours?|days?|ans?|years?)$/.test(value)) continue;
+            return part.slice(0, k) + of[b] + COMMENT_UNITS.reduce(function (v, u) { return v.replace(new RegExp('(^|[^a-zà-ÿ])' + u[a] + '(?![a-zà-ÿ])'), function (all, before) { return before + u[b]; }); }, value);
+        }
+        return part;
+    }).join(', ');
+    return text + check;
 }
 
 // After a change of language, what was built in the previous one: the titles of the buttons above the drawing, the
@@ -1700,6 +1756,9 @@ function storyPeople(obj) {
         let q = Object.assign({}, p), age = ageCell(q.age === undefined || q.age === null ? '' : String(q.age)), months;
         if (q.age !== undefined && q.age !== null) q.age = isBadAge(age) ? '' : age;
         if (q.yob !== undefined && q.yob !== null) q.yob = isBadBirthCell(q.yob) || String(q.yob) === '0' ? '' : q.yob;
+        // a year of birth worked out from the age: the age only. An age given as "about 30": said so
+        if (q.yob_from_age !== undefined && !q.dbirth && String(q.yob_from_age) === String(q.yob) && String(q.age == null ? '' : q.age) !== '' && String(q.status) !== '1') q.yob = '';
+        if (isAboutAge(p)) q.about = true;
         if ((months = ageInMonths(q)) !== null) q.months = months;
         if (/^T[MF]$/.test(q.gender_identity || '') && (q.proband || !parents[q.name])) q.sex = family.saidSex(q);
         return q;
@@ -1708,7 +1767,7 @@ function storyPeople(obj) {
 // What the comments hold that is not for the letter: the HPO signs kept there for the table ("Strabisme (HPO)", told by the
 // sentence of the phenotype), the marks of the patient's questionnaire ("cancer : sans réponse", "à vérifier, tel que saisi : …")
 // and the patient's own words. {text: the comment without them, ask: ["cancer : sans réponse"], note: the patient's words}
-var STORY_ASK = /^(?:cancer|maladie|disease|enfants|children|frères et sœurs|brothers and sisters|parenté des parents|parents related) ?: (?:ne sait pas|sans réponse|does not know|not answered)$/i;
+var STORY_ASK = /^(?:cancer|maladie|disease|enfants|children|autre parent|other parent|frères et sœurs|brothers and sisters|parenté des parents|parents related) ?: (?:ne sait pas|sans réponse|does not know|not answered)$/i;
 function storyComment(p) {
     var text = String(p.comment === undefined || p.comment === null ? '' : p.comment).trim(), ask = [], note = String(p.patient_note || '').trim();
     if (!text) return {text: text, ask: ask, note: ''};

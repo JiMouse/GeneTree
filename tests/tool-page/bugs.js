@@ -1818,7 +1818,7 @@ test('42. two children of unknown sex: "Elle a deux enfants", not pregnancies, a
   expect(kids.length === 2 && kids.every(r => !r.Option), JSON.stringify(kids));
   expect(await page.locator('#pedigree .pregnancy-mark').count() === 0, '"P" on the drawing');
   const s = await page.evaluate(() => document.getElementById('story').textContent);
-  expect(/Elle a deux enfants : un enfant né\(e\) en 2014 \(12 ans\), un enfant né\(e\) en 2017 \(9 ans\)\./.test(s), s);
+  expect(/Elle a deux enfants : un enfant \(12 ans\), un enfant \(9 ans\)\./.test(s), s);
 });
 
 (async () => {

@@ -24,7 +24,9 @@ The exact behaviour of each part of GeneTree, for those who want more than the [
 
 - Keyboard editing, copy and paste with Excel, rows moved by dragging, lists for sex and options, a cancer or HPO picker for diseases.
 - Undo and redo (Ctrl+Z, Ctrl+Y) also cover people added, a branch deleted, a row moved and a free text added.
-- While someone lives, the age and the year of birth follow each other. When *Deceased* is ticked, the age of today is emptied, to be replaced by the age or the year of the death.
+- While someone lives, the age and the year of birth follow each other. Both typed a year apart (45, born in 1981, before the birthday), both are kept. A year worked out from the age is not told as a fact by the clinical history.
+- *About*, under the age in the record: “~30 ans” under the symbol, “environ 30 ans” in the text.
+- When *Deceased* is ticked, the age of today is emptied, to be replaced by the age or the year of the death.
 - A brother, a sister or a child of unknown sex is a person, not a pregnancy. An ongoing pregnancy is said in the *Option* column, or added from the menu of a person.
 - **A table that cannot be drawn** gives the reason, and the previous drawing is kept: one parent only (both or none), an *Id.* missing or used twice, a father who is not a man or a mother who is not a woman, a couple that ties two generations.
 
@@ -213,6 +215,10 @@ The table of the formats and their versions is on [Formats, validation and data]
 [docs/patient.html](https://jimouse.github.io/GeneTree/docs/patient.html) is a form the patient fills in before the consultation, on a computer or a phone, with the pedigree drawn beside it. The patient downloads a file and sends it to the practitioner, who opens it in the tool.
 
 - Two consultations: a risk of cancer, or [another reason](https://jimouse.github.io/GeneTree/docs/patient.html?consultation=generale) (the link to give for general genetics).
+- “About 30” is an answer: a box beside the age, or the word typed in the field.
+- Children of several unions: from two children, the page asks whether they have the same other parent, then which one for each.
+- General genetics: miscarriages, terminations for medical reasons and stillborn children, with the term and the reason.
+- The file is read in the language of the tool, whatever the language of the patient.
 - An answer that cannot be true (an age of 250) is pointed out, not drawn, and given to the practitioner as typed, in the comment.
 
 ### Understanding my genetic test

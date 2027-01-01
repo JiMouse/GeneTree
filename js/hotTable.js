@@ -97,7 +97,17 @@ document.addEventListener("DOMContentLoaded", function() {
                         if(newValue=="" || newValue==null) {return;}
                         // not an age, not a year of birth ("2015" in Âge, "2030" in Ddn): the cell is marked, nothing is worked out from it
                         if (col == 'Age' ? isBadAge(newValue) : isBadBirthCell(newValue)) {return;}
-                        if (!setter) rememberAgeTyped(this.getDataAtRowProp(row, 'IndivID'), col == 'Age' ? 'age' : 'yob', newValue);
+                        var typedId = this.getDataAtRowProp(row, 'IndivID'), otherValue = this.getDataAtRowProp(row, col == 'Age' ? 'Yob' : 'Age');
+                        // "45" beside 1981, the birthday to come: both kept
+                        if (!setter && !this.getDataAtRowProp(row, 'dbirth') && typedTogether(typedId, col == 'Age' ? 'age' : 'yob', newValue, otherValue)) {
+                            rememberAgeTyped(typedId, col == 'Age' ? 'age' : 'yob', newValue, otherValue);
+                            this.setDataAtRowProp(row, 'yob_from_age', undefined, 'GeneTree.age');
+                            return;
+                        }
+                        if (!setter) {
+                            rememberAgeTyped(typedId, col == 'Age' ? 'age' : 'yob', newValue);
+                            this.setDataAtRowProp(row, 'yob_from_age', col == 'Age' && !this.getDataAtRowProp(row, 'dbirth') ? String(new Date().getFullYear() - newValue) : undefined, 'GeneTree.age');
+                        }
                         // full date of birth known: its age today changes nothing; another age replaces the
                         // date by a year (dbirth emptied with it: js/main.js, birthCellChanges)
                         let dbirth = this.getDataAtRowProp(row, 'dbirth');

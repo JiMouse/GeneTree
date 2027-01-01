@@ -50,7 +50,7 @@ test('3. clearing an age keeps the year of birth', 'fr', async (page) => {
 test('4. text in an age field does not erase the year of birth, and is flagged', 'fr', async (page) => {
   await openPanel(page, 'parents');
   await editField(page, 'parents', 1, 'Yob', '1950');
-  await editField(page, 'parents', 1, 'Age', 'environ 76');
+  await editField(page, 'parents', 1, 'Age', 'plus de 76');
   const m = (await rows(page, 'hotParents'))[1];
   expect(m.Yob === 1950, 'mother: ' + JSON.stringify(m));
   expect(await page.locator('#hotParents [id$="-r1-Age"]').evaluate(e => e.classList.contains('pt-invalid')), 'age field not marked invalid');

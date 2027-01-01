@@ -257,7 +257,7 @@ const url = process.argv[2] || 'http://localhost:8000/GeneTree/tool.html';
     await click(page, '1'); const all = (await list()).others; assert.ok(all > 10);
     assert.deepStrictEqual(await list(), { out: [], others: all, open: false, said: `Autres pathologies de la liste (${all})` });
     assert.ok(await page.evaluate(() => { const e = document.getElementById('node_properties'); return e.scrollHeight <= e.clientHeight; }), 'the record scrolls');
-    const line = await page.$$eval('.nm-when input', l => l.map(e => [e.id, Math.round(e.getBoundingClientRect().top)]));
+    const line = await page.$$eval('.nm-when .nm-input', l => l.map(e => [e.id, Math.round(e.getBoundingClientRect().top)]));
     assert.deepStrictEqual(line.map(x => x[0]), ['id_dbirth', 'id_age', 'id_yob']); assert.strictEqual(new Set(line.map(x => x[1])).size, 1, 'on one line');
     // an age typed in the list: saved, the list still open for the next person
     await page.click('.nm-dx-more > summary'); await page.fill('#id_cancer_sein_diagnosis_age_0', '45'); await page.press('#id_cancer_sein_diagnosis_age_0', 'Tab'); await page.waitForTimeout(400);

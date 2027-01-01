@@ -30,7 +30,7 @@ const WORD = { fr: ['Accueil', 'Nouvelle'], eng: ['Home', 'New'] }, LABEL = { fr
       }
       if (pg === 'docs/patient.html') {
         const r = await p.evaluate(() => ({ labels: [...new Set([...document.querySelectorAll('#hotParents [data-row="1"] .pt-label, #hotParents [data-row="1"] .pt-radio')].map(l => l.textContent.trim()))].join('|'), names: [...document.querySelectorAll('#hotParents .pt-name input, #hotGpp .pt-name input')].map(i => i.value).join('|') }));
-        expect(r.labels === "Name|Sex|Man|Woman|Deceased|Age|Year of birth|Has your mother had cancer?|Yes|No|I don't know|Cancer site|Age or year of diagnosis|More precisely: 3 months, 5 days…|Has she had another cancer?|Site of the other cancer|Comment", 'card labels: ' + r.labels);
+        expect(r.labels === "Name|Sex|Man|Woman|Deceased|Age|Approximate age (about)|Year of birth|Has your mother had cancer?|Yes|No|I don't know|Cancer site|Age or year of diagnosis|More precisely: 3 months, 5 days…|Has she had another cancer?|Site of the other cancer|Comment", 'card labels: ' + r.labels);
         expect(r.names === 'Father|Mother|Paternal grandfather|Mamie Jeanne', 'names (a name typed by the patient must be kept): ' + r.names);
       }
       await p.reload({ waitUntil: 'networkidle' }); await p.waitForTimeout(1500);

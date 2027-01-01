@@ -268,6 +268,13 @@
 										</div>
 									</div>
                                 </div>
+                                <!-- from two children (js/user-interface.js, showSameParent) -->
+                                <div id="sameParent_div" class="col-xs-12" style="display: none">
+									<p class='question'><span class="lang" id="ui_same_parent_q"></span></p>
+									<label class="radio-inline" for="sameParent_Yes"><input type="radio" name="sameParent_radio" id="sameParent_Yes" value="sameParent_Yes"><span class="lang lang-yes"></span></label>
+									<label class="radio-inline" for="sameParent_No"><input type="radio" name="sameParent_radio" id="sameParent_No" value="sameParent_No"><span class="lang lang-no"></span></label>
+									<p class="small"><span class="lang" id="ui_same_parent_hint"></span></p>
+                                </div>
                                 <div id="children_table_div" class="col-xs-12">
 									<p class='question'><span class="lang" id="ui_children_qd"></span></p>
 				
@@ -281,7 +288,12 @@
                                 <div id="losses_div" class="col-xs-12 patient-general">
 									<label class="question" for="losses_input"><span class="lang" id="ui_losses"></span></label>
 									<input id="losses_input" name="losses_input" type="number" class="form-control" placeholder="--" min="0" max="15" step="1">
-									<p class="small"><span class="lang" id="ui_losses_hint"></span></p>
+                                </div>
+                                <div id="late_div" class="col-xs-12 patient-general">
+									<p class='question'><span class="lang" id="ui_late"></span></p>
+									<label class="radio-inline" for="late_Yes"><input type="radio" name="late_radio" id="late_Yes" value="late_Yes"><span class="lang lang-yes"></span></label>
+									<label class="radio-inline" for="late_No"><input type="radio" name="late_radio" id="late_No" value="late_No"><span class="lang lang-no"></span></label>
+									<div id="late_table_div" class="pt-container" style="display: none"><div id="hotLosses"></div></div>
                                 </div>
                                 <div id="pregnancy_div" class="col-xs-12 patient-general">
 									<p class='question'><span class="lang" id="ui_pregnancy"></span></p>
@@ -337,6 +349,12 @@
                                 <div id="parentLosses_div" class="col-xs-12 patient-general">
 									<label class="question" for="parentLosses_input"><span class="lang" id="ui_parent_losses"></span></label>
 									<input id="parentLosses_input" name="parentLosses_input" type="number" class="form-control" placeholder="--" min="0" max="15" step="1">
+                                </div>
+                                <div id="parentLate_div" class="col-xs-12 patient-general">
+									<p class='question'><span class="lang" id="ui_parent_late"></span></p>
+									<label class="radio-inline" for="parentLate_Yes"><input type="radio" name="parentLate_radio" id="parentLate_Yes" value="parentLate_Yes"><span class="lang lang-yes"></span></label>
+									<label class="radio-inline" for="parentLate_No"><input type="radio" name="parentLate_radio" id="parentLate_No" value="parentLate_No"><span class="lang lang-no"></span></label>
+									<div id="parentLate_table_div" class="pt-container" style="display: none"><div id="hotParentLosses"></div></div>
                                 </div>
                                 <!-- for a child seen in consultation (js/user-interface.js, showPregnancies) -->
                                 <div id="parentPregnancy_div" class="col-xs-12" style="display: none">
