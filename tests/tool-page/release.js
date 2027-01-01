@@ -195,15 +195,15 @@ const PAGES = ['index.html', 'tool.html', 'phenotype.html', 'biometrie.html', 'd
       await ctx.close();
     });
 
-    await test('11. PED: who is affected (2), only suspected (0), the others (1)', async () => {
+    await test('11. PED: who is affected (2), said without a disease (1), nothing said or only suspected (0)', async () => {
       const { ctx, page } = await openTool(browser, url, 'fr');
       const status = async demo => {
         await page.evaluate(d => $(d).click(), demo); await page.waitForTimeout(1200);
         return (await save(page, '#savePed')).trim().split('\r\n').map(l => l.split('\t')).map(c => c.length + ':' + c[1] + ':' + c[5]).join(' ');
       };
-      assert.strictEqual(await status('#demoOnco'), '6:1:1 6:2:2 6:3:2 6:4:1 6:5:1 6:6:1 6:7:2 6:8:1 6:9:2 6:10:1 6:11:1 6:12:1');
-      assert.strictEqual(await status('#demoHpo'), '6:1:2 6:2:1 6:3:1');
-      assert.deepStrictEqual(await page.evaluate(() => [{ Disease1: 'Syndrome Kabuki (?)' }, { cancer_rein_diagnosis_age: '' }, { phenotype: { hpo: [{ status: 'excluded' }], diseases: [] } }].map(pedStatus)), ['0', '2', '1']);
+      assert.strictEqual(await status('#demoOnco'), '6:1:0 6:2:2 6:3:2 6:4:0 6:5:0 6:6:0 6:7:2 6:8:0 6:9:2 6:10:0 6:11:0 6:12:0');
+      assert.strictEqual(await status('#demoHpo'), '6:1:2 6:2:0 6:3:0');
+      assert.deepStrictEqual(await page.evaluate(() => [{ Disease1: 'Syndrome Kabuki (?)' }, { cancer_rein_diagnosis_age: '' }, { phenotype: { hpo: [{ status: 'excluded' }], diseases: [] } }, { no_disease: true }].map(pedStatus)), ['0', '2', '0', '1']);
       await ctx.close();
     });
     await browser.close();
