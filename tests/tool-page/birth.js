@@ -76,7 +76,7 @@ const FULL = { nt_mm: 3.8, t21_risk: 'high', nipt: 'negative', ultrasound: 'abno
       const want = { nt_mm: 3.8, exp_valproate: true, exposure_note: '1er trimestre', term_weeks: 38, term_days: 0, weight_g: 3200, length_cm: 49, hc_cm: 34.5, apgar1: 9, apgar5: 10, delivery: 'vaginal' };
       assert.deepStrictEqual((await row(page)).birth, want);
       assert.strictEqual((await row(page)).neurodev, undefined);
-      assert.match(await page.textContent('#story'), /Grossesse : clarté nucale à 3,8 mm ; exposition au valproate \(1er trimestre\)\. Naissance à 38 SA, par voie basse ; poids 3200 g, taille 49 cm, périmètre crânien 34,5 cm ; Apgar 9 à 1 min, 10 à 5 min\./);
+      assert.match(await page.textContent('#story'), /Grossesse : clarté nucale à 3,8 mm ; exposition au valproate \(1er trimestre\)\. Naissance à 38 SA, par voie basse ; poids 3200 g \(\+0,6 DS\), taille 49 cm \(\+0,6 DS\), périmètre crânien 34,5 cm \(\+1,3 DS\) ; Apgar 9 à 1 min, 10 à 5 min\. Référence de naissance : INTERGROWTH-21st\./);
       await open(page);
       assert.strictEqual(await page.inputValue(at('weight_g')), '3200');
       assert.ok(await page.isVisible(at('nt_mm')) && await page.isVisible(at('exposure_note')), 'a part filled in is open');
@@ -110,7 +110,7 @@ const FULL = { nt_mm: 3.8, t21_risk: 'high', nipt: 'negative', ultrasound: 'abno
       await page.fill(at('term_weeks'), '32'); await page.fill(at('weight_g'), '1700'); await save(page);
       const B1 = { term_weeks: 32, weight_g: 1700 };
       assert.deepStrictEqual((await row(page)).birth, B1);
-      assert.match(await page.textContent('#story'), /Birth at 32 weeks \(preterm\); weight 1700 g\./);
+      assert.match(await page.textContent('#story'), /Birth at 32 weeks \(preterm\); weight 1700 g \(\+0\.2 SD\)\. Reference at birth: INTERGROWTH-21st\./);
       const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#exportJson0')]);
       const file = await dl.path(), text = fs.readFileSync(file, 'utf8');
       assert.match(text, /"birth":\s*\{\s*"term_weeks":\s*32,\s*"weight_g":\s*1700/);

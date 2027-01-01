@@ -11,8 +11,8 @@
 //   gtBirth.fill(el, b) / read(el)   the person's data shown / read back (undefined when nothing is filled)
 //   gtBirth.wrong(b)              the fields whose value cannot be ("3.2" typed as grams): marked, never told
 //   gtBirth.narrative(b, lang, sex)   "Grossesse : … Naissance à 38 SA…" (the index case's clinical history)
-// No sign is added to the phenotype. The SD at birth need curves by term, which GeneTree does not hold: those of a file of the
-// user (js/references.js), for the sex given to render and narrative; else none.
+// No sign is added to the phenotype. The SD at birth, for the term and the sex given to render and narrative: INTERGROWTH-21st, or
+// the curves of the user (js/references.js).
 // Runs in the page (window.gtBirth) and in Node (module.exports), for tests/tool-page/birth.js.
 (function (root, factory) {
 	if (typeof module === 'object' && module.exports) module.exports = factory();
@@ -53,7 +53,7 @@
 			apgar1: 'Apgar à 1 min', apgar5: 'Apgar à 5 min', apgar10: 'Apgar à 10 min',
 			neonatal: 'Période néonatale', resuscitation: 'Réanimation en salle de naissance', nicu: 'Hospitalisation en néonatologie', nicu_days: 'Durée de l\'hospitalisation (jours)',
 			hypotonia: 'Hypotonie', feeding: 'Difficultés de succion ou d\'alimentation', seizures: 'Convulsions',
-			curves: 'Pas de DS calculée à la naissance. À comparer aux', audipog: 'courbes AUDIPOG', ref: 'DS de naissance : ', choose: 'Courbes de référence…',
+			need: 'Les DS de naissance demandent le terme et le sexe.', ref: 'DS de naissance : ', choose: 'Courbes de référence…',
 			notes: 'Notes (non reprises dans l\'histoire clinique)', wrong: 'À vérifier : attendu entre {a} et {b}',
 			opt: {t21_risk: {low: 'Risque faible', high: 'Risque augmenté', not_done: 'Non fait'}, nipt: {negative: 'Négatif', positive: 'Positif'},
 				ultrasound: {normal: 'Sans anomalie', abnormal: 'Anomalie'}, sampling: {none: 'Aucun', cvs: 'Biopsie de trophoblaste', amnio: 'Amniocentèse'},
@@ -72,14 +72,14 @@
 			apgar1: 'Apgar at 1 min', apgar5: 'Apgar at 5 min', apgar10: 'Apgar at 10 min',
 			neonatal: 'Neonatal period', resuscitation: 'Resuscitation at birth', nicu: 'Neonatal unit', nicu_days: 'Length of stay (days)',
 			hypotonia: 'Hypotonia', feeding: 'Sucking or feeding difficulties', seizures: 'Seizures',
-			curves: 'No SD computed at birth. Compare with the', audipog: 'AUDIPOG curves (France)', ref: 'SD at birth: ', choose: 'Reference curves…',
+			need: 'The SD at birth need the term and the sex.', ref: 'SD at birth: ', choose: 'Reference curves…',
 			notes: 'Notes (not in the clinical history)', wrong: 'Please check: expected between {a} and {b}',
 			opt: {t21_risk: {low: 'Low risk', high: 'Increased risk', not_done: 'Not done'}, nipt: {negative: 'Negative', positive: 'Positive'},
 				ultrasound: {normal: 'Normal', abnormal: 'Anomaly'}, sampling: {none: 'None', cvs: 'Chorionic villus sampling', amnio: 'Amniocentesis'},
 				delivery: {vaginal: 'Vaginal', instrumental: 'Instrumental vaginal', planned: 'Planned caesarean', emergency: 'Emergency caesarean'}}
 		}
 	};
-	// the curves of the user: {sd: {weight_g, length_cm, hc_cm}, name} | null
+	// the SD at birth: {sd: {weight_g, length_cm, hc_cm}, name} | null
 	function scores(b, sex) {
 		var ref = typeof gtReferences !== 'undefined' ? gtReferences.birth() : null;
 		return ref ? {sd: GTBioOwn.birthScores(ref, b, sex), name: ref.name} : null;
@@ -128,7 +128,7 @@
 				e.textContent = v === null ? '' : sdText(v, L(lang) === 'fr');
 				e.classList.toggle('nd-out', v !== null && Math.abs(v) >= 2);
 			});
-			hint.innerHTML = s ? esc(t.ref + s.name[L(lang)]) + '. ' : esc(t.curves) + ' <a href="https://www.audipog.net/Courbes-morpho" target="_blank" rel="noopener noreferrer">' + esc(t.audipog) + '</a>. ';
+			hint.textContent = (b.term_weeks && /^[MF]$/.test(sex) ? t.ref + (s ? s.name[L(lang)] : '') + '.' : t.need) + ' ';
 			if (typeof gtReferences !== 'undefined') {
 				var choose = document.createElement('button');
 				choose.type = 'button'; choose.className = 'btn btn-link btn-xs'; choose.textContent = t.choose;
