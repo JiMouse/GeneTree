@@ -89,6 +89,7 @@ A *Tests* button appears above the drawing as soon as someone has a test, with t
 - **On the drawing**: "BRCA1+", "PALB2 VUS", "ATM en cours", "HTT+ 17/42". The name of the variant is in the clinical history.
 - **CanRisk and BOADICEA**: these files have no code for a VUS, and CanRisk reads a negative test as the absence of a potentially pathogenic VUS ([Easton et al., 2026](https://doi.org/10.21203/rs.3.rs-10342247/v1)). A VUS, and the negative targeted search of a VUS, are written as not tested, and a message says so.
 - **Phenopacket**: the variants found, with their ACMG class. Their contribution to the disease is left unknown, and the disease of this interpretation is the general term "Disease or Disorder".
+- **Open in variant-toolbox**, under a variant in the record and in this list, opens it in [variant-toolbox](https://jimouse.github.io/variant-toolbox/), another site, with its class when it is 3, 4 or 5 (variant-toolbox shows 3 otherwise). Only the gene or the transcript, the variant and the class are in the address ([Privacy](privacy.md#what-stays-where)). Without a transcript in the result, variant-toolbox counts on the MANE Select transcript of the gene. There is no link for what it does not read: a deletion of exons, a protein change alone, two alleles in brackets, an Ensembl or LRG reference, a result said to be on hg19. A genomic position is read on hg38.
 - A result written only in a comment ("BRCA2+") is not in this list.
 
 ## Diseases, phenotype and measurements

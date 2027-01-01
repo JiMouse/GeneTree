@@ -816,6 +816,10 @@ body.gt-view-draw .gt-pop [data-gt-section="story"] { display: block !important;
 .gt-tests-variant-head b { flex: 1; min-width: 0; }
 .gt-tests-variant-head .nm-input { flex: none; width: 190px; height: 26px; padding: 2px 4px; font-size: 12px; }
 .gt-tests-group { font-weight: 600; }
+/* a variant opened in variant-toolbox, in the record and in the list of the tests */
+.gt-toolbox, .gt-toolbox:visited { display: inline-block; font-size: 11px; color: var(--text-blue); }
+.nm-gene .gt-toolbox { flex: 1 1 100%; }
+#person_details .gt-toolbox, #person_details .gt-toolbox:visited { color: var(--text-blue); }
 .gt-tests-panel td.gt-tests-result { white-space: nowrap; }
 .gt-tests-tell { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-top: 6px; }
 .gt-tests-tell .nm-input { flex: 1 1 150px; min-width: 0; width: auto; height: 28px; padding: 2px 4px; font-size: 12px; }

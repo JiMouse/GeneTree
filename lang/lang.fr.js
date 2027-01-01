@@ -852,6 +852,8 @@ var lang = {
     gt_file_n:"{n} résultats sont écrits dans une analyse, sans leur gène.",
     gt_file_1:"{n} résultat est écrit dans une analyse, sans son gène.",
     gt_file:"Les ranger par gène",
+    gt_toolbox:"Ouvrir dans variant-toolbox",
+    gt_toolbox_hint:"Autre site, dans un nouvel onglet. Il reçoit le gène, la variation et sa classe, rien sur la personne, et interroge des bases publiques.",
     gt_tell:"Autre personne testée…",
     gt_id:"Personne {n}, sans nom",
     canrisk_group_n:"Nombre de personnes inconnu (« n » dans le symbole) : une seule est écrite dans le fichier :",

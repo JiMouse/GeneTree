@@ -32,6 +32,7 @@ To try it, open one of the two invented families of the *Examples* menu.
 | [Growth assessment](https://jimouse.github.io/GeneTree/biometrie.html) | Child growth and fetal biometry |
 | [Patient interface](https://jimouse.github.io/GeneTree/docs/patient.html) | Family questionnaire for cancer genetics; also for [general genetics](https://jimouse.github.io/GeneTree/docs/patient.html?consultation=generale) |
 | [Understanding my genetic test](https://jimouse.github.io/GeneTree/docs/genetic-test.html) | Information for the patient |
+| [variant-toolbox](https://jimouse.github.io/variant-toolbox/) | Another site: what the public databases say of a variant. Opened from a variant of the pedigree |
 
 ## Documentation
 
