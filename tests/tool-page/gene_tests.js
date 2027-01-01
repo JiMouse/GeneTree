@@ -189,6 +189,17 @@ const family = () => [
     assert.ok(!T.ANALYSES.includes('methylation') && T.ANALYSES.includes('clinical_exome'));
   });
 
+  await test('6g. variant-toolbox: what it can read, never anything else', () => {
+    const at = (gene, t) => { const u = T.toolboxUrl(gene, t); return u && [...new URL(u).searchParams].map(x => x.join('=')).join(' '); };
+    assert.strictEqual(at('BRCA2', { variant: 'NM_000059.4(BRCA2):c.1234dup p.(Thr412AsnfsTer13)', acmg: 5 }), 'v=NM_000059.4:c.1234dup class=5 lang=fr');
+    assert.strictEqual(at('NKX2-5', { variant: 'c.73C > T' }), 'v=NKX2-5:c.73C>T lang=fr', 'no transcript: the gene');
+    assert.strictEqual(at('ATM', { variant: 'c.*12A>G', acmg: 2 }), 'v=ATM:c.*12A>G lang=fr', 'it knows the classes 3 to 5');
+    assert.strictEqual(at('TP53', { variant: 'chr17:g.7675088C>T', acmg: 3 }), 'v=chr17:g.7675088C>T class=3 lang=fr');
+    ['', 'délétion des exons 3 à 5', 'p.Gly3Arg', 'c.[10del];[20G>A]', 'c.(80+1_81-1)_(134+1_135-1)del', 'g.123A>G', 'chr17:c.12A>G', 'NM_000059.4:g.12A>G', 'ENST00000380152.8:c.7G>A', 'LRG_293t1:c.7G>A',
+      'chr17(GRCh37):g.7578406C>T', "c.7G>A'><img src=x>"].forEach(v => assert.strictEqual(at('BRCA2', { variant: v }), null, v));
+    assert.strictEqual(at('TP53', { variant: 'chr17:g.7578406C>T', note: 'hg19' }), null, 'another assembly');
+  });
+
   if (!url) { console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0); }
 
   const { chromium, openTool } = require('./harness');
@@ -496,6 +507,39 @@ const family = () => [
     assert.match(await story(page), /BRCA2\+ \(c\.68_69del, class 5\), awaited for ATM/);
     assert.deepStrictEqual(errors, []);
     await ctx.close();
+  });
+
+  await test('12. a variant opened in variant-toolbox, from the record and from the list: the gene, the variant and the class only, and no trace of the page', async () => {
+    const { ctx, page, errors } = await open(d => {
+      d[0].brca2_gene_test = { type: 'S', result: 'P', variant: 'NM_000059.4(BRCA2):c.68_69del p.(Glu23fs)', acmg: 5, note: 'vue avec sa sœur' };
+      d[0].brca1_gene_test = { type: 'S', result: 'P', variant: 'délétion des exons 3 à 5', acmg: 5 };
+    });
+    const asked = [];
+    await ctx.route('https://jimouse.github.io/**', r => { asked.push([r.request().url(), r.request().headers().referer]); return r.fulfill({ contentType: 'text/html', body: 'ok' }); });
+    const wanted = 'https://jimouse.github.io/variant-toolbox/?v=NM_000059.4%3Ac.68_69del&class=5&lang=fr';
+    const follow = async link => { const [other] = await Promise.all([ctx.waitForEvent('page'), page.click(link)]); await other.waitForLoadState(); assert.strictEqual(await other.evaluate(() => window.opener), null); await other.close(); };
+    await click(page, 'Claire');
+    assert.strictEqual(await page.locator('#person_details .gt-toolbox').count(), 1, 'none for a deletion of exons');
+    await follow(gene('.gt-toolbox'));
+    await page.click('.gt-tests-btn');
+    assert.strictEqual(await page.locator('#gtTestsPanel .gt-tests-variant').count(), 2);
+    await follow('#gtTestsPanel .gt-toolbox');
+    assert.deepStrictEqual(asked, [[wanted, undefined], [wanted, undefined]]);
+    assert.ok(await page.isVisible('#gtTestsPanel'), 'the list stays open');
+    assert.deepStrictEqual(errors, []);
+    await ctx.close();
+  });
+
+  await test('13. the box of variant-toolbox on the home page, in both languages', async () => {
+    for (const lang of ['fr', 'eng']) {
+      const { ctx, page, errors } = await openTool(browser, url, lang);
+      await page.goto(url.replace(/tool\.html.*$/, ''), { waitUntil: 'networkidle' });
+      const box = page.locator('a.tool-card[href="https://jimouse.github.io/variant-toolbox/"]');
+      assert.match(await box.innerText(), lang === 'fr' ? /autre site[^]*envoyée à des bases publiques[^]*Ouvrir/i : /other site[^]*sent to public databases[^]*Open/i);
+      assert.strictEqual(await page.evaluate(() => [...document.querySelectorAll('.lang[id]')].filter(e => !e.textContent.trim()).length), 0, 'a text is missing');
+      assert.deepStrictEqual(errors, []);
+      await ctx.close();
+    }
   });
 
   await browser.close();

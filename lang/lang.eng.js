@@ -847,6 +847,8 @@ var lang = {
     gt_file_n:"{n} results are written in an analysis, without their gene.",
     gt_file_1:"{n} result is written in an analysis, without its gene.",
     gt_file:"Put them with their gene",
+    gt_toolbox:"Open in variant-toolbox",
+    gt_toolbox_hint:"Another site, in a new tab. It is given the gene, the variant and its class, nothing about the person, and asks public databases.",
     gt_tell:"Someone else tested…",
     gt_id:"Person {n}, without a name",
     canrisk_group_n:"Number of people not known (\"n\" in the symbol): only one is written in the file:",

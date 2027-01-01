@@ -123,6 +123,22 @@
 	// in a text that names the gene already: "NM_000059.4:c.1234dup p.(Leu412ProfsTer9)"
 	function plainVariant(v) { return str(v).replace(/^((?:N[MRGCPTW]|X[MR]|ENS[TGP]|LRG)_?\d[\w.]*)\s*\([A-Za-z][\w-]*\)\s*:/, '$1:'); }
 
+	// ---------- variant-toolbox ----------
+	// The address that opens a variant in variant-toolbox, another site of the same author that asks public databases about it:
+	// the gene, the variant and its class, nothing of the person. null for what that site does not read: an exon deletion,
+	// a protein change alone, two alleles in brackets, an Ensembl transcript (the numbering of another one could differ).
+	// Without a transcript in the result, variant-toolbox counts on the MANE Select of the gene, and says so.
+	var TOOLBOX = 'https://jimouse.github.io/variant-toolbox/';
+	var TOOLBOX_READS = /^(?:(?:([NX][MR]_\d+(?:\.\d+)?)(?:\([\w-]*\))?|(NC_\d+\.\d+|chr(?:\d{1,2}|[XYM]))):)?(([cgn])\.[\w*+>=.-]+)(?:\s|$)/i;
+	function toolboxUrl(gene, t) {
+		var said = t && t.variant ? parseOne(t.variant, gene) : null, m = said && TOOLBOX_READS.exec(str(said.variant));
+		if (!m || /hg19|grch37/i.test(t.variant + ' ' + str(t.note))) return null;		// variant-toolbox counts on hg38
+		if ((m[4].toLowerCase() === 'g') !== !!m[2]) return null;		// "g." goes with a chromosome, "c." with a transcript or a gene
+		var ref = m[1] || m[2] || (/^[A-Za-z][A-Za-z0-9-]*$/.test(str(gene)) ? gene : ''), c = classOf(t);
+		if (!ref) return null;
+		return TOOLBOX + '?v=' + encodeURIComponent(ref + ':' + m[3]) + (c >= 3 ? '&class=' + c : '') + '&lang=' + (root.GT_LANG === 'eng' ? 'en' : 'fr');
+	}
+
 	// ---------- a change of the form ----------
 	function clean(t) {
 		Object.keys(t).forEach(function (k) { if (k !== 'type' && k !== 'result' && (t[k] === '' || t[k] === undefined || t[k] === null || t[k] === false)) delete t[k]; });
@@ -621,6 +637,10 @@
 				change(function (now) { return setClass(now, v.key, v.variant, c).length; });
 			});
 			$('<div class="gt-tests-variant-head"></div>').append($('<b></b>').text(v.gene + ' ' + shortVariant(v.variant)).attr('title', v.gene + ' ' + v.variant), pick).appendTo(box);
+			var typed = entries(at[v.carriers[0]]).filter(function (x) { return x.key === v.key && sameVariant(x.t.variant, v.variant); })[0];
+			var site = toolboxUrl(v.gene, {variant: v.variant, acmg: v.acmg, note: typed && typed.t.note});
+			if (site) $('<a class="gt-toolbox" target="_blank" rel="noopener noreferrer"></a>').attr({href: site, title: T.gt_toolbox_hint}).text(T.gt_toolbox + ' ')
+				.append('<i class="fa fa-external-link" aria-hidden="true"></i>').appendTo(box);
 			[['carriers', T.gt_carriers], ['without', T.gt_without]].forEach(function (g) {
 				if (!v[g[0]].length) return;
 				var line = $('<div></div>').append($('<span class="gt-tests-group"></span>').text(g[1])).appendTo(box);
@@ -654,6 +674,6 @@
 		canrisk: canrisk, notForCanrisk: notForCanrisk, labels: labels, label: label, details: details, panels: panels, inStory: inStory,
 		entries: entries, familyVariants: familyVariants, toLookFor: toLookFor, shortVariant: shortVariant, plainVariant: plainVariant, foundIn: foundIn, resultText: resultText,
 		analysisWords: analysisWords, remove: remove, keyOf: keyOf, parse: parse, record: record, variantIn: variantIn, fileAnalysis: fileAnalysis, toFile: toFile, fileAll: fileAll,
-		segregation: segregation, all: all, genomic: genomic, show: show
+		toolboxUrl: toolboxUrl, segregation: segregation, all: all, genomic: genomic, show: show
 	};
 });

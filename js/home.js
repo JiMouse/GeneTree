@@ -42,12 +42,14 @@ var HOME_TEXT = {
 		pheno_title: 'Signes HPO et maladies Orphanet',
 		pheno_lead: 'Collez un texte, chargez un courrier (PDF, Word, .txt) ou cherchez dans le catalogue, vérifiez chaque signe, puis copiez les codes.',
 		pheno_privacy: 'Le texte est lu dans votre navigateur : il n\'est ni envoyé, ni conservé. Fermer la page efface tout.',
+		card_variant_badge: 'Laboratoire · autre site',
+		card_variant_desc: 'Saisissez une variation : fréquences, prédictions, ClinVar, critères ACMG à discuter, et un commentaire à copier. La variation est envoyée à des bases publiques : n\'y écrivez rien sur le patient.',
 		card_guide_label: 'Guide',
 		card_guide_desc: 'Prise en main de l\'outil, pas à pas.',
 		card_about_label: 'À propos',
 		card_about_desc: 'Le projet, l\'équipe, les posters.',
 		card_github_desc: 'Code source et suivi des évolutions.',
-		home_privacy: 'Tout fonctionne dans le navigateur : aucune donnée n\'est envoyée ni conservée sur un serveur.'
+		home_privacy: 'GeneTree fonctionne dans le navigateur : aucune donnée n\'est envoyée ni conservée sur un serveur. variant-toolbox est un autre site, qui interroge des bases publiques.'
 	},
 	eng: {
 		home: 'Home',
@@ -80,12 +82,14 @@ var HOME_TEXT = {
 		pheno_title: 'HPO terms and Orphanet diseases',
 		pheno_lead: 'Paste a text, load a letter (PDF, Word, .txt) or search the catalogue, check each term, then copy the codes.',
 		pheno_privacy: 'The text is read in your browser: it is neither sent nor kept. Closing the page erases everything.',
+		card_variant_badge: 'Laboratory · other site',
+		card_variant_desc: 'Enter a variant: frequencies, predictions, ClinVar, ACMG criteria to discuss, and a comment to copy. The variant is sent to public databases: write nothing about the patient there.',
 		card_guide_label: 'Guide',
 		card_guide_desc: 'Getting started with the tool, step by step.',
 		card_about_label: 'About',
 		card_about_desc: 'The project, the team, the posters.',
 		card_github_desc: 'Source code and changes.',
-		home_privacy: 'Everything runs in the browser: no data is sent to or stored on any server.'
+		home_privacy: 'GeneTree runs in the browser: no data is sent to or stored on any server. variant-toolbox is another site, which asks public databases.'
 	}
 };
 

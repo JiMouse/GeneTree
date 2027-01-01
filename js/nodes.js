@@ -611,6 +611,11 @@
 			       field('year', lang.gt_year, text_in('year', 4, '')) + (repeats ? field('repeats', lang.gt_repeats_label, text_in('repeats', 20, '17/42')) : '') + "</div>" +
 			       field('note', lang.gt_remark, text_in('note', 200, '')) + "</div>";
 		}
+		// the variant opened in variant-toolbox, another site, when it can read it
+		function toolboxLink(t) {
+			var site = gtTests.toolboxUrl(t.gene, t.t);
+			return site ? "<a class='gt-toolbox' href='" + esc(site) + "' target='_blank' rel='noopener noreferrer' title='" + esc(lang.gt_toolbox_hint) + "'>" + esc(lang.gt_toolbox) + " <i class='fa fa-external-link' aria-hidden='true'></i></a>" : '';
+		}
 		// which panel, and where: "sein-ovaire, Nancy"; those already typed in the family are offered
 		function panelInput(cls, value, label) {
 			return "<input type='text' class='nm-input nm-own " + cls + "' data-field='panel' list='id_panel_list' maxlength='80' autocomplete='off' placeholder='" + esc(label ? lang.gt_panel_hint : '') + "'" +
@@ -631,7 +636,7 @@
 			     "<button type='button' class='gt-icon-btn nm-gene-more' aria-expanded='" + open + "' title='" + esc(open ? lang.gt_edit_close : lang.gt_edit) + "' aria-label='" + esc((open ? lang.gt_edit_close : lang.gt_edit) + ' : ' + t.gene) + "'>" +
 			     "<i class='fa " + (open ? 'fa-chevron-up' : 'fa-pencil') + "' aria-hidden='true'></i></button>" +
 			     "<button type='button' class='gt-icon-btn nm-gene-del' title='" + esc(lang.ed_dx_remove + ' : ' + t.gene) + "' aria-label='" + esc(lang.ed_dx_remove + ' : ' + t.gene) + "'>" +
-			     "<i class='fa fa-times' aria-hidden='true'></i></button>" + geneDetails(t) + "</div>";
+			     "<i class='fa fa-times' aria-hidden='true'></i></button>" + geneDetails(t) + toolboxLink(t) + "</div>";
 		});
 		// the variants known in the family, not looked for yet in this person: one click each
 		var known = gtTests.toLookFor(people, p.name);

@@ -55,7 +55,7 @@ node tests/tool-page/bugs.js http://localhost:8000/GeneTree/tool.html
 | `panel_gaps.js` ○, `one_tool.js` ○ | Year of a diagnosis, twins, end of a pregnancy, CanRisk questionnaire of a file, names hidden |
 | `family_edit.js` ○, `merge.js` ○ | Adding and deleting people, merging two entries |
 | `complex_families.js` ○ | Several unions, related couples, the partner's family |
-| `gene_tests.js` ○ | Genetic tests: variant, class, VUS, test awaited, analyses, who carries what, what goes in the files |
+| `gene_tests.js` ○ | Genetic tests: variant, class, VUS, test awaited, analyses, who carries what, what goes in the files, the link to variant-toolbox |
 | `oncology.js` ○ | Operations, MMR / MSI of each cancer, polyps |
 | `consultand_carrier.js`, `selection_keyboard.js` | Consultands, index case and carriers; selection and arrow keys |
 | `bennett_2022.js` | Bennett 2022, figures 1 and 3: twins whose zygosity is not known, infertility, several people in one symbol |
