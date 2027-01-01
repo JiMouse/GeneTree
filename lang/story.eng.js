@@ -97,7 +97,9 @@ function getPatho(obj, i, text_neg, text_pos, keys) {
   }
 
   function buildStoryText(obj) {
-    obj = withPhenotypes(typeof storyPeople === 'function' ? storyPeople(obj) : obj);
+    obj = storyNotes(withPhenotypes(typeof storyPeople === 'function' ? storyPeople(obj) : obj));
+    // the term of a loss, as the table keeps it: "22 SA" is "22 weeks" here
+    obj.forEach(function (p) { if (p.termination || p.stillbirth || p.miscarriage || p.ectopic) p.comment = String(p.comment == null ? '' : p.comment).replace(/(\d) ?SA\b/g, '$1 weeks'); });
     toldWith = {};
     // the index case, as in French; none ticked (a file from another program): person 1, else the first row
     let indexID = getIndexRow(obj);
@@ -125,12 +127,24 @@ function getPatho(obj, i, text_neg, text_pos, keys) {
     // adopted by two women, two men
     let both = father !== undefined && mother !== undefined && obj[father].sex === obj[mother].sex ? obj[father].sex : '', his = dico.pronom2[sex], one = 'One of ' + his.toLowerCase(),
         words = {F: [one + ' mothers', his + ' other mother'], M: [one + ' fathers', his + ' other father']}[both] || [his + ' father', his + ' mother'];
-    if (father !== undefined) text += '<br>' + words[0] + textline(obj, father);
-    if (mother !== undefined) text += '<br>' + words[1] + textline(obj, mother);
+    // a donor, a surrogate is not "her father", "her mother"
+    [father, mother].forEach(function (r, n) {
+      if (r === undefined) return;
+      let gift = storyMarks(obj[r]).donor, who = words[n];
+      if (gift) {
+        who = {sperm: 'The sperm donor', egg: 'The egg donor', embryo: 'The embryo donor', surrogate: 'The gestational carrier'}[gift];
+        obj = obj.slice(); obj[r] = Object.assign({}, obj[r], {donor_type: ''});
+      }
+      text += '<br>' + who + textline(obj, r);
+    });
   
+    let toldSiblings = [];
     // a grandparent with nothing to tell has no line; "has no history of cancer" is not written for them
     [[gpp, ' paternal grandfather'], [gmp, ' paternal grandmother'], [gpm, ' maternal grandfather'], [gmm, ' maternal grandmother']].forEach(function (g) {
-      let line = g[0] === undefined ? '' : textline(obj, g[0], 'grandparent');
+      let line = g[0] === undefined ? '' : textline(obj, g[0], 'grandparent'), sibs = line ? storySiblings(obj, g[0]) : [];
+      // two sisters, the grandmothers of the same person: told once
+      if (/^ (?:is|was) one of/.test(line) && sibs.length && sibs.every(function (k) { return toldSiblings.indexOf(k) >= 0; })) line = '';
+      if (line) toldSiblings.push(g[0]);
       if (line) text += '<br>' + (/^[MF]$/.test(both) ? one + (/father/.test(g[1]) ? ' grandfathers' : ' grandmothers') : dico.pronom2[sex] + g[1]) + line;
     });
     // the more distant relatives, only those with a disease
@@ -274,6 +288,7 @@ function getPatho(obj, i, text_neg, text_pos, keys) {
       result.index += indexDetails(obj[i]);
       if (obj[i].letter) result.index += ' ' + phenoText(obj[i], {subject: dico.pronom[sex], past: status == 'décés', also: inContext}) + '.';
       if (marksText(obj[i])) result.index += ' ' + dico.pronom[sex] + marksText(obj[i]) + '.';
+      if (obj[i].gift) result.index += ' ' + dico.pronom[sex] + ' was ' + giftWords(obj[i]) + '.';
   
       //enfant & conjoint
       let text_child_neg = storyChild(obj[i]) || storyChildrenUnsure(obj[i]) ? '' : " " + dico.pronom[sex] + ' ' + dico.presenter[status] + " no children" + (obj[i].infertile === undefined ? '' : ' (' + infertileText(obj[i]) + ')') + '.';
@@ -324,9 +339,10 @@ function getPatho(obj, i, text_neg, text_pos, keys) {
     //patho
     // "Her father has no history of cancer", "Her grandfather had no history of cancer"
     let has = (result.civil != '' ? '. ' + dico.pronom[sex] : '') + ' ' + dico.presenter[status],
-        text_neg = has + (storyOnco(obj) ? ' no history of cancer' : ' no notable medical history'),
+        healthy = storyHealthy(obj[i], storyOnco(obj)),      // told only when it was entered (js/main.js)
+        text_neg = !healthy ? '' : has + (storyOnco(obj) || healthy == 'cancer_only' ? ' no history of cancer' : ' no notable medical history'),
         text_pos = has + ' a history of ';
-    let other = getPatho(obj, i, '', '#').indexOf('#') >= 0, signs = hasSigns(obj[i]);
+    let other = getPatho(obj, i, '', '#').indexOf('#') >= 0, signs = hasSigns(obj[i]), silent = !kind && !healthy && !other && !obj[i].letter;
     if ((signs && !other) || storyCancerUnsure(obj[i]) || storySudden(obj[i]) || kind == 'grandparent' || (kind == 'distant' && !other)) text_neg = '';   // told for a sign or a test
     // "Her mother died at the age of 60. She had a history of breast cancer diagnosed at the age of 45."
     result.patho = (diedIll(obj[i]) ? deathDiseases(obj, i, text_pos) : getPatho(obj, i,text_neg, text_pos))+'.';
@@ -353,15 +369,17 @@ function getPatho(obj, i, text_neg, text_pos, keys) {
     let text_frat_neg = onlyChild(obj[i]);
     result.fratrie = spaced(getFratList(obj,i,text_frat_neg), obj[i].hasOwnProperty('noparents') || !obj[i].father ? '' : fetusText(obj, obj[i].father, obj[i].mother, obj[i].name));
   
-    if (kind == 'grandparent' && !other && !obj[i].letter) {
+    if ((kind == 'grandparent' || silent) && !other && !obj[i].letter) {
       let comment = String(obj[i].comment == null ? '' : obj[i].comment).trim(), start = '',
           frat = result.fratrie.trim();
       if (result.civil != '') start = name + result.civil + (comment ? ' (' + comment + ')' : '') + '.';
       else if (name) start = ' is ' + name.replace(/^, |,$/g, '') + (comment ? ' (' + comment + ')' : '') + '.';   // only the name is known
-      else if (comment) start = ': ' + comment.replace(/\.$/, '') + '.';
+      else if (comment) start = ': ' + comment.replace(/\.$/, '').replace(/: /g, ', ') + '.';
       if (genes) start += start ? ' Genetic test: ' + genes + '.' : ': genetic test, ' + genes + '.';
       if (onco) start += start ? ' ' + onco : oncoAlone(obj[i]);
       if (marks) start += (start ? ' ' + dico.pronom[sex] : '') + marks + '.';
+      // a parent of whom nothing was said
+      if (silent && !comment && !genes && !onco && !marks) start += start ? ' ' + dico.pronom2[sex] + ' medical history is not documented.' : ': medical history not documented.';
       if (start || !frat) return start + (frat ? ' ' + frat : '');
       // "Her paternal grandfather is one of three children: …"
       return frat.indexOf(dico.pronom[sex] + ' ') == 0 ? ' ' + frat.slice(dico.pronom[sex].length + 1) : ': ' + frat.charAt(0).toLowerCase() + frat.slice(1);
@@ -405,6 +423,7 @@ function getPatho(obj, i, text_neg, text_pos, keys) {
   }
   function marksText(p) { let list = marksList(p); return list.length ? (p.hasOwnProperty('status') ? ' was ' : ' is ') + andList(list) : ''; }
   function infertileText(p) { return 'infertility of the couple' + (p.infertile ? ': ' + p.infertile : ''); }
+  function giftWords(p) { return {sperm: 'born of a sperm donation', egg: 'born of an egg donation', embryo: 'born of an embryo donation', surrogate: 'born to a gestational carrier'}[p.gift]; }
   function marksInline(p, twin) {
     let list = marksList(p).map(function (w) { return w.replace(/^(?:an?|the) /, ''); });
     if (p.infertile !== undefined) list.push(infertileText(p));
@@ -417,12 +436,30 @@ function getPatho(obj, i, text_neg, text_pos, keys) {
   // A list of relatives. of: the row of the parent, for a list of children. Those with nothing to tell are counted, after the others:
   // "a sister (50 years old), another sister, two brothers"
   function relativesText(obj, list, words, side, more, self, of) {
-    let told = [], plain = {}, seen = {}, groups = {};
+    let told = [], plain = {}, seen = {}, groups = {}, pairs = {};
+    let detailsOf = function (k, kind) {
+      let p = obj[k], ill = diedIll(p), civil = textCivil(obj, k, ill);
+      return civil + marksInline(p, kind) + (p.gift && side ? ' (' + giftWords(p) + ')' : '') + (ill ? deathText(obj, k, civil) + deathDiseases(obj, k, ', with a history of ') : getPatho(obj, k, '', ' with a history of ')) + phenoInline(p) + genesInline(p) + gtOnco.inline(p) + (more ? more(k) : '');
+    };
+    // two twins of whom the same is known: "two monozygotic twin brothers born in 2024 (3 years old)"
+    list.forEach(function (k, n) {
+      let p = obj[k];
+      if (p.direct || p.groupOf !== undefined || pairs[k] !== undefined || (self && storyTwin(self, p)) || !/^[MF]$/.test(p.sex)) return;
+      let same = list.slice(n + 1).filter(function (j) { return storyTwin(p, obj[j]); });
+      if (same.length !== 1 || obj[same[0]].sex !== p.sex || obj[same[0]].direct || detailsOf(k, '') !== detailsOf(same[0], '') || diedIll(p) || storyDiseases(p).length || p.letter) return;
+      pairs[k] = storyTwin(p, obj[same[0]]); pairs[same[0]] = '';
+    });
     list.forEach(function (k) {
+      if (pairs[k] === '') return;
+      if (pairs[k]) {
+        if (of !== undefined) toldWith[obj[k].name] = of;
+        seen[obj[k].sex] = true;
+        told.push('two ' + ({mztwin: 'monozygotic twin ', dztwin: 'dizygotic twin '}[pairs[k]] || 'twin ') + words[obj[k].sex].replace(/^an? /, '') + 's' + side + detailsOf(k, ''));
+        return;
+      }
       if (obj[k].direct) { told.push(words[obj[k].sex] + side + ' (' + DIRECT[obj[k].direct] + ')'); seen[obj[k].sex] = true; return; }
-      let p = obj[k], ill = diedIll(p), civil = textCivil(obj, k, ill),
-          twin = self ? storyTwin(self, p) : '',          // "a dizygotic twin sister"
-          details = civil + marksInline(p, twin ? '' : storyTwinIn(obj, list, k)) + (ill ? deathText(obj, k, civil) + deathDiseases(obj, k, ', with a history of ') : getPatho(obj, k, '', ' with a history of ')) + phenoInline(p) + genesInline(p) + gtOnco.inline(p) + (more ? more(k) : '');
+      let p = obj[k], twin = self ? storyTwin(self, p) : '',          // "a dizygotic twin sister"
+          details = detailsOf(k, twin ? '' : storyTwinIn(obj, list, k));
       // several people in one symbol ("3", "n"; family.expandGroups): "three brothers (45 years old)", "several daughters"
       if (p.groupOf !== undefined && (details || p.groupSize === 'n')) {
         if (groups[p.groupOf]) return;

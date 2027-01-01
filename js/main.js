@@ -1705,16 +1705,74 @@ function storyPeople(obj) {
         return q;
     });
 }
+// What the comments hold that is not for the letter: the HPO signs kept there for the table ("Strabisme (HPO)", told by the
+// sentence of the phenotype), the marks of the patient's questionnaire ("cancer : sans réponse", "à vérifier, tel que saisi : …")
+// and the patient's own words. {text: the comment without them, ask: ["cancer : sans réponse"], note: the patient's words}
+var STORY_ASK = /^(?:cancer|maladie|disease|enfants|children|frères et sœurs|brothers and sisters|parenté des parents|parents related) ?: (?:ne sait pas|sans réponse|does not know|not answered)$/i;
+function storyComment(p) {
+    var text = String(p.comment === undefined || p.comment === null ? '' : p.comment).trim(), ask = [], note = String(p.patient_note || '').trim();
+    if (!text) return {text: text, ask: ask, note: ''};
+    if (note && text.indexOf(note) >= 0) text = text.replace(note, ''); else note = '';
+    text = text.replace(/(?:^|,\s*)(?:à vérifier, tel que saisi|to check, as typed) ?: ([\s\S]*)$/i, function (all) { ask.push(all.replace(/^,\s*/, '')); return ''; });
+    ((p.letter || {}).hpo || []).forEach(function (h) {          // those the sentence tells; another stays, without the mark
+        [h.label, h.labelEn].filter(Boolean).forEach(function (l) { ['pas de ' + l, 'no ' + l, l].forEach(function (w) { text = text.split(w + ' (HPO)').join(''); }); });
+    });
+    text = text.split(' (HPO)').join('');
+    text = text.split(/,\s+|,$/).filter(function (x) { x = x.trim(); if (STORY_ASK.test(x)) { ask.push(x); return false; } return x !== ''; }).join(', ');
+    return {text: text.trim(), ask: ask.reverse(), note: note};
+}
+// The people as the letter tells them: their comment without what is not for it, and with the work-up that was normal
+function storyNotes(obj) {
+    var donor = {};
+    obj.forEach(function (p) { var d = storyMarks(p).donor; if (d) donor[p.name] = d; });
+    return obj.map(function (p) {
+        var q = Object.assign({}, p), c = storyComment(p), gift = donor[p.father] || donor[p.mother];
+        if (storyCancerUnsure(p)) q.cancer_unsure = true;
+        if (storyChildrenUnsure(p)) q.children_unsure = true;
+        if (p.comment !== undefined || p.normal_workup) q.comment = [c.text, storyWorkup(p)].filter(Boolean).join(', ');
+        if (gift && !p.hasOwnProperty('noparents') && !p.adopted_in) q.gift = gift;       // born of a donation, of a surrogate
+        return q;
+    });
+}
+// "bilan normal à 45 ans (cardiologique)"
+function storyWorkup(p) {
+    if (p.normal_workup !== true) return '';
+    var age = parseInt(p.normal_workup_age, 10), kind = String(p.normal_workup_type || '').trim();
+    return (isNaN(age) ? lang.workup_normal : lang.workup_normal_at.replace('{age}', age)) + (kind ? ' (' + kind + ')' : '');
+}
+// The absence of a disease, as it was entered: 'disease' (no known disease), 'cancer' (no cancer, in a cancer consultation), 'cancer_only'
+// (no cancer, outside one), '' when nobody said it: the letter does not say it either
+function storyHealthy(p, onco) { return p.no_disease === true ? 'disease' : p.no_cancer === true ? (onco ? 'cancer' : 'cancer_only') : ''; }
+// What is left to ask the patient, beside the clinical history: [{text: "cancer : sans réponse", names: ["Père", "Lina"]}], the patient's words first
+function storyToAsk(dataset) {
+    var out = [], by = {};
+    (dataset || []).forEach(function (p) {
+        var c = storyComment(p), name = p.civil_name || p.display_name || p.Name || p.name;
+        if (c.note) out.unshift({text: lang.story_patient_note, names: [c.note]});
+        c.ask.forEach(function (t) { if (!by[t]) out.push(by[t] = {text: t, names: []}); by[t].names.push(name); });
+    });
+    return out;
+}
+function showToAsk() {
+    var $box = $('#storyToAsk'), list = $box.length ? storyToAsk(gtHistory.current(opts)) : [];
+    $box.toggle(list.length > 0).find('ul').empty().append(list.map(function (x) { return $('<li>').text(x.text + lang.ui_colon + x.names.join(', '))[0]; }));
+}
 // in the clinical history, a child is not "Madame" (before 18), and "n'a pas d'enfant" is not written (before 15)
 function storyYounger(p, age) { return p.age !== '' && p.age !== undefined && p.age !== null && Number(p.age) < age; }
 function storyMinor(p) { return storyYounger(p, 18); }
 function storyChild(p) { return storyYounger(p, 15); }
 // the patient's questionnaire: "Je ne sais pas", no answer, or "Oui" without the cancer, in the comment (js/user-interface.js). "ne
 // présente pas de pathologie cancéreuse" would say the contrary
-function storyCancerUnsure(p) { return /(?:cancer|maladie) ?: ne sait pas|(?:cancer|disease): does not know|(?:cancer|maladie) ?: sans réponse|(?:cancer|disease): not answered|cancer, type non précisé|cancer, type not given|maladie, non précisée|disease, not given/i.test(p.comment || ''); }
-function storyChildrenUnsure(p) { return /enfants ?: sans réponse|children: not answered/i.test(p.comment || ''); }
+function storyCancerUnsure(p) { return p.cancer_unsure === true || /(?:cancer|maladie) ?: ne sait pas|(?:cancer|disease): does not know|(?:cancer|maladie) ?: sans réponse|(?:cancer|disease): not answered|cancer, type non précisé|cancer, type not given|maladie, non précisée|disease, not given/i.test(p.comment || ''); }
+function storyChildrenUnsure(p) { return p.children_unsure === true || /enfants ?: sans réponse|children: not answered/i.test(p.comment || ''); }
 // "(mort subite)" in the comment of someone deceased: "ne présentait pas de pathologie notable" is not written before it
 function storySudden(p) { return p.hasOwnProperty('status') && /mort subite|sudden (?:cardiac |unexplained )?death/i.test(p.comment || ''); }
+// the brothers and sisters of the same two parents, by rows
+function storySiblings(obj, i) {
+    var p = obj[i];
+    if (!p.father || p.hasOwnProperty('noparents')) return [];
+    return obj.map(function (q, k) { return k !== i && q.father === p.father && q.mother === p.mother && !q.hasOwnProperty('noparents') ? k : -1; }).filter(function (k) { return k >= 0; });
+}
 // a twin of the person among the brothers and sisters: 'mztwin', 'dztwin', 'utwin' or ''
 function storyTwin(p, q) { return ['mztwin', 'dztwin', 'utwin'].filter(function (t) { return p[t] && String(p[t]) === String(q[t]); })[0] || ''; }
 // the ongoing pregnancies ("Grossesse" in the Option column), those kept by the test: [{term: '12', sex: 'F'}], from "12 SA" in the comment
@@ -1780,6 +1838,7 @@ function loadStory(){
     storyEdited = false;
     $('#storyStale').hide();
     storyCodes();
+    showToAsk();
 }
 
 // The box "Codes [HP:…]" beside the clinical history: shown when the text holds codes, the choice kept on this
@@ -1810,6 +1869,7 @@ function autoStory() {
             // a text the user has corrected is left as it is: when the family is no longer the one it tells, it is said
             if (storyEdited) $('#storyStale').toggle(storyWritten !== null && storyOfTable() !== storyWritten);
             else loadStory();
+            showToAsk();
         } catch (e) { console.warn('story', e); } // table being edited: keep the last text
     }, 250);
 }
@@ -1866,7 +1926,10 @@ function storyGenes(p, evenInComment) {
 // A relative seen because a variant is known in the family: the genes found positive in someone else, unless the index case
 // is the one in whom the whole gene was read first. [] for the first of a family
 function storySought(obj, i) {
-    var genes = [];
+    var genes = [], me = obj[i];
+    // outside cancer genetics, someone who has a disease or a sign came for it: nobody said it is for the variant of the family
+    if (!storyOnco(obj) && (storyDiseases(me).length || ((me.phenotype || {}).hpo || []).some(function (h) { return h.status === 'present'; }) ||
+        ((me.phenotype || {}).diseases || []).some(function (d) { return d.status !== 'excluded'; }))) return genes;
     obj.forEach(function (p, n) {
         if (n === i) return;
         gtTests.list(p).forEach(function (x) { if (x.result === 'P' && genes.indexOf(x.gene) < 0) genes.push(x.gene); });

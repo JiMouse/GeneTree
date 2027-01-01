@@ -105,10 +105,25 @@ unit('clinical history: carriers, adoption, gamete donors, from the boxes of the
   const ds = base(P(9, 'M', 2, 3, { adopted_in: true, age: '2' }), P(10, 'M', 2, 3, { adopted_out: true }));
   Object.assign(ds[0], { carrier: true, copy_number: 'het' }); Object.assign(ds[1], { donor_type: 'sperm' }); Object.assign(ds[2], { carrier: true, comment: 'conductrice DMD' }); Object.assign(ds[4], { obligate: true });
   const f = story(fr, ds), e = story(eng, ds);
-  expect(/ Elle est conductrice, à l'état hétérozygote\.$/.test(f[0]) && /un frère \(2 ans, adopté\), un frère \(confié à l'adoption\)/.test(f[1]), f.join('\n'));
-  expect(f.some(l => /^Son père .* Il est donneur de sperme\./.test(l)) && f.includes('Sa grand-mère paternelle est conductrice.'), f.join('\n'));
+  expect(/ Elle est conductrice, à l'état hétérozygote\. Elle est née d'un don de sperme\.$/.test(f[0]) && /un frère \(2 ans, adopté\), un frère \(confié à l'adoption\)/.test(f[1]), f.join('\n'));
+  expect(f.some(l => /^Le donneur de sperme : antécédents non renseignés\./.test(l)) && f.includes('Sa grand-mère paternelle est conductrice.'), f.join('\n'));
   expect(!/Elle est conductrice/.test(f.find(l => /^Sa mère/.test(l))), 'a carrier told twice: ' + f.join('\n'));
-  expect(/ She is a carrier \(heterozygous\)\.$/.test(e[0]) && e.some(l => /He is the sperm donor\./.test(l)) && e.includes('Her paternal grandmother is a carrier.'), e.join('\n'));
+  expect(/ She is a carrier \(heterozygous\)\. She was born of a sperm donation\.$/.test(e[0]) && e.some(l => /^The sperm donor: medical history not documented\./.test(l)) && e.includes('Her paternal grandmother is a carrier.'), e.join('\n'));
+});
+unit('clinical history: a parent who is a donor is not "son père"; a half-brother born of a donation; the marks of an unborn child', () => {
+  const ds = base(P(20, 'M', 21, 3), P(21, 'M', undefined, undefined, { donor_type: 'sperm' }), P(22, 'U', 2, 3, { termination: true, comment: '22 SA' }));
+  const f = story(fr, ds), e = story(eng, ds);
+  expect(/Elle a un frère de mère \(né d'un don de sperme\)\./.test(f.join(' ')) && /a half-brother on her mother's side \(born of a sperm donation\)\./.test(e.join(' ')), f.concat(e).join('\n'));
+  expect(/Ses parents ont eu une interruption médicale de grossesse à 22 SA\./.test(f.join(' ')) && /Her parents had one termination \(22 weeks\)\./.test(e.join(' ')), f.concat(e).join('\n'));
+});
+unit('clinical history: two sisters, the grandmothers: their link told once; twins of whom the same is known told together', () => {
+  const ds = [P(1, 'F', 2, 3, { proband: true }), P(2, 'M', 4, 5), P(3, 'F', 6, 7), P(4, 'M'), P(5, 'F', 8, 9), P(6, 'M'), P(7, 'F', 8, 9), P(8, 'M'), P(9, 'F'),
+    P(30, 'M', 4, 5, { mztwin: '1', yob: '2000', age: '26' }), P(31, 'M', 4, 5, { mztwin: '1', yob: '2000', age: '26' })];
+  const f = story(fr, ds), e = story(eng, ds);
+  same(f.filter(l => /^Sa grand-mère/.test(l)).length, 1); same(e.filter(l => /^Her (?:pat|mat)ernal grandmother/.test(l)).length, 1);
+  expect(/deux frères jumeaux monozygotes nés en 2000 \(26 ans\)/.test(f.join(' ')) && /two monozygotic twin brothers born in 2000 \(26 years old\)/.test(e.join(' ')), f.concat(e).join('\n'));
+  // not the same: each on his own, as before
+  ds[9].comment = 'AVC'; expect(/jumeau monozygote.*jumeau monozygote/.test(story(fr, ds).join(' ')), story(fr, ds).join('\n'));
 });
 unit('clinical history: a donor, a surrogate are not partners', () => {
   const ds = [P(1, 'F', 2, 3, { proband: true }), P(2, 'M'), P(3, 'F'), P(4, 'M', undefined, undefined, { donor_type: 'sperm', cancer_colon_diagnosis_age: '40' }), P(5, 'M', undefined, undefined, { cancer_prostate_diagnosis_age: '60' }), P(6, 'M', 4, 1), P(7, 'M', 4, 1), P(8, 'F', 5, 1)];
@@ -122,7 +137,7 @@ unit('clinical history: two brothers married to two sisters: their child told on
   const f = story(fr, ds);
   expect(f.includes('Ses parents sont apparentés (doubles cousins germains).') && story(eng, ds).includes('His parents are related (double first cousins).'), f.join('\n'));
   same(f.join(' ').split('surdité').length - 1, 1); expect(/une fille \(déjà citée\)/.test(f.join(' ')) && /a daughter \(already mentioned\)/.test(story(eng, ds).join(' ')), f.join('\n'));
-  same(f[1], "Il est issu d'une fratrie de trois enfants : un frère (jumeau monozygote), un frère (jumeau monozygote).");
+  same(f[1], "Il est issu d'une fratrie de trois enfants : deux frères jumeaux monozygotes.");
 });
 unit('clinical history: a disease found before one year is not said to be the cause of a death before one year, unless written', () => {
   const ds = base(P(9, 'M', 2, 3, { status: '1', age: '0', 'épilepsie_diagnosis_age': '0' }));
@@ -130,16 +145,16 @@ unit('clinical history: a disease found before one year is not said to be the ca
   ds[8].death_cause = 'épilepsie'; expect(/décédé avant 1 an d'une épilepsie/.test(story(fr, ds)[1]), story(fr, ds)[1]);
 });
 unit('clinical history: a parent of whom only a comment is known: a sentence, not a name and brackets', () => {
-  const ds = base(); ds[1].comment = 'maladie : sans réponse'; ds[2].comment = 'maladie : ne sait pas'; ds[2].age = '60';
-  const f = story(fr, ds), e = story(eng, ds.map(p => p.name === '2' ? Object.assign({}, p, { comment: 'disease: not answered' }) : p));
-  expect(f.some(l => /^Son père : maladie, sans réponse\. Il est issu/.test(l)) && f.includes('Sa mère est âgée de 60 ans (maladie : ne sait pas).') && e.some(l => /^Her father: disease, not answered\./.test(l)), f.concat(e).join('\n'));
+  const ds = base(); ds[1].comment = 'AVC : vers 60 ans'; ds[2].comment = 'goitre'; ds[2].age = '60';
+  const f = story(fr, ds), e = story(eng, ds.map(p => p.name === '2' ? Object.assign({}, p, { comment: 'stroke: around 60' }) : p));
+  expect(f.some(l => /^Son père : AVC, vers 60 ans\. Il est issu/.test(l)) && f.includes('Sa mère est âgée de 60 ans (goitre).') && e.some(l => /^Her father: stroke, around 60\./.test(l)), f.concat(e).join('\n'));
 });
 unit('clinical history: the term and the reason of a termination or a stillbirth', () => {
   const ds = base(P(20, 'M'), P(21, 'M', 20, 1), P(22, 'U', 20, 1, { termination: true, comment: '23 SA, trisomie 21', 'trisomie 21_diagnosis_age': '' }), P(23, 'U', 20, 1, { miscarriage: true }), P(24, 'U', 20, 1, { miscarriage: true, comment: '9 SA' }),
     P(25, 'U', 2, 3, { stillbirth: true, comment: '32 SA' }));
   same(story(fr, ds)[1], 'Ses parents ont eu 1 MFIU (32 SA).');
   same(story(fr, ds)[2], 'Elle a un fils, 2 fausses-couches (dont 1 : 9 SA), 1 IMG (23 SA, trisomie 21).');
-  expect(/one termination \(23 SA, trisomie 21\)/.test(story(eng, ds).join(' ')) && /one stillbirth \(32 SA\)/.test(story(eng, ds).join(' ')), story(eng, ds).join('\n'));
+  expect(/one termination \(23 weeks, trisomie 21\)/.test(story(eng, ds).join(' ')) && /one stillbirth \(32 weeks\)/.test(story(eng, ds).join(' ')), story(eng, ds).join('\n'));
 });
 const L = require(path.join(ROOT, 'js/layout.js'));
 unit('drawing: a parent and a child with a child together, on two generations; nobody where their line comes down', () => {
@@ -220,7 +235,7 @@ if (!url) { console.log(failed ? failed + ' failed' : 'all passed'); process.exi
     await click(page, '1');
     const ed = await page.evaluate(() => ({ folded: $('#node_properties .nm-dx-more .nm-disease').length, open: $('#node_properties .nm-diseases > .nm-disease').length, shown: $('#node_properties .nm-dx-more').prop('open') }));
     expect(ed.folded === 14 && ed.open === 5 && !ed.shown, JSON.stringify(ed));
-    expect(/pathologie notable/.test(await told(page)) && !/cancéreuse|prédisposition/.test(await told(page)), await told(page));
+    expect(/Sa mère : antécédents non renseignés/.test(await told(page)) && !/cancéreuse|prédisposition/.test(await told(page)), await told(page));
   });
   const load = (page, list) => page.evaluate(l => { hot.loadData(l.map(r => ({ FamID: '1', IndivID: r[0], Name: r[1], FathID: r[2], MothID: r[3], Sex: r[4], Deceased: '0', Age: '', Yob: '', Disease1: '', Age1: '', proband: r[0] === '1' }))); tableTreeSync.toTree(); }, list);
   await test('a father and his daughter: drawn, each person once; someone among his own ancestors: said by name', async (page) => {

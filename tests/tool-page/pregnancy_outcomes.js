@@ -119,7 +119,7 @@ test('the ages: "Madame (35 ans) se présente", "Sa mère est âgée de 74 ans",
   let t = told({ age: '35' }, { age: '1', status: '1' }, { age: '74' }, P('4', 'M'), P('5', 'F', '4', '1', { age: '1', 'leucémie_diagnosis_age': '1' }), P('6', 'M', '4', '1', { age: '2' }));
   expect(/^Madame \(35 ans\) se présente en consultation/.test(t[0]), t[0]);
   expect(/une fille \(1 an\) ayant présenté une leucémie à 1 an, un fils \(2 ans\)/.test(t[2]), t[2]);
-  expect(/^Son père est décédé à 1 an\./.test(t[4]) && /^Sa mère est âgée de 74 ans\. Elle ne présente pas/.test(t[5]), t[4] + '|' + t[5]);
+  expect(/^Son père est décédé à 1 an\./.test(t[4]) && /^Sa mère est âgée de 74 ans\. Ses antécédents ne sont pas renseignés/.test(t[5]), t[4] + '|' + t[5]);
   t = told({ yob: '1980', age: '46' }, { yob: '1950', age: '76', civil_name: 'DUPONT Jean' }, { age: '74', civil_name: 'MARTIN Anne' });
   expect(/^Madame est née en 1980 \(46 ans\) et se présente/.test(t[0]) && /^Son père, Monsieur DUPONT Jean, est né en 1950 \(76 ans\)\./.test(t[4])
     && /^Sa mère, Madame MARTIN Anne, est âgée de 74 ans\./.test(t[5]), t.join('|'));

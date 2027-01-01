@@ -347,8 +347,8 @@ test('12e. text: "pathologie cancéreuse" in the mode Onco, "pathologie notable"
   const seen = [await text()];
   await click('myCheckHPO'); seen.push(await text());
   await click('myCheckOnco'); seen.push(await text());
-  expect(/pas de pathologie cancéreuse/.test(seen[0]) && !/notable/.test(seen[0]) && seen[2] === seen[0], JSON.stringify(seen));
-  expect((seen[1].match(/de pathologie notable/g) || []).length === 3 && !/cancéreuse/.test(seen[1]), seen[1]);
+  expect(/de pathologie cancéreuse/.test(seen[0]) && !/notable/.test(seen[0]) && seen[2] === seen[0], JSON.stringify(seen));
+  expect((seen[1].match(/de pathologie notable/g) || []).length === 1 && !/cancéreuse/.test(seen[1]), seen[1]);
   await page.evaluate(() => { const e = document.getElementById('story'); e.innerHTML += ' NOTE PERSO'; e.dispatchEvent(new Event('input', { bubbles: true })); });
   await click('myCheckHPO');
   expect(/cancéreuse[^]*NOTE PERSO/.test(await text()), await text());

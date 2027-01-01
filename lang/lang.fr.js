@@ -170,6 +170,8 @@ var lang = {
     ed_workup_age:"Âge au bilan",
     ed_workup_type:"Type de bilan",
     ed_workup_type_ph:"ex. : cardiologique",
+    storyToAskTitle:"À revoir avec le patient (hors du texte) :",
+    story_patient_note:"Mot du patient",
     workup_normal:"bilan normal",
     workup_normal_at:"bilan normal à {age} ans",
     freeTextChildrenOk:"Oui, ce sont bien ses enfants",
