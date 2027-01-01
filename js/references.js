@@ -1,8 +1,10 @@
 // The reference curves of the user, for the whole tool (menu "Affichage", "Courbes de référence"): growth, and size at birth by
-// term. For curves that GeneTree may not publish (the French curves of 2018, AUDIPOG): a CSV file, read on this device by
+// term, such as curves that GeneTree may not publish (the French curves of 2018, AUDIPOG). A CSV file, read on this device by
 // js/biometry-own.js, is kept in this browser (localStorage) until it is removed. Never sent, never in the file of a family.
+// Without one, the curves are those of GeneTree: js/biometry-core.js, and js/birth-reference.js (INTERGROWTH-21st).
 //
-//   gtReferences.growth() / birth()    the curves in use (GTBioOwn.parse, parseBirth), null without a file or when it is set aside
+//   gtReferences.growth()              the curves of the user (GTBioOwn.parse), null without a file or when it is set aside
+//   gtReferences.birth()               the curves at birth: those of the user (GTBioOwn.parseBirth), else INTERGROWTH-21st
 //   gtReferences.open()                the window where they are chosen
 //   $(document) 'gtReferencesChanged'  after a change: the SD shown are computed again
 //
@@ -12,18 +14,18 @@
 
 	var SETS = {
 		growth: {key: 'gtGrowthCurves', parse: GTBioOwn.parse},
-		birth: {key: 'gtBirthCurves', parse: GTBioOwn.parseBirth, link: 'https://www.audipog.net/Courbes-morpho'}
+		birth: {key: 'gtBirthCurves', parse: GTBioOwn.parseBirth, own: gtBirthReference, link: 'https://www.audipog.net/Courbes-morpho'}
 	};
 	var TEXT = {
 		fr: {
 			title: 'Courbes de référence', close: 'Fermer',
 			intro: 'Pour utiliser des courbes que GeneTree ne peut pas publier. Le fichier est lu sur cet appareil et gardé dans ce navigateur ; il n\'est jamais envoyé, ni écrit dans le fichier d\'une famille. Il vous revient de vérifier que vous avez le droit de l\'utiliser.',
 			growth: 'Croissance (taille, poids, PC)', birth: 'Naissance, selon le terme (poids, taille, PC)',
-			growth_none: 'Courbes de GeneTree : OMS, et étude néerlandaise de 1997 pour le PC.', birth_none: 'Pas de courbes : aucune DS à la naissance.',
+			growth_none: 'Courbes de GeneTree : OMS, et étude néerlandaise de 1997 pour le PC.', birth_none: 'Courbes de GeneTree : INTERGROWTH-21st (internationales), de 24 SA à 42 SA + 6 jours. Avant 28 SA, peu d\'enfants : à lire avec prudence.',
 			growth_rest: 'Aux âges que le fichier ne couvre pas : courbes de GeneTree. Le même fichier sert au bilan auxologique.', birth_rest: 'Hors de ces termes : aucune DS.',
 			link: 'Courbes AUDIPOG', link_hint: ' : à consulter sur leur site ; leur reproduction demande l\'accord écrit d\'AUDIPOG.',
 			load: 'Charger un fichier (CSV)', replace: 'Remplacer', remove: 'Retirer', model: 'Modèle à remplir', use: 'Utiliser ce fichier', name: 'Nom écrit dans le texte',
-			holds: 'Contient : {d}.', from: '{k} de {a} à {b}', mo: '{n} mois', yr: '{n} ans', wk: '{n} SA', height: 'taille', weight: 'poids', hc: 'PC',
+			holds: 'Contient : {d}.', from: '{k} de {a} à {b}', mo: '{n} mois', yr: '{n} ans', wk: '{n} SA', day: '+ {n} jours', height: 'taille', weight: 'poids', hc: 'PC',
 			not_kept: 'Le navigateur n\'a pas pu garder le fichier : il servira jusqu\'à la fermeture de la page.',
 			format: 'Format du fichier',
 			growth_format: 'Colonnes : sexe, indicateur (taille_cm, poids_kg, perimetre_cranien_cm), age_mois, puis une colonne par courbe (P3, P50, P97… ou -2 DS, M, +2 DS…). La médiane et au moins une courbe de chaque côté.',
@@ -37,11 +39,11 @@
 			title: 'Reference curves', close: 'Close',
 			intro: 'To use curves that GeneTree cannot publish. The file is read on this device and kept in this browser; it is never sent, nor written in the file of a family. It is for you to check that you may use it.',
 			growth: 'Growth (height, weight, head)', birth: 'Birth, by term (weight, length, head)',
-			growth_none: 'Curves of GeneTree: WHO, and the Dutch study of 1997 for the head.', birth_none: 'No curves: no SD at birth.',
+			growth_none: 'Curves of GeneTree: WHO, and the Dutch study of 1997 for the head.', birth_none: 'Curves of GeneTree: INTERGROWTH-21st (international), from 24 weeks to 42 weeks + 6 days. Few children under 28 weeks: to be read with caution.',
 			growth_rest: 'At the ages that the file does not cover: curves of GeneTree. The growth assessment uses the same file.', birth_rest: 'Out of these terms: no SD.',
 			link: 'AUDIPOG curves (France)', link_hint: ': to read on their site; reproducing them needs the written agreement of AUDIPOG.',
 			load: 'Load a file (CSV)', replace: 'Replace', remove: 'Remove', model: 'Blank file to fill in', use: 'Use this file', name: 'Name written in the text',
-			holds: 'Holds: {d}.', from: '{k} from {a} to {b}', mo: '{n} months', yr: '{n} years', wk: '{n} weeks', height: 'height', weight: 'weight', hc: 'head',
+			holds: 'Holds: {d}.', from: '{k} from {a} to {b}', mo: '{n} months', yr: '{n} years', wk: '{n} weeks', day: '+ {n} days', height: 'height', weight: 'weight', hc: 'head',
 			not_kept: 'The browser could not keep the file: it is used until the page is closed.',
 			format: 'Format of the file',
 			growth_format: 'Columns: sex, measure (height, weight, hc), age_months, then one column for each curve (P3, P50, P97… or -2 SD, M, +2 SD…). The median and at least one curve on each side.',
@@ -87,7 +89,7 @@
 	}
 	Object.keys(SETS).forEach(function (which) {
 		take(which);
-		gtReferences[which] = function () { var h = held[which]; return h && h.use ? h.ref : null; };
+		gtReferences[which] = function () { var h = held[which]; return h && h.use ? h.ref : SETS[which].own || null; };
 	});
 	// changed in another tab (the growth assessment)
 	window.addEventListener('storage', function (e) {
@@ -115,7 +117,8 @@
 		setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
 	}
 	function ranges(which, ref) {
-		var word = function (v) { return which === 'birth' ? T('wk').replace('{n}', v) : v * 12 < 35.9 ? T('mo').replace('{n}', Math.round(v * 12)) : T('yr').replace('{n}', Math.round(v)); };
+		var term = function (v) { var d = Math.round(v * 7), w = Math.floor(d / 7); return T('wk').replace('{n}', w) + (d % 7 ? ' ' + T('day').replace('{n}', d % 7).replace(/^(\+ 1 (?:jour|day))s$/, '$1') : ''); };
+		var word = function (v) { return which === 'birth' ? term(v) : v * 12 < 35.9 ? T('mo').replace('{n}', Math.round(v * 12)) : T('yr').replace('{n}', Math.round(v)); };
 		return GTBioOwn.KINDS.filter(function (k) { return ref[k]; }).map(function (k) {
 			return T('from').replace('{k}', T(k)).replace('{a}', word(ref[k].from + (which === 'birth' ? 0 : 1 / 365.25))).replace('{b}', word(ref[k].to));
 		}).join(', ');

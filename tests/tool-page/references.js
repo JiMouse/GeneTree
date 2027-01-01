@@ -23,7 +23,20 @@ function birth({ age = 'sa_revolues', from = 28, to = 41, kg = false, edit = l =
 }
 const near = (a, b) => assert.ok(Math.abs(a - b) < 0.01, a + ' instead of ' + b);
 
+// printed by INTERGROWTH-21st (tables of z-scores, kg or cm), from -3 to +3 SD
+const PRINTED = [['M', 'weight_g', 24, 0, '0.36 0.43 0.53 0.64 0.77 0.94 1.14'], ['F', 'weight_g', 32, 6, '1.02 1.23 1.50 1.82 2.20 2.67 3.24'], ['M', 'weight_g', 33, 0, '0.63 1.13 1.55 1.95 2.39 2.88 3.47'],
+  ['M', 'weight_g', 38, 3, '1.86 2.34 2.76 3.15 3.57 4.05 4.63'], ['F', 'weight_g', 42, 6, '2.30 2.75 3.14 3.53 3.96 4.43 5.00'], ['M', 'length_cm', 28, 3, '30.0 32.6 35.2 37.8 40.4 43.0 45.6'],
+  ['F', 'length_cm', 40, 3, '44.1 46.2 47.9 49.5 51.0 52.6 54.5'], ['M', 'hc_cm', 30, 0, '23.0 24.5 26.1 27.7 29.2 30.8 32.3'], ['M', 'hc_cm', 38, 4, '29.97 31.34 32.56 33.72 34.92 36.20 37.65'], ['F', 'hc_cm', 35, 3, '27.9 29.4 30.7 31.9 33.1 34.5 36.1']];
+
 (async () => {
+  await test('0. INTERGROWTH-21st: the tables printed are found again; no SD out of its terms', () => {
+    const ref = require('../../js/birth-reference.js'), sd = (sex, k, w, d, v) => O.birthScores(ref, { term_weeks: w, term_days: d, [k]: v }, sex)[k];
+    for (const [sex, k, w, d, l] of PRINTED) l.split(' ').forEach((v, i) => {
+      const z = sd(sex, k, w, d, k === 'weight_g' ? v * 1000 : +v);
+      assert.ok(Math.abs(z - (i - 3)) < 0.06, [sex, k, w, d, v, z].join(' '));
+    });
+    for (const [w, d] of [[23, 6], [43, 0]]) assert.strictEqual(sd('M', 'weight_g', w, d, 3000), null);
+  });
   await test('1. birth: completed weeks, or the exact term with its days; grams or kilograms; no SD out of the terms', () => {
     const done = O.parseBirth(birth(), 'x.csv'), exact = O.parseBirth(birth({ age: 'terme_sa', kg: true }), 'x.csv');
     assert.deepStrictEqual(done.name, { fr: 'Naissance inventée', en: 'Naissance inventée' });
@@ -74,9 +87,10 @@ const near = (a, b) => assert.ok(Math.abs(a - b) < 0.01, a + ' instead of ' + b)
 
     await test('3. birth: a file loaded once for all; the SD in the form, the window and the text; kept after a reload, set aside, removed', async () => {
       const { ctx, page, errors } = await start('fr');
-      assert.match(await page.textContent('#story'), /poids 1800 g, taille 40 cm\./);
+      // without a file: INTERGROWTH-21st
+      assert.match(await page.textContent('#story'), /poids 1800 g \(-0,1 DS\), taille 40 cm \(-1,1 DS\)\. Référence de naissance : INTERGROWTH-21st\./);
       await open(page);
-      assert.match(await page.textContent(set('birth')), /aucune DS à la naissance/);
+      assert.match(await page.textContent(set('birth')), /INTERGROWTH-21st \(internationales\), de 24 SA à 42 SA \+ 6 jours/);
       const out = sent(page);
       await page.setInputFiles(set('birth') + 'input[type=file]', csv('n.csv', birth())); await page.waitForSelector(set('birth') + '[data-do=use]');
       assert.match(await page.textContent(set('birth')), /Contient : taille de 28 SA à 41 SA, poids de 28 SA à 41 SA, PC de 28 SA à 41 SA\./);
@@ -93,13 +107,14 @@ const near = (a, b) => assert.ok(Math.abs(a - b) < 0.01, a + ' instead of ' + b)
       await page.evaluate(() => gtGrowth.open(hot.getSourceData()[0].IndivID, opts));
       assert.strictEqual(await page.textContent('#growthDialog [data-birth-sd=weight_g]'), '+1 DS');
       assert.match(await page.textContent('#growthDialog'), /DS de naissance : Naissance inventée/);
-      // from the window: set aside, the SD go at once
+      // from the window: set aside, those of GeneTree are back at once
       await page.click('#growthCurves'); await page.uncheck(set('birth') + '[data-do=use]');
-      assert.strictEqual(await page.textContent('#growthDialog [data-birth-sd=weight_g]'), '');
+      assert.strictEqual(await page.textContent('#growthDialog [data-birth-sd=weight_g]'), '-0,1 DS');
+      assert.match(await page.textContent('#growthDialog'), /DS de naissance : INTERGROWTH-21st/);
       await page.click(set('birth') + '[data-do=remove]');
       assert.strictEqual(await page.evaluate(() => localStorage.getItem('gtBirthCurves')), null);
       await close(page);
-      assert.match(await page.textContent('#story'), /poids 1800 g, taille 40 cm\./);
+      assert.match(await page.textContent('#story'), /Référence de naissance : INTERGROWTH-21st\./);
       assert.deepStrictEqual(errors, []);
       await ctx.close();
     });

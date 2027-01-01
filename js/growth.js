@@ -10,8 +10,8 @@
 	var TEXT = {
 		fr: {
 			title: 'Mesures et courbe', on: 'Date', hgt: 'Taille (cm)', wgt: 'Poids (kg)', hc: 'PC (cm)', add: 'Ajouter une mesure', remove: 'Retirer cette mesure',
-			birth: 'Naissance', wk: 'SA', edit_birth: 'Se saisit dans Neurodéveloppement, Naissance.', no_birth_sd: 'Pas de DS à la naissance : comparer aux',
-			audipog: 'courbes AUDIPOG', birth_ref: 'DS de naissance : {n}.', own_ref: 'DS de {k} : {n}.', choose: 'Courbes de référence…', height: 'Taille', weight: 'Poids', bmi: 'IMC', head: 'PC', baby: '0 à 3 ans', full: 'Toute la courbe',
+			birth: 'Naissance', wk: 'SA', edit_birth: 'Se saisit dans Neurodéveloppement, Naissance.', birth_need: 'Les DS de naissance demandent le terme et le sexe.',
+			birth_ref: 'DS de naissance : {n}.', own_ref: 'DS de {k} : {n}.', choose: 'Courbes de référence…', height: 'Taille', weight: 'Poids', bmi: 'IMC', head: 'PC', baby: '0 à 3 ans', full: 'Toute la courbe',
 			months: 'Âge (mois)', years: 'Âge (années)', corrected: 'corrigé : ', note_corrected: 'Naissance à {n} SA : DS et courbe à l\'âge corrigé (terme de 40 SA) jusqu\'à 2 ans.',
 			before_term: 'avant le terme', target: 'Taille cible (parents) : {n} ± 10 cm.', approx: 'Date de naissance incomplète : âges et DS approchés.',
 			no_sex: 'Sexe à préciser : ni DS ni courbe.', no_age: 'Date de naissance à saisir : ni DS ni courbe.', page: 'Bilan auxologique',
@@ -23,8 +23,8 @@
 		},
 		en: {
 			title: 'Measurements and curve', on: 'Date', hgt: 'Height (cm)', wgt: 'Weight (kg)', hc: 'Head (cm)', add: 'Add a measurement', remove: 'Remove this measurement',
-			birth: 'Birth', wk: 'weeks', edit_birth: 'Entered in Neurodevelopment, Birth.', no_birth_sd: 'No SD at birth: compare with the',
-			audipog: 'AUDIPOG curves (France)', birth_ref: 'SD at birth: {n}.', own_ref: 'SD of {k}: {n}.', choose: 'Reference curves…', height: 'Height', weight: 'Weight', bmi: 'BMI', head: 'Head', baby: '0 to 3 years', full: 'Whole curve',
+			birth: 'Birth', wk: 'weeks', edit_birth: 'Entered in Neurodevelopment, Birth.', birth_need: 'The SD at birth need the term and the sex.',
+			birth_ref: 'SD at birth: {n}.', own_ref: 'SD of {k}: {n}.', choose: 'Reference curves…', height: 'Height', weight: 'Weight', bmi: 'BMI', head: 'Head', baby: '0 to 3 years', full: 'Whole curve',
 			months: 'Age (months)', years: 'Age (years)', corrected: 'corrected: ', note_corrected: 'Born at {n} weeks: SD and curve at the corrected age (term of 40 weeks) until 2 years.',
 			before_term: 'before the term', target: 'Target height (parents): {n} ± 10 cm.', approx: 'Incomplete date of birth: approximate ages and SD.',
 			no_sex: 'The sex is needed for the SD and the curve.', no_age: 'The date of birth is needed for the SD and the curve.', page: 'Growth assessment',
@@ -36,7 +36,6 @@
 		}
 	};
 	var KEYS = ['hgt', 'wgt', 'hc'], KINDS = {height: 'hgt', weight: 'wgt', bmi: 'bmi', hc: 'hc'}, LIMITS = {hgt: [20, 230], wgt: [0.3, 300], hc: [14, 70]};
-	var AUDIPOG = 'https://www.audipog.net/Courbes-morpho';
 
 	function en() { return window.GT_LANG === 'eng'; }
 	function T(k, n) { return TEXT[en() ? 'en' : 'fr'][k].replace('{n}', n); }
@@ -146,8 +145,7 @@
 				var v = z[$(this).attr('data-birth-sd')];
 				$(this).text(v === null ? '' : dec(GTBio.formatSD(v, lang.ed_ds))).toggleClass('gr-out', v !== null && Math.abs(v) >= 2);
 			});
-			if ($rows.children('.gr-birth').length && atTerm) note(T('birth_ref', atTerm.name[en() ? 'en' : 'fr']));
-			else if ($rows.children('.gr-birth').length) note(T('no_birth_sd') + ' ').append($('<a target="_blank" rel="noopener noreferrer">').attr('href', AUDIPOG).text(T('audipog')), '.');
+			if ($rows.children('.gr-birth').length) note(birth.term_weeks && sex ? T('birth_ref', atTerm.name[en() ? 'en' : 'fr']) : T('birth_need'));
 		}
 
 		// ---------- saving ----------

@@ -225,7 +225,7 @@ const child = { sex: 'F', dbirth: '11/11/2020', yob: '2020', age: '6', hgt: '105
       assert.strictEqual(await page.textContent('.gr-visit .gr-age'), '6 mois (corrigé : 4 mois)');
       assert.match(await page.textContent('.gr-birth'), /Naissance \(32 SA\)/);
       assert.strictEqual(await page.locator('#growthDialog svg circle').count(), 1);
-      assert.match(await page.textContent('#growthDialog'), /Naissance à 32 SA : DS et courbe à l'âge corrigé.*courbes AUDIPOG/);
+      assert.match(await page.textContent('#growthDialog'), /Naissance à 32 SA : DS et courbe à l'âge corrigé.*DS de naissance : INTERGROWTH-21st/);
       await ctx.close();
     });
     await test('12. the growth assessment opened with the last two visits: nothing in its address, nothing left behind', async () => {

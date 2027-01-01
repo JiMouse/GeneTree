@@ -68,6 +68,7 @@ python3 -m http.server 8000        # from the folder that contains GeneTree/
 - `js/icd10.js`, `js/neurodev.js`: ICD-10 codes, neurodevelopment
 - `js/birth.js`: pregnancy and birth, at the top of the neurodevelopment tab
 - `js/measures.js`: height, weight and head circumference of a person, their visits and their SD (references of `js/biometry-core.js`)
+- `js/birth-reference.js`: size at birth by term (INTERGROWTH-21st), written by `scripts/birth-reference.py`
 - `js/references.js`: the reference curves of the user for the whole tool (CSV files read by `js/biometry-own.js`)
 - `js/growth.js`: the window of the measurements and the growth curve; `js/growth-chart.js`: the curve, shared with the growth assessment
 
@@ -152,6 +153,7 @@ GeneTree's own code is under the [GPL-3.0](../LICENSE) licence. The following ke
 | Transformers.js (Hugging Face) | Apache-2.0 |
 | ONNX Runtime Web (Microsoft) | MIT |
 | Whisper *base* (OpenAI) | MIT |
+| INTERGROWTH-21st size at birth, from the coefficients of [gigs](https://github.com/ropensci/gigs) (London School of Hygiene & Tropical Medicine; Villar et al. 2014, 2016) | GPL-3.0 or later |
 
 The first GEDCOM reader started from [tmcw/gedcom](https://github.com/tmcw/gedcom) (Tom MacWright, ISC); it has since been rewritten.
 
