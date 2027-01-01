@@ -214,7 +214,7 @@ if (url) (async () => {
     await page.waitForFunction(() => !document.querySelector('.freeTextHpoWait'), null, { timeout: 30000 });
     await page.click('#freeTextApply');
     await page.waitForTimeout(800);
-    const d = await data(page), want = require('./fixtures/courrier-oncogenetique.json');
+    const d = await data(page), want = require('./fixtures/courrier-oncogenetique.json').map((r, i) => i ? r : Object.assign({}, r, { Name: 'DUPONT Marie' }));   // her name, in the place of "Index"
     const key = r => [r.Name, r.Sex, r.Deceased, r.Age, r.Disease1, r.Age1, r.Disease2, r.Age2, r.Disease3, r.Age3].join('|');
     expect(JSON.stringify(d.map(key)) === JSON.stringify(want.map(key)), JSON.stringify(d.map(key)));
     expect(!d.some(r => r.phenotype && r.phenotype.hpo && r.phenotype.hpo.length), 'no sign');

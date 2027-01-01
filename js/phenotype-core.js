@@ -416,15 +416,15 @@
     if (primaryNorm === qNorm) return { score: 1000, syn: '' };
     if (secondaryNorm && secondaryNorm === qNorm) return { score: 940, syn: isFr ? item.en : item.fr };
 
-    if (primaryNorm.indexOf(qNorm) === 0) return { score: 860 - Math.min(60, primaryNorm.length), syn: '' };
-
     var aliases = item.kind === 'hpo' && _state.index.aliasMap.get(item.code);
     if (aliases && aliases.indexOf(qNorm) !== -1) return { score: 950, syn: qNorm };
 
     // Exact or prefix match on synonyms
     for (var s = 0; s < item.normSyns.length; s++) {
-      if (item.normSyns[s] === qNorm) return { score: 900, syn: item.rawSyns[s] };
+      // "hypotonie": "Hypotonie musculaire", of which it is a synonym, before "Hypotonie faciale", whose name only starts so
+      if (item.normSyns[s] === qNorm) return { score: 900, syn: primaryNorm.indexOf(qNorm) === 0 ? '' : item.rawSyns[s] };
     }
+    if (primaryNorm.indexOf(qNorm) === 0) return { score: 860 - Math.min(60, primaryNorm.length), syn: '' };
     // the words typed are whole words of the name: "marfan" is "Syndrome de Marfan" before "Marfanoid…"
     if (qTokens.every(function (tk) { return (' ' + primaryNorm + ' ').indexOf(' ' + tk + ' ') !== -1; }))
       return { score: 860 - Math.min(60, primaryNorm.length), syn: '' };

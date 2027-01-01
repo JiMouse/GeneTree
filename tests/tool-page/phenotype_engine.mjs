@@ -259,6 +259,14 @@ for (const [text, want] of SENTENCES) {
     assert.equal(Engine.searchCatalog(q, { lang: 'fr', kind: 'orpha' })[0].code, id, q);
   assert.equal(Engine.getTerm('ORPHA:558', 'fr').label, 'Syndrome de Marfan');
 }
+{ // a French name for one sign: not the one of the opposite sign, or of another organ; every system in French; the general sign first
+  const fr = (code) => Engine.getTerm('HP:' + code, 'fr').label;
+  assert.deepEqual(['0025068', '0025069', '0040049', '0100748', '0012738', '0012739', '0008959', '0009053', '0040332'].map(fr), ['Strabisme incomitant', 'Strabisme concomitant', 'Œdème maculaire', 'Oedème musculaire',
+    "Agénésie d'une canine", "Agénésie de l'intestin grêle", 'Faiblesse musculaire distale du membre supérieur', 'Faiblesse musculaire distale du membre inférieur', 'Hyposignal multifocal de la substance blanche cérébrale en IRM']);
+  assert.ok(Engine.getSystems('fr').every((s) => !/^Abnormal/.test(s.label || s.fr || s)), JSON.stringify(Engine.getSystems('fr')));
+  for (const [q, lang, id] of [['hypotonie', 'fr', '0001252'], ['hypotonia', 'en', '0001252'], ['strabisme', 'fr', '0000486'], ['oedeme maculaire', 'fr', '0040049']])
+    assert.equal(Engine.searchCatalog(q, { lang, kind: 'hpo' })[0].code, id, q);
+}
 { // data/hpo-expressions.txt: each code exists, its label is that of HPO, and each expression alone gives its sign
   const cat = JSON.parse(readFileSync(new URL('../../data/phenotype-catalog.json', import.meta.url)));
   const lines = EXPRESSIONS.split('\n').filter((l) => l.trim() && !/^\s*#/.test(l));

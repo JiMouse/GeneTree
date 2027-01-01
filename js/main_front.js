@@ -315,8 +315,8 @@ $(document).ready(function() {
             }
             if (!asked && !mayReplaceFamily()) return;
             // a file saved on the page in the other language: its cancers and its options in the words of this page
+            if (colours) colours = coloursInPageLanguage(colours, data);
             data = rowsInPageLanguage(data);
-            if (colours) colours = coloursInPageLanguage(colours);
             $(document).trigger('gtFamilyReplaced');
             // the patient's questionnaire outside cancer genetics: the mode HPO for this family, not kept for the next time
             let hpo = document.getElementById('myCheckHPO');
@@ -649,6 +649,8 @@ $(document).ready(function() {
         freeTextAdded = true;
         $('#freeTextFileStatus').text('');
         if (plan.lines.length || (plan.healthy || []).length) {
+            // the name of the patient in the table too, in the place of "Index" (as the record and the patient's file do)
+            plan.rows.forEach(function (r) { if (r.proband === true && r.civil_name && isDefaultName(r.Name, r)) r.Name = r.civil_name; });
             hot.replaceData(plan.rows);      // Ctrl+Z in the table takes the text back
             loadFromHot();
         }
@@ -828,7 +830,10 @@ $(document).ready(function() {
     });
     
     // the clinical history says "pathologie cancéreuse" or "pathologie notable" (storyOnco)
-    $('#myCheckOnco, #myCheckHPO').on('change', autoStory);
+    $('#myCheckOnco, #myCheckHPO').on('change', function () {
+        autoStory();
+        if ($('#person_details').length && window.gtNodes) setTimeout(function () { gtNodes.refreshEditor(opts, $('#id_name').val()); }, 0);    // the cancers are listed, or not (js/nodes.js)
+    });
 
     $( "#myCheckOnco" ).click(function() {
         var checkBox = document.getElementById("myCheckOnco");
