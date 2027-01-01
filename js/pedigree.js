@@ -591,7 +591,7 @@
 			var months = typeof ageInMonths === 'function' ? ageInMonths(p) : null;
 			if(months !== null) return (months < 1 ? '< 1' : months) + ' ' + (La.age_unit_month || 'mois');
 			if(typeof isBadAge === 'function' && isBadAge(v)) return String(v);
-			return Number(v) === 0 ? '< 1 ' + one : v + ' ' + (Number(v) < 2 ? one : unit);
+			return Number(v) === 0 ? '< 1 ' + one : (typeof isAboutAge === 'function' && isAboutAge(p) ? '~' : '') + v + ' ' + (Number(v) < 2 ? one : unit);
 		}
 		if(label === 'alleles') return String(v).split(';').filter(function(a) { return a !== ''; }).map(function(a) { return a + ';'; }).join('');
 		if(label === 'ectopic') {
@@ -1604,7 +1604,7 @@
 	// what the A4 settings depend on: the people, their links and what is written under them
 	function a4_signature(options) {
 		var keep = ['name', 'display_name', 'mother', 'father', 'sex', 'noparents', 'mztwin', 'dztwin', 'utwin',
-					'age', 'yob', 'count', 'stillbirth', 'ectopic', 'comment', 'dbirth', 'civil_name', 'alleles', 'normal_workup', 'normal_workup_age', 'phenotype'];
+					'age', 'age_approx', 'yob', 'count', 'stillbirth', 'ectopic', 'comment', 'dbirth', 'civil_name', 'alleles', 'normal_workup', 'normal_workup_age', 'phenotype'];
 		var rows = (options.dataset || []).map(function(p) {
 			var r = {};
 			keep.forEach(function(k) { if(k in p) r[k] = p[k]; });

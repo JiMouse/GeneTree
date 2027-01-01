@@ -40,7 +40,7 @@ const url = process.argv[2] || 'http://localhost:8000/GeneTree/tool.html';
     assert.deepStrictEqual([String(f.Age), String(f.Yob), String(m.Age || ''), String(i.Yob || '')], ['72', '1954', '', '']);
     assert.deepStrictEqual((await marked(page)).map(x => x[0]).sort(), ['2015', '2090']);
     const s = await story(page);
-    assert.ok(/^Madame se présente/.test(s) && /Son père est né en 1954 \(72 ans\)/.test(s) && !/2015|2090/.test(s), s);
+    assert.ok(/^Madame se présente/.test(s) && /Son père est âgé de 72 ans\./.test(s) && !/2015|2090/.test(s), s);
   });
   await test('2. a year of diagnosis without the year of birth: told as a year, then the age', 'fr', async page => {
     await type(page, [[2, 'Disease1', 'cancer_sein'], [2, 'Age1', '2001']]);

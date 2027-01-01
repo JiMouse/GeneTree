@@ -329,4 +329,91 @@ test('"Suite : …" opens the next part', 'fr', async (page) => {
   expect(open === 'collapse2' && await page.locator('.pq-next:visible').textContent() === 'Suite : Vos frères et sœurs', open);
 });
 
+// ---------- audit of the three journeys (2027-01-01) ----------
+const fs = require('fs');
+const fileOf = async page => {
+  await page.waitForTimeout(500);
+  const [d] = await Promise.all([page.waitForEvent('download'), page.click('#exportPatientFile')]);
+  return JSON.parse(fs.readFileSync(await d.path(), 'utf8'));
+};
+const toEnglish = async page => { await page.evaluate(() => updateLangage('fr', 'eng')); await page.waitForTimeout(1200); };
+
+test('an age and a year of birth both typed, a year apart (before the birthday): both kept; else one follows the other', 'fr', async (page) => {
+  await addRelatives(page, 'siblings', [{ age: '40', yob: '1985' }, { yob: '1985', age: '40' }, { age: '40', yob: '1970' }, { age: '40' }].map(p => ({ age: p.age })));
+  const r = async i => (await rows(page, 'hotSiblings'))[i];
+  await editField(page, 'siblings', 0, 'Yob', '1985');
+  expect((await r(0)).Age === 40 && (await r(0)).Yob === 1985, 'the age, then the year: ' + JSON.stringify(await r(0)));
+  await editField(page, 'siblings', 0, 'Yob', '1986');
+  expect((await r(0)).Age === 40, 'the year of this year\'s birthday: ' + JSON.stringify(await r(0)));
+  await editField(page, 'siblings', 1, 'Yob', '1970');
+  expect((await r(1)).Age === 56, 'another year: the age follows: ' + JSON.stringify(await r(1)));
+  await editField(page, 'siblings', 1, 'Age', '55');
+  expect((await r(1)).Yob === 1970, 'the year, then the age: ' + JSON.stringify(await r(1)));
+  // worked out from the age: said so in the file, not for a year that was typed
+  const p = await pedigree(page);
+  expect(p.filter(x => x.yob_from_age).length === 2 && p.filter(x => x.Yob == 1970)[0].yob_from_age === undefined, JSON.stringify(p.map(x => [x.Name, x.Yob, x.yob_from_age])));
+});
+
+test('"vers 30", "environ 45": the number, drawn "~30 ans"; the box beside the age; the words of a diagnosis in the comment', 'fr', async (page) => {
+  await page.click('label[for=index_id_sex_1]');
+  await addRelatives(page, 'siblings', [{ sex: 'F', age: 'vers 30' }, { sex: 'M', dead: true, age: 'une vingtaine' }, { sex: 'F', age: '60', d1: 'cancer_sein', a1: 'environ 45' }, { sex: 'M', age: '50' }]);
+  await editField(page, 'siblings', 3, 'Age', '51');
+  await page.locator('#hotSiblings [data-row="3"] [data-prop=AgeAbout] input').click();
+  const file = await fileOf(page), of = n => file.find(p => p.display_name === n);
+  expect(String(of('Sœur 1').age) === '30' && of('Sœur 1').age_approx === '30' && String(of('Frère 1').age) === '20' && of('Frère 1').age_approx === '20' && of('Frère 2').age_approx === '51', JSON.stringify(file));
+  expect(String(of('Sœur 2').cancer_sein_diagnosis_age) === '45' && of('Sœur 2').comment === 'diagnostic à environ 45 ans' && !of('Sœur 2').age_approx, JSON.stringify(of('Sœur 2')));
+  const labels = await page.evaluate(() => [...document.querySelectorAll('#pedigree .ped_label')].map(t => t.textContent));
+  expect(['~30 ans', '~20 ans', '~51 ans', '60 ans'].every(t => labels.some(l => l.includes(t))), labels.join('|'));
+  const told = await page.evaluate(f => buildStoryText(f), file);
+  expect(/âgée? d'environ 30 ans|environ 30 ans/.test(told) && /décédé vers 20 ans/.test(told), told);
+});
+
+test('children of several unions: asked from two children; one other parent for each; a child without an answer is said so', 'fr', async (page) => {
+  await page.click('label[for=index_id_sex_1]');
+  await addRelatives(page, 'children', [{ sex: 'F' }]);
+  expect(!await page.isVisible('#sameParent_div'), 'asked for one child');
+  await page.fill('#children_input', '4'); await page.keyboard.press('Tab'); await page.waitForTimeout(300);
+  expect(await page.isVisible('#sameParent_div') && !await visible(page, '#hotChildren [data-row="0"] [data-prop=Union]'), 'not asked, or asked of each child too soon');
+  let p = await pedigree(page); expect(p.filter(r => /^Conjoint/.test(r.Name)).length === 1, 'one partner by default');
+  await page.click('label[for=sameParent_No]');
+  for (const [i, v] of [[0, '1'], [1, '1'], [2, '2']]) await page.locator(`#hotChildren [data-row="${i}"] [data-prop=Union] input[value="${v}"]`).click();
+  p = await pedigree(page);
+  const kids = p.filter(r => String(r.MothID) === '1'), father = i => p.find(r => r.IndivID === kids[i].FathID).Name;
+  expect(JSON.stringify(kids.map((k, i) => father(i))) === '["Conjoint","Conjoint","Conjoint 2","Conjoint"]', JSON.stringify(kids));
+  for (let i = 1; i < 4; i++) await editField(page, 'children', i, 'Sex', 'M');
+  const file = await fileOf(page);
+  expect(/autre parent : sans réponse/.test(file.find(x => x.display_name === 'Fils 3').comment) && !/autre parent/.test(file.find(x => x.display_name === 'Fils 1').comment || '') && !/_unanswered/.test(JSON.stringify(file)), JSON.stringify(file));
+  const told = await page.evaluate(f => buildStoryText(f), file);
+  expect(/deux unions/.test(told) && !/autre parent/.test(told), told);
+  const kept = await page.evaluate(() => JSON.parse(sessionStorage.getItem('patient_answers')).answers);
+  expect(kept.questions.sameParent_radio === 'sameParent_No' && kept.tables.hotChildren[2].Union === '2', 'not kept in the tab');
+});
+
+test('general genetics: a termination for medical reasons, a stillborn child, with the term and the reason', 'fr', async (page) => {
+  expect(await page.evaluate(() => getComputedStyle(document.getElementById('late_div')).display) === 'none', 'asked for a cancer consultation');
+  await page.click('label[for=consultation_general]'); await page.click('label[for=index_id_sex_1]');
+  await openPanel(page, 'children'); await page.click('label[for=late_Yes]');
+  const block = (t, i, prop) => page.locator(`#${t} [data-row="${i}"] [data-prop=${prop}] input`);
+  await block('hotLosses', 0, 'Kind').first().click(); await block('hotLosses', 0, 'Weeks').fill('22'); await block('hotLosses', 0, 'Reason').fill('trisomie 21'); await block('hotLosses', 0, 'More').first().click();
+  await block('hotLosses', 1, 'Kind').nth(1).click(); await block('hotLosses', 1, 'Weeks').fill('32'); await page.keyboard.press('Tab');
+  await openPanel(page, 'siblings'); await page.click('label[for=parentLate_Yes]'); await block('hotParentLosses', 0, 'Kind').first().click();
+  const p = await pedigree(page), said = o => p.filter(r => r.Option === o).map(r => [r.MothID, r.comment || '', r.Sex].join('|'));
+  expect(JSON.stringify(said('IMG')) === '["1|22 SA, trisomie 21|U","3||U"]' && JSON.stringify(said('MFIU')) === '["1|32 SA|U"]', JSON.stringify(p.filter(r => r.Option)));
+});
+
+test('from French to English: the cancers and the diseases chosen in the list, in the field and in the legend', 'fr', async (page) => {
+  await page.click('label[for=index_id_sex_1]');
+  await openPanel(page, 'cancer'); await page.check('#cancer_Yes'); await page.waitForTimeout(300);
+  await editField(page, 'cancer', 0, 'Cancer', 'cancer_sein'); await editField(page, 'cancer', 0, 'Dx', '40');
+  await openPanel(page, 'parents');
+  await editField(page, 'parents', 0, 'K1', '1'); await editField(page, 'parents', 0, 'Disease1', 'cancer_estomac');
+  await toEnglish(page);
+  const now = await page.evaluate(() => [hotCancer.getSourceData()[0].Cancer, hotParents.getSourceData()[0].Disease1, document.querySelector('#hotCancer .pt-disease').value, [...document.querySelectorAll('#pedigree_legend li')].map(l => l.textContent.trim().toLowerCase()).sort().join()]);
+  expect(JSON.stringify(now) === JSON.stringify(['breast_cancer', 'stomach_cancer', 'Breast cancer', 'breast cancer,stomach cancer']), JSON.stringify(now));
+  await page.evaluate(() => updateLangage('eng', 'fr')); await page.waitForTimeout(1200);
+  expect(await page.evaluate(() => hotParents.getSourceData()[0].Disease1) === 'cancer_estomac', 'not back in French');
+  const lists = await page.evaluate(() => [patientDiseasePairs.general.map(p => p[0]).join() === lang.ui_general_list.join(), onco_full().filter(k => k !== 'polypes').every(k => patientDiseasePairs.cancer.some(p => p[0] === k))]);
+  expect(lists.every(Boolean), 'the lists of the page have changed: ' + lists);
+});
+
 runTests(tests, url);

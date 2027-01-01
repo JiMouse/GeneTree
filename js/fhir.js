@@ -207,6 +207,8 @@
 			if (str(r.Deceased) === '1') { if (!setAge(res, 'deceased', r.Age)) res.deceasedBoolean = true; }
 			else if (!born) setAge(res, 'age', r.Age);
 			else if (isFinite(parseFloat(r.Age))) res.extension.push({url: GT + 'age', valueDecimal: parseFloat(r.Age)});
+			// "about 30": estimatedAge is for the age of today (fhs-2), the extension for the three
+			if (str(r.age_approx) !== '' && str(r.age_approx) === str(r.Age)) { res.extension.push({url: GT + 'age-approx', valueBoolean: true}); if (res.ageAge) res.estimatedAge = true; }
 			var conditions = diseasesOf(r).map(function (d) {
 				var c = {code: {text: label(d.key)}, extension: [{url: GT + 'disease', valueString: d.key}]};
 				var icd = env.icd && env.icd(d.key);
@@ -307,6 +309,8 @@
 			if (r.deceasedBoolean === true || r.deceasedAge || r.deceasedDate || r.deceasedString) row.Deceased = '1';
 			var gtAge = ext(r, GT + 'age');
 			row.Age = getAge(r, 'deceased') || getAge(r, 'age') || (gtAge && gtAge.valueDecimal !== undefined ? String(gtAge.valueDecimal) : '');
+			var about = ext(r, GT + 'age-approx');
+			if (row.Age && (r.estimatedAge === true || (about && about.valueBoolean))) row.age_approx = row.Age;
 			var opt = ext(r, GT + 'option');
 			if (opt && opt.valueString) row.Option = opt.valueString;
 			var workupAge = ext(r, GT + 'normal-workup-age'), workupType = ext(r, GT + 'normal-workup-type');

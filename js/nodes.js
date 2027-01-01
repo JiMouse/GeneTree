@@ -416,8 +416,9 @@
 		     " <button type='button' class='btn btn-link btn-xs' id='id_civil_confirm'>" + esc(lang.civil_confirm_txt) + "</button></div>";
 		h += "<div class='nm-grid3 nm-when'><label class='nm-field'><span>" + esc(lang.ui_dbirth) + "</span>" +
 		     "<input class='nm-input' type='text' id='id_dbirth' name='dbirth' placeholder='" + esc(lang.ed_dbirth_hint) + "' value='" + esc(p.dbirth) + "'></label>";
-		h += "<label class='nm-field'><span id='id_age_label'>" + esc(String(p.status) === '1' ? lang.ed_age_death : lang.age) + "</span>" +
-		     "<input class='nm-input' type='" + (isNumber(p.age) ? "number" : "text") + "' id='id_age' min='0' max='2100' name='age' value='" + esc(p.age) + "'></label>" +
+		h += "<div class='nm-field'><label class='nm-field nm-age'><span id='id_age_label'>" + esc(String(p.status) === '1' ? lang.ed_age_death : lang.age) + "</span>" +
+		     "<input class='nm-input' type='" + (isNumber(p.age) ? "number" : "text") + "' id='id_age' min='0' max='2100' name='age' value='" + esc(p.age) + "'>" +
+		     "</label><label class='nm-about'><input type='checkbox' id='id_age_about'" + (typeof isAboutAge === 'function' && isAboutAge(p) ? " checked" : "") + "><span>" + esc(lang.ed_age_about) + "</span></label></div>" +
 		     "<label class='nm-field'><span>" + esc(lang.yob) + "</span>" +
 		     "<input class='nm-input' type='" + (isNumber(p.yob) ? "number" : "text") + "' id='id_yob' min='1900' max='2050' name='yob' value='" + esc(p.yob) + "'></label>" +
 		     "</div>";
@@ -1006,7 +1007,10 @@
 			// a full date of birth: kept with its own year and age, emptied when they change
 			var born = readBirthDate($('#id_dbirth').val());
 			if (born && isAge && !dead && String(born.age) === this.value) other = String(born.year);
-			if (other !== null) {
+			var beside = $(isAge ? '#id_yob' : '#id_age').val();
+			if (other !== null && !born && typedTogether($('#id_name').val(), isAge ? 'age' : 'yob', this.value, beside)) {		// both typed, a year apart: kept
+				rememberAgeTyped($('#id_name').val(), isAge ? 'age' : 'yob', this.value, beside);
+			} else if (other !== null) {
 				$(isAge ? '#id_yob' : '#id_age').val(other);
 				rememberAgeTyped($('#id_name').val(), isAge ? 'age' : 'yob', this.value);
 			}

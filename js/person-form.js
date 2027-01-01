@@ -44,6 +44,13 @@
 			else delete person[key];
 		});
 
+		// the year of birth worked out from the age, an age given as "about 30" (js/main.js)
+		if($form.find('#id_age:visible').length) {
+			var worked = typeof yobFromAge === 'function' ? yobFromAge(person.name, person) : undefined;
+			if(worked) person.yob_from_age = worked; else delete person.yob_from_age;
+			if($form.find('#id_age_about').is(':checked') && person.age) person.age_approx = String(person.age); else delete person.age_approx;
+		}
+
 		// height, weight, head circumference: the BMI follows (written in the CanRisk file), and the day they were measured
 		if($form.find('#id_hgt:visible').length) {
 			var h = parseFloat(person.hgt)/100, w = parseFloat(person.wgt), had = $form.find('#id_wgt').data('was');

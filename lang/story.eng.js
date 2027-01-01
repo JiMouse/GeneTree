@@ -7,10 +7,10 @@ function numberWord(n) { return ['no', 'one', 'two', 'three', 'four', 'five', 's
 // "8 months old" (from the date of birth, before two years: storyPeople), "under one year old", "12 years old"
 function ageWords(p) {
   if (given(p.months)) return p.months < 1 ? 'less than a month old' : p.months + (p.months === 1 ? ' month old' : ' months old');
-  return Number(p.age) === 0 ? 'under one year old' : yearsOld(p.age);
+  return Number(p.age) === 0 ? 'under one year old' : (p.about ? 'about ' : '') + yearsOld(p.age);
 }
 // " at the age of 45", " before the age of 1" (an age of 0)
-function atAge(age) { return Number(age) === 0 ? ' before the age of 1' : ' at the age of ' + age; }
+function atAge(age, about) { return Number(age) === 0 ? ' before the age of 1' : about ? ' at about ' + age : ' at the age of ' + age; }
 function yearsOld(age) { return age + (Number(age) === 1 ? ' year old' : ' years old'); }
 // "a", "a and b", "a, b and c"
 function andList(items) { return items.length > 1 ? items.slice(0, -1).join(', ') + ' and ' + items[items.length - 1] : items.join(''); }
@@ -50,7 +50,7 @@ function getPatho(obj, i, text_neg, text_pos, keys) {
   }
   function deathText(obj, k, civil) {
     return (civil.trim() != '' ? ',' : '') + ' who died'
-      + (given(obj[k].age) ? atAge(obj[k].age) : '');
+      + (given(obj[k].age) ? atAge(obj[k].age, obj[k].about) : '');
   }
 
   // ---------- phenotype (HPO, Orphanet): js/phenotype-letter.js ----------
@@ -328,7 +328,7 @@ function getPatho(obj, i, text_neg, text_pos, keys) {
       // "His paternal grandmother, born in 1930, died at the age of 49." / "Her father, Mr Jean DUPONT, died."
       let parts = [name, born].filter(given);
       name = parts.length ? parts.join(', ') : '';
-      result.civil = ' died' + (given(obj[i].age) ? atAge(obj[i].age) : '');
+      result.civil = ' died' + (given(obj[i].age) ? atAge(obj[i].age, obj[i].about) : '');
     } else if (born) {
       result.civil = ' was ' + born + (given(obj[i].age) ? ' (' + ageWords(obj[i]) + ')' : '');   // "Her father was born in 1956 (70 years old)."
     } else if (given(obj[i].age)) {
@@ -405,7 +405,7 @@ function getPatho(obj, i, text_neg, text_pos, keys) {
   function textCivil(obj,i,noDeath){
     let dead = obj[i].hasOwnProperty('status'), born = bornText(obj[i]), out = born ? ' ' + born : '';
     if (noDeath && dead) return out;
-    if (given(obj[i].age)) return out + ' (' + (dead ? 'deceased' + atAge(obj[i].age) : ageWords(obj[i])) + ')';
+    if (given(obj[i].age)) return out + ' (' + (dead ? 'deceased' + atAge(obj[i].age, obj[i].about) : ageWords(obj[i])) + ')';
     return out + (dead ? ' (deceased)' : '');
   }
 

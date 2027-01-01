@@ -291,6 +291,62 @@ const CLOSE = [[1, 'Index', 'F', 2, 3, { proband: true, Age: '40', Yob: '1986' }
     await ctx.close();
   });
 
+  // ---------- ages, and the file of a patient who answered in the other language ----------
+  await test('16. an age and a year of birth both typed, a year apart: both kept, in the table and in the record; a year worked out is not told', async () => {
+    const { ctx, page } = await openTool(browser, url);
+    await family(page, CLOSE);
+    const year = await page.evaluate(() => new Date().getFullYear()), cell = (row, prop, v) => page.evaluate(([r, p, v]) => hot.setDataAtRowProp(r, p, v), [row, prop, v]);
+    const of = async n => { const r = (await rows(page)).find(x => x.Name === n); return [String(r.Age), String(r.Yob)]; };
+    await cell(1, 'Age', '70'); await page.waitForTimeout(300);
+    assert.deepStrictEqual(await of('Père'), ['70', String(year - 70)]);
+    assert.match(await story(page), /Son père est âgé de 70 ans\./);
+    await cell(1, 'Yob', String(year - 71)); await page.waitForTimeout(300);
+    assert.deepStrictEqual(await of('Père'), ['70', String(year - 71)]);
+    assert.match(await story(page), new RegExp('Son père est né en ' + (year - 71) + ' \\(70 ans\\)'));
+    await cell(1, 'Yob', '1940'); await page.waitForTimeout(300);
+    assert.deepStrictEqual(await of('Père'), [String(year - 1940), '1940']);
+    await clickPerson(page, 'Mère');
+    await page.fill('#id_age', '60'); await page.press('#id_age', 'Tab');
+    await page.fill('#id_yob', String(year - 61)); await page.press('#id_yob', 'Tab'); await page.waitForTimeout(400);
+    assert.deepStrictEqual(await of('Mère'), ['60', String(year - 61)]);
+    assert.match(await story(page), new RegExp('Sa mère est née en ' + (year - 61) + ' \\(60 ans\\)'));
+    await ctx.close();
+  });
+
+  await test('17. "environ" beside the age in the record: "~60 ans", the text, the FHIR file and back; not for another age', async () => {
+    const { ctx, page } = await openTool(browser, url);
+    await family(page, CLOSE);
+    const drawn = () => page.evaluate(() => [...document.querySelectorAll('#pedigree .ped_label')].map(t => t.textContent).join('|'));
+    await clickPerson(page, 'Père');
+    await page.fill('#id_age', '60'); await page.press('#id_age', 'Tab'); await page.click('.nm-about'); await page.waitForTimeout(400);
+    assert.match(await drawn(), /~60 ans/); assert.match(await story(page), /Son père est âgé d'environ 60 ans|Son père est âgé de environ/);
+    assert.ok(!/de environ/.test(await story(page)), await story(page));
+    const fhir = await exported(page, 'exportFHIR');
+    assert.match(fhir, /age-approx/);
+    await open(page, 'back.json', fhir);
+    assert.match(await drawn(), /~60 ans/);
+    await page.evaluate(() => { const r = hot.getSourceData().findIndex(x => x.Name === 'Père'); hot.setDataAtRowProp(r, 'Age', '64'); }); await page.waitForTimeout(600);
+    assert.ok(!/~/.test(await drawn()), await drawn());
+    await ctx.close();
+  });
+
+  await test('18. what the questionnaire writes in English is read in French, and back; a comment typed is left', async () => {
+    const { ctx, page } = await openTool(browser, url);
+    const P = (name, sex, more) => Object.assign({ name, display_name: 'P' + name, sex, famid: '1' }, more);
+    await open(page, 'patient.json', [P('1', 'F', { proband: true, father: '2', mother: '3', comment: 'children: not answered' }),
+      P('2', 'M', { top_level: true, comment: 'stroke, cancer: does not know, brothers and sisters: does not know' }),
+      P('3', 'F', { top_level: true, comment: 'diagnosed at about 45 years, cancer, type not given (45), to check, as typed: age at death “over 80”, age or year of diagnosis “1970” (breast cancer)' })]);
+    const said = async () => (await rows(page)).map(r => r.Comment || r.comment || '');
+    const FR = ['enfants : sans réponse', 'stroke, cancer : ne sait pas, frères et sœurs : ne sait pas', 'diagnostic à environ 45 ans, cancer, type non précisé (45), à vérifier, tel que saisi : âge au décès « over 80 », âge ou année du diagnostic « 1970 » (breast cancer)'];
+    assert.deepStrictEqual(await said(), FR);
+    await page.evaluate(() => document.getElementById('LangSetterEng').click()); await page.waitForTimeout(1500);
+    assert.strictEqual((await said())[1], 'stroke, cancer: does not know, brothers and sisters: does not know');
+    // the words of the page are those of the two lists
+    const words = await page.evaluate(() => ({ marks: COMMENT_MARKS.map(m => m[1]), ui: ['ui_unknown_cancer', 'ui_unanswered_cancer', 'ui_unanswered_children', 'ui_unanswered_parent', 'ui_unknown_siblings', 'ui_related_unknown'].map(k => lang[k]).concat(lang.ui_general.ui_unknown_cancer, lang.ui_general.ui_unanswered_cancer), check: lang.ui_to_check === COMMENT_CHECK[1] }));
+    assert.deepStrictEqual(words.ui.slice().sort(), words.marks.slice().sort()); assert.ok(words.check);
+    await ctx.close();
+  });
+
   await browser.close();
   console.log(`\n${pass} passed, ${fail} failed`);
   process.exit(fail ? 1 : 0);

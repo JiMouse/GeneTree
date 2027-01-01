@@ -1017,7 +1017,7 @@ $(document).ready(function() {
         // the patient's own words: in the comment, and told apart from the letter (storyComment, js/main.js)
         if (obj[0] && String(obj[0].comment || '').trim()) obj[0].patient_note = String(obj[0].comment).trim();
         obj.forEach(function (p) {
-            ['cancer', 'children'].forEach(function (k) {
+            ['cancer', 'children', 'parent'].forEach(function (k) {
                 if (p[k + '_unanswered']) p.comment = [p.comment, lang['ui_unanswered_' + k]].filter(Boolean).join(', ');
                 delete p[k + '_unanswered'];
             });
@@ -1780,24 +1780,31 @@ $(document).ready(function() {
         let childrenObj = patientRelatives('children');
         childrenObj = childrenObj.concat(patientPregnancies('children'));
         if (childrenObj.length>0) {
-            let ind;
+            // the other parent of each child: one, or several ("Ces enfants ont-ils le même autre parent ?": no)
+            const several = $('input[name=sameParent_radio]:checked').val() === 'sameParent_No' && childrenObj.filter(function (c) { return 'Union' in c; }).length > 1;
+            const mother = indObj[indexRow]['Sex'] == 'F', partners = {};
+            const partnerOf = function (union) {
+                if (!partners[union]) {
+                    LastIndivID += 1;
+                    partners[union] = LastIndivID;
+                    famObj.push({"FamID": "1", "Name": lang.partner_name + (union === '1' ? '' : ' ' + union), "IndivID": LastIndivID,
+                        "FathID": "0", "MothID": "0", "Sex": mother ? 'M' : 'F', "Affected": "1", "Deceased": "0"});
+                }
+                return partners[union];
+            };
+            if (several) childrenObj.forEach(function (c) { if (c.Union) partnerOf(c.Union); });
+            const first = Object.keys(partners).sort()[0] || '1';
+            partnerOf(first);
 
-            // create husband or wife
-            LastIndivID+=1
-            ind = {"FamID": "1","Name": lang.partner_name,
-                "IndivID": LastIndivID,
-                "FathID": "0","MothID": "0",
-                "Sex": (indObj[indexRow]['Sex'] == 'F' ? 'M' : 'F'),
-                "Affected":"1","Deceased":"0"};
-            famObj.push(ind);
-            let partnerID = LastIndivID;
-
-            // add children
+            // add children; a child, or a pregnancy, whose other parent is not said: with the first, and the file says it
             for (let i = 0; i < childrenObj.length; i++) {
+                const partnerID = partnerOf((several && childrenObj[i].Union) || first);
+                if (several && !childrenObj[i].Union) childrenObj[i].parent_unanswered = true;
+                delete childrenObj[i].Union;
                 LastIndivID+=1
                 childrenObj[i]["IndivID"]=LastIndivID;
-                childrenObj[i]["FathID"]= (indObj[indexRow]['Sex'] == 'F' ? partnerID : '1');
-                childrenObj[i]["MothID"]= (indObj[indexRow]['Sex'] == 'F' ? '1' : partnerID);
+                childrenObj[i]["FathID"]= (mother ? partnerID : '1');
+                childrenObj[i]["MothID"]= (mother ? '1' : partnerID);
             }
         }
         famObj = famObj.concat(childrenObj);

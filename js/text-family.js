@@ -5680,7 +5680,8 @@
                 /* the same age already in the table: nothing to say */
             } else if (a.age != null && !(born && r === index)) {   // the date of birth gives the age
                 r.Age = String(a.age);
-                if (!r.Yob || a.yob == null) r.Yob = String(year - a.age);
+                // "né en 1986" in the table, "40 ans" in the letter, before the birthday: the year stays
+                if (!r.Yob || (a.yob == null && year - Number(r.Yob) - a.age !== 1)) { r.Yob = String(year - a.age); r.yob_from_age = r.Yob; }
                 note(r, a.ageMonths != null ? (a.ageMonths ? String(t('ft_months', '{n} mois')).replace('{n}', a.ageMonths) : t('ft_newborn', "moins d'un mois")) : ageText(a.age), from.age || []);
             } else if (a.yob != null && !(born && r === index) && !r.Age) {
                 r.Age = String(year - a.yob);

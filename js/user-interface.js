@@ -140,6 +140,15 @@ $(document).ready(function(){
         var days = Number(m[1]) * (/^m/i.test(m[2]) ? 30.44 : /^[sw]/i.test(m[2]) ? 7 : 1);
         return {years: /^m/i.test(m[2]) ? Math.floor(Number(m[1]) / 12) : Math.floor(days / 365), born: new Date(Date.now() - days * 864e5).getFullYear()};
     }
+    // "vers 30", "environ 45 ans", "30 ans environ", "une vingtaine d'années" -> 30, 45, 30, 20; null for another text
+    var ABOUT_WORDS = {dizaine: 10, vingtaine: 20, trentaine: 30, quarantaine: 40, cinquantaine: 50, soixantaine: 60};
+    function aboutAge(text) {
+        var t = String(text == null ? '' : text).trim(), years = '\\s*(?:ans?|years?(?: old)?|yo)?', word = '(?:environ|env\\.?|vers|autour de|à peu près|about|around|approximately|approx\\.?|circa|ca\\.?|~|≈)';
+        var m = new RegExp('^' + word + '\\s*(\\d{1,3})' + years + '$', 'i').exec(t) || new RegExp('^(\\d{1,3})' + years + '\\s+' + word + '$', 'i').exec(t);
+        if (m) return Number(m[1]) <= 120 ? Number(m[1]) : null;
+        m = /^(?:environ\s+)?(?:une?\s+|la\s+)?([a-z]+aine)(?:\s+d'ann[ée]es)?$/i.exec(t);
+        return m && ABOUT_WORDS[m[1].toLowerCase()] || null;
+    }
     // "3" alone: months
     function precise(value) { var v = String(value).trim(); return /^\d+$/.test(v) ? v + ' ' + L(Number(v) > 1 ? 'ui_months' : 'ui_month') : v; }
     function preciseColumn(prop, visible) {
@@ -149,7 +158,14 @@ $(document).ready(function(){
     // after a change of the age: "3 mois" sorted out, what was said of another age emptied. True when it was "3 mois"
     function sortPrecise(table, row, prop, value) {
         if (!PRECISE[prop]) return false;
-        var said = beforeOneYear(value), r = table.data[row];
+        var about = aboutAge(value), said = beforeOneYear(value), r = table.data[row];
+        // "vers 30", "environ 45 ans": the number, and that it is not exact (the box beside the age, the words beside a diagnosis)
+        if (about !== null) {
+            table.setDataAtRowProp(row, prop, about, 'sync');
+            if (prop === 'Age') table.setDataAtRowProp(row, 'AgeAbout', '1', 'sync');
+            else table.setDataAtRowProp(row, PRECISE[prop], L('ui_about_age').replace('%V', about), 'sync');
+            return prop === 'Age' ? false : true;
+        }
         if (!said) { if (num(value) !== 0 && !isEmpty(r[PRECISE[prop]])) table.setDataAtRowProp(row, PRECISE[prop], null, 'sync'); return false; }
         table.setDataAtRowProp(row, prop, said.years, 'sync');
         table.setDataAtRowProp(row, PRECISE[prop], String(value).trim(), 'sync');
@@ -232,6 +248,8 @@ $(document).ready(function(){
             {data: 'Deceased', type: 'checkbox', checkedTemplate: '1', uncheckedTemplate: '0', label: function () { return L('ui_f_deceased'); }},
             {data: 'Age', type: 'numeric', validate: vAge,
                 label: function (r) { return L(r.Deceased == '1' ? 'ui_f_age_death' : 'ui_f_age') + (general && young ? ' ' + L('ui_f_age_hint') : ''); }},
+            {data: 'AgeAbout', type: 'checkbox', checkedTemplate: '1', uncheckedTemplate: '0', label: function () { return L('ui_f_about'); },
+                visible: function (r) { return group !== 'children' || !isEmpty(r.Age); }},
             preciseColumn('Age'),
             {data: 'Yob', type: 'numeric', validate: vYob(group), label: function () { return L('ui_f_yob'); }},
             {data: 'K1', type: 'radio', options: yesNoUnknown, wide: true,
@@ -246,12 +264,19 @@ $(document).ready(function(){
             preciseColumn('Dx2', cancer2),
             {data: 'comment', type: 'text', label: function () { return L('ui_f_comment'); }}
         ].filter(function (c) { return young || c.data !== 'AgeP'; }).concat(group !== 'siblings' ? [] : [{data: 'Parents', type: 'radio', options: sameParents, wide: true,
-                label: function (r) { return L('ui_same_parents_' + sexOf(r)); }}]);
+                label: function (r) { return L('ui_same_parents_' + sexOf(r)); }}])
+            .concat(group !== 'children' ? [] : [{data: 'Union', type: 'radio', options: otherParents, wide: true, visible: severalParents,
+                label: function () { return L('ui_child_parent'); }}]);
     }
+
+    // children who do not have the same other parent: which one, for each child (createPed, js/main_front.js)
+    var otherParents = ['1', '2', '3'].map(function (n) { return {value: n, label: function () { return L('ui_child_parent_' + n); }}; });
+    function severalParents() { return $('input[name=sameParent_radio]:checked').val() === 'sameParent_No' && hotChildrenCount() > 1; }
+    function hotChildrenCount() { return window.hotChildren ? hotChildren.countRows() : 0; }
 
     function newRelative(group, k) {
         return {FamID: '1', Name: relativeLabel(group) + ' ' + k, NameAuto: true, Sex: null, Deceased: '0', Age: null, Yob: null,
-            K1: null, Disease1: null, Dx1: null, K2: null, Disease2: null, Dx2: null, comment: null, Parents: null};
+            K1: null, Disease1: null, Dx1: null, K2: null, Disease2: null, Dx2: null, comment: null, Parents: null, Union: null, AgeAbout: '0'};
     }
     function withQuestions(rows) {
         return rows.map(function (r) { return $.extend({K1: null, K2: null}, r); });
@@ -277,6 +302,38 @@ $(document).ready(function(){
         ]
     });
 
+    // a termination for medical reasons, a stillborn child: one block each, with the term, as the patient's own cancers
+    var lossKinds = [{value: 'termination', label: function () { return L('ui_loss_termination'); }}, {value: 'stillbirth', label: function () { return L('ui_loss_stillbirth'); }}];
+    function vWeeks(v) { var n = num(v); return n === null ? null : isNaN(n) ? msg('ui_v_number') : n < 1 || n > 45 ? msg('ui_v_weeks') : null; }
+    function newLoss() { return {Kind: null, Weeks: null, Reason: null, More: null}; }
+    ['hotLosses', 'hotParentLosses'].forEach(function (id) {
+        var table = window[id] = new PersonTable(document.getElementById(id), {
+            layout: 'rows', data: [newLoss()],
+            columns: [
+                {data: 'Kind', type: 'radio', options: lossKinds, wide: true, label: function () { return L('ui_loss_kind'); }},
+                {data: 'Weeks', type: 'numeric', validate: vWeeks, label: function () { return L('ui_loss_weeks'); }},
+                {data: 'Reason', type: 'text', label: function () { return L('ui_loss_reason'); }},
+                {data: 'More', type: 'radio', options: yesNo, wide: true, label: function () { return L('ui_loss_more'); }}
+            ]
+        });
+        table.addHook('afterChange', function (changes, source) {
+            if (changes && source === 'edit' && changes[0][1] === 'More') moreBlocks(table, changes[0][0], changes[0][3], newLoss, ['Kind', 'Weeks', 'Reason']);
+        });
+    });
+    // "Another one?": yes adds a block, no removes the next ones
+    function moreBlocks(table, row, value, blank, filledKeys) {
+        var data = table.getSourceData();
+        if (value === '1') {
+            if (row === data.length - 1) { data.push(blank()); table.loadData(data); }
+            return;
+        }
+        var removed = data.slice(row + 1);
+        if (!removed.length) return;
+        var filled = removed.some(function (r) { return filledKeys.some(function (k) { return !isEmpty(r[k]); }); });
+        if (filled && !confirm(L('ui_confirm_remove'))) { table.setDataAtRowProp(row, 'More', '1', 'sync'); return; }
+        table.loadData(data.slice(0, row + 1));
+    }
+
     var groups = {
         children:       {table: 'hotChildren',       data: []},
         siblings:       {table: 'hotSiblings',       data: []},
@@ -295,7 +352,7 @@ $(document).ready(function(){
     var allRelatives = function () {
         return [hotChildren, hotSiblings, hotParents, hotGpp, hotFatherSiblings, hotGpm, hotMotherSiblings];
     };
-    function refreshAll() { hotCancer.refresh(); allRelatives().forEach(function (t) { t.refresh(); }); }
+    function refreshAll() { [hotCancer, hotLosses, hotParentLosses].concat(allRelatives()).forEach(function (t) { t.refresh(); }); }
 
     /* ---------- age <-> year of birth, default names ---------- */
 
@@ -318,8 +375,16 @@ $(document).ready(function(){
             }
             // Age <-> year of birth (not for a deceased person: the age is the age at death)
             if ((prop === 'Age' || prop === 'Yob') && r.Deceased != '1') {
-                var n = num(value), Y = thisYear();
+                if (prop === 'Age' && aboutAge(value) !== null) value = aboutAge(value);        // "vers 30": 30
+                var n = num(value), Y = thisYear(), beside = prop === 'Age' ? r.Yob : r.Age;
+                // "14 ans", born in 2012, before the birthday: both kept
+                if (n !== null && typedTogether(group + row, prop === 'Age' ? 'age' : 'yob', n, beside)) {
+                    rememberAgeTyped(group + row, prop === 'Age' ? 'age' : 'yob', n, beside);
+                    table.setDataAtRowProp(row, 'YobAuto', null, 'sync');
+                    return;
+                }
                 rememberAgeTyped(group + row, prop === 'Age' ? 'age' : 'yob', n);
+                table.setDataAtRowProp(row, 'YobAuto', prop === 'Age' && n !== null && !isNaN(n) ? String(Y - n) : null, 'sync');
                 if (prop === 'Age' && n !== null && !isNaN(n) && n >= 0 && n <= 120) table.setDataAtRowProp(row, 'Yob', Y - n, 'sync');
                 if (prop === 'Yob' && validYear(n)) table.setDataAtRowProp(row, 'Age', Y - n, 'sync');
             }
@@ -339,26 +404,14 @@ $(document).ready(function(){
     // "Have you had another cancer?": yes adds a block, no removes the next ones
     hotCancer.addHook('afterChange', function (changes, source) {
         if (!changes || source !== 'edit' || changes[0][1] !== 'More') return;
-        var row = changes[0][0], data = hotCancer.getSourceData();
-        if (changes[0][3] === '1') {
-            if (row === data.length - 1) {
-                data.push({Cancer: null, Dx: null, More: null});
-                hotCancer.loadData(data);
-            }
-        } else {
-            var removed = data.slice(row + 1);
-            if (!removed.length) return;
-            var filled = removed.some(function (r) { return !isEmpty(r.Cancer) || !isEmpty(r.Dx); });
-            if (filled && !confirm(L('ui_confirm_remove'))) { hotCancer.setDataAtRowProp(row, 'More', '1', 'sync'); return; }
-            hotCancer.loadData(data.slice(0, row + 1));
-        }
+        moreBlocks(hotCancer, changes[0][0], changes[0][3], function () { return {Cancer: null, Dx: null, More: null}; }, ['Cancer', 'Dx']);
     });
 
     /* ---------- number of relatives ---------- */
 
     function isFilled(r) {
         return r.NameAuto === false || r.Deceased == '1' || r.K1 === '1' || r.K1 === '?' ||
-            ['Sex', 'Age', 'Yob', 'Disease1', 'Dx1', 'Disease2', 'Dx2', 'comment', 'Parents'].some(function (k) { return !isEmpty(r[k]); });
+            ['Sex', 'Age', 'Yob', 'Disease1', 'Dx1', 'Disease2', 'Dx2', 'comment', 'Parents', 'Union'].some(function (k) { return !isEmpty(r[k]); });
     }
 
     function setCount(group, n) {
@@ -421,12 +474,19 @@ $(document).ready(function(){
     // ongoing one with its term, as rows of the family without their parents
     window.patientPregnancies = function (group) {
         if (!general) return [];
-        var of = {children: ['losses', 'pregnancy'], siblings: ['parentLosses', 'parentPregnancy']}[group], out = [];
+        var of = {children: ['losses', 'pregnancy', 'late', 'hotLosses'], siblings: ['parentLosses', 'parentPregnancy', 'parentLate', 'hotParentLosses']}[group], out = [];
         if (!of) return out;
         var row = function (option, name) { return {FamID: '1', Name: name, Sex: 'U', Affected: '1', Deceased: '0', Option: option}; };
         var n = num($('#' + of[0] + '_input').val()), weeks = num($('#' + of[1] + '_input').val());
         n = n === null || isNaN(n) ? 0 : Math.max(0, Math.min(15, Math.round(n)));
         for (var i = 0; i < n; i++) out.push(row(optionList()[0], optionList()[0]));
+        if ($('input[name=' + of[2] + '_radio]:checked').val() === of[2] + '_Yes') window[of[3]].getSourceData().forEach(function (r) {
+            if (isEmpty(r.Kind)) return;
+            var option = OPTION_WORDS[r.Kind][window.GT_LANG === 'eng' ? 1 : 0], w = num(r.Weeks), lost = row(option, option);
+            if (w !== null && w >= 1 && w <= 45) lost.comment = Math.floor(w) + ' ' + lang.stillbirth_term;
+            if (!isEmpty(r.Reason)) addNote(lost, String(r.Reason).trim());
+            out.push(lost);
+        });
         if ($('input[name=' + of[1] + '_radio]:checked').val() === of[1] + '_Yes' && (group === 'children' || isMinor())) {
             var p = row(lang.pregnancy, lang.pregnancy);
             if (weeks !== null && weeks >= 1 && weeks <= 45) p.comment = Math.floor(weeks) + ' ' + lang.stillbirth_term;
@@ -438,9 +498,15 @@ $(document).ready(function(){
     function isMinor() { var y = indexYob(); return y !== null && thisYear() - y < 18; }
     function showPregnancies() {
         ['pregnancy', 'parentPregnancy'].forEach(function (k) { $('#' + k + '_weeks').toggle($('input[name=' + k + '_radio]:checked').val() === k + '_Yes'); });
+        ['late', 'parentLate'].forEach(function (k) { $('#' + k + '_table_div').toggle($('input[name=' + k + '_radio]:checked').val() === k + '_Yes'); });
         $('#parentPregnancy_div').toggleClass('patient-general', isMinor()).toggle(general && isMinor());
     }
-    $('input[name=pregnancy_radio], input[name=parentPregnancy_radio]').on('change', showPregnancies);
+    $('input[name=pregnancy_radio], input[name=parentPregnancy_radio], input[name=late_radio], input[name=parentLate_radio]').on('change', showPregnancies);
+    // "Ces enfants ont-ils le même autre parent ?": from two children
+    function showSameParent() { $('#sameParent_div').toggle(hotChildren.countRows() > 1); hotChildren.refresh(); }
+    $('input[name=sameParent_radio]').on('change', showSameParent);
+    hotChildren.addHook('afterChange', function (changes, source) { if (source === 'loadData') showSameParent(); });
+    showSameParent();
     $('#dbirth').on('change blur', showPregnancies);
     function addNote(r, text) { r.comment = isEmpty(r.comment) ? text : r.comment + ', ' + text; }
 
@@ -476,7 +542,9 @@ $(document).ready(function(){
             if (d2.age !== undefined) r.Age2 = d2.age;
         } else { delete r.Disease2; }
         if (r.Sex !== 'M' && r.Sex !== 'F') { r.Sex = 'U'; r.ongoing = false; }    // not known, not a pregnancy
-        ['K1', 'K2', 'Dx1', 'Dx2', 'NameAuto', 'AgeP', 'Dx1P', 'Dx2P'].forEach(function (k) { delete r[k]; });
+        if (r.AgeAbout === '1' && !isEmpty(r.Age)) r.age_approx = String(r.Age);
+        if (!isEmpty(r.YobAuto) && String(r.YobAuto) === String(r.Yob) && r.Deceased != '1') r.yob_from_age = String(r.Yob);
+        ['K1', 'K2', 'Dx1', 'Dx2', 'NameAuto', 'AgeP', 'Dx1P', 'Dx2P', 'AgeAbout', 'YobAuto'].forEach(function (k) { delete r[k]; });
         return r;
     }
 
@@ -631,8 +699,8 @@ $(document).ready(function(){
 
     // A page reloaded, or closed by the phone while the patient looks something up, no longer loses the answers. They
     // are kept by the browser for this tab only (sessionStorage), as the tool does, and erased with it.
-    var ANSWERS = 'patient_answers', TABLES = ['hotCancer', 'hotChildren', 'hotSiblings', 'hotParents', 'hotGpp', 'hotGpm', 'hotFatherSiblings', 'hotMotherSiblings'];
-    var FIELDS = ['civil_last', 'civil_first', 'dbirth', 'form_id_comment', 'losses_input', 'parentLosses_input', 'pregnancy_input', 'parentPregnancy_input'], QUESTIONS = ['index_sex', 'cancer_radio', 'related_radio', 'pregnancy_radio', 'parentPregnancy_radio'].concat(Object.keys(groups).map(function (g) { return g + '_radio'; }));
+    var ANSWERS = 'patient_answers', TABLES = ['hotCancer', 'hotLosses', 'hotParentLosses', 'hotChildren', 'hotSiblings', 'hotParents', 'hotGpp', 'hotGpm', 'hotFatherSiblings', 'hotMotherSiblings'];
+    var FIELDS = ['civil_last', 'civil_first', 'dbirth', 'form_id_comment', 'losses_input', 'parentLosses_input', 'pregnancy_input', 'parentPregnancy_input'], QUESTIONS = ['index_sex', 'cancer_radio', 'related_radio', 'pregnancy_radio', 'parentPregnancy_radio', 'late_radio', 'parentLate_radio', 'sameParent_radio'].concat(Object.keys(groups).map(function (g) { return g + '_radio'; }));
     var restoring = false, blank = null, downloaded = null;
     function answers() {
         var a = {fields: {}, questions: {}, tables: {}};
@@ -660,7 +728,7 @@ $(document).ready(function(){
             if (kept.consultation && kept.consultation !== patientConsultation()) setConsultation(kept.consultation === 'generale');
             FIELDS.forEach(function (id) { if (a.fields[id]) $('#' + id).val(a.fields[id]); });
             QUESTIONS.forEach(function (n) { if (a.questions[n]) $('input[name="' + n + '"][value="' + a.questions[n] + '"]').prop('checked', true).trigger('change'); });
-            TABLES.forEach(function (t) { if (Array.isArray(a.tables[t]) && (a.tables[t].length || t !== 'hotCancer')) window[t].loadData(a.tables[t]); });
+            TABLES.forEach(function (t) { if (Array.isArray(a.tables[t]) && (a.tables[t].length || !/^hot(?:Cancer|Losses|ParentLosses)$/.test(t))) window[t].loadData(a.tables[t]); });
             Object.keys(groups).forEach(function (g) {
                 var n = window[groups[g].table].countRows();
                 if (n) $('#' + g + '_input').val(n);
@@ -778,7 +846,7 @@ $(document).ready(function(){
         downloaded = answersKey();
     }, true);
     $('input[name="index_sex"]').on('change', function () { $('#index_sex_msg').hide(); });
-    [hotCancer].concat(allRelatives()).forEach(function (t) { t.addHook('afterChange', schedulePedigree); });
+    [hotCancer, hotLosses, hotParentLosses].concat(allRelatives()).forEach(function (t) { t.addHook('afterChange', schedulePedigree); });
     $('#questionnaire_col').on('change input', 'input, textarea, select', schedulePedigree);
     $(window).on('resize', schedulePedigree);
     $(window).on('load', schedulePedigree);
@@ -805,12 +873,32 @@ $(document).ready(function(){
             hotGpm: myDataGpm.map(function (r) { return r.Name; })
         };
     }
+    // the cancers and the diseases chosen in the list, in the other language ("cancer_sein" <-> "breast_cancer", "surdité" <->
+    // "hearing loss"). The two lists of cancers are not in the same order: by pairs (as CANCER_KEYS, js/text-family.js)
+    var CANCER_PAIRS = [['cancer_sein', 'breast_cancer'], ['cancer_sein2', 'breast_cancer2'], ['cancer_ovaire', 'ovarian_cancer'], ['cancer_prostate', 'prostate_cancer'],
+        ['cancer_pancréas', 'pancreatic_cancer'], ['cancer_colon', 'colon_cancer'], ['cancer_estomac', 'stomach_cancer'], ['cancer_poumon', 'lung_cancer'], ['cancer_utérus', 'uterus_cancer'],
+        ['cancer_rein', 'kidney_cancer'], ['cancer_foie', 'liver_cancer'], ['mélanome', 'melanoma'], ['cancer_orl', 'head_cancer']];
+    var GENERAL_PAIRS = [["épilepsie", "epilepsy"], ["retard de développement", "developmental delay"], ["déficience intellectuelle", "intellectual disability"], ["autisme", "autism"],
+        ["surdité", "hearing loss"], ["malvoyance", "vision loss"], ["malformation de naissance", "birth defect"], ["maladie du cœur", "heart disease"], ["maladie musculaire", "muscle disease"],
+        ["maladie des reins", "kidney disease"], ["maladie neurologique", "neurological disease"], ["diabète", "diabetes"]];
+    window.patientDiseasePairs = {cancer: CANCER_PAIRS, general: GENERAL_PAIRS};
+    function diseasesInLanguage() {
+        var to = window.GT_LANG === 'eng' ? 1 : 0, pairs = CANCER_PAIRS.concat(GENERAL_PAIRS);
+        [hotCancer].concat(allRelatives()).forEach(function (t) {
+            t.getSourceData().forEach(function (r, i) {
+                ['Cancer', 'Disease1', 'Disease2'].forEach(function (k) {
+                    var pair = pairs.filter(function (p) { return p[1 - to] === r[k]; })[0];
+                    if (pair) t.setDataAtRowProp(i, k, pair[to], 'language');
+                });
+            });
+        });
+    }
     window.onLanguageChanged = function () {
         consultationTexts();        // the texts of the other language
         populateText();
         showNext();
-        hotCancer.updateHeaders([]);
-        allRelatives().forEach(function (t) { t.updateHeaders([]); });
+        diseasesInLanguage();
+        [hotCancer, hotLosses, hotParentLosses].concat(allRelatives()).forEach(function (t) { t.updateHeaders([]); });
         Object.keys(groups).forEach(function (g) {
             renumber(window[groups[g].table], g, 'language');
         });

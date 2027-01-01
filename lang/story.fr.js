@@ -6,13 +6,13 @@ function enAns(age) { return age + (Number(age) < 2 ? ' an' : ' ans'); }
 // The age of a person: "8 mois" (from the date of birth, before two years: storyPeople), "moins d'un an", "12 ans"
 function ageWords(p) {
   if (given(p.months)) return p.months < 1 ? "moins d'un mois" : p.months + ' mois';
-  return Number(p.age) === 0 ? "moins d'un an" : enAns(p.age);
+  return Number(p.age) === 0 ? "moins d'un an" : (p.about ? 'environ ' : '') + enAns(p.age);
 }
 // the disease a person died of (text "d'un …"), found at the age of the death only
 function allDeath(p, ages) { return p.hasOwnProperty('status') && given(p.age) && ages.length === 1 && String(ages[0]).trim() === String(p.age).trim(); }
 function given(v) { return v !== undefined && v !== null && String(v) !== ''; }
 // "à 45 ans", "avant 1 an" (an age of 0)
-function atAge(age) { return Number(age) === 0 ? 'avant 1 an' : 'à ' + enAns(age); }
+function atAge(age, about) { return Number(age) === 0 ? 'avant 1 an' : (about ? 'vers ' : 'à ') + enAns(age); }
 // "Madame DUPONT"; a child has no title
 function titled(p) { return (storyMinor(p) ? '' : dico.civil[p.sex] + ' ') + p.civil_name; }
 
@@ -227,7 +227,7 @@ function relativesList(obj, list, words, suffix, more, self, of) {
 function deathText(obj, k, civil) {
   let sex = obj[k].sex;
   return (civil.trim() != '' ? ',' : '') + ' ' + dico.décés[sex]
-    + (obj[k].age != '' && obj[k].age != null ? ' ' + atAge(obj[k].age) : '');
+    + (obj[k].age != '' && obj[k].age != null ? ' ' + atAge(obj[k].age, obj[k].about) : '');
 }
 
   // ---------- phenotype (HPO, Orphanet): js/phenotype-letter.js ----------
@@ -332,6 +332,7 @@ function buildStoryText(obj) { //Meta function to build story
   // Final polishing
   text = text.replace(/ \) \(/g, ''); //remove ") ("
   text = text.replace(/  /g, ' '); //replace double space by simple space
+  text = text.replace(/ de environ /g, " d'environ "); //"âgé d'environ 60 ans"
   text = text.replace(/\) \(/g, ', '); //replace ) (  by ", "
   text = text.replace(/un enfant : /g, ''); //remove "un enfant : " 
   return text;
@@ -550,7 +551,7 @@ function textline(obj, i, kind){
     if (name != '') parts.push(name.replace(/^, /, '').replace(/,$/, ''));
     if (born != '') parts.push(born);
     name = (parts.length ? ', ' + parts.join(', ') + ',' : '');
-    result.civil = ' est ' + dico.décés[sex] + (obj[i].age != '' && obj[i].age != null ? ' ' + atAge(obj[i].age) : '');
+    result.civil = ' est ' + dico.décés[sex] + (obj[i].age != '' && obj[i].age != null ? ' ' + atAge(obj[i].age, obj[i].about) : '');
   } else if (!keyExist(obj[i],'dbirth') && (obj[i].yob == '' || obj[i].yob == null) && obj[i].age != '' && obj[i].age != null) {
     result.civil = ' est âgé' + dico.accord[sex] + ' de ' + ageWords(obj[i]);   // "Sa mère est âgée de 74 ans."
   } else {
@@ -632,7 +633,7 @@ function textCivil(obj,i,noDeath){  //extra space at the end
     out += (obj[i].yob != '' && obj[i].yob != null ? ' ' + dico.naissance[sex] + ' en ' + obj[i].yob : '');
   }
   if (noDeath && status == 'décés') {}
-  else if (obj[i].age != '' && obj[i].age != null) out += ' (' + (status == 'décés' ? dico.décés[sex] + ' ' + atAge(obj[i].age) : ageWords(obj[i])) + ')';
+  else if (obj[i].age != '' && obj[i].age != null) out += ' (' + (status == 'décés' ? dico.décés[sex] + ' ' + atAge(obj[i].age, obj[i].about) : ageWords(obj[i])) + ')';
   else if (status == 'décés') out += ' (' + dico.décés[sex] + ')';
   if(obj[i].proband == true && born) out += ' et '
   
