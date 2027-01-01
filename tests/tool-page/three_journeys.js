@@ -253,6 +253,44 @@ const CLOSE = [[1, 'Index', 'F', 2, 3, { proband: true, Age: '40', Yob: '1986' }
     await ctx.close();
   });
 
+  // ---------- clinical history ----------
+  await test('13. a patient with a disease of his own did not come for the variant of the family; a relative without one did', async () => {
+    const { ctx, page } = await openTool(browser, url);
+    await hpoMode(page);
+    const tested = { GNB1_gene_test: { type: 'T', result: 'P', variant: 'c.239T>C', class: '5' } };
+    await family(page, [[1, 'Index', 'M', 2, 3, { proband: true, Disease1: 'épilepsie', Age1: '2' }], [2, 'Père', 'M'], [3, 'Mère', 'F'], [4, 'Léo', 'M', 2, 3, tested]]);
+    assert.ok(!/variation familiale/.test(await story(page)), await story(page));
+    await family(page, [[1, 'Index', 'M', 2, 3, { proband: true }], [2, 'Père', 'M'], [3, 'Mère', 'F'], [4, 'Léo', 'M', 2, 3, tested]]);
+    assert.match(await story(page), /variation familiale connue de GNB1/);
+    await ctx.close();
+  });
+
+  await test('14. an HPO sign kept in the comment for the table is told once', async () => {
+    const { ctx, page } = await openTool(browser, url);
+    await hpoMode(page);
+    const signs = { phenotype: { diseases: [], hpo: [{ id: 'HP:0000486', label: 'Strabisme', labelEn: 'Strabismus', status: 'present', pin: false }] }, comment: 'AVC, Strabisme (HPO)' };
+    await family(page, CLOSE.concat([[4, 'Léo', 'M', 2, 3, signs]]));
+    const text = await story(page);
+    assert.ok(!/\(HPO\)/.test(text) && (text.match(/strabisme/gi) || []).length === 1 && /AVC/.test(text), text);
+    await ctx.close();
+  });
+
+  await test('15. the file of a patient: his answers in the text, the questions left open and his own words beside it', async () => {
+    const { ctx, page } = await openTool(browser, url);
+    const P = (name, sex, more) => Object.assign({ name, display_name: 'P' + name, sex, famid: '1' }, more);
+    await open(page, 'patient.json', [P('1', 'F', { proband: true, father: '2', mother: '3', no_cancer: true, comment: 'ma tante <b> avait peur, enfants : sans réponse', patient_note: 'ma tante <b> avait peur' }),
+      P('2', 'M', { top_level: true, no_cancer: true }), P('3', 'F', { top_level: true, comment: 'cancer : sans réponse' })]);
+    const text = await story(page);
+    assert.match(text, /Son père ne présente pas de pathologie cancéreuse\./);
+    assert.match(text, /Sa mère : antécédents non renseignés\./);
+    assert.ok(!/sans réponse|peur|n'a pas d'enfant/.test(text), text);
+    assert.ok(await page.isVisible('#storyToAsk'));
+    assert.match((await page.innerText('#storyToAsk')).replace(/\s+/g, ' '), /À revoir avec le patient.*Mot du patient : ma tante <b> avait peur.*enfants : sans réponse : P1.*cancer : sans réponse : P3/);
+    await open(page, 'other.json', [P('1', 'F', { proband: true, father: '2', mother: '3' }), P('2', 'M', { top_level: true }), P('3', 'F', { top_level: true })]);
+    assert.ok(!await page.isVisible('#storyToAsk'));
+    await ctx.close();
+  });
+
   await browser.close();
   console.log(`\n${pass} passed, ${fail} failed`);
   process.exit(fail ? 1 : 0);

@@ -129,6 +129,10 @@ A *Tests* button appears above the drawing as soon as someone has a test, with t
 ## Clinical history
 
 - Written from the table, in French or English: the consultand, the parents, the grandparents when something is known of them, their brothers and sisters with their children, and any more distant blood relative with a disease.
+- Of a parent, it writes that there is no cancer or no notable disease **only when it was entered**: the boxes *No known disease* and *No cancer* of the record, the answer “No” of a patient, “in good health” in a letter. *Explored, normal result* is told with the age. Nothing entered: “medical history not documented”.
+- A parent who is a donor is “the sperm donor”, not “her father”. A half-brother born of a donation is told as such. Twins of whom the same is known are told together.
+- Outside cancer genetics, a consultand with a disease or a sign is not said to come for the variant found in a relative.
+- What a patient did not answer, or could not know, and the patient's own words are not in the text. They are listed above it, *To go over with the patient*, and not copied with it.
 - It says when the parents, or the consultand and the partner, are related, and gives the diseases of the partner and of the partner's relatives. Children of several unions are told apart.
 - The cause of a death is written only when the free text gives it, or when the disease was found at the age of death.
 - **Corrected by hand**, the text is left as it is. A message says when the family has changed since; *Rebuild text* writes it again.

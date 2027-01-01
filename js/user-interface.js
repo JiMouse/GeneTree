@@ -469,6 +469,7 @@ $(document).ready(function(){
         } else {
             delete r.Disease1;
             if (r.K1 === '?') addNote(r, L('ui_unknown_cancer'));
+            if (r.K1 === '0') r[general ? 'no_disease' : 'no_cancer'] = true;       // "Non": told as such by the clinical history
         }
         if (r.K1 === '1' && r.K2 === '1') {
             var d2 = diagnosisFrom(r.Dx2, r.Yob);
@@ -485,7 +486,7 @@ $(document).ready(function(){
     // the patient's own cancers, as Disease1 / Age1, Disease2 / Age2...
     window.patientCancers = function () {
         if (!$('input[name=cancer_radio]:checked').length) return {cancer_unanswered: true};
-        if ($('input[name=cancer_radio]:checked').val() !== 'cancer_Yes') return {};
+        if ($('input[name=cancer_radio]:checked').val() !== 'cancer_Yes') return general ? {no_disease: true} : {no_cancer: true};
         var out = {}, k = 0, iy = indexYob(), untyped = '', notes = [], all = hotCancer.getSourceData();
         all.forEach(function (r) {
             if (isEmpty(r.Cancer)) { if (!isEmpty(r.Dx)) untyped = untypedCancer(r.Dx); return; }

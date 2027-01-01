@@ -169,6 +169,8 @@ var lang = {
     ed_workup_age:"Age at the work-up",
     ed_workup_type:"Kind of work-up",
     ed_workup_type_ph:"e.g. cardiac",
+    storyToAskTitle:"To go over with the patient (not in the text):",
+    story_patient_note:"Words of the patient",
     workup_normal:"normal work-up",
     workup_normal_at:"normal work-up at {age}",
     freeTextChildrenOk:"Yes, these are his or her children",

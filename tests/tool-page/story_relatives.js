@@ -31,7 +31,25 @@ const after = (t, f) => lines(t, f).slice(6);   // after the index case, her sib
 
 test('grandparents with nothing to tell: no line; the parents keep theirs', () => {
   same(after(fr, family({})), []); same(after(eng, family({})), []);
-  same(lines(fr, family({}))[4], 'Son père ne présente pas de pathologie cancéreuse. Il est enfant unique.');
+  same(lines(fr, family({}))[4], 'Son père : antécédents non renseignés. Il est enfant unique.');
+  same(lines(eng, family({}))[4], 'Her father: medical history not documented. He is an only child.');
+});
+test('the absence of a disease is told only when it was entered; a normal work-up; the same in English', () => {
+  const said = (t, more) => lines(t, family({ 2: more }))[4];
+  same(said(fr, { no_cancer: true }), 'Son père ne présente pas de pathologie cancéreuse. Il est enfant unique.');
+  same(said(fr, { no_disease: true, age: '70' }), 'Son père est âgé de 70 ans. Il ne présente pas de pathologie cancéreuse. Il est enfant unique.');
+  same(said(eng, { no_cancer: true }), 'Her father has no history of cancer. He is an only child.');
+  same(said(fr, { age: '70' }), 'Son père est âgé de 70 ans. Ses antécédents ne sont pas renseignés. Il est enfant unique.');
+  same(said(fr, { normal_workup: true, normal_workup_age: '45', normal_workup_type: 'cardiologique' }), 'Son père : bilan normal à 45 ans (cardiologique). Il est enfant unique.');
+  same(said(eng, { age: '70', normal_workup: true, normal_workup_age: '45' }), 'Her father is 70 years old (normal work-up at 45). He is an only child.');
+  same(said(fr, K('50')), 'Son père a présenté un cancer du côlon à 50 ans. Il est enfant unique.');
+});
+test('the marks of the questionnaire and the words of the patient: not in the text, listed apart', () => {
+  const people = family({ 1: { comment: 'ma tante avait peur, enfants : sans réponse', patient_note: 'ma tante avait peur' }, 2: { comment: 'AVC, cancer : ne sait pas' }, 3: { comment: 'cancer : sans réponse, à vérifier, tel que saisi : âge 210' } });
+  const s = lines(fr, people);
+  same([s[1], s[3], s[4]], ['Elle est enfant unique.', 'Son père : AVC. Il est enfant unique.', 'Sa mère : antécédents non renseignés. Elle est enfant unique.']);
+  if (/sans réponse|ne sait pas|peur|210/.test(s.join(' '))) throw new Error(s.join('\n'));
+  same(JSON.stringify(fr.storyToAsk(people).map(x => x.text + '|' + x.names.join())), JSON.stringify(['Mot du patient|ma tante avait peur', 'enfants : sans réponse|1', 'cancer : ne sait pas|2', 'cancer : sans réponse|3', 'à vérifier, tel que saisi : âge 210|3']));
 });
 test('grandparents without a cancer: what is known of them, not the absence of a cancer', () => {
   const f = () => family({ 4: { yob: '1930', age: '80', status: '1' }, 5: { comment: 'AVC' }, 6: { civil_name: 'DUPONT Jean' }, 7: { age: '78', comment: 'BRCA2-' } });
@@ -112,10 +130,10 @@ test('French: a cancer or an accident in the past, another disease in the presen
   same(lines(fr, family({}, P(20, 'M', 2, 3, { age: '30', 'épilepsie_diagnosis_age': '3', ...K('25') })))[1], "Elle est issue d'une fratrie de deux enfants : un frère (30 ans) ayant présenté un cancer du côlon à 25 ans et présentant une épilepsie diagnostiquée à 3 ans.");
 });
 test('without the mode Onco: "pathologie notable", "notable medical history"', () => {
-  const box = { checked: false }, told = (t) => { const was = t.document; t.document = { getElementById: () => box }; try { return lines(t, family({ 4: { age: '80' } })); } finally { t.document = was; } };
+  const box = { checked: false }, told = (t) => { const was = t.document; t.document = { getElementById: () => box }; try { return lines(t, family({ 2: { no_disease: true }, 3: { no_cancer: true }, 4: { age: '80' } })); } finally { t.document = was; } };
   const f = told(fr), e = told(eng);
   same([f[0].replace(/.*consultation de génétique\. /, ''), f[4], f[5], f[6]], ['Elle ne présente pas, au jour de la consultation, de pathologie notable.', 'Son père ne présente pas de pathologie notable. Il est enfant unique.',
-    'Sa mère ne présente pas de pathologie notable. Elle est enfant unique.', 'Son grand-père paternel est âgé de 80 ans.']);
+    "Sa mère n'a pas eu de cancer. Elle est enfant unique.", 'Son grand-père paternel est âgé de 80 ans.']);
   same([e[0].replace(/.*genetic consultation\. /, ''), e[4]], ['On the day of the consultation, she had no notable medical history.', 'Her father has no notable medical history. He is an only child.']);
   // the mode Onco, but the diseases of the family are not cancers: not "pathologie cancéreuse"
   box.checked = true;
@@ -134,12 +152,12 @@ test('the genetic tests of the relatives: parents, sibship, grandparents, more d
   same(l[0].match(/ Test génétique.*$/)[0], ' Test génétique : négatif pour BRCA1.');
   same(l[1], "Elle est issue d'une fratrie de quatre enfants : une sœur née en 1988 (38 ans, négatif pour BRCA1), un frère (BRCA1+), un autre frère.");
   same(l.filter(x => /^(Sa|Son) .*Test génétique|: test génétique/.test(x)), [
-    'Sa mère est née en 1958 (68 ans). Elle ne présente pas de pathologie cancéreuse. Test génétique : BRCA1+, négatif pour BRCA2. Elle est enfant unique.',
+    'Sa mère est née en 1958 (68 ans). Test génétique : BRCA1+, négatif pour BRCA2. Elle est enfant unique.',
     'Sa grand-mère maternelle : test génétique, BRCA1+.',
     'Son arrière-grand-mère maternelle (mère de sa grand-mère maternelle) : test génétique, BRCA1+.']);
   same(e[0].match(/ Genetic test.*$/)[0], ' Genetic test: negative for BRCA1.');
   same(e[1], 'She is one of four children: a sister born in 1988 (38 years old, negative for BRCA1), a brother (BRCA1+), another brother.');
-  same(e.filter(x => /^Her mother/.test(x)), 'Her mother was born in 1958 (68 years old). She has no history of cancer. Genetic test: BRCA1+, negative for BRCA2. She is an only child.');
+  same(e.filter(x => /^Her mother/.test(x)), 'Her mother was born in 1958 (68 years old). Genetic test: BRCA1+, negative for BRCA2. She is an only child.');
 });
 test('the year of a diagnosis written in the letter, when it agrees with the age; else year of birth + age', () => {
   const at = more => lines(fr, family({ 1: Object.assign({ yob: '1981', age: '45', cancer_sein_diagnosis_age: '44' }, more) }))[0].match(/diagnostiqué.*$/)[0];
@@ -148,7 +166,7 @@ test('the year of a diagnosis written in the letter, when it agrees with the age
 
 test('an only child: only when it is said (the box of the sheet), also for a grandparent', () => {
   const f = [P(1, 'F', 2, 3, { proband: true }), P(2, 'M', 4, 5), P(3, 'F', 6, 7), P(4, 'M', 8, 9, ONLY), P(5, 'F'), P(6, 'M'), P(7, 'F'), P(8, 'M'), P(9, 'F')];
-  same(lines(fr, f).slice(1), ["Elle n'a pas d'enfant.", '', 'Son père ne présente pas de pathologie cancéreuse.', 'Sa mère ne présente pas de pathologie cancéreuse.', 'Son grand-père paternel est enfant unique.']);
+  same(lines(fr, f).slice(1), ["Elle n'a pas d'enfant.", '', 'Son père : antécédents non renseignés.', 'Sa mère : antécédents non renseignés.', 'Son grand-père paternel est enfant unique.']);
 });
 test('a child: neither "Madame" nor "n\'a pas d\'enfant"; under two, the age in months; an age of 0', () => {
   const born = new Date(); born.setMonth(born.getMonth() - 8, 1);
@@ -162,7 +180,7 @@ test('a child: neither "Madame" nor "n\'a pas d\'enfant"; under two, the age in 
 test('twins of the person; ongoing pregnancies; a person of unknown sex is not a pregnancy', () => {
   let s = lines(fr, family({ 1: { mztwin: '1' }, 2: { dztwin: '1' } }, P(20, 'F', 2, 3, { mztwin: '1' }), P(21, 'M', 2, 3), P(22, 'M'), P(23, 'U', 22, 1, { ongoing: true, comment: '12 SA' }), P(24, 'U', 2, 3, { ongoing: false }), P(25, 'F', 4, 5, { dztwin: '1' })));
   same(s.slice(1, 3), ["Elle est issue d'une fratrie de quatre enfants : une sœur jumelle monozygote, un frère ou une sœur, un frère.", "Elle n'a pas d'enfant. Grossesse en cours (12 SA)."]);
-  same(s[4], "Son père ne présente pas de pathologie cancéreuse. Il est issu d'une fratrie de deux enfants : une sœur jumelle dizygote.");
+  same(s[4], "Son père : antécédents non renseignés. Il est issu d'une fratrie de deux enfants : une sœur jumelle dizygote.");
   s = lines(fr, family({}, P(20, 'F', 2, 3, { age: '30' }), P(21, 'M'), P(22, 'F', 21, 20, { age: '4' }), P(23, 'U', 21, 20, { ongoing: true }), P(24, 'U', 2, 3, { ongoing: true })));
   same(s[1], "Elle est issue d'une fratrie de deux enfants : une sœur (30 ans, une fille (4 ans), grossesse en cours). Ses parents : grossesse en cours.");
 });

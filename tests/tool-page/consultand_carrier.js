@@ -373,7 +373,7 @@ const row = (page, name) => page.evaluate(n => { tableTreeSync.toTable(); return
     await page.evaluate(() => { const r = JSON.parse(JSON.stringify(hot.getSourceData())); r[0].Option = 'Adopté'; r[2].Sex = 'M'; r[2].Name = 'Père 2'; r[2].Disease1 = 'cancer_prostate'; r[2].Age1 = '60'; hot.loadData(r); tableTreeSync.toTree(); });
     await page.waitForTimeout(800);
     const story = await page.textContent('#story');
-    assert.ok(/Un de ses pères ne présente pas/.test(story) && /Son autre père a présenté un cancer de la prostate à 60 ans/.test(story) && !/Sa mère/.test(story), story);
+    assert.ok(/Un de ses pères : antécédents non renseignés/.test(story) && /Son autre père a présenté un cancer de la prostate à 60 ans/.test(story) && !/Sa mère/.test(story), story);
     assert.deepStrictEqual(errors, []);
     await ctx.close();
   });

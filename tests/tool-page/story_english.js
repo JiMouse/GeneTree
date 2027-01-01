@@ -35,7 +35,7 @@ test('without a name: "The patient"; a year old; no disease; a comment', () => {
 });
 test('nothing known of the parents, no brother or sister, no child', () => {
   const s = lines([P(1, 'F', 2, 3, { proband: true, ...ONLY }), ...parents]);
-  same(s.slice(1).join('|'), 'She is an only child.|She has no children.||Her father has no history of cancer.|Her mother has no history of cancer.');
+  same(s.slice(1).join('|'), 'She is an only child.|She has no children.||Her father: medical history not documented.|Her mother: medical history not documented.');
 });
 test('the parents: born, aged, deceased, with their name; the same disease twice', () => {
   const s = lines([P(1, 'F', 2, 3, { proband: true, ...ONLY }), P(2, 'M', 0, 0, { yob: '1956', age: '70', prostate_cancer_diagnosis_age: '66' }),
@@ -43,7 +43,7 @@ test('the parents: born, aged, deceased, with their name; the same disease twice
   same(s[4], 'Her father was born in 1956 (70 years old). He has a history of prostate cancer diagnosed at the age of 66.');
   same(s[5], 'Her mother, Ms Anne MARTIN, born in 1950, died at the age of 70. She had a history of two breast cancers diagnosed at the ages of 51 and 62.');
   const t = lines([P(1, 'M', 2, 3, { proband: true, ...ONLY }), P(2, 'M', 0, 0, { age: '70' }), P(3, 'F', 0, 0, { ...dead })]);
-  same(t[4] + '|' + t[5], 'His father is 70 years old. He has no history of cancer.|His mother died. She had no history of cancer.');
+  same(t[4] + '|' + t[5], 'His father is 70 years old. His medical history is not documented.|His mother died. Her medical history is not documented.');
 });
 test('the brothers and sisters: those with nothing to tell are counted after the others; the children of a sister', () => {
   same(lines([P(1, 'F', 2, 3, { proband: true, ...ONLY }), ...parents, P(4, 'M', 2, 3), P(5, 'F', 2, 3, { age: '50', breast_cancer_diagnosis_age: '40' }),
@@ -73,7 +73,7 @@ test('a deceased index case: in the past', () => {
 });
 test('an only child: only when it is said', () => {
   const s = lines([P(1, 'F', 2, 3, { proband: true, yob: '1980', age: '46' }), ...parents]);
-  same(s.slice(1).join('|'), 'She has no children.||Her father has no history of cancer.|Her mother has no history of cancer.');
+  same(s.slice(1).join('|'), 'She has no children.||Her father: medical history not documented.|Her mother: medical history not documented.');
 });
 test('a child: neither "Ms" nor "no children"; under two, the age in months; an age of 0', () => {
   const born = new Date(); born.setMonth(born.getMonth() - 8, 1);

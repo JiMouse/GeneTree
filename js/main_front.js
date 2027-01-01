@@ -1014,6 +1014,8 @@ $(document).ready(function() {
         let obj = gtHistory.current(opts);
         // a question left without an answer is written in the comment: the doctor's page would say "pas de pathologie
         // cancéreuse", "n'a pas d'enfant" (storyCancerUnsure, storyChildrenUnsure, js/main.js). Not on the patient's drawing.
+        // the patient's own words: in the comment, and told apart from the letter (storyComment, js/main.js)
+        if (obj[0] && String(obj[0].comment || '').trim()) obj[0].patient_note = String(obj[0].comment).trim();
         obj.forEach(function (p) {
             ['cancer', 'children'].forEach(function (k) {
                 if (p[k + '_unanswered']) p.comment = [p.comment, lang['ui_unanswered_' + k]].filter(Boolean).join(', ');
