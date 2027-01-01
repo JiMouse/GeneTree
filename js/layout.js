@@ -150,6 +150,7 @@
 		function lineal(c) { return !!(ancestorsOf(c.f)[c.m] || ancestorsOf(c.m)[c.f]); }
 		var gen = generations(true) || generations(false) || generations(false, true);
 		if (!gen) return null;
+		if (o.check) return true;
 		function generations(siblings, apart) {
 			var gen = {}, n = ids.length, it, changed;
 			ids.forEach(function (id) { gen[id] = 0; });
@@ -658,5 +659,8 @@
 	}
 	function avg(a) { return a.reduce(function (s, v) { return s + v; }, 0) / a.length; }
 
-	return {compute: compute, isotonic: isotonic, clear: function () { cache = {}; }};
+	// can the family be drawn: a generation found for each one (not, for instance, someone who is a partner of the partner of a parent)
+	function drawable(dataset) { return !!computeOne(dataset, {check: true}); }
+
+	return {compute: compute, drawable: drawable, isotonic: isotonic, clear: function () { cache = {}; }};
 }));

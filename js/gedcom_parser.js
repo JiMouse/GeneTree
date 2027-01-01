@@ -53,10 +53,17 @@
     const year = function (v) { return (String(v || '').match(/\b\d{4}\b/) || [''])[0]; };
 
     // get parents
-    let objParents = {};
+    let objParents = {}, unknown = [], role = {};
     for(const row of JSONdata) {
       if(!row.hasOwnProperty("FAM")) continue;
-      objParents[row.FAM] = {FathID: ids[row.HUSB] || "0", MothID: ids[row.WIFE] || "0"};
+      let couple = objParents[row.FAM] = {FathID: ids[row.HUSB] || "0", MothID: ids[row.WIFE] || "0"};
+      if (couple.FathID !== "0") role[couple.FathID] = 'M';
+      if (couple.MothID !== "0") role[couple.MothID] = 'F';
+      // one parent only, often so in genealogy: the other one added, unknown (GeneTree draws both parents or none)
+      if ((couple.FathID === "0") === (couple.MothID === "0") || !people.some(function (r) { return r.FAMC === row.FAM; })) continue;
+      let other = {Name: '', IndivID: String(next++), Sex: couple.FathID === "0" ? 'M' : 'F', FathID: "0", MothID: "0", Affected: "1", Deceased: "0"};
+      couple[other.Sex === 'M' ? 'FathID' : 'MothID'] = other.IndivID;
+      unknown.push(other);
     }
 
     //get individuals
@@ -65,7 +72,7 @@
       // "Jean /DUPONT/": two slashes mark the surname ("Oncle/tante" is left as it is)
       ind["Name"] = String(row.NAME || '').replace(/\/([^\/]*)\//, ' $1 ').replace(/\s+/g, ' ').trim();
       ind["IndivID"] = ids[row.INDI]
-      ind["Sex"] = /^[MF]$/.test(row.SEX) ? row.SEX : 'U'
+      ind["Sex"] = /^[MF]$/.test(row.SEX) ? row.SEX : role[ind["IndivID"]] || 'U'      // not given: that of a husband, of a wife
       if (born) ind["Yob"] = born;
       ind["FathID"] = parents.FathID
       ind["MothID"] = parents.MothID
@@ -75,6 +82,7 @@
       if (ind["Deceased"] === "1" && born && died && +died >= +born) ind["Age"] = String(died - born);
       obj.push(ind)
     }
+    obj = obj.concat(unknown);
     // A GEDCOM file names no index case: take person 1 (GeneTree's index), else the first one,
     // and put it first like in GeneTree's own files. Without it the clinical history failed.
     if (obj.length) {

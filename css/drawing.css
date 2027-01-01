@@ -47,7 +47,7 @@ textarea.nm-comment { height: auto; min-height: 30px; resize: vertical; field-si
 .nm-choices { display: flex; flex-wrap: wrap; gap: 4px; width: 100%; }
 .nm-with { align-items: center; margin-bottom: 4px; }
 .nm-with-label { flex: 0 0 100%; font-size: 11px; color: var(--text-label); }
-.nm-samesex-hint, .nm-group-hint { margin: 2px 0 6px; font-size: 11px; color: var(--text-label); }
+.nm-samesex-hint, .nm-group-hint, .nm-sex-hint { margin: 2px 0 6px; font-size: 11px; color: var(--text-label); }
 .nm-with .nm-choice { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .nm-choice { flex: 1 1 40%; justify-content: center; background: var(--bg-surface); border-color: var(--line-field); }
 .nm-choice.nm-on { background: var(--bg-amber); border-color: var(--line-amber); color: var(--text-amber); }

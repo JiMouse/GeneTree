@@ -177,6 +177,41 @@ const url = process.argv[2] || 'http://localhost:8000/GeneTree/tool.html';
     await load(page, text);
     assert.strictEqual(await order(), wanted);
   });
+  const P = (IndivID, Name, FathID, MothID, Sex, more) => ({ FamID: '1', Name, IndivID, FathID, MothID, Sex, Affected: '1', Deceased: '0', Age: '', Yob: '', Option: '', ...more });
+  const six = (change) => { const f = [P('1', 'Claire', '2', '3', 'F', { proband: true }), P('2', 'Paul', '4', '5', 'M'), P('3', 'Anne', '0', '0', 'F'), P('4', 'Jean', '0', '0', 'M'), P('5', 'Rose', '0', '0', 'F'), P('6', 'Dominique', '2', '3', 'U'), P('7', 'Lise', '0', '0', 'F'), P('8', 'Hugo', '2', '7', 'M')]; if (change) change(f); return f; };
+  const drawn = (page) => page.evaluate(() => [...document.querySelectorAll('#pedigree .diagram > g')].filter(g => g.__data__ && g.__data__.data && !g.__data__.data.hidden).length);
+  const buttons = (page) => page.evaluate(() => [...document.querySelectorAll('#node_menu button')].filter(b => b.offsetParent).map(b => b.innerText.trim()));
+  await test('16. a table that cannot be drawn: the reason in plain words (one parent only, an Id. twice or missing, a father who is not a man)', 'fr', async page => {
+    const said = async (change) => { await page.evaluate(f => { hot.loadData(f); tableTreeSync.toTree(); }, six(change)); await page.waitForTimeout(300); return page.evaluate(() => [...document.querySelectorAll('[role=alert], .alert, .nm-warn')].filter(e => e.offsetParent).map(e => e.innerText).join(' ')); };
+    assert.strictEqual(await said(), '');
+    for (const [change, what] of [[f => { f[2].MothID = '5'; }, /un parent \(père\) de Anne/], [f => { f[5].IndivID = '4'; }, /Jean et Dominique ont le même Id\. \(4\)/], [f => { f[1].Sex = 'U'; }, /Le père de Claire doit être un homme/]]) {
+      const text = await said(change);
+      assert.ok(what.test(text) && !/undefined|IndivID/.test(text), text);
+      assert.ok(await drawn(page) >= 8, 'the drawing is kept');
+    }
+  });
+  await test('17. someone whose sex is not known: no partner nor child offered, and why; once it is given, they are', 'fr', async page => {
+    await load(page, six()); await open(page, '6');
+    let b = await buttons(page);
+    assert.ok(b.includes('Frère') && !b.some(x => /^(Fils|Fille|Conjoint|Ajouter une grossesse|Lier)/.test(x)), b.join());
+    assert.ok(/Indiquez le sexe/.test(await page.innerText('#node_menu .nm-sex-hint')));
+    await page.evaluate(() => $('#id_sex input[value=F]').prop('checked', true).trigger('change')); await page.waitForTimeout(500);
+    const n = await drawn(page);
+    await menu(page, '6', 'Conjoint et un enfant');
+    assert.strictEqual(await drawn(page), n + 2);
+  });
+  await test('18. linked to the partner of a parent, which cannot be drawn: said, nothing changed', 'fr', async page => {
+    await load(page, six(f => { f[7].Name = 'Hugo'; }));
+    const n = await drawn(page), before = await people(page);
+    await menu(page, '1', 'Lier à un conjoint existant'); await open(page, '4');
+    assert.ok(/ni ascendant/.test(await page.innerText('#node_menu_banner')));
+    await page.keyboard.press('Escape');
+    await load(page, six(f => { f[6].Sex = 'F'; f[0].Sex = 'M'; }));
+    await menu(page, '1', 'Lier à un conjoint existant'); await open(page, '7');
+    assert.ok(/ne peut pas être dessiné/.test(await page.innerText('#node_menu_banner')));
+    assert.deepStrictEqual([await drawn(page), await people(page)], [n, before]);
+    await page.keyboard.press('Escape');
+  });
   await test("the patient's questionnaire of general genetics: opened in the mode HPO, the user's own mode kept for the next time", 'fr', async page => {
     const mode = () => page.evaluate(() => (document.getElementById('myCheckHPO').checked ? 'hpo' : 'onco') + ' ' + localStorage.getItem('genetree_diseases'));
     const P = (name, sex, more) => Object.assign({ famid: '1', name, display_name: 'P' + name, sex, level: 1, top_level: true }, more);

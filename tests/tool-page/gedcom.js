@@ -80,6 +80,16 @@ function wrongPointers(ged) {
     await page.waitForTimeout(700);
     await roundTrip(f.replace('#demo', 'exemple-').replace(/^.*[\\/]|\.json$/g, ''));
   }
+  // a file of genealogy with one parent only, whose sex is not given: the other one added, unknown, and the family drawn
+  try {
+    alerts.length = 0; errors.length = 0;
+    const one = ['0 HEAD', '1 CHAR UTF-8', '0 @I1@ INDI', '1 NAME Marie /DUPONT/', '1 SEX F', '1 FAMC @F1@', '0 @I2@ INDI', '1 NAME Anne /MARTIN/', '1 FAMS @F1@', '0 @F1@ FAM', '1 WIFE @I2@', '1 CHIL @I1@', '0 TRLR', ''].join('\r\n');
+    await page.setInputFiles('#submitLoad', { name: 'one.ged', mimeType: 'text/plain', buffer: Buffer.from(one) });
+    await page.waitForTimeout(700);
+    const got = await page.evaluate(() => [hot.getSourceData().map(r => [r.Name, r.IndivID, r.FathID, r.MothID, r.Sex].join('|')), gtHistory.current(opts).map(p => p.name).sort().join()]);
+    if (JSON.stringify(got) !== JSON.stringify([['Marie DUPONT|1|3|2|F', 'Anne MARTIN|2|0|0|F', '|3|0|0|M'], '1,2,3']) || errors.length) throw new Error(JSON.stringify([got, alerts, errors]));
+    pass++; console.log('ok   one parent only');
+  } catch (e) { fail++; console.log('FAIL one parent only: ' + e.message); }
   await browser.close();
   fs.rmSync(tmp, { recursive: true, force: true });
   console.log('\n' + pass + ' passed, ' + fail + ' failed');

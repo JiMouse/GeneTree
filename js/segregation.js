@@ -66,8 +66,8 @@
 	// said by the name alone
 	var NAMED = [[/retinoblastom/, 'Eye'], [/osteosarcom/, 'Osteo'], [/mesotheliom/, 'Meso'], [/(kaposi|(lipo|leiomyo|rhabdomyo|angio|fibro)sarcom|sarcom\w* des tissus mous|soft tissue sarcom)/, 'STS'], [/sarcom/, 'Sarcoma'],
 		[/(melanom\w* (uveal|choroid|de la choroide|de l uvee)|(uveal|choroidal) melanom)/, 'UM'], [/melanom/, 'CM'], [/(basocellulaire|spinocellulaire|basal cell)/, 'NM.skin'],
-		[/(non hodgkin|lnh\b)/, 'NH.lym'], [/hodgkin/, 'Hodgkin'], [/lymphom/, 'Lymph'], [/myelom/, 'Myeloma'], [/(leucemie lympho|lymphoid leuk|lymphocytic leuk|lymphoblastic leuk|\bllc\b|\blal\b)/, 'L.leuk'],
-		[/(leucemie (aigue )?myelo|myeloid leuk|\blam\b|\blmc\b)/, 'M.leuk'], [/(leucemi|leuk(a?e)mi)/, 'Leuk'], [/(glioblastom|gliom|astrocytom|medulloblastom|oligodendrogliom)/, 'Brain'], [/cholangiocarcinom/, 'Biliary'],
+		[/(non hodgkin|lnh\b)/, 'NH.lym'], [/hodgkin/, 'Hodgkin'], [/lymphom/, 'Lymph'], [/myelom/, 'Myeloma'], [/(leucemie (aigue )?lympho|lymphoid leuk|lymphocytic leuk|lymphoblastic leuk|\bllc\b|\blal\b)/, 'L.leuk'],
+		[/(leucemie (aigue )?myelo|myeloid leuk|\blam\b|\blmc\b)/, 'M.leuk'], [/(leucemi|leuk(a?e)mi)/, 'Leuk'], [/(glioblastom|(^|[^n])gliom|astrocytom|medulloblastom|ependymom)/, 'Brain'], [/cholangiocarcinom/, 'Biliary'],
 		[/seminom/, 'Testis'], [/thymom/, 'Thymus'], [/(corticosurrenalom|adrenocortical)/, 'Adrenal'], [/hepatocarcinom/, 'Liver']];
 	// said by the organ, beside a word of cancer. In this order: "surrénale" holds "rénal", "col de l'utérus" holds "utérus"
 	var ORGANS = [[/thyr.*medull|medull.*thyr/, 'MTC'], [/thyro/, 'Thyroid'], [/\b(seins?|mamm\w+|breast)\b/, 'BrCa'], [/(ovai|ovar|tubaire|trompe|fallop)/, 'OvCa'], [/prostat/, 'ProCa'], [/pancrea/, 'PanCa'],
@@ -78,15 +78,17 @@
 		[/larynx/, 'Larynx'], [/(nasopharyn|cavum)/, 'Nasoph'], [/oropharyn/, 'Oroph'], [/hypopharyn/, 'Hypoph'], [/pharyn/, 'Pharynx'], [/(langue|tongue)/, 'Tongue'], [/(bouche|cavite buccale|oral cavity|mouth)/, 'Oral'],
 		[/(amygdal|tonsil)/, 'Tonsil'], [/(salivaire|salivary|parotid)/, 'Saliv'], [/(\borl\b|head( and neck)?\b)/, 'BCP'], [/(cerveau|cerebral|brain)/, 'Brain'], [/(peau|cutane|skin)/, 'NM.skin'], [/thymus/, 'Thymus']];
 	var CANCER = /(cancer|carcinom|\badk\b|\bk\b|\bccr\b|\bca\b|neoplas|tumeurs? malign|malignant tumou?r|sarcom|blastom|malign|phyllode malin)/;
-	var NOT_ONE = /(benin|benign|sarcoidos|adenome|adenoma|polyp|antecedents? de|pas de|risque|risk)/;
+	var NOT_ONE = /(benin|benign|sarcoidos|pas de|risque|risk)/, GROWTH = /(adenome|adenoma|polyp)/;		// "cancer du côlon sur polype" is one
+	// a tumour that may be one, or not: shown to be specified, never read as "unaffected"
+	var PERHAPS = /(tumeur|tumou?r|paragangliom|pheochromocytom|carcinoid|\bgist\b|in situ|\bccis\b|\bdcis\b|ampullom|myelodysplas|\bpaget\b|\bbowen\b)/;
 	var SECOND = /(metasta|secondaire|recidiv|relapse|recurren)/;
 
 	function code(disease) {
 		var t = flat(String(disease).replace(/_diagnosis_age$/, '')).replace(/\(\?\)\s*$/, '').replace(/ ?\d+$/, '').replace(/(sein|cancer)2$/, '$1').trim(), i;
 		if (!t || NOT_ONE.test(t)) return null;
-		if (SECOND.test(t)) return 'other';
+		if (SECOND.test(t) || (/antecedents? de/.test(t) && CANCER.test(t))) return 'other';
 		for (i = 0; i < NAMED.length; i++) if (NAMED[i][0].test(t)) return NAMED[i][1];
-		if (!CANCER.test(t)) return null;
+		if (!CANCER.test(t)) return !GROWTH.test(t) && PERHAPS.test(t) ? 'other' : null;
 		for (i = 0; i < ORGANS.length; i++) if (ORGANS[i][0].test(t)) return ORGANS[i][1];
 		return 'other';
 	}
@@ -94,7 +96,7 @@
 	// ---------- what is known of a person ----------
 	function events(p) {
 		return Object.keys(p).filter(function (k) { return /_diagnosis_age$/.test(k) && k !== 'approx_diagnosis_age'; }).map(function (k) {
-			var key = k.replace(/_diagnosis_age$/, ''), ages = String(p[k] === undefined || p[k] === null ? '' : p[k]).split(',').map(whole).filter(function (a) { return a; });
+			var key = k.replace(/_diagnosis_age$/, ''), ages = String(p[k] === undefined || p[k] === null ? '' : p[k]).split(',').map(whole).filter(function (a) { return a !== null; });
 			return {key: key, code: code(key), age: ages.length ? Math.min.apply(null, ages) : null, unsure: /\(\?\)\s*$/.test(key)};
 		});
 	}
@@ -109,10 +111,10 @@
 	function choices(p, target, kept) {
 		var all = events(p), now = whole(p.age), list = [], check = [], pick;
 		var mine = all.filter(function (e) { return target === 'cool' ? e.code && e.code !== 'other' : kept[phenotype(e)]; });
-		var sure = mine.filter(function (e) { return !e.unsure; }).sort(function (a, b) { return (a.age || 999) - (b.age || 999); });
+		var sure = mine.filter(function (e) { return !e.unsure; }).sort(function (a, b) { return (a.age === null ? 999 : a.age) - (b.age === null ? 999 : b.age); });
 		mine.forEach(function (e) {
 			var v = phenotype(e);
-			if (!list.some(function (x) { return x.value === v && x.age === e.age; })) list.push({value: v, age: e.age, label: nameOf(e.key) + (target === 'cool' ? ' (' + v + ')' : '') + (e.age ? ', ' + e.age : '')});
+			if (!list.some(function (x) { return x.value === v && x.age === e.age; })) list.push({value: v, age: e.age, label: nameOf(e.key) + (target === 'cool' ? ' (' + v + ')' : '') + (e.age !== null ? ', ' + e.age : '')});
 		});
 		list.push({value: 'unaff', age: now, label: T('unaff')}, {value: 'unknown', age: now, label: T('unknown')});
 		var at = function (v, age) { for (var i = 0; i < list.length; i++) if (list[i].value === v && (age === undefined || list[i].age === age)) return i; return list.length - 1; };
@@ -121,8 +123,8 @@
 		if (doubt.length) check.push(T('c_unsure', {d: doubt.map(function (e) { return nameOf(e.key); }).join(', ')}));
 		if (sure.length) {
 			pick = at(phenotype(sure[0]), sure[0].age);
-			if (!sure[0].age) check.push(T('c_age'));
-			else if (sure.some(function (e) { return !e.age; })) check.push(T('c_first'));
+			if (sure[0].age === null) check.push(T('c_age'));
+			else if (sure.some(function (e) { return e.age === null; })) check.push(T('c_first'));
 			if (sure[0].code === 'BCP') check.push(T('c_orl'));
 		} else if (vague.length || doubt.length || now === null) pick = at('unknown');
 		else {
@@ -137,16 +139,18 @@
 	// rows: [{no, father, mother (0: none), sex, value, age (null: not known), geno ('het', 'hom', 'neg', ''), first, yob, twin}]
 	function write(target, rows) {
 		var twins = rows.some(function (r) { return r.twin; }), out;
+		// before the first birthday: 1, as 0 is an age not known for COOL, and is not read by shinyseg
+		var age = function (r, none) { return r.age === null || r.age === undefined ? none : Math.max(1, r.age); };
 		if (target === 'cool') {
 			out = [['PedID', 'IndID', 'Father', 'Mother', 'Sex', 'Aff', 'Age', 'Geno', 'FPTP', 'YOB'].concat(twins ? ['Twin'] : [])];
 			rows.forEach(function (r) {
-				out.push(['ped1', r.no, r.father, r.mother, r.sex, {unaff: 'Unaff', unknown: 'UnknAff'}[r.value] || r.value, r.age || 0, r.geno || 0, r.first ? 1 : 0, r.yob || '.'].concat(twins ? [r.twin || 0] : []));
+				out.push(['ped1', r.no, r.father, r.mother, r.sex, {unaff: 'Unaff', unknown: 'UnknAff'}[r.value] || r.value, age(r, 0), r.geno || 0, r.first ? 1 : 0, r.yob || '.'].concat(twins ? [r.twin || 0] : []));
 			});
 		} else {
 			// (shinyseg reads the ages from 1 to 100; "." is a value that is missing)
 			out = [['id', 'fid', 'mid', 'sex', 'phenotype', 'carrier', 'proband', 'age']];
 			rows.forEach(function (r) {
-				out.push([r.no, r.father, r.mother, r.sex === 'M' ? 1 : 2, {unaff: 'nonaff', unknown: '.'}[r.value] || r.value, r.geno || '.', r.first ? 1 : 0, r.age ? Math.min(r.age, 100) : '.']);
+				out.push([r.no, r.father, r.mother, r.sex === 'M' ? 1 : 2, {unaff: 'nonaff', unknown: '.'}[r.value] || r.value, r.geno || '.', r.first ? 1 : 0, r.age === null || r.age === undefined ? '.' : Math.min(age(r), 100)]);
 			});
 		}
 		return out.map(function (r) { return r.join('\t'); }).join('\n') + '\n';
