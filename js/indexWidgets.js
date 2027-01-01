@@ -420,8 +420,8 @@ $(document).ready(function(){
 			for (let j = 0; j < Canriskfield.length; j++) {  
 				addKeyToObject(obj, index, Canriskfield[j])
 			};
-			//a height or a weight typed over an older one: measured today, not on the day of the last visit (js/measures.js)
-			if(before.measured_on && gtMeasures.changes(before, me).changed.length) me.measured_on = gtMeasures.dayAfter(before, me);
+			//a height or a weight typed over the one of an earlier day: a new visit, of today, the earlier one kept (js/measures.js)
+			if(before.measured_on && before.measured_on !== gtMeasures.today() && gtMeasures.changes(before, me).changed.length) gtMeasures.renew(me, before);
 		}
 
 		//the table as it is now, with what changed here

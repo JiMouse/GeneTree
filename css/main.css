@@ -740,6 +740,34 @@ body.gt-view-draw .gt-pop [data-gt-section="story"] { display: block !important;
 #neurodev .nd-wrong { font-size: 12px; font-style: normal; color: var(--text-red-strong); }
 #neurodev .nd-wrong:empty { display: none; }
 
+/* the measurements of a person and the growth curve (js/growth.js) */
+.gt-growth { display: flex; flex-wrap: wrap; gap: 18px; text-align: left; font-size: 13px; color: var(--text-body); }
+.gt-growth-list { flex: 1 1 400px; min-width: 0; }
+.gt-growth-chart { flex: 1 1 380px; min-width: 0; }
+.gt-growth table { width: 100%; border-collapse: collapse; }
+.gt-growth th { font-size: 11px; font-weight: 600; color: var(--text-label); padding: 2px 3px; text-align: left; }
+.gt-growth td { padding: 2px 3px; vertical-align: top; }
+.gt-growth td .form-control { width: 100%; min-width: 62px; }
+.gt-growth td .form-control[type=date] { min-width: 128px; }
+.gt-growth .gr-sd { display: block; min-height: 15px; font-size: 11px; font-weight: 600; color: var(--text-label); white-space: nowrap; }
+.gt-growth .gr-sd.gr-out { color: var(--text-red-strong); }
+.gt-growth .gr-sd.gr-age { white-space: normal; max-width: 170px; }
+.gt-growth .gr-note a { text-decoration: underline; }
+@media (max-width: 500px) {
+  .gt-growth td, .gt-growth th { padding-left: 1px; padding-right: 1px; }
+  .gt-growth td .form-control { min-width: 52px; padding: 4px 5px; }
+  .gt-growth td .form-control[type=date] { min-width: 118px; }
+}
+.gt-growth .gr-birth td { padding-top: 4px; padding-bottom: 8px; }
+.gt-growth .gr-bad { border-color: var(--text-red-strong) !important; }
+.gt-growth .gr-error { margin: 6px 0; color: var(--text-red-strong); }
+.gt-growth .gr-error:empty { display: none; }
+.gt-growth .gr-note { margin: 6px 0 0; font-size: 12px; color: var(--text-muted); }
+.gt-growth .gr-kinds { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 6px; }
+.gt-growth .gr-kinds button[aria-pressed=true] { background: var(--bg-blue); border-color: var(--line-chosen); color: var(--text-blue); font-weight: 600; }
+.gt-growth .gr-kinds .gr-range { margin-left: auto; }
+.gt-growth svg { display: block; width: 100%; height: auto; }
+
 /* checks of the family drawn (js/checks.js): the button above the drawing and its list */
 #pedigree_history .gt-checks-btn { margin-left: 10px; padding: 1px 8px; border: 1px solid var(--line-amber); border-radius: 999px;
   background: var(--bg-amber-soft); color: var(--text-amber); font-size: 12px; font-weight: 600; vertical-align: middle; cursor: pointer; }

@@ -584,7 +584,9 @@
 		});
 		h += "</div><label class='nm-field' id='id_measured_row'><span>" + esc(lang.ed_measured_on) + "</span>" +
 		     "<input class='nm-input' type='date' id='id_measured_on' value='" + esc(p.measured_on) + "'></label>" +
-		     "<div class='nm-ds-note' id='id_measured_note' role='status'></div><div class='nm-ds-note' id='id_ds_note'></div>";
+		     "<div class='nm-ds-note' id='id_measured_note' role='status'></div><div class='nm-ds-note' id='id_ds_note'></div>" +
+		     (window.gtGrowth ? "<button type='button' class='nm-btn' id='id_growth'><i class='fa fa-line-chart' aria-hidden='true'></i> " + esc(lang.ed_growth) +
+		      (gtMeasures.visits(p).length > 1 ? " (" + gtMeasures.visits(p).length + ")" : "") + "</button>" : "");
 		$.merge(exclude, ['hgt', 'wgt', 'hc', 'bmi', 'measured_on']);
 
 		// genetic tests: any gene, its test (S: the whole gene searched, T: only a known variant looked for, as in the CanRisk file) and its result (P, N).
@@ -701,7 +703,7 @@
 		function showSD() {
 			var r = gtNodes.measureSD({sex: $('#id_sex input:checked').val(), hgt: $('#id_hgt').val(), wgt: $('#id_wgt').val(), hc: $('#id_hc').val(),
 				dbirth: $('#id_dbirth').val(), yob: $('#id_yob').val(), age: $('#id_age').val(), status: $('#id_status input:checked').val(),
-				measured_on: $('#id_measured_on').val()});
+				measured_on: $('#id_measured_on').val(), birth: p.birth});
 			$('#id_measures .nm-ds').each(function () {
 				var v = r.sd[$(this).attr('data-for')];
 				$(this).text(v === null || v === undefined ? '' : (r.approx ? '≈ ' : '') + sdText(v)).toggleClass('nm-ds-out', Math.abs(v) >= 2);
@@ -709,30 +711,79 @@
 			var any = $('#id_measures input').filter(function () { return this.value !== ''; }).length > 0;
 			$('#id_measured_row').toggle(any);
 			$('#id_ds_note').text(any ? [r.bmi ? lang.ed_bmi + ' ' + decimal(r.bmi.toFixed(1)) + (r.sd.bmi === null ? '' : ' (' + (r.approx ? '≈ ' : '') + sdText(r.sd.bmi) + ')') : '',
-				r.reason ? lang['ed_ds_' + r.reason] : r.approx ? lang.ed_ds_approx : ''].filter(Boolean).join(' · ') : '');
+				r.reason ? lang['ed_ds_' + r.reason] : r.corrected !== null ? lang.ed_ds_corrected.replace('{n}', gtMeasures.preterm(p).weeks) : '', r.approx && !r.reason ? lang.ed_ds_approx : ''].filter(Boolean).join(' · ') : '');
 		}
 		function decimal(t) { return window.GT_LANG === 'eng' ? t : t.replace('.', ','); }
 		function sdText(v) { return decimal(GTBio.formatSD(v, lang.ed_ds)); }
-		// a measurement typed: made today, unless another day is said; the day is told when it is not the one expected
-		var last = visitOf(p), old = last.was.measured_on && last.was.measured_on !== last.day ? last.was.measured_on : '';
+		// a measurement typed: made today, unless another day is said. Typed over the one of an earlier day: a new visit, the
+		// earlier one kept in the list (js/measures.js, renew); it may be a correction, a button says so
+		var last = visitOf(p), old = last.was.measured_on && last.was.measured_on !== last.day ? last.was.measured_on : '', en = window.GT_LANG === 'eng';
 		function typedMeasures() { return {hgt: $('#id_hgt').val(), wgt: $('#id_wgt').val(), hc: $('#id_hc').val()}; }
-		function setDay(day) { last.byHand = true; $('#id_measured_on').val(day); showSD(); showDay(); readDiagnoses(); personForm.save(opts); }
+		// the measurements changed by `change(person)`, one Undo step, and the record shown again
+		function changeMeasures(change, more) {
+			readDiagnoses();
+			var dataset = ptree.copy_dataset(gtHistory.current(opts)), person = family.get(dataset, p.name);
+			if (!person) return;
+			change(person);
+			visit = Object.assign({name: p.name, day: last.day, now: person.measured_on || '', was: measuresOf(person), byHand: false, split: null}, more);
+			opts.dataset = dataset;
+			ptree.rebuild(opts);
+			// (once the field left has given the focus to the next one)
+			setTimeout(function () { gtNodes.refreshEditor(opts, p.name, true); }, 0);
+		}
+		function newVisit() {
+			var typed = typedMeasures(), was = last.was;
+			changeMeasures(function (person) { Object.assign(person, typed); gtMeasures.renew(person, was); }, {split: was});
+		}
+		// "it was a correction": the earlier visit with what was typed, at its day
+		function correction(byHand) {
+			var was = last.split, typed = typedMeasures(), fixed = {on: was.measured_on};
+			['hgt', 'wgt', 'hc'].forEach(function (k) { fixed[k] = typed[k] || was[k]; });
+			changeMeasures(function (person) {
+				gtMeasures.put(person, gtMeasures.visits(person).filter(function (v) { return v.on !== was.measured_on && v.on !== last.day; }).concat(fixed));
+			}, {byHand: byHand});
+		}
 		function showDay() {
-			var c = gtMeasures.changes(last.was, typedMeasures()), $note = $('#id_measured_note').empty(), en = window.GT_LANG === 'eng';
+			var $note = $('#id_measured_note').empty(), say = function (key, day, button, act) {
+				$note.text(lang[key].replace('{d}', gtMeasures.dayWords(day, !en)) + ' ');
+				$('<button type="button" class="btn btn-link btn-xs"></button>').text(lang[button]).on('click', act).appendTo($note);
+			};
+			if (last.split) return say('ed_measured_new', last.split.measured_on, 'ed_measured_correction', function () { correction(true); });
 			if (!old || last.byHand) return;
-			var was = gtMeasures.dayWords(old, !en), moved = c.changed.length > 0;
-			if (!moved && !c.added.length) return;
-			$note.text(lang[moved ? 'ed_measured_moved' : 'ed_measured_kept'].replace('{d}', was) + ' ' + (moved && c.same.length ? lang.ed_measured_check + ' ' : ''));
-			$('<button type="button" class="btn btn-link btn-xs"></button>').text(moved ? lang.ed_measured_back.replace('{d}', was) : lang.ed_measured_today)
-				.on('click', function () { setDay(moved ? old : last.day); }).appendTo($note);
+			var c = gtMeasures.changes(last.was, typedMeasures());
+			if (!c.changed.length && c.added.length) say('ed_measured_kept', old, 'ed_measured_today', newVisit);
 		}
 		$('#id_measures input').on('input', function () {
-			if (!last.byHand) $('#id_measured_on').val(gtMeasures.dayAfter(last.was, typedMeasures()) || $('#id_measured_on').val());
+			if (!last.byHand && !last.split) $('#id_measured_on').val(gtMeasures.dayAfter(last.was, typedMeasures()) || $('#id_measured_on').val());
 			else if (!$('#id_measured_on').val()) $('#id_measured_on').val(gtNodes.today());
 			showSD(); showDay();
+		}).on('change', function (e) {
+			var typed = typedMeasures();
+			// the last visit emptied: the one before it takes its place
+			if (p.earlier_measures && !typed.hgt && !typed.wgt && !typed.hc) {
+				e.stopImmediatePropagation();
+				changeMeasures(function (person) { Object.assign(person, typed); gtMeasures.put(person, gtMeasures.visits(person)); });
+				return;
+			}
+			// the value of the earlier visit typed again: there was no new one
+			var back = last.split && gtMeasures.changes(last.split, typed);
+			if (back && !back.changed.length && !back.added.length) { e.stopImmediatePropagation(); correction(false); return; }
+			if (!old || last.byHand || last.split || !gtMeasures.changes(last.was, typed).changed.length) return;
+			e.stopImmediatePropagation();		// saved here, not as a change of the earlier visit
+			newVisit();
 		});
 		$('#id_measured_on, #id_dbirth, #id_yob, #id_age').on('input change', showSD);
-		$('#id_measured_on').on('change', function () { last.byHand = true; showDay(); readDiagnoses(); personForm.save(opts); });
+		$('#id_measured_on').on('change', function () {
+			var day = this.value;
+			// with visits of the past, it may no longer be the last one
+			if (p.earlier_measures) {
+				changeMeasures(function (person) { Object.assign(person, typedMeasures(), {measured_on: day}); gtMeasures.put(person, gtMeasures.visits(person)); }, {byHand: true});
+				return;
+			}
+			last.byHand = true; last.now = day; last.split = null;
+			showDay(); readDiagnoses(); personForm.save(opts);
+		});
+		$('#id_growth').on('click', function () { gtGrowth.open(p.name, opts); });
 		showSD(); showDay();
 
 		$('#id_info_tabs button').on('click', function () {
@@ -1203,11 +1254,13 @@
 	gtNodes.measureSD = gtMeasures.sd;		// (js/measures.js)
 
 	// The visit of the person when the record was opened, to tell a new measurement from the last ones (js/measures.js, dayAfter):
-	// {name, day, was: {hgt, wgt, hc, measured_on}, byHand: the day was chosen}
+	// {name, day, now: the day saved, was: {hgt, wgt, hc, measured_on}, byHand: the day was chosen, split: the earlier visit
+	// that a new one has just replaced}. Changed elsewhere (Undo, the table, another window): read again.
 	var visit = null;
+	function measuresOf(p) { return {hgt: p.hgt, wgt: p.wgt, hc: p.hc, measured_on: p.measured_on}; }
 	function visitOf(p) {
-		if (!visit || visit.name !== p.name || visit.day !== gtNodes.today())
-			visit = {name: p.name, day: gtNodes.today(), was: {hgt: p.hgt, wgt: p.wgt, hc: p.hc, measured_on: p.measured_on}, byHand: false};
+		if (!visit || visit.name !== p.name || visit.day !== gtNodes.today() || visit.now !== (p.measured_on || ''))
+			visit = {name: p.name, day: gtNodes.today(), now: p.measured_on || '', was: measuresOf(p), byHand: false, split: null};
 		return visit;
 	}
 

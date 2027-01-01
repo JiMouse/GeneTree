@@ -8,6 +8,8 @@
 //   GTBio.computeSD(table, age, value)       standard deviation score, the reference interpolated linearly; null out of its ages
 //   GTBio.valueAt(reference, z)              the measurement at z SD (GTBio.interpolate gives the reference at an age)
 //   GTBio.calcAge(dob, date)                 {years, months, decimal} from two dates "yyyy-mm-dd"
+//   GTBio.correction(weeks, days)          years to take off the age of a child born before 37 weeks (to 40 weeks), else 0
+//   GTBio.curveAge(age, correction)         the age to compare with the curves: corrected before 2 years; negative before the term
 //   GTBio.calcTMP, calcBMI, calcBSA, calcVelocity, calcSegments, footLengthToShoeSize
 //   GTBio.compute(form)                      every result of the page, from its fields (strings)
 //   GTBio.clinicalText(form, results, lang)  the paragraph of the consultation letter ('fr' | 'en')
@@ -482,6 +484,22 @@
 		return {years: Math.floor(totalMonths / 12), months: totalMonths % 12, decimal: diffMs / (1000 * 60 * 60 * 24 * 365.25)};
 	}
 
+	// The corrected age: a child born before 37 weeks is compared with those born at 40 weeks, until 2 years of age
+	var TERM = 40, PRETERM = 37, CORRECTED_UNTIL = 2;
+	function correction(weeks, days) {
+		var w = parseFloat(weeks), d = parseFloat(days) || 0;
+		if (!(w >= 20 && w < PRETERM && w % 1 === 0) || d < 0 || d > 6) return 0;
+		return ((TERM - w) * 7 - d) / 365.25;
+	}
+	function curveAge(ageYears, corr) { return ageYears === null || ageYears === undefined ? null : ageYears < CORRECTED_UNTIL ? ageYears - (corr || 0) : ageYears; }
+	// whole months of a corrected age, from the dates; null when the age is not corrected or before the term
+	function correctedMonths(dob, date, corr) {
+		var age = calcAge(dob, date);
+		if (!corr || !age || age.decimal >= CORRECTED_UNTIL) return null;
+		var due = new Date(new Date(dob).getTime() + Math.round(corr * 365.25) * 86400000).toISOString().slice(0, 10), c = calcAge(due, date);
+		return c ? c.years * 12 + c.months : null;
+	}
+
 	// overweight and obesity as IOTF defines them, from 2 years: the curves that reach 25 and 30 kg/m² at 18 years. On its
 	// scale they start at about +1.3 and +2.2 SD: the SD score alone would let an overweight pass.  -> 'over' | 'obese' | null
 	function bmiGrade(sex, ageYears, bmi) {
@@ -500,13 +518,15 @@
 		var ageDecimal = age ? age.decimal : null;
 		var h = num(form.height), w = num(form.weight), hc = num(form.hc);
 		var sex = form.sex === 'F' || form.sex === 'M' ? form.sex : null;
-		var sd = function (kind, v) { return sex && ageDecimal != null && v ? computeSD(referenceFor(form, kind)[sex], ageDecimal, v) : null; };
+		var corr = correction(form.termWeeks, form.termDays), curve = curveAge(ageDecimal, corr);
+		var sd = function (kind, v) { return sex && curve != null && curve >= 0 && v ? computeSD(referenceFor(form, kind)[sex], curve, v) : null; };
 		var bmi = calcBMI(w, h);
 		var tmp = calcTMP(num(form.fatherHeight), num(form.motherHeight), sex);
 		var ws = num(form.wingspan);
 		var prevH = num(form.prevHeight);
 		var prevAge = form.prevDate && form.dob ? calcAge(form.dob, form.prevDate) : null;
 		return {
+			curveAge: curve, beforeTerm: curve != null && curve < 0, correctedMonths: correctedMonths(form.dob, form.dateConsult, corr),
 			ageDecimal: ageDecimal, ageYears: age ? age.years : null, ageMonths: age ? age.months : null,
 			heightSD: sd('height', h), weightSD: sd('weight', w), hcSD: sd('hc', hc), bmiSD: sd('bmi', bmi),
 			bmiGrade: bmiGrade(sex, ageDecimal, bmi),
@@ -517,7 +537,7 @@
 			shoeSize: footLengthToShoeSize(num(form.footLength)),
 			velocity: calcVelocity(prevH, h, form.prevDate, form.dateConsult), velocitySD: null,
 			boneAgeDelta: form.boneAgeGP && ageDecimal ? (parseFloat(form.boneAgeGP) - ageDecimal).toFixed(1) : null,
-			prevAge: prevAge ? prevAge.decimal : null, prevH: prevH
+			prevAge: prevAge ? curveAge(prevAge.decimal, corr) : null, prevH: prevH
 		};
 	}
 
@@ -536,6 +556,11 @@
 		var m = months || !years ? months + (isFr ? ' mois' : (months === 1 ? ' month' : ' months')) : '';
 		return y && m ? y + ' ' + m : y || m;
 	}
+	// " (âge corrigé 4 mois)"
+	function correctedWords(months, isFr) {
+		if (months === null || months === undefined) return '';
+		return (isFr ? ' (âge corrigé ' : ' (corrected age ') + (months ? ageWords(Math.floor(months / 12), months % 12, isFr) : isFr ? "moins d'un mois" : 'less than a month') + ')';
+	}
 	function clinicalText(form, results, lang) {
 		var isFr = lang === 'fr', lines = [];
 		var french = function (t) { return isFr ? t.replace(/(\d)\.(\d)/g, '$1,$2') : t; };
@@ -552,7 +577,7 @@
 		if (form.height) size.push((isFr ? 'la taille est de ' : 'height is ') + form.height + ' cm' + inBrackets(results.heightSD));
 		if (form.weight) size.push((isFr ? 'le poids est de ' : 'weight is ') + form.weight + ' kg' + inBrackets(results.weightSD));
 		if (results.bmi !== null && size.length === 2) size.push((isFr ? 'soit un IMC de ' : 'BMI is ') + bmi + ' kg/m²' + inBrackets(results.bmiSD));
-		if (size.length) lines.push((isFr ? "Ce jour, à l'âge de " + (at === '0 mois' ? "moins d'un mois" : at) : 'Today, at age ' + at) + ', ' + size.join(', ') + '.');
+		if (size.length) lines.push((isFr ? "Ce jour, à l'âge de " + (at === '0 mois' ? "moins d'un mois" : at) : 'Today, at age ' + at) + correctedWords(results.correctedMonths, isFr) + ', ' + size.join(', ') + '.');
 		// the reference is named: the score depends on it. Without a score (WHO after 5 years) the measurement alone
 		var hcRef = referenceFor(form, 'hc'), hcName = hcRef.own ? '' : ', ' + hcRef.name[isFr ? 'fr' : 'en'];
 		if (form.hc && results.hcSD === null)
@@ -607,6 +632,7 @@
 		REFS: REFS, HC_REFS: HC_REFS, hcReference: hcReference, referenceFor: referenceFor, interpolate: interpolate, valueAt: valueAt, computeSD: computeSD, formatSD: formatSD,
 		calcTMP: calcTMP, calcBSA: calcBSA, calcBMI: calcBMI, bmiGrade: bmiGrade, calcVelocity: calcVelocity,
 		calcSegments: calcSegments, footLengthToShoeSize: footLengthToShoeSize, calcAge: calcAge,
+		correction: correction, curveAge: curveAge, correctedMonths: correctedMonths, correctedWords: correctedWords,
 		compute: compute, clinicalText: clinicalText, ageWords: ageWords
 	};
 });

@@ -1,5 +1,6 @@
-// Height, weight and head circumference (js/measures.js): the day of a new measurement, what the clinical history says
-// of them (day, age, SD), in the editor of a person and in the detailed form.
+// Height, weight and head circumference (js/measures.js): the day of a new measurement, the visits of the past, the corrected
+// age, what the clinical history says of them (day, age, SD), in the editor of a person and in the detailed form; the window
+// "Mesures et courbe" (js/growth.js) and what it hands over to the growth assessment.
 //   node tests/tool-page/measures.js [http://localhost:8000/GeneTree/tool.html]
 // Without the url, only the tests without a browser.
 const assert = require('assert');
@@ -54,6 +55,45 @@ const child = { sex: 'F', dbirth: '11/11/2020', yob: '2020', age: '6', hgt: '105
     assert.deepStrictEqual(M.sentences({ sex: 'F' }, 'fr'), []);
   });
 
+  await test('4b. the visits: the latest in its own fields, in the order of the days; the same one once; the BMI follows', () => {
+    const p = { sex: 'F', dbirth: '11/05/2021' };
+    M.put(p, [{ on: '2026-01-01', hgt: '106', wgt: '17' }, { on: '2024-01-01', hgt: '94' }, { on: '', hc: '' }, { on: '2024-01-01', hgt: '94' }, { on: '2025-01-01', hc: '49' }]);
+    assert.deepStrictEqual(p, { sex: 'F', dbirth: '11/05/2021', hgt: '106', wgt: '17', bmi: '15.13', measured_on: '2026-01-01',
+      earlier_measures: [{ on: '2024-01-01', hgt: '94' }, { on: '2025-01-01', hc: '49' }] });
+    assert.strictEqual(M.visits(p).length, 3);
+    M.put(p, M.visits(p).slice(0, 2));
+    assert.deepStrictEqual([p.hgt, p.wgt, p.hc, p.bmi, p.measured_on, p.earlier_measures], [undefined, undefined, '49', undefined, '2025-01-01', [{ on: '2024-01-01', hgt: '94' }]]);
+    M.put(p, []); assert.deepStrictEqual(p, { sex: 'F', dbirth: '11/05/2021' });
+    // a BMI of a CanRisk file, without a weight, is kept
+    assert.strictEqual(M.put({ bmi: '24', hgt: '165' }, [{ on: '', hgt: '166' }]).bmi, '24');
+  });
+  await test('4c. a new visit: a child keeps only what was measured again; an adult the height and the head too', () => {
+    const was = { hgt: '105', wgt: '16', hc: '50', measured_on: '2025-01-01' }, kid = { sex: 'F', dbirth: '11/05/2021' };
+    const a = M.renew(Object.assign({}, kid, was, { hgt: '111' }), was);
+    assert.deepStrictEqual([a.hgt, a.wgt, a.hc, a.measured_on, a.earlier_measures], ['111', undefined, undefined, M.today(), [{ on: '2025-01-01', hgt: '105', wgt: '16', hc: '50' }]]);
+    const b = M.renew(Object.assign({ yob: '1980' }, was, { wgt: '62', hgt: '165' }), Object.assign({}, was, { hgt: '165', wgt: '60' }));
+    assert.deepStrictEqual([b.hgt, b.wgt, b.hc, b.bmi], ['165', '62', '50', '22.77']);
+    // the height of an adult, never that of the child, stays with a later visit
+    const c = M.put({ sex: 'F', yob: '1980' }, [{ on: '1990-01-01', hgt: '130' }, { on: '2020-01-01', wgt: '60' }]);
+    assert.strictEqual(c.hgt, undefined);
+    assert.strictEqual(M.put({ sex: 'F', yob: '1980' }, [{ on: '2010-01-01', hgt: '165' }, { on: '2020-01-01', wgt: '60' }]).hgt, '165');
+  });
+  await test('4d. the corrected age of a child born before 37 weeks, until 2 years; before the term, no SD; the target height', () => {
+    const p = more => Object.assign({ sex: 'M', dbirth: '10/01/2026', hgt: '63', measured_on: '2026-07-10', birth: { term_weeks: 32 } }, more), r = M.sd(p());
+    assert.ok(Math.abs(r.years - r.corrected - 56 / 365.25) < 1e-9); assert.strictEqual(r.correctedMonths, 4);
+    assert.strictEqual(r.sd.hgt, B.computeSD(B.REFS.height.M, r.corrected, 63));
+    assert.match(M.sentences(p(), 'fr')[0], /à l'âge de 6 mois \(âge corrigé 4 mois\) : taille 63 cm \(-0,5 DS\)\./);
+    assert.match(M.sentences(p(), 'en')[0], /at the age of 6 months \(corrected age 4 months\): /);
+    for (const birth of [undefined, { term_weeks: 37 }, { term_weeks: 9 }]) assert.strictEqual(M.sd(p({ birth })).corrected, null);
+    assert.strictEqual(M.sd(p({ dbirth: '10/01/2024' })).corrected, null);
+    const early = p({ measured_on: '2026-02-01', hgt: '44' });
+    assert.deepStrictEqual([M.sd(early).reason, M.sd(early).sd.hgt], ['early', null]);
+    assert.match(M.sentences(early, 'fr')[0], /à l'âge de moins d'un mois : taille 44 cm\.$/);
+    const dad = { yob: '1980', hgt: '178' }, mum = { yob: '1982', hgt: '163' };
+    assert.deepStrictEqual(M.target(p(), dad, mum), { tmp: 177, range: [167, 187] });
+    for (const q of [undefined, {}, { hgt: '163', noparents: true }, { yob: '2015', age: '11', hgt: '140' }]) assert.strictEqual(M.target(p(), dad, q), null);
+  });
+
   if (url) {
     const { chromium, openTool } = require('./harness');
     const browser = await chromium.launch();
@@ -73,17 +113,24 @@ const child = { sex: 'F', dbirth: '11/11/2020', yob: '2020', age: '6', hgt: '105
     const type = async (page, k, v) => { await page.fill('#id_' + k, v); await page.press('#id_' + k, 'Tab'); await page.waitForTimeout(400); };
     const day = page => page.inputValue('#id_measured_on');
 
-    await test('5. the editor: a height typed over the one of last year is of today, said, and can be put back', async () => {
+    await test('5. the editor: a height typed over the one of last year is a new visit, the earlier one kept; or a correction', async () => {
       const { ctx, page, errors } = await start('fr');
       await edit(page);
       assert.deepStrictEqual([await day(page), await page.textContent('#id_measured_note')], [OLD, '']);
       await type(page, 'hgt', '111');
       assert.strictEqual(await page.textContent('.nm-ds[data-for=hgt]'), score('height', 'F', '2021-05-11', DAY, 111));
-      assert.match(await page.textContent('#id_measured_note'), /Date mise à aujourd'hui \(avant : 11\/11\/2025\)\. Vérifiez aussi les autres mesures\. Remettre le 11\/11\/2025/);
-      let r = await row(page); assert.deepStrictEqual([r.hgt, r.measured_on], ['111', DAY]);
-      assert.match(await page.textContent('#story'), /Mensurations le 11\/11\/2026, à l'âge de 5 ans 6 mois : taille 111 cm \(/);
+      assert.match(await page.textContent('#id_measured_note'), /Nouvelle mesure du jour\. Celle du 11\/11\/2025 est gardée\. C'était une correction/);
+      let r = await row(page); assert.deepStrictEqual([r.hgt, r.hc, r.measured_on, r.earlier_measures], ['111', undefined, DAY, [{ on: OLD, hgt: '105', hc: '50' }]]);
+      assert.deepStrictEqual([await page.inputValue('#id_hc'), await page.evaluate(() => document.activeElement.id)], ['', 'id_wgt'], 'the head not measured again; the next field has the focus');
+      assert.match(await page.textContent('#id_growth'), /Mesures et courbe \(2\)/);
+      assert.match(await page.textContent('#story'), /Mensurations le 11\/11\/2026, à l'âge de 5 ans 6 mois : taille 111 cm \([^)]*\)\./);
+      // more of the same visit
+      await type(page, 'hc', '51'); r = await row(page);
+      assert.deepStrictEqual([r.hgt, r.hc, r.measured_on, r.earlier_measures.length], ['111', '51', DAY, 1]);
+      await type(page, 'hc', '');
       await page.click('#id_measured_note button'); await page.waitForTimeout(400);
       r = await row(page); assert.deepStrictEqual([r.hgt, r.measured_on, await day(page), await page.textContent('#id_measured_note')], ['111', OLD, OLD, '']);
+      assert.deepStrictEqual([r.hc, r.earlier_measures], ['50', undefined]);
       await type(page, 'hgt', '106');           // the day was chosen: it stays
       assert.strictEqual((await row(page)).measured_on, OLD);
       assert.deepStrictEqual(errors, []);
@@ -93,12 +140,17 @@ const child = { sex: 'F', dbirth: '11/11/2020', yob: '2020', age: '6', hgt: '105
       const { ctx, page } = await start('fr');
       await edit(page);
       await type(page, 'hgt', '111'); await type(page, 'hgt', '105');
-      assert.strictEqual((await row(page)).measured_on, OLD);
+      const same = await row(page); assert.deepStrictEqual([same.hgt, same.hc, same.measured_on, same.earlier_measures], ['105', '50', OLD, undefined]);
       await type(page, 'wgt', '17');
-      assert.match(await page.textContent('#id_measured_note'), /Date gardée : 11\/11\/2025\. Mettre à aujourd'hui/);
+      assert.match(await page.textContent('#id_measured_note'), /Date gardée : 11\/11\/2025\. Mesuré aujourd'hui/);
       assert.strictEqual((await row(page)).measured_on, OLD);
       await page.click('#id_measured_note button'); await page.waitForTimeout(400);
-      assert.strictEqual((await row(page)).measured_on, DAY);
+      const r = await row(page);
+      assert.deepStrictEqual([r.wgt, r.hgt, r.measured_on, r.earlier_measures], ['17', undefined, DAY, [{ on: OLD, hgt: '105', hc: '50' }]]);
+      // the last visit emptied: the one before it is back
+      await type(page, 'wgt', '');
+      const q = await row(page); assert.deepStrictEqual([q.hgt, q.hc, q.measured_on, q.earlier_measures], ['105', '50', OLD, undefined]);
+      assert.strictEqual(await page.inputValue('#id_hgt'), '105');
       await ctx.close();
     });
     await test('7. a visit of the past typed in one go: the day chosen first, then the measurements', async () => {
@@ -121,6 +173,72 @@ const child = { sex: 'F', dbirth: '11/11/2020', yob: '2020', age: '6', hgt: '105
       };
       assert.strictEqual(await save(), OLD);
       assert.strictEqual(await save('111'), DAY);
+      await ctx.close();
+    });
+    const visits = page => page.evaluate(() => { tableTreeSync.toTable(); return gtMeasures.visits(hot.getSourceData()[0]); });
+    const cell = (n, k) => '#growthDialog .gr-visit:nth-child(' + n + ') [data-k="' + k + '"]';
+    const setCell = async (page, n, k, v) => { await page.fill(cell(n, k), v); };
+    await test('9. the window: visits added in any order, one Undo step; the curve, its points and the target height', async () => {
+      const { ctx, page, errors } = await start('fr');
+      await page.evaluate(() => { const r = hot.getSourceData(); Object.assign(r[1], { Yob: '1985', hgt: '178' }); Object.assign(r[2], { Yob: '1987', hgt: '163' }); hot.loadData(r); tableTreeSync.toTree(); });
+      await edit(page); await page.click('#id_growth');
+      assert.strictEqual(await page.inputValue(cell(1, 'hgt')), '105');
+      for (const [n, on, hgt, hc] of [[2, '2024-05-11', '95', '48.5'], [3, '2022-05-11', '74', '45']]) {
+        await page.click('#growthAdd'); await setCell(page, n, 'on', on); await setCell(page, n, 'hgt', hgt); await setCell(page, n, 'hc', hc);
+      }
+      assert.strictEqual(await page.textContent('.gr-visit:nth-child(3) .gr-age'), '1 an');
+      assert.strictEqual(await page.textContent('.gr-visit:nth-child(3) [data-sd=hgt]'), score('height', 'F', '2021-05-11', '2022-05-11', 74));
+      const circles = c => page.locator('#growthDialog svg .' + c).count();
+      assert.deepStrictEqual([await circles('bio-prev'), await circles('bio-point'), await circles('bio-track'), await circles('bio-tmp-line')], [2, 1, 1, 1]);
+      assert.match(await page.textContent('#growthDialog'), /Taille cible \(parents\) : 164 ± 10 cm/);
+      await page.click('#growthDialog [data-kind=weight]'); assert.strictEqual(await circles('bio-point'), 0);
+      await page.click('#growthDialog [data-kind=hc]'); assert.deepStrictEqual([await circles('bio-prev'), await circles('bio-point')], [2, 1]);
+      await page.click('#growthSave'); await page.waitForTimeout(600);
+      assert.deepStrictEqual(await visits(page), [{ on: '2022-05-11', hgt: '74', hc: '45' }, { on: '2024-05-11', hgt: '95', hc: '48.5' }, { on: OLD, hgt: '105', hc: '50' }]);
+      assert.strictEqual((await row(page)).hgt, '105');
+      assert.match(await page.textContent('#id_growth'), /\(3\)/);
+      await page.evaluate(() => $('.fa-undo').first().click()); await page.waitForTimeout(600);
+      assert.strictEqual((await visits(page)).length, 1);
+      assert.deepStrictEqual(errors, []);
+      await ctx.close();
+    });
+    await test('10. the window: what cannot be is said and not saved; leaving asks; nothing changed, nothing written', async () => {
+      const { ctx, page, alerts } = await start('fr');
+      await edit(page); await page.click('#id_growth');
+      const refused = async (k, v, why) => { const was = await page.inputValue(cell(2, k)); await setCell(page, 2, k, v); await page.click('#growthSave'); assert.match(await page.textContent('#growthDialog .gr-error'), why); await setCell(page, 2, k, was); };
+      await page.click('#growthAdd'); await setCell(page, 2, 'hgt', '100');
+      await page.click('#growthSave'); assert.match(await page.textContent('#growthDialog .gr-error'), /besoin d'une date/);
+      await setCell(page, 2, 'on', '2025-01-01');
+      await refused('on', '2027-01-01', /futur/); await refused('on', '2020-01-01', /avant la naissance/); await refused('on', OLD, /même date/); await refused('hgt', '1.05', /impossible/);
+      await page.click('.ui-dialog:visible:has(#growthDialog) .ui-dialog-buttonset button:nth-child(2)'); await page.waitForTimeout(400);
+      assert.deepStrictEqual([alerts.length, await page.locator('#growthDialog').count(), (await visits(page)).length], [1, 0, 1]);
+      await page.click('#id_growth'); await page.click('#growthSave'); await page.waitForTimeout(400);
+      assert.deepStrictEqual([alerts.length, await page.locator('#growthDialog').count(), await visits(page)], [1, 0, [{ on: OLD, hgt: '105', hc: '50' }]]);
+      await ctx.close();
+    });
+    await test('11. born at 32 weeks: the corrected age in the record, the window and the text; the birth is shown, not on the curve', async () => {
+      const { ctx, page } = await start('fr', { dbirth: '11/05/2026', Yob: '2026', Age: '0', hgt: '63', hc: '42', measured_on: DAY, birth: { term_weeks: 32, weight_g: 1700, length_cm: 42 } });
+      await edit(page);
+      assert.match(await page.textContent('#id_ds_note'), /DS à l'âge corrigé \(naissance à 32 SA\)/);
+      assert.match(await page.textContent('#story'), /à l'âge de 6 mois \(âge corrigé 4 mois\) : taille 63 cm/);
+      await page.click('#id_growth');
+      assert.strictEqual(await page.textContent('.gr-visit .gr-age'), '6 mois (corrigé : 4 mois)');
+      assert.match(await page.textContent('.gr-birth'), /Naissance \(32 SA\)/);
+      assert.strictEqual(await page.locator('#growthDialog svg circle').count(), 1);
+      assert.match(await page.textContent('#growthDialog'), /Naissance à 32 SA : DS et courbe à l'âge corrigé.*courbes AUDIPOG/);
+      await ctx.close();
+    });
+    await test('12. the growth assessment opened with the last two visits: nothing in its address, nothing left behind', async () => {
+      const { ctx, page } = await start('fr', { earlier_measures: [{ on: '2024-11-11', hgt: '98' }], birth: { term_weeks: 38, term_days: 2 } });
+      await edit(page); await page.click('#id_growth');
+      const [other] = await Promise.all([ctx.waitForEvent('page'), page.click('#growthPage')]);
+      await other.waitForSelector('#bio_height'); await other.waitForTimeout(500);
+      const v = id => other.inputValue('#bio_' + id);
+      assert.deepStrictEqual([await v('dob'), await v('dateConsult'), await v('height'), await v('hc'), await v('prevDate'), await v('prevHeight'), await v('termWeeks'), await v('termDays')],
+        ['2021-05-11', OLD, '105', '50', '2024-11-11', '98', '38', '2']);
+      assert.match(await other.textContent('#bio_text'), /la taille est de 105 cm \(/);
+      assert.match(other.url(), /biometrie\.html$/);
+      for (const w of [page, other]) assert.strictEqual(await w.evaluate(() => sessionStorage.getItem('genetree_biometry')), null);
       await ctx.close();
     });
     await browser.close();
