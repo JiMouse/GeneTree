@@ -1177,52 +1177,45 @@
 
 					<div class="btnDivider"></div>
 					<!-- in the mode HPO: PED and Phenopacket here, BOADICEA and CanRisk in the menu (js/main_front.js) -->
-					<button type="button" class="btn btn-primary gt-hpo-only" data-gt-export="savePed">PED
+					<button type="button" class="btn btn-default gt-hpo-only" data-gt-export="savePed">
 						<i class="fa fa-download"></i>
+						PED
 					</button>
-					<button type="button" class="btn btn-primary gt-hpo-only" data-gt-export="exportPhenopacket">Phenopacket
+					<button type="button" class="btn btn-default gt-hpo-only" data-gt-export="exportPhenopacket">
 						<i class="fa fa-download"></i>
+						Phenopacket
 					</button>
-					<button id="exportBOADICEA" class="btn btn-primary lang">BOADICEA
+					<button id="exportBOADICEA" class="btn btn-default lang">
 						<i class="fa fa-download"></i>
+						BOADICEA
 					</button>
-					<button id="save_canrisk_fromHot" class='btn btn-primary'>CanRisk <i
-							class="fa fa-download"></i></button>
+					<button id="save_canrisk_fromHot" class='btn btn-default'>
+						<i class="fa fa-download"></i>
+						CanRisk
+					</button>
 
 					<div class="btnDivider"></div>
 
 					<!-- create dropdown button to other export file -->
 					<span id="exportMenuHome"></span><div class="dropdown" id="exportMenu" style="display:inline;">
-						<button class="dropdown btn btn-primary" type='button' id="export" data-toggle="dropdown"
+						<button class="dropdown btn btn-default" type='button' id="export" data-toggle="dropdown"
 							aria-haspopup="true" aria-expanded="false">
 							<span id="exportText" class="lang"></span>
 							<span>... &nbsp;</span>
 							<span class="caret"></span>
 						</button>
-						<div class="dropdown-menu" aria-labelledby="export"
-							style="padding:5px;background-color: #337ab7;">
-							<button type="button" class="btn btn-block gt-hpo-only" data-gt-export="exportBOADICEA"
-								style="color:#fff;background-color: #337ab7;">BOADICEA</button>
-							<button type="button" class="btn btn-block gt-hpo-only" data-gt-export="save_canrisk_fromHot"
-								style="color:#fff;background-color: #337ab7;">CanRisk</button>
-							<button id="export_file" class="btn btn-block lang"
-								style="color:#fff;background-color: #337ab7;">TSV</button>
-							<button id="savePed" class="btn btn-block lang"
-								style="color:#fff;background-color: #337ab7;">PED</button>
-							<button id="exportDrawing" class="btn btn-block lang"
-								style="color:#fff;background-color: #337ab7;">Données de l'arbre (JSON)</button>
-							<button id="exportGEDCOM" class="btn btn-block lang"
-								style="color:#fff;background-color: #337ab7;">GEDCOM</button>
-							<button id="exportFHIR" class="btn btn-block" type="button"
-								style="color:#fff;background-color: #337ab7;">FHIR (JSON)</button>
-							<button id="exportGenoTree" class="btn btn-block" type="button" title="pedigree-mcp 1.x"
-								style="color:#fff;background-color: #337ab7;">pedigree-mcp (JSON)</button>
-							<button id="exportPhenopacket" class="btn btn-block" type="button"
-								style="color:#fff;background-color: #337ab7;">Phenopacket (JSON)</button>
-							<button id="exportPhenotypeTsv" class="btn btn-block" type="button"
-								style="color:#fff;background-color: #337ab7;">HPO / Orphanet (TSV)</button>
-							<button id="exportSegregation" class="btn btn-block lang" type="button"
-								style="color:#fff;background-color: #337ab7;"></button>
+						<div class="dropdown-menu" aria-labelledby="export">
+							<button type="button" class="btn btn-block gt-hpo-only" data-gt-export="exportBOADICEA">BOADICEA</button>
+							<button type="button" class="btn btn-block gt-hpo-only" data-gt-export="save_canrisk_fromHot">CanRisk</button>
+							<button id="export_file" class="btn btn-block lang">TSV</button>
+							<button id="savePed" class="btn btn-block lang">PED</button>
+							<button id="exportDrawing" class="btn btn-block lang">Données de l'arbre (JSON)</button>
+							<button id="exportGEDCOM" class="btn btn-block lang">GEDCOM</button>
+							<button id="exportFHIR" class="btn btn-block" type="button">FHIR (JSON)</button>
+							<button id="exportGenoTree" class="btn btn-block" type="button" title="pedigree-mcp 1.x">pedigree-mcp (JSON)</button>
+							<button id="exportPhenopacket" class="btn btn-block" type="button">Phenopacket (JSON)</button>
+							<button id="exportPhenotypeTsv" class="btn btn-block" type="button">HPO / Orphanet (TSV)</button>
+							<button id="exportSegregation" class="btn btn-block lang" type="button"></button>
 						</div>
 					</div>
 
@@ -1274,40 +1267,49 @@
 				</button>
 				<div class="btnDivider"></div>
 
-				<button type="button" class="btn btn-primary gt-hpo-only" data-gt-export="savePed">
+				<button type="button" class="btn btn-default gt-hpo-only" data-gt-export="savePed">
 					<i class="fa fa-download"></i>
 					PED
 				</button>
-				<button type="button" class="btn btn-primary gt-hpo-only" data-gt-export="exportPhenopacket">
+				<button type="button" class="btn btn-default gt-hpo-only" data-gt-export="exportPhenopacket">
 					<i class="fa fa-download"></i>
 					Phenopacket
 				</button>
-				<button id="boadicea_download" class='btn btn-primary'>
+				<button id="boadicea_download" class='btn btn-default'>
 					<i class="fa fa-download"></i>
 					BOADICEA
 				</button>
-				<button id="save_canrisk" class='btn btn-primary'>
+				<button id="save_canrisk" class='btn btn-default'>
 					<i class="fa fa-download"></i>
 					CanRisk
 				</button>
+				<!-- the lines of the menu "Exporter ..." of the table, copied when it opens (js/main_front.js); hidden with the table -->
+				<div class="btn-group dropup" id="exportMenuCopy">
+					<button class="btn btn-default dropdown-toggle" type="button" id="exportCopy" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+						<span id="exportCopyText" class="lang"></span>
+						<span>... &nbsp;</span>
+						<span class="caret"></span>
+					</button>
+					<div class="dropdown-menu" aria-labelledby="exportCopy"></div>
+				</div>
+				<!-- the menu itself comes here while the table is hidden (js/view-settings.js) -->
+				<span id="exportMenuDraw"></span>
 				<div class="btnDivider"></div>
 
-				<button id="png_download" class='btn btn-primary'>
+				<button id="png_download" class='btn btn-default'>
 					<i class="fa fa-download"></i>
 					<span id="savePicture" class="lang"></span>
 				</button>
-				<button id="svg_download" class='btn btn-primary'>
+				<button id="svg_download" class='btn btn-default'>
 					<i class="fa fa-download"></i>
 					<span id="saveSVG" class="lang"></span>
 				</button>
-				<!-- the "Export ..." menu of the table comes here while the table is hidden (js/view-settings.js) -->
-				<span id="exportMenuDraw"></span>
 				<div class="btnDivider"></div>
 
 				<button id="comments_toggle" class='btn btn-default lang' type="button" aria-pressed="true"></button>
 				<div class="btn-group dropup" id="print_group">
-					<button id="print" class='btn btn-primary lang' type="button"></button>
-					<button id="a4_options" class="btn btn-primary dropdown-toggle lang" type="button" data-toggle="dropdown"
+					<button id="print" class='btn btn-default lang' type="button"></button>
+					<button id="a4_options" class="btn btn-default dropdown-toggle lang" type="button" data-toggle="dropdown"
 						aria-haspopup="true" aria-expanded="false"><span class="caret"></span></button>
 					<div class="dropdown-menu dropdown-menu-right" id="a4_menu" style="padding:10px 12px;min-width:260px;text-align:left;">
 						<label for="a4_name_mode" class="lang" id="a4_labels" style="display:block;margin-bottom:4px;"></label>

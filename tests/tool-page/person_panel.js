@@ -255,7 +255,7 @@ const url = process.argv[2] || 'http://localhost:8000/GeneTree/tool.html';
     const list = () => page.evaluate(() => ({ out: $('#person_details .nm-diseases > .nm-disease input').get().map(e => e.id), others: $('.nm-dx-more .nm-disease').length, open: $('.nm-dx-more').prop('open'), said: $('.nm-dx-more > summary').text() }));
     await page.setViewportSize({ width: 1920, height: 1080 }); await page.waitForTimeout(400);
     await click(page, '1'); const all = (await list()).others; assert.ok(all > 10);
-    assert.deepStrictEqual(await list(), { out: [], others: all, open: false, said: `Autres pathologies de la liste (${all})` });
+    assert.deepStrictEqual(await list(), { out: [], others: all, open: false, said: `Cancers de la liste (${all})` });
     assert.ok(await page.evaluate(() => { const e = document.getElementById('node_properties'); return e.scrollHeight <= e.clientHeight; }), 'the record scrolls');
     const line = await page.$$eval('.nm-when .nm-input', l => l.map(e => [e.id, Math.round(e.getBoundingClientRect().top)]));
     assert.deepStrictEqual(line.map(x => x[0]), ['id_dbirth', 'id_age', 'id_yob']); assert.strictEqual(new Set(line.map(x => x[1])).size, 1, 'on one line');
@@ -263,7 +263,7 @@ const url = process.argv[2] || 'http://localhost:8000/GeneTree/tool.html';
     await page.click('.nm-dx-more > summary'); await page.fill('#id_cancer_sein_diagnosis_age_0', '45'); await page.press('#id_cancer_sein_diagnosis_age_0', 'Tab'); await page.waitForTimeout(400);
     const r = await row(page, '1'); assert.deepStrictEqual([r.Disease1, String(r.Age1)], ['cancer_sein', '45']);
     await click(page, '3');
-    assert.deepStrictEqual(await list(), { out: ['id_cancer_sein_diagnosis_age_0'], others: all - 1, open: true, said: `Autres pathologies de la liste (${all - 1})` });
+    assert.deepStrictEqual(await list(), { out: ['id_cancer_sein_diagnosis_age_0'], others: all - 1, open: true, said: `Cancers de la liste (${all - 1})` });
     await page.click('.nm-dx-more > summary'); await page.waitForTimeout(100); await click(page, '2'); assert.strictEqual((await list()).open, false);
     // the field above finds them all the same
     await page.fill('#id_dx_new', 'Cancer du côlon'); await page.fill('#id_dx_new_age', '60'); await page.click('#id_dx_add'); await page.waitForTimeout(400);

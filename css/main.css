@@ -340,7 +340,7 @@ p.big {
 /* Format A4 (menu Affichage): text size of the pedigree once printed, beside the Print button */
 .a4-info { display: inline-block; margin-left: 8px; font-size: 0.9em; color: var(--text-dim); vertical-align: middle; }
 .a4-info.a4-small { color: var(--text-a4-small); font-weight: bold; }
-#comments_toggle.active { background-color: var(--solid-blue); color: var(--on-solid); border-color: var(--solid-blue-line); }
+#comments_toggle.active { background-color: var(--bg-blue); color: var(--text-blue); border-color: var(--line-blue); }
 #comments_toggle.active::before { font-family: FontAwesome; content: "\f00c"; margin-right: 5px; }
 /* Bootstrap's inner shadow on a pressed button: the darker background is enough */
 .btn:active, .btn.active, .btn-group.open .dropdown-toggle { box-shadow: none; }
@@ -362,8 +362,10 @@ body:not(.gt-view-draw) .container.gt-wide > .gt-pedigree-heading, body:not(.gt-
 
 /* the menu "Exporter ..." as wide as its longest line (they were cut), kept in a narrow window */
 #exportMenu { position: relative; }
-#exportMenu .dropdown-menu { min-width: 100%; left: auto; right: 0; }
-#exportMenu .dropdown-menu .btn { text-align: left; }
+:is(#exportMenu, #exportMenuCopy) .dropdown-menu { min-width: 100%; left: auto; right: 0; padding: 5px; }
+:is(#exportMenu, #exportMenuCopy) .dropdown-menu .btn { text-align: left; margin: 0; background: none; color: var(--text-page); }
+:is(#exportMenu, #exportMenuCopy) .dropdown-menu .btn:is(:hover, :focus) { background: var(--bg-hover); color: var(--text-strong); }
+.gt-hide-table #exportMenuCopy { display: none; }
 
 /* the exports in view: those of the mode of the diseases, the others in the menu "Exporter ..." (js/main_front.js) */
 .gt-hpo-only, .gt-mode-hpo #exportBOADICEA, .gt-mode-hpo #save_canrisk_fromHot, .gt-mode-hpo #BoadiceaLink,
@@ -620,7 +622,7 @@ body.gt-view-draw .gt-pop [data-gt-section="story"] { display: block !important;
   .gt-info-dialog #tablist::before, .gt-info-dialog #tablist::after { display: none; }
 }
 /* the export buttons on several lines */
-@media (max-width: 991px) { [data-gt-section="table"] .btn.btn-primary, #pedigreeButtons .btn, #pedigreeButtons .btn-group { margin-bottom: 6px; vertical-align: middle; } #pedigreeButtons .btn-group > .btn { margin-bottom: 0; } }
+@media (max-width: 991px) { [data-gt-section="table"] .btn:not(.btn-block), #pedigreeButtons .btn:not(.btn-block), #pedigreeButtons .btn-group { margin-bottom: 6px; vertical-align: middle; } #pedigreeButtons .btn-group > .btn { margin-bottom: 0; } }
 .gt-info-dialog:not(.gt-info-wide) .ui-dialog-content { padding: 8px 12px 4px; }
 .gt-info-dialog:not(.gt-info-wide) #info .row-std:not(.gt-bmi-row), .gt-info-dialog:not(.gt-info-wide) .gt-bmi-row { margin: 0; padding: 4px 6px; gap: 0 8px; }
 .gt-info-dialog:not(.gt-info-wide) #info .row-std > div { margin: 0; padding: 0; text-align: left; }

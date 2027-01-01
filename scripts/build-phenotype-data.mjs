@@ -106,6 +106,7 @@ const WRONG_FRENCH_LABELS = {
   '0009205': "Épiphyses en forme de cône de la phalange moyenne du cinquième doigt",
   '0009522': "Calcifications ponctuées de l'épiphyse de la phalange moyenne du deuxième doigt",
   '0012298': "Phalange moyenne du doigt anormalement longue",
+  '0012391': "Hyporéflexie des membres supérieurs",
   '0012721': "Malformation veineuse",
   '0012738': "Agénésie d'une canine",
   '0012749': "Lésion en hyposignal T2 focal du tronc cérébral",

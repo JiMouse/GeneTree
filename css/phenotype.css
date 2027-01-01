@@ -231,6 +231,8 @@
 	margin: 0 0 10px 0;
 }
 
+.gtp-recorded { border-bottom: 1px solid var(--line-soft); }
+.gtp-recorded .gtp-card-title { margin: 10px 16px 4px; }
 .gtp-fam-bar {
 	padding: 10px 16px;
 	background: var(--bg-indigo);

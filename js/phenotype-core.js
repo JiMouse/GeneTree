@@ -46,6 +46,27 @@
     'legere moderee discrete importante majeure marquee nette franche multiple simple petit petite gros grosse grand grande').split(' '));
   function isQualifier(norm) { return QUALIFIERS.has(norm) || QUALIFIERS.has(stemToken(norm)) || /[a-z]{4}ement$|amment$|emment$/.test(norm); }
 
+  // Two signs can share a French name ("Microcéphalie": HP:0000252 and HP:0040195). It means the first of them, which is also the
+  // first one the search shows, except here: the other one is what the name says ("Cécité": Blindness, not Visual loss).
+  var NAMED_BY = new Set(['0000618', '0002817', '0004257', '0005214', '0005280', '0006548', '0008386', '0010628', '0011079', '0011803', '0012469',
+    '0030402', '0031731', '0100257', '0100825', '0100874', '0410008']);
+
+  // The diagnoses of the tab Neurodéveloppement (js/neurodev.js, same names) that HPO names otherwise: recorded with the code of
+  // HPO, and shown under the name of the tab. `term`: the name of HPO, for the files (Phenopacket, FHIR).
+  // "Trouble DCD" and "Trouble des apprentissages" have no equivalent: no code.
+  var CLINIC_NAMES = [
+    { code: '0000717', fr: 'Trouble du spectre autistique', en: 'Autism spectrum disorder', term: 'Autism' },
+    { code: '0007018', fr: 'TDAH', en: 'ADHD', term: 'Attention deficit hyperactivity disorder' },
+    { code: '0001263', fr: 'Retard global de développement', en: 'Global developmental delay', term: 'Global developmental delay' },
+    { code: '0000708', fr: 'Trouble du comportement', en: 'Behavioral disorder', term: 'Atypical behavior' },
+  ];
+  // {id, labelFr, labelEn, term} of one of them, by its name in either language (and its code, if one is given), else null
+  function clinicName(name, id) {
+    var n = normalizeText(name);
+    var x = CLINIC_NAMES.filter(function (c) { return (!id || id === 'HP:' + c.code) && (normalizeText(c.fr) === n || normalizeText(c.en) === n); })[0];
+    return x ? { id: 'HP:' + x.code, labelFr: x.fr, labelEn: x.en, term: x.term } : null;
+  }
+
   var _state = {
     catalog: null,
     loadingPromise: null,
@@ -186,7 +207,8 @@
       };
       hpoEntries.push(item);
 
-      if (normFr) labelToItem.set(normFr, item);
+      var same = normFr && labelToItem.get(normFr);
+      if (normFr && (!same || same.normFr !== normFr || NAMED_BY.has(code))) labelToItem.set(normFr, item);
       if (normEn && !labelToItem.has(normEn)) labelToItem.set(normEn, item);
 
     }
@@ -375,6 +397,8 @@
     var raw = String(label).trim().replace(/\s*\(\?\)$/, '');
     var codeMatch = /\[(HP:\d{7}|ORPHA:\d+)\]/i.exec(raw) || /^(HP:\d{7}|ORPHA:\d+)$/i.exec(raw);
     if (codeMatch) return getTerm(codeMatch[1], 'fr');
+    var mine = clinicName(raw), term = mine && getTerm(mine.id, 'fr');
+    if (term) return Object.assign(term, { label: mine.labelFr, labelFr: mine.labelFr, labelEn: mine.labelEn, term: mine.term });
     var hit = _state.index.labelToItem.get(normalizeText(raw));
     return hit ? getTerm(hit.id, 'fr') : null;
   }
@@ -533,7 +557,10 @@
     }
 
     hits.sort(function (a, b) {
-      return b.score - a.score || a.label.localeCompare(b.label, isFr ? 'fr' : 'en');
+      if (b.score !== a.score) return b.score - a.score;
+      // the same French name, whatever its capital: the sign it means first, else in the order of HPO
+      if (isFr && a.kind === 'hpo' && b.kind === 'hpo' && !a.label.localeCompare(b.label, 'fr', { sensitivity: 'base' })) return NAMED_BY.has(b.code) - NAMED_BY.has(a.code);
+      return a.label.localeCompare(b.label, isFr ? 'fr' : 'en');
     });
     return hits.slice(0, limit);
   }
@@ -1255,6 +1282,7 @@
             status: 'present',
             age: cond && cond.age != null && cond.age !== '' ? cond.age : undefined,
             pin: true,
+            term: resolved.term,
           });
         }
       });
@@ -1406,7 +1434,7 @@
 
       var features = p.hpo.map(function (h) {
         var feat = {
-          type: { id: h.id, label: h.labelEn || h.label },
+          type: { id: h.id, label: h.term || h.labelEn || h.label },
         };
         if (h.status === 'excluded') feat.excluded = true;
         if (h.onset && /^HP:\d{7}$/.test(h.onset)) {
@@ -1586,6 +1614,7 @@
     parseExpressions: parseExpressions,
     getTerm: getTerm,
     resolveByLabel: resolveByLabel,
+    clinicName: clinicName,
     searchCatalog: searchCatalog,
     getDiseaseChecklist: getDiseaseChecklist,
     suggestDiseases: suggestDiseases,

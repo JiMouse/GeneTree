@@ -2,6 +2,8 @@
 // weight, head circumference, with their SD) and the growth curve. Saved together, one Undo step.
 //
 //   gtGrowth.open(name, opts)     the window, for the person `name` of the drawing
+//   gtGrowth.fields(el, row)      the last visit in the tab "Neurodéveloppement" (js/indexWidgets.js), for a row of the table: the
+//                                 same data as in the record. -> {set(k, v), typed(): changed here, save(me, before)}
 //
 // The visits: js/measures.js; the curve: js/growth-chart.js; the birth: js/birth.js (read only here).
 (function (gtGrowth, $) {
@@ -19,7 +21,8 @@
 			refs: 'Références : OMS (taille, poids jusqu\'à 10 ans), OMS puis IOTF (IMC), étude néerlandaise de 1997 (PC).',
 			e_day: 'Chaque mesure a besoin d\'une date.', e_future: 'Une date est dans le futur.', e_before: 'Une date est avant la naissance.', e_twice: 'Deux mesures ont la même date.',
 			e_value: 'Une valeur est impossible (taille 20 à 230 cm, poids 0,3 à 300 kg, PC 14 à 70 cm).', leave: 'Fermer sans enregistrer les changements ?',
-			save: 'Enregistrer', close: 'Annuler'
+			save: 'Enregistrer', close: 'Annuler', part: 'Mensurations', wrong: 'À vérifier : attendu entre {a} et {b}', future: 'Cette date est dans le futur.',
+			kept: 'Nouvelle mesure. Celle du {n} est gardée. Si c\'était une correction, remettez cette date.', earlier: 'Mesures précédentes et courbe : bouton « Mesures et courbe » de la fiche.'
 		},
 		en: {
 			title: 'Measurements and curve', on: 'Date', hgt: 'Height (cm)', wgt: 'Weight (kg)', hc: 'Head (cm)', add: 'Add a measurement', remove: 'Remove this measurement',
@@ -32,7 +35,8 @@
 			refs: 'References: WHO (height, weight to 10 years), WHO then IOTF (BMI), Dutch study of 1997 (head).',
 			e_day: 'Each measurement needs a date.', e_future: 'A date is in the future.', e_before: 'A date is before the birth.', e_twice: 'Two measurements have the same date.',
 			e_value: 'A value is impossible (height 20 to 230 cm, weight 0.3 to 300 kg, head 14 to 70 cm).', leave: 'Close without saving the changes?',
-			save: 'Save', close: 'Cancel'
+			save: 'Save', close: 'Cancel', part: 'Measurements', wrong: 'Please check: expected between {a} and {b}', future: 'This date is in the future.',
+			kept: 'New measurement. The one of {n} is kept. If it was a correction, put this date back.', earlier: 'Earlier measurements and curve: button "Measurements and curve" of the record.'
 		}
 	};
 	var KEYS = ['hgt', 'wgt', 'hc'], KINDS = {height: 'hgt', weight: 'wgt', bmi: 'bmi', hc: 'hc'}, LIMITS = {hgt: [20, 230], wgt: [0.3, 300], hc: [14, 70]};
@@ -42,6 +46,51 @@
 	function dec(v) { return en() ? String(v) : String(v).replace('.', ','); }
 	function num(v) { v = parseFloat(String(v === undefined || v === null ? '' : v).replace(',', '.')); return v > 0 ? v : null; }
 	function iso(dbirth) { var m = /^(\d\d)\/(\d\d)\/(\d{4})$/.exec(String(dbirth || '').trim()); return m ? m[3] + '-' + m[2] + '-' + m[1] : ''; }
+
+	gtGrowth.fields = function (el, row) {
+		var was = {hgt: row.hgt, wgt: row.wgt, hc: row.hc, measured_on: row.measured_on}, touched = false, dayChosen = false;
+		var $el = $(el).empty().append($('<div class="nd-section">').text(T('part'))), $grid = $('<div class="nd-grid">').appendTo($el), $f = {};
+		KEYS.concat('on').forEach(function (k) {
+			$f[k] = $('<input class="form-control input-sm">').attr(k === 'on' ? {type: 'date', max: gtMeasures.today()} : {type: 'number', step: 'any', min: LIMITS[k][0], max: LIMITS[k][1]})
+				.attr('data-measure', k).val((k === 'on' ? was.measured_on : was[k]) || '');
+			$('<label class="nd-field">').append($('<span>').text(k === 'on' ? lang.ed_measured_on : T(k)), $f[k], '<em class="nd-sd"></em><em class="nd-wrong" role="alert"></em>').appendTo($grid);
+		});
+		var $note = $('<p class="nd-hint" role="status">').appendTo($el);
+		function typed() { return {hgt: $f.hgt.val(), wgt: $f.wgt.val(), hc: $f.hc.val()}; }
+		function anew(t) { var c = gtMeasures.changes(was, t); return !!was.measured_on && $f.on.val() !== '' && $f.on.val() !== was.measured_on && c.changed.length + c.added.length > 0; }
+		function show() {
+			var t = typed(), born = document.getElementById('birthData');
+			var r = gtMeasures.sd(Object.assign({sex: row.Sex, dbirth: row.dbirth, yob: row.Yob, age: row.Age, status: row.Deceased, birth: (born && window.gtBirth && gtBirth.read(born)) || row.birth, measured_on: $f.on.val()}, t));
+			KEYS.forEach(function (k) {
+				var v = r.sd[k], n = num(t[k]), bad = n !== null && (n < LIMITS[k][0] || n > LIMITS[k][1]), none = v === null || v === undefined || isNaN(v) || bad;
+				$f[k].siblings('.nd-sd').text(none ? '' : (r.approx ? '≈ ' : '') + dec(GTBio.formatSD(v, lang.ed_ds))).toggleClass('nd-out', !none && Math.abs(v) >= 2);
+				$f[k].siblings('.nd-wrong').text(bad ? T('wrong').replace('{a}', dec(LIMITS[k][0])).replace('{b}', LIMITS[k][1]) : '');
+			});
+			$f.on.siblings('.nd-wrong').text($f.on.val() > gtMeasures.today() ? T('future') : '');
+			$note.text([anew(t) ? T('kept', gtMeasures.dayWords(was.measured_on, !en())) : '', row.earlier_measures ? T('earlier') : ''].filter(Boolean).join(' '));
+		}
+		function moved() {		// the day, unless it was chosen: of today for a first measurement or one typed over another (js/measures.js, dayAfter)
+			if (!dayChosen) $f.on.val(gtMeasures.dayAfter(was, typed()) || '');
+			show();
+		}
+		KEYS.forEach(function (k) { $f[k].on('input', function () { touched = true; moved(); $(el).trigger('gtmeasure', [k, this.value]); }); });
+		$f.on.on('change', function () { touched = dayChosen = true; show(); });
+		$('#birthData').on('change', show);
+		show();
+		return {
+			set: function (k, v) { if ($f[k].val() !== v) { $f[k].val(v); moved(); } },
+			typed: function () { return touched; },
+			save: function (me, before) {
+				var t = typed(), day = $f.on.val();
+				KEYS.forEach(function (k) { if (t[k] === '') delete me[k]; else me[k] = t[k]; });
+				if (anew(t)) gtMeasures.renew(me, before, day);
+				else {
+					if (day) me.measured_on = day; else delete me.measured_on;
+					gtMeasures.put(me, gtMeasures.visits(me));
+				}
+			}
+		};
+	};
 
 	gtGrowth.open = function (name, opts) {
 		var dataset = gtHistory.current(opts), p = family.get(dataset, name);

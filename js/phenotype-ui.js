@@ -98,17 +98,24 @@
     var row = (hot.getSourceData() || [])[state.rowIndex];
     if (!row) return;
     var shown = Engine.buildPinnedConditions(state.draft, state.manual, langCode(), state.initialPhenotype);
+    // a name already in the table is kept as it is written there ("microcéphalie"): the same disease, the same colour
+    var suspected = function (n) { return /\(\?\)\s*$/.test(n); }, written = rowConditionsList(row).map(function (c) { return String(c.name); });
+    shown.forEach(function (x) {
+      var same = written.filter(function (n) { return Engine.normalizeText(n) === Engine.normalizeText(x.name) && suspected(n) === suspected(x.name); })[0];
+      if (same) { x.name = same; x.written = true; }
+    });
+    var nameOf = function (x) { return x.written ? x.name : sanitizeVanillaLabel(x.name); };
     var next = {};
     Object.keys(row).forEach(function (k) {
       if (/_diagnosis_age$/.test(k) && k !== 'approx_diagnosis_age') next[k] = undefined;
     });
     for (var i = 0; i < 3; i++) {
       var item = shown[i];
-      next['Disease' + (i + 1)] = item ? sanitizeVanillaLabel(item.name) : '';
+      next['Disease' + (i + 1)] = item ? nameOf(item) : '';
       next['Age' + (i + 1)] = item && item.age != null ? String(item.age) : '';
     }
     shown.slice(3).forEach(function (extra) {   // more than three: the drawing's form, as FormatToTable does
-      var k = sanitizeVanillaLabel(extra.name) + '_diagnosis_age', a = extra.age != null ? String(extra.age) : '';
+      var k = nameOf(extra) + '_diagnosis_age', a = extra.age != null ? String(extra.age) : '';
       next[k] = next[k] === undefined ? a : next[k] + ', ' + (a || '?');
     });
     next.phenotype = state.draft.diseases.length || state.draft.hpo.length ? JSON.parse(JSON.stringify(state.draft)) : '';
@@ -554,6 +561,30 @@
     return Array.from(seen.values());
   }
 
+  // the status of a sign ("hpo") or of a disease ("orpha"): cur, what the record has of it
+  function statusButtons(kind, id, cur, fr) {
+    var button = function (cls, val, text) {
+      var on = cur && cur.status === val;
+      return '<button type="button" class="gtp-btn ' + cls + (on ? ' gtp-on' : '') + '" aria-pressed="' + !!on + '" data-gtp-action="' + kind + '-status" data-id="' + esc(id) + '" data-val="' + val + '">' + text + '</button>';
+    };
+    return kind === 'orpha'
+      ? button('gtp-btn-susp', 'suspected', fr ? '? Suspecté' : '? Suspected') + button('gtp-btn-conf', 'confirmed', fr ? '✓ Confirmé' : '✓ Confirmed') + button('gtp-btn-excl', 'excluded', fr ? '✕ Exclu' : '✕ Excluded')
+      : button('gtp-btn-pres', 'present', fr ? '✓ Présent' : '✓ Present') + button('gtp-btn-excl', 'excluded', fr ? '✕ Exclu (NOT)' : '✕ Excluded');
+  }
+
+  // what the record already has, above the search while nothing is searched
+  function recordedHtml(fr) {
+    var list = state.draft.diseases.map(function (d) { return ['orpha', d]; }).concat(state.draft.hpo.map(function (h) { return ['hpo', h]; }))
+      .filter(function (x) { return state.kindFilter === 'all' || state.kindFilter === x[0]; });
+    if (!list.length) return '';
+    return '<div class="gtp-recorded"><div class="gtp-card-title">' + (fr ? 'Déjà enregistrés' : 'Already recorded') + ' (' + list.length + ')</div>' + list.map(function (x) {
+      var label = fr ? (x[1].label || x[1].labelEn) : (x[1].labelEn || x[1].label), remove = fr ? 'Retirer' : 'Remove';
+      return '<div class="gtp-row"><div class="gtp-row-main"><span class="gtp-code' + (x[0] === 'orpha' ? ' gtp-code-orpha' : '') + '">' + esc(x[1].id) + '</span><strong>' + esc(label) + '</strong></div>' +
+        '<div class="gtp-actions">' + statusButtons(x[0], x[1].id, x[1], fr) +
+        '<button type="button" class="gtp-btn" data-gtp-action="remove-' + x[0] + '" data-id="' + esc(x[1].id) + '" title="' + remove + '" aria-label="' + esc(remove + ' : ' + label) + '"><i class="fa fa-trash" aria-hidden="true"></i></button></div></div>';
+    }).join('') + '</div>';
+  }
+
   function renderCatalogList() {
     var fr = isFr();
     var $list = $('#gtpCatalogList');
@@ -563,6 +594,7 @@
     var disMap = new Map(state.draft.diseases.map(function (d) { return [d.id, d]; }));
     var html = '';
 
+    if (state.query.trim().length < 2 && !state.systemFilter) html += recordedHtml(fr);
     if (state.query.trim().length < 2) {
       var famTerms = collectFamilyReusableTerms();
       if (famTerms.length) {
@@ -605,9 +637,7 @@
           '</div>' +
           '<div class="gtp-actions">' +
             (it.hpoCount > 0 ? '<button type="button" class="gtp-btn" data-gtp-action="orpha-checklist" data-id="' + esc(it.id) + '">' + (fr ? 'Signes' : 'Signs') + ' (' + it.hpoCount + ') →</button>' : '') +
-            '<button type="button" class="gtp-btn gtp-btn-susp' + (curD && curD.status === 'suspected' ? ' gtp-on' : '') + '" data-gtp-action="orpha-status" data-id="' + esc(it.id) + '" data-val="suspected">' + (fr ? '? Suspecté' : '? Suspected') + '</button>' +
-            '<button type="button" class="gtp-btn gtp-btn-conf' + (curD && curD.status === 'confirmed' ? ' gtp-on' : '') + '" data-gtp-action="orpha-status" data-id="' + esc(it.id) + '" data-val="confirmed">' + (fr ? '✓ Confirmé' : '✓ Confirmed') + '</button>' +
-            '<button type="button" class="gtp-btn gtp-btn-excl' + (curD && curD.status === 'excluded' ? ' gtp-on' : '') + '" data-gtp-action="orpha-status" data-id="' + esc(it.id) + '" data-val="excluded">' + (fr ? '✕ Exclu' : '✕ Excluded') + '</button>' +
+            statusButtons('orpha', it.id, curD, fr) +
           '</div>' +
         '</div>';
       } else {
@@ -621,8 +651,7 @@
             (it.matchedSynonym ? '<div class="gtp-sub">≈ ' + esc(it.matchedSynonym) + '</div>' : (fr && !it.untranslated && it.labelEn ? '<div class="gtp-sub">' + esc(it.labelEn) + '</div>' : '')) +
           '</div>' +
           '<div class="gtp-actions">' +
-            '<button type="button" class="gtp-btn gtp-btn-pres' + (curH && curH.status === 'present' ? ' gtp-on' : '') + '" data-gtp-action="hpo-status" data-id="' + esc(it.id) + '" data-val="present">✓ ' + (fr ? 'Présent' : 'Present') + '</button>' +
-            '<button type="button" class="gtp-btn gtp-btn-excl' + (curH && curH.status === 'excluded' ? ' gtp-on' : '') + '" data-gtp-action="hpo-status" data-id="' + esc(it.id) + '" data-val="excluded">✕ ' + (fr ? 'Exclu (NOT)' : 'Excluded') + '</button>' +
+            statusButtons('hpo', it.id, curH, fr) +
           '</div>' +
         '</div>';
       }
