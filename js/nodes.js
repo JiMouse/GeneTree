@@ -382,6 +382,9 @@
 		    close: function () { visit = null; if (docked && window.PedigreeArea) PedigreeArea.dock(false); }
 		});
 
+		// the mode HPO: what is for cancer genetics only is not shown, unless it is filled in
+		var oncoBox = document.getElementById('myCheckOnco'), onco = !oncoBox || oncoBox.checked;
+		var oncoFilled = Object.keys(p).some(function (k) { return p[k] !== '' && p[k] != null && /_bc_pathology$|^(?:menarche|first_birth|oc_use|mht_use|mht_use_type|alcohol|menopause|mdensity|tl|endo|surgeries|tumours|polyps_note|ashkenazi)$/.test(k); });
 		var h = "<div id='person_details' class='nm-form'>";
 
 		// oncology (risk factors, genes, pathology, operations; "canrisk") and NeuroDev: the two parts of the detailed form (js/indexWidgets.js),
@@ -390,6 +393,7 @@
 			h += "<div id='id_info_part'><div class='nm-section nm-first' data-part='more'>" + esc(lang.ed_more) + "</div><div class='nm-info-tabs' id='id_info_tabs'>";
 			[['canrisk', 'fa-stethoscope', lang.ed_tab_canrisk, lang.ed_tab_canrisk_hint],
 			 ['neurodev', 'fa-child', lang.neurodevTab, lang.ed_tab_neurodev_hint]].forEach(function (b) {
+				if (b[0] === 'canrisk' && !onco && !oncoFilled) return;
 				h += "<button type='button' class='nm-btn nm-edit' data-info-tab='" + b[0] + "' title='" + esc(b[3]) + "'>" +
 				     "<i class='fa " + b[1] + "' aria-hidden='true'></i><span>" + esc(b[2]) + "</span></button>";
 			});
@@ -483,6 +487,7 @@
 			       " title='" + esc(say + '. ' + lang.ed_proof_hint) + "' aria-label='" + esc(name + ' : ' + say) + "'><i class='fa " +
 			       ({doc: 'fa-file-text', said: 'fa-comment-o'}[kind] || 'fa-file-o') + "' aria-hidden='true'></i></button>";
 		}
+		var cancers = typeof onco_full === 'function' ? onco_full() : [];
 		$.each(opts.diseases, function(k, v) {
 			exclude.push(v.type+"_diagnosis_age");
 			var diagnosis_age = p[v.type + "_diagnosis_age"];
@@ -491,6 +496,7 @@
 			var noage = diagnosis_age === '';
 			var name = diseaseName(v.type), mine = filled || noage;
 			var had = !mine && people.some(function (q) { return (v.type + '_diagnosis_age') in q; }), fold = !mine && !had;
+			if (fold && !onco && cancers.indexOf(v.type) >= 0) return;		// outside cancer genetics, the cancers nobody has are not listed (the field above adds them)
 			if (fold) folded++;
 			rows[mine ? 'filled' : had ? 'family' : 'empty'] += "<label class='nm-disease" + (mine ? " nm-filled" : "") + "'>" +
 			     dot(v, name) +
@@ -695,7 +701,7 @@
 			     // a family saved before: the variant is only in these words
 			     (gtTests.variantIn(a) ? "<button type='button' class='nm-btn nm-full nm-analysis-file'>" + esc(lang.gt_file_one.replace('{gene}', gtTests.variantIn(a).map(function (v) { return v.gene; }).join(', '))) + "</button>" : '') + "</div>";
 		});
-		h += "<select class='nm-input' id='id_analysis_new' aria-label='" + esc(lang.gt_analysis_new) + "'><option value=''>" + esc(lang.gt_analysis_new) + "</option><option value='targeted'>" + esc(lang.gt_targeted) + "</option>" + choices(gtTests.ANALYSES, 'gt_method_') + "</select>" +
+		h += "<select class='nm-input' id='id_analysis_new' aria-label='" + esc(lang.gt_analysis_new) + "'><option value=''>" + esc(lang.gt_analysis_new) + "</option><option value='targeted'>" + esc(lang.gt_targeted) + "</option>" + choices(gtTests.ANALYSES.filter(function (m) { return onco || m !== 'panel_nancy'; }), 'gt_method_') + "</select>" +
 		     "<div class='nm-warn' id='id_gene_warn' role='status' style='display:none'></div></div>";
 
 		$.merge(exclude, switches);

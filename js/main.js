@@ -1507,6 +1507,24 @@ function setLanguage(oldLang, newLang){
 // "<disease>_diagnosis_age" and the legend (colours kept, the new language's defaults added); the names GeneTree gave
 // in the language left ("Père", "Index"...: oldTexts) in the new one. Diseases typed freely stay as they are.
 // -> {rows, diseases}
+function phenotypeWords(rows, from, to) {
+    var out = {}, a = from === 'eng' ? 'labelEn' : 'label', b = to === 'eng' ? 'labelEn' : 'label';
+    if (a === b) return out;
+    (rows || []).forEach(function (r) {
+        var ph = r && r.phenotype && typeof r.phenotype === 'object' ? r.phenotype : {};
+        (ph.hpo || []).concat(ph.diseases || []).forEach(function (x) { if (x && x[a] && x[b] && x[a] !== x[b]) out[x[a]] = x[b]; });
+    });
+    return out;
+}
+// "Strabisme (HPO), pas de Scoliose (HPO)" in the comment: "Strabismus (HPO), no Scoliosis (HPO)"
+function signsInLanguage(comment, phenotype, from, to) {
+    if (typeof comment !== 'string' || comment.indexOf('(HPO)') < 0) return comment;
+    var words = phenotypeWords([{phenotype: phenotype}], from, to), no = {fr: 'pas de ', eng: 'no '};
+    Object.keys(words).sort(function (x, y) { return y.length - x.length; }).forEach(function (w) {
+        comment = comment.split(no[from] + w + ' (HPO)').join(no[to] + words[w] + ' (HPO)').split(w + ' (HPO)').join(words[w] + ' (HPO)');
+    });
+    return comment;
+}
 function familyInLanguage(rows, diseases, from, to, oldTexts) {
     var col = {fr: 0, eng: 1}, map = {};
     // the NeuroDev diagnoses too (js/neurodev.js): "Épilepsie" <-> "Epilepsy"
@@ -1515,6 +1533,9 @@ function familyInLanguage(rows, diseases, from, to, oldTexts) {
         var pair = pairs[k];
         if (col[from] !== undefined && col[to] !== undefined) map[pair[col[from]]] = pair[col[to]];
     });
+    // the HPO signs and the Orphanet diseases, by the names of their record: "Strabisme" <-> "Strabismus", "Syndrome Kabuki (?)"
+    var words = phenotypeWords(rows, from, to);
+    Object.keys(words).forEach(function (w) { if (!map[w]) { map[w] = words[w]; map[w + ' (?)'] = words[w] + ' (?)'; } });
     var name = {};
     DEFAULT_NAME_KEYS.concat(['index']).forEach(function (k) {
         if (typeof oldTexts[k] === 'string' && typeof lang[k] === 'string' && oldTexts[k] !== lang[k]) name[oldTexts[k]] = lang[k];
@@ -1541,7 +1562,10 @@ function familyInLanguage(rows, diseases, from, to, oldTexts) {
         if (Array.isArray(q.tumours)) q.tumours.forEach(function (t) { if (t && map[t.disease]) t.disease = map[t.disease]; });
         colsDiseases.concat('death_cause').forEach(function (c) { if (map[q[c]]) q[c] = map[q[c]]; });
         if (typeof q.Name === 'string') q.Name = given(q.Name);
-        if (q.comment && !(q.patient_note && q.comment === q.patient_note)) q.comment = commentInLanguage(q.comment, to);
+        if (q.comment && !(q.patient_note && q.comment === q.patient_note)) q.comment = commentInLanguage(signsInLanguage(q.comment, q.phenotype, from, to), to);
+        // the term of a pregnancy: "22 SA" <-> "22 wk"
+        if (q.comment && /^(?:miscarriage|termination|stillbirth|ectopic|pregnancy)$/.test(optionKind(q.Option)))
+            q.comment = to === 'eng' ? q.comment.replace(/(\d) ?SA\b/g, '$1 wk') : q.comment.replace(/(\d) ?(?:wk|weeks?)\b/g, '$1 SA');
         var kind = optionKind(q.Option);
         if (kind && col[to] !== undefined) q.Option = OPTION_WORDS[kind][col[to]];
         return q;
@@ -1562,11 +1586,12 @@ function rowsInPageLanguage(rows) {
         return oneKindOfCarrier(r);
     });
 }
-function coloursInPageLanguage(colours) {
+function coloursInPageLanguage(colours, rows) {
+    var words = phenotypeWords(rows, window.GT_LANG === 'eng' ? 'fr' : 'eng', window.GT_LANG === 'eng' ? 'eng' : 'fr');
     var to = window.GT_LANG === 'eng' ? 1 : 0, pairs = $.extend({}, window.cancerKeyPairs || {}, window.gtNeurodev ? gtNeurodev.keyPairs() : {}), out = {};
     Object.keys(colours).forEach(function (type) {
         var k = Object.keys(pairs).filter(function (x) { return pairs[x].indexOf(type) >= 0; })[0];
-        out[k ? pairs[k][to] : type] = colours[type];
+        out[k ? pairs[k][to] : words[type] || type] = colours[type];
     });
     return out;
 }
@@ -1624,6 +1649,15 @@ function drawingInLanguage() {
     if (name && window.gtNodes) gtNodes.refreshEditor(o, name);
 }
 
+// the cross of a window, as screen readers and its tooltip say it: "Fermer" ("Close" by default in jQuery UI)
+function closeInLanguage(windows) {
+    if (typeof lang === 'undefined' || !lang.nm_close) return;
+    $(windows).filter('.ui-dialog-content').each(function () {
+        if ($(this).dialog('instance')) $(this).dialog('option', 'closeText', lang.nm_close).dialog('widget').find('.ui-dialog-titlebar-close').attr('title', lang.nm_close);
+    });
+}
+$(document).on('dialogopen', function (e) { closeInLanguage(e.target); });
+
 var languageSwitching = null;
 function updateLangage(oldLang, newLang) { 
     // some pages attach the language buttons twice: one switch at a time
@@ -1638,6 +1672,7 @@ function updateLangage(oldLang, newLang) {
         languageSwitching = null;
         populateText();
         autoStory();  // the clinical history in the new language
+        closeInLanguage('.ui-dialog-content');      // (the windows open, or made before)
         if (typeof window.updateA4Info === 'function') window.updateA4Info();  // text size on A4
         if (typeof window.onLanguageChanged === 'function') window.onLanguageChanged(newLang);
 

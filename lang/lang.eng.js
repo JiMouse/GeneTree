@@ -1014,7 +1014,7 @@ var lang = {
     ui_children_q: "Do you have children?",
     ui_children_cb:"How many children do you have?",
     ui_children_qd:"When were your children born?",
-    ui_siblings: "Your siblings.",
+    ui_siblings: "Your siblings",
     ui_siblings_q:"Do you have any brothers or sisters?",
     ui_siblings_cb: "How many brothers and sisters do you have?",
     ui_siblings_qd: "When were your brothers and sisters born?",

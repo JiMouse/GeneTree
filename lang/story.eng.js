@@ -99,7 +99,7 @@ function getPatho(obj, i, text_neg, text_pos, keys) {
   function buildStoryText(obj) {
     obj = storyNotes(withPhenotypes(typeof storyPeople === 'function' ? storyPeople(obj) : obj));
     // the term of a loss, as the table keeps it: "22 SA" is "22 weeks" here
-    obj.forEach(function (p) { if (p.termination || p.stillbirth || p.miscarriage || p.ectopic) p.comment = String(p.comment == null ? '' : p.comment).replace(/(\d) ?SA\b/g, '$1 weeks'); });
+    obj.forEach(function (p) { if (p.termination || p.stillbirth || p.miscarriage || p.ectopic) p.comment = String(p.comment == null ? '' : p.comment).replace(/(\d) ?(?:SA|wk)\b/g, '$1 weeks'); });
     toldWith = {};
     // the index case, as in French; none ticked (a file from another program): person 1, else the first row
     let indexID = getIndexRow(obj);

@@ -628,7 +628,7 @@
 	// forgotten. Never in the address of the page.
 	function given() {
 		var o = null;
-		try { o = JSON.parse(sessionStorage.getItem('genetree_biometry')); sessionStorage.removeItem('genetree_biometry'); } catch (e) { /* blocked: the page opens empty */ }
+		try { if (window.opener && window.opener.gtGrowthGiven) { o = JSON.parse(window.opener.gtGrowthGiven); delete window.opener.gtGrowthGiven; } } catch (e) { /* another site opened the page: empty */ }
 		if (!o || typeof o !== 'object') return;
 		FIELDS.concat('sex').forEach(function (f) { if (typeof o[f] === 'string') form[f] = o[f]; });
 		if (form.sex !== 'M' && form.sex !== 'F') form.sex = '';

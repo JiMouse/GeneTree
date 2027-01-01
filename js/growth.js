@@ -186,7 +186,8 @@
 			gtNodes.refreshEditor(opts, name);
 		}
 
-		// The growth assessment, filled in: handed over by the storage of this tab, which the page reads once and erases; not in its address
+		// The growth assessment, filled in: the page reads it in this window, once, and erases it; not in its address. (Handed over by
+		// the storage of the tab, erased just after: Safari copies that storage a moment later, and the page could open empty.)
 		function openPage() {
 			var list = typed().filter(function (v) { return filled(v) && v.on; }).sort(function (a, b) { return a.on < b.on ? -1 : 1; }), last = list.pop() || {};
 			var before = list.filter(function (v) { return v.hgt; }).pop(), tall = function (q) { return q && !q.noparents && num(q.hgt) ? String(q.hgt) : ''; };
@@ -194,9 +195,8 @@
 				termWeeks: birth.term_weeks ? String(birth.term_weeks) : '', termDays: birth.term_days ? String(birth.term_days) : ''};
 			if (last.on) o.dateConsult = last.on;
 			if (before) { o.prevDate = before.on; o.prevHeight = before.hgt; }
-			try { sessionStorage.setItem('genetree_biometry', JSON.stringify(o)); } catch (e) { /* blocked: the page opens empty */ }
+			window.gtGrowthGiven = JSON.stringify(o);
 			window.open('biometrie.html');
-			try { sessionStorage.removeItem('genetree_biometry'); } catch (e) { /* as above */ }
 		}
 
 		$rows.on('input change', 'input', function () { $error.text(''); $(this).removeClass('gr-bad'); show(); });

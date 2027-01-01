@@ -98,8 +98,32 @@ function addUnique(arr, val, excludeVal = '') {
 // Slips of the French translation of HPO, put right in the labels shown: "Tâches café-au-lait" (a spot is "une tache"),
 // "prématuréé", two spaces; the usual word where the translation has another one ("Cataracte": its synonym)
 const FRENCH_LABELS = { '0000518': 'Cataracte' };
+// Labels of another sign, or none (2027-01-01, from the French names shared by two codes): "Incomitant strabismus" was
+// "Strabisme concomitant", "Macular edema" was "Oedème musculaire". The wrong name is not kept as a synonym
+const WRONG_FRENCH_LABELS = {
+  '0008587': "Déficit auditif neurosensoriel léger",
+  '0008959': "Faiblesse musculaire distale du membre supérieur",
+  '0009205': "Épiphyses en forme de cône de la phalange moyenne du cinquième doigt",
+  '0009522': "Calcifications ponctuées de l'épiphyse de la phalange moyenne du deuxième doigt",
+  '0012298': "Phalange moyenne du doigt anormalement longue",
+  '0012721': "Malformation veineuse",
+  '0012738': "Agénésie d'une canine",
+  '0012749': "Lésion en hyposignal T2 focal du tronc cérébral",
+  '0025068': "Strabisme incomitant",
+  '0033127': "Anomalie du système musculosquelettique",
+  '0040049': "Œdème maculaire",
+  '0040332': "Hyposignal multifocal de la substance blanche cérébrale en IRM",
+  '0100438': "Phalange proximale du quatrième orteil en forme de balle de fusil",
+  '0500060': "Rétinopathie de prématurité zone II",
+};
 function fixFrenchLabels(hpo) {
   for (const [code, entry] of Object.entries(hpo)) {
+    if (WRONG_FRENCH_LABELS[code]) {
+      entry.fr = WRONG_FRENCH_LABELS[code];
+      if (code === '0008959') delete entry.sFr;
+      if (entry.sFr) entry.sFr = entry.sFr.filter((x) => x.toLowerCase() !== entry.fr.toLowerCase());
+      if (entry.sFr && !entry.sFr.length) delete entry.sFr;
+    }
     if (!entry.fr) continue;
     const before = entry.fr;
     if (FRENCH_LABELS[code]) {
@@ -448,7 +472,7 @@ async function main() {
       const e = hpoMap.get(code);
       return [
         code,
-        cleanSystemLabel(e.fr || e.en, 'fr'),
+        cleanSystemLabel(WRONG_FRENCH_LABELS[code] || e.fr || e.en, 'fr'),
         cleanSystemLabel(e.en || e.fr, 'en'),
       ];
     })

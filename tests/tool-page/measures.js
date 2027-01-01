@@ -239,7 +239,7 @@ const child = { sex: 'F', dbirth: '11/11/2020', yob: '2020', age: '6', hgt: '105
         ['2021-05-11', OLD, '105', '50', '2024-11-11', '98', '38', '2']);
       assert.match(await other.textContent('#bio_text'), /la taille est de 105 cm \(/);
       assert.match(other.url(), /biometrie\.html$/);
-      for (const w of [page, other]) assert.strictEqual(await w.evaluate(() => sessionStorage.getItem('genetree_biometry')), null);
+      for (const w of [page, other]) assert.deepStrictEqual(await w.evaluate(() => [typeof window.gtGrowthGiven, Object.keys(sessionStorage).filter(k => /biometry/.test(k)).length]), ['undefined', 0]);
       await ctx.close();
     });
     await browser.close();

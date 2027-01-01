@@ -347,6 +347,61 @@ const CLOSE = [[1, 'Index', 'F', 2, 3, { proband: true, Age: '40', Yob: '1986' }
     await ctx.close();
   });
 
+  // ---------- the mode HPO, the two languages ----------
+  const SIGNS = { Disease1: 'Strabisme', Disease2: 'Syndrome Kabuki (?)', comment: 'AVC, Scoliose (HPO), pas de Surdité (HPO)', phenotype: {
+    diseases: [{ id: 'ORPHA:2322', label: 'Syndrome Kabuki', labelEn: 'Kabuki syndrome', status: 'suspected', pin: true }],
+    hpo: [{ id: 'HP:0000486', label: 'Strabisme', labelEn: 'Strabismus', status: 'present', pin: true }, { id: 'HP:0002650', label: 'Scoliose', labelEn: 'Scoliosis', status: 'present', pin: false }, { id: 'HP:0000365', label: 'Surdité', labelEn: 'Hearing impairment', status: 'excluded', pin: false }] } };
+  await test('19. the HPO signs and the rare diseases in the language of the page: table, comment, symbols, legend; back in French; a file opened', async () => {
+    const { ctx, page } = await openTool(browser, url);
+    await hpoMode(page);
+    await family(page, CLOSE.concat([[4, 'Léo', 'M', 2, 3, SIGNS], [5, 'IMG', 'U', 2, 3, { Option: 'IMG', comment: '22 SA' }]]));
+    const seen = () => page.evaluate(() => { tableTreeSync.toTable(); const r = hot.getSourceData().find(x => x.Name === 'Léo'), lost = hot.getSourceData().find(x => String(x.IndivID) === '5');
+      return { cells: [r.Disease1, r.Disease2, r.comment || r.Comment, lost.comment], legend: opts.diseases.map(d => d.type).filter(t => /strabism|kabuki/i.test(t)).sort() }; });
+    const before = await seen();
+    await page.evaluate(() => document.getElementById('LangSetterEng').click()); await page.waitForTimeout(1500);
+    assert.deepStrictEqual(await seen(), { cells: ['Strabismus', 'Kabuki syndrome (?)', 'AVC, Scoliosis (HPO), no Hearing impairment (HPO)', '22 wk'], legend: before.legend.map(t => t.replace('Strabisme', 'Strabismus').replace('Syndrome Kabuki', 'Kabuki syndrome')).sort() });
+    const told = await story(page);
+    assert.match(told, /one termination \(22 weeks\)/); assert.match(told, /strabismus/i); assert.ok(!/trabisme|Scoliose/.test(told), told);
+    const english = await exported(page, 'exportDrawing');
+    await page.evaluate(() => document.getElementById('LangSetterFr').click()); await page.waitForTimeout(1500);
+    assert.deepStrictEqual(await seen(), before);
+    await open(page, 'english.json', english);
+    assert.deepStrictEqual((await seen()).cells, before.cells);
+    await ctx.close();
+  });
+
+  await test('20. the cross of a window is "Fermer", "Close" in English', async () => {
+    const { ctx, page } = await openTool(browser, url);
+    const cross = () => page.evaluate(() => $('.ui-dialog:visible .ui-dialog-titlebar-close').first().attr('title'));
+    const ask = async () => { await page.evaluate(() => $('<div id="x">?</div>').dialog()); const t = await cross(); await page.evaluate(() => $('#x').dialog('destroy').remove()); return t; };
+    assert.strictEqual(await ask(), 'Fermer');
+    await page.evaluate(() => document.getElementById('LangSetterEng').click()); await page.waitForTimeout(1200);
+    assert.strictEqual(await ask(), 'Close');
+    await ctx.close();
+  });
+
+  await test('21. the record in the mode HPO: no cancer listed, no oncology, no cancer panel; all of it once there is a cancer, or in the mode Onco', async () => {
+    const { ctx, page } = await openTool(browser, url);
+    const shown = async () => { await clickPerson(page, 'Léo'); return page.evaluate(() => ({ onco: $('[data-info-tab=canrisk]').length, neuro: $('[data-info-tab=neurodev]').length, cancers: $('#person_details input[name^=cancer_]').length, panel: $('#id_analysis_new option[value=panel_nancy]').length })); };
+    await family(page, CLOSE.concat([[4, 'Léo', 'M', 2, 3, SIGNS]]));
+    assert.ok((await shown()).cancers > 5);
+    await hpoMode(page); await page.waitForTimeout(500);
+    assert.deepStrictEqual(await shown(), { onco: 0, neuro: 1, cancers: 0, panel: 0 });
+    // what is filled in stays in view
+    await family(page, CLOSE.concat([[4, 'Léo', 'M', 2, 3, Object.assign({}, SIGNS, { Disease3: 'cancer_rein', Age3: '40', alcohol: '10' })]]));
+    const s = await shown(); assert.deepStrictEqual([s.onco, s.cancers], [1, 1]);
+    await ctx.close();
+  });
+
+  await test('22. the name read in a letter takes the place of "Index" in the table', async () => {
+    const { ctx, page } = await openTool(browser, url);
+    await freeText(page, 'Madame DURAND Anne, née le 12/03/1980, consulte. Sa mère a eu un cancer du sein à 45 ans.');
+    await page.click('#freeTextApply'); await page.waitForTimeout(600);
+    const r = (await rows(page))[0];
+    assert.strictEqual(r.Name, r.civil_name); assert.match(r.Name, /DURAND/);
+    await ctx.close();
+  });
+
   await browser.close();
   console.log(`\n${pass} passed, ${fail} failed`);
   process.exit(fail ? 1 : 0);
