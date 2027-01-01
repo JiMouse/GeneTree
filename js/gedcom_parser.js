@@ -80,6 +80,7 @@
       // the tag DEAT, with a date or not; the age at death when both years are known
       ind["Deceased"] = row.hasOwnProperty("DEAT") && !/^n/i.test(String(row.DEAT || '')) ? "1" : "0"
       if (ind["Deceased"] === "1" && born && died && +died >= +born) ind["Age"] = String(died - born);
+      if (/^adopted$/i.test(String(row["FAMC.PEDI"] || '').trim()) && typeof lang !== 'undefined') ind["Option"] = lang.adopted_in;
       obj.push(ind)
     }
     obj = obj.concat(unknown);
@@ -173,6 +174,7 @@
       if(objFam.hasOwnProperty(father+"/"+mother)) {
         FAMCid = ['1', "FAMC", `@F${objFam[father+"/"+mother]}@`].join(' ');
         row += '\r\n' + FAMCid;
+        if (arrData[i]['adopted_in']) row += '\r\n2 PEDI adopted';
       }
 
       //families where the person is a parent

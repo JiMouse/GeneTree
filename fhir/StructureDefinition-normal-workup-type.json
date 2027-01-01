@@ -1,0 +1,56 @@
+{
+ "resourceType": "StructureDefinition",
+ "id": "genetree-normal-workup-type",
+ "url": "https://jimouse.github.io/GeneTree/fhir/normal-workup-type",
+ "version": "1.0.0",
+ "name": "GeneTreeNormalWorkupType",
+ "title": "GeneTree: kind of the normal work-up",
+ "status": "active",
+ "date": "2027-01-01",
+ "publisher": "GeneTree",
+ "description": "What was explored, as written.",
+ "fhirVersion": "4.0.1",
+ "kind": "complex-type",
+ "abstract": false,
+ "context": [
+  {
+   "type": "element",
+   "expression": "FamilyMemberHistory"
+  }
+ ],
+ "type": "Extension",
+ "baseDefinition": "http://hl7.org/fhir/StructureDefinition/Extension",
+ "derivation": "constraint",
+ "differential": {
+  "element": [
+   {
+    "id": "Extension",
+    "path": "Extension",
+    "short": "What was explored, as written.",
+    "definition": "What was explored, as written.",
+    "min": 0,
+    "max": "1"
+   },
+   {
+    "id": "Extension.extension",
+    "path": "Extension.extension",
+    "max": "0"
+   },
+   {
+    "id": "Extension.url",
+    "path": "Extension.url",
+    "fixedUri": "https://jimouse.github.io/GeneTree/fhir/normal-workup-type"
+   },
+   {
+    "id": "Extension.value[x]",
+    "path": "Extension.value[x]",
+    "min": 1,
+    "type": [
+     {
+      "code": "string"
+     }
+    ]
+   }
+  ]
+ }
+}

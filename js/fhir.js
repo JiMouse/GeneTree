@@ -143,6 +143,16 @@
 		var a = res[field + 'Age'], t = /^\s*(\d+(?:\.\d+)?)/.exec(str(res[field + 'String']));
 		return a && isFinite(a.value) ? String(a.value) : t ? t[1] : '';
 	}
+	// the onset of a disease: an age, or the year of the diagnosis when the year of birth is not known ("2012" is not an age)
+	function setOnset(c, value) {
+		var year = /^\s*((?:18[5-9]|19\d|20\d)\d)\s*$/.exec(str(value));
+		if (year) c.onsetPeriod = {start: year[1], end: year[1]};
+		else setAge(c, 'onset', value);
+	}
+	function getOnset(c) {
+		var p = c.onsetPeriod, year = p && /^\d{4}/.exec(str(p.start || p.end));
+		return year ? year[0] : getAge(c, 'onset');
+	}
 	// the characters of an id: letters, digits, "-" and "."
 	function fhirId(id) { return str(id).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9.-]+/g, '-').slice(0, 64) || 'x'; }
 	function newUuid() {
@@ -187,7 +197,11 @@
 					{url: 'reference', valueReference: {reference: to}}]});
 			});
 			if (str(r.Option).trim()) res.extension.push({url: GT + 'option', valueString: str(r.Option).trim()});
-			['consultand', 'index_case', 'carrier'].forEach(function (k) { if (r[k] === true) res.extension.push({url: GT + k.replace('_', '-'), valueBoolean: true}); });
+			['consultand', 'index_case', 'carrier', 'no_disease', 'no_cancer', 'normal_workup'].forEach(function (k) { if (r[k] === true) res.extension.push({url: GT + k.replace('_', '-'), valueBoolean: true}); });
+			if (r.normal_workup === true) {
+				if (isFinite(parseFloat(r.normal_workup_age))) res.extension.push({url: GT + 'normal-workup-age', valueDecimal: parseFloat(r.normal_workup_age)});
+				if (str(r.normal_workup_type).trim()) res.extension.push({url: GT + 'normal-workup-type', valueString: str(r.normal_workup_type).trim()});
+			}
 			var born = fhirDate(r);
 			if (born) res.bornDate = born;
 			if (str(r.Deceased) === '1') { if (!setAge(res, 'deceased', r.Age)) res.deceasedBoolean = true; }
@@ -197,7 +211,7 @@
 				var c = {code: {text: label(d.key)}, extension: [{url: GT + 'disease', valueString: d.key}]};
 				var icd = env.icd && env.icd(d.key);
 				if (icd) c.code.coding = [{system: ICD10, code: icd.code, display: icd.en}];
-				setAge(c, 'onset', d.age);
+				setOnset(c, d.age);
 				return c;
 			});
 			var ph = r.phenotype || {};
@@ -295,7 +309,10 @@
 			row.Age = getAge(r, 'deceased') || getAge(r, 'age') || (gtAge && gtAge.valueDecimal !== undefined ? String(gtAge.valueDecimal) : '');
 			var opt = ext(r, GT + 'option');
 			if (opt && opt.valueString) row.Option = opt.valueString;
-			['consultand', 'index_case', 'carrier', 'obligate'].forEach(function (k) { var e = ext(r, GT + k.replace('_', '-')); if (e && e.valueBoolean) row[k === 'obligate' ? 'carrier' : k] = true; });		// 'obligate': files written before 2027
+			var workupAge = ext(r, GT + 'normal-workup-age'), workupType = ext(r, GT + 'normal-workup-type');
+			if (workupAge && workupAge.valueDecimal !== undefined) row.normal_workup_age = String(workupAge.valueDecimal);
+			if (workupType && workupType.valueString) row.normal_workup_type = workupType.valueString;
+			['consultand', 'index_case', 'carrier', 'obligate', 'no_disease', 'no_cancer', 'normal_workup'].forEach(function (k) { var e = ext(r, GT + k.replace('_', '-')); if (e && e.valueBoolean) row[k === 'obligate' ? 'carrier' : k] = true; });		// 'obligate': files written before 2027
 			if (r.__id === indexRes.__id) row.proband = true;
 
 			var diseases = [], hpo = [], orpha = [];
@@ -309,7 +326,7 @@
 				key = key && key.valueString;
 				if (!key && env.diseaseKey) key = env.diseaseKey(text) || coding.map(function (x) { return env.diseaseKey(x.code); }).filter(Boolean)[0];
 				if (!key) key = text || (coding[0] && (coding[0].display || coding[0].code)) || 'condition';
-				diseases.push({key: key, age: getAge(c, 'onset')});
+				diseases.push({key: key, age: getOnset(c)});
 			});
 			diseases.forEach(function (d, i) {
 				if (i < COLUMNS) { row['Disease' + (i + 1)] = d.key; row['Age' + (i + 1)] = d.age; }

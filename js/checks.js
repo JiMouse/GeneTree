@@ -137,6 +137,7 @@
 				if (!m || k === 'approx_diagnosis_age') return;
 				str(p[k]).split(',').forEach(function (a) {
 					var dx = num(a);
+					if (dx >= 1850) return;		// the year of the diagnosis, the year of birth not being known
 					if (dx !== null && dx > age) out.push({level: 'warn', kind: 'dx_age', people: [str(p.name)],
 						text: fill(T('chk_dx_age'), {name: label(p), disease: (env.diseaseName && env.diseaseName(m[1])) || m[1].replace(/_/g, ' '), dx: dx, age: age})});
 				});

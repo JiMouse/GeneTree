@@ -139,7 +139,7 @@ var opts = {
     'zoomIn': .8,
     'zoomOut': 3.,
     'font_size': '0.75em',
-    'labels': ['stillbirth', 'ectopic', 'assigned_sex', 'age', 'yob', 'comment', 'dbirth', 'civil_name', 'gene_tests', 'oncology'],
+    'labels': ['stillbirth', 'ectopic', 'assigned_sex', 'age', 'yob', 'comment', 'dbirth', 'civil_name', 'gene_tests', 'normal_workup', 'oncology'],
     'diseases': $.extend(true, [], DEFAULT_DISEASES),
     'DEBUG': new URLSearchParams(window.location.search).has('debug')};
 
@@ -555,6 +555,28 @@ $(document).ready(function() {
     function freeTextToConfirm(plan) {
         return freeTextConfirmed !== $('#freeText').val() && GeneTreeTextCheck.children($('#freeText').val(), plan).length > 0;
     }
+    // The letter of someone else than the consultand of the tree (another name, another date of birth): said first, and a box to tick
+    var freeTextSamePerson = null;      // the text said to be about the consultand
+    var freeTextAdded = false;          // the text in the box is in the tree already: emptied with the family (gtFamilyReplaced)
+    function freeTextOtherPerson(plan) { return !!plan.otherPerson && freeTextSamePerson !== $('#freeText').val(); }
+    function freeTextIdentity($out, plan) {
+        if (!plan.otherPerson) return;
+        var text = $('#freeText').val(), who = plan.otherPerson, $box = $('<div>').addClass('freeTextChildren freeTextIdentity').attr('role', 'alert').appendTo($out);
+        $('<strong>').text(who.text ? lang.freeTextOther : lang.freeTextOtherSex).appendTo($box);
+        $('<div>').text(lang.freeTextOtherWho.replace('{text}', function () { return who.text || lang.freeTextOtherSexShort; }).replace('{tree}', function () { return who.tree; })).appendTo($box);
+        var $tick = $('<input type="checkbox" id="freeTextSamePerson">').prop('checked', freeTextSamePerson === text).change(function () {
+            freeTextSamePerson = this.checked ? $('#freeText').val() : null;
+            $box.removeClass('ft-ask');
+        });
+        $('<label>').append($tick).append(document.createTextNode(' ' + lang.freeTextOtherOk)).appendTo($box);
+        $('<div>').css('color', 'var(--text-note)').text(lang.freeTextOtherElse).appendTo($box);
+    }
+    function freeTextHealthy($out, healthy) {
+        [['no_disease', lang.freeTextHealthy], ['no_cancer', lang.freeTextNoCancer]].forEach(function (k) {
+            var names = (healthy || []).filter(function (h) { return h.kind === k[0]; }).map(function (h) { return h.name; });
+            if (names.length) $('<div>').addClass('freeTextHealthy').css('padding-top', '3px').text(k[1] + names.join(', ')).appendTo($out);
+        });
+    }
     function freeTextChildren($out, plan) {
         var text = $('#freeText').val(), children = GeneTreeTextCheck.children(text, plan);
         if (!children.length) return;
@@ -585,7 +607,8 @@ $(document).ready(function() {
     });
     function freeTextShow(plan) {
         var $out = $('#freeTextResult').empty();
-        $('#freeTextApply').toggle(plan.lines.length > 0);
+        $('#freeTextApply').toggle(plan.lines.length > 0 || (plan.healthy || []).length > 0);
+        freeTextIdentity($out, plan);
         freeTextChildren($out, plan);
         if (plan.lines.length) {
             $out.append($('<div>').css('font-weight', 'bold').text(lang.freeTextPreview).append($('<span>').css({'font-weight': 'normal', 'color': 'var(--text-note)'}).text(' ' + lang.freeTextSeeHint)));
@@ -598,25 +621,34 @@ $(document).ready(function() {
                 $list.append($li);
             });
             $out.append($list);
-        } else if (!plan.unhandled.length) {
+        } else if (!plan.unhandled.length && !(plan.healthy || []).length) {
             $out.append($('<div>').css('color', 'var(--text-note)').text(lang.freeTextNone));
         }
+        freeTextHealthy($out, plan.healthy);
         freeTextUnhandled($out, plan.unhandled);
         freeTextUnread($out, GeneTreeTextCheck.unread($('#freeText').val(), plan));
     }
     $( "#freeTextApply" ).click(function() {
         var plan = freeTextPlan();
+        if (freeTextOtherPerson(plan)) {     // the letter of another person: nothing is added before the answer
+            if (!$('#freeTextSamePerson').length) freeTextShow(plan);
+            $('.freeTextIdentity').addClass('ft-ask');
+            $('#freeTextResult').scrollTop(0);
+            $('#freeTextSamePerson').focus();
+            return;
+        }
         if (freeTextToConfirm(plan)) {       // nothing is added: the box to tick is shown
             if (!$('#freeTextChildrenOk').length) freeTextShow(plan);
-            $('.freeTextChildren').addClass('ft-ask');
+            $('.freeTextChildren').not('.freeTextIdentity').addClass('ft-ask');
             $('#freeTextResult').scrollTop(0);
             $('#freeTextChildrenOk').focus();
             return;
         }
         var unread = GeneTreeTextCheck.unread($('#freeText').val(), plan);
-        freeTextConfirmed = null;
+        freeTextConfirmed = freeTextSamePerson = null;
+        freeTextAdded = true;
         $('#freeTextFileStatus').text('');
-        if (plan.lines.length) {
+        if (plan.lines.length || (plan.healthy || []).length) {
             hot.replaceData(plan.rows);      // Ctrl+Z in the table takes the text back
             loadFromHot();
         }
@@ -653,13 +685,22 @@ $(document).ready(function() {
         $('#freeTextFileStatus').text('');
         if ($('#freeTextDictate').attr('aria-pressed') === 'true') $('#freeTextDictate').click();   // the dictation would go on writing
         $('#freeText').val('');
-        freeTextConfirmed = null;
+        freeTextConfirmed = freeTextSamePerson = null;
+        freeTextAdded = false;
         $('#freeTextResult').empty();
         $('#freeTextApply').hide();
     }
     $( "#freeTextClear" ).click(function() {
         clearFreeText();
         $('#freeText').focus();
+    });
+    // Another family opened: a text already added to the one before is not read for this one. A text not added yet is kept (a
+    // letter pasted first, the patient's file opened next): its preview, made for the family before, is taken off
+    $(document).on('gtFamilyReplaced', function() {
+        if (freeTextAdded) { clearFreeText(); return; }
+        freeTextConfirmed = freeTextSamePerson = null;
+        $('#freeTextApply').hide();
+        $('#freeTextResult').empty();
     });
     // "Réinitialiser", in the bar at the top or above the drawing
     $(document).on('gtReset', function() {
@@ -669,7 +710,8 @@ $(document).ready(function() {
     $( "#freeText" ).on('keydown', function(e) {
         if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) $('#freeTextAnalyse').click();
     }).on('input', function() { // the preview no longer matches the text
-        freeTextConfirmed = null;
+        freeTextConfirmed = freeTextSamePerson = null;
+        freeTextAdded = false;
         $('#freeTextApply').hide();
         $('#freeTextResult').empty();
     });
@@ -947,7 +989,10 @@ $(document).ready(function() {
     });
     $( "#savePed" ).click(function() {
         let toKeep = ['FamID','IndivID','FathID','MothID','Sex','Affected'];
-        JSONToPEDConvertor(family.expandGroups(withoutNoChildrenRows(hot.getSourceData())), toKeep);
+        let rows = family.expandGroups(withoutNoChildrenRows(hot.getSourceData()));
+        JSONToPEDConvertor(pedRows(rows), toKeep);
+        let adopted = rows.filter(r => optionKind(r.Option) === 'adopted_in' && r.FathID && String(r.FathID) !== '0').map(r => r.civil_name || r.Name || r.IndivID);
+        if (adopted.length) alert(lang.ped_adopted.replace('{names}', () => adopted.join(', ')));
     });
     $( "#export_file" ).click(function() {
         var exportPlugin1 = hot.getPlugin('exportFile');

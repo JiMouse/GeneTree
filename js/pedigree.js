@@ -166,7 +166,7 @@
 				var text = (label === 'civil_name' && opts.hide_names ? undefined : onco ? onco.join(' ') || undefined : detail_text(d.data, label));
 				if(text === undefined) return;
 				y = (at === 0 || !y ? first_line(d, 2.25) : y + font_size);
-				var cut = (label === 'gene_tests' ? gene_lines(opts, d.data) : onco || [text]);
+				var cut = (label === 'gene_tests' ? gene_lines(opts, d.data) : label === 'normal_workup' ? wrap_name(text, 18) : onco || [text]);
 				var line = label_text(opts, g, 'indi_details ped_label', detail_x, y, cut.length > 1 ? '' : text);
 				if(cut.length > 1) cut.forEach(function(l, i) {
 					line.append('tspan').attr('x', detail_x).attr('y', y + i*font_size).text(l + (i < cut.length - 1 ? ' ' : ''));
@@ -408,6 +408,7 @@
 			if(label === 'oncology') { out = out.concat(onco_lines(opts, p)); return; }
 			var text = (label !== 'comment' && (label !== 'civil_name' || (as_drawn && !opts.hide_names)) ? detail_text(p, label) : '');
 			if(text && label === 'gene_tests') out = out.concat(gene_lines(opts, p));
+			else if(text && label === 'normal_workup') out = out.concat(wrap_name(text, 18));
 			else if(text) out.push(String(text));
 		});
 		(opts.diseases || []).forEach(function(dis) { var k = dis.type + '_diagnosis_age'; if(k in p) out = out.concat(disease_lines(opts, disease_text_of(dis.type, p[k], p[dis.type+'_diagnosis_proof']))); });
@@ -589,6 +590,8 @@
 			return (Le.ectopic_label || 'ECT') + (weeks ? ' ' + weeks + ' ' + (Le.stillbirth_term || 'wk') : '');
 		}
 		if(label === 'gene_tests') return geneTestsText(p);
+		// explored, with a normal result: "bilan normal à 45 ans"; what was explored is in the clinical history
+		if(label === 'normal_workup') return ptree.workup_text(p);
 		if(label === 'stillbirth') {
 			// Bennett: "SB 26 wk"; in French "MFIU 26 SA" (the term is written in the comment)
 			var L = (typeof lang !== 'undefined' && lang) || {}, term = stillbirthTerm(p);
@@ -596,6 +599,13 @@
 		}
 		return v;
 	}
+
+	// "bilan normal à 45 ans", "bilan cardiologique normal à 45 ans" (long: with its kind, for the clinical history and the legend)
+	ptree.workup_text = function(p, long) {
+		var L = (typeof lang !== 'undefined' && lang) || {}, age = parseInt(p.normal_workup_age, 10), kind = String(p.normal_workup_type || '').trim();
+		var text = isNaN(age) ? L.workup_normal : L.workup_normal_at.replace('{age}', age);
+		return long && kind ? text + ' (' + kind + ')' : text;
+	};
 
 	// Bennett (1995, figure 1): an arrow pointing to the lower left of the symbol of each consultand (the person seen: "proband"
 	// in the data, one only, whom the files and the letters are about; "consultand": seen with him or her), and the same

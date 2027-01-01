@@ -1,0 +1,56 @@
+{
+ "resourceType": "StructureDefinition",
+ "id": "genetree-no-disease",
+ "url": "https://jimouse.github.io/GeneTree/fhir/no-disease",
+ "version": "1.0.0",
+ "name": "GeneTreeNoDisease",
+ "title": "GeneTree: no known disease",
+ "status": "active",
+ "date": "2027-01-01",
+ "publisher": "GeneTree",
+ "description": "Said to have no known disease.",
+ "fhirVersion": "4.0.1",
+ "kind": "complex-type",
+ "abstract": false,
+ "context": [
+  {
+   "type": "element",
+   "expression": "FamilyMemberHistory"
+  }
+ ],
+ "type": "Extension",
+ "baseDefinition": "http://hl7.org/fhir/StructureDefinition/Extension",
+ "derivation": "constraint",
+ "differential": {
+  "element": [
+   {
+    "id": "Extension",
+    "path": "Extension",
+    "short": "Said to have no known disease.",
+    "definition": "Said to have no known disease.",
+    "min": 0,
+    "max": "1"
+   },
+   {
+    "id": "Extension.extension",
+    "path": "Extension.extension",
+    "max": "0"
+   },
+   {
+    "id": "Extension.url",
+    "path": "Extension.url",
+    "fixedUri": "https://jimouse.github.io/GeneTree/fhir/no-disease"
+   },
+   {
+    "id": "Extension.value[x]",
+    "path": "Extension.value[x]",
+    "min": 1,
+    "type": [
+     {
+      "code": "boolean"
+     }
+    ]
+   }
+  ]
+ }
+}

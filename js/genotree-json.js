@@ -279,6 +279,7 @@
 				var k = keyOf(c.name) + '_diagnosis_age', a = has(c.age) ? str(c.age) : '';
 				// the year of the diagnosis, without an age
 				if (a === '' && num(c.year) && num(s.yob) && num(c.year) >= num(s.yob)) a = String(num(c.year) - num(s.yob));
+				else if (a === '' && num(c.year) >= 1850 && !num(s.yob)) a = String(num(c.year));
 				p[k] = (k in p) ? [p[k] === '' ? '?' : p[k], a === '' ? '?' : a].join(', ') : a;
 			});
 			// pregnancies: the table's options; the term in the comment, as the floating menu writes it ("12 SA")
@@ -473,7 +474,8 @@
 				ages(p[k]).forEach(function (a) {
 					var c = {name: nameOf(m[1])}, colour = env.diseaseColour && hex(env.diseaseColour(m[1]));
 					if (colour) c.color = colour;
-					if (a !== undefined) c.age = a;
+					if (a >= 1850) c.year = a;		// the year of the diagnosis, the year of birth not being known
+					else if (a !== undefined) c.age = a;
 					o.conditions.push(c);
 				});
 			});

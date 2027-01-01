@@ -1,0 +1,186 @@
+// Three people use GeneTree from end to end (audit of 2027-01-01): a secretary, a patient on a phone, a geneticist outside cancer.
+// Each test is a mistake found on the way, and stays corrected.
+//   node tests/tool-page/three_journeys.js http://localhost:8000/GeneTree/tool.html
+const assert = require('assert');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const { chromium, openTool } = require('./harness');
+
+const url = process.argv[2] || 'http://localhost:8000/GeneTree/tool.html';
+const only = process.argv[3] ? new RegExp('^(?:' + process.argv[3] + ')\\.') : null;
+let pass = 0, fail = 0, browser;
+async function test(name, fn) {
+  if (only && !only.test(name)) return;
+  try { await fn(); pass++; console.log('ok   ' + name); }
+  catch (e) { fail++; console.log('FAIL ' + name + '\n     ' + (e.message || e).split('\n').slice(0, 14).join('\n     ')); }
+}
+
+// an invented family in the table: [Id., name, sex, father, mother, more]
+async function family(page, rows) {
+  await page.evaluate((rows) => {
+    const base = JSON.parse(JSON.stringify(hot.getSourceData()))[1];
+    hot.loadData(rows.map(r => Object.assign({}, base, { IndivID: String(r[0]), Name: r[1], Sex: r[2], FathID: String(r[3] || 0), MothID: String(r[4] || 0), Age: '', Yob: '', Option: '' }, r[5] || {})));
+    tableTreeSync.toTree();
+  }, rows);
+  await page.waitForTimeout(700);
+}
+async function clickPerson(page, name) {
+  const b = await page.evaluate(n => {
+    const g = [...document.querySelectorAll('#pedigree .diagram > g')].find(g => g.__data__ && g.__data__.data && g.__data__.data.display_name === n);
+    g.scrollIntoView({ block: 'center' });
+    const r = g.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + 12 };
+  }, name);
+  await page.mouse.click(b.x, b.y);
+  await page.waitForSelector('#person_details');
+}
+const menu = (page, text) => page.locator('#node_menu button', { hasText: text }).first().click();
+const rows = (page) => page.evaluate(() => { tableTreeSync.toTable(); return JSON.parse(JSON.stringify(hot.getSourceData())); });
+const story = (page) => page.evaluate(() => { $('#loadStory').click(); return document.getElementById('story').innerText; });
+async function hpoMode(page) { await page.evaluate(() => { if (!document.getElementById('myCheckHPO').checked) document.getElementById('myCheckHPO').click(); }); }
+async function exported(page, id) {
+  const [d] = await Promise.all([page.waitForEvent('download'), page.evaluate(i => document.getElementById(i).click(), id)]);
+  return fs.readFileSync(await d.path(), 'utf8');
+}
+// a file opened in the tool, as a user does
+async function open(page, name, content) {
+  const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'gt-')), name);
+  fs.writeFileSync(file, typeof content === 'string' ? content : JSON.stringify(content));
+  await page.setInputFiles('#submitLoad', file);
+  await page.waitForTimeout(900);
+}
+const freeText = async (page, text) => { await page.fill('#freeText', text); await page.click('#freeTextAnalyse'); return page.innerText('#freeTextResult'); };
+const pedLines = (text) => text.trim().split(/\r?\n/).map(l => l.split('\t'));
+const CLOSE = [[1, 'Index', 'F', 2, 3, { proband: true, Age: '40', Yob: '1986' }], [2, 'Père', 'M'], [3, 'Mère', 'F']];
+
+(async () => {
+  browser = await chromium.launch();
+
+  // ---------- files and identity ----------
+  await test('1. someone added on the drawing has the family number: PED, Phenopacket, the table', async () => {
+    const { ctx, page, errors } = await openTool(browser, url);
+    await clickPerson(page, 'Index');
+    await menu(page, 'Frère');
+    await page.waitForTimeout(400);
+    const ped = pedLines(await exported(page, 'savePed'));
+    assert.deepStrictEqual(ped.map(l => l.length), [6, 6, 6, 6]);
+    assert.deepStrictEqual([...new Set(ped.map(l => l[0]))], ['1']);
+    await hpoMode(page);
+    const persons = JSON.parse(await exported(page, 'exportPhenopacket')).pedigree.persons;
+    assert.deepStrictEqual([...new Set(persons.map(p => p.familyId))], ['1']);
+    assert.ok((await rows(page)).every(r => r.FamID === '1'));
+    assert.deepStrictEqual(errors, []);
+    await ctx.close();
+  });
+
+  await test('2. a file saved before, with people without a family number: its PED is complete', async () => {
+    const { ctx, page } = await openTool(browser, url);
+    await open(page, 'old.json', [{ FamID: 'F7', Name: 'Index', IndivID: '1', FathID: '2', MothID: '3', Sex: 'F', proband: true }, { Name: 'Père', IndivID: '2', FathID: '0', MothID: '0', Sex: 'M' }, { Name: 'Mère', IndivID: '3', Sex: 'F' }]);
+    assert.deepStrictEqual(pedLines(await exported(page, 'savePed')), [['F7', '1', '2', '3', '2', '0'], ['F7', '2', '0', '0', '1', '0'], ['F7', '3', '0', '0', '2', '0']]);
+    await ctx.close();
+  });
+
+  await test('3. PED: unknown without an answer, unaffected once it is said, an adopted child without the adoptive parents', async () => {
+    const { ctx, page, alerts } = await openTool(browser, url);
+    await family(page, CLOSE.concat([[4, 'Rose', 'F', 2, 3, { Option: 'Adopté' }], [5, 'Marc', 'M', 2, 3, { Disease1: 'épilepsie' }]]));
+    await clickPerson(page, 'Père');
+    await page.click('label:has(#id_no_disease)');
+    await clickPerson(page, 'Mère');
+    await page.click('label:has(#id_normal_workup)');
+    await page.fill('#id_normal_workup_age', '45');
+    await page.press('#id_normal_workup_age', 'Tab');
+    await page.waitForTimeout(300);
+    const ped = pedLines(await exported(page, 'savePed')), of = id => ped.find(l => l[1] === id).slice(2);
+    assert.deepStrictEqual([of('1')[3], of('2')[3], of('3')[3], of('5')[3]], ['0', '1', '1', '2']);
+    assert.deepStrictEqual(of('4'), ['0', '0', '2', '0']);
+    assert.ok(alerts.some(a => /adoptées.*Rose/s.test(a)), 'said after saving');
+    const persons = JSON.parse(await exported(page, 'exportPhenopacket')).pedigree.persons, who = id => persons.find(p => p.individualId === id);
+    assert.deepStrictEqual([who('1').affectedStatus, who('2').affectedStatus, who('4').paternalId], ['MISSING', 'UNAFFECTED', '0']);
+    const ged = await exported(page, 'exportGEDCOM');
+    assert.strictEqual((ged.match(/2 PEDI adopted/g) || []).length, 1);
+    await open(page, 'back.ged', ged);
+    assert.strictEqual((await rows(page)).find(r => r.Name === 'Rose').Option, 'Adopté');
+    await ctx.close();
+  });
+
+  await test('4. a year of diagnosis without a year of birth is not an age: FHIR, Phenopacket, pedigree-mcp, the checks; read back', async () => {
+    const { ctx, page } = await openTool(browser, url);
+    await family(page, CLOSE.slice(0, 2).concat([[3, 'Mère', 'F', 0, 0, { Deceased: '1', Age: '58', Disease1: 'cancer_ovaire', Age1: '2012' }]]));
+    const fhir = await exported(page, 'exportFHIR'), packet = await exported(page, 'exportPhenopacket'), mcp = await exported(page, 'exportGenoTree');
+    assert.ok(!/"value":\s*2012/.test(fhir) && /"onsetPeriod":\s*{\s*"start":\s*"2012"/.test(fhir));
+    assert.ok(!/P2012Y/.test(packet) && /"interval":\s*{\s*"start":\s*"2012-01-01T00:00:00Z"/.test(packet));
+    assert.ok(!/"age":\s*2012/.test(mcp) && /"year":\s*2012/.test(mcp));
+    assert.ok(!(await page.evaluate(() => $('#gtChecksPanel').text())).includes('2012'));
+    for (const [name, file] of [['a.json', fhir], ['b.json', mcp]]) {
+      await open(page, name, file);
+      assert.strictEqual((await rows(page)).find(r => r.Name === 'Mère').Age1, '2012', name);
+    }
+    await ctx.close();
+  });
+
+  await test('5. a letter already added is emptied with the family; one not added yet is kept', async () => {
+    const { ctx, page } = await openTool(browser, url);
+    await freeText(page, 'Sa mère : cancer du sein à 50 ans.');
+    await page.click('#freeTextApply');
+    const other = [{ FamID: '1', Name: 'ROUX Tom', civil_name: 'ROUX Tom', dbirth: '15/09/2019', IndivID: '1', FathID: '2', MothID: '3', Sex: 'M', proband: true }, { FamID: '1', Name: 'Père', IndivID: '2', FathID: '0', MothID: '0', Sex: 'M' }, { FamID: '1', Name: 'Mère', IndivID: '3', FathID: '0', MothID: '0', Sex: 'F' }];
+    await open(page, 'tom.json', other);
+    assert.strictEqual(await page.inputValue('#freeText'), '');
+    await page.fill('#freeText', 'Son père a une épilepsie.');
+    await open(page, 'tom.json', other);
+    assert.strictEqual(await page.inputValue('#freeText'), 'Son père a une épilepsie.');
+    await ctx.close();
+  });
+
+  await test('6. the letter of someone else: said, and nothing added before the answer', async () => {
+    const { ctx, page } = await openTool(browser, url);
+    await family(page, [[1, 'ROUX Tom', 'M', 2, 3, { proband: true, civil_name: 'ROUX Tom', dbirth: '15/09/2019', Yob: '2019', Age: '7' }]].concat(CLOSE.slice(1)));
+    for (const same of ['ROUX Tom, né le 15/09/2019. Sa mère a un diabète.', 'Monsieur ROUX Tom. Sa mère a un diabète.', 'Sa mère a un diabète.'])
+      assert.ok(!/autre personne/.test(await freeText(page, same)), same);
+    const said = await freeText(page, 'Madame MARTIN Élodie, née le 14/03/1979. Sa mère : cancer du sein à 50 ans.');
+    assert.match(said, /autre personne[\s\S]*MARTIN Élodie, 14\/03\/1979[\s\S]*ROUX Tom, 15\/09\/2019/);
+    await page.click('#freeTextApply');
+    let r = await rows(page);
+    assert.deepStrictEqual([r[0].Sex, r[2].Disease1 || ''], ['M', '']);
+    await page.check('#freeTextSamePerson');
+    await page.click('#freeTextApply');
+    r = await rows(page);
+    assert.strictEqual(r[2].Disease1, 'cancer_sein');
+    await ctx.close();
+  });
+
+  await test('7. "en bonne santé" in a letter is kept: no known disease, no cancer; not for someone who has a disease', async () => {
+    const { ctx, page } = await openTool(browser, url);
+    const said = await freeText(page, 'Son père, 75 ans, est en bonne santé. Sa mère est indemne de tout cancer. Il a un frère épileptique.');
+    assert.match(said, /Pas de maladie connue : Père\n?[\s\S]*Pas de cancer : Mère/);
+    await page.click('#freeTextApply');
+    const r = await rows(page), of = n => r.find(x => x.Name === n);
+    assert.deepStrictEqual([of('Père').no_disease, of('Mère').no_cancer, of('Frère').no_disease], [true, true, undefined]);
+    await ctx.close();
+  });
+
+  await test('8. explored with a normal result: under the symbol, in the FHIR file, emptied when unticked', async () => {
+    const { ctx, page } = await openTool(browser, url);
+    await family(page, CLOSE);
+    await clickPerson(page, 'Père');
+    await page.click('label:has(#id_normal_workup)');
+    await page.fill('#id_normal_workup_age', '45');
+    await page.fill('#id_normal_workup_type', 'cardiologique');
+    await page.press('#id_normal_workup_type', 'Tab');
+    await page.waitForTimeout(300);
+    assert.match(await page.evaluate(() => [...document.querySelectorAll('#pedigree text')].map(t => t.textContent).join('|')), /bilan normal à 45 ans/);
+    const fhir = await exported(page, 'exportFHIR');
+    await open(page, 'f.json', fhir);
+    const back = (await rows(page)).find(r => r.Name === 'Père');
+    assert.deepStrictEqual([back.normal_workup, back.normal_workup_age, back.normal_workup_type], [true, '45', 'cardiologique']);
+    await clickPerson(page, 'Père');
+    await page.click('label:has(#id_normal_workup)');
+    await page.waitForTimeout(300);
+    const now = (await rows(page)).find(r => r.Name === 'Père');
+    assert.deepStrictEqual([now.normal_workup, now.normal_workup_age, now.normal_workup_type], [undefined, undefined, undefined]);
+    await ctx.close();
+  });
+
+  await browser.close();
+  console.log(`\n${pass} passed, ${fail} failed`);
+  process.exit(fail ? 1 : 0);
+})();

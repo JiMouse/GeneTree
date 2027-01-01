@@ -71,8 +71,8 @@
   "Age": "",
   "Yob": "",
   "Option": "",
-  "Disease1": "",
-  "Age1": "",
+  "Disease1": "cancer_colon",
+  "Age1": "2012",
   "Disease2": "",
   "Age2": "",
   "Disease3": "",
@@ -97,7 +97,8 @@
   "Age2": "",
   "Disease3": "",
   "Age3": "",
-  "comment": ""
+  "comment": "",
+  "no_disease": true
  },
  {
   "FamID": "Fam_é 7",
@@ -117,7 +118,10 @@
   "Age2": "",
   "Disease3": "",
   "Age3": "",
-  "comment": ""
+  "comment": "",
+  "normal_workup": true,
+  "normal_workup_age": "0",
+  "normal_workup_type": "échographie cardiaque"
  },
  {
   "FamID": "Fam_é 7",

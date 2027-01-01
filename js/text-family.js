@@ -3042,9 +3042,18 @@
                 return mine.some(function (r) { return sp.start >= r[0] && sp.end <= r[1] + 1; });
             });
         }
+        // "en bonne santé", "RAS", "healthy": no known disease; "pas de cancer", "indemne de tout cancer": no cancer (D105)
+        if (!a.diseases.length) {
+            if ((english ? WELL_EN : WELL_FR).test(s)) a.well = 'disease';
+            else if ((english ? NO_CANCER_EN : NO_CANCER_FR).test(s)) a.well = 'cancer';
+        }
         a.src = sources.end();
         return a;
     }
+    var WELL_FR = /(?<!\b(?:pas|plus|non)\s(?:en\s)?)\b(?:(?:en )?(?:tres )?bonne sante(?! avant)|bien portante?s?|saine?s?(?= ?(?:$|[,;.)]|et\b|porteu|conduct))|va(?:nt)? bien|vont bien|r\.?a\.?s\b\.?|indemnes?(?! (?:de|d)\b)|asymptomatiques?|sans (?:aucun )?(?:antecedents?|maladie|pathologie)(?: (?:particuliere?s?|notables?|medica(?:l|ux)|connue?s?))*(?= ?(?:$|[,;.)]))|(?:pas d|aucune?) ?(?:antecedents?|maladie|pathologie|probleme de sante)(?: (?:particuliere?s?|notables?|medica(?:l|ux)|connue?s?))*(?= ?(?:$|[,;.)])))/;
+    var NO_CANCER_FR = /\b(?:indemnes? (?:de tout|de|d) ?(?:cancers?|pathologies? cancereuses?|neoplasies?)|(?:pas de|aucun|sans|n a jamais eu de|pas eu de) (?:cancers?|pathologies? cancereuses?)(?= ?(?:$|[,;.)]|connus?)))/;
+    var WELL_EN = /(?<!\b(?:not|un)\s?)\b(?:healthy|unaffected|asymptomatic|(?:alive and |fit and |is |are |, ?)well(?= ?(?:$|[,;.)]|at\b|and\b))|(?:in )?good health|no (?:known |significant |notable |relevant )*(?:medical (?:history|problems?|issues?)|health (?:problems?|issues?)|diseases?)(?= ?(?:$|[,;.)])))/;
+    var NO_CANCER_EN = /\b(?:(?:no|never had|without)(?: any| known| history of)* cancers?|cancer[- ]free)(?= ?(?:$|[,;.)]))/;
 
     function hasAttributes(a) { return !!a.polyps || !!a.facts || !!a.bornDead || !!a.carrier || !!a.onlyChild || (a.hpo || []).length > 0 || a.deceased || a.adopted || a.miscarriages || (a.terminations && a.terminations.length) || (a.stillbirths && a.stillbirths.length) || (a.pregnancies && a.pregnancies.length) || a.age != null || a.yob != null || a.civil || a.diseases.length > 0 || (a.genes || []).length > 0 || (a.notes || []).length > 0; }
     // the cancer that caused the death, when it was said before: the same one, not a second ("Elle a eu un cancer du sein à 50 ans.
@@ -3089,6 +3098,7 @@
             into.deathAge = a.diseases.filter(function (d) { return d.elided && d.age != null; })[0].age;   // D1
         (a.genes || []).forEach(function (g) { into.genes = into.genes || []; if (into.genes.indexOf(g) < 0) into.genes.push(g); });
         if (a.carrier) into.carrier = a.carrier;
+        if (a.well && into.well !== 'disease') into.well = a.well;
         if (a.onlyChild) into.onlyChild = true;
         if (a.receptors) into.receptors = Object.assign({}, into.receptors, a.receptors);
         (a.notes || []).forEach(function (g) { into.notes = into.notes || []; if (into.notes.indexOf(g) < 0) into.notes.push(g); });
@@ -4776,7 +4786,7 @@
                         if (sg.start < 0) return;
                         var inner = toks.filter(function (x) { return x.start >= sg.start && x.start < sg.end; })[0];
                         var sa = attributes(new View(norm, [[base + sg.start, base + (inner ? inner.start : sg.end)]]));
-                        if (hasAttributes(sa)) merge(sg.member.attrs, sa);
+                        if (hasAttributes(sa) || sa.well) merge(sg.member.attrs, sa);
                     });
                     // "two sisters born in 1963 and 1966 have had polyps": both
                     var lastYear = norm.english && tails[k] && new View(norm, ranges), yrs = lastYear && lastYear.text.match(/^[^a-z]*(?:born in )?(?:(?:19|20)\d\d\s*(?:,|and)?\s*)+(?=(?:both |all )?(?:have|had|were|are|died)\b)/);
@@ -4955,8 +4965,8 @@
                 if (!each && shared.length > 1 && a.diseases.length === shared.length && a.diseases.every(function (d) { return d.label === a.diseases[0].label && d.age != null; })) {
                     shared.forEach(function (p, i) { var ai = JSON.parse(JSON.stringify(a)); ai.diseases = [a.diseases[i]]; delete ai.hpo; merge(p.attrs, ai); });   // the signs: whose is not said (listed)
                 }
-                else if (each) t.targets.forEach(function (p, i) { if (hasAttributes(each[i])) merge(p.attrs, each[i]); });
-                else if (hasAttributes(a) && shared.length) shared.forEach(function (p) {
+                else if (each) t.targets.forEach(function (p, i) { if (hasAttributes(each[i]) || each[i].well) merge(p.attrs, each[i]); });
+                else if ((hasAttributes(a) || a.well) && shared.length) shared.forEach(function (p) {
                     // "Father (70) and his brother (66) both had …": the disease is shared, not the age
                     if (norm.english && t.targets.indexOf(p) < 0 && a.age != null) { var as_ = JSON.parse(JSON.stringify(a)); as_.age = null; as_.hpo = a.hpo; merge(p.attrs, as_); }
                     else merge(p.attrs, a);
@@ -5263,6 +5273,7 @@
         var famId = obj.length && obj[0].FamID ? obj[0].FamID : '1';
         var index = obj.filter(function (r) { return r.proband === true || r.proband === 'true'; })[0] || obj[0];
         if (!index) return { rows: obj, lines: [], unhandled: unhandled };
+        var otherPerson = identityClash(index, parsed);
         // "perte MLH1/PMS2", "MSH2 et MSH6 conservées", "MSI", "BRAF V600E absente": the preview, and the comment
         function tumourWords(facts) {
             var out = [], names = { mlh1: 'MLH1', msh2: 'MSH2', msh6: 'MSH6', pms2: 'PMS2' };
@@ -5779,7 +5790,28 @@
             out.places = m ? [[m.index, m.index + m[0].length]] : [];
             return out;
         });
-        return { rows: obj, lines: lines, unhandled: unhandled, english: !!parsed.english };
+        // said healthy, and nothing entered that says otherwise: kept in the record (D105), named together under the preview
+        var healthy = [];
+        parsed.persons.forEach(function (p) {
+            var r = rowOf[p.id], key = p.attrs.well === 'disease' ? 'no_disease' : 'no_cancer';
+            if (!r || !p.attrs.well || p.attrs.diseases.length || r.Option && r.Option !== t('only_child', '') && /^(?:FCS|IMG|MFIU|GEU|miscarriage|termination|stillbirth|ectopic)$/i.test(r.Option)) return;
+            if ([1, 2, 3].some(function (i) { return r['Disease' + i]; }) || ((r.phenotype || {}).hpo || []).some(function (h) { return h.status === 'present'; }) || r.no_disease || r[key]) return;
+            r[key] = true;
+            healthy.push({ name: r.Name || ('Id. ' + r.IndivID), kind: key });
+        });
+        return { rows: obj, lines: lines, unhandled: unhandled, english: !!parsed.english, healthy: healthy, otherPerson: otherPerson };
+    }
+
+    // The letter is about someone else than the consultand of the tree: another date of birth, or another name when one of the
+    // two dates is missing. With the same date of birth, another name is a marriage. {text, tree}: what each one says, or null.
+    function identityClash(index, parsed) {
+        var id = parsed.identity || {}, mine = index.civil_name || [index.last_name, index.first_name].filter(Boolean).join(' ');
+        var words = function (n) { return String(n || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(/[^a-z]+/).filter(function (w) { return w.length > 1 && !/^(?:ep|epouse|nee|de|du|la|le)$/.test(w); }); };
+        var within = function (a, b) { return a.every(function (w) { return b.indexOf(w) >= 0; }); };
+        var a = words(id.civilName), b = words(mine), dates = id.dbirth && index.dbirth;
+        var sex = parsed.indexSexCivil && mine && (index.Sex === 'M' || index.Sex === 'F') && index.Sex !== parsed.indexSexCivil;
+        if (!(dates ? id.dbirth !== index.dbirth : a.length && b.length && !within(a, b) && !within(b, a)) && !sex) return null;
+        return { text: [id.civilName, id.dbirth].filter(Boolean).join(', '), tree: [mine, index.dbirth].filter(Boolean).join(', '), sex: !!sex };
     }
 
     // A disease cell or field holding only the name of a cancer of the list: "Cancer du sein", "K sein", "cancer ovaire",
