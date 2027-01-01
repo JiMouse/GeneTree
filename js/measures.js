@@ -12,7 +12,8 @@
 //   gtMeasures.changes(was, now)             {changed, added, same}: the measurements typed over others, typed in an empty field, left
 //   gtMeasures.dayAfter(was, now)            the day of the measurements once `was` became `now`
 //   gtMeasures.sentences(p, lang)            the clinical history of the index case ('fr' | 'en'), a list of sentences
-// The references are those of js/biometry-core.js (GTBio); without it (patient page), no SD.
+// The references are those of js/biometry-core.js (GTBio); without it (patient page), no SD. Those of a file of the user come first
+// at the ages they cover (js/references.js, `own` in the result of sd); the sentences name them.
 // Runs in the page (window.gtMeasures) and in Node (module.exports), for tests/tool-page/measures.js.
 (function (root, factory) {
 	if (typeof module === 'object' && module.exports) module.exports = factory(require('./biometry-core.js'));
@@ -22,6 +23,7 @@
 
 	var KEYS = ['hgt', 'wgt', 'hc'], DAY = /^\d{4}-\d\d-\d\d$/;
 	function core() { return bio || (typeof GTBio !== 'undefined' ? GTBio : null); }
+	function ownGrowth() { return typeof gtReferences !== 'undefined' ? gtReferences.growth() : null; }
 	function num(v) { v = parseFloat(String(v === undefined || v === null ? '' : v).replace(',', '.')); return v > 0 ? v : null; }
 	function dayOf(p) { return DAY.test(p.measured_on || '') ? p.measured_on : null; }
 
@@ -41,7 +43,7 @@
 	// the year or the age, to about six months: approx. The weight has none after 10 years nor the BMI of an adult; the height and
 	// the head of an adult are compared with 19 and 18 years.  reason, why there is none: 'sex' | 'age' | 'early' (before the term) | null
 	function sd(p) {
-		var out = {sd: {hgt: null, wgt: null, hc: null, bmi: null}, bmi: null, approx: false, reason: null, years: null, months: null, corrected: null, correctedMonths: null}, B = core();
+		var out = {sd: {hgt: null, wgt: null, hc: null, bmi: null}, bmi: null, approx: false, reason: null, years: null, months: null, corrected: null, correctedMonths: null, own: {}}, B = core();
 		var hgt = num(p.hgt), wgt = num(p.wgt), hc = num(p.hc);
 		if (!B || (!hgt && !wgt && !hc)) return out;
 		out.bmi = B.calcBMI(wgt, hgt) || null;
@@ -68,10 +70,14 @@
 			if (years < 0) { out.reason = 'early'; return out; }
 		}
 		if (years >= 18.5) out.approx = false;		// the same reference whatever the month
-		var score = function (table, v) { return v ? B.computeSD(B.REFS[table][p.sex], years, v) : null; };
-		out.sd.hgt = score('height', hgt);
-		out.sd.hc = score('hc', hc);
-		if (years < 19) { out.sd.wgt = score('weight', wgt); out.sd.bmi = score('bmi', out.bmi); }
+		var mine = ownGrowth(), score = function (table, v, k) {
+			var own = mine && mine[table] && v ? B.computeSD(mine[table][p.sex], years, v) : null;
+			if (own !== null) { out.own[k] = true; return own; }
+			return v ? B.computeSD(B.REFS[table][p.sex], years, v) : null;
+		};
+		out.sd.hgt = score('height', hgt, 'hgt');
+		out.sd.hc = score('hc', hc, 'hc');
+		if (years < 19) { out.sd.wgt = score('weight', wgt, 'wgt'); out.sd.bmi = score('bmi', out.bmi, 'bmi'); }
 		return out;
 	}
 
@@ -151,16 +157,25 @@
 	// A child: "Mensurations le 11/11/2025, à l'âge de 5 ans : taille 105 cm (-0,7 DS), poids 16 kg (-0,9 DS)…". An adult: a sentence
 	// each, the SD of the head always, of the height from 2 SD (an adult measured for CanRisk needs none), then the day if it is
 	// not today. No SD without the day: the age would be a guess.
+	// `sex` is the gender in the clinical history (storyPeople, js/main.js): the references are those of the sex assigned at birth
+	function assigned(p) { return {TM: 'F', TF: 'M'}[p.gender_identity] || p.sex; }
+	// "Référence pour la taille et le poids : …": the curves of the user, when an SD written comes from them
+	function named(mine, fr) {
+		var WORDS = {hgt: ['la taille', 'height'], wgt: ['le poids', 'weight'], hc: ['le périmètre crânien', 'head circumference']};
+		var l = KEYS.filter(function (k) { return mine[k]; }).map(function (k) { return WORDS[k][fr ? 0 : 1]; });
+		if (!l.length) return [];
+		var name = ownGrowth().name[fr ? 'fr' : 'en'].replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/\.+$/, '');
+		return [(fr ? 'Référence pour ' : 'Reference for ') + (l.length > 1 ? l.slice(0, -1).join(', ') + (fr ? ' et ' : ' and ') : '') + l[l.length - 1] + (fr ? ' : ' : ': ') + name + '.'];
+	}
 	function sentences(p, lang) {
 		var fr = lang !== 'en', day = dayOf(p), B = core(), has = function (k) { return given(p[k]); };
 		if (day > today()) day = null;
-		// `sex` is the gender in the clinical history (storyPeople, js/main.js): the references are those of the sex assigned at birth
-		var assigned = {TM: 'F', TF: 'M'}[p.gender_identity] || p.sex;
-		var r = day ? sd(Object.assign({}, p, {sex: assigned})) : null;
+		var r = day ? sd(Object.assign({}, p, {sex: assigned(p)})) : null, mine = {};
 		var dec = function (v) { return fr ? String(v).replace('.', ',') : String(v); };
 		var score = function (k, from) {
 			var v = r && r.sd[k];
 			if (v === null || v === undefined || isNaN(v) || Math.abs(v) < (from || 0)) return '';
+			if (r.own[k]) mine[k] = true;
 			return ' (' + (r.approx ? '≈ ' : '') + dec(B.formatSD(v, fr ? 'DS' : 'SD')) + ')';
 		};
 		var bmi = has('bmi') ? p.bmi : r && r.bmi ? r.bmi.toFixed(1) : '';
@@ -174,7 +189,7 @@
 			if (r.months !== null) at = r.years === 0 ? (fr ? ', à la naissance' : ', at birth')
 				: (fr ? ", à l'âge de " : ', at the age of ') + (r.months ? B.ageWords(Math.floor(r.months / 12), r.months % 12, fr) : fr ? "moins d'un mois" : 'less than a month') + B.correctedWords(r.correctedMonths, fr);
 			else if (whole) at = (fr ? ', vers ' : ', at about ') + B.ageWords(whole, 0, fr);
-			return [(fr ? 'Mensurations le ' : 'Measurements on ') + dayWords(day, fr) + at + (fr ? ' : ' : ': ') + list.join(', ') + '.'];
+			return [(fr ? 'Mensurations le ' : 'Measurements on ') + dayWords(day, fr) + at + (fr ? ' : ' : ': ') + list.join(', ') + '.'].concat(named(mine, fr));
 		}
 		var out = [], his = {M: 'His', F: 'Her'}[p.sex] || 'Their', n = KEYS.filter(has).length;
 		if (bmi !== '') out.push(fr ? 'Son IMC est calculé à ' + dec(bmi) + ' kg/m².' : his + ' BMI is ' + bmi + ' kg/m².');
@@ -183,9 +198,9 @@
 		if (has('hc')) out.push((fr ? 'Son périmètre crânien est de ' : his + ' head circumference is ') + dec(p.hc) + ' cm' + score('hc') + '.');
 		if (n && day && day !== today()) out.push(fr ? (n > 1 ? 'Ces mesures datent du ' : 'Cette mesure date du ') + dayWords(day, fr) + '.'
 			: (n > 1 ? 'These measurements were made on ' : 'This measurement was made on ') + dayWords(day, fr) + '.');
-		return out;
+		return out.concat(named(mine, fr));
 	}
 
 	return {today: today, sd: sd, preterm: preterm, changes: changes, dayAfter: dayAfter, visits: visits, put: put, renew: renew, target: target,
-	        dayWords: dayWords, sentences: sentences};
+	        dayWords: dayWords, assigned: assigned, sentences: sentences};
 });

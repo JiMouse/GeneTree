@@ -30,6 +30,8 @@
 // The tabs of oncology ("canrisk") and NeuroDev of "Fiche détaillée" (section "Fiche" of the menu): each shown
 // or hidden, kept in localStorage 'genetree_tabs'. A tab hidden keeps its values (js/indexWidgets.js).
 //
+// The reference curves (growth, birth) are chosen in a window opened from the menu; js/references.js keeps them.
+//
 // The colours of the page (light, dark, automatic) are in the menu too; js/theme.js keeps the choice.
 //
 //   gtView.get()                 {freetext, table, pedigree, story, prescription, report, draw}
@@ -278,6 +280,11 @@ var gtView = (function ($) {
 		// the bar: the other language, "Maladies et couleurs…"
 		$('#barLanguage').on('click', function () { $(window.GT_LANG === 'eng' ? '#LangSetterFr' : '#LangSetterEng').trigger('click'); });
 		$('#fh_edit_settings').on('click', function () { $('#dropdownView').removeClass('open'); $('#viewMenu').attr('aria-expanded', 'false'); });
+		// the reference curves of the user (js/references.js)
+		$('#viewCurves').on('click', function () {
+			$('#dropdownView').removeClass('open'); $('#viewMenu').attr('aria-expanded', 'false');
+			gtReferences.open();
+		});
 		$('#popFreeText').on('click', function () { pop('freetext'); });
 		$('#popStory').on('click', function () { pop('story'); });
 		showTabBoxes();

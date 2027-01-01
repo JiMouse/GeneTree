@@ -65,6 +65,8 @@ var lang = {
     viewHideNames:"Hide all the names",
     viewFilesTitle:"CanRisk and BOADICEA files",
     viewRiskNames:"Write the names entered",
+    viewCurvesTitle:"Reference curves",
+    viewCurves:"Growth and birth…",
     viewTabsTitle:"Tabs of the detailed form",
     viewTabCanrisk:"Cancer genetics",
     viewTabNeurodev:"Neurodevelopment",

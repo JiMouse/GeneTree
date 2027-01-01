@@ -7,11 +7,12 @@
 //                term_weeks, term_days, delivery, weight_g, length_cm, hc_cm, apgar1, apgar5, apgar10,
 //                resuscitation, nicu, nicu_days, hypotonia, feeding, seizures, notes}
 //
-//   gtBirth.render(el, lang)      the fields, in el
+//   gtBirth.render(el, lang, sex) the fields, in el
 //   gtBirth.fill(el, b) / read(el)   the person's data shown / read back (undefined when nothing is filled)
 //   gtBirth.wrong(b)              the fields whose value cannot be ("3.2" typed as grams): marked, never told
-//   gtBirth.narrative(b, lang)    "Grossesse : … Naissance à 38 SA…" (the index case's clinical history)
-// Nothing is concluded from the values: no SD at birth (they need references by term), no sign added to the phenotype.
+//   gtBirth.narrative(b, lang, sex)   "Grossesse : … Naissance à 38 SA…" (the index case's clinical history)
+// No sign is added to the phenotype. The SD at birth need curves by term, which GeneTree does not hold: those of a file of the
+// user (js/references.js), for the sex given to render and narrative; else none.
 // Runs in the page (window.gtBirth) and in Node (module.exports), for tests/tool-page/birth.js.
 (function (root, factory) {
 	if (typeof module === 'object' && module.exports) module.exports = factory();
@@ -52,7 +53,7 @@
 			apgar1: 'Apgar à 1 min', apgar5: 'Apgar à 5 min', apgar10: 'Apgar à 10 min',
 			neonatal: 'Période néonatale', resuscitation: 'Réanimation en salle de naissance', nicu: 'Hospitalisation en néonatologie', nicu_days: 'Durée de l\'hospitalisation (jours)',
 			hypotonia: 'Hypotonie', feeding: 'Difficultés de succion ou d\'alimentation', seizures: 'Convulsions',
-			curves: 'Pas de DS calculée à la naissance. À comparer aux', audipog: 'courbes AUDIPOG',
+			curves: 'Pas de DS calculée à la naissance. À comparer aux', audipog: 'courbes AUDIPOG', ref: 'DS de naissance : ', choose: 'Courbes de référence…',
 			notes: 'Notes (non reprises dans l\'histoire clinique)', wrong: 'À vérifier : attendu entre {a} et {b}',
 			opt: {t21_risk: {low: 'Risque faible', high: 'Risque augmenté', not_done: 'Non fait'}, nipt: {negative: 'Négatif', positive: 'Positif'},
 				ultrasound: {normal: 'Sans anomalie', abnormal: 'Anomalie'}, sampling: {none: 'Aucun', cvs: 'Biopsie de trophoblaste', amnio: 'Amniocentèse'},
@@ -71,13 +72,19 @@
 			apgar1: 'Apgar at 1 min', apgar5: 'Apgar at 5 min', apgar10: 'Apgar at 10 min',
 			neonatal: 'Neonatal period', resuscitation: 'Resuscitation at birth', nicu: 'Neonatal unit', nicu_days: 'Length of stay (days)',
 			hypotonia: 'Hypotonia', feeding: 'Sucking or feeding difficulties', seizures: 'Seizures',
-			curves: 'No SD computed at birth. Compare with the', audipog: 'AUDIPOG curves (France)',
+			curves: 'No SD computed at birth. Compare with the', audipog: 'AUDIPOG curves (France)', ref: 'SD at birth: ', choose: 'Reference curves…',
 			notes: 'Notes (not in the clinical history)', wrong: 'Please check: expected between {a} and {b}',
 			opt: {t21_risk: {low: 'Low risk', high: 'Increased risk', not_done: 'Not done'}, nipt: {negative: 'Negative', positive: 'Positive'},
 				ultrasound: {normal: 'Normal', abnormal: 'Anomaly'}, sampling: {none: 'None', cvs: 'Chorionic villus sampling', amnio: 'Amniocentesis'},
 				delivery: {vaginal: 'Vaginal', instrumental: 'Instrumental vaginal', planned: 'Planned caesarean', emergency: 'Emergency caesarean'}}
 		}
 	};
+	// the curves of the user: {sd: {weight_g, length_cm, hc_cm}, name} | null
+	function scores(b, sex) {
+		var ref = typeof gtReferences !== 'undefined' ? gtReferences.birth() : null;
+		return ref ? {sd: GTBioOwn.birthScores(ref, b, sex), name: ref.name} : null;
+	}
+	function sdText(v, fr) { var s = GTBio.formatSD(v, fr ? 'DS' : 'SD'); return fr ? s.replace('.', ',') : s; }
 	function L(lang) { return lang === 'en' ? 'en' : 'fr'; }
 	function esc(v) {
 		return String(v === undefined || v === null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -87,7 +94,7 @@
 	// ---------- the fields ----------
 
 	function field(name, t, input) {
-		return '<label class="nd-field"' + (SHOWN[name] ? ' data-if="' + name + '"' : '') + '><span>' + esc(t[name]) + '</span>' + input + '<em class="nd-wrong" role="alert"></em></label>';
+		return '<label class="nd-field"' + (SHOWN[name] ? ' data-if="' + name + '"' : '') + '><span>' + esc(t[name]) + '</span>' + input + (/^(weight_g|length_cm|hc_cm)$/.test(name) ? '<em class="nd-sd" data-sd="' + name + '"></em>' : '') + '<em class="nd-wrong" role="alert"></em></label>';
 	}
 	function number(name, t) {
 		return field(name, t, '<input class="form-control input-sm" type="number" step="' + (/_mm$|_cm$/.test(name) ? '0.1' : '1') + '" min="' + RANGES[name][0] + '" max="' + RANGES[name][1] + '" data-birth="' + name + '">');
@@ -103,7 +110,7 @@
 		}).join('') + '</div>';
 	}
 
-	function render(el, lang) {
+	function render(el, lang, sex) {
 		var t = TEXT[L(lang)], grid = function (list) { return '<div class="nd-grid">' + list.join('') + '</div>'; };
 		var all = function (make, names) { return names.map(function (n) { return make(n, t); }); };
 		el.innerHTML = '<details class="nd-fold" data-fold="prenatal"><summary class="nd-section">' + esc(t.prenatal) + '</summary>' +
@@ -111,11 +118,23 @@
 			checks('signs', SIGNS, t) + checks('exposures', EXPOSURES, t) + text('exposure_note', t) + checks('mother', MOTHER, t) + text('mother_note', t) + '</details>' +
 			'<details class="nd-fold" data-fold="birth"><summary class="nd-section">' + esc(t.birth) + '</summary>' +
 			grid(all(number, ['term_weeks', 'term_days']).concat(select('delivery', t))) + grid(all(number, ['weight_g', 'length_cm', 'hc_cm'])) +
-			'<p class="nd-hint">' + esc(t.curves) + ' <a href="https://www.audipog.net/Courbes-morpho" target="_blank" rel="noopener noreferrer">' + esc(t.audipog) + '</a></p>' + grid(all(number, ['apgar1', 'apgar5', 'apgar10'])) +
+			'<p class="nd-hint nd-curves"></p>' + grid(all(number, ['apgar1', 'apgar5', 'apgar10'])) +
 			checks('neonatal', NEONATAL, t) + number('nicu_days', t) +
 			'<label class="nd-field nd-notes"><span>' + esc(t.notes) + '</span><textarea class="form-control input-sm" rows="2" data-birth="notes"></textarea></label></details>';
 		var show = function () {
-			var b = values(el), bad = wrong(b);
+			var b = values(el), bad = wrong(b), s = scores(b, sex), hint = el.querySelector('.nd-curves');
+			Array.prototype.forEach.call(el.querySelectorAll('[data-sd]'), function (e) {
+				var k = e.getAttribute('data-sd'), v = s && bad.indexOf(k) < 0 && bad.indexOf('term_days') < 0 ? s.sd[k] : null;
+				e.textContent = v === null ? '' : sdText(v, L(lang) === 'fr');
+				e.classList.toggle('nd-out', v !== null && Math.abs(v) >= 2);
+			});
+			hint.innerHTML = s ? esc(t.ref + s.name[L(lang)]) + '. ' : esc(t.curves) + ' <a href="https://www.audipog.net/Courbes-morpho" target="_blank" rel="noopener noreferrer">' + esc(t.audipog) + '</a>. ';
+			if (typeof gtReferences !== 'undefined') {
+				var choose = document.createElement('button');
+				choose.type = 'button'; choose.className = 'btn btn-link btn-xs'; choose.textContent = t.choose;
+				choose.onclick = function () { gtReferences.open(); };
+				hint.appendChild(choose);
+			}
 			Array.prototype.forEach.call(el.querySelectorAll('[data-if]'), function (f) { f.style.display = SHOWN[f.getAttribute('data-if')](b) ? '' : 'none'; });
 			each(el, function (f, k) {
 				var say = f.parentNode.querySelector('.nd-wrong'), r = RANGES[k];
@@ -124,6 +143,7 @@
 		};
 		// (what is typed is read when the field is left: "3" is not yet "3200")
 		el.onchange = show;
+		if (typeof jQuery !== 'undefined') jQuery(document).off('gtReferencesChanged.birth').on('gtReferencesChanged.birth', show);
 		el.__show = show;
 		show();
 	}
@@ -166,7 +186,7 @@
 
 	// ---------- the clinical history ----------
 
-	function narrative(b, lang) {
+	function narrative(b, lang, sex) {
 		if (!b || typeof b !== 'object') return '';
 		var fr = L(lang) === 'fr', t = TEXT[L(lang)], bad = wrong(b);
 		var has = function (k) { return b[k] !== undefined && b[k] !== null && String(b[k]).trim() !== '' && bad.indexOf(k) < 0; };
@@ -203,10 +223,11 @@
 		var BY = {vaginal: ['par voie basse', 'by vaginal delivery'], instrumental: ['par voie basse instrumentale', 'by instrumental vaginal delivery'],
 			planned: ['par césarienne programmée', 'by planned caesarean'], emergency: ['par césarienne en urgence', 'by emergency caesarean']}[b.delivery];
 		if (BY) first += (first ? ', ' : ' ') + BY[fr ? 0 : 1];
-		var size = [];
-		if (has('weight_g')) size.push((fr ? 'poids ' : 'weight ') + b.weight_g + ' g');
-		if (has('length_cm')) size.push((fr ? 'taille ' : 'length ') + n('length_cm') + ' cm');
-		if (has('hc_cm')) size.push((fr ? 'périmètre crânien ' : 'head circumference ') + n('hc_cm') + ' cm');
+		var size = [], s = bad.indexOf('term_days') < 0 ? scores(b, sex) : null, used = false;
+		var sd = function (k) { if (!s || s.sd[k] === null) return ''; used = true; return ' (' + sdText(s.sd[k], fr) + ')'; };
+		if (has('weight_g')) size.push((fr ? 'poids ' : 'weight ') + b.weight_g + ' g' + sd('weight_g'));
+		if (has('length_cm')) size.push((fr ? 'taille ' : 'length ') + n('length_cm') + ' cm' + sd('length_cm'));
+		if (has('hc_cm')) size.push((fr ? 'périmètre crânien ' : 'head circumference ') + n('hc_cm') + ' cm' + sd('hc_cm'));
 		if (size.length) rest.push(size.join(', '));
 		var apgar = [1, 5, 10].filter(function (m) { return has('apgar' + m); }).map(function (m) { return b['apgar' + m] + (fr ? ' à ' : ' at ') + m + ' min'; });
 		if (apgar.length) rest.push('Apgar ' + apgar.join(', '));
@@ -220,6 +241,7 @@
 		var out = [];
 		if (p.length) out.push((fr ? 'Grossesse' : 'Pregnancy') + COLON + p.join(SEP) + '.');
 		if (first || rest.length) out.push((fr ? 'Naissance' : 'Birth') + first + (first ? (rest.length ? SEP : '') : COLON) + rest.join(SEP) + '.');
+		if (used) out.push((fr ? 'Référence de naissance' : 'Reference at birth') + COLON + s.name[L(lang)].replace(/\.+$/, '') + '.');
 		return esc(out.join(' '));
 	}
 

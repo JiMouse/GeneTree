@@ -738,8 +738,22 @@ body.gt-view-draw .gt-pop [data-gt-section="story"] { display: block !important;
 #neurodev #birthData .nd-grid { margin-bottom: 6px; }
 #neurodev .nd-group { margin: 8px 0 2px; font-size: 12px; font-weight: 600; color: var(--text-label); }
 #neurodev .nd-wrong { font-size: 12px; font-style: normal; color: var(--text-red-strong); }
-#neurodev .nd-wrong:empty { display: none; }
+#neurodev .nd-wrong:empty, #neurodev .nd-sd:empty { display: none; }
+#neurodev .nd-sd { font-size: 12px; font-style: normal; font-weight: 600; color: var(--text-label); }
+#neurodev .nd-sd.nd-out { color: var(--text-red-strong); }
 
+/* the reference curves of the user (js/references.js) */
+.gt-references { text-align: left; font-size: 13px; color: var(--text-body); }
+.gt-references .gr-note { margin: 4px 0; font-size: 12px; color: var(--text-muted); }
+.gt-references .gr-note a { text-decoration: underline; }
+.gt-references .gr-note summary { cursor: pointer; display: list-item; }
+.gt-references .gr-error { margin: 4px 0; color: var(--text-red-strong); }
+.gt-references .gr-error:empty { display: none; }
+.gt-references .gt-view-item input { margin-right: 6px; }
+.gt-references .gt-ref-name { display: flex; align-items: center; gap: 8px; margin: 4px 0; }
+.gt-references .gt-ref-name span { flex: none; }
+.gt-references .gt-ref-buttons { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0; }
+#viewCurves { margin: 2px 10px 6px; }
 /* the measurements of a person and the growth curve (js/growth.js) */
 .gt-growth { display: flex; flex-wrap: wrap; gap: 18px; text-align: left; font-size: 13px; color: var(--text-body); }
 .gt-growth-list { flex: 1 1 400px; min-width: 0; }

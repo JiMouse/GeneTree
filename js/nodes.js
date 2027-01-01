@@ -783,6 +783,7 @@
 			last.byHand = true; last.now = day; last.split = null;
 			showDay(); readDiagnoses(); personForm.save(opts);
 		});
+		$(document).off('gtReferencesChanged.record').on('gtReferencesChanged.record', function () { if ($('#id_measures').length) showSD(); });
 		$('#id_growth').on('click', function () { gtGrowth.open(p.name, opts); });
 		showSD(); showDay();
 

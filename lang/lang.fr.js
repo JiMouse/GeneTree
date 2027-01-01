@@ -66,6 +66,8 @@ var lang = {
     viewHideNames:"Masquer tous les noms",
     viewFilesTitle:"Fichiers CanRisk et BOADICEA",
     viewRiskNames:"Écrire les noms saisis",
+    viewCurvesTitle:"Courbes de référence",
+    viewCurves:"Croissance et naissance…",
     viewTabsTitle:"Onglets de la fiche détaillée",
     viewTabCanrisk:"Oncogénétique",
     viewTabNeurodev:"Neurodéveloppement",
