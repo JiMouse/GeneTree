@@ -509,6 +509,18 @@
 		h += rows.filled + rows.family + (folded ? "<details class='nm-dx-more' data-list='" + others + "'" + (foldedParts()[others] === false ? " open" : "") + "><summary>" + esc(lang.ed_dx_others.replace('{n}', folded)) + "</summary>" + rows.empty + "</details>" : "") + "</div>";
 		h += "<div class='nm-warn' id='id_dx_warn' role='alert' style='display:none'></div>";
 
+		// said to have no disease, or explored with a normal result (family.saidHealthy): not for someone who has one
+		var ill = !!rows.filled || ((p.phenotype || {}).hpo || []).some(function (t) { return t.status === 'present'; });
+		exclude.push('no_disease', 'no_cancer', 'normal_workup', 'normal_workup_age', 'normal_workup_type');
+		h += "<div class='nm-chips nm-healthy' role='group' aria-label='" + esc(lang.ed_healthy) + "' title='" + esc(lang.ed_healthy_hint) + "'>";
+		(ill ? ['normal_workup'] : ['no_disease'].concat(others === 'others_onco' || p.no_cancer ? ['no_cancer'] : [], ['normal_workup'])).forEach(function (k) {
+			if (ill && !p[k]) return;		// (a disease found after a normal work-up: what was entered stays in view)
+			h += "<label class='nm-chip'><input type='checkbox' id='id_" + k + "' name='" + k + "' value='0'" + (p[k] ? " checked" : "") + "><span>" + esc(lang['ed_' + k]) + "</span></label>";
+		});
+		h += "</div><div class='nm-grid2' id='id_workup'" + (p.normal_workup ? "" : " style='display:none'") + ">" +
+		     "<label class='nm-field'><span>" + esc(lang.ed_workup_age) + "</span><input class='nm-input' type='number' min='0' max='120' id='id_normal_workup_age' name='normal_workup_age' value='" + esc(p.normal_workup_age) + "'></label>" +
+		     "<label class='nm-field'><span>" + esc(lang.ed_workup_type) + "</span><input class='nm-input' type='text' maxlength='80' id='id_normal_workup_type' name='normal_workup_type' placeholder='" + esc(lang.ed_workup_type_ph) + "' value='" + esc(p.normal_workup_type) + "'></label></div>";
+
 		// pregnancy and adoption: chips
 		var switches = ["adopted_in", "adopted_out", "miscarriage", "stillbirth", "termination", "ectopic", "ongoing", "only_child"];
 		h += "<div class='nm-section' data-part='pregnancy'>" + esc(lang.ed_pregnancy) + "</div><div class='nm-chips'>";
@@ -843,6 +855,11 @@
 			if (this.checked || !family.sameSex(gtHistory.current(opts) || [], p.father, p.mother)) return;
 			this.checked = true;
 			$('#id_adopted_warn').text(lang.ed_same_sex).show();
+		});
+		// "Exploré, bilan normal": its age and its kind, shown once it is ticked
+		$('#id_normal_workup').on('change', function () {
+			$('#id_workup').toggle(this.checked);
+			if (!this.checked) $('#id_normal_workup_age, #id_normal_workup_type').val('');
 		});
 		// "Grossesse en cours": not a loss, nor someone who has an age or children; the sex of the fetus is kept, known or not
 		$('#id_ongoing').on('change', function () {

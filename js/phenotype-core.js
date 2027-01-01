@@ -1383,6 +1383,12 @@
       return 'UNKNOWN_SEX';
     };
 
+    // the onset: an age, or the year of the diagnosis when the year of birth is not known ("2012" is not 2012 years old)
+    var onsetOf = function (value) {
+      var text = String(value === undefined || value === null ? '' : value), year = /^\s*((?:18[5-9]|19\d|20\d)\d)\s*$/.exec(text), age = parseInt(text, 10);
+      if (year) return { interval: { start: year[1] + '-01-01T00:00:00Z', end: year[1] + '-12-31T23:59:59Z' } };
+      return isNaN(age) ? null : { age: { iso8601duration: 'P' + age + 'Y' } };
+    };
     var buildOne = function (ind) {
       var id = String(ind.IndivID || ind.name || 'proband');
       var p = ensurePhenotype(ind.phenotype, ind.conditions);
@@ -1407,7 +1413,7 @@
           var onsetTerm = getTerm(h.onset, 'en');
           feat.onset = { ontologyClass: { id: h.onset, label: (onsetTerm && onsetTerm.labelEn) || h.onset } };
         }
-        if (!feat.onset && !isNaN(parseInt(h.age, 10))) feat.onset = { age: { iso8601duration: 'P' + parseInt(h.age, 10) + 'Y' } };
+        if (!feat.onset && onsetOf(h.age)) feat.onset = onsetOf(h.age);
         return feat;
       });
 
@@ -1418,9 +1424,7 @@
           term: { id: d.id, label: d.labelEn || d.label },
         };
         if (d.status === 'excluded') dis.excluded = true;
-        if (!isNaN(parseInt(d.age, 10))) {
-          dis.onset = { age: { iso8601duration: 'P' + parseInt(d.age, 10) + 'Y' } };
-        }
+        if (onsetOf(d.age)) dis.onset = onsetOf(d.age);
         return dis;
       });
 
@@ -1429,7 +1433,7 @@
       var coded = codedConditions(ind);
       coded.forEach(function (c) {
         var dis = { term: { id: 'ICD10:' + c.code, label: c.en } };
-        if (!isNaN(parseInt(c.age, 10))) dis.onset = { age: { iso8601duration: 'P' + parseInt(c.age, 10) + 'Y' } };
+        if (onsetOf(c.age)) dis.onset = onsetOf(c.age);
         diseases.push(dis);
       });
 
@@ -1498,21 +1502,22 @@
 
     var proband = subject || familyIndividuals.find(function (x) { return x.proband; }) || familyIndividuals[0];
     var probandId = String(proband.IndivID || proband.name);
+    var withFamily = familyIndividuals.filter(function (ind) { return ind.FamID || ind.famid; })[0] || {}, familyId = String(proband.FamID || proband.famid || withFamily.FamID || withFamily.famid || 'FAM1');
     var pedPersons = familyIndividuals.map(function (ind) {
       var id = String(ind.IndivID || ind.name);
       var fId = String(ind.FathID || ind.father || '0');
       var mId = String(ind.MothID || ind.mother || '0');
+      if (ind.adopted_in || /^adopt/i.test(String(ind.Option || '').trim())) fId = mId = '0';   // the genetic parents, not known
       var p = ensurePhenotype(ind.phenotype, ind.conditions);
       var hasActive = p.hpo.some(function (h) { return h.status === 'present'; }) ||
         p.diseases.some(function (d) { return d.status !== 'excluded'; }) || codedConditions(ind).length > 0;
       return {
-        familyId: String(ind.FamID || ind.famid || 'FAM1'),
+        familyId: familyId,
         individualId: id,
         paternalId: fId === 'undefined' || !fId ? '0' : fId,
         maternalId: mId === 'undefined' || !mId ? '0' : mId,
         sex: mapSex(ind.Sex || ind.sex),
-        affectedStatus: hasActive ? 'AFFECTED' : 'MISSING'   // nothing recorded does not mean healthy
-       ,
+        affectedStatus: hasActive ? 'AFFECTED' : root.family && root.family.saidHealthy && root.family.saidHealthy(ind) ? 'UNAFFECTED' : 'MISSING',   // nothing recorded does not mean healthy
       };
     });
 

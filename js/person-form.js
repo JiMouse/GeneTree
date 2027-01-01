@@ -7,7 +7,7 @@
 (function(personForm, $) {
 
 	// pregnancy and adoption; consultand, index case and carriers
-	var SWITCHES = ['adopted_in', 'adopted_out', 'miscarriage', 'stillbirth', 'termination', 'ectopic', 'only_child', 'consultand', 'index_case', 'carrier'];
+	var SWITCHES = ['adopted_in', 'adopted_out', 'miscarriage', 'stillbirth', 'termination', 'ectopic', 'only_child', 'consultand', 'index_case', 'carrier', 'no_disease', 'no_cancer', 'normal_workup'];
 
 	personForm.read = function(person, $form) {
 		var radio = function(group) { var r = $form.find('input[type=radio][name=' + group + ']:checked'); return r.length ? r.val() : null; };
@@ -25,6 +25,8 @@
 		// an ongoing pregnancy, or someone whose sex is not known
 		var ongoing = $form.find('#id_ongoing');
 		if(ongoing.length) { if(person.sex === 'U' || ongoing.is(':checked')) person.ongoing = ongoing.is(':checked'); else delete person.ongoing; }
+
+		if(!person.normal_workup) { delete person.normal_workup_age; delete person.normal_workup_type; }
 
 		// the lists: copy number, gender identity, ART role
 		$form.find('select[name=copy_number], select[name=gender_identity], select[name=donor_type]').each(function() {

@@ -476,8 +476,12 @@
 		return out;
 	}
 
+	// Someone said to have no disease: "Pas de maladie connue", "Pas de cancer", or explored with a normal result
+	// (the record of the drawing, the patient's questionnaire, the free text). Nothing entered is not "healthy".
+	function saidHealthy(p) { return !!p && (p.no_disease === true || p.no_cancer === true || p.normal_workup === true); }
+
 	return {
-		mergePlan: mergePlan, merge: merge,
+		mergePlan: mergePlan, merge: merge, saidHealthy: saidHealthy,
 		get: get, idx: idx, makeId: makeId, realParents: realParents, childrenOf: childrenOf, partnersOf: partnersOf,
 		siblingsOf: siblingsOf, ancestors: ancestors, consanguineous: consanguineous, indexLine: indexLine,
 		addSibling: addSibling, addChild: addChild, addParents: addParents, addPartner: addPartner, noChildren: noChildren, noChildrenOf: noChildrenOf,

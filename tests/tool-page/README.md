@@ -27,6 +27,7 @@ node tests/tool-page/bugs.js http://localhost:8000/GeneTree/tool.html
 | `bugs.js` | One test per fixed bug. A second argument filters by name: `node bugs.js <url> '^4[1-9]'` |
 | `grid_features.js` | The table as a spreadsheet: keyboard, copy and paste with Excel, undo, rows dragged, lists |
 | `data_safety.js` | Nothing typed is lost or given to another person |
+| `three_journeys.js` | A secretary, a patient and a geneticist from end to end: the mistakes of the audit of January 2027 |
 | `entry_and_menu.js` | Ages and years that are not one, names and numbers of new people, floating menu |
 | `view_settings.js` | *View* menu: parts shown or hidden, drawing mode |
 | `folder_csp.js` | *Folder* menu, Content-Security-Policy, order in which the scripts load |

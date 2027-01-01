@@ -123,7 +123,7 @@ const button = (page, box, n) => page.evaluate(([box, n]) => $(box).closest('.ui
   await test('11. PED: an unknown sex is 0, the accents in UTF-8', 'fr', async (page) => {
     const ped = await page.evaluate(() => { let u; const c = HTMLAnchorElement.prototype.click; HTMLAnchorElement.prototype.click = function () { u = this.href; };
       JSONToPEDConvertor([{ FamID: 'Lefèvre', IndivID: '1', FathID: '0', MothID: '0', Sex: 'U' }], ['FamID', 'IndivID', 'FathID', 'MothID', 'Sex', 'Affected']); HTMLAnchorElement.prototype.click = c; return decodeURIComponent(u.split(',')[1]); });
-    assert.strictEqual(ped, 'Lefèvre\t1\t0\t0\t0\t1\r\n');
+    assert.strictEqual(ped, 'Lefèvre\t1\t0\t0\t0\t0\r\n');
   });
 
   await test('12. a Phenopacket family declares ICD-10 when only a relative has a cancer', 'fr', async (page) => {

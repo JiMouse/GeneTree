@@ -1,9 +1,10 @@
 //set global variables
 var i;
 
-// The status column of a PED file: 2 affected, 0 unknown, 1 otherwise (the table's own "Affected" is always 1). Affected:
-// a disease of the table, a sign present or a confirmed disease of the phenotype. Unknown: suspected diseases only
-// ("Syndrome Kabuki (?)").
+// The status column of a PED file: 2 affected, 1 unaffected, 0 unknown (the table's own "Affected" is always 1). Affected:
+// a disease of the table, a sign present or a confirmed disease of the phenotype. Unaffected: said in the record ("Pas de
+// maladie connue", "Exploré, bilan normal", family.saidHealthy). Unknown: the others, and suspected diseases only
+// ("Syndrome Kabuki (?)"): nothing entered does not mean healthy.
 function pedStatus(row) {
     var filled = function (v) { return v !== undefined && v !== null && String(v).trim() !== ''; };
     var names = [1, 2, 3].map(function (i) { return row['Disease' + i]; }).filter(filled);
@@ -12,7 +13,24 @@ function pedStatus(row) {
     var suspected = function (n) { return /\(\?\)\s*$/.test(n); };
     if (names.some(function (n) { return !suspected(n); }) || hpo.some(function (h) { return h.status === 'present'; }) ||
         diseases.some(function (d) { return d.status === 'confirmed'; })) return '2';
-    return names.length || diseases.some(function (d) { return d.status === 'suspected'; }) ? '0' : '1';
+    return names.length || diseases.some(function (d) { return d.status === 'suspected'; }) || !family.saidHealthy(row) ? '0' : '1';
+}
+
+// The family of a row: its own FamID, else that of the others (a person added on the drawing has none before the table is typed in)
+function familyIdOf(rows) {
+    var first = rows.filter(function (r) { return r && r.FamID !== undefined && r.FamID !== null && String(r.FamID).trim() !== ''; })[0];
+    return first ? String(first.FamID) : '1';
+}
+
+// The rows of a PED file: each has its family, and an adopted child has no parents there (a PED says the genetic ones, 0: not known)
+function pedRows(rows) {
+    var famid = familyIdOf(rows);
+    return rows.map(function (r) {
+        var o = Object.assign({}, r), adopted = optionKind(r.Option) === 'adopted_in';
+        if (o.FamID === undefined || o.FamID === null || String(o.FamID).trim() === '') o.FamID = famid;
+        ['FathID', 'MothID'].forEach(function (k) { if (adopted || o[k] === undefined || o[k] === null || o[k] === '') o[k] = '0'; });
+        return o;
+    });
 }
 
 function JSONToPEDConvertor(JSONData, toKeep) {
@@ -24,7 +42,7 @@ function JSONToPEDConvertor(JSONData, toKeep) {
     // keep only the toKeep columns, in the order of toKeep (as lodash's _.pick did)
     var subsets = arrData.map(function(elm) {
         var o = {};
-        toKeep.forEach(function(k) { if (k in elm) o[k] = elm[k]; });
+        toKeep.forEach(function(k) { o[k] = elm[k] === undefined || elm[k] === null ? '' : elm[k]; });      // a column is never skipped
         if (toKeep.indexOf('Affected') >= 0) o.Affected = pedStatus(elm);
         return o;
     });
@@ -538,6 +556,10 @@ function FormatToTable(JSONData) {
             toRep.push(obj[i].IndivID);
         };
     }
+
+    // a person added on the drawing has no family number yet: that of the others
+    const famid = familyIdOf(obj);
+    obj.forEach(function (r) { if (r.FamID === undefined || r.FamID === null || r.FamID === '') r.FamID = famid; });
 
     //if non numeric replace in IndivID FathID MothID by newName(obj)
     if(toRep != "") {
