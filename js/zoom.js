@@ -5,7 +5,7 @@
 //   gtZoom.fit(opts, duration, maxScale) the whole family centred in the drawing area; duration 0: at once, with room
 //                                        for the labels; maxScale: never enlarged beyond it (a small family)
 //   gtZoom.zoomBy(opts, factor)          zoom in (> 1) or out (< 1) around the centre
-//   gtZoom.fitsInView(opts)              every person inside the drawing area, as it is zoomed now
+//   gtZoom.fitsInView(opts)              every person, with the texts under the symbol, inside the drawing area, as it is zoomed now
 //   gtZoom.setTransform(opts, t)         the drawing moved or zoomed to a d3 transform
 //   gtZoom.userMoved                     the user moved or zoomed it: kept when the family is drawn again
 (function(gtZoom, $) {
@@ -27,6 +27,16 @@
 		});
 		return {width: Math.abs(b.x1 - b.x0), height: Math.abs(b.y1 - b.y0), cx: (b.x0 + b.x1) / 2, cy: (b.y0 + b.y1) / 2};
 	}
+
+	// the box around what is drawn, the texts under the symbols included: without them, the signs of the last generation were
+	// below the frame. null when it cannot be measured (a drawing not shown)
+	function drawnBox(opts, svg) {
+		if(opts.measure_only || !(opts.preview || opts.compact || opts.roomy)) return null;
+		var d = null;
+		try { d = gtExport.drawnBounds(svg.select('.diagram').node()); } catch(e) { /* not measured */ }
+		return d && d.width > 0 && d.height > 0 ? {width: d.width, height: d.height, cx: d.x + d.width/2, cy: d.y + d.height/2} : null;
+	}
+	var MARGIN = 14;		// around what is drawn, in pixels
 
 	// the smallest scale of the wheel: opts.zoomIn, or less for a large family, so that it can be seen whole with
 	// room around it (70 % of the scale that fits it)
@@ -110,6 +120,8 @@
 			var x = t.applyX(d.x), y = t.applyY(d.y);
 			if(x - r < 0 || x + r > s.w || y - r < 0 || y + r > s.h) inside = false;
 		});
+		var drawn = inside && drawnBox(opts, svg);
+		if(drawn) inside = t.applyX(drawn.cx - drawn.width/2) >= 0 && t.applyX(drawn.cx + drawn.width/2) <= s.w && t.applyY(drawn.cy - drawn.height/2) >= 0 && t.applyY(drawn.cy + drawn.height/2) <= s.h;
 		return inside;
 	};
 
@@ -120,17 +132,12 @@
 		var room = function(k) {		// a scale the wheel could not reach: the wheel goes down to it
 			if(k < behavior.scaleExtent()[0]) behavior.scaleExtent([k, opts.zoomOut]);
 		};
-		if(opts.preview) {	// the patient page: the symbols and all their texts in the drawing, never enlarged
-			var drawn = null;
-			try { drawn = gtExport.drawnBounds(svg.select('.diagram').node()); } catch(e) { /* not measured: as below */ }
-			if(drawn && drawn.width > 0 && drawn.height > 0) {
-				var margin = 14;
-				k = Math.min((s.w - 2*margin) / drawn.width, (s.h - 2*margin) / drawn.height, maxScale || 1);
-				room(k);
-				(duration ? svg.transition().duration(duration) : svg).call(behavior.transform, d3.zoomIdentity.translate(s.w/2, s.h/2)
-					.scale(k).translate(-(drawn.x + drawn.width/2), -(drawn.y + drawn.height/2)));
-				return;
-			}
+		var drawn = drawnBox(opts, svg);
+		if(drawn) {		// the symbols and all their texts in the drawing; the patient page never enlarges
+			k = Math.min((s.w - 2*MARGIN) / drawn.width, (s.h - 2*MARGIN) / drawn.height, maxScale || (opts.preview ? 1 : opts.zoomOut || 3));
+			room(k);
+			(duration ? svg.transition().duration(duration) : svg).call(behavior.transform, d3.zoomIdentity.translate(s.w/2, s.h/2).scale(k).translate(-drawn.cx, -drawn.cy));
+			return;
 		}
 		if(duration === 0) {	// at once: room for the names and the texts
 			var side = (opts.roomy && !opts.compact ? S*2.5 : S*8);		// the names are under the symbols there

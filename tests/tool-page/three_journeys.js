@@ -180,6 +180,79 @@ const CLOSE = [[1, 'Index', 'F', 2, 3, { proband: true, Age: '40', Yob: '1986' }
     await ctx.close();
   });
 
+  // ---------- drawing and print ----------
+  const COUSINS = [[1, 'Léo', 'M', 2, 3, { proband: true, Age: '6', Yob: '2020', Disease1: 'Retard de développement global', Disease2: 'Microcéphalie', Disease3: 'Hypotonie',
+    phenotype: { diseases: [], hpo: [['HP:0001263', 'Retard de développement global', 1], ['HP:0000252', 'Microcéphalie', 1], ['HP:0001252', 'Hypotonie', 1], ['HP:0001250', 'Épilepsie', 0], ['HP:0000486', 'Strabisme', 0]].map(h => ({ id: h[0], label: h[1], labelEn: h[1], status: 'present', pin: !!h[2] })) },
+    comment: 'Épilepsie (HPO), Strabisme (HPO)' }],
+    [2, 'Père', 'M', 4, 5, { Age: '38', Yob: '1988' }], [3, 'Mère', 'F', 6, 7, { Age: '36', Yob: '1990' }], [4, 'GPP', 'M'], [5, 'GMP', 'F', 8, 9], [6, 'GPM', 'M'], [7, 'GMM', 'F', 8, 9], [8, 'AGP', 'M'], [9, 'AGM', 'F'],
+    [10, 'Oncle mat', 'M', 6, 7, { Age: '45', Yob: '1981', comment: 'bilan cardiologique et ophtalmologique normal à 45 ans' }],
+    [13, 'IMG', 'U', 2, 3, { Option: 'IMG', Deceased: '1', comment: '22 SA' }], [14, 'Rose', 'F', 2, 3, { Option: 'Adopté', Age: '9', Yob: '2017' }],
+    [11, 'Jules', 'M', 2, 3, { Option: 'JumMZ', Age: '3', Yob: '2023' }], [12, 'Hugo', 'M', 2, 3, { Option: 'JumMZ', Age: '3', Yob: '2023' }]];
+  // the texts of a drawing over a line or a symbol of the generation below
+  const overlaps = (root) => root.evaluate((g) => {
+    const people = [...g.querySelectorAll(':scope > g')].filter(x => x.__data__ && x.__data__.data && !x.__data__.data.hidden), out = [];
+    const box = (e) => e.getBoundingClientRect();
+    people.forEach(a => a.querySelectorAll('text.ped_label').forEach(t => {
+      const b = box(t);
+      if (!b.width) return;
+      people.forEach(o => { if (o === a || o.__data__.depth <= a.__data__.depth) return; const s = box(o.querySelector('path')); if (b.left < s.right && s.left < b.right && b.top < s.bottom && s.top < b.bottom) out.push(t.textContent + ' / ' + o.__data__.data.display_name); });
+      g.querySelectorAll(':scope > path, :scope > g > path.twins, :scope > line').forEach(l => {
+        if (!l.getTotalLength) return;
+        const m = l.getScreenCTM(), n = l.getTotalLength();
+        for (let i = 0; i <= 200; i++) { const q = l.getPointAtLength(n * i / 200), x = m.a * q.x + m.c * q.y + m.e, y = m.b * q.x + m.d * q.y + m.f; if (x > b.left + 1 && x < b.right - 1 && y > b.top + 1 && y < b.bottom - 1) { out.push(t.textContent + ' / line'); return; } }
+      });
+    }));
+    return out;
+  });
+
+  await test('9. the texts of an uncle do not cover the twins below him: on the screen and on the A4 page', async () => {
+    const { ctx, page } = await openTool(browser, url);
+    for (const comment of ['bilan normal à 45 ans', 'bilan cardiologique et ophtalmologique normal à 45 ans']) {
+      await family(page, COUSINS.map(r => r[1] === 'Oncle mat' ? [...r.slice(0, 5), Object.assign({}, r[5], { comment })] : r));
+      assert.deepStrictEqual(await overlaps(page.locator('#pedigree .diagram')), [], 'screen, ' + comment);
+      await page.evaluate(() => { gtExport.printRender(opts); });
+      assert.deepStrictEqual(await overlaps(page.locator('#print_render .diagram')), [], 'A4, ' + comment);
+    }
+    await ctx.close();
+  });
+
+  await test('10. A4 page: the comment cut and the HPO signs only counted are written at its foot, the legend ticked or not', async () => {
+    const { ctx, page } = await openTool(browser, url);
+    await family(page, COUSINS);
+    await page.evaluate(() => { const real = window.open; window.open = function () { const w = real.apply(this, arguments); w.print = function () {}; w.close = function () {}; return w; }; });
+    const foot = async () => { const [pop] = await Promise.all([page.waitForEvent('popup'), page.evaluate(() => $('#print').click())]); await pop.waitForSelector('.print-footer'); const t = await pop.innerText('.print-footer'); await pop.close(); return t.replace(/\s+/g, ' '); };
+    let text = await foot();
+    assert.match(text, /bilan cardiologique et ophtalmologique normal à 45 ans/);
+    assert.match(text, /Léo — Épilepsie, Strabisme/);
+    assert.ok(!/Microcéphalie/.test(text), text);
+    await page.evaluate(() => { if (!$('#a4_legend_box').prop('checked')) $('#a4_legend_box').click(); });
+    text = await foot();
+    assert.match(text, /Microcéphalie, Hypotonie — Épilepsie, Strabisme/);
+    await ctx.close();
+  });
+
+  await test('11. the whole family in the frame, the texts of the last generation too: opened, then "Centrer l\'arbre"', async () => {
+    const { ctx, page } = await openTool(browser, url);
+    const low = () => page.evaluate(() => { const s = document.querySelector('#pedigree svg').getBoundingClientRect(); return Math.max(...[...document.querySelectorAll('#pedigree .diagram text')].map(t => t.getBoundingClientRect()).filter(r => r.height).map(r => r.bottom)) - s.bottom; });
+    for (const size of [{ width: 1366, height: 768 }, { width: 1440, height: 900 }]) {
+      await page.setViewportSize(size);
+      await page.waitForTimeout(300);
+      await open(page, 'cousins.json', COUSINS.map(r => Object.assign({ FamID: '1', Name: r[1], IndivID: String(r[0]), FathID: String(r[3] || 0), MothID: String(r[4] || 0), Sex: r[2], Affected: '1', Deceased: '0' }, r[5] || {})));
+      assert.ok(await low() <= 0, size.width + ' opened: ' + await low());
+      await page.evaluate(() => $('#pedigree_history .fa-arrows').click());
+      await page.waitForTimeout(1200);
+      assert.ok(await low() <= 0, size.width + ' centred: ' + await low());
+    }
+    await ctx.close();
+  });
+
+  await test('12. a long name of the record is cut in lines: the line of the children does not cross it', async () => {
+    const { ctx, page } = await openTool(browser, url);
+    await family(page, [[1, 'Index', 'F', 2, 3, { proband: true, civil_name: 'MARTIN-DUPONT Élodie', Age: '47', Yob: '1979' }], [2, 'Père', 'M'], [3, 'Mère', 'F'], [4, 'Conjoint', 'M'], [5, 'Fils', 'M', 4, 1], [6, 'Fille', 'F', 4, 1]]);
+    assert.deepStrictEqual(await overlaps(page.locator('#pedigree .diagram')), []);
+    await ctx.close();
+  });
+
   await browser.close();
   console.log(`\n${pass} passed, ${fail} failed`);
   process.exit(fail ? 1 : 0);
