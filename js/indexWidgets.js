@@ -319,7 +319,7 @@ $(document).ready(function(){
 			gtNeurodev.fill(document.getElementById('neurodev'), me.neurodev);
 			//the pregnancy and the birth, above (js/birth.js)
 			let born = $('<div id="birthData"></div>').prependTo('#neurodev').get(0);
-			gtBirth.render(born, window.GT_LANG === 'eng' ? 'en' : 'fr');
+			gtBirth.render(born, window.GT_LANG === 'eng' ? 'en' : 'fr', me.sex || me.Sex);
 			gtBirth.fill(born, me.birth);
 		}
 

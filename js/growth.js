@@ -11,7 +11,7 @@
 		fr: {
 			title: 'Mesures et courbe', on: 'Date', hgt: 'Taille (cm)', wgt: 'Poids (kg)', hc: 'PC (cm)', add: 'Ajouter une mesure', remove: 'Retirer cette mesure',
 			birth: 'Naissance', wk: 'SA', edit_birth: 'Se saisit dans Neurodéveloppement, Naissance.', no_birth_sd: 'Pas de DS à la naissance : comparer aux',
-			audipog: 'courbes AUDIPOG', height: 'Taille', weight: 'Poids', bmi: 'IMC', head: 'PC', baby: '0 à 3 ans', full: 'Toute la courbe',
+			audipog: 'courbes AUDIPOG', birth_ref: 'DS de naissance : {n}.', own_ref: 'DS de {k} : {n}.', choose: 'Courbes de référence…', height: 'Taille', weight: 'Poids', bmi: 'IMC', head: 'PC', baby: '0 à 3 ans', full: 'Toute la courbe',
 			months: 'Âge (mois)', years: 'Âge (années)', corrected: 'corrigé : ', note_corrected: 'Naissance à {n} SA : DS et courbe à l\'âge corrigé (terme de 40 SA) jusqu\'à 2 ans.',
 			before_term: 'avant le terme', target: 'Taille cible (parents) : {n} ± 10 cm.', approx: 'Date de naissance incomplète : âges et DS approchés.',
 			no_sex: 'Sexe à préciser : ni DS ni courbe.', no_age: 'Date de naissance à saisir : ni DS ni courbe.', page: 'Bilan auxologique',
@@ -24,7 +24,7 @@
 		en: {
 			title: 'Measurements and curve', on: 'Date', hgt: 'Height (cm)', wgt: 'Weight (kg)', hc: 'Head (cm)', add: 'Add a measurement', remove: 'Remove this measurement',
 			birth: 'Birth', wk: 'weeks', edit_birth: 'Entered in Neurodevelopment, Birth.', no_birth_sd: 'No SD at birth: compare with the',
-			audipog: 'AUDIPOG curves (France)', height: 'Height', weight: 'Weight', bmi: 'BMI', head: 'Head', baby: '0 to 3 years', full: 'Whole curve',
+			audipog: 'AUDIPOG curves (France)', birth_ref: 'SD at birth: {n}.', own_ref: 'SD of {k}: {n}.', choose: 'Reference curves…', height: 'Height', weight: 'Weight', bmi: 'BMI', head: 'Head', baby: '0 to 3 years', full: 'Whole curve',
 			months: 'Age (months)', years: 'Age (years)', corrected: 'corrected: ', note_corrected: 'Born at {n} weeks: SD and curve at the corrected age (term of 40 weeks) until 2 years.',
 			before_term: 'before the term', target: 'Target height (parents): {n} ± 10 cm.', approx: 'Incomplete date of birth: approximate ages and SD.',
 			no_sex: 'The sex is needed for the SD and the curve.', no_age: 'The date of birth is needed for the SD and the curve.', page: 'Growth assessment',
@@ -56,7 +56,9 @@
 		if (birth.weight_g || birth.length_cm || birth.hc_cm) {
 			var term = birth.term_weeks ? ' (' + birth.term_weeks + ' ' + T('wk') + (birth.term_days ? ' + ' + birth.term_days : '') + ')' : '';
 			$('<tr class="gr-birth">').attr('title', T('edit_birth')).append($('<td>').text(T('birth') + term),
-				[birth.length_cm, birth.weight_g ? birth.weight_g / 1000 : '', birth.hc_cm].map(function (v) { return $('<td>').text(v ? dec(v) : ''); }), '<td></td>').appendTo($rows);
+				[['length_cm', birth.length_cm], ['weight_g', birth.weight_g ? birth.weight_g / 1000 : ''], ['hc_cm', birth.hc_cm]].map(function (v) {
+					return $('<td>').append($('<div>').text(v[1] ? dec(v[1]) : ''), $('<span class="gr-sd">').attr('data-birth-sd', v[0]));
+				}), '<td></td>').appendTo($rows);
 		}
 		function addRow(v) {
 			var $r = $('<tr class="gr-visit">').appendTo($rows);
@@ -80,7 +82,9 @@
 		var $range = $('<button type="button" class="nm-btn gr-range" id="growthRange">').appendTo($kinds).on('click', function () { baby = !baby; show(); });
 		var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
 		svg.setAttribute('viewBox', '0 0 ' + gtGrowthChart.WIDTH + ' ' + gtGrowthChart.HEIGHT); svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', T('title'));
-		$chart.append(svg, $('<p class="gr-note">').text(T('refs')));
+		var $refs = $('<p class="gr-note">').text(T('refs') + ' ');
+		$('<button type="button" class="btn btn-link btn-xs" id="growthCurves">').text(T('choose')).on('click', function () { gtReferences.open(); }).appendTo($refs);
+		$chart.append(svg, $refs);
 
 		function typed() {
 			return $rows.children('.gr-visit').get().map(function (tr) {
@@ -100,7 +104,7 @@
 		}
 
 		function show() {
-			var points = [], approx = false, corrected = false, reason = null;
+			var points = [], approx = false, corrected = false, reason = null, mine = {};
 			var target = gtMeasures.target(p, father, mother);
 			// the birth, on the curve of a child born at term (or whose term is not known); in the order of the ages
 			var atBirth = {height: num(birth.length_cm), weight: birth.weight_g >= 200 ? birth.weight_g / 1000 : null, hc: num(birth.hc_cm)};
@@ -109,6 +113,7 @@
 			$rows.children('.gr-visit').each(function (i) {
 				var v = typed()[i], r = v.on ? scores(v) : null, $r = $(this);
 				if (r && filled(v)) { approx = approx || r.approx; corrected = corrected || r.corrected !== null; reason = reason || (r.reason === 'early' ? null : r.reason); }
+				if (r) $.extend(mine, r.own);
 				$r.find('.gr-age').text(r ? ageText(filled(v) ? r : scores({on: v.on, hgt: '1'})) : '');
 				KEYS.forEach(function (k) {
 					var z = r ? r.sd[k] : null;
@@ -120,6 +125,9 @@
 			points.sort(function (a, b) { return a.age - b.age; });
 			$kinds.children('[data-kind]').each(function () { $(this).attr('aria-pressed', $(this).attr('data-kind') === kind ? 'true' : 'false'); });
 			var sex = p.sex === 'M' || p.sex === 'F' ? p.sex : null, ref = GTBio.referenceFor({}, kind), last = points[points.length - 1];
+			// the curves of the user, when they cover the last measurement (without one: as chosen)
+			var own = sex && kind !== 'bmi' && gtReferences.growth();
+			if (own && own[kind] && (!last || GTBio.interpolate(own[kind][sex], last.age))) ref = GTBio.referenceFor({own: own}, kind);
 			// a child under three: the first years, unless the whole curve is asked for
 			var young = !!sex && ref.years > gtGrowthChart.BABY && !!last && last.age < gtGrowthChart.BABY, first = young && baby !== false;
 			$range.toggle(young).text(T(first ? 'full' : 'baby'));
@@ -131,7 +139,15 @@
 			if (!sex) note(T('no_sex')); else if (reason === 'age') note(T('no_age')); else if (approx) note(T('approx'));
 			if (corrected || (gtMeasures.preterm(p).years && !typed().some(filled))) note(T('note_corrected', gtMeasures.preterm(p).weeks));
 			if (target) note(T('target', dec(Math.round(target.tmp))));
-			if ($rows.children('.gr-birth').length) note(T('no_birth_sd') + ' ').append($('<a target="_blank" rel="noopener noreferrer">').attr('href', AUDIPOG).text(T('audipog')), '.');
+			var used = KEYS.filter(function (k) { return mine[k]; }).map(function (k) { return T({hgt: 'height', wgt: 'weight', hc: 'head'}[k]).replace(/^[A-Z](?=[a-z])/, function (c) { return c.toLowerCase(); }); });
+			if (used.length) note(T('own_ref', gtReferences.growth().name[en() ? 'en' : 'fr']).replace('{k}', used.join(', ')));
+			var atTerm = gtReferences.birth(), z = GTBioOwn.birthScores(atTerm, birth, p.sex);
+			$rows.find('[data-birth-sd]').each(function () {
+				var v = z[$(this).attr('data-birth-sd')];
+				$(this).text(v === null ? '' : dec(GTBio.formatSD(v, lang.ed_ds))).toggleClass('gr-out', v !== null && Math.abs(v) >= 2);
+			});
+			if ($rows.children('.gr-birth').length && atTerm) note(T('birth_ref', atTerm.name[en() ? 'en' : 'fr']));
+			else if ($rows.children('.gr-birth').length) note(T('no_birth_sd') + ' ').append($('<a target="_blank" rel="noopener noreferrer">').attr('href', AUDIPOG).text(T('audipog')), '.');
 		}
 
 		// ---------- saving ----------
@@ -197,8 +213,9 @@
 				{text: T('save'), 'class': 'gt-tb-btn gt-tb-primary', id: 'growthSave', click: save}
 			],
 			beforeClose: function () { return saved || !changed() || window.confirm(T('leave')); },
-			close: function () { $d.dialog('destroy').remove(); }
+			close: function () { $(document).off('gtReferencesChanged', show); $d.dialog('destroy').remove(); }
 		});
+		$(document).on('gtReferencesChanged', show);
 		show();
 	};
 }(window.gtGrowth = window.gtGrowth || {}, jQuery));

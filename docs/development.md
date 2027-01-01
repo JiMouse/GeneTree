@@ -68,6 +68,7 @@ python3 -m http.server 8000        # from the folder that contains GeneTree/
 - `js/icd10.js`, `js/neurodev.js`: ICD-10 codes, neurodevelopment
 - `js/birth.js`: pregnancy and birth, at the top of the neurodevelopment tab
 - `js/measures.js`: height, weight and head circumference of a person, their visits and their SD (references of `js/biometry-core.js`)
+- `js/references.js`: the reference curves of the user for the whole tool (CSV files read by `js/biometry-own.js`)
 - `js/growth.js`: the window of the measurements and the growth curve; `js/growth-chart.js`: the curve, shared with the growth assessment
 
 **Report**
