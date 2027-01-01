@@ -1261,6 +1261,7 @@ test('35. the person editor (look of the floating menu): sex, status, chips and 
   expect(shown[0] === gm.display_name && shown[1] === 1 && shown[2] === '0', 'fields: ' + JSON.stringify(shown));
   // status: a click on "décédé"; a chip; an age at diagnosis
   await page.locator('#id_status .nm-seg-item', { hasText: 'décédé' }).click(); await page.waitForTimeout(300);
+  await page.click('#node_properties .nm-section[data-part="pregnancy"] .nm-fold'); await page.click('#node_properties .nm-dx-more > summary');
   await page.locator('#node_properties .nm-chip', { hasText: 'Adopté (dans)' }).click(); await page.waitForTimeout(300);
   await page.fill('#id_cancer_sein_diagnosis_age_0', '61'); await page.press('#id_cancer_sein_diagnosis_age_0', 'Tab'); await page.waitForTimeout(400);
   const p = (await family(page)).find(x => x.name === gm.name);

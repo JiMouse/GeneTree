@@ -92,7 +92,7 @@ const url = process.argv[2] || 'http://localhost:8000/GeneTree/tool.html';
     const index = async () => (await rows(page)).filter(r => r.proband === true || r.proband === 'true').map(r => String(r.IndivID));
     await click(page, '1');
     assert.ok(await page.isChecked('#id_proband') && await page.isDisabled('#id_proband'));
-    await click(page, '3');
+    await click(page, '3'); await page.click('#person_details .nm-section[data-part="marks"] .nm-fold');
     await page.click('.nm-chip:has(#id_consultand)'); await page.click('.ui-dialog-buttonset button:visible:has-text("Annuler")'); await page.waitForTimeout(300);
     assert.ok(!(await page.isChecked('#id_consultand'))); assert.deepStrictEqual(await index(), ['1']);
     await page.click('.nm-chip:has(#id_consultand)'); await page.click('.ui-dialog-buttonset button:visible:has-text("Remplacer")'); await page.waitForTimeout(600);
@@ -137,6 +137,7 @@ const url = process.argv[2] || 'http://localhost:8000/GeneTree/tool.html';
     await open(page, 'canrisk'); assert.deepStrictEqual(await tabs(page), ['Risk factors', 'Genes', 'Anatomopathology', 'Operations']);
   });
   await test('10. the editor stays where it is scrolled to: a genetic test added, its result, its type, removed, the panel, a disease removed', 'fr', async page => {
+    await page.setViewportSize({ width: 1400, height: 640 }); await page.waitForTimeout(400);		// (the whole record fits in a taller window)
     await click(page, '3');
     const top = () => page.$eval('#node_properties', e => e.scrollTop);
     const stays = async (what, fn) => { const was = await top(); assert.ok(was > 100, what + ': not scrolled'); await fn(); await page.waitForTimeout(400); assert.strictEqual(await top(), was, what); };
@@ -199,6 +200,8 @@ const url = process.argv[2] || 'http://localhost:8000/GeneTree/tool.html';
     const title = part => `#person_details .nm-section[data-part="${part}"] .nm-fold`;
     const state = async part => [await page.getAttribute(title(part), 'aria-expanded'), await page.isVisible(`#id_part_${part} > :not(.nm-warn)`), await page.textContent(title(part) + ' .nm-fold-n')];
     const parts = await page.$$eval('#person_details .nm-section', l => l.map(e => e.getAttribute('data-part')));
+    // (pregnancy, consultand and index case: folded while empty, test 15)
+    for (const p of ['pregnancy', 'marks']) { assert.deepStrictEqual(await state(p), ['false', false, ''], p); await page.click(title(p)); }
     for (const p of parts) assert.deepStrictEqual(await state(p), ['true', true, ''], p);
     // an age typed, then the title clicked at once: saved, folded
     await page.fill('#id_cancer_sein_diagnosis_age_0', '47'); await page.click(title('diseases')); await page.waitForTimeout(500);
@@ -223,6 +226,48 @@ const url = process.argv[2] || 'http://localhost:8000/GeneTree/tool.html';
     await page.evaluate(() => gtNodes.current.open(gtNodes.current.people().find(d => d.data.name === '3'))); await page.waitForTimeout(400);
     await page.click(`#node_menu [title="${await page.evaluate(() => lang.nm_disease)}"]`); await page.waitForTimeout(300);
     assert.strictEqual(await page.evaluate(() => document.activeElement.id), 'id_dx_new'); assert.ok(await page.isVisible('#id_dx_new'));
+  });
+  await test('15. the seldom used sections folded while empty, open once filled; a choice kept for everyone; not folded under the hand', 'fr', async page => {
+    const title = part => `#person_details .nm-section[data-part="${part}"] .nm-fold`, seldom = ['pregnancy', 'marks', 'measures'];
+    const open = () => page.evaluate(l => l.filter(p => document.querySelector(`#person_details .nm-section[data-part="${p}"] .nm-fold`).getAttribute('aria-expanded') === 'true'), seldom);
+    const kept = () => page.evaluate(() => JSON.parse(localStorage.getItem('genetree_editor_folded') || '{}'));
+    await page.evaluate(() => { const r = hot.getSourceData().map(x => Object.assign({}, x)); Object.assign(r[1], { hgt: '180', carrier: true }); hot.loadData(r); tableTreeSync.toTree(); });
+    await page.waitForTimeout(500);
+    // the consultand: the locked box alone does not open the section, its number says it
+    await click(page, '1'); assert.deepStrictEqual(await open(), []); assert.strictEqual(await page.textContent(title('marks') + ' .nm-fold-n'), '1');
+    await click(page, '3'); assert.deepStrictEqual(await open(), []);
+    await click(page, '2'); assert.deepStrictEqual(await open(), ['marks', 'measures']);
+    // emptied: still open for this person, folded for the next one and when the person is opened again
+    await page.fill('#id_hgt', ''); await page.press('#id_hgt', 'Tab'); await page.waitForTimeout(400);
+    await page.evaluate(() => gtNodes.refreshEditor(opts, '2')); assert.deepStrictEqual(await open(), ['marks', 'measures']);
+    await click(page, '3'); await click(page, '2'); assert.deepStrictEqual(await open(), ['marks']);
+    assert.deepStrictEqual(await kept(), {}, 'nothing was chosen');
+    // what is folded is not lost when something else is saved
+    await page.click(title('marks')); await page.fill('#id_comment', 'vu'); await page.press('#id_comment', 'Tab'); await page.waitForTimeout(400);
+    assert.deepStrictEqual([(await row(page, '2')).carrier, (await row(page, '2')).comment, await open()], [true, 'vu', []]);
+    await page.click(title('marks')); assert.deepStrictEqual(await kept(), {});
+    // opened by hand: for everyone, after a reload too; folded again: as before
+    await click(page, '3'); await page.click(title('measures')); await click(page, '1'); assert.deepStrictEqual(await open(), ['measures']);
+    await page.reload({ waitUntil: 'networkidle' }); await page.waitForTimeout(800); await click(page, '3'); assert.deepStrictEqual(await open(), ['measures']);
+    await page.click(title('measures')); await click(page, '1'); assert.deepStrictEqual([await open(), await kept()], [[], {}]);
+  });
+  await test('16. the cancers nobody of the family has: under one line; opened, they stay so; those of a relative in sight; the record without scrolling at 1920 x 1080', 'fr', async page => {
+    const list = () => page.evaluate(() => ({ out: $('#person_details .nm-diseases > .nm-disease input').get().map(e => e.id), others: $('.nm-dx-more .nm-disease').length, open: $('.nm-dx-more').prop('open'), said: $('.nm-dx-more > summary').text() }));
+    await page.setViewportSize({ width: 1920, height: 1080 }); await page.waitForTimeout(400);
+    await click(page, '1'); const all = (await list()).others; assert.ok(all > 10);
+    assert.deepStrictEqual(await list(), { out: [], others: all, open: false, said: `Autres pathologies de la liste (${all})` });
+    assert.ok(await page.evaluate(() => { const e = document.getElementById('node_properties'); return e.scrollHeight <= e.clientHeight; }), 'the record scrolls');
+    const line = await page.$$eval('.nm-when input', l => l.map(e => [e.id, Math.round(e.getBoundingClientRect().top)]));
+    assert.deepStrictEqual(line.map(x => x[0]), ['id_dbirth', 'id_age', 'id_yob']); assert.strictEqual(new Set(line.map(x => x[1])).size, 1, 'on one line');
+    // an age typed in the list: saved, the list still open for the next person
+    await page.click('.nm-dx-more > summary'); await page.fill('#id_cancer_sein_diagnosis_age_0', '45'); await page.press('#id_cancer_sein_diagnosis_age_0', 'Tab'); await page.waitForTimeout(400);
+    const r = await row(page, '1'); assert.deepStrictEqual([r.Disease1, String(r.Age1)], ['cancer_sein', '45']);
+    await click(page, '3');
+    assert.deepStrictEqual(await list(), { out: ['id_cancer_sein_diagnosis_age_0'], others: all - 1, open: true, said: `Autres pathologies de la liste (${all - 1})` });
+    await page.click('.nm-dx-more > summary'); await page.waitForTimeout(100); await click(page, '2'); assert.strictEqual((await list()).open, false);
+    // the field above finds them all the same
+    await page.fill('#id_dx_new', 'Cancer du côlon'); await page.fill('#id_dx_new_age', '60'); await page.click('#id_dx_add'); await page.waitForTimeout(400);
+    assert.deepStrictEqual((await list()).out, ['id_cancer_colon_diagnosis_age_0', 'id_cancer_sein_diagnosis_age_0']);
   });
 
   await browser.close();

@@ -68,4 +68,4 @@ async function rewritten(page, act) {
   return result;
 }
 
-module.exports = { chromium, openTool, rewritten };
+module.exports = { chromium, openTool, rewritten, settled };
