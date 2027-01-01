@@ -20,6 +20,11 @@
 - Les personnes ajoutées par le dessin n'ont que leurs vrais parents.
 - Le dessin a un nœud par personne et un nœud caché par couple avec enfants (`flat_nodes`), sans arbre.
 
+## Ce qui ne peut pas être dessiné
+
+- Un enfant a ses deux parents dans le tableau, ou aucun ; chaque Id. est unique ; le père est un homme et la mère une femme (sauf couple de même sexe). Sinon, `pedigreeErrorMessage` (`js/main_front.js`) donne la raison et le dessin précédent est gardé.
+- Un couple ne relie pas deux générations qui se suivent déjà, par exemple une personne et le nouveau conjoint de son père. `pedigree_layout.drawable` (`js/layout.js`) le vérifie avant « Lier à un conjoint existant » et « Fusionner avec… » (`undrawable`, `js/node-menu.js`).
+
 ## Déplacer
 
 - On glisse une personne, ou plusieurs choisies par Ctrl+clic ; les traits suivent pendant le glissement.
@@ -28,7 +33,7 @@
 
 ## Supprimer
 
-La règle est celle du tableau (`js/hotTable.js`) : le cas index et ses ascendants sont refusés. Avec la personne partent ses descendants et les conjoints sans parents qui n'ont plus d'enfant, après « Continuer ».
+La règle est celle du tableau (`js/hotTable.js`) : le consultant et ses ascendants sont refusés. Avec la personne partent ses descendants et les conjoints sans parents qui n'ont plus d'enfant, après « Continuer ».
 
 ## Choix de dessin (20/12/2026)
 

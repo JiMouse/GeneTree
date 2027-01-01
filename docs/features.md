@@ -26,6 +26,7 @@ The exact behaviour of each part of GeneTree, for those who want more than the [
 - Undo and redo (Ctrl+Z, Ctrl+Y) also cover people added, a branch deleted, a row moved and a free text added.
 - While someone lives, the age and the year of birth follow each other. When *Deceased* is ticked, the age of today is emptied, to be replaced by the age or the year of the death.
 - A brother, a sister or a child of unknown sex is a person, not a pregnancy. An ongoing pregnancy is said in the *Option* column, or added from the menu of a person.
+- **A table that cannot be drawn** gives the reason, and the previous drawing is kept: one parent only (both or none), an *Id.* missing or used twice, a father who is not a man or a mother who is not a woman, a couple that ties two generations.
 
 ## Free text
 
@@ -47,9 +48,9 @@ Beta. The text is read in the browser, by rules, without any model or server, in
 
 ### Adding and editing
 
-- A click on a person opens a floating menu (add a relative, a twin, a pregnancy, a disease; merge; delete) and the record of the person. *Cancer genetics* and *Neurodevelopment*, at the top of the record, open the detailed form.
+- A click on a person opens a floating menu (add a relative, a twin, a pregnancy, a disease; merge; delete) and the record of the person. *Cancer genetics* and *Neurodevelopment*, at the top of the record, open the detailed form. A partner, a child or a pregnancy is offered once the sex of the person is given.
 - **Two women, two men**: *Partner, same sex*, or *Link to an existing partner*. The tree holds the genetic parents: a child of both is an adopted one (dashed line), a child by donation or surrogacy is tied to one of them and to the donor or the surrogate (Bennett 2022, figure 5). *Add a pregnancy* adds that donor.
-- **Couples**: up to five partners, with the choice of the partner for the next child; *Partner, no children* (Bennett's barred line); *Infertility* in the record of either partner, or in the Option column (two bars), with the reason under the bar for both; *Divorced / separated*; *Consanguineous*, drawn without ticking it when the tree shows it. *Link to an existing partner* ties two people of the tree, such as two cousins.
+- **Couples**: up to five partners, with the choice of the partner for the next child; *Partner, no children* (Bennett's barred line); *Infertility* in the record of either partner, or in the Option column (two bars), with the reason under the bar for both; *Divorced / separated*; *Consanguineous*, drawn without ticking it when the tree shows it. *Link to an existing partner* ties two people of the tree, such as two cousins; a couple that would tie two generations already following each other is refused, as it cannot be drawn.
 - **Pregnancies**: ongoing ("P" in the symbol, a diamond, or a square or a circle when the sex of the fetus is ticked in the record), miscarriage, termination, stillbirth and ectopic pregnancy, with their term. *End of the pregnancy* turns an ongoing pregnancy into a birth or a loss in one click.
 - **Consultand, index case and carriers**: the consultand is the person seen, with an arrow. Several people can be seen together; the files, the clinical history and the letters are about one of them, and one click in the record of another passes them to his or her name. The index case, when it is ticked, is the first affected person of the family who came to medical attention: the arrow has a P (Bennett). A carrier has half of the symbol hatched, one hatching for each gene with a positive test, named in the legend; beside a disease or another gene, each has its section (Bennett 2022). "Obligate carrier", in the files saved before, is read as a carrier. The copy number is written above the symbol.
 - **Donors and surrogates** (Bennett 2022): D in the symbol of a donor of eggs, sperm or an embryo, S in that of a surrogate, both in the legend. A donor and the other parent of the child are not a couple: no line joins them, one line of descent leaves each of them. A child has two people above him or her at most: a third one (the partner who carries an egg donated by someone else) is written in a comment.
@@ -57,7 +58,7 @@ Beta. The text is read in the browser, by rules, without any model or server, in
 - **Gender identity** (Bennett 2022): the symbol follows it (a square for a trans man, a circle for a trans woman, a diamond for someone non-binary), and the sex assigned at birth is written under the symbol, AFAB or AMAB, explained in the legend. *Sex* is then the sex assigned at birth, read by CanRisk, the parents and the list of cancers; the record warns when the two cannot go together. The clinical history and the letters say "he" of a trans man and "she" of a trans woman, except of a relative who is a parent in the tree. UAAB (unassigned at birth) is not offered.
 - **Adoption and twins**: brackets for an adopted person, with an arrow for one adopted out; *Twins* makes a brother or a sister already in the family a monozygotic or dizygotic twin, or a twin whose zygosity is not known (*Jum?* in the Option column, "?" between the two lines, Bennett 2022). Twins of whom a free text says nothing more are read so, unless they are a boy and a girl; the CanRisk file only marks monozygotic twins.
 - **Genetic tests**: any gene, targeted or whole gene, positive, negative, VUS or pending (the default), with the variant, its ACMG class, the technique, the year and the number of repeats; and the analyses that are not of one gene (microarray, exome…). A person with a positive test and no disease or sign entered has a vertical line in the symbol (Bennett 2022: asymptomatic or presymptomatic carrier), with the genes in the legend. See [Genetic tests of the family](#genetic-tests-of-the-family). *Cancer panel, Nancy*, once negative, counts for nine genes in the CanRisk file.
-- **Merge with…** makes one person of two entries: you choose who is kept and which value to keep when they differ. A merge that makes no sense (a man and a woman, an ancestor, the other parent of a child) is refused, with the reason.
+- **Merge with…** makes one person of two entries: you choose who is kept and which value to keep when they differ. A merge that makes no sense (a man and a woman, an ancestor, the other parent of a child) or that could no longer be drawn is refused, with the reason.
 - **Deleting**: with the person go their descendants. The consultand and their ancestors cannot be deleted.
 
 ### Moving around
@@ -75,7 +76,9 @@ Symbols are moved apart, by 30 % at most, when two texts side by side would touc
 
 ### Checks
 
-A *Checks* button appears above the drawing, with a count, when something is impossible or unlikely: two people with the same name, a child born before a parent or in the same year, a parent under 12 or a mother over 55 at a birth, a child born after the death of a parent, a person over 120, an age at diagnosis above the age. Nothing is changed; a click on a line opens the person.
+A *Checks* button appears above the drawing, with a count, when something is impossible or unlikely: two people with the same name, a child born before a parent or in the same year, a parent under 12 or a mother over 55 at a birth, a child born after the death of a parent, a person over 120, an age at diagnosis above the age, an age that no longer agrees with the birth (to the day when the full date is known). Nothing is changed; a click on a line opens the person.
+
+A family opened again after a birthday keeps the ages that were typed, on the drawing and in the clinical history: the button says so. The CanRisk and BOADICEA files take the age of today from the full date of birth, when there is one.
 
 ### Genetic tests of the family
 
@@ -96,7 +99,7 @@ A *Tests* button appears above the drawing as soon as someone has a test, with t
 ## Diseases, phenotype and measurements
 
 - **Adding a disease**: one field takes any disease, with suggestions (common cancers, diseases of the family, neurodevelopmental diagnoses, HPO and Orphanet) or free text, and an age or a year of diagnosis. The same disease with another age is a second diagnosis. An HPO or Orphanet term is also recorded in the phenotype of the person.
-- **Sections of the record**: a click on the title of a section folds or opens it. The choice is kept in the browser for every person: with the diseases folded, the sections below them are at hand. A folded section says how many things are filled in it, and its warnings stay in view.
+- **Sections of the record**: a click on the title of a section folds or opens it. The choice is kept in the browser for every person: with the diseases folded, the sections below them are at hand. A folded section says how many things are filled in it, and its warnings stay in view. Pregnancy, consultand and measurements are folded while they are empty. The diseases of the legend that nobody has in the family are under one line, *Other diseases of the list*.
 - **Source of a diagnosis**: the icon beside a disease of the person says whether the report was seen ("*" on the drawing) or the disease was told by the family.
 - **Colours**: a click on the colour of a disease, in the legend or the record, changes it. Colours are kept in the GeneTree file. *Patterns instead of colours* is for a black and white print.
 - **Onco and HPO modes** choose the list of diseases offered and the exports in view. Outside cancer genetics, the clinical history says neither "prédisposition familiale" nor "pathologie cancéreuse".
@@ -177,6 +180,7 @@ The table of the formats and their versions is on [Formats, validation and data]
   - The parents are written before their children and the people numbered from 1, because shinyseg finds a person by the position in the file. An age over 100 is written 100 for shinyseg, which reads nothing above.
   - Same people as in a CanRisk file: no pregnancy, no one of unknown sex or without a blood link. Those left out who have something to tell are named.
 - **PED**: the status is 2 for a person with a disease or an HPO sign, 0 when it is only suspected, 1 otherwise. PED is written, not read.
+- **GEDCOM**: a child with one known parent gets the other one, unknown, because the drawing needs both or none.
 - **FHIR R4**: a Bundle with the consultand as a Patient and a FamilyMemberHistory for each person. Excluded signs and suspected diseases are not written, since a FHIR condition is something the person has. GeneTree's own extensions are defined in [`fhir/`](../fhir/). The files of [Open Pedigree](https://github.com/phenotips/open-pedigree) (GA4GH Pedigree profile) are read.
 - **[pedigree-mcp](https://github.com/zzgael/pedigree-mcp) JSON**, version 1.x: read and written. What GeneTree does not use is kept and written back; an answer it cannot hold is not guessed.
 
