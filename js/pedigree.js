@@ -70,7 +70,7 @@
 		};
 		// Bennett numbering: generation in roman numerals, individuals numbered left to right
 		var bennett_numbers = {};
-		if(name_mode === 'number' || (name_mode === 'name' && opts.print_legend)) {
+		if(name_mode === 'number' || (name_mode === 'name' && (opts.print_legend || opts.compact))) {
 			var roman = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
 			var bygen = {};
 			flattenNodes.forEach(function(d) { if(!d.data.hidden && !d.data.no_children) (bygen[d.depth] = bygen[d.depth] || []).push(d); });
@@ -100,12 +100,21 @@
 			}
 			return out.join(', ');
 		};
+		// on the page, what the symbol does not say in full: a comment cut ("bilan cardiologique et ophtalmologiqu…") and the HPO
+		// signs only counted ("+ 2 signes HPO"). Written at the foot of the page, the legend ticked or not
+		var cut_text = function(d) {
+			if(!opts.compact || d.data.hidden || d.data.no_children) return '';
+			var parts = comment_parts(d.data), out = [];
+			if(parts.signs.length) out.push(parts.signs.join(', '));
+			if(show_comments && parts.text && /…$/.test(comment_lines(parts.text, opts.comment_wrap, parts.hpo ? Math.max((opts.comment_lines || 3)-1, 1) : opts.comment_lines || 3).pop())) out.push(parts.text);
+			return out.join(' — ');
+		};
 		// with the names: a person whose legend would only repeat what is on the drawing is left out
 		var in_legend = function(d) {
-			return !!opts.print_legend && !d.data.hidden && !d.data.no_children &&
+			return !!cut_text(d) || !!opts.print_legend && !d.data.hidden && !d.data.no_children &&
 				!!(disease_text(d) || ((name_mode === 'number' || !show_comments) && comment_on_drawing(d.data)));
 		};
-		if(opts.print_legend && name_mode !== 'none') {
+		if((opts.print_legend || opts.compact) && name_mode !== 'none') {
 			flattenNodes.filter(in_legend)
 				.sort(function(a, b) { return a.depth - b.depth || a.x - b.x; })
 				.forEach(function(d) {
@@ -119,8 +128,8 @@
 						if(opts.hide_default_names && typeof isDefaultName === 'function' && isDefaultName(name, {IndivID: d.data.name}))
 							name = '';
 					}
-					var comment = (show_comments ? '' : note);
-					var diseases = (opts.legend_diseases !== false ? disease_text(d) : '');
+					var comment = (show_comments || !opts.print_legend ? cut_text(d) : [comment_parts(d.data).signs.join(', '), comment_parts(d.data).text].filter(Boolean).join(' — ') || note);
+					var diseases = (opts.legend_diseases !== false && opts.print_legend ? disease_text(d) : '');
 					if(name || comment || diseases)
 						legend.push({key: key, name: name, diseases: diseases, comment: comment, numbered: key === bennett_numbers[d.data.name]});
 				});
@@ -166,7 +175,7 @@
 				var text = (label === 'civil_name' && opts.hide_names ? undefined : onco ? onco.join(' ') || undefined : detail_text(d.data, label));
 				if(text === undefined) return;
 				y = (at === 0 || !y ? first_line(d, 2.25) : y + font_size);
-				var cut = (label === 'gene_tests' ? gene_lines(opts, d.data) : label === 'normal_workup' ? wrap_name(text, 18) : onco || [text]);
+				var cut = (label === 'gene_tests' ? gene_lines(opts, d.data) : label === 'normal_workup' ? wrap_name(text, 18) : label === 'civil_name' && opts.name_below ? wrap_name(text, opts.name_wrap) : onco || [text]);
 				var line = label_text(opts, g, 'indi_details ped_label', detail_x, y, cut.length > 1 ? '' : text);
 				if(cut.length > 1) cut.forEach(function(l, i) {
 					line.append('tspan').attr('x', detail_x).attr('y', y + i*font_size).text(l + (i < cut.length - 1 ? ' ' : ''));
@@ -409,6 +418,7 @@
 			var text = (label !== 'comment' && (label !== 'civil_name' || (as_drawn && !opts.hide_names)) ? detail_text(p, label) : '');
 			if(text && label === 'gene_tests') out = out.concat(gene_lines(opts, p));
 			else if(text && label === 'normal_workup') out = out.concat(wrap_name(text, 18));
+			else if(text && label === 'civil_name' && opts.name_below) out = out.concat(wrap_name(text, opts.name_wrap));
 			else if(text) out.push(String(text));
 		});
 		(opts.diseases || []).forEach(function(dis) { var k = dis.type + '_diagnosis_age'; if(k in p) out = out.concat(disease_lines(opts, disease_text_of(dis.type, p[k], p[dis.type+'_diagnosis_proof']))); });
@@ -665,6 +675,30 @@
 		if(famids.length > 1) fail('More than one family found: ' + famids.join(', ') + '.');
 	};
 
+	// The people whose texts would reach a line of the generation below: those who have children, and those who stand over the
+	// line of a sibship that is not theirs (an uncle above his nephews: "bilan normal" was written over the twins).
+	// L: the layout (js/layout.js), x in its own units. {name: true}
+	function above_a_line(L, dataset) {
+		var out = {}, sibships = {};
+		dataset.forEach(function(p) {
+			if(p.hidden || p.no_children || !p.father || !p.mother || p.noparents || L.x[p.name] === undefined) return;
+			out[p.father] = out[p.mother] = true;
+			var key = p.father + '|' + p.mother, s = sibships[key] = sibships[key] || {gen: L.gen[p.name], from: Infinity, to: -Infinity};
+			s.from = Math.min(s.from, L.x[p.name]); s.to = Math.max(s.to, L.x[p.name]);
+			var f = L.x[p.father], m = L.x[p.mother], drop = (L.drop || {})[key];
+			if(drop === undefined && f !== undefined && m !== undefined) drop = (f + m)/2;
+			if(drop !== undefined) { s.from = Math.min(s.from, drop); s.to = Math.max(s.to, drop); }
+		});
+		dataset.forEach(function(p) {
+			if(out[p.name] || p.hidden || p.no_children || L.x[p.name] === undefined) return;
+			out[p.name] = Object.keys(sibships).some(function(k) {
+				var s = sibships[k];
+				return s.gen === L.gen[p.name] + 1 && L.x[p.name] > s.from - 1 && L.x[p.name] < s.to + 1;
+			});
+		});
+		return out;
+	}
+
 	// Positions from the layered layout (js/layout.js): generations, order of each generation
 	// chosen to avoid crossings (Bennett: twins side by side, the eldest on the left, the man on the left), each family
 	// under its parents. depth is the generation (1 = the top one).
@@ -690,7 +724,8 @@
 			// a person with many diseases and a comment: the generations further apart, the line of the children under the text
 			if(!opts.row_step) {
 				var lh = parseFloat(text_px(opts.font_size))*1.1 + 2, most = 0;
-				opts.dataset.forEach(function(p) { if(!p.hidden && !p.no_children && family.childrenOf(opts.dataset, p.name).length) most = Math.max(most, lines_under(opts, p).length); });
+				var above = above_a_line(L, opts.dataset);
+				opts.dataset.forEach(function(p) { if(!p.hidden && !p.no_children && above[p.name]) most = Math.max(most, lines_under(opts, p).length); });
 				step = Math.max(step, Math.min(7*opts.symbol_size, (opts.symbol_size*0.5 + 8 + most*lh)/sibship_at(opts)));
 			}
 			vy = function(g) { return (g+1)*step; };
@@ -1352,26 +1387,26 @@
 		var parts = comment_parts(data);
 		return parts.text + (parts.text && parts.hpo ? ' ' : '') + parts.hpo;
 	}
-	// {text: the comment without its HPO signs, hpo: "+ 11 signes HPO" or ''}
+	// {text: the comment without its HPO signs, hpo: "+ 11 signes HPO" or '', signs: their names}
 	function comment_parts(data) {
-		if(!data || !data.comment || stillbirthTermOnly(data)) return {text: '', hpo: ''};
-		var c = String(data.comment), n = 0;
+		if(!data || !data.comment || stillbirthTermOnly(data)) return {text: '', hpo: '', signs: []};
+		var c = String(data.comment), n = 0, signs = [];
 		// the signs of the record first: their names may hold a comma ("Petit nez court, triangulaire")
 		var hpo = (data.phenotype && Array.isArray(data.phenotype.hpo) ? data.phenotype.hpo : []);
 		hpo.forEach(function(h) {
 			var names = [h.label, h.labelEn].filter(Boolean);
 			for(var i=0; i<names.length; i++) {
 				var said = names[i] + ' (HPO)', at = c.indexOf(said);
-				if(at >= 0) { c = c.slice(0, at) + c.slice(at + said.length); n++; return; }
+				if(at >= 0) { c = c.slice(0, at) + c.slice(at + said.length); n++; signs.push(h.status === 'excluded' ? said : names[typeof window !== 'undefined' && window.GT_LANG === 'eng' && h.labelEn ? names.length - 1 : 0]); return; }
 			}
 		});
 		var rest = c.split(/\s*,\s*/).filter(function(x) {
 			if(!x.trim()) return false;
-			if(/\(HPO\)\s*$/.test(x)) { n++; return false; }
+			if(/\(HPO\)\s*$/.test(x)) { n++; signs.push(x.replace(/\s*\(HPO\)\s*$/, '').trim()); return false; }
 			return true;
 		}).join(', ').trim();
 		var L = (typeof lang !== 'undefined' && lang) || {};
-		return {text: rest, hpo: n ? '+ ' + n + ' ' + (n > 1 ? (L.hpo_signs || 'HPO signs') : (L.hpo_sign || 'HPO sign')) : ''};
+		return {text: rest, hpo: n ? '+ ' + n + ' ' + (n > 1 ? (L.hpo_signs || 'HPO signs') : (L.hpo_sign || 'HPO sign')) : '', signs: signs};
 	}
 	ptree.comment_on_drawing = comment_on_drawing;
 
@@ -1464,7 +1499,7 @@
 		o = ptree.build(o);
 		var s = o.symbol_size, texts = [], syms = [], depths = {}, parents = {};
 		var MARGIN = 3;		// room left between two labels, about a space
-		(options.dataset || []).forEach(function(p) { if(p.mother) parents[p.mother] = true; if(p.father) parents[p.father] = true; });
+		parents = ptree.layouts.a4_measure ? above_a_line(ptree.layouts.a4_measure, o.dataset) : parents;		// and those who stand above a sibship
 		var y0 = Infinity, y1 = -Infinity, x0 = Infinity, x1 = -Infinity, below = 0;
 		d3.select('#a4_measure').selectAll('.diagram > g').each(function(d) {
 			if(!d || !d.data || d.data.hidden) return;
@@ -1569,7 +1604,7 @@
 	// what the A4 settings depend on: the people, their links and what is written under them
 	function a4_signature(options) {
 		var keep = ['name', 'display_name', 'mother', 'father', 'sex', 'noparents', 'mztwin', 'dztwin', 'utwin',
-					'age', 'yob', 'count', 'stillbirth', 'ectopic', 'comment', 'dbirth', 'civil_name', 'alleles'];
+					'age', 'yob', 'count', 'stillbirth', 'ectopic', 'comment', 'dbirth', 'civil_name', 'alleles', 'normal_workup', 'normal_workup_age', 'phenotype'];
 		var rows = (options.dataset || []).map(function(p) {
 			var r = {};
 			keep.forEach(function(k) { if(k in p) r[k] = p[k]; });

@@ -1518,7 +1518,7 @@ $(document).ready(function() {
             try { bb = live && gtExport.drawnBounds(live); } catch (e) {}
             if (!opts.a4 || !bb || !text) { info.text('').removeClass('a4-small').removeAttr('data-pt'); return; }
             var px = parseFloat(window.getComputedStyle(text).fontSize);
-            var legend = opts.print_legend ? (ptree.legends[opts.targetDiv] || []) : [];
+            var legend = ptree.legends[opts.targetDiv] || [];      // ticked, or only what the drawing cuts
             var height = ptree.drawing_mm(legend), key = null;
             // the family made smaller to leave a corner to the legend of the diseases
             try { key = gtExport.keyPlace(opts, height); } catch (e) {}

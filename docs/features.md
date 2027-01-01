@@ -191,6 +191,7 @@ The table of the formats and their versions is on [Formats, validation and data]
 
 - *Print* uses one A4 page in landscape: the tightest spacing with no label overlapping, generations spread over the height left free. *A4 format (print preview)*, in the *View* menu, shows it on the screen, with the size of the text once printed, flagged under 7 pt.
 - The menu beside *Print* chooses the labels (names, Bennett numbers such as II-3, or none), hides the default names, and adds a legend at the foot of the page for the people with a disease or a comment ("ca. sein à 40 ans"), in 9 pt.
+- What the drawing cuts is written in full at the foot of the page, the legend ticked or not: a long comment ("bilan cardiologique…"), the HPO signs only counted ("+ 2 signes HPO"). Someone without a name is found by the number (III-3).
 - The legend of the diseases goes in a free corner of the page.
 - *Comments* shows or hides the comments under the symbols.
 

@@ -290,7 +290,7 @@
 
 	// Print the pedigree on one A4 page in landscape (the usual shape of a family tree),
 	// enlarged or reduced to fill the page, with the index case's name and the date above it;
-	// the legend of the diseases in a corner; at the foot, when it is ticked, the legend of the people (diseases, hidden comments).
+	// the legend of the diseases in a corner; at the foot, when it is ticked, the legend of the people (diseases, hidden comments); always, the comments cut and the HPO signs only counted.
 	gtExport.printPedigree = function(opts) {
 		var o = gtExport.printRender(opts);
 		var svg = gtExport.fittedSvg(o);
@@ -305,7 +305,7 @@
 		// legend at the foot of the page: the drawing gets the rest
 		var entries = (ptree.legends && ptree.legends[o.targetDiv]) || [];
 		var footer = null, drawing_mm = 180;
-		if(o.print_legend && entries.length) {
+		if(entries.length) {		// with the legend ticked; else only what the drawing cuts
 			drawing_mm = ptree.drawing_mm(entries);
 			footer = $('<div class="print-footer"></div>');
 			var legend = $('<div class="print-legend"></div>');

@@ -211,7 +211,7 @@ var lang = {
     a4_mode_name:"Names",
     a4_mode_number:"Numbers (II-3)",
     a4_mode_none:"None",
-    a4_legend:"Legend at the foot of the page (people with a cancer or a comment)",
+    a4_legend:"Legend at the foot of the page (people with a disease or a comment)",
     comments_toggle:"Comments",
     a4_hide_default:"Hide default names",
     a4_info:"Text on A4: {pt} pt",

@@ -212,7 +212,7 @@ var lang = {
     a4_mode_name:"Noms",
     a4_mode_number:"Numéros (II-3)",
     a4_mode_none:"Aucune",
-    a4_legend:"Légende en bas de page (individus avec un cancer ou un commentaire)",
+    a4_legend:"Légende en bas de page (individus avec une maladie ou un commentaire)",
     comments_toggle:"Commentaires",
     a4_hide_default:"Masquer les noms par défaut",
     a4_info:"Texte sur A4 : {pt} pt",
