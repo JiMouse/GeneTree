@@ -88,6 +88,15 @@
 		if (window.gtZoom && !gtZoom.userMoved && !opts.a4 && !gtZoom.fitsInView(opts)) gtZoom.fit(opts, 0, 1);
 	}
 
+	// why a family cannot be drawn (js/pedigree.js, js/layout.js), null when it can. Looked at before a change that the menu cannot be sure
+	// of: once drawn, the drawing would be empty
+	function undrawable(dataset) {
+		try {
+			ptree.validate_pedigree({validate: true, dataset: dataset});
+			return pedigree_layout.drawable(dataset) ? null : 'loop';
+		} catch (e) { return e.message; }
+	}
+
 	function findNode(opts, name) {
 		return $('#' + opts.targetDiv + ' .diagram > g').filter(function () {
 			return this.__data__ && this.__data__.data && this.__data__.data.name === name;
@@ -224,6 +233,7 @@
 		var dataset = ptree.copy_dataset(current(opts));
 		if (from.mode === 'merge') {
 			var plan = family.mergePlan(dataset, from.name, other.name);
+			if (!plan.error && undrawable(family.merge(dataset, from.name, other.name, {}))) plan.error = 'loop';
 			if (plan.error) { $(banner).find('.nm-banner-text').text(t('merge_err_' + plan.error)); return; }
 			endLink();
 			openMerge(opts, dataset, plan);
@@ -235,11 +245,12 @@
 			$(banner).find('.nm-banner-text').text(t('nm_link_bad'));
 			return;
 		}
-		endLink();
 		// already a couple: nothing to add
-		if (family.partnersOf(dataset, from.name).indexOf(other.name) >= 0) return;
+		if (family.partnersOf(dataset, from.name).indexOf(other.name) >= 0) { endLink(); return; }
 		// tied by a "SansEnfant" row, which leaves with their first child: not a pregnancy, which the clinical history would tell
 		var child = family.noChildren(dataset, from.name, other.name);
+		if (undrawable(dataset.concat([child]))) { $(banner).find('.nm-banner-text').text(t('nm_link_loop')); return; }
+		endLink();
 		child.display_name = t('no_children_name');
 		chosen = {name: from.name, partner: other.name};
 		var known = dataset.map(function (p) { return p.name; });
@@ -391,7 +402,12 @@
 		if (!family.realParents(dataset, p))
 			m.appendChild(button('nm-full', 'fa-level-up', t('nm_parents'), addParents));
 		var partners = family.partnersOf(dataset, p.name), size = family.groupSize(p);
-		if (size !== 1) {		// several people in one symbol: no partner nor child for all of them
+		// a couple is a man and a woman on the drawing, or two of the same sex: nothing for someone whose sex is not known, nor for a
+		// pregnancy or a loss (said only of someone born)
+		var couple = /^[MF]$/.test(p.sex) && !pregnancy && p.ongoing !== true, unborn = pregnancy || p.miscarriage || p.termination || p.stillbirth || p.ectopic;
+		if (!couple && !unborn && size === 1) m.appendChild(el('div', 'nm-hint nm-sex-hint', t('nm_sex_hint')));
+		if (!couple && size === 1) { /* no partner */ }
+		else if (size !== 1) {		// several people in one symbol: no partner nor child for all of them
 			m.appendChild(el('div', 'nm-hint nm-group-hint', t(size === 'n' ? 'nm_group_n' : 'nm_group_hint')));
 			if (size !== 'n') m.appendChild(button('nm-full nm-group-split', 'fa-th-large', t('nm_group_split').replace('{n}', size), function () {
 				apply(function (dataset, node) { family.splitGroup(dataset, node.name); }, true);
@@ -400,7 +416,7 @@
 		else if (partners.length < 5) {
 			m.appendChild(button('nm-full', 'fa-user-plus', t('nm_partner'), function () { addPartner(false); }, t('nm_partner_title')));
 			m.appendChild(button('nm-full nm-nochild', 'fa-user-plus', t('nm_partner_nochild'), function () { addPartner(true); }, t('nm_partner_nochild_title')));
-			if (/^[MF]$/.test(p.sex)) m.appendChild(button('nm-full nm-samesex', 'fa-user-plus', t(p.sex === 'F' ? 'nm_partner_same_f' : 'nm_partner_same_m'), function () { addPartner(true, true); }, t('nm_partner_same_title')));
+			m.appendChild(button('nm-full nm-samesex', 'fa-user-plus', t(p.sex === 'F' ? 'nm_partner_same_f' : 'nm_partner_same_m'), function () { addPartner(true, true); }, t('nm_partner_same_title')));
 		}
 
 		var hasParents = !!family.realParents(dataset, p);
@@ -430,7 +446,7 @@
 		}
 		var kids = el('div', 'nm-row');
 		if (partners.some(function (n) { return family.sameSex(dataset, p.name, n); })) m.appendChild(el('div', 'nm-hint nm-samesex-hint', t('nm_same_hint')));
-		if (size !== 1) kids.style.display = 'none';
+		if (size !== 1 || !couple) kids.style.display = 'none';
 		kids.appendChild(button('nm-m', 'fa-user-plus', t('nm_son'), function () { addChild('M'); }));
 		kids.appendChild(button('nm-f', 'fa-user-plus', t('nm_daughter'), function () { addChild('F'); }));
 		m.appendChild(kids);
@@ -470,9 +486,9 @@
 		fetus.appendChild(button('nm-full nm-confirm', null, t('nm_fetus_add'), function () {
 			addFetus(outcome, parseInt(weeks.value, 10) || null);
 		}));
-		if (size === 1) m.appendChild(toggle('fa-circle-o', t('nm_fetus'), fetus, 'nm-fetus'));
+		if (size === 1 && couple) m.appendChild(toggle('fa-circle-o', t('nm_fetus'), fetus, 'nm-fetus'));
 
-		if (size === 1) m.appendChild(button('nm-full', 'fa-link', t('nm_link'), function () { startLink('partner'); }));
+		if (size === 1 && couple) m.appendChild(button('nm-full', 'fa-link', t('nm_link'), function () { startLink('partner'); }));
 
 		// merge and delete on one row: the card no taller than before
 		var last = el('div', 'nm-row nm-last');

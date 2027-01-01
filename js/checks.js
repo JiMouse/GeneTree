@@ -10,7 +10,7 @@
 //
 //   gtChecks.run(dataset, env) -> [{level: 'error' | 'warn', kind, people: [names], text}]
 //        dataset: the drawing's format (name, display_name, father, mother, sex, status, age, yob, <key>_diagnosis_age)
-//        env: {year, isDefaultName(name, person), diseaseName(key), L: texts}
+//        env: {year, today (a Date), isDefaultName(name, person), diseaseName(key), L: texts}
 //   gtChecks.show(opts)   the button (with the count) above the drawing and its list; after each drawing
 // Runs in the page (window.gtChecks) and in Node (module.exports), for tests/tool-page/checks.js.
 (function (root, factory) {
@@ -28,6 +28,7 @@
 		chk_after_death: "{child} (naissance en {cy}) est né(e) après le décès de son parent {parent} (en {dy}).",
 		chk_too_old: "{name} aurait {age} ans.",
 		chk_age_yob: "{name} : {age} ans, mais né(e) en {by}. L'âge est à mettre à jour ?",
+		chk_age_dbirth: "{name} : {age} ans, mais {now} ans aujourd'hui d'après sa date de naissance. L'âge est à mettre à jour ?",
 		chk_death_future: "{name} : décès à {age} ans et naissance en {by}, soit un décès en {dy}, dans le futur.",
 		chk_dx_age: "{name} : {disease} à {dx} ans, au-delà de son âge ({age} ans)."
 	};
@@ -43,6 +44,12 @@
 		var age = num(p.age);
 		if (age !== null && String(p.status) !== '1' && age >= 0) return year - age;
 		return null;
+	}
+	// the age today of someone living whose full date of birth is known ("07/03/1980"), null otherwise
+	function ageToday(p, today) {
+		var m = /^(\d\d)\/(\d\d)\/(\d{4})$/.exec(str(p.dbirth));
+		if (!m || String(p.status) === '1' || (str(p.yob) && str(p.yob) !== m[3])) return null;
+		return today.getFullYear() - m[3] - (today.getMonth() + 1 < +m[2] || (today.getMonth() + 1 === +m[2] && today.getDate() < +m[1]) ? 1 : 0);
 	}
 	// the year of death: year of birth + age at death
 	function deathYear(p, year) {
@@ -110,7 +117,11 @@
 			var age = num(p.age), dead = String(p.status) === '1';
 			// the age and the year of birth that no longer agree (a file opened years later), a death still to come
 			var born = /\b(1[89]\d\d|20\d\d)\b/.exec(str(p.yob));
-			if (age !== null && born && !pregnancy(p)) {
+			var now = env.year && !env.today ? null : ageToday(p, env.today || new Date());
+			if (age !== null && now !== null && !pregnancy(p)) {
+				if (now !== age) out.push({level: 'warn', kind: 'age_yob', people: [str(p.name)], text: fill(T('chk_age_dbirth'), {name: label(p), age: age, now: now})});
+			}
+			else if (age !== null && born && !pregnancy(p)) {
 				var gap = year - born[1] - age;
 				if (dead ? gap < 0 : gap < 0 || gap > 1) out.push({level: 'warn', kind: dead ? 'death_future' : 'age_yob', people: [str(p.name)],
 					text: fill(T(dead ? 'chk_death_future' : 'chk_age_yob'), {name: label(p), age: age, by: born[1], dy: +born[1] + age})});

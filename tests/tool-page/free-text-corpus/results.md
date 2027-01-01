@@ -1,6 +1,6 @@
 # Résultats du corpus texte libre
 
-`js/text-family.js` du 2026-12-31. 387/387 textes justes · personnes 2822/2822 (100 %) · détails 3740/3740 (100 %) · en trop 0 · signalés 128/128.
+`js/text-family.js` du 2026-12-31. 401/401 textes justes · personnes 2907/2907 (100 %) · détails 3870/3870 (100 %) · en trop 0 · signalés 129/129.
 
 | Texte | | Personnes | Détails | En trop | Signalés |
 |---|---|---|---|---|---|
@@ -331,7 +331,21 @@
 | 389-vue-pour-antecedents-familiaux | OK | 7/7 | 4/4 | 0 | 1/1 |
 | 39-tableau-copie-dpi | OK | 6/6 | 3/3 | 0 |  |
 | 390-seen-for-a-family-history | OK | 3/3 | 4/4 | 0 | 1/1 |
+| 391-enceinte-d-une-fille-soeur | OK | 6/6 | 10/10 | 0 |  |
+| 392-foetus-sexe-et-cardiopathie | OK | 5/5 | 6/6 | 0 |  |
+| 393-couple-attend-jumeaux | OK | 5/5 | 8/8 | 0 |  |
+| 394-notes-abregees-grossesse | OK | 4/4 | 7/7 | 0 |  |
+| 395-img-puis-grossesse-sexe-inconnu | OK | 4/4 | 7/7 | 0 | 1/1 |
+| 396-en-expecting-a-boy | OK | 8/8 | 7/7 | 0 |  |
+| 397-enfants-prenom-age | OK | 6/6 | 15/15 | 0 |  |
+| 398-soeurs-age-par-age | OK | 6/6 | 10/10 | 0 |  |
+| 399-deux-soeurs-une-atteinte | OK | 11/11 | 13/13 | 0 |  |
 | 40-negation-incertitude | OK | 3/3 | 3/3 | 0 |  |
+| 400-un-enfant-et-un-enfant | OK | 7/7 | 6/6 | 0 |  |
+| 401-en-sisters-and-aunts-listed | OK | 8/8 | 12/12 | 0 |  |
+| 402-en-two-sisters-by-name | OK | 5/5 | 7/7 | 0 |  |
+| 403-prenom-deja-nomme | OK | 5/5 | 11/11 | 0 |  |
+| 404-en-ages-without-years | OK | 5/5 | 11/11 | 0 |  |
 | 41-recomposee-parents | OK | 3/3 | 1/1 | 0 |  |
 | 42-atcdf-dpi | OK | 8/8 | 4/4 | 0 |  |
 | 43-apparente-decede-consultante | OK | 3/3 | 6/6 | 0 |  |

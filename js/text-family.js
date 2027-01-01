@@ -76,9 +76,74 @@
         var english = isEnglish(out), extra = null, french = null;
         if (english) { var en = englishNotes(out, map, src); out = en.text; map = en.map; extra = en.extra; }
         else { french = frenchNotes(out, map, src); out = french.text; map = french.map; }
+        var each = eachOfList(out, map, src, english); out = each.text; map = each.map;
         out = dashBrackets(out);
         map.push(src.length);
         return { text: out, map: map, src: src, english: english, extra: extra, french: french || {} };
+    }
+
+    // D103: "trois enfants : Paul, 35 ans, Julie, 32 ans, et Marc, 28 ans", "3 sœurs : 60 ans, RAS ; 57 ans, mélanome à 40 ans ;
+    // 52 ans": what is said after each age is of that one, not of the three. Written again as the rules below read it: "un enfant, Paul,
+    // 35 ans, un enfant, Julie, 32 ans…". Only when as many people are described as were counted, all with a name or none, and before
+    // another relative is named; in a sentence that names nobody before them, or only whose they are, or brothers and sisters. -> {text, map}
+    var EACH = {
+        fr: { head: /\b(\d|deux|trois|quatre|cinq|six|sept|huit|neuf)\s+(?:(?:petite?s?|grande?s?|jeunes|autres)\s+)?(enfants|garcons|fils|filles|freres|soeurs|oncles|tantes)((?:\s+(?:paternel|maternel)(?:le)?s)?)(\s*[:,(]\s*)/g,
+              one: { enfants: 'un enfant', garcons: 'un garcon', fils: 'un fils', filles: 'une fille', freres: 'un frere', soeurs: 'une soeur', oncles: 'un oncle', tantes: 'une tante' },
+              kin: /\b(?:meres?|peres?|parents|freres?|soeurs?|demi-\w+|oncles?|tantes?|cousine?s?|grands?[- ]\w+|gp[pm]|gm[pm]|fratrie|fils|filles?|garcons?|enfants?|nieces?|neveux?|jumeaux?|jumelles?|conjointe?|mari|epouse?|epoux|compagn(?:on|e))\b/,
+              age: '(?:agee?s? de\\s+)?\\d{1,3}\\s*ans\\b|nee?s?\\s+(?:en\\s+(?:19|20)\\d\\d|le\\s+\\d)', dead: 'decede?e?\\s+(?:a\\s+\\d|en\\s+(?:19|20)\\d\\d)|dcde?e?\\s+a\\s+\\d' },
+        en: { head: /\b(\d|two|three|four|five|six|seven|eight|nine)\s+(?:(?:older|younger|other|healthy)\s+)?((?:maternal |paternal )?)(children|kids|sons|daughters|brothers|sisters|uncles|aunts)(\s*[:,(]\s*)/g,
+              one: { children: 'a child', kids: 'a child', sons: 'a son', daughters: 'a daughter', brothers: 'a brother', sisters: 'a sister', uncles: 'uncle', aunts: 'aunt' },
+              kin: /\b(?:mother|father|mom|mum|dad|parents|brothers?|sisters?|half-\w+|sibs?|siblings?|aunts?|uncles?|grand\w+|m[gm][mf]|pg[mf]|sons?|daughters?|children|child|kids?|cousins?|husband|wife|partner|nephews?|nieces?|twins?)\b/,
+              age: '(?:aged?\\s+)?\\d{1,3}\\s*(?:-?\\s*years?(?:[ -]old)?|y\\/?o|yrs?(?: old)?|y)\\b|aged?\\s+\\d{1,3}\\b|born\\s+(?:in\\s+)?(?:19|20)\\d\\d', dead: 'died\\s+(?:at|in)\\s+(?:the age of\\s+)?\\d',
+              bare: '\\d{1,3}(?=\\s*(?:[,;)]|\\.(?:\\s|$)|$))' }        // "Jane, 50, … and Mary, 47": after a first name only
+    };
+    function eachOfList(text, map, src, english) {
+        var W = english ? EACH.en : EACH.fr, m, todo = [];
+        W.head.lastIndex = 0;
+        while ((m = W.head.exec(text)) !== null) {
+            var word = m[english ? 3 : 2], side = m[english ? 2 : 3].trim(), n = toNumber(m[1]), from = m.index + m[0].length, sep = m[4].trim();
+            var start = Math.max(text.lastIndexOf('\n', m.index), text.lastIndexOf('. ', m.index), text.lastIndexOf(';', m.index)) + 1, before = text.slice(start, m.index);
+            var sibs = /^(?:freres|soeurs|brothers|sisters)$/.test(word) && !W.kin.test(before.replace(/\b(?:(?:un|une|\d|deux|trois|an?|one|two|three)\s+)(?:freres?|soeurs?|brothers?|sisters?)\b/g, ' '));
+            // "Sa tante maternelle a deux filles : …": one relative, whose they are
+            var kins = before.match(new RegExp(W.kin.source, 'g')) || [], owner = kins.length === 1 && /\s(?:a|avait|has|had)\s+$/.test(before);
+            if (!(n > 1) || (kins.length && !sibs && !owner)) continue;
+            var end = from + text.slice(from).search(sep === '(' ? /[)\n]|$/ : /\.(?=\s|$)|\n|$/), close = sep === '(' && text[end] === ')' ? end : -1;
+            var other = text.slice(from, end).search(W.kin);
+            if (other >= 0) { end = from + other; close = -1; if (sep === '(') continue; }
+            // where each one begins: after a comma, a semicolon or "et", a first name or not, then an age or a birth
+            var found = null;
+            [W.age, W.age + '|' + W.dead].concat(W.bare || []).some(function (what) {
+                var re = new RegExp('(^|[,;]\\s*(?:(?:et|and)\\s+)?|\\b(?:et|and)\\s+)((?:([a-z][a-z\'-]+(?: [a-z][a-z\'-]+)?)\\s*(?:[,:(]\\s*|\\s))?)(?=' + what + ')', 'g'), body = text.slice(from, end), x, list = [];
+                while ((x = re.exec(body)) !== null) {
+                    if (!x[0].length) re.lastIndex++;
+                    var at = from + x.index + x[1].length, name = x[3] || '';
+                    // a first name: each word with a capital in the text, and only the first letter
+                    var real = name && name.split(' ').every(function (w, i) { var o = src.slice(map[at + (i ? name.indexOf(' ') + 1 : 0)]); return new RegExp('^[' + UP + '][' + LOW + "'’-]").test(o); });
+                    if (name && !real) return false;
+                    list.push({ at: at, named: !!real, semi: x[1][0] === ';' ? from + x.index : -1,
+                                bare: what === W.bare ? from + x.index + x[0].length + body.slice(x.index + x[0].length).match(/^\d+/)[0].length : -1 });
+                }
+                if (list.length === n && list[0].at === from && list.every(function (y) { return y.named === list[0].named && (y.named || y.bare < 0); })) found = list;
+                return !!found;
+            });
+            if (!found) continue;
+            var one = (english && side ? (/^(?:uncles|aunts)$/.test(word) ? 'a ' + side + ' ' : '') : '') + W.one[word] + (!english && side ? ' ' + side.replace(/s$/, '') : '') + ', ';
+            todo.push({ a: m.index, b: from, w: one });
+            found.forEach(function (y) { if (y.bare >= 0) todo.push({ a: y.bare, b: y.bare, w: ' years old' }); });
+            found.slice(1).forEach(function (y) {
+                todo.push({ a: y.at, b: y.at, w: one });
+                if (y.semi >= 0) todo.push({ a: y.semi, b: y.semi + 1, w: ',' });        // the same sentence: whose they are is still known
+            });
+            if (close >= 0) todo.push({ a: close, b: close + 1, w: ' ' });
+            W.head.lastIndex = end;
+        }
+        todo.sort(function (x, y) { return y.a - x.a; }).forEach(function (t) {
+            // the comma put before a first name has the place of the name: read there in the text as it was written
+            var at = []; for (var i = 0; i < t.w.length; i++) at.push(map[t.w.length > 2 && i >= t.w.length - 2 ? t.b : Math.min(t.a + i, t.b)]);
+            text = text.slice(0, t.a) + t.w + text.slice(t.b);
+            map = map.slice(0, t.a).concat(at, map.slice(t.b));
+        });
+        return { text: text, map: map };
     }
 
     // A letter copied from a PDF with all its line breaks lost ("… GMP décédée d'une typhoïde Mère CORDIER Jeanne née en
@@ -3402,10 +3467,11 @@
         }
         function role(r) { return roles[r] || (roles[r] = person({ role: r, sex: ROLE_SEX[r], match: true })); }
         // "son frère": the first brother named before and not yet described, else a new one
-        function claim(roleName, sex, side) {
+        // name: the first name said of him or her: never someone who has another one
+        function claim(roleName, sex, side, name) {
             for (var i = 0; i < persons.length; i++) {
                 var p = persons[i];
-                if (p.role === roleName && !p.claimed && (p.side || '') === (side || '') && (p.sex === sex || p.sex === 'U' || sex === 'U')) {
+                if (p.role === roleName && !p.claimed && (p.side || '') === (side || '') && (p.sex === sex || p.sex === 'U' || sex === 'U') && !otherName(p, name)) {
                     p.claimed = true;
                     if (p.fromSibship) p.pooled = true;      // "one of seven. Eldest brother died … Three sisters …": the brother is taken
                     if (p.sex === 'U') p.sex = sex;
@@ -3449,6 +3515,22 @@
             var first = toks.slice(0, k).filter(function (x) { return x.targets && x.targets.indexOf(all[0]) >= 0; })[0];
             if (first && /^\s*,?\s*\(?\s*(?:is |aged |now )*\d/.test(sentence.slice(first.end)) && /^\s*,?\s*\(?\s*(?:is |aged |now )*\d/.test(sentence.slice(t.end))) return null;
             return all[0];
+        }
+        // D104: "Elle a deux filles : Anne, 20 ans, et Lise, 17 ans. Sa fille Lise a une épilepsie.": the first name says which one. The first
+        // name written right after a relative, '' when there is none
+        function givenAfter(sentence, base, end) {
+            var m = sentence.slice(end).match(/^\s*,?\s*([a-z][a-z'-]+)(?![a-z'-])/), at = m && norm.map[base + end + m[0].length - m[1].length];
+            return m && new RegExp('^[' + UP + '][' + LOW + "'’-]").test(norm.src.slice(at, at + 2)) && !NOT_FIRST_NAME.test(m[1]) && !NOT_A_NAME.test(m[1]) ? m[1] : '';
+        }
+        function namesOf(p) { return normalise(p.attrs.civil || p.firstName || '').text.split(/\s+/).filter(Boolean); }
+        function otherName(p, name) { var had = name ? namesOf(p) : []; return had.length > 0 && !had.some(function (w) { return w === name || w.split('-')[0] === name.split('-')[0]; }); }
+        // the one who was given it: null when nobody was, or two were
+        function givenBefore(t, name) {
+            var who = !name ? [] : persons.filter(function (p) { return !p.dropped && p.role === t.role && (p.sex === t.sex || p.sex === 'U') && (!t.side || !p.side || p.side === t.side) && namesOf(p).indexOf(name) >= 0; });
+            if (who.length !== 1) return null;
+            if (who[0].sex === 'U') who[0].sex = t.sex;
+            who[0].inSubset = who[0].claimed = true;
+            return who[0];
         }
         function namedBefore(roleName, sex, side) {
             for (var i = persons.length - 1; i >= 0; i--) {
@@ -3989,7 +4071,9 @@
                 } else if (t.type === 'person' && t.byName) {
                     // a relative by her first name: the one who was given it; "Lily's daughter", or nobody found: listed
                     var ofThat = t.ofName ? [] : persons.filter(function (p) { if (p.dropped) return false; var own_ = normalise(p.attrs.civil || p.firstName || '').text; return own_ === normalise(t.byName).text || own_.split(/\s+/).indexOf(normalise(t.byName).text) >= 0; });
-                    if (ofThat.length === 1) { t.targets = ofThat; lastSingle = ofThat[0]; remember(lastSingle); lastSingleSince = true; }
+                    // "a child, Julie, 32": her first name, said for the first time
+                    if (!ofThat.length && !t.ofName && prev && /^(?:group|person)$/.test(prev.type) && prev.targets && prev.targets.length === 1 && prev.targets[0].role !== 'index' && /^\s*,\s*$/.test(gapBefore)) t.targets = prev.targets.slice();
+                    else if (ofThat.length === 1) { t.targets = ofThat; lastSingle = ofThat[0]; remember(lastSingle); lastSingleSince = true; }
                     else { skip(originalOf(norm, base, base + sentence.length).trim(), 'relative'); t.skipped = null; blocked = true; }
                 } else if (t.type === 'person' && t.ofRole) {
                     // "MGM's sister": a great-aunt; "PGF's mother": a great-grandmother
@@ -4046,6 +4130,7 @@
                         t.targets = [claim('parentSibling', t.sex, holder.role === 'father' ? 'P' : 'M')];
                         t.twinOwner = holder;
                     }
+                    else if (/^(?:sibling|child|parentSibling)$/.test(t.role) && !t.twin && (theirs = givenBefore(t, givenAfter(sentence, base, t.end)))) t.targets = [theirs];
                     else if ((t.role === 'sibling' || t.role === 'child') && /\b(?:cette|cet|ce|this|that|belonging to(?: her| his| the)?)\s+$/.test(sentence.slice(0, t.start)) && namedBefore(t.role, t.sex, '')) {
                         t.targets = [namedBefore(t.role, t.sex, '')];          // "ce frère": the brother already named
                     }
@@ -4081,12 +4166,12 @@
                     // "her only brother … Her brother left one son": the same one
                     else if (norm.english && t.role === 'sibling' && persons.some(function (p) { return p.theOnly && p.sex === t.sex; }) && !/\bone $/.test(gapBefore)) t.targets = [persons.filter(function (p) { return p.theOnly && p.sex === t.sex; })[0]];
                     // "her mother, brother and sister suffered from …, but … her brother died at 46": the same sister, when only one was named
-                    else if (norm.english && sameAgain(t, k, toks, sentence)) t.targets = [sameAgain(t, k, toks, sentence)];
+                    else if (norm.english && sameAgain(t, k, toks, sentence) && !otherName(sameAgain(t, k, toks, sentence), givenAfter(sentence, base, t.end))) t.targets = [sameAgain(t, k, toks, sentence)];
                     // "her sister just got a BRCA1 result, sister had breast cancer at 39": the same sister
                     else if (norm.english && prev && prev.type === 'person' && prev.role === t.role && prev.sex === t.sex && prev.targets.length === 1 && /^(?:her|his|their|the)\s/.test(sentence.slice(prev.start, prev.end)) && /^(?:sister|brother|son|daughter)$/.test(sentence.slice(t.start, t.end))
                              && /,\s*$/.test(gapBefore)) t.targets = prev.targets.slice();
                     else if (t.role === 'sibling' || t.role === 'child') {
-                        t.targets = [claim(t.role, t.sex, '')];
+                        t.targets = [claim(t.role, t.sex, '', givenAfter(sentence, base, t.end))];
                         if (norm.english && !/\b(?:other|another|one|an?|half|second|third)\s+\w+$/.test(sentence.slice(0, t.end))) t.targets[0].ownNamed = true;
                         if (norm.english && t.role === 'sibling' && /\bonly\s+$/.test(sentence.slice(0, t.start))) t.targets[0].theOnly = true;
                         // "sa sœur a une jumelle": the twin of the sister
@@ -4106,7 +4191,7 @@
                             ? namedBefore(t.role, t.sex, t.side || sd) : null;
                         if (shown) t.targets = [shown];
                         else if (!sd) { skip(raw(t), 'side'); t.skipped = unhandled[unhandled.length - 1]; }
-                        else t.targets = [claim(t.role, t.sex, sd)];
+                        else t.targets = [claim(t.role, t.sex, sd, givenAfter(sentence, base, t.end))];
                     }
                     if (prev && prev.type === 'person' && prev.targets.length === 1 && t.targets.length <= 1 && /^\s*,\s*$/.test(gapBefore)
                         && (t.ofCivil != null || /^\s*(?:de la|du|de l|d)\s*(?:patiente?|consultante?|probande?|cas index|index|madame|monsieur|mme)\b/.test(sentence.slice(t.end)))) {
@@ -4417,7 +4502,9 @@
                         prev = t; return;
                     }
                     if (pool) { owner = pool.owner; prevOwner = owner; }
-                    if (!pool && !segOwner && lastGroup && !lastGroup.sibship && lastGroup.bracketOwner === bracketOwner && lastGroup.sentence === sm.index && lastGroup.kind === t.kind && lastGroup.sex === 'U' && !t.half && !t.other && !lastSingleSince) {
+                    if (!pool && !segOwner && lastGroup && !lastGroup.sibship && lastGroup.bracketOwner === bracketOwner && lastGroup.sentence === sm.index && lastGroup.kind === t.kind && lastGroup.sex === 'U' && !t.half && !t.other && !lastSingleSince
+                        // "un enfant de 35 ans et un enfant de 32 ans", "un enfant de 35 ans et une fille": two, not the same one
+                        && !(lastGroup.members.length === 1 && t.n === 1 && (t.sex === 'U' || /\b(?:et|and)\s*$/.test(gapBefore)))) {
                         var rest = lastGroup.members.filter(function (p) { return !p.inSubset; });
                         if (rest.length >= t.n) {
                             t.targets = rest.slice(0, t.n);

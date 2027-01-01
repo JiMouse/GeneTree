@@ -227,6 +227,8 @@ Les attendus du corpus suivent ces règles.
 - **D100. « Vue pour des antécédents familiaux de cancer du sein », « seen for a family history of… »** : dit de la famille, jamais donné à la personne vue. Signalé, sauf si le même cancer est dit plus loin d'un apparenté, ou s'il est nié. « … chez sa mère à 50 ans » : à la mère, comme avant. « Antécédents personnels et familiaux de… » : aussi à la personne vue. 31/12/2026, à confirmer.
 - **D101. Jumeaux dont la zygotie n'est pas dite** (« un frère jumeau », « deux sœurs jumelles », « twin sons ») : « Jum? » (zygotie inconnue, « ? » sur l'arbre, Bennett 2022) et non plus « JumDZ » ; un garçon et une fille restent dizygotes. 31/12/2026, à confirmer.
 - **D102. Sexe du fœtus, enfant attendu** (« enceinte d'une fille », « fœtus de sexe masculin », « attend un garçon », « C'est une fille » juste après, « pregnant with a girl ») : dit de la grossesse, jamais d'un enfant déjà né. Une ligne Grossesse par jumeau attendu. « fœtus masculin, agénésie rénale » (une virgule, sans « avec ») : signe HPO signalé, donné à personne. « Probablement un garçon » : signalé, sexe non saisi. « Était enceinte d'une fille » : signalé, rien de créé (née ou perdue ?). « Grossesse en cours » en début de phrase : celle de la personne vue, ou de celle que dirait « elle ». 31/12/2026, à confirmer.
+- **D103. Personnes comptées puis décrites une à une** (« trois enfants : Paul, 35 ans, Julie, 32 ans, et Marc, 28 ans », « 3 sœurs : 60 ans, RAS ; 57 ans, mélanome à 40 ans ; 52 ans ») : ce qui suit chaque âge est à cette personne. Seulement si autant de personnes sont décrites que comptées, toutes avec un prénom ou toutes sans, avant qu'un autre apparenté soit nommé ; sinon, lecture d'avant. 01/01/2027, à confirmer.
+- **D104. Prénom déjà donné** (« Elle a deux filles : Anne… et Lise… Sa fille Lise a une épilepsie. ») : la personne qui porte ce prénom. Un autre prénom que ceux déjà donnés : une personne de plus. 01/01/2027, à confirmer.
 - **D5. Facteurs de risque** (« fumeur », « (tabac) ») : pas encore décidé ; aucun attendu ne les compte.
 
 ## 8. Passages
@@ -1009,3 +1011,18 @@ Premier passage après la règle : 3 textes justes sur 6. Corrigés ensuite : l'
 Non-régression : 4 075 lectures (corpus et fixtures, entiers, par ligne, par phrase, chaînes des tests) comparées à la 0.9.0 : aucune ne change.
 
 Reste : « enceinte de 6 mois » n'a pas de terme ; « Enceinte de 16 SA. Une fille. » donne une fille née (peut être son enfant) ; « grossesse gémellaire » ne donne qu'une grossesse ; l'anomalie du fœtus d'une apparentée est signalée ; le sexe après une IMG n'est lu qu'entre parenthèses.
+
+### 01/01/2027 : personnes comptées puis décrites, prénom déjà donné (textes 397 à 404, D103 et D104), avant la 0.11.0
+
+Trouvé avec huit courriers inventés, au contrôle d'avant la version. Attendus écrits après les premiers essais, vérifiés à la main. Avant : 0 texte juste sur 8.
+
+| Gravité | Défaut | Signalé |
+|---|---|---|
+| Cancer donné à la mauvaise personne | « deux sœurs : Anne, 50 ans, cancer du sein à 45 ans, et Lise, 47 ans » : le cancer aux deux sœurs | en partie (« mots non repris ») |
+| Maladie, résultat génétique donnés à la mauvaise personne | « Sa fille Lise a une épilepsie », Lise nommée avant : à sa sœur Anne ; « Her sister Mary had breast cancer » : à Jane | non |
+| Âges faux | « trois enfants : Paul, 35 ans, Julie, 32 ans, et Marc, 28 ans » : 35 ans pour les trois ; « 3 frères : 50 ans, 48 ans, décédé à 20 ans » : trois décès à 20 ans | en partie |
+| Personne perdue | « un enfant de 35 ans, un enfant de 32 ans » : le premier | en partie |
+
+Non-régression : 4 670 lectures (corpus et fixtures, entiers, par ligne, par phrase, chaînes des tests) comparées à la 0.10.0 : 23 changent, 19 dans les nouveaux textes ; les 4 autres changent seulement de place dans le texte surligné.
+
+Reste : une liste à puces sous « Trois enfants : » est signalée, pas répartie ; « (2001), (2003) » après les prénoms n'est pas lu ; en anglais, sans prénom ni « years old » (« 2 sisters, 45, healthy, and 42, breast cancer at 40 »), l'âge et le cancer sont encore donnés aux deux.

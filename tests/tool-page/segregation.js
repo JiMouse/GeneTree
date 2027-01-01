@@ -21,6 +21,9 @@ const table = text => text.trim().split('\n').map(l => l.split('\t'));
       'Cancer colorectal': 'CRC', "Cancer de l'endomètre": 'Corpus', "Cancer du col de l'utérus": 'Cervix', 'carcinome médullaire de la thyroïde': 'MTC', 'cancer papillaire de la thyroïde': 'Thyroid', 'ostéosarcome': 'Osteo',
       'lymphome non hodgkinien': 'NH.lym', 'Hodgkin lymphoma': 'Hodgkin', corticosurrénalome: 'Adrenal', 'cancer de la surrénale': 'Adrenal', 'cancer de la vessie': 'Bladder', 'rhabdomyosarcome': 'STS', 'glioblastome': 'Brain',
       'leucémie aiguë myéloïde': 'M.leuk', "maladie d'Alzheimer": null, 'adénome du sein': null, 'sarcoïdose': null, 'insuffisance rénale': null, 'tumeur bénigne du rein': null, 'hépatite': null,
+      // not "gliome" in "paragangliome"; a tumour that may be a cancer: to be specified; a cancer on a polyp
+      'paragangliome': 'other', 'phéochromocytome': 'other', 'gangliogliome': 'Brain', 'tumeur cérébrale': 'other', 'brain tumour': 'other', 'GIST': 'other', 'carcinome in situ': 'other', 'méningiome': null,
+      'cancer du côlon sur polype': 'Colon', 'antécédent de cancer du sein': 'other', 'risque de cancer du sein': null, 'leucémie aiguë lymphoblastique': 'L.leuk',
       'cancer': 'other', 'cancer primitif inconnu': 'other', 'métastases hépatiques': 'other', 'neuroblastome': 'other' };
     Object.keys(codes).forEach(k => assert.strictEqual(S.code(k), codes[k], k));
   });
@@ -35,6 +38,8 @@ const table = text => text.trim().split('\n').map(l => l.split('\t'));
     assert.deepStrictEqual(of({ age: '70', 'cancer primitif inconnu_diagnosis_age': '60' }), ['unknown', 70, 1]);
     assert.deepStrictEqual(of({ age: '70', 'cancer_sein (?)_diagnosis_age': '60' }), ['unknown', 70, 1]);
     assert.deepStrictEqual(of({ age: '70', "maladie d'Alzheimer_diagnosis_age": '60' }), ['unaff', 70, 0], 'not a cancer: COOL has nothing to read');
+    assert.deepStrictEqual(of({ age: '70', 'tumeur cérébrale_diagnosis_age': '60' }), ['unknown', 70, 1], 'perhaps a cancer: not "unaffected"');
+    assert.deepStrictEqual(of({ age: '30', 'rétinoblastome_diagnosis_age': '0', cancer_sein_diagnosis_age: '28' }), ['Eye', 0, 0], 'before the first birthday: an age, and the first one');
     // shinyseg: the diseases ticked only
     const p = { age: '70', cancer_poumon_diagnosis_age: '50', "maladie d'Alzheimer_diagnosis_age": '60' };
     assert.deepStrictEqual(of(p, 'shinyseg', {}), ['unaff', 70, 0]);
@@ -48,6 +53,8 @@ const table = text => text.trim().split('\n').map(l => l.split('\t'));
       ['ped1', '1', '2', '3', 'F', 'BrCa', '44', 'het', '1', '1980'], ['ped1', '2', '0', '0', 'M', 'UnknAff', '0', '0', '0', '.'], ['ped1', '3', '0', '0', 'F', 'Unaff', '103', 'neg', '0', '.']]);
     assert.deepStrictEqual(table(S.write('shinyseg', rows)), [['id', 'fid', 'mid', 'sex', 'phenotype', 'carrier', 'proband', 'age'],
       ['1', '2', '3', '2', 'BrCa', 'het', '1', '44'], ['2', '0', '0', '1', '.', '.', '0', '.'], ['3', '0', '0', '2', 'nonaff', 'neg', '0', '100']]);
+    const baby = [Object.assign({}, rows[0], { value: 'Eye', age: 0 })];
+    assert.deepStrictEqual([table(S.write('cool', baby))[1][6], table(S.write('shinyseg', baby))[1][7]], ['1', '1'], '0 would be read as an age not known');
     rows[0].twin = 1;
     assert.deepStrictEqual(table(S.write('cool', rows)).map(r => r[10]), ['Twin', '1', '0', '0']);
   });

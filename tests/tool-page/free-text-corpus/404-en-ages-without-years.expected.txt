@@ -1,0 +1,5 @@
+~Index: homme, 66 ans
++Enfant: Paul, 35 ans
++Fille: cancer sein (31 ans), Julie, BRCA2+, 32 ans
++Enfant: Mark, 28 ans
+~Mère: décédé(e) (80 ans)

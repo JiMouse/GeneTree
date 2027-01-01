@@ -159,6 +159,10 @@ const button = (page, box, n) => page.evaluate(([box, n]) => $(box).closest('.ui
     const kinds = await page.evaluate(() => gtChecks.run([{ name: '1', display_name: 'A', sex: 'F', age: '40', yob: '1986' }, { name: '2', display_name: 'B', sex: 'F', age: '39', yob: '1986' },
       { name: '3', display_name: 'C', sex: 'F', age: '35', yob: '1986' }, { name: '4', display_name: 'D', sex: 'M', age: '80', yob: '1960', status: '1' }, { name: '5', display_name: 'E', sex: 'M', age: '50', yob: '1960', status: '1' }], { year: 2026 }).map(c => c.kind + ':' + c.people));
     assert.deepStrictEqual(kinds, ['age_yob:3', 'death_future:4']);
+    // the full date of birth: the age is right or not, whatever the year (today, 11/11/2026)
+    const dated = await page.evaluate(() => gtChecks.run([['1', '42', '10/11/1984'], ['2', '41', '12/11/1984'], ['3', '41', '11/11/1984'], ['4', '42', '12/11/1984']].map(x => ({ name: x[0], display_name: 'P' + x[0], sex: 'F', age: x[1], yob: '1984', dbirth: x[2] })), { L: lang }).map(c => c.text));
+    assert.strictEqual(dated.length, 2, dated.join('\n'));
+    assert.ok(/^P3 : 41 ans, mais 42 ans aujourd'hui/.test(dated[0]) && /^P4 : 42 ans, mais 41 ans/.test(dated[1]), dated.join('\n'));
   });
 
   await test('17. a growth measured the day before the monthly birthday: the month is not complete; a date that does not exist', 'fr', async (page) => {

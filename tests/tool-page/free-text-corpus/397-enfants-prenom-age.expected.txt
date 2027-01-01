@@ -1,0 +1,6 @@
+~Index: homme, D., cancer prostate (59 ans), 62 ans
++Enfant: Paul, 35 ans
++Fille: cancer sein (31 ans), Julie, BRCA2+, 32 ans
++Enfant: Marc, 28 ans
++Sœur: 65 ans
+~Mère: cancer sein (45 ans), décédé(e) (50 ans)

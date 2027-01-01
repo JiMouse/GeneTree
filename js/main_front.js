@@ -1234,6 +1234,15 @@ $(document).ready(function() {
     // Message shown when the table cannot be drawn
     function pedigreeErrorMessage(rows, error) {
         let L = (typeof lang !== 'undefined') ? lang : {};
+        // an Id. missing or given twice: first, as it can make someone his or her own ancestor
+        let ids = rows.map(function (r) { return String(r.IndivID); });
+        let say = function (text, r) { return text.split('{name}').join((r && r.Name) || ('Id. ' + ((r && r.IndivID) || '?'))); };
+        let zero = function (id) { return id === undefined || id === null || String(id).trim() === '' || String(id) === '0'; };
+        for (let i = 0; i < rows.length; i++) {
+            let r = rows[i];
+            if (zero(r.IndivID) && L.alert_no_id) return say(L.alert_no_id, r);
+            if (ids.indexOf(String(r.IndivID)) !== i && L.alert_same_id) return say(L.alert_same_id, r).split('{other}').join(rows[ids.indexOf(String(r.IndivID))].Name || '?').split('{id}').join(r.IndivID);
+        }
         // most frequent case: "Grossesse" (an unborn child) set on someone who has children
         for (let i = 0; i < rows.length; i++) {
             let r = rows[i];
@@ -1261,7 +1270,6 @@ $(document).ready(function() {
         if (rows.length && !rows.some(function (r) { return r.proband === true || r.proband === 'true'; }) && L.alert_no_index)
             return L.alert_no_index;
         // a father or mother who is not (or no longer) in the table
-        let ids = rows.map(function (r) { return String(r.IndivID); });
         for (let i = 0; i < rows.length; i++) {
             let r = rows[i];
             for (let key of ['FathID', 'MothID']) {
@@ -1271,6 +1279,17 @@ $(document).ready(function() {
                         .split('{parent}').join(key == 'FathID' ? L.alert_father : L.alert_mother).split('{id}').join(id);
             }
         }
+        // one parent only, a father who is not a man or a mother who is not a woman
+        for (let i = 0; i < rows.length; i++) {
+            let r = rows[i];
+            if (zero(r.FathID) && zero(r.MothID)) continue;
+            if ((zero(r.FathID) || zero(r.MothID)) && L.alert_one_parent)
+                return say(L.alert_one_parent, r).split('{parent}').join(zero(r.FathID) ? L.alert_father : L.alert_mother);
+            let father = rows[ids.indexOf(String(r.FathID))], mother = rows[ids.indexOf(String(r.MothID))];
+            if (father && mother && (father.Sex !== 'M' || mother.Sex !== 'F') && !(father.Sex === mother.Sex && /^[MF]$/.test(father.Sex)) && L.alert_parent_sex)
+                return say(L.alert_parent_sex, r).split('{father}').join(father.Name || ('Id. ' + r.FathID)).split('{mother}').join(mother.Name || ('Id. ' + r.MothID));
+        }
+        if (error && error.message === 'loop' && L.alert_loop) return L.alert_loop;
         return (L.alert_pedigree || "The pedigree cannot be drawn:") + '\n\n' + (error && error.message ? error.message : error);
     }
 
