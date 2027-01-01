@@ -934,6 +934,9 @@ $(document).ready(function() {
             Tdata = family.expandGroups(withoutNoChildren(FormatToDrawing(JSON.parse(myDeepClone))));
         ExportGEDCOM(Tdata);
     });
+    $( "#exportSegregation" ).click(function() {
+        gtSegregation.open(FormatToDrawing(JSON.parse(JSON.stringify(hot.getSourceData()))), opts);
+    });
     $( "#exportGenoTree" ).click(function() {
         let rows = JSON.parse(JSON.stringify(hot.getSourceData()));
         ExportGenoTree(rows, familyIdentifier(rows));

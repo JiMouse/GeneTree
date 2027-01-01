@@ -819,6 +819,24 @@ body.gt-view-draw .gt-pop [data-gt-section="story"] { display: block !important;
 /* a variant opened in variant-toolbox, in the record and in the list of the tests */
 .gt-toolbox, .gt-toolbox:visited { display: inline-block; font-size: 11px; color: var(--text-blue); }
 .nm-gene .gt-toolbox { flex: 1 1 100%; }
+button.gt-tests-seg { margin-left: 12px; padding: 0; border: 0; background: none; cursor: pointer; }
+button.gt-tests-seg:hover, button.gt-tests-seg:focus-visible { text-decoration: underline; }
+/* the window of the cosegregation files (js/segregation.js) */
+.gt-seg p { font-size: 13px; margin: 0 0 8px; }
+.ui-dialog .gt-seg a, .ui-dialog .gt-seg a:visited { color: var(--text-blue); text-decoration: underline; }
+.gt-seg .gt-seg-note { font-size: 12px; color: var(--text-label); margin: 6px 0; }
+.gt-seg-top { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0 10px; }
+.gt-seg-top .nm-input { width: 100%; }
+.gt-seg-kept { margin: 4px 0 8px; padding: 6px 8px; border-radius: 8px; background: var(--bg-subtle); border: 0; min-width: 0; }
+.gt-seg-kept legend { float: left; width: 100%; margin: 0 0 4px; border: 0; font-size: 12px; font-weight: 600; color: var(--text-body); }
+.gt-seg-kept label { display: inline-block; margin: 0 14px 2px 0; }
+.gt-seg-list { max-height: 42vh; overflow: auto; }
+.gt-seg-list table { width: 100%; font-size: 12px; }
+.gt-seg-list th { font-weight: 600; color: var(--text-muted); text-align: left; padding: 3px 6px; }
+.gt-seg-list td { padding: 3px 6px; border-top: 1px solid var(--line-field); vertical-align: top; overflow-wrap: anywhere; }
+.gt-seg-list select.nm-input { width: 100%; min-width: 130px; height: 28px; padding: 2px 4px; font-size: 12px; }
+.gt-seg-list input.nm-input { width: 62px; height: 28px; padding: 2px 4px; font-size: 12px; }
+.gt-seg-check { margin-top: 2px; color: var(--text-amber); }
 #person_details .gt-toolbox, #person_details .gt-toolbox:visited { color: var(--text-blue); }
 .gt-tests-panel td.gt-tests-result { white-space: nowrap; }
 .gt-tests-tell { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-top: 6px; }

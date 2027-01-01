@@ -41,7 +41,7 @@ jobs:
       - name: GeneTree, without a browser
         run: |
           set -e
-          for t in audit family_edit history pregnancy_outcomes story_english story_relatives complex_families layout_engine free_text_places free_text_hpo icd10 biometry biometry_own biometry_prenatal fhir merge neurodev birth measures references genotree_json person_extras gene_tests oncology one_tool panel_gaps release text_file colours; do
+          for t in audit family_edit history pregnancy_outcomes story_english story_relatives complex_families layout_engine free_text_places free_text_hpo icd10 biometry biometry_own biometry_prenatal fhir merge neurodev birth measures references genotree_json person_extras gene_tests segregation oncology one_tool panel_gaps release text_file colours; do
             echo "::group::$t"; node tests/tool-page/$t.js; echo "::endgroup::"
           done
           node tests/tool-page/phenotype_engine.mjs
@@ -100,7 +100,7 @@ jobs:
           case "${{ matrix.group }}" in
             bugs)    run tool-page/bugs.js "$TOOL" ;;
             drawing) run tool-page/layout.js "$TOOL"; run tool-page/free_text.js "$TOOL"; run tool-page/move.js "$TOOL" ;;
-            person)  for t in person_panel person_form person_extras disease_entry entry_and_menu phenotype gene_tests oncology panel_gaps icd10 neurodev birth measures references consultand_carrier bennett_2022; do run tool-page/$t.js "$TOOL"; done ;;
+            person)  for t in person_panel person_form person_extras disease_entry entry_and_menu phenotype gene_tests segregation oncology panel_gaps icd10 neurodev birth measures references consultand_carrier bennett_2022; do run tool-page/$t.js "$TOOL"; done ;;
             files)   for t in data_safety folder_csp history merge genotree_json gedcom fhir exports_and_letter report report_pdf text_file voice free_text_hpo other_language i18n guide; do run tool-page/$t.js "$TOOL"; done; run former_addresses.js "$SITE" ;;
             display) for t in audit release one_tool grid_features drawing_mode drawing_settings drawing_texts family_edit complex_families view_settings selection_keyboard theme; do run tool-page/$t.js "$TOOL"; done; for t in biometry biometry_own biometry_prenatal; do run tool-page/$t.js "$SITE"biometrie.html; done; run theme_pages.js "$SITE" ;;
             patient) for t in bugs questionnaire live theme; do run patient-page/$t.js "$PATIENT"; done; run patient-page/genetic_test.js "$SITE"; run language/language.js "$SITE" ;;
