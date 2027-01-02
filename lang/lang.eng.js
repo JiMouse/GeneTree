@@ -177,6 +177,7 @@ var lang = {
     story_patient_note:"Words of the patient",
     workup_normal:"normal work-up",
     workup_normal_at:"normal work-up at {age}",
+    workup_normal_baby:"normal work-up before the age of 1",
     freeTextChildrenOk:"Yes, these are his or her children",
     freeTextChildrenElse:"If not (children of a relative, or the person seen), say so in the text, for example \"her sister's son\", then \"Analyse\".",
     freeTextFileText:"Load a letter",

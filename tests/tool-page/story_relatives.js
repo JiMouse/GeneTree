@@ -41,6 +41,11 @@ test('the absence of a disease is told only when it was entered; a normal work-u
   same(said(eng, { no_cancer: true }), 'Her father has no history of cancer. He is an only child.');
   same(said(fr, { age: '70' }), 'Son père est âgé de 70 ans. Ses antécédents ne sont pas renseignés. Il est enfant unique.');
   same(said(fr, { normal_workup: true, normal_workup_age: '45', normal_workup_type: 'cardiologique' }), 'Son père : bilan normal à 45 ans (cardiologique). Il est enfant unique.');
+  // a baby, a child of one
+  for (const [age, told] of [['0', 'bilan normal avant 1 an'], ['1', 'bilan normal à 1 an'], ['2', 'bilan normal à 2 ans']]) {
+    const text = said(fr, { normal_workup: true, normal_workup_age: age });
+    if (!text.startsWith('Son père : ' + told + '.')) throw new Error(text);
+  }
   same(said(eng, { age: '70', normal_workup: true, normal_workup_age: '45' }), 'Her father is 70 years old (normal work-up at 45). He is an only child.');
   same(said(fr, K('50')), 'Son père a présenté un cancer du côlon à 50 ans. Il est enfant unique.');
 });

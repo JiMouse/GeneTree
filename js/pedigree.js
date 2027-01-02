@@ -613,8 +613,8 @@
 
 	// "bilan normal à 45 ans", "bilan cardiologique normal à 45 ans" (long: with its kind, for the clinical history and the legend)
 	ptree.workup_text = function(p, long) {
-		var L = (typeof lang !== 'undefined' && lang) || {}, age = parseInt(p.normal_workup_age, 10), kind = String(p.normal_workup_type || '').trim();
-		var text = isNaN(age) ? L.workup_normal : L.workup_normal_at.replace('{age}', age);
+		var age = parseInt(p.normal_workup_age, 10), kind = String(p.normal_workup_type || '').trim();
+		var text = workupAt(age);
 		return long && kind ? text + ' (' + kind + ')' : text;
 	};
 
