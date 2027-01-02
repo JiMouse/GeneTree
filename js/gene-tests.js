@@ -107,6 +107,33 @@
 		});
 		return found;
 	}
+	// The variants that the legend of the drawing names: pathogenic, uncertain or without a class, a benign one left out.
+	// Each as it was written the most completely. n: 1, 2… when the family has several of the same gene, else 0; the same
+	// number is then under the symbols. [{key, symbol, variant, vus, n}]
+	function legendVariants(ds) {
+		var found = [], count = {};
+		(ds || []).forEach(function (p) {
+			if (p.hidden || p.no_children) return;
+			entries(p).forEach(function (x) {
+				if (!x.t.variant || !/^[PV]$/.test(x.result)) return;
+				var had = found.filter(function (v) { return v.key === x.key && sameVariant(v.variant, x.t.variant); })[0];
+				if (!had) found.push(had = {key: x.key, symbol: x.gene, variant: x.t.variant, vus: true});
+				if (x.t.variant.length > had.variant.length) had.variant = x.t.variant;
+				if (x.result === 'P') had.vus = false;
+			});
+		});
+		// the genes of a pathogenic variant first; in a gene, by the place in the gene: not by who was entered first, the numbers
+		// would change when people are moved
+		var at = {}, sure = {}, place = function (v) { var m = /\d+/.exec(variantKey(v.variant)); return m ? +m[0] : Infinity; };
+		found.forEach(function (v) { count[v.key] = (count[v.key] || 0) + 1; if (!v.vus) sure[v.key] = true; });
+		found.sort(function (a, b) {
+			if (a.key !== b.key) return (sure[a.key] ? 0 : 1) - (sure[b.key] ? 0 : 1) || (a.symbol < b.symbol ? -1 : 1);
+			var x = place(a), y = place(b);
+			return x === y ? (variantKey(a.variant) < variantKey(b.variant) ? -1 : 1) : x < y ? -1 : 1;
+		});
+		found.forEach(function (v) { at[v.key] = (at[v.key] || 0) + 1; v.n = count[v.key] > 1 ? at[v.key] : 0; });
+		return found;
+	}
 	function familyVariant(ds, key, exceptName) { return familyVariants(ds, key, exceptName)[0] || null; }
 	// the variants of the family that this person was not tested for, a benign one left out. The whole gene already read
 	// in this person has answered for all of its variants
@@ -430,17 +457,25 @@
 	// ---------- words ----------
 	function word(prefix, k) { return L()[prefix + k] || k; }
 	function repeatsText(t) { return t.repeats ? ' ' + t.repeats : ''; }
-	// under the symbol: "BRCA2+", "PALB2 VUS", "HTT+ 17/42", "ATM en cours"; the negative ones counted from three
-	function labels(p) {
+	// under the symbol: "BRCA2+", "PALB2 VUS", "HTT+ 17/42", "ATM en cours"; the negative ones counted from three.
+	// variants: those of the legend (legendVariants), when it is shown. A gene that has several there: "CFTR+ (1)", "CFTR+ (1, 2)",
+	// "CFTR\u2212 (2)" (a targeted test, the other one was not looked for), "CFTR (2) en cours"
+	function labels(p, variants) {
+		var which = function (x, results, targeted) {
+			var n = (variants || []).filter(function (v) {
+				return v.n && v.key === x.key && entriesOf(x.t).some(function (t) { return results.indexOf(result(t)) >= 0 && (!targeted || t.type === 'T') && sameVariant(t.variant, v.variant); });
+			}).map(function (v) { return v.n; });
+			return n.length ? ' (' + n.join(', ') + ')' : '';
+		};
 		var pos = [], vus = [], neg = [], wait = [];
 		list(p).forEach(function (x) {
 			var n = x.gene, r = repeatsText(x.t);
 			var also = entriesOf(x.t).slice(1).map(result);			// the other variants of the gene: what they add
-			if (x.result === 'P') pos.push(n + '+' + r + (x.t.hom ? ' ' + (L().gt_hom_short || 'hom') : ''));
-			else if (x.result === 'V') vus.push(n + ' VUS' + r);
-			else if (x.result === 'N') neg.push(n + '\u2212' + r);
-			if (x.result === 'P' && also.indexOf('V') >= 0) vus.push(n + ' VUS');
-			if (x.result === 'W' || also.indexOf('W') >= 0) wait.push(n);
+			if (x.result === 'P') pos.push(n + '+' + which(x, 'P') + r + (x.t.hom ? ' ' + (L().gt_hom_short || 'hom') : ''));
+			else if (x.result === 'V') vus.push(n + ' VUS' + which(x, 'V') + r);
+			else if (x.result === 'N') neg.push(n + '\u2212' + which(x, 'N', true) + r);
+			if (x.result === 'P' && also.indexOf('V') >= 0) vus.push(n + ' VUS' + which(x, 'V'));
+			if (x.result === 'W' || also.indexOf('W') >= 0) wait.push(n + which(x, 'W'));
 			else if (/^[PVN]$/.test(x.result)) return;
 			else if (r) pos.push(n + r);
 		});
@@ -711,7 +746,7 @@
 		geneOf: geneOf, isTest: isTest, filled: filled, result: result, classOf: classOf, carries: carries, list: list, analyses: analyses, testOf: testOf, byPanel: byPanel,
 		sameVariant: sameVariant, familyVariant: familyVariant, set: set, setClass: setClass, setAnalysis: setAnalysis, add: add,
 		canrisk: canrisk, notForCanrisk: notForCanrisk, labels: labels, label: label, details: details, panels: panels, inStory: inStory,
-		entries: entries, familyVariants: familyVariants, toLookFor: toLookFor, shortVariant: shortVariant, plainVariant: plainVariant, foundIn: foundIn, resultText: resultText,
+		entries: entries, familyVariants: familyVariants, legendVariants: legendVariants, toLookFor: toLookFor, shortVariant: shortVariant, plainVariant: plainVariant, foundIn: foundIn, resultText: resultText,
 		analysisWords: analysisWords, remove: remove, keyOf: keyOf, parse: parse, record: record, variantIn: variantIn, fileAnalysis: fileAnalysis, toFile: toFile, fileAll: fileAll,
 		toolboxUrl: toolboxUrl, segregation: segregation, all: all, genomic: genomic, show: show
 	};

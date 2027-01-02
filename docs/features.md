@@ -76,7 +76,7 @@ Beta. The text is read in the browser, by rules, without any model or server, in
 
 ### Settings of the drawing
 
-In the *View* menu, kept in the browser: generation numbers (I, II, III), siblings sorted by birth order, a person drawn twice to avoid a crossing (Bennett), the legend on the drawing (it can be moved), the horizontal spacing (60 to 200 %).
+In the *View* menu, kept in the browser: generation numbers (I, II, III), siblings sorted by birth order, a person drawn twice to avoid a crossing (Bennett), the legend on the drawing (it can be moved; [which variant](#genetic-tests-of-the-family) was found is in it), the horizontal spacing (60 to 200 %).
 
 Symbols are moved apart, by 30 % at most, when two texts side by side would touch.
 
@@ -96,7 +96,8 @@ A *Tests* button appears above the drawing as soon as someone has a test, with t
 - **Several variants**, of one gene or of several: each has its own line and its own answer. For one gene, the variant that the person carries is the one written in the CanRisk and BOADICEA files; while the answer for one of them is awaited, a negative one is not written.
 - **A panel, an exome or a genome** finds something or not ("RAS" in French). A variant written there with its gene is put with this gene. For the families saved before, a button in the list does it.
 - **The cancer panel of Nancy**, marked "Nothing found", is written as a negative search of BRCA1, BRCA2, PALB2, CHEK2, ATM, RAD51C, RAD51D, BRIP1 and BARD1 (`NANCY_GENES`, `js/gene-tests.js`) in the CanRisk and BOADICEA files. The record says so, and the *Genes* tab shows it. The drawing and the clinical history name the panel only. A test written for one of these genes comes first.
-- **On the drawing**: "BRCA1+", "PALB2 VUS", "ATM en cours", "HTT+ 17/42", "PEX1+ hom" (homozygous). The name of the variant is in the clinical history.
+- **On the drawing**: "BRCA1+", "PALB2 VUS", "ATM en cours", "HTT+ 17/42", "PEX1+ hom" (homozygous). The name of the variant is in the clinical history and in the legend: "Variation BRCA1", then "NM_007294.4:c.68_69del" and "p.(Glu23ValfsTer17)". The legend names the variants found in the family, a VUS included, not a benign one.
+- **Two variants of the same gene** are numbered in the legend and under the symbols: "CFTR+ (1)" for one parent, "CFTR+ (2)" for the other, "CFTR+ (1, 2)" for the child. Without the legend, there is no number.
 - **CanRisk and BOADICEA**: these files have no code for a VUS, and CanRisk reads a negative test as the absence of a potentially pathogenic VUS ([Easton et al., 2026](https://doi.org/10.21203/rs.3.rs-10342247/v1)). A VUS, and the negative targeted search of a VUS, are written as not tested, and a message says so.
 - **Phenopacket**: the variants found, with their ACMG class. Their contribution to the disease is left unknown, and the disease of this interpretation is the general term "Disease or Disorder". When the file is written, a message says what is not in it.
 - **Open in variant-toolbox**, under a variant in the record and in this list, opens it in [variant-toolbox](https://jimouse.github.io/variant-toolbox/), another site, with its class when it is 3, 4 or 5 (variant-toolbox shows 3 otherwise). Only the gene or the transcript, the variant and the class are in the address ([Privacy](privacy.md#what-stays-where)). Without a transcript in the result, variant-toolbox counts on the MANE Select transcript of the gene. There is no link for what it does not read: a deletion of exons, a protein change alone, two alleles in brackets, an Ensembl or LRG reference, a result said to be on hg19. A genomic position is read on hg38.
