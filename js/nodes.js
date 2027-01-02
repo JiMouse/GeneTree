@@ -1028,7 +1028,6 @@
 		$('#id_age, #id_yob').on('input', function () {
 			if (typeof linkedAgeYob !== 'function') return;
 			if (this.id === 'id_yob') $(this).removeClass('nm-worked').removeAttr('title');
-			ageSaid($(this).attr('id'));
 			var dead = $('#id_status input:checked').val() === '1',
 			    isAge = this.id === 'id_age',
 			    other = linkedAgeYob(isAge ? 'age' : 'yob', this.value, dead, new Date().getFullYear());
@@ -1036,7 +1035,9 @@
 			var born = readBirthDate($('#id_dbirth').val());
 			if (born && isAge && !dead && String(born.age) === this.value) other = String(born.year);
 			var beside = $(isAge ? '#id_yob' : '#id_age').val();
-			if (other !== null && !born && typedTogether($('#id_name').val(), isAge ? 'age' : 'yob', this.value, beside)) {		// both typed, a year apart: kept
+			var together = other !== null && !born && typedTogether($('#id_name').val(), isAge ? 'age' : 'yob', this.value, beside);
+			ageSaid(together ? 'id_age' : this.id);
+			if (together) {		// both typed, a year apart: kept
 				rememberAgeTyped($('#id_name').val(), isAge ? 'age' : 'yob', this.value, beside);
 			} else if (other !== null) {
 				$(isAge ? '#id_yob' : '#id_age').val(other);

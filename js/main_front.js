@@ -917,8 +917,11 @@ $(document).ready(function() {
         let checkBox = document.getElementById("myCheckHPO");
         if (checkBox.checked == true){
           document.getElementById('myCheckOnco').checked = false;
-          opts.dataset = ptree.copy_dataset(gtHistory.current(opts));
-          ptree.rebuild(opts);      // the outlines of the mode Onco (marksKnown, js/pedigree.js)
+          let drawn = gtHistory.current(opts);
+          if (drawn) {      // (none yet when the page opens) the outlines of the mode Onco (marksKnown, js/pedigree.js)
+              opts.dataset = ptree.copy_dataset(drawn);
+              ptree.rebuild(opts);
+          }
           hot.updateSettings({
               cells: function (row, col, prop) {
                   isDiseaseProp = function(val) {return prop == val};

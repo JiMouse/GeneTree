@@ -102,7 +102,7 @@ document.addEventListener("DOMContentLoaded", function() {
                         if (!setter && !this.getDataAtRowProp(row, 'dbirth') && typedTogether(typedId, col == 'Age' ? 'age' : 'yob', newValue, otherValue)) {
                             rememberAgeTyped(typedId, col == 'Age' ? 'age' : 'yob', newValue, otherValue);
                             this.setDataAtRowProp(row, 'yob_from_age', undefined, 'GeneTree.age');
-                            this.setDataAtRowProp(row, 'age_approx', undefined, 'GeneTree.age');
+                            if (col == 'Age') this.setDataAtRowProp(row, 'age_approx', undefined, 'GeneTree.age');
                             return;
                         }
                         if (!setter) {
