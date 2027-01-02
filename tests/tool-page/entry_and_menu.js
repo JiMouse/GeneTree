@@ -59,7 +59,7 @@ const url = process.argv[2] || 'http://localhost:8000/GeneTree/tool.html';
     await menu(page, '1', 'Frère'); await menu(page, '4', 'Fils'); await menu(page, '2', 'Ajouter les parents'); await menu(page, '2', 'Sœur'); await menu(page, '9', 'Fille');
     const got = await people(page);
     const names = got.map(x => x.split(':')[1]).sort();
-    assert.deepStrictEqual(names, ['Conjoint(e) de Frère', 'Conjoint(e) de Tante pat', 'Fille-Tante pat', 'Frère', 'Grand-Mère pat', 'Grand-Père pat', 'Index', 'Mère', 'Fils-Frère', 'Père', 'Tante pat'].sort());
+    assert.deepStrictEqual(names, ['Conjoint(e) de Frère', 'Conjoint(e) de Tante pat', 'Fille-Tante pat', 'Frère', 'Grand-Mère pat', 'Grand-Père pat', 'Consultant(e)', 'Mère', 'Fils-Frère', 'Père', 'Tante pat'].sort());
     assert.ok(got.every(x => /^\d+:/.test(x)), got.join());
     assert.ok(await page.evaluate(() => gtHistory.current(opts).every(p => isDefaultName(p.display_name, { IndivID: p.name }))));
     assert.deepStrictEqual((await page.evaluate(() => hot.getSourceData().map(r => r.IndivID + ':' + r.Name))).sort(), got.slice().sort());
@@ -71,7 +71,7 @@ const url = process.argv[2] || 'http://localhost:8000/GeneTree/tool.html';
       return gtHistory.current(opts).filter(p => { const g = [...document.querySelectorAll('#pedigree .diagram > g')].find(g => g.__data__ && g.__data__.data && g.__data__.data.name === p.name), b = g.querySelector('.indi_rect').getBoundingClientRect();
         return b.left < m.right && b.right > m.left && b.top < m.bottom && b.bottom > m.top; }).map(p => p.display_name);
     });
-    assert.deepStrictEqual(over.filter(n => n === 'Index' || /^Conjoint/.test(n)), []);
+    assert.deepStrictEqual(over.filter(n => n === 'Consultant(e)' || /^Conjoint/.test(n)), []);
   });
   await test('6. an ongoing pregnancy is told with its term; someone of unknown sex is not one; the box of the sheet', 'fr', async page => {
     await open(page, '1');

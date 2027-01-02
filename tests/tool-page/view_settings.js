@@ -108,7 +108,7 @@ const personBox = (page, name) => page.evaluate(n => {
     await page.check('#viewDrawMode');
     await closeMenu(page);
     const rows = await page.evaluate(() => hot.countRows());
-    const b = await personBox(page, 'Index');
+    const b = await personBox(page, 'Consultant(e)');
     assert.ok(b, 'the index case drawn');
     await page.mouse.click(b.x + b.width / 2, b.y + 12);
     await page.waitForTimeout(400);

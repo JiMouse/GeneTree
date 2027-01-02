@@ -66,7 +66,7 @@ const row = (page, name) => page.evaluate(n => { tableTreeSync.toTable(); return
     await answer(page, 'Ajouter');
     let d = await drawn(page);
     assert.deepStrictEqual(d.consultand, ['Père'], 'the arrow of the consultand');
-    assert.deepStrictEqual(d.proband, ['Index'], 'the arrow of the first consultand kept');
+    assert.deepStrictEqual(d.proband, ['Consultant(e)'], 'the arrow of the first consultand kept');
     assert.strictEqual((await row(page, 'Père')).consultand, true);
     await openPerson(page, 'Mère');
     await tick(page, 'id_carrier');
@@ -88,22 +88,22 @@ const row = (page, name) => page.evaluate(n => { tableTreeSync.toTable(); return
     const rows = await page.evaluate(() => hot.getSourceData());
     const father = rows.find(r => r.Name === 'Père'), mother = rows.find(r => r.Name === 'Mère');
     father.carrier = true; mother.obligate = true;     // "Conducteur/trice obligatoire", of the files saved before 2027: a carrier
-    rows.find(r => r.Name === 'Index').consultand = true; mother.index_case = true;     // the first consultand ticked too, as before 0.9: one arrow
+    rows.find(r => r.Name === 'Consultant(e)').consultand = true; mother.index_case = true;     // the first consultand ticked too, as before 0.9: one arrow
     await page.evaluate(r => { hot.loadData(r); tableTreeSync.toTree(); }, rows);
     await page.waitForTimeout(300);
     const d = await drawn(page);
-    assert.deepStrictEqual([d.carrier, d.consultand, d.proband, d.index, d.P], [['Père', 'Mère'], [], ['Index'], ['Mère'], 1]);
+    assert.deepStrictEqual([d.carrier, d.consultand, d.proband, d.index, d.P], [['Père', 'Mère'], [], ['Consultant(e)'], ['Mère'], 1]);
     const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#exportJson0')]);
     const saved = JSON.parse(require('fs').readFileSync(await dl.path(), 'utf8'));
     const by = n => saved.find(r => r.Name === n);
-    assert.ok(by('Père').carrier === true && by('Mère').obligate === true && by('Index').consultand === true && by('Mère').index_case === true, JSON.stringify(saved));
+    assert.ok(by('Père').carrier === true && by('Mère').obligate === true && by('Consultant(e)').consultand === true && by('Mère').index_case === true, JSON.stringify(saved));
     // opened again: the same drawing
     await page.evaluate(() => sessionStorage.clear());
     await page.setInputFiles('#submitLoad', await dl.path());
     await page.waitForTimeout(800);
     const again = await drawn(page);
-    assert.deepStrictEqual([again.carrier, again.consultand, again.proband, again.index, again.P], [['Père', 'Mère'], [], ['Index'], ['Mère'], 1]);
-    assert.deepStrictEqual(await page.evaluate(() => hot.getSourceData().map(r => [r.Name, r.carrier === true, 'obligate' in r])), [['Index', false, false], ['Père', true, false], ['Mère', true, false]], 'opened: one kind of carrier in the table');
+    assert.deepStrictEqual([again.carrier, again.consultand, again.proband, again.index, again.P], [['Père', 'Mère'], [], ['Consultant(e)'], ['Mère'], 1]);
+    assert.deepStrictEqual(await page.evaluate(() => hot.getSourceData().map(r => [r.Name, r.carrier === true, 'obligate' in r])), [['Consultant(e)', false, false], ['Père', true, false], ['Mère', true, false]], 'opened: one kind of carrier in the table');
     // the box unticked: no longer a carrier (the legend, over the mother here, out of the way)
     await page.evaluate(() => gtView.setDrawing({ show_legend: false }));
     await openPerson(page, 'Mère'); await tick(page, 'id_carrier'); await page.waitForTimeout(400);
@@ -154,12 +154,12 @@ const row = (page, name) => page.evaluate(n => { tableTreeSync.toTable(); return
     const { ctx, page, errors } = await openTool(browser, url);
     await openPerson(page, 'Mère'); await tick(page, 'id_index_case'); await page.waitForTimeout(400);
     let d = await drawn(page);
-    assert.deepStrictEqual([d.index, d.proband, d.P], [['Mère'], ['Index'], 1]);
+    assert.deepStrictEqual([d.index, d.proband, d.P], [['Mère'], ['Consultant(e)'], 1]);
     assert.match(await page.evaluate(() => ptree.legend_entries(opts).map(e => e.letter + ' ' + e.label).join()), /P Cas index/);
-    await openPerson(page, 'Index'); await tick(page, 'id_index_case'); await page.waitForTimeout(400);
+    await openPerson(page, 'Consultant(e)'); await tick(page, 'id_index_case'); await page.waitForTimeout(400);
     d = await drawn(page);
-    assert.deepStrictEqual([d.index, d.proband, d.P], [[], ['Index'], 1], 'the mother no longer, one arrow for the consultand');
-    assert.ok(!(await row(page, 'Mère')).index_case && (await row(page, 'Index')).index_case === true);
+    assert.deepStrictEqual([d.index, d.proband, d.P], [[], ['Consultant(e)'], 1], 'the mother no longer, one arrow for the consultand');
+    assert.ok(!(await row(page, 'Mère')).index_case && (await row(page, 'Consultant(e)')).index_case === true);
     assert.deepStrictEqual(errors, []);
     await ctx.close();
   });
@@ -188,20 +188,20 @@ const row = (page, name) => page.evaluate(n => { tableTreeSync.toTable(); return
     const lines = () => page.evaluate(() => [...document.querySelectorAll('#pedigree line.presymptomatic')].map(l => l.closest('g').parentNode.__data__.data.display_name).sort());
     const legend = () => page.$$eval('#pedigree g.gt-legend text', t => t.map(x => x.textContent));
     const P = { type: 'T', result: 'P' };
-    await draw({ Index: { brca1_gene_test: P }, 'Père': { brca2_gene_test: { type: 'S', result: 'V' } }, 'Mère': { brca1_gene_test: P, Disease1: 'cancer_sein', Age1: '44' } });
-    assert.deepStrictEqual(await lines(), ['Index'], 'neither a VUS, nor someone who is ill');
+    await draw({ 'Consultant(e)': { brca1_gene_test: P }, 'Père': { brca2_gene_test: { type: 'S', result: 'V' } }, 'Mère': { brca1_gene_test: P, Disease1: 'cancer_sein', Age1: '44' } });
+    assert.deepStrictEqual(await lines(), ['Consultant(e)'], 'neither a VUS, nor someone who is ill');
     assert.deepStrictEqual(await legend(), ['Légende', 'Cancer du sein', 'Test positif, pas de maladie : BRCA1']);
     // the picture and the print have it too
     assert.strictEqual(await page.evaluate(() => gtExport.exportSvg(opts).get(0).querySelectorAll('line.presymptomatic').length), 1);
     assert.ok(await page.evaluate(() => /pas de maladie : BRCA1/.test(gtExport.exportSvg(opts).get(0).querySelector('.gt-legend-export').textContent)));
     // a sign of the phenotype, a carrier, a negative test, a loss: no line
-    await draw({ Index: { phenotype: { hpo: [{ code: 'HP:0001250', label: 'Crises', status: 'present' }] } } });
+    await draw({ 'Consultant(e)': { phenotype: { hpo: [{ code: 'HP:0001250', label: 'Crises', status: 'present' }] } } });
     assert.deepStrictEqual(await lines(), []);
-    await draw({ Index: { phenotype: { hpo: [{ code: 'HP:0001250', label: 'Crises', status: 'excluded' }] } } });
-    assert.deepStrictEqual(await lines(), ['Index']);
-    await draw({ Index: { carrier: true } });
+    await draw({ 'Consultant(e)': { phenotype: { hpo: [{ code: 'HP:0001250', label: 'Crises', status: 'excluded' }] } } });
+    assert.deepStrictEqual(await lines(), ['Consultant(e)']);
+    await draw({ 'Consultant(e)': { carrier: true } });
     assert.deepStrictEqual(await lines(), []);
-    await draw({ Index: { carrier: undefined, brca1_gene_test: { type: 'T', result: 'N' } }, 'Père': { brca2_gene_test: P } });
+    await draw({ 'Consultant(e)': { carrier: undefined, brca1_gene_test: { type: 'T', result: 'N' } }, 'Père': { brca2_gene_test: P } });
     assert.deepStrictEqual(await lines(), ['Père']);
     assert.ok((await legend()).includes('Test positif, pas de maladie : BRCA2'));
     assert.deepStrictEqual(errors, []);
@@ -218,11 +218,11 @@ const row = (page, name) => page.evaluate(n => { tableTreeSync.toTable(); return
     const sections = (root = '#pedigree') => page.evaluate(root => { const out = {}; document.querySelectorAll(root + ' path.pienode').forEach(p => {
       let g = p; while (!(g.__data__ && g.__data__.data && g.__data__.data.name)) g = g.parentNode; (out[g.__data__.data.display_name] = out[g.__data__.data.display_name] || []).push(p.style.fill.replace(/^url\("?#|"?\)$/g, '')); }); return out; }, root);
     const legend = () => page.evaluate(() => [...document.querySelectorAll('#pedigree .gt-legend-mark')].map(m => [m.nextSibling.textContent, m.style.fill.replace(/^url\("?#|"?\)$/g, '')]));
-    await draw({ Index: { carrier: true, cftr_gene_test: P, hexa_gene_test: P }, 'Père': { carrier: true }, 'Mère': { carrier: true, atm_gene_test: P, Disease1: 'cancer_sein', Age1: '44' } });
+    await draw({ 'Consultant(e)': { carrier: true, cftr_gene_test: P, hexa_gene_test: P }, 'Père': { carrier: true }, 'Mère': { carrier: true, atm_gene_test: P, Disease1: 'cancer_sein', Age1: '44' } });
     const s = await sections(), l = await legend(), of = name => l.find(x => x[0] === name)[1];
     assert.deepStrictEqual(l.map(x => x[0]).sort(), ['Conducteur/trice', 'Conducteur/trice : ATM', 'Conducteur/trice : CFTR', 'Conducteur/trice : HEXA']);
     assert.strictEqual(new Set(l.map(x => x[1])).size, 4, 'one hatching for each');
-    assert.deepStrictEqual(s.Index, [of('Conducteur/trice : CFTR'), of('Conducteur/trice : HEXA')]);
+    assert.deepStrictEqual(s['Consultant(e)'], [of('Conducteur/trice : CFTR'), of('Conducteur/trice : HEXA')]);
     assert.ok(s['Père'].length === 2 && s['Père'][1] === of('Conducteur/trice') && !/hatch/.test(s['Père'][0]), 'no gene entered: half of the symbol');
     assert.ok(s['Mère'].length === 2 && s['Mère'][1] === of('Conducteur/trice : ATM') && !/hatch/.test(s['Mère'][0]), 'the disease, then the gene');
     assert.strictEqual(await page.locator('#pedigree line.presymptomatic').count(), 0);
@@ -248,7 +248,7 @@ const row = (page, name) => page.evaluate(n => { tableTreeSync.toTable(); return
     const shown = await page.evaluate(() => { const out = {}; document.querySelectorAll('#pedigree .diagram > g').forEach(g => { const d = g.__data__; if (!d || !d.data || d.data.hidden) return;
       const n = g.querySelector('path.node'), arc = /A/i.test(n.getAttribute('d')), turned = /rotate\(45\)/.test(n.getAttribute('transform') || '');
       out[d.data.display_name] = [arc ? 'circle' : turned ? 'diamond' : 'square', [...g.querySelectorAll('text')].map(t => t.textContent).filter(t => /^A[MF]AB$/.test(t)).join()]; }); return out; });
-    assert.deepStrictEqual(shown, { Index: ['square', 'AFAB'], 'Père': ['square', ''], 'Mère': ['circle', ''], 'Trans woman': ['circle', 'AMAB'], 'Non-binary': ['diamond', 'AFAB'], 'To correct': ['square', ''], Cis: ['circle', ''] });
+    assert.deepStrictEqual(shown, { 'Consultant(e)': ['square', 'AFAB'], 'Père': ['square', ''], 'Mère': ['circle', ''], 'Trans woman': ['circle', 'AMAB'], 'Non-binary': ['diamond', 'AFAB'], 'To correct': ['square', ''], Cis: ['circle', ''] });
     assert.ok(/AFAB.*Sexe féminin assigné à la naissance.*AMAB.*Sexe masculin/.test(await page.textContent('#pedigree g.gt-legend')));
     const story = await page.textContent('#story');
     assert.ok(/^\s*Monsieur DUPONT Paul/.test(story) && /Il ne présente pas/.test(story), story);
@@ -270,7 +270,7 @@ const row = (page, name) => page.evaluate(n => { tableTreeSync.toTable(); return
     const { ctx, page, errors } = await openTool(browser, url);
     await page.evaluate(() => {
       const base = JSON.parse(JSON.stringify(hot.getSourceData()))[1], c = (id, n, s, f, m, o) => Object.assign({}, base, { IndivID: String(id), Name: n, Sex: s, FathID: String(f || 0), MothID: String(m || 0), Age: '', Yob: '' }, o || {});
-      hot.loadData([c(1, 'Index', 'F', 2, 3, { proband: true }), c(2, 'Père', 'M'), c(3, 'Mère', 'F'), c(4, 'Donor', 'M', 0, 0, { donor_type: 'sperm' }), c(5, 'Conjoint', 'M'), c(6, '', 'U', 5, 1, { Option: 'SansEnfant' }), c(7, 'Fils', 'M', 4, 1), c(8, 'Fille', 'F', 4, 1),
+      hot.loadData([c(1, 'Consultant(e)', 'F', 2, 3, { proband: true }), c(2, 'Père', 'M'), c(3, 'Mère', 'F'), c(4, 'Donor', 'M', 0, 0, { donor_type: 'sperm' }), c(5, 'Conjoint', 'M'), c(6, '', 'U', 5, 1, { Option: 'SansEnfant' }), c(7, 'Fils', 'M', 4, 1), c(8, 'Fille', 'F', 4, 1),
         c(9, 'Frère', 'M', 2, 3), c(10, 'Surrogate', 'F', 0, 0, { donor_type: 'surrogate' }), c(11, 'Nièce', 'F', 9, 10)]);
       tableTreeSync.toTree();
     });
@@ -283,7 +283,7 @@ const row = (page, name) => page.evaluate(n => { tableTreeSync.toTable(); return
       meet: [...document.querySelectorAll('#pedigree path.partner.donor')].every(p => { const ends = p.getAttribute('d').match(/L([-\d.]+),([-\d.]+)/g).map(x => x.slice(1)); const kids = [...document.querySelectorAll('#pedigree path.link')].filter(l => l.__data__.source.data.father === p.__data__.father.data && l.__data__.source.data.mother === p.__data__.mother.data);
         return ends[0] === ends[1] && kids.length && kids.every(l => l.getAttribute('d').startsWith('M' + ends[0])); }),
     }));
-    assert.deepStrictEqual(d, { letters: ['Donor D', 'Surrogate S'], donors: [['Donor+Index', 2], ['Frère+Surrogate', 2]], couples: ['Conjoint+Index', 'Père+Mère'], meet: true });
+    assert.deepStrictEqual(d, { letters: ['Donor D', 'Surrogate S'], donors: [['Donor+Consultant(e)', 2], ['Frère+Surrogate', 2]], couples: ['Conjoint+Consultant(e)', 'Père+Mère'], meet: true });
     assert.ok(/D.*Don de gamètes ou d'embryon.*S.*Gestatrice/.test(await page.textContent('#pedigree g.gt-legend')));
     assert.deepStrictEqual(errors, []);
     await ctx.close();
@@ -293,7 +293,7 @@ const row = (page, name) => page.evaluate(n => { tableTreeSync.toTable(); return
     const { ctx, page, errors } = await openTool(browser, url);
     await page.evaluate(() => {
       const base = JSON.parse(JSON.stringify(hot.getSourceData()))[1], c = (id, n, s, f, m, o) => Object.assign({}, base, { IndivID: String(id), Name: n, Sex: s, FathID: String(f || 0), MothID: String(m || 0), Age: '', Yob: '' }, o || {});
-      hot.loadData([c(1, 'Index', 'F', 2, 3, { proband: true, Age: '34', Yob: '1992' }), c(2, 'Père', 'M'), c(3, 'Mère', 'F'), c(4, 'Conjoint', 'M'), c(5, 'Fetus', 'U', 4, 1, { Option: 'Grossesse', comment: '16 SA' }), c(6, 'Fils', 'M', 4, 1, { Age: '3', Yob: '2023' })]);
+      hot.loadData([c(1, 'Consultant(e)', 'F', 2, 3, { proband: true, Age: '34', Yob: '1992' }), c(2, 'Père', 'M'), c(3, 'Mère', 'F'), c(4, 'Conjoint', 'M'), c(5, 'Fetus', 'U', 4, 1, { Option: 'Grossesse', comment: '16 SA' }), c(6, 'Fils', 'M', 4, 1, { Age: '3', Yob: '2023' })]);
       tableTreeSync.toTree();
     });
     await page.waitForTimeout(600);
@@ -336,11 +336,11 @@ const row = (page, name) => page.evaluate(n => { tableTreeSync.toTable(); return
       kids: [...document.querySelectorAll('#pedigree path.link')].map(l => l.__data__.target.data.display_name + (l.getAttribute('stroke-dasharray') ? ' dashed' : '')).sort(),
       problem: $('#syncProblem').is(':visible') ? $('#syncProblem').text().replace(/\s+/g, ' ') : '' }));
     const card = async (name, button) => { await openPerson(page, name); await page.click('#node_menu ' + button); await page.waitForTimeout(500); };
-    await card('Index', '.nm-samesex');
+    await card('Consultant(e)', '.nm-samesex');
     let d = await all();
     const partner = await page.evaluate(() => { const ds = gtHistory.current(opts), i = ds.find(p => p.proband), q = family.get(ds, family.partnersOf(ds, i.name)[0]); return [q.sex, q.display_name]; });
     assert.strictEqual(partner[0], 'F');
-    assert.deepStrictEqual(d, { couples: [['Index', partner[1]].sort().join('+'), 'Mère+Père'].sort(), kids: ['Index'], problem: '' }, 'the line of the couple, no bar');
+    assert.deepStrictEqual(d, { couples: [['Consultant(e)', partner[1]].sort().join('+'), 'Mère+Père'].sort(), kids: ['Consultant(e)'], problem: '' }, 'the line of the couple, no bar');
     // a son: adopted by both; the box stays ticked
     assert.ok(/enfant adopté/.test(await page.textContent('#node_menu .nm-samesex-hint')));
     await page.click('#node_menu button:has-text("Fils")'); await page.waitForTimeout(500);
@@ -350,10 +350,10 @@ const row = (page, name) => page.evaluate(n => { tableTreeSync.toTable(); return
     await openPerson(page, son); await tick(page, 'id_adopted_in'); await page.waitForTimeout(400);
     assert.ok(await page.isChecked('#id_adopted_in') && /même sexe/.test(await page.textContent('#id_adopted_warn')));
     // a pregnancy: with a donor
-    await openPerson(page, 'Index'); await page.evaluate(() => { const b = [...document.querySelectorAll('#node_menu button')].find(x => /grossesse/i.test(x.textContent)); b.click(); }); await page.waitForTimeout(300);
+    await openPerson(page, 'Consultant(e)'); await page.evaluate(() => { const b = [...document.querySelectorAll('#node_menu button')].find(x => /grossesse/i.test(x.textContent)); b.click(); }); await page.waitForTimeout(300);
     await page.evaluate(() => { const b = [...document.querySelectorAll('#node_menu button')].filter(x => x.offsetParent && /^Ajouter$/.test(x.textContent.trim()))[0]; if (b) b.click(); }); await page.waitForTimeout(500);
     d = await all();
-    assert.ok(d.couples.includes('Donneur+Index D') && !d.problem, JSON.stringify(d));
+    assert.ok(d.couples.includes('Consultant(e)+Donneur D') && !d.problem, JSON.stringify(d));
     const story = await page.evaluate(() => { tableTreeSync.toTable(); return storyOfTable(); });
     assert.ok(/Don de sperme : une grossesse en cours/.test(story) && !/undefined/.test(story), story);
     // the file saved and opened: the same drawing

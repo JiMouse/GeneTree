@@ -205,7 +205,7 @@ const button = (page, box, n) => page.evaluate(([box, n]) => $(box).closest('.ui
       const files = await page.evaluate(() => { const out = [], save = gtExport.saveFile; gtExport.saveFile = (o, text) => out.push(text); try { saveCanRisk(); } finally { gtExport.saveFile = save; } return out; });
       return files[0].split('\n').filter(l => !l.startsWith('##')).map(l => l.split('\t').slice(0, 2).join(' '));
     };
-    assert.deepStrictEqual(await written(), ['XXXX Index', 'XXXX Père', 'XXXX Mère', 'XXXX Sœur', 'XXXX Conjoint_de_Sœur', 'XXXX Fils-Sœur']);
+    assert.deepStrictEqual(await written(), ['XXXX Consultant', 'XXXX Père', 'XXXX Mère', 'XXXX Sœur', 'XXXX Conjoint_de_Sœur', 'XXXX Fils-Sœur']);
     const [dl] = await Promise.all([page.waitForEvent('download'), page.evaluate(() => $('#exportBOADICEA').click())]);
     assert.ok(!/MARV|Lucie|Odette|Claire|Jean/.test(require('fs').readFileSync(await dl.path(), 'utf8')), 'a name in the BOADICEA file');
     await page.click('#viewMenu'); await page.check('#viewRiskNamesBox');

@@ -32,39 +32,39 @@ const selectedNames = (page) => page.evaluate(() => gtNodes.current.selected().m
   await test('1. the arrow keys: father, mother (Shift), first child, all the children (Shift), brothers and sisters in their order', async () => {
     const { ctx, page, errors } = await openTool(browser, url);
     await draw(page);
-    const p = await pos(page, 'Index');
+    const p = await pos(page, 'Consultant(e)');
     await page.mouse.click(p.x, p.y);
     await page.waitForTimeout(300);
     await page.locator('body').focus();
     await page.evaluate(() => document.activeElement && document.activeElement.blur());
     const key = async (k) => { await page.keyboard.press(k); await page.waitForTimeout(250); return editorName(page); };
-    assert.strictEqual(await editorName(page), 'Index');
+    assert.strictEqual(await editorName(page), 'Consultant(e)');
     assert.strictEqual(await key('ArrowUp'), 'Père');
     assert.strictEqual(await key('ArrowUp'), 'Grand-Père pat');
     assert.strictEqual(await key('ArrowDown'), 'Père');
     // siblings, left to right as drawn
-    const order = await page.evaluate(() => gtNodes.current.people().filter(d => ['Index', 'Frère aîné', 'Sœur'].includes(d.data.display_name)).sort((a, b) => a.x - b.x).map(d => d.data.display_name));
+    const order = await page.evaluate(() => gtNodes.current.people().filter(d => ['Consultant(e)', 'Frère aîné', 'Sœur'].includes(d.data.display_name)).sort((a, b) => a.x - b.x).map(d => d.data.display_name));
     await page.evaluate(n => { const d = gtNodes.current.people().find(x => x.data.display_name === n); gtNodes.current.open(d); document.activeElement.blur(); }, order[0]);
     assert.strictEqual(await key('ArrowRight'), order[1]);
     assert.strictEqual(await key('ArrowRight'), order[2]);
     assert.strictEqual(await key('ArrowRight'), order[2], 'the last one: stays');
     assert.strictEqual(await key('ArrowLeft'), order[1]);
-    await page.evaluate(() => { const d = gtNodes.current.people().find(x => x.data.display_name === 'Index'); gtNodes.current.open(d); document.activeElement.blur(); });
+    await page.evaluate(() => { const d = gtNodes.current.people().find(x => x.data.display_name === 'Consultant(e)'); gtNodes.current.open(d); document.activeElement.blur(); });
     await key('ArrowUp');                                  // the father
     assert.strictEqual(await key('ArrowLeft'), await editorName(page));   // a man without brothers (founder's son): nothing
-    await page.evaluate(() => { const d = gtNodes.current.people().find(x => x.data.display_name === 'Index'); gtNodes.current.open(d); document.activeElement.blur(); });
+    await page.evaluate(() => { const d = gtNodes.current.people().find(x => x.data.display_name === 'Consultant(e)'); gtNodes.current.open(d); document.activeElement.blur(); });
     await page.keyboard.press('Shift+ArrowUp'); await page.waitForTimeout(250);
     assert.strictEqual(await editorName(page), 'Mère');
-    await page.evaluate(() => { const d = gtNodes.current.people().find(x => x.data.display_name === 'Index'); gtNodes.current.open(d); document.activeElement.blur(); });
+    await page.evaluate(() => { const d = gtNodes.current.people().find(x => x.data.display_name === 'Consultant(e)'); gtNodes.current.open(d); document.activeElement.blur(); });
     assert.strictEqual(await key('ArrowDown'), 'Fils', 'the first child from the left');
-    await page.evaluate(() => { const d = gtNodes.current.people().find(x => x.data.display_name === 'Index'); gtNodes.current.open(d); document.activeElement.blur(); });
+    await page.evaluate(() => { const d = gtNodes.current.people().find(x => x.data.display_name === 'Consultant(e)'); gtNodes.current.open(d); document.activeElement.blur(); });
     await page.keyboard.press('Shift+ArrowDown'); await page.waitForTimeout(250);
     assert.deepStrictEqual(await selectedNames(page), ['Fille', 'Fils']);
     // in a field of the editor, the arrows are the field's
-    await page.evaluate(() => { const d = gtNodes.current.people().find(x => x.data.display_name === 'Index'); gtNodes.current.open(d); });
+    await page.evaluate(() => { const d = gtNodes.current.people().find(x => x.data.display_name === 'Consultant(e)'); gtNodes.current.open(d); });
     await page.focus('#id_display_name');
     await page.keyboard.press('ArrowUp'); await page.waitForTimeout(200);
-    assert.strictEqual(await editorName(page), 'Index');
+    assert.strictEqual(await editorName(page), 'Consultant(e)');
     assert.deepStrictEqual(errors, []);
     await ctx.close();
   });

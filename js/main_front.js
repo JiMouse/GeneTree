@@ -668,7 +668,7 @@ $(document).ready(function() {
         freeTextAdded = true;
         $('#freeTextFileStatus').text('');
         if (plan.lines.length || (plan.healthy || []).length) {
-            // the name of the patient in the table too, in the place of "Index" (as the record and the patient's file do)
+            // the name of the patient in the table too, in the place of "Consultant(e)" (as the record and the patient's file do)
             plan.rows.forEach(function (r) { if (r.proband === true && r.civil_name && isDefaultName(r.Name, r)) r.Name = r.civil_name; });
             plan.rows.forEach(function (r) { r.comment = answeredComment(r); });      // "cancer : sans réponse", answered by the letter
             hot.replaceData(plan.rows);      // Ctrl+Z in the table takes the text back
@@ -1782,7 +1782,7 @@ $(document).ready(function() {
         //get index object
         var indObj=[
             {"FamID": "1",
-            "Name": "Index",
+            "Name": lang.index,       // "Vous" on the patient's drawing only (name_seen, js/user-interface.js)
             "IndivID": "1",
             "FathID": "2",
             "MothID": "3",
@@ -1792,7 +1792,7 @@ $(document).ready(function() {
         ];
 
         setCivilName(indObj[indexRow], $('#civil_last').val(), $('#civil_first').val());
-        // the name typed takes the place of "Index", as in the tool
+        // the name typed takes the place of "Consultant(e)", as in the tool
         if (indObj[indexRow]['civil_name']) indObj[indexRow]['Name'] = indObj[indexRow]['civil_name'];
         // not answered yet: drawn as a diamond (a parent must be a man or a woman to be drawn); the file asks for it
         indObj[indexRow]['Sex'] = $('input[name="index_sex"]:checked').val() || (patientRelatives('children').concat(patientPregnancies('children')).length ? 'F' : 'U');

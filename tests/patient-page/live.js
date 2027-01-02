@@ -142,12 +142,27 @@ test('phone: the drawing is below; "Voir l\'arbre" brings it into view, then hid
   expect(top > -1 && top < 120 && !await page.isVisible('#show_pedigree'), 'after the click: top ' + top + ', button ' + await page.isVisible('#show_pedigree'));
 }, PHONE);
 
+test('no name typed: "Vous" on the drawing, "You" in English; "Consultant(e)" in the file for the doctor', async (page) => {
+  await settle(page);
+  const seen = async () => (await names(page)).filter(t => /Vous|You|Consult|Index/.test(t));
+  expect(JSON.stringify(await seen()) === '["Vous"]', 'in French: ' + JSON.stringify(await names(page)));
+  await page.evaluate(() => $('#LangSetterEng').click()); await page.waitForTimeout(1500);
+  expect(JSON.stringify(await seen()) === '["You"]', 'in English: ' + JSON.stringify(await names(page)));
+  await page.evaluate(() => $('#LangSetterFr').click()); await page.waitForTimeout(1500);
+  expect(JSON.stringify(await seen()) === '["Vous"]', 'in French again: ' + JSON.stringify(await names(page)));
+  await page.evaluate(() => document.getElementById('index_id_sex_1').click()); await settle(page);
+  const d = page.waitForEvent('download'); await page.click('#exportPatientFile');
+  const text = require('fs').readFileSync(await (await d).path(), 'utf8');
+  expect(JSON.parse(text).find(p => p.proband).display_name === 'Consultant(e)' && !/Vous/.test(text), 'file: ' + text.slice(0, 300));
+  expect(await page.evaluate(() => gtExport.patientName(opts)) === '', 'no title on the picture');
+}, WIDE);
+
 test('one file, the GeneTree file, named after the patient', async (page) => {
   await page.fill('#civil_last', 'Lefèvre'); await page.fill('#civil_first', 'hélène');
   await addRelatives(page, 'children', [{ sex: 'M', yob: '2005' }]);
   await settle(page);
-  const drawn = await page.evaluate(() => [...document.querySelectorAll('#live_pedigree text.ped_label')].map(e => e.textContent).filter(t => /Index|LEFÈVRE/.test(t)));
-  expect(JSON.stringify(drawn) === '["LEFÈVRE Hélène"]', 'the name once, in place of "Index": ' + JSON.stringify(drawn));
+  const drawn = await page.evaluate(() => [...document.querySelectorAll('#live_pedigree text.ped_label')].map(e => e.textContent).filter(t => /Vous|Consultant|LEFÈVRE/.test(t)));
+  expect(JSON.stringify(drawn) === '["LEFÈVRE Hélène"]', 'the name once, in place of "Vous": ' + JSON.stringify(drawn));
   const files = [];
   page.on('download', d => files.push(d));
   const label = (await page.locator('#ui_dl').innerText()).trim();

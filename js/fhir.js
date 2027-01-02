@@ -209,7 +209,7 @@
 				if (str(r.normal_workup_type).trim()) res.extension.push({url: GT + 'normal-workup-type', valueString: str(r.normal_workup_type).trim()});
 			}
 			if (r.carrier === true && /^(?:het|hom|compound_het)$/.test(str(r.copy_number))) res.extension.push({url: GT + 'copy-number', valueString: str(r.copy_number)});
-			// the name written is the person's own, and not the one of the drawing ("Index"): said, with its two parts when they are
+			// the name written is the person's own, and not the one of the drawing ("Consultant(e)"): said, with its two parts when they are
 			// known. A name kept out of the drawing is not in the file
 			if (str(r.civil_name).trim() && str(r.civil_name).trim() === str(r.Name).trim()) {
 				res.extension.push({url: GT + 'civil-name', valueBoolean: true});

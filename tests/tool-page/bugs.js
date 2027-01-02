@@ -40,7 +40,7 @@ test('2. sex change: partner and children updated, listed; Continue', 'fr', asyn
   await template(page, 'extended1');
   await g.type(page, 1, 4, 'F');                                   // father -> F
   const msg = await dialogText(page);
-  expect(/Mère/.test(msg) && /Index/.test(msg), 'dialog: ' + msg);
+  expect(/Mère/.test(msg) && /Consultant\(e\)/.test(msg), 'dialog: ' + msg);
   await g.dialogButton(page, 0);
   const d = await data(page);
   expect(d[1].Sex === 'F' && d[2].Sex === 'M' && d[0].FathID === '3' && d[0].MothID === '2', JSON.stringify(d.slice(0, 3).map(r => [r.Sex, r.FathID, r.MothID])));
@@ -197,7 +197,7 @@ test('8b. "Informations" after a table reset while a removed row was selected: n
   await page.evaluate(() => $('#reset').click()); await g.dialogButton(page, 0); await page.waitForTimeout(500);
   await page.evaluate(() => $('#supp_edit_info').click()); await page.waitForTimeout(400);
   const name = await page.evaluate(() => $('#form_id_name').val());
-  expect(name === 'Index', 'name field: ' + name);
+  expect(name === 'Consultant(e)', 'name field: ' + name);
 });
 
 test('9. CanRisk: no dialog, file named after the index case ("Nom Prénom") and dated; the name is not in the file', 'fr', async (page, alerts) => {
@@ -207,7 +207,7 @@ test('9. CanRisk: no dialog, file named after the index case ("Nom Prénom") and
   await page.evaluate(() => $('#save_canrisk_fromHot').click());
   const d = await dl, text = require('fs').readFileSync(await d.path(), 'utf8');
   const visible = await page.evaluate(() => $('.ui-dialog:visible').length);
-  expect(d.suggestedFilename() === 'canrisk_Martin_Paul_2026-11-11.txt' && /\nXXXX\tIndex\t/.test(text) && !/Martin|Paul/.test(text) && visible === 0,
+  expect(d.suggestedFilename() === 'canrisk_Martin_Paul_2026-11-11.txt' && /\nXXXX\tConsultant\t/.test(text) && !/Martin|Paul/.test(text) && visible === 0,
     d.suggestedFilename() + ', dialogs ' + visible + ', FamID lines: ' + text.split('\n').filter(l => !l.startsWith('#')).map(l => l.split('\t')[0]).join(','));
 });
 
@@ -256,7 +256,7 @@ test('10b. disease list: no "Supprimer la maladie" on an empty disease cell; a s
 });
 
 // "Nom Prénom" of "Fiche détaillée" also fills the Name column,
-// but only while the name is still the default one ("Index", "Père", "Oncle pat2"...)
+// but only while the name is still the default one ("Consultant(e)", "Père", "Oncle pat2"...)
 const infoSave = async (page, row, civil, name) => {
   await g.click(page, row, 0); await g.closeCancerList(page);
   await page.evaluate(() => $('#supp_edit_info').click()); await page.waitForTimeout(400);
@@ -264,7 +264,7 @@ const infoSave = async (page, row, civil, name) => {
   await page.locator('.ui-dialog:visible .ui-dialog-buttonpane button', { hasText: 'Sauvegarder' }).click(); await page.waitForTimeout(500);
 };
 
-test('11. Informations: "Nom Prénom" filled, default name "Index": the name becomes "DUPONT Marie"', 'fr', async (page) => {
+test('11. Informations: "Nom Prénom" filled, default name "Consultant(e)": the name becomes "DUPONT Marie"', 'fr', async (page) => {
   await template(page, 'nuclear');
   await infoSave(page, 0, 'DUPONT Marie');
   const d = (await data(page))[0];
@@ -1532,7 +1532,7 @@ test('45. Informations: changing the sex asks the question of the table (partner
   const before = JSON.stringify(await data(page));
   await info(page, 1); await page.check('#id_sex_1'); await page.click('.gt-info-dialog:visible .gt-tb-primary'); await page.waitForTimeout(400);
   const question = await page.evaluate(() => $('.msgDialog:visible').text());
-  expect(/Père/.test(question) && /Mère/.test(question) && /Index/.test(question), 'question: ' + question);
+  expect(/Père/.test(question) && /Mère/.test(question) && /Consultant\(e\)/.test(question), 'question: ' + question);
   await page.evaluate(() => $('.msgDialog:visible').closest('.ui-dialog').find('.ui-dialog-buttonset button').eq(1).click()); await page.waitForTimeout(300);
   expect(JSON.stringify(await data(page)) === before && await page.isChecked('#id_sex_0'), 'cancelled');
   await page.check('#id_sex_1'); await page.click('.gt-info-dialog:visible .gt-tb-primary'); await page.waitForTimeout(400);
@@ -1591,7 +1591,7 @@ test('48. editor of the drawing: button "CanRisk" (detailed form), its genes, al
   expect(String(after.Age) === '40' && after.brca1_gene_test && after.brca1_gene_test.result === 'P', JSON.stringify(after));
 });
 
-test('49. picture: the name of the index case above the family, nothing for "Index"', 'fr', async (page) => {
+test('49. picture: the name of the index case above the family, nothing for "Consultant(e)"', 'fr', async (page) => {
   await template(page, 'nuclear');
   const size = async () => { const dl = page.waitForEvent('download'); await page.evaluate(() => $('#png_download').click()); const b = fs.readFileSync(await (await dl).path()).toString('base64');
     return page.evaluate(async b => { const i = new Image(); i.src = 'data:image/jpeg;base64,' + b; await i.decode(); const c = document.createElement('canvas'); c.width = i.naturalWidth; c.height = i.naturalHeight; const x = c.getContext('2d'); x.drawImage(i, 0, 0);

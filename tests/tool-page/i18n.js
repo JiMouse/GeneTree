@@ -83,10 +83,10 @@ const frenchOnly = [...new Set(Object.keys(FR).filter(k => FR[k] && FR[k] !== EN
         legend: opts.diseases.some(d => d.type === 'breast_cancer') }));
       await page.evaluate(() => $('#LangSetterEng').click()); await page.waitForTimeout(2000);
       const en = await state();
-      assert.deepStrictEqual(en.rows, ['Index/breast_cancer/maladie rare', 'Father//', 'Mother//', 'Brother/melanoma/']);
+      assert.deepStrictEqual(en.rows, ['Consultand/breast_cancer/maladie rare', 'Father//', 'Mother//', 'Brother/melanoma/']);
       assert.ok(en.drawn === 4 && en.legend, JSON.stringify(en));
       await page.evaluate(() => $('#LangSetterFr').click()); await page.waitForTimeout(2000);
-      assert.deepStrictEqual((await state()).rows, ['Index/cancer_sein/maladie rare', 'Père//', 'Mère//', 'Frère/mélanome/']);
+      assert.deepStrictEqual((await state()).rows, ['Consultant(e)/cancer_sein/maladie rare', 'Père//', 'Mère//', 'Frère/mélanome/']);
       assert.ok(!errors.length, errors.join(' | '));
       console.log('PASS a change of language keeps the family, its known diseases and default names translated, and back');
     } catch (e) { failed++; console.log('FAIL a change of language keeps the family\n     ' + String(e.message).slice(0, 800)); }

@@ -346,7 +346,7 @@
 
 	// label of an attribute of the "other details" section
 	function otherLabel(k) {
-		var known = {comment: lang.ui_f_comment, civil_name: lang.ui_name, dbirth: lang.ui_dbirth, proband: 'Index'};
+		var known = {comment: lang.ui_f_comment, civil_name: lang.ui_name, dbirth: lang.ui_dbirth, proband: lang.probandLabel};
 		return known[k] || capitaliseFirstLetter(k.replace(/_/g, ' '));
 	}
 
@@ -919,7 +919,7 @@
 			var warn = [], dead = $('#id_status input:checked').val() === '1';
 			$('#id_age_label').text(dead ? lang.ed_age_death : lang.age);
 
-			// "Nom Prénom" together is also the name while that one is a default name ("Index", "Père"), as in the table's box
+			// "Nom Prénom" together is also the name while that one is a default name ("Consultant(e)", "Père"), as in the table's box
 			var civil = $.trim($('#id_civil_name').val()), name = $('#id_display_name').val();
 			if (civil && civil !== name && (isDefaultName(name, {name: p.name}) || (civilBefore && name === civilBefore))) {
 				$('#id_display_name').val(civil);

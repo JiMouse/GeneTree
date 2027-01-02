@@ -73,7 +73,7 @@ test('Ddn: the person editor of the drawing keeps the date, the year and the age
   await g.type(page, 0, 7, '07/07/1978'); await page.waitForTimeout(300);
   const fields = () => page.evaluate(() => [$('#id_dbirth').val(), $('#id_yob').val(), $('#id_age').val()].join());
   const set = (id, v) => page.evaluate(([id, v]) => { $('#' + id).val(v).trigger('input').trigger('change'); }, [id, v]);
-  await page.locator('#pedigree .diagram > g', { hasText: 'Index' }).first().locator('path, rect, circle').first().click({ force: true });
+  await page.locator('#pedigree .diagram > g', { hasText: 'Consultant(e)' }).first().locator('path, rect, circle').first().click({ force: true });
   await page.waitForTimeout(400);
   expect(await fields() === '07/07/1978,1978,48', 'opened: ' + await fields());
   await set('id_dbirth', '08/12/1980'); await page.waitForTimeout(300);
@@ -96,7 +96,7 @@ test('copy a block to Excel (Ctrl+C), with a multi-line cell', async (page) => {
   await page.evaluate(() => hot.setDataAtRowProp(1, 'comment', 'ligne 1\nligne 2'));
   await g.click(page, 0, 0); await g.click(page, 1, 4, { modifiers: ['Shift'] }); await page.keyboard.press('Control+C');
   const clip = await page.evaluate(() => navigator.clipboard.readText());
-  expect(clip === 'Index\t1\t2\t3\tF\nPère\t2\t0\t0\tM', 'clipboard: ' + JSON.stringify(clip));
+  expect(clip === 'Consultant(e)\t1\t2\t3\tF\nPère\t2\t0\t0\tM', 'clipboard: ' + JSON.stringify(clip));
   await g.click(page, 1, 15); await page.keyboard.press('Control+C');
   expect(await page.evaluate(() => navigator.clipboard.readText()) === '"ligne 1\nligne 2"', 'multi-line cell not quoted');
 });

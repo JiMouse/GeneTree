@@ -106,7 +106,7 @@
 		opts.dataset = [
 			{name: 'm21', display_name: L.father, sex: 'M', top_level: true},
 			{name: 'f21', display_name: L.mother, sex: 'F', top_level: true},
-			{name: 'ch1', display_name: 'Index', sex: 'F', mother: 'f21', father: 'm21', proband: true, status: '0'}
+			{name: 'ch1', display_name: L.index, sex: 'F', mother: 'f21', father: 'm21', proband: true, status: '0'}
 		];
 		ptree.rebuild(opts);
 	};

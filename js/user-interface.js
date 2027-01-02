@@ -679,7 +679,9 @@ $(document).ready(function(){
     // the drawing would vanish at the next change of the questionnaire).
     opts.edit = false;
     opts.preview = true;
-    $.extend(opts, ptree.screen_look(), {show_legend: true, pregnancy_mark: false});     // drawn as in the tool; the picture has the legend too
+    // drawn as in the tool; the picture has the legend too. "Vous" until the patient types a name: on the drawing only, the
+    // file for the doctor says "Consultant(e)"
+    $.extend(opts, ptree.screen_look(), {show_legend: true, pregnancy_mark: false, name_seen: function () { return L('ui_you'); }});
 
     // the legend of the diseases, under the drawing: there is no free corner for it in a small drawing
     window.showPatientLegend = function () {

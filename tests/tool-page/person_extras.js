@@ -134,7 +134,7 @@ async function test(name, fn) {
 
   await test('5. the ectopic pregnancy (GEU) of the floating menu: a triangle, "GEU 7 SA" under it, the option of the table, the clinical history', async () => {
     const { ctx, page, errors } = await open(null);
-    await clickPerson(page, 'Index');
+    await clickPerson(page, 'Consultant(e)');
     await page.click('#node_menu .nm-fetus > button');
     await page.click('#node_menu .nm-choice[data-type="ectopic"]');
     await page.fill('#node_menu .nm-weeks', '7');

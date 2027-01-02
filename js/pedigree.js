@@ -62,7 +62,7 @@
 				return ('display_name' in d.data ? d.data.display_name : d.data.name) + '  ' + d.data.id;
 			if(name_mode === 'none') return '';
 			if(name_mode === 'number') return bennett_numbers[d.data.name] || '';
-			var n = ('display_name' in d.data && !opts.hide_names ? d.data.display_name : '');
+			var n = ('display_name' in d.data && !opts.hide_names ? shown_name(opts, d.data) : '');
 			if(opts.hide_default_names && typeof isDefaultName === 'function' && isDefaultName(n, {IndivID: d.data.name}))
 				n = '';
 			// on the page, a person of the legend without a name on the drawing is found by his/her number
@@ -263,7 +263,7 @@
 			targetDiv: 'pedigree_edit',
 			dataset: [{name: 'm21', display_name: L.father || 'father', sex: 'M', top_level: true},
 			          {name: 'f21', display_name: L.mother || 'mother', sex: 'F', top_level: true},
-			          {name: 'ch1', display_name: 'Index', sex: 'F', mother: 'f21', father: 'm21', proband: true}],
+			          {name: 'ch1', display_name: L.index || 'Consultand', sex: 'F', mother: 'f21', father: 'm21', proband: true}],
 			width: 600, height: 400,
 			symbol_size: 35,
 			zoomIn: 3, zoomOut: 0.3,
@@ -286,6 +286,7 @@
 			comment_wrap: 26,     // characters per line for the comment under the symbols
 			comment_lines: 3,     // at most so many lines of comment, the last one ending with "…"
 			hide_names: false,    // no name at all, on the screen, the picture and the print (menu Affichage)
+			name_seen: null,      // function: the word drawn for the person seen without a name typed (the patient page: "Vous")
 			hide_default_names: false, // hide the names GeneTree gave ("Oncle pat2", "Fils-Frère4"...)
 			// the drawing as the menu Affichage of the tool page sets it (js/view-settings.js)
 			generation_numbers: false, // generations numbered I, II, III on the left
@@ -414,12 +415,16 @@
 		if(!opts.show_onco) return [];
 		return [].concat.apply([], gtOnco.labels(p).map(function(t) { return wrap_name(t, roomy(opts) ? 20 : 28); }));
 	}
+	// the name under a symbol: the person's, or opts.name_seen ("Vous") for the person seen while no name is typed
+	function shown_name(opts, p) {
+		return p.proband && opts.name_seen && typeof isDefaultName === 'function' && isDefaultName(p.display_name, {IndivID: p.name}) ? opts.name_seen() : p.display_name;
+	}
 	// the texts under a symbol, in lines, before they are drawn: for the distance between two generations, and between
 	// two people side by side
 	// as_drawn: without the default names that are hidden, with the name of the person's sheet
 	function lines_under(opts, p, as_drawn) {
 		var hidden = opts.hide_names || (as_drawn && opts.hide_default_names && typeof isDefaultName === 'function' && isDefaultName(p.display_name, {IndivID: p.name}));
-		var out = (hidden ? [] : wrap_name(p.display_name, opts.name_wrap));
+		var out = (hidden ? [] : wrap_name(shown_name(opts, p), opts.name_wrap));
 		(opts.labels || []).forEach(function(label) {
 			if(label === 'oncology') { out = out.concat(onco_lines(opts, p)); return; }
 			var text = (label !== 'comment' && (label !== 'civil_name' || (as_drawn && !opts.hide_names)) ? detail_text(opts, p, label) : '');

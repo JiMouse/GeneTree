@@ -36,7 +36,8 @@ global.lang = fr.L;      // the words of js/oncology.js
 const plan = (text) => planFamilyText(fr.D, parseFamilyText(text), { L: fr.L, cancerKeys: fr.K, year: 2026, today: new Date('2026-11-11T10:00:00') });
 
 const norm = (s) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/œ/g, 'oe').replace(/\s+/g, ' ').trim();
-const base = (name) => name.replace(/\d+$/, '').trim();
+// "Index" in the expected files: the person seen, whatever the table calls him or her (lang.index)
+const base = (name) => (name === fr.L.index ? 'Index' : name.replace(/\d+$/, '').trim());
 const isPartner = (name) => /^(conjoint|autre conjoint)/i.test(name);
 
 function parseLine(line) {
