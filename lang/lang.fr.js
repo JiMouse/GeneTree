@@ -178,6 +178,7 @@ var lang = {
     story_patient_note:"Mot du patient",
     workup_normal:"bilan normal",
     workup_normal_at:"bilan normal à {age} ans",
+    workup_normal_baby:"bilan normal avant 1 an",
     freeTextChildrenOk:"Oui, ce sont bien ses enfants",
     freeTextChildrenElse:"Sinon (enfants d'un apparenté, ou la personne vue elle-même), précisez-le dans le texte, par exemple « le fils de sa sœur », puis « Analyser ».",
     freeTextFileText:"Charger un courrier",

@@ -1917,11 +1917,15 @@ function storyNotes(obj) {
 }
 // the patient said "about" of this age at diagnosis
 function storyAboutDiagnosis(p, age) { return (p.about_diagnosis || []).indexOf(Number(age)) >= 0; }
+// "bilan normal", "bilan normal à 45 ans", "à 1 an", "avant 1 an" (also under the symbol, js/pedigree.js)
+function workupAt(age) {
+    return isNaN(age) ? lang.workup_normal : age < 1 ? lang.workup_normal_baby : lang.workup_normal_at.replace('{age} ans', age + (age < 2 ? ' an' : ' ans')).replace('{age}', age);
+}
 // "bilan normal à 45 ans (cardiologique)"
 function storyWorkup(p) {
     if (p.normal_workup !== true) return '';
     var age = parseInt(p.normal_workup_age, 10), kind = String(p.normal_workup_type || '').trim();
-    return (isNaN(age) ? lang.workup_normal : lang.workup_normal_at.replace('{age}', age)) + (kind ? ' (' + kind + ')' : '');
+    return workupAt(age) + (kind ? ' (' + kind + ')' : '');
 }
 // The absence of a disease, as it was entered: 'disease' (no known disease), 'cancer' (no cancer, in a cancer consultation), 'cancer_only'
 // (no cancer, outside one), '' when nobody said it: the letter does not say it either
