@@ -801,6 +801,7 @@ var lang = {
     ed_proof_said:"Told by the family",
     ed_proof_hint:"Click to change",
     gt_title:"Genetic tests of the family",
+    gt_move:"Drag to move, double-click to put back",
     gt_button:"Tests",
     gt_wait_count:"{n} pending",
     gt_wait:"pending",

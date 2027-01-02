@@ -542,6 +542,47 @@ const family = () => [
     }
   });
 
+  await test('14. the list moved by its title: in the drawing and to its end, in place after a change, a record opened or a closing; a double-click puts it back', async () => {
+    const { ctx, page, errors } = await open(d => { d.forEach((p, i) => { p.brca2_gene_test = { type: 'S', result: i ? '-' : 'P', pending: i ? true : undefined, variant: 'c.7G>A', acmg: 5 }; }); });
+    const box = s => page.evaluate(q => { const r = document.querySelector(q).getBoundingClientRect(); return { x: Math.round(r.x), y: Math.round(r.y), r: Math.round(r.right), b: Math.round(r.bottom) }; }, s);
+    const list = '#gtTestsPanel', area = '#pedigrees', title = list + ' .gt-checks-head > span';
+    const drag = async (dx, dy) => {
+      const t = await box(title), x = t.x + 40, y = (t.y + t.b) / 2;
+      await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x + dx / 2, y + dy / 2); await page.mouse.move(x + dx, y + dy); await page.mouse.up();
+    };
+    const family = () => page.evaluate(() => JSON.stringify(gtHistory.current(opts)));
+    await page.click('.gt-tests-btn');
+    const start = await box(list), before = await family();
+    await drag(2, 1);
+    assert.deepStrictEqual(await box(list), start, 'a click that shakes');
+    await drag(-300, 120);
+    const moved = await box(list);
+    assert.deepStrictEqual([moved.x, moved.y], [start.x - 300, start.y + 120]);
+    assert.strictEqual(await family(), before, 'the family is not touched');
+    await page.selectOption(list + ' .gt-tests-variant select', '4'); await settle(page);
+    assert.deepStrictEqual([(await box(list)).x, (await box(list)).y], [moved.x, moved.y], 'after a change');
+    await page.click(list + ' .gt-icon-btn'); await page.click('.gt-tests-btn');
+    assert.deepStrictEqual([(await box(list)).x, (await box(list)).y], [moved.x, moved.y], 'closed, then opened');
+    // never out of the drawing; at the bottom its title is left
+    await drag(3000, 3000);
+    const end = await box(list), all = await box(area), head = await box(list + ' .gt-checks-head');
+    assert.ok(end.r <= all.r && end.b <= all.b && head.b <= all.b, JSON.stringify([end, all, head]));
+    await page.click('.gt-tests-btn');
+    await click(page, 'Claire');
+    await page.click('.gt-tests-btn'); await settle(page);
+    assert.ok((await box(list)).r <= (await box(area)).r, 'beside the record');
+    await drag(-3000, -3000);
+    assert.deepStrictEqual([(await box(list)).x, (await box(list)).y], [(await box(area)).x, (await box(area)).y]);
+    // half-way down: shorter, its end still reached, its title still there
+    await drag(0, 700); await page.evaluate(q => { const p = document.querySelector(q); p.scrollTop = p.scrollHeight; }, list);
+    assert.ok((await box(list + ' .gt-checks-hint')).b <= (await box(area)).b);
+    assert.ok((await box(title)).y >= (await box(list)).y);
+    await page.dblclick(title);
+    assert.strictEqual((await box(list)).y, start.y);
+    assert.deepStrictEqual(errors, []);
+    await ctx.close();
+  });
+
   await browser.close();
   console.log(`\n${pass} passed, ${fail} failed`);
   process.exit(fail ? 1 : 0);
