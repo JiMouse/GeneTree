@@ -156,6 +156,28 @@ const family = () => [
     assert.deepStrictEqual(T.entries(ds[3]).map(x => [x.type, x.t.variant, x.result]), [['T', V, 'W'], ['T', W, 'W']], 'both proposed');
   });
 
+  await test('6h. the variants that the legend names, numbered when a gene has several; the same numbers under the symbols', () => {
+    const W = 'c.7G>A', at = ds => T.legendVariants(ds).map(v => [v.symbol, v.variant, v.vus, v.n]), under = ds => ds.map(p => T.labels(p, T.legendVariants(ds)).join(' | '));
+    // one variant, written in two ways: the most complete one; no number
+    const ds = family();
+    assert.deepStrictEqual(at(ds), [['BRCA2', 'NM_000059.4:c.68_69delAG p.(Glu23fs)', false, 0]]);
+    assert.deepStrictEqual(under(ds), ['BRCA2+', 'BRCA2\u2212', 'BRCA2+', '']);
+    // a second one in the same gene: both numbered, whoever has them
+    ds[1][B2] = { type: 'S', result: 'P', variant: W, acmg: 4 };
+    ds[0][B2].more = [{ type: 'T', result: 'P', variant: W, acmg: 4 }];
+    ds[3][B2] = { type: 'T', result: 'N', variant: W, acmg: 4, more: [{ type: 'T', result: '-', pending: true, variant: V, acmg: 5 }] };
+    assert.deepStrictEqual(at(ds).map(v => [v[1], v[3]]), [[W, 1], ['NM_000059.4:c.68_69delAG p.(Glu23fs)', 2]], 'by the place in the gene');
+    assert.deepStrictEqual(at(ds.slice().reverse()), at(ds), 'whatever the order of the people');
+    assert.deepStrictEqual(under(ds), ['BRCA2+ (1, 2)', 'BRCA2+ (1)', 'BRCA2+ (2)', 'BRCA2\u2212 (1) | BRCA2 (2) en cours']);
+    assert.deepStrictEqual(ds.map(p => T.labels(p).join(' | '))[1], 'BRCA2+', 'without the legend: no number');
+    // the whole gene read, nothing found: of no variant in particular
+    ds[3][B2] = { type: 'S', result: 'N' };
+    assert.strictEqual(under(ds)[3], 'BRCA2\u2212');
+    // a VUS is named and said so; a benign variant, one that nobody has, a positive test without its variant are not named
+    const other = [{ name: '1', palb2_gene_test: { type: 'S', result: 'V', variant: W, acmg: 3 }, atm_gene_test: { type: 'S', result: 'N', variant: W, acmg: 1, present: true }, chek2_gene_test: { type: 'T', result: 'N', variant: W, acmg: 5 }, tp53_gene_test: { type: 'S', result: 'P' } }];
+    assert.deepStrictEqual(at(other), [['PALB2', W, true, 0]]);
+  });
+
   await test('6e. a family saved before: the results written in the words of an analysis are put with their gene', () => {
     const ds = [{ name: '1', genetic_analyses: [{ method: 'other', result: 'P', note: LAB }] },
                 { name: '2', genetic_analyses: [{ method: 'cma', result: 'P', note: 'arr[GRCh38] 16p11.2(1_2)x1' }, { method: 'panel', panel: 'Lyon', year: '2024', result: 'P', note: LAB }] },
@@ -371,7 +393,7 @@ const family = () => [
     // a second variant of the same gene: its own line
     await page.fill('#id_gene_new', 'BRCA2 c.7G>A VUS'); await page.press('#id_gene_new', 'Enter'); await settle(page);
     assert.strictEqual(await page.$$eval('.nm-gene[data-gene="brca2_gene_test"]', l => l.length), 2);
-    assert.ok((await labels(page, '1')).join(' ').includes('BRCA2+, BRCA2 VUS'), (await labels(page, '1')).join('|'));
+    assert.ok((await labels(page, '1')).join(' ').includes('BRCA2+ (2), BRCA2 VUS (1)'), (await labels(page, '1')).join('|'));
     assert.match(await story(page), /c\.7G>A, VUS/);
     await page.click('.nm-gene[data-n="1"] .nm-gene-del'); await settle(page);
     assert.ok(!(await row(page, 'Claire'))[B2].more);

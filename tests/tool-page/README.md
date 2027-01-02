@@ -58,7 +58,7 @@ node tests/tool-page/bugs.js http://localhost:8000/GeneTree/tool.html
 | `complex_families.js` ○ | Several unions, related couples, the partner's family |
 | `gene_tests.js` ○ | Genetic tests: variant, class, VUS, test awaited, analyses, who carries what, what goes in the files, the link to variant-toolbox |
 | `oncology.js` ○ | Operations, MMR / MSI of each cancer, polyps |
-| `consultand_carrier.js`, `selection_keyboard.js` | Consultands, index case and carriers; selection and arrow keys |
+| `consultand_carrier.js`, `selection_keyboard.js` | Consultands, index case and carriers, the variants in the legend; selection and arrow keys |
 | `bennett_2022.js` | Bennett 2022, figures 1 and 3: twins whose zygosity is not known, infertility, several people in one symbol |
 | `disease_entry.js`, `neurodev.js` ○ | A disease added in one step; neurodevelopment |
 | `modes_and_exports.js` | What the modes Onco and HPO offer, the signs recorded, the measurements in *Neurodevelopment*, the exports under the drawing |

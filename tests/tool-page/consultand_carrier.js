@@ -378,6 +378,45 @@ const row = (page, name) => page.evaluate(n => { tableTreeSync.toTable(); return
     await ctx.close();
   });
 
+  await test('14. the variants in the legend, without the "+" of a person; two of the same gene numbered, there and under the symbols; the picture and the print', async () => {
+    for (const lang of ['fr', 'eng']) {
+      const { ctx, page, errors } = await openTool(browser, url, lang), fr = lang === 'fr';
+      const draw = tests => page.evaluate(([tests]) => {
+        const r = JSON.parse(JSON.stringify(hot.getSourceData()));
+        r.forEach((x, i) => { Object.keys(x).forEach(k => { if (/_gene_test$/.test(k)) delete x[k]; }); Object.assign(x, tests[i]); }); hot.loadData(r); tableTreeSync.toTree();
+      }, [tests]).then(() => page.waitForTimeout(500));
+      const legend = () => page.$$eval('#pedigree g.gt-legend text', t => t.map(x => x.textContent));
+      const under = () => page.evaluate(() => [...document.querySelectorAll('#pedigree .diagram > g')].filter(g => g.__data__ && g.__data__.data && !g.__data__.data.hidden)
+        .map(g => [g.__data__.data.name, [...g.querySelectorAll('text.ped_label')].map(t => t.textContent).filter(t => /CFTR|BRCA|PALB2/.test(t)).join()]).sort().map(x => x[1]));
+      const A = 'NM_007294.4(BRCA1):c.68_69del p.(Glu23ValfsTer17)', long = 'c.123_124ins' + 'ACGT'.repeat(20);
+      await draw([{ brca1_gene_test: { type: 'T', result: 'P', variant: A, acmg: 5 } }, { brca1_gene_test: { type: 'T', result: 'N', variant: A, acmg: 5 } }, { palb2_gene_test: { type: 'S', result: 'V', variant: long, acmg: 3 } }]);
+      const l = await legend(), name = (g, more = '') => (fr ? 'Variation ' + g : g + ' variant') + more;
+      assert.deepStrictEqual(l.slice(1, 5), [fr ? 'Test positif, pas de maladie : BRCA1' : 'Positive test, no disease: BRCA1', name('BRCA1'), 'NM_007294.4:c.68_69del', 'p.(Glu23ValfsTer17)']);
+      assert.strictEqual(l[5], name('PALB2', ' (VUS)'));
+      assert.ok(l.slice(6).join('') === long && l.length === 9, 'a long insertion in several lines: ' + l.slice(6));
+      assert.deepStrictEqual(await under(), ['BRCA1+', 'BRCA1\u2212', 'PALB2 VUS']);
+      // every text inside the frame
+      assert.ok(await page.evaluate(() => { const f = document.querySelector('#pedigree .gt-legend-frame').getBoundingClientRect(); return [...document.querySelectorAll('#pedigree g.gt-legend text')].every(t => { const r = t.getBoundingClientRect(); return r.left >= f.left && r.right <= f.right && r.bottom <= f.bottom; }); }));
+      // two variants of the same gene, one from each parent
+      const C1 = { type: 'S', result: 'P', variant: 'NM_000492.4:c.1521_1523del p.(Phe508del)', acmg: 5 }, C2 = { type: 'S', result: 'P', variant: 'NM_000492.4:c.1624G>T p.(Gly542Ter)', acmg: 5 };
+      await draw([{ Disease1: 'mucoviscidose', cftr_gene_test: { ...C1, more: [C2] } }, { carrier: true, cftr_gene_test: C1 }, { carrier: true, cftr_gene_test: C2 }]);
+      assert.deepStrictEqual(await under(), ['CFTR+ (1, 2)', 'CFTR+ (1)', 'CFTR+ (2)']);
+      assert.deepStrictEqual((await legend()).slice(-6), [name('CFTR', ' (1)'), 'NM_000492.4:c.1521_1523del', 'p.(Phe508del)', name('CFTR', ' (2)'), 'NM_000492.4:c.1624G>T', 'p.(Gly542Ter)']);
+      const both = /\(1\)NM_000492\.4:c\.1521_1523del.*\(2\)NM_000492\.4:c\.1624G>T/;
+      assert.match(await page.evaluate(() => gtExport.exportSvg(opts).find('.gt-legend-export').text()), both, 'the picture');
+      const printed = () => page.evaluate(() => { const was = gtExport.print; let out; gtExport.print = c => { out = [$(c).find('.gt-legend-print').text(), $(c).find('.diagram').text()]; }; try { gtExport.printPedigree(opts); } finally { gtExport.print = was; } return out; });
+      const p = await printed();
+      assert.match(p[0], both, 'the print'); assert.ok(p[1].includes('CFTR+ (1, 2)'));
+      // without the legend, no number to explain
+      await page.evaluate(() => gtView.setDrawing({ show_legend: false })); await page.waitForTimeout(500);
+      assert.deepStrictEqual(await under(), ['CFTR+', 'CFTR+', 'CFTR+']);
+      const q = await printed();
+      assert.ok(q[0] === '' && !/\(1/.test(q[1]), q.join(' / '));
+      assert.deepStrictEqual(errors, []);
+      await ctx.close();
+    }
+  });
+
   await browser.close();
   console.log(`\n${pass} passed, ${fail} failed`);
   process.exit(fail ? 1 : 0);

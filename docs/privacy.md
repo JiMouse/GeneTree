@@ -7,6 +7,7 @@ GeneTree is a static site: everything runs in the browser. GitHub, which hosts i
 - No family data is sent to or stored on any server. There is no account, no cookie and no audience tracking.
 - GeneTree contacts no third-party server by itself: every library, model and catalogue is served from this repository.
 - *Open in variant-toolbox*, when it is clicked, opens another site ([variant-toolbox](https://jimouse.github.io/variant-toolbox/), same author) in a new tab. Its address holds the gene or the transcript, the variant and its class: no name, age, disease or link to the family, and not the address of the page it comes from. That site sends the variant to public databases (Ensembl, gnomAD…). A very rare variant can point to a family: follow the rules of your hospital.
+- The picture, the SVG file and the print of a pedigree have the variants of the family in their legend, even with the names hidden. Untick the legend (*View* menu) before sharing one, if the variant is rare enough to point to a family.
 - GitHub receives the visitor's IP address, as any host does, never the family.
 - The current family is kept in the session storage of the browser tab, which is cleared when the tab is closed. The patient's questionnaire has its own: opened in the same tab, it and the tool do not share a family.
 - The settings (language, view, print, folder chosen, report templates and PDF forms, name and details of the prescriber, reference curves loaded from a file) stay in the browser.

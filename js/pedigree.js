@@ -172,7 +172,7 @@
 			opts.labels.forEach(function(label, at) {
 				if(label === 'comment') return;		// last, below the diseases
 				var onco = (label === 'oncology' ? onco_lines(opts, d.data) : null);
-				var text = (label === 'civil_name' && opts.hide_names ? undefined : onco ? onco.join(' ') || undefined : detail_text(d.data, label));
+				var text = (label === 'civil_name' && opts.hide_names ? undefined : onco ? onco.join(' ') || undefined : detail_text(opts, d.data, label));
 				if(text === undefined) return;
 				y = (at === 0 || !y ? first_line(d, 2.25) : y + font_size);
 				var cut = (label === 'gene_tests' ? gene_lines(opts, d.data) : label === 'normal_workup' ? wrap_name(text, 18) : label === 'civil_name' && opts.name_below ? wrap_name(text, opts.name_wrap) : onco || [text]);
@@ -396,10 +396,14 @@
 		// ("< 1 an" on one line)
 		return wrap_name(text.replace(/< 1 (?=\S+$)/, '<\ue0001\ue000'), opts.disease_wrap).map(function(l) { return l.replace(/\ue000/g, ' '); });
 	}
-	// "BRCA1+, PALB2 VUS, Exome en cours": cut between two tests, so that it does not cover the person beside
+	// the variants named in the legend, numbered under the symbols when a gene has several; no number without the legend to explain it
+	function legend_variants(opts) {
+		return opts.show_legend || (opts.preview && opts.print_legend && opts.name_mode !== 'none') ? gtTests.legendVariants(opts.dataset) : [];
+	}
+	// the genetic tests of a person under the symbol (gtTests.labels): "BRCA1+, PALB2 VUS, Exome en cours", cut between two tests, so that it does not cover the person beside
 	function gene_lines(opts, p) {
 		var max = (roomy(opts) ? 18 : 28), out = [];
-		gtTests.labels(p).forEach(function(t, i, all) {
+		gtTests.labels(p, gtTests.list(p).length ? legend_variants(opts) : []).forEach(function(t, i, all) {
 			var word = t + (i < all.length - 1 ? ',' : ''), last = out.length - 1;
 			if(last >= 0 && (out[last] + ' ' + word).length <= max) out[last] += ' ' + word; else out.push(word);
 		});
@@ -418,7 +422,7 @@
 		var out = (hidden ? [] : wrap_name(p.display_name, opts.name_wrap));
 		(opts.labels || []).forEach(function(label) {
 			if(label === 'oncology') { out = out.concat(onco_lines(opts, p)); return; }
-			var text = (label !== 'comment' && (label !== 'civil_name' || (as_drawn && !opts.hide_names)) ? detail_text(p, label) : '');
+			var text = (label !== 'comment' && (label !== 'civil_name' || (as_drawn && !opts.hide_names)) ? detail_text(opts, p, label) : '');
 			if(text && label === 'gene_tests') out = out.concat(gene_lines(opts, p));
 			else if(text && label === 'normal_workup') out = out.concat(wrap_name(text, 18));
 			else if(text && label === 'civil_name' && opts.name_below) out = out.concat(wrap_name(text, opts.name_wrap));
@@ -583,7 +587,7 @@
 			.text(text);
 	}
 	// the text of a label of opts.labels for a person, undefined when there is nothing to write
-	function detail_text(p, label) {
+	function detail_text(opts, p, label) {
 		if(label === 'assigned_sex') return family.assignedAtBirth(p) || undefined;		// first, above the age (Bennett 2022)
 		var v = p[label];
 		if(!v && v !== 0 && label !== 'gene_tests') return undefined;		// (an age of 0, typed in the table: "< 1 an")
@@ -605,7 +609,7 @@
 			var Le = (typeof lang !== 'undefined' && lang) || {}, weeks = pregnancyTerm(p);
 			return (Le.ectopic_label || 'ECT') + (weeks ? ' ' + weeks + ' ' + (Le.stillbirth_term || 'wk') : '');
 		}
-		if(label === 'gene_tests') return geneTestsText(p);
+		if(label === 'gene_tests') return gene_lines(opts, p).join(' ') || undefined;
 		// explored, with a normal result: "bilan normal à 45 ans"; what was explored is in the clinical history
 		if(label === 'normal_workup') return ptree.workup_text(p);
 		if(label === 'stillbirth') {
@@ -920,7 +924,8 @@
 			}))
 			.concat(['D', 'S'].filter(function(k) { return (opts.dataset || []).some(function(p) { return !p.hidden && !p.no_children && family.artLetter(p) === k; }); }).map(function(k) {
 				return {type: 'art_' + k, letter: k, label: (typeof lang !== 'undefined' && lang && lang['legend_art_' + k]) || k};
-			}));
+			}))
+			.concat(variant_entries(opts));
 	};
 	// The genes whose variant a carrier has: the positive tests; [''] when the gene is not entered; [] for someone else
 	ptree.carried = function(p) {
@@ -972,6 +977,26 @@
 		});
 		return out;
 	}
+	// Which variant "BRCA1+" and "BRCA1\u2212" are about, last in the legend: "Variation BRCA1", "Variation PALB2 (VUS)", "Variation CFTR (2)",
+	// then, smaller, the variant as the laboratory wrote it, the protein on its own line
+	function variant_entries(opts) {
+		var La = (typeof lang !== 'undefined' && lang) || {};
+		return gtTests.legendVariants(opts.dataset).map(function(v) {
+			var name = (La.legend_variant || 'Variation {gene}').replace('{gene}', function() { return v.symbol; });
+			return {type: 'variant', mark: 'none', gene: v.symbol, label: name + (v.n ? ' (' + v.n + ')' + (v.vus ? ', VUS' : '') : v.vus ? ' (VUS)' : ''), more: variant_lines(gtTests.plainVariant(v.variant))};
+		});
+	}
+	// lines of 36 characters at most, a longer word cut (a long insertion): a legend that covers little of the drawing
+	function variant_lines(text) {
+		var out = [], max = 36;
+		String(text).trim().split(/\s+/).forEach(function(word) {
+			var last = out.length - 1;
+			if(last >= 0 && !/^\(?p\./.test(word) && (out[last] + ' ' + word).length <= max) { out[last] += ' ' + word; return; }
+			for(; word.length > max; word = word.slice(max)) out.push(word.slice(0, max));
+			out.push(word);
+		});
+		return out;
+	}
 	// the vertical line in the legend, with the genes it stands for (Bennett: "document condition(s) in legend")
 	function presymptomatic_entry(opts) {
 		var genes = [];
@@ -985,9 +1010,9 @@
 		try { var p = JSON.parse(localStorage.getItem(LEGEND_POS) || 'null'); if(p && isFinite(p.x) && isFinite(p.y)) return p; } catch(e) {}
 		return null;
 	};
-	// the legend drawn in an SVG group (lines of 18 px: the colour, the name); its size
+	// the legend drawn in an SVG group (lines of 18 px: the colour, the name; smaller lines under a variant); its size
 	ptree.draw_legend_box = function(g, entries, font_family) {
-		var line = 18, w = 0;
+		var line = 18, small = 14, w = 0, y = 24;
 		// a pattern needs more room than a colour to be told from another
 		var wide = entries.some(function(e) { return /^url\(/.test(e.fill); }) ? 26 : 12;
 		var swatch = wide;
@@ -995,9 +1020,10 @@
 		var title = (typeof lang !== 'undefined' && lang && lang.legend_title) || 'Légende';
 		g.append('text').attr('class', 'gt-legend-title').attr('x', 8).attr('y', 16)
 			.attr('font-family', font_family).attr('font-size', '12px').attr('font-weight', 700).text(title);
-		entries.forEach(function(e, i) {
-			var y = 24 + i*line;
-			if(e.letter) g.append('text').attr('class', 'gt-legend-letter').attr('x', 8 + wide/2).attr('y', y + 12).attr('text-anchor', 'middle').attr('font-family', font_family).attr('font-size', '12px').attr('font-weight', 700).text(e.letter);
+		entries.forEach(function(e) {
+			var x = (e.mark === 'none' ? 8 : 14 + wide);
+			if(e.mark === 'none') ;		// a variant: no colour nor mark
+			else if(e.letter) g.append('text').attr('class', 'gt-legend-letter').attr('x', 8 + wide/2).attr('y', y + 12).attr('text-anchor', 'middle').attr('font-family', font_family).attr('font-size', '12px').attr('font-weight', 700).text(e.letter);
 			else if(e.mark === 'hatch') g.append('rect').attr('class', 'gt-legend-mark').attr('data-type', e.type).attr('data-gene', e.gene).attr('x', 8).attr('y', y + 2).attr('width', swatch).attr('height', swatch > 12 ? 15 : 12).attr('rx', 2)
 				.style('fill', e.fill).style('stroke', '#555').style('stroke-width', 0.7);
 			else if(e.mark) {
@@ -1007,10 +1033,16 @@
 			}
 			else g.append('rect').attr('class', 'gt-legend-colour').attr('data-type', e.type).attr('x', 8).attr('y', y + 2).attr('width', swatch).attr('height', swatch > 12 ? 15 : 12).attr('rx', 2)
 				.style('fill', e.fill).style('stroke', '#555').style('stroke-width', 0.7);
-			g.append('text').attr('x', 14 + wide).attr('y', y + 12).attr('font-family', font_family).attr('font-size', '12px').text(e.label);
-			w = Math.max(w, e.label.length*6.6 + 22 + wide);
+			g.append('text').attr('x', x).attr('y', y + 12).attr('font-family', font_family).attr('font-size', '12px').text(e.label);
+			w = Math.max(w, e.label.length*6.6 + 8 + x);
+			y += line;
+			(e.more || []).forEach(function(t) {
+				g.append('text').attr('class', 'gt-legend-variant').attr('x', x).attr('y', y + 8).attr('font-family', font_family).attr('font-size', '11px').style('fill', '#333').text(t);
+				w = Math.max(w, t.length*6.1 + t.replace(/[^A-Z]/g, '').length*2 + 8 + x);
+				y += small;
+			});
 		});
-		var width = Math.max(w, title.length*7 + 16), height = 28 + entries.length*line;
+		var width = Math.max(w, title.length*7 + 16), height = y + 4;
 		g.insert('rect', ':first-child').attr('class', 'gt-legend-frame').attr('width', width).attr('height', height)
 			.attr('rx', 5).style('fill', '#fff').style('fill-opacity', 0.92).style('stroke', '#bbb');
 		return {width: width, height: height};
@@ -1441,9 +1473,6 @@
 		var m = data && String(data.comment || '').match(/(\d{1,2})\s*(?:SA|sem\w*|wk|weeks?|w|GA)\b/i);
 		return m ? m[1] : '';
 	}
-	// the genetic tests of a person under the symbol: "BRCA2+", the negative ones named when they are one or two,
-	// else counted ("Panel −, 8 gènes"); "PALB2 VUS", "ATM en cours"; a test without result nor awaited is not written
-	function geneTestsText(p) { return gtTests.label(p); }		// js/gene-tests.js
 	// a comment that is only that term: not written twice
 	function stillbirthTermOnly(data) {
 		return !!stillbirthTerm(data) && /^\s*(?:à\s*|a\s*)?\d{1,2}\s*(?:SA|sem\w*|wk|weeks?|w|GA)\s*\.?\s*$/i.test(String(data.comment || ''));
@@ -1621,7 +1650,7 @@
 			Object.keys(p).forEach(function(k) { if(/_diagnosis_age$|_diagnosis_proof$|_gene_test$|^genetic_analyses$|^surgeries$|^tumours$|^(?:ovary2|mast2)$/.test(k)) r[k] = p[k]; });
 			return r;
 		});
-		return JSON.stringify([rows, options.name_mode, options.hide_names, options.hide_default_names, options.print_legend, options.legend_diseases !== false, options.show_comments !== false, options.font_size, options.labels, !!options.show_onco]);
+		return JSON.stringify([rows, options.name_mode, options.hide_names, options.hide_default_names, options.print_legend, !!options.show_legend, options.legend_diseases !== false, options.show_comments !== false, options.font_size, options.labels, !!options.show_onco]);
 	}
 
 	// Put the A4 settings in options, measured again only when the family has changed.

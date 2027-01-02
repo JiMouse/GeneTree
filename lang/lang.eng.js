@@ -745,6 +745,7 @@ var lang = {
     legend_index_case:"Index case (proband)",
     legend_carrier:"{carrier}: {gene}",
     legend_presymptomatic:"Positive test, no disease: {genes}",
+    legend_variant:"{gene} variant",
     // the two parts of the detailed form, buttons at the top of the editor: js/nodes.js
     ed_more:"Medical data", ed_tab_canrisk:"Cancer genetics",
     ed_tab_canrisk_hint:"Risk factors, genes, pathology, operations",
