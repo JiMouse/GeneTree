@@ -140,6 +140,7 @@ A push to `master` publishes the site on GitHub Pages (`.github/workflows/pages.
 | Size at birth (INTERGROWTH-21st) | `scripts/birth-reference.py`, with a clone of [gigs](https://github.com/ropensci/gigs) |
 | HPO signs "to check" | `scripts/train-hpo-suggest.py`, then `scripts/train-hpo-suggest-filter.mjs`. An expression added to `data/hpo-expressions.txt` is used at once, without training |
 | Figures of the guide | `node scripts/guide-figures.js`, when the interface changes |
+| Video of the guide | `node scripts/guide-video/film.js`, when what it shows changes. It films the tool itself, step by step as written in `scripts/guide-video/story.js`, captions included. What it needs is at the top of `film.js`. Each new video adds about 5 MB to the repository for good: once per release is enough |
 
 GitHub refuses files of 100 MB or more: this is why the dictation uses Whisper *base* and not a larger model.
 
