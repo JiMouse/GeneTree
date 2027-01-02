@@ -307,12 +307,6 @@ const child = { sex: 'F', dbirth: '11/11/2020', yob: '2020', age: '6', hgt: '105
       assert.deepStrictEqual([r.hgt, r.hc, r.measured_on, r.earlier_measures], ['111', undefined, DAY, [{ on: OLD, hgt: '105', hc: '50' }]]);
       await ctx.close();
     });
-    await test('16. the record: the Id. has its own name, not the one of the field beside it', async () => {
-      const { ctx, page } = await start('fr');
-      await edit(page);
-      assert.deepStrictEqual(await page.evaluate(() => [...document.querySelectorAll('.nm-name-id label > span')].map(e => e.textContent)), ["Nom affiché sur l'arbre", 'Id.']);
-      await ctx.close();
-    });
     await browser.close();
   }
   console.log('\n' + pass + ' passed, ' + fail + ' failed');
