@@ -35,6 +35,22 @@
         polyps:   { code: 'K63.5', fr: 'Polype du côlon', en: 'Polyp of colon',
                     hintFr: 'adénome : D12.6', hintEn: 'adenoma: D12.6' }
     };
+    // the HPO signs most often coded in general genetics: the code of the sign, when CIM-10 has one for it and no more is known. Their labels as
+    // in data/phenotype-catalog.json. No code for the others (global developmental delay, hypotonia): which one depends on the age and the cause
+    var SIGNS = {
+        'HP:0001250': { code: 'G40.9', fr: 'Épilepsie, sans précision', en: 'Epilepsy, unspecified', hintFr: 'crises non épileptiques : R56.8', hintEn: 'seizures that are not epileptic: R56.8', names: ['epilepsie', 'seizure', 'epilepsy'] },
+        'HP:0000252': { code: 'Q02', fr: 'Microcéphalie', en: 'Microcephaly', names: ['microcephalie', 'microcephaly'] },
+        'HP:0000256': { code: 'Q75.3', fr: 'Macrocéphalie', en: 'Macrocephaly', names: ['macrocephalie', 'macrocephaly'] },
+        'HP:0000717': { code: 'F84.0', fr: 'Autisme infantile', en: 'Childhood autism', hintFr: 'autisme atypique : F84.1', hintEn: 'atypical autism: F84.1', names: ['autisme', 'autism'] },
+        'HP:0000407': { code: 'H90.5', fr: 'Surdité neurosensorielle, sans précision', en: 'Sensorineural hearing loss, unspecified', hintFr: 'bilatérale : H90.3', hintEn: 'bilateral: H90.3', names: ['hypoacousie de perception', 'sensorineural hearing impairment'] },
+        'HP:0000175': { code: 'Q35.9', fr: 'Fente palatine, sans précision', en: 'Cleft palate, unspecified', names: ['fente palatine', 'cleft palate'] },
+        'HP:0000486': { code: 'H50.9', fr: 'Strabisme, sans précision', en: 'Strabismus, unspecified', names: ['strabisme', 'strabismus'] },
+        'HP:0002650': { code: 'M41.9', fr: 'Scoliose, sans précision', en: 'Scoliosis, unspecified', names: ['scoliose', 'scoliosis'] }
+    };
+    function signCode(name) {
+        var n = plain(name), id = Object.keys(SIGNS).filter(function (k) { return SIGNS[k].names.indexOf(n) >= 0; })[0];
+        return id ? SIGNS[id] : null;
+    }
     // the disease names of the table, in both languages: a family may have been entered in the other one
     var NAMES = {
         cancer_sein: 'breast', cancer_sein2: 'breast', cancer_ovaire: 'ovary', cancer_prostate: 'prostate', cancer_pancreas: 'pancreas',
@@ -59,6 +75,11 @@
             // more diseases than the columns: kept by the drawing ("cancer_rein_diagnosis_age": "56, 62")
             else if (/_diagnosis_age$/.test(k) && k !== 'approx_diagnosis_age' && v !== null && v !== undefined)
                 String(v).split(',').forEach(function (a) { out.push({ disease: k.replace(/_diagnosis_age$/, ''), age: a.trim() }); });
+        });
+        // the signs of the record that the drawing only counts ("+ 2 signes HPO")
+        ((row.phenotype && row.phenotype.hpo) || []).forEach(function (h) {
+            if (!h || h.status === 'excluded' || h.observed === false) return;
+            if (!out.some(function (d) { return [h.label, h.labelEn].some(function (l) { return l && plain(l) === plain(d.disease); }); })) out.push({ disease: h.label || h.labelEn, en: h.labelEn, age: '' });
         });
         out.forEach(function (d) { d.age = d.age === null || d.age === undefined || d.age === '?' ? '' : String(d.age); });
         return out;
@@ -127,7 +148,7 @@
         [index].concat(rows.filter(function (r) { return r !== index; })).forEach(function (r) {
             var person = { name: String(r.Name || '').trim() || 'Id. ' + r.IndivID, index: r === index, diseases: [] };
             diseasesOf(r).forEach(function (d) {
-                var c = codeOf(d.disease), shown = d.disease.replace(/_/g, ' ');
+                var c = codeOf(d.disease) || signCode(d.disease), shown = (!fr && d.en ? d.en : d.disease).replace(/_/g, ' ');
                 if (c) shown = shown.replace(/2$/, ' (2)');
                 if (!c) {
                     var o = rare ? rare(shown, r) : null;

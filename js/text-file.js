@@ -453,13 +453,17 @@
     if (files.length) target.say(said.join(' '), kind);
   }
 
+  // A PED file: family, person, father, mother, sex (0 to 2), status (0 to 2, -9), separated by tabs or spaces. Not a letter, and
+  // not read by the tool, which says so (js/main_front.js)
+  function isPed(text) { return /^\S{1,40}[\t ]+\S{1,40}[\t ]+\S{1,40}[\t ]+\S{1,40}[\t ]+[0-2][\t ]+(?:-9|[0-2])[\t ]*(?:\r?\n|$)/.test(String(text)); }
+
   // A letter, or a family file (GeneTree, FHIR, CanRisk, BOADICEA, GEDCOM)? A CanRisk file is a .txt too: its first line tells.
   async function isLetter(file) {
     var name = String(file.name || '').toLowerCase();
     if (/\.(pdf|docx|docm|doc)$/.test(name)) return true;
     if (!/\.(txt|text|md)$/.test(name)) return false;
     var start = decodeText(new Uint8Array(await file.slice(0, 400).arrayBuffer())).replace(/^\ufeff/, '').trim();
-    return !/^(##|BOADICEA|0 HEAD|[\[{])/.test(start);
+    return !/^(##|BOADICEA|0 HEAD|[\[{])/.test(start) && !isPed(start);
   }
 
   // A file dropped on the box is loaded (without this the browser opens it in place of the page)
@@ -474,7 +478,7 @@
     });
   }
 
-  var api = { unzip: unzip, read: read, load: load, bind: bind, isLetter: isLetter, joinLines: joinLines, linesOf: linesOf, decodeText: decodeText, tidy: tidy, MESSAGES: MESSAGES, ACCEPT: '.pdf,.docx,.docm,.doc,.txt' };
+  var api = { unzip: unzip, read: read, load: load, bind: bind, isLetter: isLetter, isPed: isPed, joinLines: joinLines, linesOf: linesOf, decodeText: decodeText, tidy: tidy, MESSAGES: MESSAGES, ACCEPT: '.pdf,.docx,.docm,.doc,.txt' };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;   // Node tests
   else root.GeneTreeTextFile = api;
 })(typeof window !== 'undefined' ? window : this);

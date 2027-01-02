@@ -388,12 +388,15 @@ $(document).ready(function(){
                 if (n !== null && typedTogether(group + row, prop === 'Age' ? 'age' : 'yob', n, beside)) {
                     rememberAgeTyped(group + row, prop === 'Age' ? 'age' : 'yob', n, beside);
                     table.setDataAtRowProp(row, 'YobAuto', null, 'sync');
+                    table.setDataAtRowProp(row, 'AgeAuto', null, 'sync');
                     return;
                 }
                 rememberAgeTyped(group + row, prop === 'Age' ? 'age' : 'yob', n);
                 table.setDataAtRowProp(row, 'YobAuto', prop === 'Age' && n !== null && !isNaN(n) ? String(Y - n) : null, 'sync');
                 if (prop === 'Age' && n !== null && !isNaN(n) && n >= 0 && n <= 120) table.setDataAtRowProp(row, 'Yob', Y - n, 'sync');
                 if (prop === 'Yob' && validYear(n)) table.setDataAtRowProp(row, 'Age', Y - n, 'sync');
+                // "1992" alone: 35 this year, or 34 before the birthday
+                table.setDataAtRowProp(row, 'AgeAuto', prop === 'Yob' && validYear(n) && ageFromYear(n) || null, 'sync');
             }
             // a name typed by the patient is kept; a default name follows the sex
             if (prop === 'Name') table.setDataAtRowProp(row, 'NameAuto', false, 'sync');
@@ -551,9 +554,9 @@ $(document).ready(function(){
             yearGiven(r, r.Disease2, r.Dx2);
         } else { delete r.Disease2; }
         if (r.Sex !== 'M' && r.Sex !== 'F') { r.Sex = 'U'; r.ongoing = false; }    // not known, not a pregnancy
-        if (r.AgeAbout === '1' && !isEmpty(r.Age)) r.age_approx = String(r.Age);
+        if (!isEmpty(r.Age) && (r.AgeAbout === '1' || (String(r.AgeAuto) === String(r.Age) && r.Deceased != '1'))) r.age_approx = String(r.Age);
         if (!isEmpty(r.YobAuto) && String(r.YobAuto) === String(r.Yob) && r.Deceased != '1') r.yob_from_age = String(r.Yob);
-        ['K1', 'K2', 'Dx1', 'Dx2', 'NameAuto', 'AgeP', 'Dx1P', 'Dx2P', 'AgeAbout', 'YobAuto'].forEach(function (k) { delete r[k]; });
+        ['K1', 'K2', 'Dx1', 'Dx2', 'NameAuto', 'AgeP', 'Dx1P', 'Dx2P', 'AgeAbout', 'YobAuto', 'AgeAuto'].forEach(function (k) { delete r[k]; });
         return r;
     }
 
@@ -894,6 +897,8 @@ $(document).ready(function(){
     $('#show_pedigree').on('click', function () {
         document.getElementById('live_pedigree').scrollIntoView({behavior: 'smooth', block: 'start'});
     });
+    // further down the page, its icon only: the whole button covered the end of a question, and "Suite : …"
+    $(window).on('scroll', function () { $('#show_pedigree').toggleClass('pedigree-icon', $(window).scrollTop() > 200); });
     // the button is not needed (and would hide the download buttons) once the pedigree is in view
     if ('IntersectionObserver' in window) {
         new IntersectionObserver(function (entries) {
@@ -936,11 +941,22 @@ $(document).ready(function(){
             });
         });
     }
+    // the colours of the drawing: those of the cancers under their new names, and a disease chosen keeps its own
+    function coloursInLanguage() {
+        var to = window.GT_LANG === 'eng' ? 1 : 0, all = $.extend(true, [], DEFAULT_DISEASES);
+        (opts.diseases || []).forEach(function (d) {
+            var pair = CANCER_PAIRS.concat(GENERAL_PAIRS).filter(function (p) { return p[1 - to] === d.type || p[to] === d.type; })[0], type = pair ? pair[to] : d.type;
+            if (type === 'polypes' || type === 'polyps' || all.some(function (x) { return x.type === type; })) return;
+            all.push({type: type, colour: d.colour});
+        });
+        opts.diseases = all;
+    }
     window.onLanguageChanged = function () {
         consultationTexts();        // the texts of the other language
         populateText();
         showNext();
         diseasesInLanguage();
+        coloursInLanguage();
         [hotCancer, hotLosses, hotParentLosses].concat(allRelatives()).forEach(function (t) { t.updateHeaders([]); });
         Object.keys(groups).forEach(function (g) {
             renumber(window[groups[g].table], g, 'language');

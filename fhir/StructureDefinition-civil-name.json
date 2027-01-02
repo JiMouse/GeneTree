@@ -1,0 +1,56 @@
+{
+ "resourceType": "StructureDefinition",
+ "id": "genetree-civil-name",
+ "url": "https://jimouse.github.io/GeneTree/fhir/civil-name",
+ "version": "1.0.0",
+ "name": "GeneTreeCivilName",
+ "title": "GeneTree: the name is the person's own",
+ "status": "active",
+ "date": "2027-01-02",
+ "publisher": "GeneTree",
+ "description": "The name written is the surname and the first name of the person, not a name given by the drawing (\"Index\").",
+ "fhirVersion": "4.0.1",
+ "kind": "complex-type",
+ "abstract": false,
+ "context": [
+  {
+   "type": "element",
+   "expression": "FamilyMemberHistory"
+  }
+ ],
+ "type": "Extension",
+ "baseDefinition": "http://hl7.org/fhir/StructureDefinition/Extension",
+ "derivation": "constraint",
+ "differential": {
+  "element": [
+   {
+    "id": "Extension",
+    "path": "Extension",
+    "short": "The name written is the surname and the first name of the person, not a name given by the drawing (\"Index\").",
+    "definition": "The name written is the surname and the first name of the person, not a name given by the drawing (\"Index\").",
+    "min": 0,
+    "max": "1"
+   },
+   {
+    "id": "Extension.extension",
+    "path": "Extension.extension",
+    "max": "0"
+   },
+   {
+    "id": "Extension.url",
+    "path": "Extension.url",
+    "fixedUri": "https://jimouse.github.io/GeneTree/fhir/civil-name"
+   },
+   {
+    "id": "Extension.value[x]",
+    "path": "Extension.value[x]",
+    "min": 1,
+    "type": [
+     {
+      "code": "boolean"
+     }
+    ]
+   }
+  ]
+ }
+}

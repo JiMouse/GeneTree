@@ -430,9 +430,9 @@ test('13c. same cancer twice, one age unknown: "56, ?"; CanRisk gets the first a
   expect(line.includes('\t44\t') && !/44, /.test(text), 'CanRisk index line: ' + line);
 });
 
-test('13d. same in English: "two mélanomes diagnosed at the ages of 56 and 62"', 'eng', async (page) => {
+test('13d. same in English: "two mélanomes diagnosed in 2016 and 2022, at the ages of 56 and 62"', 'eng', async (page) => {
   const s = await story(page, courrier);
-  expect(s.includes('two mélanomes diagnosed at the ages of 56 and 62'), s.split('\n')[0]);
+  expect(s.includes('two mélanomes diagnosed in 2016 and 2022, at the ages of 56 and 62'), s.split('\n')[0]);
 });
 
 // the GeneTree file (Enregistrer) is named after the index case, like the CanRisk file

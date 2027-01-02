@@ -97,7 +97,7 @@ function addUnique(arr, val, excludeVal = '') {
 
 // Slips of the French translation of HPO, put right in the labels shown: "Tâches café-au-lait" (a spot is "une tache"),
 // "prématuréé", two spaces; the usual word where the translation has another one ("Cataracte": its synonym)
-const FRENCH_LABELS = { '0000518': 'Cataracte' };
+const FRENCH_LABELS = { '0000518': 'Cataracte', '0002020': 'Reflux gastro-œsophagien' };
 // Labels of another sign, or none (2027-01-01, from the French names shared by two codes): "Incomitant strabismus" was
 // "Strabisme concomitant", "Macular edema" was "Oedème musculaire". The wrong name is not kept as a synonym
 const WRONG_FRENCH_LABELS = {

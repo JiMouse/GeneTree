@@ -37,6 +37,7 @@ var hot = new DataGrid(container, {
 			return rows[row] && (diagnosisAboveAge(rows[row][prop], rows[row].Age).length || isDiagnosisYear(rows[row][prop])) ? 'gt-dx-over-age' : '';
 		if (prop === 'Age') return rows[row] && isBadAge(rows[row].Age) ? 'gt-dx-over-age' : '';
 		if (prop === 'Yob') return rows[row] && isBadBirthCell(rows[row].Yob) ? 'gt-dx-over-age' : '';
+		if (prop === 'comment') return 'gt-comment';
 		if (prop !== 'Name') return '';
 		let index = rows.find(function (r) { return r && (r.proband === true || r.proband === 'true'); }) || rows[0];
 		let me = rows[row];
@@ -46,6 +47,7 @@ var hot = new DataGrid(container, {
 		return '';
 	},
 	cellTitle: function (row, prop, rows) {
+		if (prop === 'comment') return rows[row] && String(rows[row].comment || '').length > 40 ? String(rows[row].comment) : '';		// cut in the cell
 		if (/^Age\d+$/.test(prop) && rows[row] && diagnosisAboveAge(rows[row][prop], rows[row].Age).length)
 			return lang.ui_v_dx_age;
 		if (/^Age\d+$/.test(prop) && rows[row] && isDiagnosisYear(rows[row][prop])) return lang.ed_dx_needs_yob;

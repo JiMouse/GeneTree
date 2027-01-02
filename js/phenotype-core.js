@@ -433,6 +433,7 @@
     };
   }
 
+  var SEARCH_WORDS = { crise: '0001250', crises: '0001250' };
   function scoreEntry(item, qNorm, qTokens, isFr) {
     var primaryNorm = isFr ? (item.normFr || item.normEn) : (item.normEn || item.normFr);
     var secondaryNorm = isFr ? item.normEn : item.normFr;
@@ -440,6 +441,8 @@
     if (primaryNorm === qNorm) return { score: 1000, syn: '' };
     if (secondaryNorm && secondaryNorm === qNorm) return { score: 940, syn: isFr ? item.en : item.fr };
 
+    // "crises": the epilepsy first, before "Crises de colère" and "Crise oculogyre" (typed in the search only: in a letter, the word alone does not say it)
+    if (isFr && item.kind === 'hpo' && SEARCH_WORDS[qNorm] === item.code) return { score: 930, syn: qNorm };
     var aliases = item.kind === 'hpo' && _state.index.aliasMap.get(item.code);
     if (aliases && aliases.indexOf(qNorm) !== -1) return { score: 950, syn: qNorm };
 

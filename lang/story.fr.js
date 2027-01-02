@@ -15,7 +15,9 @@ function given(v) { return v !== undefined && v !== null && String(v) !== ''; }
 // "à 45 ans", "avant 1 an" (an age of 0)
 function atAge(age, about) { return typeof about === 'string' ? 'à ' + about : Number(age) === 0 ? 'avant 1 an' : (about ? 'vers ' : 'à ') + enAns(age); }
 // "Madame DUPONT"; a child has no title
-function titled(p) { return (storyMinor(p) ? '' : dico.civil[p.sex] + ' ') + p.civil_name; }
+// A first name alone ("Monique") has none either
+function titled(p) { return (storyMinor(p) || firstNameOnly(p) ? '' : dico.civil[p.sex] + ' ') + p.civil_name; }
+function firstNameOnly(p) { let parts = civilNameParts(p); return given(p.civil_name) && !parts.last; }
 
 // The diseases of a person. text_pos: words ending with "d'un " ("dans le cadre d'un ", "décédé d'un "), or {past, present}:
 // "a présenté un cancer du sein à 52 ans" for what is over (a cancer, an accident: storyPastDisease), "présente une
@@ -44,7 +46,7 @@ function getPatho(obj, i,text_neg, text_pos, keys) {
     let told = storyDiagnosisAges(ages), known = told.ages, unknown = n - known.length - told.years.length - told.words.length, when = [];
     if (known.length) {
       let years = known.length == n ? storyDiagnosisYears(obj[i], out, known) : null;
-      when.push((years ? " en " + joinEt(years) + ',' : '') + ' ' + (known.length > 1 ? 'à ' + joinEt(known) + " ans" : atAge(known[0], storyAboutDiagnosis(obj[i], known[0]))));
+      when.push((years ? " en " + joinEt(years) + ',' : '') + ' ' + (known.length > 1 ? 'à ' + joinEt(known) + " ans" : atAge(known[0], storyAboutDiagnosis(obj[i], known[0]) || (!!years && given(obj[i].worked_yob)))));
     }
     if (told.years.length) when.push(' en ' + joinEt(told.years));
     told.words.forEach(function (w) { when.push(/^(?:vers|environ|avant|après|entre)\s.*\d$/i.test(w) ? ' ' + w + ' ans' : ' (âge : ' + w + ')'); });
@@ -867,11 +869,11 @@ function getFratList(obj,i,text_frat_neg) {
   let notesOf = function (kind, his, hers, n) { return lossNotes(storyLossNotes(obj, kind, function (p) { return p !== obj[i] && (p.father == fath) === his && (p.mother == moth) === hers; }), n); };
   // no brother or sister of the same two parents: "Il est enfant unique.", unless a half-brother or a half-sister follows
   if(fratpm == '') frat = (fratp != '' || fratm != '') ? '' : text_frat_neg
-  frat += textOption(fcs1,'fausses-couches','fausse-couche',' Ses parents ont eu ',notesOf('miscarriage', true, true, fcs1) + '.');
+  frat += textOption(fcs1,'fausses-couches','fausse-couche',' Ses parents ont eu ',notesOf('miscarriage', true, true, fcs1) + '.').replace(/ont eu (\d+) fausse/, function (all, k) { return 'ont eu ' + (Number(k) === 1 ? 'une' : inWords(Number(k))) + ' fausse'; });
   frat += terminationText(img1, notesOf('termination', true, true, img1));
   frat += stillbirthText(mfiu1, notesOf('stillbirth', true, true, mfiu1));
 
-  frat += textOption(geu1,'GEU','GEU',' Ses parents ont eu ',notesOf('ectopic', true, true, geu1) + '.');
+  frat += textOption(geu1,'GEU','GEU',' Ses parents ont eu ',notesOf('ectopic', true, true, geu1) + '.').replace(/ont eu 1 GEU/, 'ont eu une GEU');
 
   if(fratp != ''){
     frat += ' ' + dico.pronom[sex] + " a ";

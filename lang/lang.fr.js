@@ -164,6 +164,9 @@ var lang = {
     gedcom_left:"Fichier GEDCOM enregistré.\n\nIl contient la structure de la famille, les noms, les naissances et les décès. Les données médicales n'y sont pas : maladies, signes, tests génétiques, commentaires, jumeaux. Gardez aussi le fichier GeneTree.",
     fhir_left:"Fichier FHIR enregistré.\n\nCe qui n'y est pas : {list}. Gardez aussi le fichier GeneTree.",
     fhir_left_tests:"les tests génétiques", fhir_left_signs:"les signes exclus et les maladies seulement suspectées",
+    pheno_saved:"Fichier Phenopacket enregistré.", pheno_left:"Ce qui n'y est pas : {list}. Gardez aussi le fichier GeneTree.",
+    pheno_left_carrier:"le statut de conducteur", pheno_left_twins:"les jumeaux", pheno_left_workup:"l'âge et le type des bilans normaux", pheno_left_pregnancy:"l'issue et le terme des grossesses", pheno_left_comments:"les commentaires",
+    pheno_adopted:"Personnes adoptées, écrites sans leurs parents adoptifs (le fichier attend les parents biologiques) : {names}.",
     ped_adopted:"Fichier PED enregistré.\n\nPersonnes adoptées, écrites sans leurs parents adoptifs (le PED attend les parents biologiques) : {names}.",
     ed_healthy:"Absence de maladie",
     ed_no_disease:"Pas de maladie connue",
@@ -389,7 +392,7 @@ var lang = {
 
     // addInfo
     addInfo: "Fiche détaillée",
-    id: "Identifiant",
+    id: "Nom affiché sur l'arbre",
     save:"Enregistrer",
     consultand_title:"Consultant(e)", consultand_add:"Ajouter", consultand_replace:"Remplacer", consultand_cancel:"Annuler",
     consultand_dialog:"La personne vue est déjà : {first}. Les documents et les exports sont à son nom.\n\nAjouter : {name} est vu(e) aussi, les documents restent au nom de {first}.\n\nRemplacer : la personne vue est maintenant {name}, les documents passent à son nom.",
@@ -691,6 +694,7 @@ var lang = {
     ed_sex_parent:"Cette personne a des enfants : son sexe doit être homme ou femme.",
     ed_death_year_bad:"L'année de décès ne concorde pas avec l'année de naissance.",
     // a file that cannot be loaded (js/main_front.js)
+    file_written_only:"{file} : GeneTree écrit les fichiers {format}, mais ne les ouvre pas. Chargez plutôt le fichier GeneTree (.json) de cette famille. La famille affichée n'a pas été modifiée.",
     file_unreadable:"Fichier illisible : {file}. La famille affichée n'a pas été modifiée.",
     // CanRisk: year of birth of deceased members (js/canrisk_file.js)
     // the examples of the bar (js/demo.js), the people left out of the CanRisk file
@@ -708,6 +712,7 @@ var lang = {
     canrisk_saved:"Fichier CanRisk enregistré.",
     canrisk_colon:" : ",
     canrisk_cancer_unread:"Attention : ces cancers ne sont pas dans le fichier. CanRisk ne lit que ceux de la liste ; choisissez-y le cancer et mettez les détails en commentaire :",
+    canrisk_index_newborn:"Le consultant a moins de 1 an : dans ce fichier, un âge de 0 veut dire « âge inconnu », et CanRisk ne calculera rien.",
     canrisk_index_missing:"L'âge ou l'année de naissance du consultant manque : CanRisk les demande avant tout calcul.",
     canrisk_left_out:"Personnes laissées de côté, car CanRisk n'accepte que des hommes et des femmes ayant un lien biologique avec le consultant :",
     print_blocked:"Le navigateur a bloqué la fenêtre d'impression. Autorisez les fenêtres pour ce site, puis recommencez.",
@@ -882,7 +887,7 @@ var lang = {
     gt_search_W:"En cours",
     gt_note_variant:"Variation trouvée, avec son gène, ou texte libre",
     gt_remark:"Remarque",
-    gt_hom:"homozygote",
+    gt_hom:"homozygote", gt_hom_short:"hom",
     gt_no_gene:"De quel gène s'agit-il ? Écrivez-le devant, par exemple : BRCA2 c.1234dup",
     gt_file_one:"Ranger ce résultat avec le gène {gene}",
     gt_filed:"Résultat rangé avec le gène {gene}, ci-dessus.",
@@ -950,6 +955,7 @@ var lang = {
         ui_cancer_type:"Renseigner la maladie, et l'âge ou l'année du début",
         ui_f_loc:"Problème de santé", ui_f_loc2:"Autre problème de santé", ui_f_dx:"Âge ou année du début", ui_note_dx:"début à %V",
         ui_man:"Masculin", ui_woman:"Féminin",
+        ui_comment_hint:"Un neveu, une nièce, un cousin, une cousine, ou un demi-frère ou une demi-sœur d'un de vos parents a un problème de santé important ? Écrivez-le ici : qui, quelle maladie, à quel âge.",
         ui_cancer_list:"Problème de santé", ui_other_example:"ex. : drépanocytose"
     },
     ui_general_words:[["un autre cancer", "un autre problème de santé important"], ["un cancer", "un problème de santé important"]],
@@ -1053,6 +1059,7 @@ var lang = {
     ui_dl_png: "Télécharger l'arbre généalogique (image)",
     ui_comment_title:"Commentaire",
     ui_comment_q:"Toute autre information utile pour votre médecin :",
+    ui_comment_hint:"Un neveu, une nièce, un cousin, une cousine, ou un demi-frère ou une demi-sœur d'un de vos parents a eu un cancer ? Écrivez-le ici : qui, quelle maladie, à quel âge.",
     ui_confirm_remove:"Les dernières fiches déjà remplies seront supprimées. Continuer ?",
     ui_another_cancer:"Avez-vous eu un autre cancer ?",
     ui_f_name:"Nom", ui_f_sex:"Sexe", ui_f_deceased:"Décédé(e)", ui_f_age:"Âge", ui_f_age_death:"Âge au décès",

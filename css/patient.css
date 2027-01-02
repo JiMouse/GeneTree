@@ -69,4 +69,8 @@
     border-radius: 22px; padding: 10px 16px; box-shadow: 0 2px 8px var(--shadow-button);
   }
   #show_pedigree.pedigree-in-view { display: none; }
+  /* its name stays for a screen reader */
+  #show_pedigree.pedigree-icon { padding: 10px 12px; }
+  #show_pedigree.pedigree-icon .lang { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); }
+  .pq-next { width: calc(100% - 56px) !important; }
 }

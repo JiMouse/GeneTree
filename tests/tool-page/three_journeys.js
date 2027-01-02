@@ -1,4 +1,4 @@
-// Three people use GeneTree from end to end (audits of 2027-01-01 and 2027-01-02): a secretary, a patient on a phone, a geneticist outside cancer.
+// Three people use GeneTree from end to end (audits of 2027-01-01 and 2027-01-02, and of the version 0.11.1): a secretary, a patient on a phone, a geneticist outside cancer.
 // Each test is a mistake found on the way, and stays corrected.
 //   node tests/tool-page/three_journeys.js http://localhost:8000/GeneTree/tool.html
 const assert = require('assert');
@@ -616,6 +616,189 @@ const CLOSE = [[1, 'Index', 'F', 2, 3, { proband: true, Age: '40', Yob: '1986' }
     assert.ok(/un fils \(8 mois\)/.test(text) && !/moins d'un an/.test(text), text);
     await clickPerson(page, 'Élise'); await menu(page, 'Conjoint sans enfant'); await page.waitForTimeout(500);
     assert.ok((await rows(page)).some(r => r.Name === "Conjoint(e) d'Élise"), JSON.stringify((await rows(page)).map(r => r.Name)));
+    await ctx.close();
+  });
+
+  // ---------- audit of the version 0.11.1 (2027-01-02) ----------
+  const HPO = (id, label, labelEn, more) => Object.assign({ id: 'HP:' + id, label, labelEn, status: 'present', pin: false }, more);
+  const SIX_SIGNS = { diseases: [], hpo: [HPO('0001250', 'Épilepsie', 'Seizure', { pin: true }), HPO('0001252', 'Hypotonie musculaire', 'Hypotonia', { pin: true }), HPO('0000252', 'Microcéphalie', 'Microcephaly', { pin: true }),
+    HPO('0001263', 'Retard de développement global', 'Global developmental delay'), HPO('0000407', 'Hypoacousie de perception', 'Sensorineural hearing impairment'), HPO('0000175', 'Fente palatine', 'Cleft palate', { status: 'excluded' })] };
+  const LEO = [[1, 'GARNIER Léo', 'M', 2, 3, { proband: true, civil_name: 'GARNIER Léo', last_name: 'GARNIER', first_name: 'Léo', dbirth: '15/03/2021', Yob: '2021', Age: '5', Disease1: 'Épilepsie', Disease2: 'Hypotonie musculaire', Disease3: 'Microcéphalie',
+    comment: 'Retard de développement global (HPO), Hypoacousie de perception (HPO)', phenotype: SIX_SIGNS }], [2, 'Père', 'M'], [3, 'Mère', 'F', 0, 0, { carrier: true, copy_number: 'het' }]];
+  const drawn = (page, id) => page.evaluate(n => [...document.querySelectorAll('#pedigree .diagram > g')].filter(g => g.__data__ && g.__data__.data && g.__data__.data.name === n).map(g => [...g.querySelectorAll('text')].map(t => t.textContent).join('|'))[0], String(id));
+  // typed in a cell of the table, as a user does: the ages and the years follow each other then
+  const type = async (page, row, title, value) => {
+    const col = await page.evaluate(t => [...document.querySelectorAll('#dataTable thead th')].map(e => e.innerText.trim()).indexOf(t), title);
+    const cell = page.locator('#dataTable tbody tr').nth(row).locator('th,td').nth(col);
+    await cell.scrollIntoViewIfNeeded(); await cell.click(); await page.keyboard.type(value); await page.keyboard.press('Enter'); await page.waitForTimeout(600);
+  };
+
+  await test('39. the report and the ICD-10 codes have all the signs of the record, not the three drawn; the excluded one is in neither', async () => {
+    const { ctx, page } = await openTool(browser, url);
+    await family(page, LEO);
+    assert.strictEqual(await page.evaluate(() => { gtReport.show(); return gtReport.value('pathologies').text; }), 'épilepsie, hypotonie musculaire, microcéphalie, retard de développement global, hypoacousie de perception');
+    const list = await page.evaluate(() => icd10List(hot.getSourceData(), 'fr'));
+    assert.deepStrictEqual(list.people[0].diseases.map(d => d.code), ['G40.9', 'Q02', 'H90.5']);
+    assert.deepStrictEqual(list.uncoded.map(d => d.disease), ['Hypotonie musculaire', 'Retard de développement global']);
+    await ctx.close();
+  });
+
+  await test('40. an age of 0 is drawn: "< 1 an", or in months from the date of birth', async () => {
+    const { ctx, page } = await openTool(browser, url);
+    await family(page, CLOSE.concat([[4, 'Frère', 'M', 2, 3], [5, 'Sœur', 'F', 2, 3]]));
+    await type(page, 3, 'Âge', '0'); await page.evaluate(() => hot.setDataAtRowProp(3, 'Deceased', '1')); await page.waitForTimeout(400);
+    await type(page, 4, 'Ddn', '01/08/2026');
+    assert.match(await drawn(page, 4), /< 1 an/); assert.match(await drawn(page, 5), /3 mois/);
+    await ctx.close();
+  });
+
+  await test('41. an age worked out from the year alone is about; one typed, or from a full date, is exact (table, record)', async () => {
+    const { ctx, page } = await openTool(browser, url);
+    await type(page, 0, 'Ddn', '1970');
+    assert.strictEqual((await rows(page))[0].age_approx, '56');
+    assert.match(await drawn(page, 1), /~56 ans/); assert.match(await story(page), /née en 1970 \(environ 56 ans\)/);
+    await type(page, 0, 'Ddn', '12/03/1970');
+    assert.ok(!(await rows(page))[0].age_approx); assert.match(await story(page), /née le 12\/03\/1970 \(56 ans\)/);
+    await type(page, 1, 'Âge', '80'); assert.ok(!(await rows(page))[1].age_approx);
+    await clickPerson(page, 'Mère');
+    await page.fill('#id_yob', '1950'); assert.ok(await page.isChecked('#id_age_about'));
+    await page.press('#id_yob', 'Tab'); await page.waitForTimeout(500);
+    assert.strictEqual((await rows(page)).find(r => r.IndivID === '3').age_approx, '76');
+    await page.fill('#id_age', '75'); assert.ok(!await page.isChecked('#id_age_about'), 'still "environ"');
+    await ctx.close();
+  });
+
+  await test('42. the year of a diagnosis is told: of someone whose age only is known, and in English', async () => {
+    for (const [lang, breast, mother] of [['fr', /diagnostiqué en 2016, à 46 ans/, /cancer de l'ovaire en 2012, vers 56 ans/], ['eng', /diagnosed in 2016, at the age of 46/, /diagnosed in 2012, at about 56/]]) {
+      const [AGE, BORN] = lang === 'fr' ? ['Âge', 'Ddn'] : ['Age', 'Yob'];
+      const { ctx, page } = await openTool(browser, url, lang);
+      const [sein, ovaire] = await page.evaluate(() => [onco_full()[0], onco_full()[2]]);
+      await type(page, 0, BORN, '1970'); await page.evaluate(d => hot.setDataAtRowProp(0, 'Disease1', d), sein); await type(page, 0, AGE + '1', '2016');
+      await type(page, 2, AGE, '70'); await page.evaluate(d => hot.setDataAtRowProp(2, 'Disease1', d), ovaire); await type(page, 2, AGE + '1', '2012');
+      const text = await story(page); assert.match(text, breast); assert.match(text, mother);
+      await ctx.close();
+    }
+  });
+
+  await test('43. homozygous: in the clinical history and on the drawing, as in the Phenopacket', async () => {
+    const { ctx, page } = await openTool(browser, url);
+    await family(page, CLOSE);
+    await clickPerson(page, 'Index'); await page.fill('#id_gene_new', 'PEX1 c.2528G>A homozygote classe 5'); await page.press('#id_gene_new', 'Enter'); await page.waitForTimeout(600);
+    assert.match(await story(page), /PEX1\+ \(c\.2528G>A, homozygote, classe 5\)/); assert.match(await drawn(page, 1), /PEX1\+ hom/);
+    await ctx.close();
+  });
+
+  await test('44. the files written and not read are said as such, and not taken for a letter; the PED is a .ped', async () => {
+    const { ctx, page, alerts } = await openTool(browser, url);
+    await family(page, LEO);
+    assert.match(await downloadName(page, 'savePed'), /\.ped$/);
+    const ped = await exported(page, 'savePed'), pheno = await exported(page, 'exportPhenopacket'); alerts.length = 0;
+    for (const [name, text, word] of [['a.ped', ped, 'PED'], ['a.txt', ped, 'PED'], ['a.json', pheno, 'Phenopacket']]) {
+      await open(page, name, text);
+      assert.match(alerts.pop() || '', new RegExp('GeneTree écrit les fichiers ' + word), name);
+    }
+    assert.strictEqual(await page.inputValue('#freeText'), ''); assert.strictEqual((await rows(page)).length, 3);
+    await ctx.close();
+  });
+
+  await test('45. GEDCOM: the surname between slashes; read again, a child is a child, an "ABT" year is about', async () => {
+    const { ctx, page } = await openTool(browser, url);
+    await family(page, [LEO[0], LEO[1], [3, 'Mère', 'F', 0, 0, { Age: '36', Yob: '1990', yob_from_age: '1990' }]]);
+    const text = await exported(page, 'exportGEDCOM');
+    assert.match(text, /1 NAME \/GARNIER\/ Léo\r/); assert.match(text, /2 DATE ABT 1990/);
+    await open(page, 'family.ged', text);
+    const said = await story(page); assert.match(said, /^L'enfant GARNIER Léo est né le 15\/03\/2021 \(5 ans\)/); assert.match(said, /Sa mère est âgée d'environ 36 ans/);
+    await ctx.close();
+  });
+
+  await test('46. BOADICEA: the monozygotic twins are read again; no letter lost in the names', async () => {
+    const { ctx, page } = await openTool(browser, url);
+    await family(page, CLOSE.concat([[4, 'Sœur', 'F', 2, 3, { Option: 'JumMZ', mztwin: '1', Age: '30', Yob: '1996' }], [5, 'Sœur2', 'F', 2, 3, { Option: 'JumMZ', mztwin: '1', Age: '30', Yob: '1996' }]]));
+    const text = await page.evaluate(() => { let out; const made = URL.createObjectURL; return new Promise(done => { document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[download]'); if (a) { e.preventDefault(); done(decodeURIComponent(a.href.replace(/^data:[^,]*,/, ''))); } }, true); ExportBOADICEv4(JSON.stringify(gtHistory.current(opts))); }); }).catch(() => '');
+    assert.match(text, /\tSoeur\t/); assert.match(text, /\tPere\t/);
+    await open(page, 'b.txt', text);
+    assert.match(await story(page), /deux sœurs jumelles monozygotes/);
+    await ctx.close();
+  });
+
+  await test('47. FHIR: the name of the patient and the copy number come back; a name kept out of the drawing is not in the file', async () => {
+    const { ctx, page } = await openTool(browser, url);
+    await family(page, [LEO[0], [2, 'Père', 'M', 0, 0, { civil_name: 'SECRET Marc', last_name: 'SECRET', first_name: 'Marc' }], LEO[2]]);
+    const text = await exported(page, 'exportFHIR'); assert.ok(!/SECRET/.test(text));
+    await open(page, 'a.json', text);
+    const said = await story(page); assert.match(said, /^L'enfant GARNIER Léo est né/); assert.match(said, /conductrice, à l'état hétérozygote/);
+    await ctx.close();
+  });
+
+  await test('48. Phenopacket: what is not in it, and the adopted child written without parents, said once', async () => {
+    const { ctx, page, alerts } = await openTool(browser, url);
+    await family(page, LEO.concat([[4, 'Lou', 'F', 2, 3, { Option: 'Adopté' }]]));
+    await exported(page, 'exportPhenopacket'); await page.waitForTimeout(300);
+    assert.match(alerts.join(), /le statut de conducteur/); assert.match(alerts.join(), /sans leurs parents adoptifs.*: Lou\./);
+    alerts.length = 0; await exported(page, 'exportPhenopacket'); await page.waitForTimeout(300); assert.deepStrictEqual(alerts, []);
+    await ctx.close();
+  });
+
+  await test('49. the names GeneTree gives are known in both languages: a French family on the English page has none on its drawing', async () => {
+    const fr = await openTool(browser, url), texts = () => { const out = DEFAULT_NAME_KEYS.map(k => lang[k]); [myData, myDataExtended1, myDataExtended2].forEach(t => t.forEach(r => out.push(r.Name))); return out.filter(n => n && !DEFAULT_NAMES.includes(n)); };
+    assert.deepStrictEqual(await fr.page.evaluate(texts), []); await fr.ctx.close();
+    const { ctx, page } = await openTool(browser, url, 'eng');
+    assert.deepStrictEqual(await page.evaluate(texts), []);
+    assert.deepStrictEqual(await page.evaluate(() => ['Grand-Mère pat', 'Conjoint(e) de Paul', "Conjoint(e) d'Élise", 'Oncle paternel 2', 'Partner of Paul', 'Paul', 'Conjointeau', 'DUPONT Marie'].map(n => isDefaultName(n))), [true, true, true, true, true, false, false, false]);
+    await ctx.close();
+  });
+
+  await test('50. children of two unions, in English too; one miscarriage in words; no title before a first name alone', async () => {
+    const people = [[1, 'Index', 'F', 2, 3, { proband: true, Age: '40', Yob: '1986' }], [2, 'Père', 'M'], [3, 'Mère', 'F', 0, 0, { civil_name: 'Monique', Age: '70' }], [4, 'A', 'M'], [5, 'B', 'M'], [6, 'Léa', 'F', 4, 1, { Age: '12' }], [7, 'Tom', 'M', 5, 1, { Age: '8' }]];
+    const a = await openTool(browser, url, 'eng'); await family(a.page, people);
+    assert.match(await story(a.page), /She has two children from two unions: a daughter \(12 years old\); a son \(8 years old\)/); assert.match(await story(a.page), /Her mother, Monique, is 70/); await a.ctx.close();
+    const b = await openTool(browser, url); await family(b.page, people.concat([[8, 'FCS', 'U', 2, 3, { Option: 'FCS' }]]));
+    const text = await story(b.page); assert.match(text, /Ses parents ont eu une fausse-couche\./); assert.match(text, /Sa mère, Monique, est âgée/); await b.ctx.close();
+  });
+
+  await test('51. CanRisk, a consultand under one year: an age of 0 means "unknown" there, and the message says it', async () => {
+    const { ctx, page, alerts } = await openTool(browser, url);
+    await family(page, [[1, 'Index', 'F', 2, 3, { proband: true, Age: 0, Yob: '2026', dbirth: '10/10/2026' }], CLOSE[1], CLOSE[2]]);
+    await exported(page, 'save_canrisk'); await page.waitForTimeout(300);
+    assert.match(alerts.join(), /moins de 1 an/); assert.ok(!/manque/.test(alerts.join()), alerts.join());
+    await ctx.close();
+  });
+
+  await test('52. the drawing: centred again once the record is closed; the words of the patient left out, also in print; a comment read from its start in the table', async () => {
+    const { ctx, page } = await openTool(browser, url);
+    const note = "Je suis séparée du père de Léa.\nMa demi-sœur vit à l'étranger.";
+    await open(page, 'p.json', [{ name: '1', display_name: 'ROY Anne', civil_name: 'ROY Anne', sex: 'F', proband: true, father: '2', mother: '3', age: 40, yob: 1986, patient_note: note, comment: 'diagnostic à environ 38 ans, ' + note, cancer_sein_diagnosis_age: '38' },
+      { name: '2', display_name: 'Père', sex: 'M', top_level: true }, { name: '3', display_name: 'Mère', sex: 'F', top_level: true }]);
+    assert.match(await drawn(page, 1), /38 ans/); assert.ok(!/séparée|étranger/.test(await page.evaluate(() => document.querySelector('#pedigree').textContent)));
+    assert.match(await page.innerText('#storyToAsk'), /séparée/);
+    assert.ok(!/séparée/.test(await page.evaluate(() => { gtExport.printRender(opts); return JSON.stringify(ptree.legends) + $('#print_render').text(); })));
+    const cell = page.locator('#dataTable td.gt-comment').first();
+    assert.deepStrictEqual(await cell.evaluate(e => [getComputedStyle(e).textAlign, e.scrollWidth > e.offsetWidth, /séparée/.test(e.title)]), ['left', true, true]);
+    await page.evaluate(() => { const g = gtZoom; g.fit(opts, 0, 1); g.userMoved = false; });
+    const off = () => page.evaluate(() => { const g = document.querySelector('#pedigree .diagram').getBoundingClientRect(), s = document.querySelector('#pedigree svg').getBoundingClientRect(); return Math.abs(g.x + g.width / 2 - s.x - s.width / 2); });
+    await clickPerson(page, 'ROY Anne'); await menu(page, 'Frère'); await page.waitForTimeout(600);
+    await page.evaluate(() => { NodeMenu.close(); gtNodes.closeEditor ? gtNodes.closeEditor() : $('.nm-close').last().click(); }); await page.waitForTimeout(700);
+    if (!await page.isVisible('#person_details')) assert.ok(await off() < 6, 'off centre: ' + await off());
+    await ctx.close();
+  });
+
+  await test('53. the mode HPO: the same outline for everyone; two signs never have two greens', async () => {
+    const { ctx, page } = await openTool(browser, url);
+    await family(page, [LEO[0], LEO[1], LEO[2]]); await hpoMode(page); await page.waitForTimeout(600);
+    const widths = () => page.evaluate(() => [...new Set([...document.querySelectorAll('#pedigree .diagram > g')].filter(g => g.__data__ && g.__data__.data && !g.__data__.data.hidden).map(g => g.querySelector('path').style.strokeWidth))]);
+    assert.strictEqual((await widths()).length, 1, JSON.stringify(await widths()));
+    const gaps = await page.evaluate(() => { const c = opts.diseases.filter(d => /pilepsie|ypotonie|crocéphalie/.test(d.type)).map(d => d.colour); return c.flatMap((a, i) => c.slice(i + 1).map(b => colourGap(a, b))); });
+    assert.ok(gaps.length === 3 && gaps.every(g => g >= 33), JSON.stringify(gaps));
+    await ctx.close();
+  });
+
+  await test('54. "crises" finds the epilepsy first; the gastroesophageal reflux has its name', async () => {
+    const { ctx, page } = await openTool(browser, url);
+    await hpoMode(page); await page.click('#pheno_edit_btn'); await page.waitForSelector('#gtpSearchInput');
+    for (const [typed, id] of [['crises', 'HP:0001250'], ['crise', 'HP:0001250'], ['RGO', 'HP:0002020Reflux gastro-œsophagien']]) {
+      await page.fill('#gtpSearchInput', typed);
+      await page.waitForFunction(x => { const e = document.querySelector('#gtpCatalogList > *'); return e && e.textContent.replace(/\s/g, '').startsWith(x.replace(/\s/g, '')); }, id, { timeout: 15000 });
+    }
     await ctx.close();
   });
 

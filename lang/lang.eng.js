@@ -163,6 +163,9 @@ var lang = {
     gedcom_left:"GEDCOM file saved.\n\nIt holds the structure of the family, the names, the births and the deaths. The medical data are not in it: diseases, signs, genetic tests, comments, twins. Keep the GeneTree file too.",
     fhir_left:"FHIR file saved.\n\nWhat is not in it: {list}. Keep the GeneTree file too.",
     fhir_left_tests:"the genetic tests", fhir_left_signs:"the excluded signs and the diseases that are only suspected",
+    pheno_saved:"Phenopacket file saved.", pheno_left:"What is not in it: {list}. Keep the GeneTree file too.",
+    pheno_left_carrier:"who is a carrier", pheno_left_twins:"the twins", pheno_left_workup:"the age and the kind of the normal work-ups", pheno_left_pregnancy:"the outcome and the term of the pregnancies", pheno_left_comments:"the comments",
+    pheno_adopted:"Adopted people, written without their adoptive parents (the file expects the biological ones): {names}.",
     ped_adopted:"PED file saved.\n\nAdopted people, written without their adoptive parents (a PED file expects the biological ones): {names}.",
     ed_healthy:"No disease",
     ed_no_disease:"No known disease",
@@ -387,7 +390,7 @@ var lang = {
 
     // addInfo
     addInfo: "Detailed form",
-    id: "Identifier",
+    id: "Name shown on the tree",
     save:"Save",
     consultand_title:"Consultand", consultand_add:"Add", consultand_replace:"Replace", consultand_cancel:"Cancel",
     consultand_dialog:"The person seen is already: {first}. The letters and exports are in his or her name.\n\nAdd: {name} is seen too, the letters stay in the name of {first}.\n\nReplace: the person seen is now {name}, the letters take his or her name.",
@@ -687,6 +690,7 @@ var lang = {
     ed_sex_parent:"This person has children: the sex must be male or female.",
     ed_death_year_bad:"The year of death does not agree with the year of birth.",
     // a file that cannot be loaded (js/main_front.js)
+    file_written_only:"{file}: GeneTree writes {format} files, but does not open them. Open the GeneTree file (.json) of this family instead. The family shown has not been changed.",
     file_unreadable:"The file {file} could not be read. The family shown has not been changed.",
     // CanRisk: year of birth of deceased members (js/canrisk_file.js)
     // the examples of the bar (js/demo.js), the people left out of the CanRisk file
@@ -704,6 +708,7 @@ var lang = {
     canrisk_saved:"CanRisk file saved.",
     canrisk_colon:": ",
     canrisk_cancer_unread:"Warning: these cancers are not in the file. CanRisk only reads those of the list; choose the cancer there and put the details in the comment:",
+    canrisk_index_newborn:"The consultand is under 1 year old: in this file, an age of 0 means \"age unknown\", and CanRisk will compute nothing.",
     canrisk_index_missing:"The age or the year of birth of the consultand is missing: CanRisk needs both before it computes anything.",
     canrisk_left_out:"These people were left out, because CanRisk only takes men and women biologically related to the consultand:",
     print_blocked:"The browser blocked the print window. Allow pop-up windows for this site, then try again.",
@@ -877,7 +882,7 @@ var lang = {
     gt_search_W:"Pending",
     gt_note_variant:"Variant found, with its gene, or free text",
     gt_remark:"Remark",
-    gt_hom:"homozygous",
+    gt_hom:"homozygous", gt_hom_short:"hom",
     gt_no_gene:"Which gene is it? Write it first, for example: BRCA2 c.1234dup",
     gt_file_one:"Put this result with the gene {gene}",
     gt_filed:"Result put with the gene {gene}, above.",
@@ -945,6 +950,7 @@ var lang = {
         ui_cancer_type:"Fill in the disease, and the age or the year it began",
         ui_f_loc:"Health problem", ui_f_loc2:"Other health problem", ui_f_dx:"Age or year it began", ui_note_dx:"began at %V",
         ui_man:"Male", ui_woman:"Female",
+        ui_comment_hint:"Does a nephew, a niece, a cousin, or a half-brother or half-sister of one of your parents have a serious health problem? Write it here: who, which disease, at what age.",
         ui_cancer_list:"Health problem", ui_other_example:"e.g. sickle cell disease"
     },
     ui_general_words:[["had another cancer", "had another serious health problem"], ["had cancer", "had a serious health problem"]],
@@ -1048,6 +1054,7 @@ var lang = {
     ui_dl_png: "Download the pedigree (image)",
     ui_comment_title:"Comment",
     ui_comment_q:"Any other information useful to your doctor:",
+    ui_comment_hint:"Has a nephew, a niece, a cousin, or a half-brother or half-sister of one of your parents had cancer? Write it here: who, which disease, at what age.",
     ui_confirm_remove:"The last cards, already filled in, will be removed. Continue?",
     ui_another_cancer:"Have you had another cancer?",
     ui_f_name:"Name", ui_f_sex:"Sex", ui_f_deceased:"Deceased", ui_f_age:"Age", ui_f_age_death:"Age at death",

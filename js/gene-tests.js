@@ -436,7 +436,7 @@
 		list(p).forEach(function (x) {
 			var n = x.gene, r = repeatsText(x.t);
 			var also = entriesOf(x.t).slice(1).map(result);			// the other variants of the gene: what they add
-			if (x.result === 'P') pos.push(n + '+' + r);
+			if (x.result === 'P') pos.push(n + '+' + r + (x.t.hom ? ' ' + (L().gt_hom_short || 'hom') : ''));
 			else if (x.result === 'V') vus.push(n + ' VUS' + r);
 			else if (x.result === 'N') neg.push(n + '\u2212' + r);
 			if (x.result === 'P' && also.indexOf('V') >= 0) vus.push(n + ' VUS');
@@ -492,7 +492,7 @@
 	}
 	function oneInStory(t) {
 		var c = classOf(t);
-		return [plainVariant(t.variant), c && c !== 3 ? (L().gt_class || 'classe {n}').replace('{n}', c) : '', t.repeats ? (L().gt_repeats || '{n} répétitions').replace('{n}', t.repeats) : ''].filter(Boolean).join(', ');
+		return [plainVariant(t.variant), t.hom ? L().gt_hom || 'homozygote' : '', c && c !== 3 ? (L().gt_class || 'classe {n}').replace('{n}', c) : '', t.repeats ? (L().gt_repeats || '{n} répétitions').replace('{n}', t.repeats) : ''].filter(Boolean).join(', ');
 	}
 
 	// ---------- who carries what ----------

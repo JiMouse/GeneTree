@@ -224,7 +224,9 @@ $(document).ready(function(){
 	// format: "CanRisk", or "BOADICEA" (ExportBOADICEv4, js/main.js), which has the same rules
 	tellAfterSaving = function(dataset, format) {
 		let members = canriskMembers(dataset), index = members.people.find(function(p) { return p.proband; }), notes = [];
-		if(index && (wholeNumber(index.age) === '0' || yearOnly(index.yob) === '0')) notes.push(lang.canrisk_index_missing);
+		let newborn = index && yearOnly(index.yob) !== '0' && String(index.age === undefined || index.age === null ? '' : index.age).trim() === '0';	// an age of 0 is one not known, in this file
+		if(newborn) notes.push(lang.canrisk_index_newborn);
+		else if(index && (wholeNumber(index.age) === '0' || yearOnly(index.yob) === '0')) notes.push(lang.canrisk_index_missing);
 		if(index && index.adopted_in) notes.push(lang.canrisk_index_adopted);
 		if(members.left.length) notes.push(lang.canrisk_left_out + '\n   - ' + members.left.map(function(p) { return p.display_name || p.name; }).join('\n   - '));
 		let triplets = canriskTwinsLeft(members.people);

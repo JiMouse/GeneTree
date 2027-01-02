@@ -102,11 +102,14 @@ document.addEventListener("DOMContentLoaded", function() {
                         if (!setter && !this.getDataAtRowProp(row, 'dbirth') && typedTogether(typedId, col == 'Age' ? 'age' : 'yob', newValue, otherValue)) {
                             rememberAgeTyped(typedId, col == 'Age' ? 'age' : 'yob', newValue, otherValue);
                             this.setDataAtRowProp(row, 'yob_from_age', undefined, 'GeneTree.age');
+                            if (col == 'Age') this.setDataAtRowProp(row, 'age_approx', undefined, 'GeneTree.age');
                             return;
                         }
                         if (!setter) {
                             rememberAgeTyped(typedId, col == 'Age' ? 'age' : 'yob', newValue);
                             this.setDataAtRowProp(row, 'yob_from_age', col == 'Age' && !this.getDataAtRowProp(row, 'dbirth') ? String(new Date().getFullYear() - newValue) : undefined, 'GeneTree.age');
+                            // "1970" alone: 57 this year, or 56 before the birthday. An age typed, or a full date, is exact
+                            this.setDataAtRowProp(row, 'age_approx', col == 'Yob' && !this.getDataAtRowProp(row, 'dbirth') ? ageFromYear(newValue) : undefined, 'GeneTree.age');
                         }
                         // full date of birth known: its age today changes nothing; another age replaces the
                         // date by a year (dbirth emptied with it: js/main.js, birthCellChanges)
@@ -136,6 +139,7 @@ document.addEventListener("DOMContentLoaded", function() {
                         let me = this.getSourceData()[row], change = deathChanges(dead == 1, {age: me.Age, yob: me.Yob, dbirth: me.dbirth}, ageTyped[me.IndivID]);
                         if ('age' in change) this.setDataAtRowProp(row, 'Age', change.age, 'GeneTree.death');
                         if ('yob' in change) this.setDataAtRowProp(row, 'Yob', change.yob, 'GeneTree.death');
+                        if (change.age && !me.dbirth) this.setDataAtRowProp(row, 'age_approx', change.age, 'GeneTree.death');
                     }
                     if (col == "Age1" || col == "Age2" || col == "Age3" || ((col == 'Age') && (dead == 1))) {
                         // calculate age from year for disease or if dead

@@ -261,4 +261,24 @@ test('a general consultation, often for a child: "Masculin", "Féminin"; a year 
   expect(String(sister.cancer_sein_diagnosis_year) === '2020' && brother.cancer_colon_diagnosis_year === undefined, JSON.stringify([sister, brother]));
 });
 
+test('the language changed: the cancers keep their colours, and a disease chosen has one', 'fr', async (page) => {
+  const fill = () => page.evaluate(() => [...document.querySelectorAll('#pedigree_legend rect')].map(r => r.style.fill).join('|'));
+  await fillIndexFields(page, { index: { name: 'Anne', sex: 'F', dbirth: '10/11/1980' } });
+  await addRelatives(page, 'siblings', [{ sex: 'F', yob: '1975', d1: 'cancer_sein', a1: '45' }]); await page.waitForTimeout(600);
+  const before = await fill(); expect(before !== '', 'no legend');
+  await page.evaluate(() => document.getElementById('LangSetterEng').click()); await page.waitForTimeout(1500);
+  expect(await fill() === before, before + ' -> ' + await fill());
+});
+
+test('a year of birth alone: the age is about; the words for the doctor are in the file, not on the drawing; where to write of a cousin', 'fr', async (page) => {
+  await fillIndexFields(page, { index: { name: 'Anne', sex: 'F', dbirth: '10/11/1980', comment: 'Ma cousine vit loin' } });
+  expect(/neveu.*cousin.*cancer/.test(await page.innerText('#ui_comment_hint')), await page.innerText('#ui_comment_hint'));
+  await addRelatives(page, 'siblings', [{ sex: 'M', yob: '1992' }, { sex: 'F', age: '30' }]); await page.waitForTimeout(600);
+  const drawing = await page.evaluate(() => document.getElementById('pedigrees').textContent);
+  expect(/~34 ans/.test(drawing) && !/cousine/.test(drawing), drawing);
+  const [d] = await Promise.all([page.waitForEvent('download'), page.click('#exportPatientFile')]);
+  const people = JSON.parse(require('fs').readFileSync(await d.path(), 'utf8'));
+  expect(people[0].patient_note === 'Ma cousine vit loin' && people.filter(p => p.age_approx).length === 1, JSON.stringify(people.map(p => [p.display_name, p.age, p.age_approx])));
+});
+
 runTests(tests, url);
