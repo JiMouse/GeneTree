@@ -30,7 +30,8 @@
 		chk_age_yob: "{name} : {age} ans, mais né(e) en {by}. L'âge est à mettre à jour ?",
 		chk_age_dbirth: "{name} : {age} ans, mais {now} ans aujourd'hui d'après sa date de naissance. L'âge est à mettre à jour ?",
 		chk_death_future: "{name} : décès à {age} ans et naissance en {by}, soit un décès en {dy}, dans le futur.",
-		chk_dx_age: "{name} : {disease} à {dx} ans, au-delà de son âge ({age} ans)."
+		chk_dx_age: "{name} : {disease} à {dx} ans, au-delà de son âge ({age} ans).",
+		chk_dx_year: "{name} : {disease} à {dx} ans, mais diagnostic en {y} et naissance en {by}. L'âge au diagnostic est à revoir ?"
 	};
 
 	function str(v) { return v === undefined || v === null ? '' : String(v); }
@@ -126,6 +127,18 @@
 				if (dead ? gap < 0 : gap < 0 || gap > 1) out.push({level: 'warn', kind: dead ? 'death_future' : 'age_yob', people: [str(p.name)],
 					text: fill(T(dead ? 'chk_death_future' : 'chk_age_yob'), {name: label(p), age: age, by: born[1], dy: +born[1] + age})});
 			}
+			// an age at diagnosis and its year that do not agree with the year of birth (which may be a year off, when worked out from the age)
+			if (born && !pregnancy(p)) Object.keys(p).forEach(function (k) {
+				var m = /^(.*)_diagnosis_year$/.exec(k);
+				if (!m) return;
+				var years = str(p[k]).split(','), ages = str(p[m[1] + '_diagnosis_age']).split(','), worked = !dead && str(p.yob_from_age) === str(p.yob);
+				if (years.length === ages.length) years.forEach(function (y, i) {
+					var dx = num(ages[i]), apart = num(y) - born[1] - dx;
+					if (dx === null || dx >= 1850 || num(y) === null || apart === 0 || apart === 1 || (worked && apart === -1)) return;
+					out.push({level: 'warn', kind: 'dx_year', people: [str(p.name)],
+						text: fill(T('chk_dx_year'), {name: label(p), disease: (env.diseaseName && env.diseaseName(m[1])) || m[1].replace(/_/g, ' '), dx: dx, y: num(y), by: born[1]})});
+				});
+			});
 			if (age === null && !dead) {
 				var by = birthYear(p, year);
 				if (by !== null) age = year - by;

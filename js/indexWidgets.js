@@ -370,7 +370,7 @@ $(document).ready(function(){
 
 			//date of birth, with the year of birth and the age (not the age at death)
 			if(!born) delete me['dbirth'];
-			else if(born.date !== before.dbirth) $.extend(me, birthCellChanges(born.date, me));
+			else if(born.date !== before.dbirth) { $.extend(me, birthCellChanges(born.date, me)); $.extend(me, diagnosisAgesAgain(me)); }
 
 			//sex ("U": none of the two buttons)
 			let checked = sexRadios().filter(':checked').val();

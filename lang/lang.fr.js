@@ -57,6 +57,7 @@ var lang = {
     chk_age_dbirth:"{name} : {age} ans, mais {now} ans aujourd'hui d'après sa date de naissance. L'âge est à mettre à jour ?",
     chk_death_future:"{name} : décès à {age} ans et naissance en {by}, soit un décès en {dy}, dans le futur.",
     chk_dx_age:"{name} : {disease} à {dx} ans, au-delà de son âge ({age} ans).",
+    chk_dx_year:"{name} : {disease} à {dx} ans, mais diagnostic en {y} et naissance en {by}. L'âge au diagnostic est à revoir ?",
     viewDrawingTitle:"Dessin",
     viewGenNumbers:"Numéros de génération (I, II, III)",
     viewBirthOrder:"Trier la fratrie par ordre de naissance",

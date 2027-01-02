@@ -183,7 +183,8 @@ document.addEventListener("DOMContentLoaded", function() {
             }
         }
     );
-    // a year of diagnosis that waited for the year of birth ("2001"): its age, once the year of birth is there
+    // a year of diagnosis that waited for the year of birth ("2001"): its age, once the year of birth is there; and its age again when the
+    // year of birth is another one (diagnosisAgesAgain, js/main.js)
     hot.addHook('afterChange', function (changes, source) {
         if (!changes || /^UndoRedo/.test(source)) return;
         let batch = [], rows = this.getSourceData();
@@ -197,6 +198,9 @@ document.addEventListener("DOMContentLoaded", function() {
                 batch.push([c[0], k, read.value]);
                 if (ill && year) batch.push([c[0], ill + '_diagnosis_year', year]);
             });
+            if (String(c[2]) === String(c[3])) return;
+            let again = diagnosisAgesAgain(rows[c[0]]);
+            Object.keys(again).forEach(function (k) { batch.push([c[0], k, again[k]]); });
         });
         if (batch.length) hot.setDataAtRowProp(batch, 'GeneTree.defaults');
     });

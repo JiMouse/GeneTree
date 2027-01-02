@@ -802,6 +802,49 @@ const CLOSE = [[1, 'Index', 'F', 2, 3, { proband: true, Age: '40', Yob: '1986' }
     await ctx.close();
   });
 
+  await test('55. the year of a diagnosis is known and the year of birth is corrected: the age at diagnosis follows, in the table, the record and the CanRisk file; one that still agrees is left', async () => {
+    const age = async (page, i) => { const r = (await rows(page))[i]; return [String(r.Age1), r.cancer_sein_diagnosis_year]; };
+    const { ctx, page, errors } = await openTool(browser, url);
+    await freeText(page, 'Madame DURAND Anne, 56 ans, a eu un cancer du sein en 2016.'); await page.click('#freeTextApply'); await page.waitForTimeout(600);
+    assert.deepStrictEqual(await age(page, 0), ['46', '2016']);
+    await type(page, 0, 'Ddn', '15/12/1969'); assert.deepStrictEqual(await age(page, 0), ['46', '2016'], 'a year apart: left');
+    await type(page, 0, 'Ddn', '15/12/1965'); assert.deepStrictEqual(await age(page, 0), ['51', '2016']);
+    assert.match(await story(page), /cancer du sein diagnostiqué en 2016, à 51 ans/);
+    assert.match(await exported(page, 'save_canrisk_fromHot'), /\t1965\t51\t/);
+    await page.evaluate(() => hot.undo()); await page.waitForTimeout(500);
+    assert.deepStrictEqual([String((await rows(page))[0].Yob), ...await age(page, 0)], ['1969', '46', '2016'], 'one undo');
+    // the age of someone alive gives the year of birth
+    await type(page, 2, 'Âge', '70'); await cell(page, 2, 'Disease1', 'cancer_sein'); await type(page, 2, 'Âge1', '2012'); assert.deepStrictEqual(await age(page, 2), ['56', '2012']);
+    await type(page, 2, 'Âge', '75'); assert.deepStrictEqual(await age(page, 2), ['61', '2012']);
+    // in the record: the field too, and the next change keeps it; an age at diagnosis typed has no year and does not move
+    await clickPerson(page, 'Mère');
+    const field = () => page.inputValue('#node_properties [name="cancer_sein_diagnosis_age_0"]');
+    await page.fill('#id_yob', '1940'); await page.press('#id_yob', 'Tab'); await page.waitForTimeout(500);
+    assert.strictEqual(await field(), '72'); assert.deepStrictEqual(await age(page, 2), ['72', '2012']);
+    await page.fill('#id_comment', 'suivie'); await page.press('#id_comment', 'Tab'); await page.waitForTimeout(500);
+    assert.deepStrictEqual(await age(page, 2), ['72', '2012']);
+    await page.evaluate(() => $('#node_properties [name="cancer_sein_diagnosis_age_0"]').val('60').trigger('input').change()); await page.waitForTimeout(500);
+    await page.fill('#id_yob', '1945'); await page.press('#id_yob', 'Tab'); await page.waitForTimeout(500);
+    assert.deepStrictEqual(await age(page, 2), ['60', undefined]);
+    assert.deepStrictEqual(errors, []);
+    await ctx.close();
+  });
+
+  await test('56. the same disease twice, in two columns; twins; a family saved with an age at diagnosis that does not agree: said by the checks', async () => {
+    const { ctx, page } = await openTool(browser, url);
+    await family(page, CLOSE.concat([[4, 'Léa', 'F', 2, 3, { Yob: '1970', Age: '56', Disease1: 'mélanome', Age1: '40', Disease2: 'cancer_sein', Age2: '45', Disease3: 'mélanome', Age3: '46', 'mélanome_diagnosis_year': '2010, 2016' }],
+      [5, 'Zoé', 'F', 2, 3, { Yob: '1960', Age: '66', Option: 'JumMZ', mztwin: '1', Disease1: 'cancer_sein', Age1: '2010' }], [6, 'Ève', 'F', 2, 3, { Yob: '1960', Age: '66', Option: 'JumMZ', mztwin: '1', Disease1: 'cancer_sein', Age1: '55', cancer_sein_diagnosis_year: '2015' }]]));
+    const ages = async i => { const r = (await rows(page))[i]; return [r.Age1, r.Age2, r.Age3].map(String); };
+    await type(page, 3, 'Ddn', '1965');
+    assert.deepStrictEqual(await ages(3), ['45', '45', '51']);
+    await clickPerson(page, 'Zoé'); await page.fill('#id_yob', '1955'); await page.press('#id_yob', 'Tab'); await page.waitForTimeout(500);
+    const eve = (await rows(page)).find(r => r.Name === 'Ève'); assert.deepStrictEqual([String(eve.Yob), String(eve.Age1)], ['1955', '60']);
+    await open(page, 'before.json', TRIO({ yob: '1965', age: '61', cancer_sein_diagnosis_age: '45', cancer_sein_diagnosis_year: '2016' }, { yob: '1950', age: '76', cancer_colon_diagnosis_age: '61', cancer_colon_diagnosis_year: '2012' }));
+    const said = await page.evaluate(() => $('#gtChecksPanel li[data-kind=dx_year]').map((i, x) => $(x).text()).get());
+    assert.strictEqual(said.length, 1, said.join()); assert.match(said[0], /P1 : .*sein à 45 ans, mais diagnostic en 2016 et naissance en 1965/i);
+    await ctx.close();
+  });
+
   await browser.close();
   console.log(`\n${pass} passed, ${fail} failed`);
   process.exit(fail ? 1 : 0);
