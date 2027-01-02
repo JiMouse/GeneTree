@@ -35,6 +35,8 @@
     return records;
   }
 
+  const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+
   function gedCom_to_GeneTree (input) {
     let JSONdata = parse(input);
     let obj =[];
@@ -74,6 +76,9 @@
       ind["IndivID"] = ids[row.INDI]
       ind["Sex"] = /^[MF]$/.test(row.SEX) ? row.SEX : role[ind["IndivID"]] || 'U'      // not given: that of a husband, of a wife
       if (born) ind["Yob"] = born;
+      let day = /^\s*(\d{1,2})\s+([A-Z]{3})\s+(\d{4})\s*$/i.exec(row["BIRT.DATE"] || ''), month = day ? MONTHS.indexOf(day[2].toUpperCase()) + 1 : 0;
+      let full = month && readBirthDate(day[1] + '/' + month + '/' + day[3]);
+      if (full) ind["dbirth"] = full.date;
       ind["FathID"] = parents.FathID
       ind["MothID"] = parents.MothID
       ind["Affected"]="1"
@@ -100,7 +105,7 @@
         tree = '',   
         row = "0 HEAD\r\n1 GEDC\r\n2 VERS 5.5.5\r\n2 FORM LINEAGE-LINKED\r\n3 VERS 5.5.5\r\n1 CHAR UTF-8\r\n1 SOUR GeneTree"
         +"\r\n0 @U@ SUBM\r\n1 NAME gedcom.org",
-        fileName = 'GEDCOM_'+ getFormattedTime() +'.ged';
+        fileName = datedName('GEDCOM_') + '.ged';
         
     // Put the header
     tree += row;
@@ -160,7 +165,10 @@
       let yob = arrData[i]['yob'];
       if(yob != undefined && yob != null && yob != '') {
         yobRow=['1', "BIRT"].join(' ');
-        yobRow+= '\r\n' + (['2', "DATE", yob].join(' '));
+        // the full date when it is known ("17 MAR 2020"); a year worked out from the age is about
+        let full = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(String(arrData[i]['dbirth'] || ''));
+        let about = !full && arrData[i]['yob_from_age'] !== undefined && String(arrData[i]['yob_from_age']) === String(yob);
+        yobRow+= '\r\n' + (['2', "DATE", full ? [full[1], MONTHS[full[2] - 1], full[3]].join(' ') : (about ? 'ABT ' : '') + yob].join(' '));
         row = row + '\r\n' + yobRow
       }
 

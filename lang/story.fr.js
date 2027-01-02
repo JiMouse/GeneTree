@@ -5,6 +5,7 @@ if (typeof GT_LANG === 'undefined' || GT_LANG === 'fr') {
 function enAns(age) { return age + (Number(age) < 2 ? ' an' : ' ans'); }
 // The age of a person: "8 mois" (from the date of birth, before two years: storyPeople), "moins d'un an", "12 ans"
 function ageWords(p) {
+  if (typeof p.about === 'string') return p.about;       // before one year, as it was said: "8 mois" (storyNotes, js/main.js)
   if (given(p.months)) return p.months < 1 ? "moins d'un mois" : p.months + ' mois';
   return Number(p.age) === 0 ? "moins d'un an" : (p.about ? 'environ ' : '') + enAns(p.age);
 }
@@ -12,7 +13,7 @@ function ageWords(p) {
 function allDeath(p, ages) { return p.hasOwnProperty('status') && given(p.age) && ages.length === 1 && String(ages[0]).trim() === String(p.age).trim(); }
 function given(v) { return v !== undefined && v !== null && String(v) !== ''; }
 // "à 45 ans", "avant 1 an" (an age of 0)
-function atAge(age, about) { return Number(age) === 0 ? 'avant 1 an' : (about ? 'vers ' : 'à ') + enAns(age); }
+function atAge(age, about) { return typeof about === 'string' ? 'à ' + about : Number(age) === 0 ? 'avant 1 an' : (about ? 'vers ' : 'à ') + enAns(age); }
 // "Madame DUPONT"; a child has no title
 function titled(p) { return (storyMinor(p) ? '' : dico.civil[p.sex] + ' ') + p.civil_name; }
 
@@ -42,9 +43,8 @@ function getPatho(obj, i,text_neg, text_pos, keys) {
     // the ages; a year alone (no year of birth): "en 2001"; the words typed: "vers 50 ans", " (âge : enfance)"
     let told = storyDiagnosisAges(ages), known = told.ages, unknown = n - known.length - told.years.length - told.words.length, when = [];
     if (known.length) {
-      let hasYob = (obj[i].yob != "" && obj[i].yob != null), year = '';
-      if (hasYob && known.length == n) year = " en " + joinEt(known.map(function (a) { return known.length == 1 ? storyDiagnosisYear(obj[i], out, a) : Number(obj[i].yob) + Number(a); })) + ',';
-      when.push(year + ' ' + (known.length > 1 ? 'à ' + joinEt(known) + " ans" : atAge(known[0])));
+      let years = known.length == n ? storyDiagnosisYears(obj[i], out, known) : null;
+      when.push((years ? " en " + joinEt(years) + ',' : '') + ' ' + (known.length > 1 ? 'à ' + joinEt(known) + " ans" : atAge(known[0], storyAboutDiagnosis(obj[i], known[0]))));
     }
     if (told.years.length) when.push(' en ' + joinEt(told.years));
     told.words.forEach(function (w) { when.push(/^(?:vers|environ|avant|après|entre)\s.*\d$/i.test(w) ? ' ' + w + ' ans' : ' (âge : ' + w + ')'); });
@@ -770,6 +770,12 @@ function terminationText(n, notes) {
   let term = n === 1 && /^ \((\d{1,2} SA)\)$/.exec(notes);
   return ' Ses parents ont eu ' + (n > 1 ? inWords(n) + ' interruptions médicales' : 'une interruption médicale') + ' de grossesse' + (term ? ' à ' + term[1] : notes) + '.';
 }
+// " Ses parents ont eu une mort fœtale in utero à 31 SA.", "… deux morts fœtales in utero (26 SA)."
+function stillbirthText(n, notes) {
+  if (!n) return '';
+  let term = n === 1 && /^ \((\d{1,2} SA)\)$/.exec(notes);
+  return ' Ses parents ont eu ' + (n > 1 ? inWords(n) + ' morts fœtales' : 'une mort fœtale') + ' in utero' + (term ? ' à ' + term[1] : notes) + '.';
+}
 function getFratList(obj,i,text_frat_neg) { 
   let frat, //fratrie
       fratpm = [],
@@ -826,7 +832,9 @@ function getFratList(obj,i,text_frat_neg) {
         both = with_(function (p) { return p.father == fath && p.mother == moth; }),
         his = with_(function (p) { return p.father == fath && p.mother != moth; }),
         hers = with_(function (p) { return p.father != fath && p.mother == moth; });
-    return text + (both ? ' Ses parents : ' + both + '.' : '') + (his ? ' Autre union de son père : ' + his + '.' : '') + (hers ? ' Autre union de sa mère : ' + hers + '.' : '');
+    let mother = obj.filter(function (p) { return p.name == moth; })[0];
+    if (both && mother && !mother.hasOwnProperty('status')) both = both.replace(/^grossesse en cours/, 'Sa mère est enceinte');
+    return text + (both ? (/^Sa mère/.test(both) ? ' ' : ' Ses parents : ') + both + '.' : '') + (his ? ' Autre union de son père : ' + his + '.' : '') + (hers ? ' Autre union de sa mère : ' + hers + '.' : '');
   }
 
   //if no siblings and no miscarriage
@@ -861,7 +869,7 @@ function getFratList(obj,i,text_frat_neg) {
   if(fratpm == '') frat = (fratp != '' || fratm != '') ? '' : text_frat_neg
   frat += textOption(fcs1,'fausses-couches','fausse-couche',' Ses parents ont eu ',notesOf('miscarriage', true, true, fcs1) + '.');
   frat += terminationText(img1, notesOf('termination', true, true, img1));
-  frat += textOption(mfiu1,'MFIU','MFIU',' Ses parents ont eu ',notesOf('stillbirth', true, true, mfiu1) + '.');
+  frat += stillbirthText(mfiu1, notesOf('stillbirth', true, true, mfiu1));
 
   frat += textOption(geu1,'GEU','GEU',' Ses parents ont eu ',notesOf('ectopic', true, true, geu1) + '.');
 

@@ -23,7 +23,8 @@ const FAMILY = [
   const person = async (page, n) => (await ds(page)).find(p => p.name === n);
   const load = (page) => page.evaluate(f => { opts.dataset = f; ptree.rebuild(opts); gtZoom.fit(opts, 0, 1); }, FAMILY).then(() => page.waitForTimeout(500));
   const edit = async (page, n) => {
-    // the floating menu of the person before follows the page one frame after it has scrolled: a click in the same frame is on it
+    // the floating menu of the person before, placed where it hides the fewest people, can be over this one: closed
+    await page.evaluate(() => window.NodeMenu && NodeMenu.close());
     await page.evaluate(n => $('#pedigree .diagram > g').filter(function () { const x = this.__data__; return x && x.data && !x.data.hidden && x.data.name === n; }).get(0).scrollIntoView({ block: 'center' }), n);
     await page.waitForTimeout(300);
     const s = await page.evaluate(n => { const g = $('#pedigree .diagram > g').filter(function () { const x = this.__data__; return x && x.data && !x.data.hidden && x.data.name === n; }).get(0); const r = g.querySelector('path').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }, n);

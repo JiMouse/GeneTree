@@ -1426,7 +1426,8 @@
       var subj = {
         id: id,
         sex: mapSex(ind.Sex || ind.sex),
-        vitalStatus: { status: deceased ? 'DECEASED' : ind.Deceased === undefined && ind.status === undefined && !ind.name ? 'UNKNOWN_STATUS' : 'ALIVE' },   // phenotype.html: not known
+        // alive: the person seen, and someone whose age of today is given; nothing said of a great-grandfather is not "alive"
+        vitalStatus: { status: deceased ? 'DECEASED' : ind.proband === true || ind.consultand === true || (!isNaN(ageVal) && ind.Deceased !== undefined) ? 'ALIVE' : 'UNKNOWN_STATUS' },
       };
       if (!isNaN(ageVal) && ageVal >= 0) {
         subj.timeAtLastEncounter = { age: { iso8601duration: 'P' + ageVal + 'Y' } };

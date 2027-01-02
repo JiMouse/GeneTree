@@ -324,7 +324,7 @@ test('12b. text: deceased relative with a year of birth or a "Nom Prénom"; livi
   const s = await story(page, rows);
   for (const want of ['Son grand-père paternel, né en 1930, est décédé à 80 ans.',
                       'Son père, Monsieur DUPONT Jean, est décédé d\'un lymphome.',
-                      'un frère né en 1950, décédé à 50 ans d\'un cancer de l\'estomac diagnostiqué en 1998, à 48 ans',
+                      'un frère né en 1950, décédé à 50 ans d\'un cancer de l\'estomac diagnostiqué à 48 ans',
                       'un frère décédé d\'un cancer du côlon diagnostiqué à 45 ans',
                       'Sa mère est née en 1935 (91 ans). Elle a présenté un cancer du côlon'])
     expect(s.includes(want), 'missing: ' + want + '\n' + s);
@@ -1616,8 +1616,15 @@ test('50. CanRisk: a deceased relative with a cancer and no year of birth: an es
   const text = fs.readFileSync(await (await dl).path(), 'utf8');
   expect(canriskRow(text, '2').slice(8, 11).join() === '1,60,1952' && canriskRow(text, '5').slice(8, 11).join() === '1,70,1926', text);
   expect(JSON.stringify(await data(page)) === before, 'table changed');
-  // a living relative without an age, or a deceased one without an age at death: still blocked
+  // a living relative without an age, in the same window, without an estimate; alone: still blocked (test 7)
   await drawRows(page, { 2: { Disease1: 'cancer_sein', Age1: 50 } });
+  await page.evaluate(() => $('#save_canrisk').click()); await page.waitForTimeout(300);
+  expect(!alerts.length && await page.evaluate(() => $('#canrisk_yob input').map(function () { return this.value; }).get().join()) === '1952,1924,', JSON.stringify(alerts));
+  await page.click('.gt-info-dialog:visible .gt-tb-primary');
+  expect(/Mère/.test(await page.textContent('#canrisk_yob .nm-warn')), 'saved without the year of the mother');
+  await page.evaluate(() => $('#canrisk_yob').dialog('close'));
+  // the year of the two others known: refused, and said
+  await drawRows(page, { 1: { Yob: 1952 }, 4: { Yob: 1924 } });
   await page.evaluate(() => $('#save_canrisk').click()); await page.waitForTimeout(300);
   expect(alerts.length === 1 && /Mère/.test(alerts[0]) && !(await page.isVisible('#canrisk_yob')), JSON.stringify(alerts));
 });

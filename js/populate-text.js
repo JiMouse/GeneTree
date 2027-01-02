@@ -25,11 +25,6 @@ $(document).ready(function () {
 	//Load load_lang
 	setSetterLanguage(load_lang);
 
-	// patient interface link: start from an empty family (was an onclick attribute)
-	$('#userLink').on('click', function () {
-		gtToolbar.newFamily(opts);
-	});
-
 	// (function () {
 	// 	var strLink = '/GeneTree/docs/'+ 'user-interface.html'
 	// 	document.getElementById("userLink").setAttribute("href", strLink);

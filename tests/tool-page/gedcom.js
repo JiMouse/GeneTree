@@ -69,7 +69,7 @@ function wrongPointers(ged) {
       await page.waitForTimeout(700);
       const after = await people(page);
       const lost = before.filter(l => !after.includes(l)).map(l => '- ' + l), added = after.filter(l => !before.includes(l)).map(l => '+ ' + l);
-      const said = [...wrong, ...lost, ...added, ...alerts, ...errors];
+      const said = [...wrong, ...lost, ...added, ...alerts.filter(a => !/données médicales n'y sont pas/.test(a)), ...errors];
       if (said.length) throw new Error(said.length + ' differences\n     ' + said.slice(0, 8).join('\n     '));
       pass++; console.log('ok   ' + name + ': ' + before.length + ' people');
     } catch (e) { fail++; console.log('FAIL ' + name + ': ' + e.message); }

@@ -103,12 +103,12 @@ test('losses without a child: "Elle n\'a pas d\'enfant. Grossesses : …" (it wa
   const two = fr.getChildList([f[0], f[3], f[4], P('6', 'M', '4', '1', { age: '10' }), f[6]], 0, "Pas d'enfant.", '');
   expect(two === 'Elle a un enfant : un fils (10 ans), 1 fausse-couche', two);
 });
-test('the sibship: "Ses parents ont eu 1 MFIU." (with its space)', () => {
+test('the sibship: "Ses parents ont eu une mort fœtale in utero." (with its space)', () => {
   const f = [{ name: '1', display_name: 'Index', sex: 'F', proband: true, father: '6', mother: '7' }, { name: '6', display_name: 'Père', sex: 'M', top_level: true },
     { name: '7', display_name: 'Mère', sex: 'F', top_level: true }, { name: '8', display_name: 'Frère', sex: 'M', father: '6', mother: '7' },
     { name: '9', display_name: 'MFIU', sex: 'U', father: '6', mother: '7', stillbirth: true, status: '1' }];
   const t = fr.getFratList(f, 0, 'Pas de fratrie.');
-  expect(/un frère\. Ses parents ont eu 1 MFIU\./.test(t), t);
+  expect(/un frère\. Ses parents ont eu une mort fœtale in utero\./.test(t), t);
 });
 
 // the ages in the French letter

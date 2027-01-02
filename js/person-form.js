@@ -38,10 +38,16 @@
 			var f = $(this);
 			if(!this.name || f.data('invalid')) return;		// not usable: the person's value is kept (js/nodes.js)
 			var key = /_diagnosis_age_0$/.test(this.name) ? this.name.slice(0, -2) : this.name;
-			var value = f.val();
+			var value = f.val(), before = person[key];
 			if(value) person[key] = value;
 			else if(f.data('noage') === 1) person[key] = '';	// a disease without age: kept
 			else delete person[key];
+			// the year of a diagnosis, as it was typed: kept beside its age, for the clinical history; another age has none
+			if(/_diagnosis_age$/.test(key)) {
+				var yearKey = key.replace(/_age$/, '_year'), typed = f.data('yearAge') === value ? f.data('year') : null;
+				if(typed) person[yearKey] = typed;
+				else if(before !== undefined && String(before) !== String(value)) delete person[yearKey];
+			}
 		});
 
 		// the year of birth worked out from the age, an age given as "about 30" (js/main.js)
@@ -78,6 +84,12 @@
 		if(!person) { console.warn('person not found when saving details'); return; }
 		personForm.read(person, $('#person_details'));
 		if(person.index_case) dataset.forEach(function(q) { if(q !== person) delete q.index_case; });		// one index case in a family
+		// "cancer : sans réponse" of the patient's questionnaire, answered here
+		var left = typeof answeredComment === 'function' ? answeredComment(person) : person.comment;
+		if(left !== person.comment) {
+			if(left) person.comment = left; else delete person.comment;
+			$('#id_comment').val(left);
+		}
 		family.syncTwins(dataset, person);
 		opts.dataset = dataset;
 		ptree.rebuild(opts);

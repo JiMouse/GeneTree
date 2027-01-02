@@ -131,9 +131,11 @@
 	function addChild(sex) {
 		apply(function (dataset, node) { family.addChild(dataset, node.name, sex, 1, undefined, withPartner(dataset, node.name)); }, true);
 	}
-	function addFetus(type, weeks) {
+	function addFetus(type, weeks, of) {
 		apply(function (dataset, node) {
-			var mate = withPartner(dataset, node.name), c;
+			// of: [the mother, the father] of a young child, when it is their pregnancy
+			if (of) node = family.get(dataset, of[0]);
+			var mate = of ? of[1] : withPartner(dataset, node.name), c;
 			if (mate && family.sameSex(dataset, node.name, mate)) {		// two women, two men: with a donor, or a surrogate, just added
 				var added = family.addPartner(dataset, node.name, false), woman = node.sex === 'F';
 				added[0].donor_type = woman ? 'sperm' : 'surrogate';
@@ -465,6 +467,9 @@
 			m.appendChild(toggle('fa-clone', t('nm_twin'), twins));
 		}
 
+		// a child under 12: a pregnancy of his or her mother, not his or her own
+		var young = parseInt(p.age, 10) < 12 && !partners.length, both = young && family.realParents(dataset, p);
+		var ofMother = both ? (family.get(dataset, both[0]).sex === 'F' ? both : [both[1], both[0]]) : null;
 		var fetus = el('div', 'nm-sub');
 		var types = el('div', 'nm-choices');
 		var outcome = 'pregnancy';
@@ -484,9 +489,9 @@
 		weeks.addEventListener('click', function (e) { e.stopPropagation(); });
 		fetus.appendChild(weeks);
 		fetus.appendChild(button('nm-full nm-confirm', null, t('nm_fetus_add'), function () {
-			addFetus(outcome, parseInt(weeks.value, 10) || null);
+			addFetus(outcome, parseInt(weeks.value, 10) || null, ofMother);
 		}));
-		if (size === 1 && couple) m.appendChild(toggle('fa-circle-o', t('nm_fetus'), fetus, 'nm-fetus'));
+		if (size === 1 && couple) m.appendChild(toggle('fa-circle-o', t(ofMother ? 'nm_fetus_mother' : 'nm_fetus'), fetus, 'nm-fetus'));
 
 		if (size === 1 && couple) m.appendChild(button('nm-full', 'fa-link', t('nm_link'), function () { startLink('partner'); }));
 
@@ -552,7 +557,7 @@
 	NodeMenu.current = function () { return state ? state.name : null; };
 
 	// place the card beside its person, inside the window
-	NodeMenu.reposition = function () {
+	NodeMenu.reposition = function (again) {
 		if (!menu) return;
 		var a = state.anchor;
 		if (!a || !document.body.contains(a)) {
@@ -590,6 +595,11 @@
 		var left = places[state.place][0] + state.dx, top = places[state.place][1] + state.dy;
 		left = Math.max(8, Math.min(left, vw - w - 8));
 		top = Math.max(8, Math.min(top, vh - h - 8));
+		// less room since the side was chosen (the editor has opened on the right): not on the person, another side
+		if (again !== true && !state.dx && !state.dy && left < r.right && left + w > r.left && top < r.bottom && top + h > r.top) {
+			state.place = undefined;
+			return NodeMenu.reposition(true);
+		}
 		menu.style.left = left + 'px';
 		menu.style.top = top + 'px';
 	};

@@ -6,11 +6,12 @@ function given(v) { return v !== undefined && v !== null && String(v) !== ''; }
 function numberWord(n) { return ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'][n] || String(n); }
 // "8 months old" (from the date of birth, before two years: storyPeople), "under one year old", "12 years old"
 function ageWords(p) {
+  if (typeof p.about === 'string') return p.about + ' old';       // before one year, as it was said: "8 months" (storyNotes, js/main.js)
   if (given(p.months)) return p.months < 1 ? 'less than a month old' : p.months + (p.months === 1 ? ' month old' : ' months old');
   return Number(p.age) === 0 ? 'under one year old' : (p.about ? 'about ' : '') + yearsOld(p.age);
 }
 // " at the age of 45", " before the age of 1" (an age of 0)
-function atAge(age, about) { return Number(age) === 0 ? ' before the age of 1' : about ? ' at about ' + age : ' at the age of ' + age; }
+function atAge(age, about) { return typeof about === 'string' ? ' at ' + about : Number(age) === 0 ? ' before the age of 1' : about ? ' at about ' + age : ' at the age of ' + age; }
 function yearsOld(age) { return age + (Number(age) === 1 ? ' year old' : ' years old'); }
 // "a", "a and b", "a, b and c"
 function andList(items) { return items.length > 1 ? items.slice(0, -1).join(', ') + ' and ' + items[items.length - 1] : items.join(''); }
@@ -29,7 +30,7 @@ function getPatho(obj, i, text_neg, text_pos, keys) {
           n = ages.length, when = [];
       // "died at the age of 62 of Huntington disease": the same age is not told twice (a cancer: D1)
       if (text_pos === ' of ' && n === 1 && obj[i].hasOwnProperty('status') && given(obj[i].age) && String(known[0]) === String(obj[i].age).trim() && !STORY_CANCER.test(key) && !STORY_CANCER.test(name)) return name;
-      if (known.length) when.push(known.length === 1 ? atAge(known[0]) : ' at the ages of ' + andList(known));
+      if (known.length) when.push(known.length === 1 ? atAge(known[0], storyAboutDiagnosis(obj[i], known[0])) : ' at the ages of ' + andList(known));
       if (told.years.length) when.push(' in ' + andList(told.years));      // no year of birth: the year as it was given
       told.words.forEach(function (w) { when.push(' (age: ' + w + ')'); });
       return (n > 1 ? numberWord(n) + ' ' + name + (/s$/.test(name) ? '' : 's') : name)

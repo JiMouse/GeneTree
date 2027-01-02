@@ -131,6 +131,7 @@ function autRenderer2(instance, td, row, col, prop, value, cellProperties) {
 var opts = {
     'targetDiv': 'pedigree',
     'btn_target': 'pedigree_history',
+    'history': /\/patient\.html$/.test(window.location.pathname) ? 'patient' : undefined,       // its own family, not the one of the tool open in the same tab
     'width': ($(window).width() > 450 ? 1100 : $(window).width()- 30), //900 (tool page: the width of its column, below)
     'height': 500,
     'symbol_size': 30,
@@ -188,7 +189,7 @@ var PedigreeArea = (function () {
         var dx = Math.min(0, o.width - margin - x);
         if (dx < 0) gtZoom.setTransform(o, d3.zoomIdentity.translate(t.x + dx, t.y).scale(t.k));
     }
-    var timer = null;
+    var refitted = false, timer = null;
     $(window).on('resize', function () {
         clearTimeout(timer);
         timer = setTimeout(function () {
@@ -205,8 +206,12 @@ var PedigreeArea = (function () {
             $(area).toggleClass('gt-side-open', !!open);
             var o = window.opts, was = o && o.width;
             resize();
-            // the drawing mode: the whole family in the room left, unless the user moved or zoomed the drawing
-            if (o && o.width !== was && window.gtView && gtView.drawMode() && !gtZoom.userMoved && $('#' + o.targetDiv + ' > svg').length) {
+            if (!o || o.width === was || gtZoom.userMoved || !$('#' + o.targetDiv + ' > svg').length) return;
+            // the whole family in the room left, unless the user moved or zoomed the drawing: always in the drawing mode; in the
+            // page when a part of it went under the record, and again once the record is closed
+            var draw = window.gtView && gtView.drawMode();
+            if (draw || (!o.a4 && (open ? !gtZoom.fitsInView(o) : refitted))) {
+                refitted = !!open;
                 gtZoom.fit(o, 0, 1);
                 if (window.NodeMenu) NodeMenu.reposition();
             }
@@ -318,9 +323,10 @@ $(document).ready(function() {
             if (colours) colours = coloursInPageLanguage(colours, data);
             data = rowsInPageLanguage(data);
             $(document).trigger('gtFamilyReplaced');
-            // the patient's questionnaire outside cancer genetics: the mode HPO for this family, not kept for the next time
+            // the patient's questionnaire outside cancer genetics, or a family with HPO signs or Orphanet diseases and no cancer:
+            // the mode HPO for this family, not kept for the next time
             let hpo = document.getElementById('myCheckHPO');
-            if (hpo && !hpo.checked && data.some(r => r.consultation === 'generale')) {
+            if (hpo && !hpo.checked && (data.some(r => r.consultation === 'generale') || outsideCancer(data))) {
                 window.gtDemoOpening = true;
                 try { hpo.click(); } finally { window.gtDemoOpening = false; }
             }
@@ -466,10 +472,19 @@ $(document).ready(function() {
     // Free text -> relatives, diseases, deaths and ages (js/text-family.js, in the
     // browser: nothing is sent anywhere). Its own section above the table, marked beta.
     // "Analyser" shows what would change; "Ajouter à l'arbre" applies it to the current table.
-    (function () {
+    function freeTextDate() {
         var d = String(window.textFamilyUpdated || '').split('-');   // "2026-12-10"
-        $('#freeTextUpdated').text(d.length === 3 && load_lang === 'fr' ? d[2] + '/' + d[1] + '/' + d[0] : (window.textFamilyUpdated || ''));
-    })();
+        $('#freeTextUpdated').text(d.length === 3 && (window.GT_LANG || load_lang) === 'fr' ? d[2] + '/' + d[1] + '/' + d[0] : (window.textFamilyUpdated || ''));
+    }
+    freeTextDate();
+    $(document).on('gtLanguage', freeTextDate);
+    // a pasted letter, a text read from a file: the box grows with it, up to half of the window; never made smaller than the user set it
+    function freeTextGrow() {
+        var box = document.getElementById('freeText');
+        if (!box || !box.offsetHeight || box.scrollHeight <= box.clientHeight) return;
+        var most = Math.round(window.innerHeight * 0.5);
+        if (box.offsetHeight < most) box.style.height = Math.min(most, box.scrollHeight + box.offsetHeight - box.clientHeight) + 'px';
+    }
     // The HPO signs of the text too (js/phenotype-core.js). Its catalogue is fetched once, from the first time the
     // text is touched; until it is there the text is read without the signs, and the preview is shown again with
     // them once it is (without it, offline or after an error, the reading of before). "Ajouter à l'arbre" adds
@@ -594,6 +609,7 @@ $(document).ready(function() {
         $('<div>').css('color', 'var(--text-note)').text(lang.freeTextChildrenElse).appendTo($box);
     }
     $( "#freeTextAnalyse" ).click(function() {
+        freeTextGrow();
         freeTextShow(freeTextPlan());
         if (freeTextEngine() || !window.GeneTreePhenotype) return;
         // the signs once the catalogue is there: the preview again, if it is still the one of this text
@@ -651,6 +667,7 @@ $(document).ready(function() {
         if (plan.lines.length || (plan.healthy || []).length) {
             // the name of the patient in the table too, in the place of "Index" (as the record and the patient's file do)
             plan.rows.forEach(function (r) { if (r.proband === true && r.civil_name && isDefaultName(r.Name, r)) r.Name = r.civil_name; });
+            plan.rows.forEach(function (r) { r.comment = answeredComment(r); });      // "cancer : sans réponse", answered by the letter
             hot.replaceData(plan.rows);      // Ctrl+Z in the table takes the text back
             loadFromHot();
         }
@@ -686,7 +703,7 @@ $(document).ready(function() {
         freeTextTicket++;
         $('#freeTextFileStatus').text('');
         if ($('#freeTextDictate').attr('aria-pressed') === 'true') $('#freeTextDictate').click();   // the dictation would go on writing
-        $('#freeText').val('');
+        $('#freeText').val('').css('height', '');
         freeTextConfirmed = freeTextSamePerson = null;
         freeTextAdded = false;
         $('#freeTextResult').empty();
@@ -712,6 +729,7 @@ $(document).ready(function() {
     $( "#freeText" ).on('keydown', function(e) {
         if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) $('#freeTextAnalyse').click();
     }).on('input', function() { // the preview no longer matches the text
+        freeTextGrow();
         freeTextConfirmed = freeTextSamePerson = null;
         freeTextAdded = false;
         $('#freeTextApply').hide();
@@ -985,10 +1003,16 @@ $(document).ready(function() {
             obj = withoutNoChildren(FormatToDrawing(JSON.parse(myDeepClone)));
         ExportJSON(obj, familyIdentifier(obj));
     });
+    var gedcomTold = false, fhirTold = '';
     $( "#exportGEDCOM" ).click(function() {
         let myDeepClone = JSON.stringify(hot.getSourceData()),
             Tdata = family.expandGroups(withoutNoChildren(FormatToDrawing(JSON.parse(myDeepClone))));
         ExportGEDCOM(Tdata);
+        // said once, and only when something stays out
+        if (!gedcomTold && hot.getSourceData().some(function (r) {
+            return r.Disease1 || r.Disease2 || r.Disease3 || String(r.comment || '').trim() || r.normal_workup || r.twins || r.phenotype
+                || Object.keys(r).some(function (k) { return /_gene_test$/.test(k) && r[k]; });
+        })) { gedcomTold = true; alert(lang.gedcom_left); }
     });
     $( "#exportSegregation" ).click(function() {
         gtSegregation.open(FormatToDrawing(JSON.parse(JSON.stringify(hot.getSourceData()))), opts);
@@ -1000,6 +1024,11 @@ $(document).ready(function() {
     $( "#exportFHIR" ).click(function() {
         let rows = JSON.parse(JSON.stringify(hot.getSourceData()));
         ExportFHIR(rows, familyIdentifier(rows));
+        let left = [];
+        if (rows.some(r => Object.keys(r).some(k => /_gene_test$/.test(k) && r[k] && r[k].result && r[k].type !== '-'))) left.push(lang.fhir_left_tests);
+        if (rows.some(r => r.phenotype && ((r.phenotype.hpo || []).some(t => t && (t.observed === false || (t.status || 'present') !== 'present'))
+            || (r.phenotype.diseases || []).some(t => t && (t.status || 'confirmed') !== 'confirmed')))) left.push(lang.fhir_left_signs);
+        if (left.length && fhirTold !== left.join()) { fhirTold = left.join(); alert(lang.fhir_left.replace('{list}', () => left.join(' ; '))); }
     });
     $( "#savePed" ).click(function() {
         let toKeep = ['FamID','IndivID','FathID','MothID','Sex','Affected'];
@@ -1017,7 +1046,7 @@ $(document).ready(function() {
             exportHiddenColumns: true,
             exportHiddenRows: true,
             fileExtension: 'tsv',
-            filename: 'GeneTree_[YYYY]-[MM]-[DD]',
+            filename: datedName('GeneTree_'),
             mimeType: 'text/csv',
             rowDelimiter: '\r\n',
             rowHeaders: false
@@ -1029,10 +1058,12 @@ $(document).ready(function() {
         // a question left without an answer is written in the comment: the doctor's page would say "pas de pathologie
         // cancéreuse", "n'a pas d'enfant" (storyCancerUnsure, storyChildrenUnsure, js/main.js). Not on the patient's drawing.
         // the patient's own words: in the comment, and told apart from the letter (storyComment, js/main.js)
-        if (obj[0] && String(obj[0].comment || '').trim()) obj[0].patient_note = String(obj[0].comment).trim();
+        let words = String($('#form_id_comment').val() || '').trim();
+        if (obj[0] && words) obj[0].patient_note = words;
         obj.forEach(function (p) {
             ['cancer', 'children', 'parent'].forEach(function (k) {
-                if (p[k + '_unanswered']) p.comment = [p.comment, lang['ui_unanswered_' + k]].filter(Boolean).join(', ');
+                let mark = p[k + '_unanswered'] && lang['ui_unanswered_' + k];
+                if (mark) p.comment = (p === obj[0] && words ? [mark, p.comment] : [p.comment, mark]).filter(Boolean).join(', ');
                 delete p[k + '_unanswered'];
             });
             // what cannot be true, as the patient typed it
@@ -1041,7 +1072,8 @@ $(document).ready(function() {
         });
         // general genetics: the clinical history says neither "prédisposition" nor "pathologie cancéreuse" (storyOnco, js/main.js)
         if (window.patientConsultation && patientConsultation() === 'generale') obj[0].consultation = 'generale';
-        ExportJSON(obj, familyIdentifier(obj));
+        let saved = ExportJSON(obj, familyIdentifier(obj));
+        if (window.patientFileSaved) patientFileSaved(saved, JSON.stringify(obj));
     });
 
     $( "#loadStory" ).click(function() {
@@ -1080,7 +1112,7 @@ $(document).ready(function() {
     }
 
     // load diseases
-    var dis = sessionStorage.getItem('diseases');
+    var dis = opts.history === 'patient' ? null : sessionStorage.getItem('diseases');     // the legend of the tool is not the patient's
     if(dis !== undefined && dis !== null){
         opts.diseases = JSON.parse(dis);
     } else {
@@ -1781,7 +1813,8 @@ $(document).ready(function() {
         const checks = [born.to_check, indObj[indexRow].to_check].filter(Boolean).join(', ');
         if (checks) indObj[indexRow].to_check = checks;
         if (indObj[indexRow].cancerNote) {
-            indObj[indexRow].comment = [indObj[indexRow].comment, indObj[indexRow].cancerNote].filter(Boolean).join(', ');
+            // before the patient's own words, which may end with a full stop
+            indObj[indexRow].comment = [indObj[indexRow].cancerNote, indObj[indexRow].comment].filter(Boolean).join(', ');
             delete indObj[indexRow].cancerNote;
         }
 
