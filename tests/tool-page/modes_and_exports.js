@@ -112,7 +112,7 @@ const ND = 9;
 
   await test('5. the measurements in Neurodéveloppement: those of the record, with their SD; a boy too; of today', async () => {
     const { ctx, page, errors } = await openTool(browser, url);
-    await child(page, {}); await open(page, 'Index'); await neuro(page);
+    await child(page, {}); await open(page, 'Consultant(e)'); await neuro(page);
     await page.fill('[data-measure=hgt]', '100'); await page.fill('[data-measure=hc]', '50');
     assert.match(await page.textContent('#measuresData .nd-field:first-child .nd-sd'), /DS$/);
     assert.strictEqual(await page.inputValue('[data-measure=on]'), DAY);
@@ -130,13 +130,13 @@ const ND = 9;
 
   await test('6. a height typed over the one of last year: a new visit, the earlier one kept, and said; its day put back: a correction', async () => {
     const { ctx, page } = await openTool(browser, url);
-    await child(page, { hgt: '100', hc: '50', measured_on: OLD }); await open(page, 'Index'); await neuro(page);
+    await child(page, { hgt: '100', hc: '50', measured_on: OLD }); await open(page, 'Consultant(e)'); await neuro(page);
     await page.fill('[data-measure=hgt]', '107');
     assert.match(await page.textContent('#measuresData .nd-hint:not(.nd-ds-note)'), /Celle du 11\/11\/2025 est gardée/);
     await saveForm(page);
     let r = await row(page, 0);
     assert.deepStrictEqual([r.hgt, r.hc, r.measured_on, r.earlier_measures], ['107', undefined, DAY, [{ on: OLD, hgt: '100', hc: '50' }]]);
-    await child(page, { hgt: '100', hc: '50', measured_on: OLD, earlier_measures: undefined }); await open(page, 'Index'); await neuro(page);
+    await child(page, { hgt: '100', hc: '50', measured_on: OLD, earlier_measures: undefined }); await open(page, 'Consultant(e)'); await neuro(page);
     await page.fill('[data-measure=hgt]', '101'); await page.fill('[data-measure=on]', OLD); await saveForm(page);
     r = await row(page, 0);
     assert.deepStrictEqual([r.hgt, r.hc, r.measured_on, r.earlier_measures], ['101', '50', OLD, undefined]);

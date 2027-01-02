@@ -95,7 +95,7 @@ const legend = (page) => page.evaluate(() => opts.diseases.map(d => d.type + ' '
 
   await test('3. a wrong age refused with its reason, the disease not added; the field empty adds nothing', async () => {
     const { ctx, page, errors } = await openTool(browser, url);
-    await open(page, 'Index');
+    await open(page, 'Consultant(e)');
     const s = await steps(page);
     await add(page, 'épilepsie', '250');
     assert.ok(await page.isVisible('#id_dx_new_warn'));
@@ -103,16 +103,16 @@ const legend = (page) => page.evaluate(() => opts.diseases.map(d => d.type + ' '
     await page.fill('#id_dx_new', ''); await page.fill('#id_dx_new_age', '');
     await page.click('#id_dx_add'); await page.waitForTimeout(300);
     assert.strictEqual(await steps(page), s);
-    assert.ok(!Object.keys(await person(page, 'Index')).some(k => /_diagnosis_age$/.test(k)));
+    assert.ok(!Object.keys(await person(page, 'Consultant(e)')).some(k => /_diagnosis_age$/.test(k)));
     assert.deepStrictEqual(errors, []);
     await ctx.close();
   });
 
   await test('4. a NeuroDev diagnosis typed: its key and GenoTree colour, ticked in its tab of "Fiche détaillée"; the remove button takes a disease off in one step', async () => {
     const { ctx, page, errors } = await openTool(browser, url);
-    await open(page, 'Index');
+    await open(page, 'Consultant(e)');
     await add(page, 'épilepsie', '3');
-    const p = await person(page, 'Index');
+    const p = await person(page, 'Consultant(e)');
     assert.strictEqual(p['Épilepsie_diagnosis_age'], '3', JSON.stringify(p));
     assert.ok((await legend(page)).includes('Épilepsie #059669'));
     const nd = await page.evaluate(() => { tableTreeSync.toTable(); return gtNeurodev.keyPairs().epilepsy.some(k => hot.getSourceData()[0].Disease1 === k); });
@@ -120,7 +120,7 @@ const legend = (page) => page.evaluate(() => opts.diseases.map(d => d.type + ' '
     const s = await steps(page);
     await page.click('#node_properties .nm-dx-del[data-type="Épilepsie"]');
     await page.waitForTimeout(400);
-    assert.ok(!('Épilepsie_diagnosis_age' in (await person(page, 'Index'))));
+    assert.ok(!('Épilepsie_diagnosis_age' in (await person(page, 'Consultant(e)'))));
     assert.strictEqual(await steps(page), s + 1);
     assert.strictEqual(await page.locator('#node_properties .nm-disease.nm-filled').count(), 0);
     assert.deepStrictEqual(errors, []);
@@ -172,15 +172,15 @@ const legend = (page) => page.evaluate(() => opts.diseases.map(d => d.type + ' '
     const { ctx, page, errors } = await openTool(browser, url);
     await page.evaluate(() => GeneTreePhenotypeUI.ensureCatalog());
     const t = await page.evaluate(() => GeneTreePhenotype.getTerm('HP:0000365', 'fr'));   // hearing impairment
-    await open(page, 'Index');
+    await open(page, 'Consultant(e)');
     await add(page, t.labelFr.toLowerCase(), '4');
-    let p = await person(page, 'Index');
+    let p = await person(page, 'Consultant(e)');
     const key = Object.keys(p).find(k => /_diagnosis_age$/.test(k));
     assert.ok(key && p[key] === '4', JSON.stringify(p));
     const h = p.phenotype && p.phenotype.hpo.find(x => x.id === 'HP:0000365');
     assert.ok(h && h.status === 'present' && h.pin === true && h.age === '4', JSON.stringify(p.phenotype));
     // the table's row, and the window: the sign pinned, shown under the same name, no "(HPO)" added to the comment
-    const r = await row(page, 'Index');
+    const r = await row(page, 'Consultant(e)');
     assert.strictEqual(r.Disease1, key.slice(0, -14));
     assert.ok(r.phenotype && r.phenotype.hpo.some(x => x.id === 'HP:0000365'));
     const shown = await page.evaluate(r => GeneTreePhenotype.buildPinnedConditions(r.phenotype, [], 'fr').map(c => GeneTreePhenotype.normalizeText(c.name) + ':' + c.age), r);
@@ -199,16 +199,16 @@ const legend = (page) => page.evaluate(() => opts.diseases.map(d => d.type + ' '
     // an Orphanet disease: in the record's diseases, confirmed
     const o = await page.evaluate(() => GeneTreePhenotype.getTerm('ORPHA:558', 'fr'));   // Marfan syndrome
     await add(page, o.labelFr);
-    p = await person(page, 'Index');
+    p = await person(page, 'Consultant(e)');
     assert.ok(p.phenotype.diseases.some(d => d.id === 'ORPHA:558' && d.status === 'confirmed' && d.pin === true), JSON.stringify(p.phenotype));
     // a cancer of the list is not a term
     await add(page, 'cancer du sein', '40');
-    p = await person(page, 'Index');
+    p = await person(page, 'Consultant(e)');
     assert.strictEqual(p.phenotype.hpo.length + p.phenotype.diseases.length, 2);
     // taken off: out of the record too
     await page.click(`#node_properties .nm-dx-del[data-type="${key.slice(0, -14)}"]`);
     await page.waitForTimeout(400);
-    p = await person(page, 'Index');
+    p = await person(page, 'Consultant(e)');
     assert.ok(!p.phenotype.hpo.some(x => x.id === 'HP:0000365') && p.phenotype.diseases.length === 1, JSON.stringify(p.phenotype));
     assert.deepStrictEqual(errors, []);
     await ctx.close();

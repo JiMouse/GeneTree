@@ -1361,7 +1361,7 @@
   function formatClinicalSummary(person, lang) {
     var isFr = lang !== 'en' && lang !== 'eng';
     var p = ensurePhenotype(person && person.phenotype, person && person.conditions);
-    var name = (person && (person.civil_name || person.display_name || person.Name || person.name)) || 'Index';
+    var name = (person && (person.civil_name || person.display_name || person.Name || person.name)) || (isFr ? 'Consultant(e)' : 'Consultand');
     var lines = [];
 
     var activeDis = p.diseases.filter(function (d) { return d.status !== 'excluded'; });

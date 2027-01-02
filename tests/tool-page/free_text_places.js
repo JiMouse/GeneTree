@@ -25,7 +25,7 @@ same("Sa mère a eu un cancer du sein à 48 ans, décédée à 60 ans. Son père
 same("Elle a 2 sœurs dont une décédée d'un cancer du sein à 45 ans.",
   "Sœur [2 sœurs … dont une]; cancer sein (45 ans) [cancer du sein à 45 ans]; décédé(e) (45 ans) [décédée … à 45 ans] / Sœur2 [2 sœurs]");
 same("Madame DUPONT Marie, née le 21/11/1960. Sa grand-mère maternelle est née en 1920.",
-  "Index [Madame DUPONT Marie]; DUPONT Marie [DUPONT Marie]; né(e) le 21/11/1960 (65 ans) [21/11/1960] / Grand-Père mat [] / Grand-Mère mat [Sa grand-mère maternelle]; né(e) en 1920 [née en 1920]");
+  "Consultant(e) [Madame DUPONT Marie]; DUPONT Marie [DUPONT Marie]; né(e) le 21/11/1960 (65 ans) [21/11/1960] / Grand-Père mat [] / Grand-Mère mat [Sa grand-mère maternelle]; né(e) en 1920 [née en 1920]");
 same("K du pancréas chez son père à 50 ans, mutation BRCA2.",
   "Père [chez son père]; cancer pancréas (50 ans) [K du pancréas … à 50 ans]; BRCA2+ [BRCA2]");
 same("Son père et sa mère décédés à 80 et 85 ans.",

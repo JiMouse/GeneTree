@@ -17,7 +17,7 @@ $(document).ready(function(){
 		return identifier.slice(0, 13);
 	};
 	// The family without the names typed, for a file given to a website (CanRisk, BOADICEA): each person is called by his/her
-	// place in the family ("Index", "Sœur", "Tante mat2", "Fille-Sœur"), or by the Id. of the table when it has no name. The
+	// place in the family ("Consultant", "Sœur", "Tante mat2", "Fille-Sœur"), or by the Id. of the table when it has no name. The
 	// names that GeneTree gave stay. As it is when the box of the menu Affichage is ticked (gtView.riskNames).
 	riskFileNames = function() { return typeof gtView !== 'undefined' && gtView.riskNames(); };
 	withoutTypedNames = function(dataset) {

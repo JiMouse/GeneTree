@@ -59,7 +59,7 @@ const CLOSE = [[1, 'Index', 'F', 2, 3, { proband: true, Age: '40', Yob: '1986' }
   // ---------- files and identity ----------
   await test('1. someone added on the drawing has the family number: PED, Phenopacket, the table', async () => {
     const { ctx, page, errors } = await openTool(browser, url);
-    await clickPerson(page, 'Index');
+    await clickPerson(page, 'Consultant(e)');
     await menu(page, 'Frère');
     await page.waitForTimeout(400);
     const ped = pedLines(await exported(page, 'savePed'));
@@ -393,7 +393,7 @@ const CLOSE = [[1, 'Index', 'F', 2, 3, { proband: true, Age: '40', Yob: '1986' }
     await ctx.close();
   });
 
-  await test('22. the name read in a letter takes the place of "Index" in the table', async () => {
+  await test('22. the name read in a letter takes the place of "Consultant(e)" in the table', async () => {
     const { ctx, page } = await openTool(browser, url);
     await freeText(page, 'Madame DURAND Anne, née le 12/03/1980, consulte. Sa mère a eu un cancer du sein à 45 ans.');
     await page.click('#freeTextApply'); await page.waitForTimeout(600);
@@ -846,12 +846,33 @@ const CLOSE = [[1, 'Index', 'F', 2, 3, { proband: true, Age: '40', Yob: '1986' }
   });
 
   await test('57. the record: the name shown on the tree and the identifier each have their own label, in both languages', async () => {
-    for (const [l, name, id] of [['fr', "Nom affiché sur l'arbre", 'Identifiant'], ['eng', 'Name shown on the pedigree', 'Identifier']]) {
+    for (const [l, who, name, id] of [['fr', 'Consultant(e)', "Nom affiché sur l'arbre", 'Identifiant'], ['eng', 'Consultand', 'Name shown on the pedigree', 'Identifier']]) {
       const { ctx, page } = await openTool(browser, url, l);
-      await clickPerson(page, 'Index');
+      await clickPerson(page, who);
       assert.deepStrictEqual(await page.evaluate(() => $('#node_properties .nm-name-id .nm-field > span').map((i, x) => $(x).text()).get()), [name, id]);
       await ctx.close();
     }
+  });
+
+  await test('58. the person seen is "Consultant(e)" in the table, "Consultand" in English; "Index" of a file saved before stays as it is, and is no name typed', async () => {
+    const { ctx, page } = await openTool(browser, url);
+    const first = () => page.evaluate(() => [...new Set([myData, myDataExtended1, myDataExtended2].map(t => t[0].Name).concat(hot.getSourceData()[0].Name))]);
+    assert.deepStrictEqual(await first(), ['Consultant(e)']);
+    await page.evaluate(() => $('#LangSetterEng').click()); await page.waitForTimeout(2000);
+    assert.deepStrictEqual(await first(), ['Consultand']);
+    await page.evaluate(() => $('#LangSetterFr').click()); await page.waitForTimeout(2000);
+    assert.deepStrictEqual(await first(), ['Consultant(e)']);
+    // the CanRisk file says "Consultant": read again, still the name GeneTree gave
+    const seen = () => page.evaluate(() => { const p = gtHistory.current(opts).find(q => q.proband); return [p.display_name, isDefaultName(p.display_name, { IndivID: p.name }), gtExport.patientName(opts)]; });
+    const canrisk = () => page.evaluate(() => { const d = gtHistory.current(opts); return get_non_anon_pedigree(withoutTypedNames(d), get_meta(d)); });
+    const text = await canrisk();
+    assert.ok(/\tConsultant\t1\t/.test(text), text);
+    await open(page, 'canrisk.txt', text);
+    assert.deepStrictEqual(await seen(), ['Consultant', true, '']);
+    await open(page, 'old.json', require('./fixtures/famille-noms-par-defaut.json'));
+    assert.deepStrictEqual(await seen(), ['Index', true, '']);
+    assert.ok((await rows(page)).some(r => r.Name === 'Index') && /\tIndex\t1\t/.test(await canrisk()));
+    await ctx.close();
   });
 
   await browser.close();

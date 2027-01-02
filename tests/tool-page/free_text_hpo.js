@@ -24,7 +24,7 @@ function language(code) {
 const LG = { fr: language('fr'), en: language('eng') };
 const ctxOf = (lc) => ({ L: LG[lc].L, cancerKeys: LG[lc].K, year: 2026, today: new Date('2026-11-11T10:00:00'), lang: lc });
 const plan = (text, lc = 'fr', rows = LG[lc].D, engine = E) => planFamilyText(rows, parseFamilyText(text, { phenotype: engine, lang: lc }), ctxOf(lc));
-// "Index: Épilepsie, NOT Microcéphalie / Frère: Hypoacousie ! ptosis"
+// "Consultant(e): Épilepsie, NOT Microcéphalie / Frère: Hypoacousie ! ptosis"
 function signs(p, lc = 'fr') {
   const s = p.rows.filter(r => r.phenotype && r.phenotype.hpo && r.phenotype.hpo.length)
     .map(r => r.Name + ': ' + r.phenotype.hpo.map(h => (h.status === 'excluded' ? 'NOT ' : '') + (lc === 'en' ? h.labelEn : h.label)).join(', ')).join(' / ');
@@ -40,19 +40,19 @@ const same = (text, expected, lc = 'fr') => unit(text.replace(/\s+/g, ' ').slice
 
 // ---- 1. whose sign
 same("Elle présente une déficience intellectuelle et une épilepsie depuis l'âge de 3 ans. Pas de microcéphalie.",
-  'Index: Déficience intellectuelle, Épilepsie, NOT Microcéphalie');
+  'Consultant(e): Déficience intellectuelle, Épilepsie, NOT Microcéphalie');
 same('Son frère a une surdité de perception. Sa mère a eu un cancer du sein à 45 ans.', 'Frère: Hypoacousie de perception');   // the cancer: a disease of the table, not repeated in HPO
 same('Sa sœur présente une hypotonie et un retard de langage. Son père est en bonne santé.', 'Sœur: Hypotonie musculaire, Retard développemental du langage et de la parole');
 same('Fratrie de 3 : un frère avec une épilepsie, une sœur avec une scoliose.', 'Frère: Épilepsie / Sœur: Scoliose');
-same('Hypotonie axiale, strabisme. Son oncle maternel avait une déficience intellectuelle.', 'Index: hypotonie musculaire du tronc, Strabisme / Oncle mat: Déficience intellectuelle');
+same('Hypotonie axiale, strabisme. Son oncle maternel avait une déficience intellectuelle.', 'Consultant(e): hypotonie musculaire du tronc, Strabisme / Oncle mat: Déficience intellectuelle');
 same('Ses deux fils ont une macrocéphalie.', 'Fils: Macrocéphalie / Fils2: Macrocéphalie');
 same('Possible ptosis. Son père est en bonne santé.', ' ! ptosis');   // a doubt: the clinician decides
 same("deux sœurs décédées à 63 ans d'un diabète pour l'une, sans raison connue pour l'autre", 'Sœur: Diabète sucré');
 same("Deux sœurs jumelles de 5 ans, l'une sourde, l'autre entendante.", 'Sœur: Hypoacousie');   // one of the two
-same("Adolescente de 15 ans, scoliose. Son père a 45 ans.", 'Index: Scoliose');
+same("Adolescente de 15 ans, scoliose. Son père a 45 ans.", 'Consultant(e): Scoliose');
 same('Sa mère a une sclérose en plaques.', '');   // a disease, not a sign
-same('Elle a eu une IMG à 22 SA pour hydrocéphalie et fente palatine. Elle a une épilepsie.', 'Index: Épilepsie');   // the signs of the fetus: in the comment of the IMG, not the woman's
-same('Her brother has epilepsy. She has hypotonia.', 'Index: Hypotonia / Brother: Seizure', 'en');
+same('Elle a eu une IMG à 22 SA pour hydrocéphalie et fente palatine. Elle a une épilepsie.', 'Consultant(e): Épilepsie');   // the signs of the fetus: in the comment of the IMG, not the woman's
+same('Her brother has epilepsy. She has hypotonia.', 'Consultand: Hypotonia / Brother: Seizure', 'en');
 // the cancers stay the table's: no HPO term of the Neoplasm branch
 unit('cancers: no HPO term (Neoplasm), the table as without the engine', () => {
   const t = "Sa mère a eu un cancer du sein à 45 ans et un cancer de l'ovaire à 60 ans. Son père : mélanome à 50 ans.";
@@ -192,7 +192,7 @@ if (url) (async () => {
     // read at once without the signs, then again once the catalogue is there
     await page.waitForFunction(() => /\(HPO\)/.test(document.querySelector('#freeTextResult').textContent) && !document.querySelector('.freeTextHpoWait'), null, { timeout: 30000 });
     const preview = await page.textContent('#freeTextResult');
-    expect(/Index : .*Épilepsie \(HPO\), pas de Microcéphalie \(HPO\)/.test(preview) && /Frère \(nouveau\) : surdité de perception, Hypoacousie de perception \(HPO\)/.test(preview) && /ptosis \(signe HPO/.test(preview), preview);
+    expect(/Consultant\(e\) : .*Épilepsie \(HPO\), pas de Microcéphalie \(HPO\)/.test(preview) && /Frère \(nouveau\) : surdité de perception, Hypoacousie de perception \(HPO\)/.test(preview) && /ptosis \(signe HPO/.test(preview), preview);
     const before = await page.evaluate(() => document.querySelector('#pedigrees svg').textContent);
     await page.click('#freeTextApply');
     await page.waitForFunction(() => hot.getSourceData().some(r => r.phenotype), null, { timeout: 15000 });
@@ -214,7 +214,7 @@ if (url) (async () => {
     await page.waitForFunction(() => !document.querySelector('.freeTextHpoWait'), null, { timeout: 30000 });
     await page.click('#freeTextApply');
     await page.waitForTimeout(800);
-    const d = await data(page), want = require('./fixtures/courrier-oncogenetique.json').map((r, i) => i ? r : Object.assign({}, r, { Name: 'DUPONT Marie' }));   // her name, in the place of "Index"
+    const d = await data(page), want = require('./fixtures/courrier-oncogenetique.json').map((r, i) => i ? r : Object.assign({}, r, { Name: 'DUPONT Marie' }));   // her name, in the place of "Consultant(e)"
     const key = r => [r.Name, r.Sex, r.Deceased, r.Age, r.Disease1, r.Age1, r.Disease2, r.Age2, r.Disease3, r.Age3].join('|');
     expect(JSON.stringify(d.map(key)) === JSON.stringify(want.map(key)), JSON.stringify(d.map(key)));
     expect(!d.some(r => r.phenotype && r.phenotype.hpo && r.phenotype.hpo.length), 'no sign');

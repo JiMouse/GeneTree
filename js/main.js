@@ -1528,7 +1528,7 @@ function setLanguage(oldLang, newLang){
 // The family in the new language (a change of language keeps it): the diseases known in both languages
 // (window.cancerKeyPairs, js/text-family.js: cancer_sein <-> breast_cancer...) in the columns Disease1..3, the keys
 // "<disease>_diagnosis_age" and the legend (colours kept, the new language's defaults added); the names GeneTree gave
-// in the language left ("Père", "Index"...: oldTexts) in the new one. Diseases typed freely stay as they are.
+// in the language left ("Père", "Consultant(e)"...: oldTexts) in the new one. Diseases typed freely stay as they are.
 // -> {rows, diseases}
 function phenotypeWords(rows, from, to) {
     var out = {}, a = from === 'eng' ? 'labelEn' : 'label', b = to === 'eng' ? 'labelEn' : 'label';
@@ -2387,8 +2387,9 @@ function capitaliseFirstLetter(string) {
     return string.charAt(0).toUpperCase() + string.slice(1);
 }
 // The names GeneTree gives, in both languages (only the texts of the page's language are loaded): a family entered in French, opened on the
-// English page, keeps "Grand-Mère pat", which is not a name to draw. Checked against lang/lang.*.js by tests/tool-page/three_journeys.js
-var DEFAULT_NAMES = ["Index", "Frère", "Sœur", "Frère/sœur", "Enfant", "Fils", "Fille", "Demi-frère pat", "Demi-sœur pat", "Demi-frère/sœur pat",
+// English page, keeps "Grand-Mère pat", which is not a name to draw. "Index": the files saved up to 0.11.1; "Consultant": a CanRisk file
+// read again (written without "(e)", js/canrisk_file.js). Checked against lang/lang.*.js by tests/tool-page/three_journeys.js
+var DEFAULT_NAMES = ["Index", "Consultant(e)", "Consultant", "Consultand", "Frère", "Sœur", "Frère/sœur", "Enfant", "Fils", "Fille", "Demi-frère pat", "Demi-sœur pat", "Demi-frère/sœur pat",
     "Demi-frère mat", "Demi-sœur mat", "Demi-frère/sœur mat", "Oncle/tante pat", "Oncle/tante mat", "Neveu", "Nièce", "Neveu/nièce",
     "Petit-fils", "Petite-fille", "Petit-enfant", "Cousin", "Cousine", "Cousin(e)", "Conjoint(e)", "Autre conjointe du père",
     "Autre conjoint de la mère", "Demi-oncle pat", "Demi-tante pat", "Demi-oncle/tante pat", "Demi-oncle mat", "Demi-tante mat",
@@ -2403,7 +2404,7 @@ var DEFAULT_NAMES = ["Index", "Frère", "Sœur", "Frère/sœur", "Enfant", "Fils
     "Aunt mat", "GrandFather pat", "GrandMother pat", "GrandFather mat", "GrandMother mat", "Paternal uncle/aunt", "Paternal uncle",
     "Paternal aunt", "Maternal uncle/aunt", "Maternal uncle", "Maternal aunt"];
 var DEFAULT_PARTNERS = ['Conjoint(e) de ', "Conjoint(e) d'", 'Partner of '];
-// Is the Name of a row still the one GeneTree gave it ("Index", "Père", "Oncle pat2",
+// Is the Name of a row still the one GeneTree gave it ("Consultant(e)", "Père", "Oncle pat2",
 // "Grand-père paternel", the person's Id....), not a name typed by the user?
 // Checked against the labels of the current language and the names of the templates.
 var DEFAULT_NAME_KEYS = ['index', 'brother', 'sister', 'sibling', 'child', 'son', 'daughter',
@@ -2434,7 +2435,7 @@ function isDefaultName(name, row) {
     });
     var bare = n.replace(/\s*\d+$/, '');                                         // "Oncle pat2", "Frère 3"
     if (labels.some(function (l) { var x = norm(l); return x !== '' && (x === n || x === bare); })) return true;
-    // a child added from the family structure: "Fils2-Tante pat9", "Fille-Frère3", "Enfant-Index"
+    // a child added from the family structure: "Fils2-Tante pat9", "Fille-Frère3", "Enfant-Consultant(e)"
     // (lang.son / daughter / child, a number when there are several, "-", the parent's name)
     var childWords = ['fils', 'fille', 'enfant', 'son', 'daughter', 'child', 'pere', 'mere', 'frere', 'sœur', 'soeur', 'father', 'mother', 'brother', 'sister'];
     ['son', 'daughter', 'child', 'father', 'mother', 'brother', 'sister', 'sibling'].forEach(function (k) { if (typeof L[k] === 'string') childWords.push(norm(L[k])); });

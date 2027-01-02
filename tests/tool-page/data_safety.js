@@ -140,7 +140,7 @@ const url = process.argv[2] || 'http://localhost:8000/GeneTree/tool.html';
     await page.evaluate(() => { hot.setDataAtRowProp([[0, 'Yob', 1980], [0, 'Age', 46], [0, 'Disease1', 'cancer sein droit'], [0, 'Age1', 41], [1, 'Disease1', 'kyste rénal']], 'x'); }); await page.waitForTimeout(500);
     assert.strictEqual((await canrisk(page))[0].bc, '0');
     assert.strictEqual(alerts.length, 1);
-    assert.ok(/ne sont pas dans le fichier/.test(alerts[0]) && /- Index : cancer sein droit$/.test(alerts[0]), alerts[0]);
+    assert.ok(/ne sont pas dans le fichier/.test(alerts[0]) && /- Consultant\(e\) : cancer sein droit$/.test(alerts[0]), alerts[0]);
   });
   await test('12. in English: "breast cancer" typed is the cancer of the list', 'eng', async (page, alerts) => {
     await page.evaluate(() => { hot.setDataAtRowProp([[0, 'Yob', 1980], [0, 'Age', 46]], 'x'); });

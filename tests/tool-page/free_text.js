@@ -40,17 +40,17 @@ same('côté paternel : 2 oncles. Côté maternel, une tante.', '+Grand-Père pa
 same('fils unique, pas d\'enfant', '');
 // the header of a form (invented names): the index case's identity, then a disease written right after
 same('Nom : MARVELIN  \t\tPrénom :   Lucas   \t\tDDN :   07/07/1978\tSexe    masculin carcinome rénal à cellules claires de grade III de 33 mm de stade pT1a R0',
-  '~Index: homme, MARVELIN Lucas, né(e) le 07/07/1978 (48 ans), cancer rein, carcinome rénal à cellules claires de grade III de 33 mm de stade pT1a R0');
+  '~Consultant(e): homme, MARVELIN Lucas, né(e) le 07/07/1978 (48 ans), cancer rein, carcinome rénal à cellules claires de grade III de 33 mm de stade pT1a R0');
 same('Nom : MARVELIN\nPrénom : Lucie\nDDN : 07/07/1978\nSexe : F\nCommentaire : cancer du sein à 41 ans\nMère : cancer ovaire 60 ans',
-  '~Index: MARVELIN Lucie, né(e) le 07/07/1978 (48 ans), cancer sein (41 ans) / ~Mère: cancer ovaire (60 ans)');
+  '~Consultant(e): MARVELIN Lucie, né(e) le 07/07/1978 (48 ans), cancer sein (41 ans) / ~Mère: cancer ovaire (60 ans)');
 same('Nom de naissance : MARVELIN\tNom usuel : DURANT\tPrénom : Lucie\tNé(e) le : 7/7/1978\tSexe : Féminin\nCancer du sein en 2019',
-  '~Index: DURANT Lucie, né(e) le 07/07/1978 (48 ans), cancer sein (41 ans)');
-same('Nom et prénom : MARVELIN Lucas\nDate de naissance : 3 mars 1960', '~Index: MARVELIN Lucas, né(e) le 03/03/1960 (66 ans)');
-same('Nom : MARVELIN Prénom : Lucas DDN : 31/02/1978 Sexe : M', '~Index: homme, MARVELIN Lucas ! DDN : 31/02/1978 [date]');
+  '~Consultant(e): DURANT Lucie, né(e) le 07/07/1978 (48 ans), cancer sein (41 ans)');
+same('Nom et prénom : MARVELIN Lucas\nDate de naissance : 3 mars 1960', '~Consultant(e): MARVELIN Lucas, né(e) le 03/03/1960 (66 ans)');
+same('Nom : MARVELIN Prénom : Lucas DDN : 31/02/1978 Sexe : M', '~Consultant(e): homme, MARVELIN Lucas ! DDN : 31/02/1978 [date]');
 same('Nom : MARVELIN Prénom : Lucie DDN : 07/07/1978\nAntécédents familiaux : cancer du sein',
-  '~Index: MARVELIN Lucie, né(e) le 07/07/1978 (48 ans) ! Antécédents familiaux : cancer du sein [orphan]');
+  '~Consultant(e): MARVELIN Lucie, né(e) le 07/07/1978 (48 ans) ! Antécédents familiaux : cancer du sein [orphan]');
 same('Mère\nNom : MARVELIN Prénom : Lucie DDN : 07/07/1948\nCancer du sein', ' ! Cancer du sein [orphan]');   // the form of a relative: not the index case's
-same('Elle a eu un carcinome rénal à cellules claires à 45 ans.', '~Index: cancer rein (45 ans)');
+same('Elle a eu un carcinome rénal à cellules claires à 45 ans.', '~Consultant(e): cancer rein (45 ans)');
 unit('a form header applied twice (D4): nothing more', () => {
   const t = 'Nom : MARVELIN Prénom : Lucas DDN : 07/07/1978 Sexe : M carcinome rénal à cellules claires à 45 ans, grade III, pT1a';
   const a = plan(t), b = plan(t, fr, a.rows);
@@ -68,13 +68,13 @@ same('Elle a 2 enfants. Ses enfants de 29 et 33 ans vont bien.', '+Conjoint(e) /
 same('Sa sœur a des filles de 3 et 5 ans.', '+Sœur / +Conjoint(e) de Sœur / +Nièce: 3 ans / +Nièce2: 5 ans');
 same('Sa mère a eu 2 fois un cancer du sein.', '~Mère: cancer sein, cancer sein2');
 same('Sa mère, à 50 ans, cancer du sein, décédée à 60 ans', '~Mère: cancer sein (50 ans), décédé(e) (60 ans)');
-same('Cancer de la prostate à 64 ans chez le patient', '~Index: homme, cancer prostate (64 ans)');
-same('Antécédent personnel : cancer de la prostate à 64 ans', '~Index: homme, cancer prostate (64 ans)');   // the default family's index is a woman
+same('Cancer de la prostate à 64 ans chez le patient', '~Consultant(e): homme, cancer prostate (64 ans)');
+same('Antécédent personnel : cancer de la prostate à 64 ans', '~Consultant(e): homme, cancer prostate (64 ans)');   // the default family's index is a woman
 unit('the cousin and her mother applied twice (D4): no one added, no disease twice', () => {
   const t = fs.readFileSync(path.join(__dirname, 'free-text-corpus/81-atcd-cousine-maternelle.txt'), 'utf8');
   const a = plan(t), b = plan(t, fr, a.rows);
   expect(b.rows.length === a.rows.length + 2, a.rows.length + ' then ' + b.rows.length + ': ' + summary(b));   // the two children, counted: added again
-  expect(['Index', 'Père', 'Tante mat', 'Cousine'].every(n => JSON.stringify(row(a, n)) === JSON.stringify(row(b, n))), summary(b));
+  expect(['Consultant(e)', 'Père', 'Tante mat', 'Cousine'].every(n => JSON.stringify(row(a, n)) === JSON.stringify(row(b, n))), summary(b));
 });
 // half-siblings
 same('Il a un demi-frère paternel et 2 demi-sœurs du côté de sa mère.',
@@ -97,7 +97,7 @@ same('Côté maternel : grand-père DCD d\'un infarctus à 60 ans, une tante att
 same('Sa tante maternelle a un diabète de type 2 et un cancer du col de l\'utérus.', '+Grand-Père mat / +Grand-Mère mat / +Tante mat: diabète de type 2, cancer du col de l\'utérus');
 same('Sa mère n\'a pas eu de cancer. Pas de cancer dans la famille. Son père est en bonne santé, 70 ans.', '~Père: 70 ans');
 same('Il a 45 ans. Ses grands-parents paternels sont décédés. Sa grand-mère a eu un cancer du pancréas.',
-  '+Grand-Père pat: décédé(e) / +Grand-Mère pat: cancer pancréas, décédé(e) / ~Index: 45 ans');
+  '+Grand-Père pat: décédé(e) / +Grand-Mère pat: cancer pancréas, décédé(e) / ~Consultant(e): 45 ans');
 // nephews, cousins, grandchildren through a named relative
 same('Son petit frère a 3 enfants, dont un fils atteint de leucémie.', '+Frère / +Conjoint(e) de Frère / +Neveu: leucémie / +Neveu/nièce / +Neveu/nièce2');
 same('Sa tante paternelle a une fille, décédée d\'un sarcome à 20 ans.', '+Grand-Père pat / +Grand-Mère pat / +Tante pat / +Conjoint(e) de Tante pat / +Cousine: sarcome (20 ans), décédé(e) (20 ans)');
@@ -108,7 +108,7 @@ same('Madame X, 42 ans, consulte pour un cancer du sein diagnostiqué à 38 ans.
    + 'Elle a également un demi-frère paternel. Sa mère, 68 ans, a été traitée pour un cancer du sein à 55 ans. Son père est décédé à 70 ans d\'un infarctus. '
    + 'Côté maternel, la grand-mère est décédée d\'un cancer du sein à 60 ans ; une tante maternelle a eu un cancer du pancréas à 58 ans. Pas d\'autre antécédent.',
   '+Frère: 45 ans / +Sœur: cancer ovaire (41 ans), décédé(e) (41 ans) / +Autre conjointe du père / +Demi-frère pat / +Grand-Père mat / +Grand-Mère mat: cancer sein (60 ans), décédé(e) (60 ans) / '
-  + '+Tante mat: cancer pancréas (58 ans) / ~Index: cancer sein (38 ans), 42 ans / ~Mère: cancer sein (55 ans), 68 ans / ~Père: infarctus (70 ans), décédé(e) (70 ans)');
+  + '+Tante mat: cancer pancréas (58 ans) / ~Consultant(e): cancer sein (38 ans), 42 ans / ~Mère: cancer sein (55 ans), 68 ans / ~Père: infarctus (70 ans), décédé(e) (70 ans)');
 // what is left to the user
 same('Un oncle a eu un cancer du poumon. Sa cousine a eu une leucémie. Antécédent de cancer du pancréas.',
   ' ! Un oncle a eu un cancer du poumon [side] | Sa cousine a eu une leucémie [relative] | Antécédent de cancer du pancréas [orphan]');
@@ -116,11 +116,11 @@ same('Un oncle a eu un cancer du poumon. Sa cousine a eu une leucémie. Antécé
 same('She has two brothers and a sister. Her mother had breast cancer at 45 and died at 60. Her father\'s brother had colon cancer at age 50.',
   '+Brother / +Brother2 / +Sister / +GrandFather pat / +GrandMother pat / +Uncle pat: colon cancer (50 y) / ~Mother: breast cancer (45 y), deceased (60 y)', eng);
 same('He has a paternal half-brother. His maternal grandmother died of ovarian cancer.',
-  '~Index: male / +Father\'s other partner / +Half-brother pat / +GrandFather mat / +GrandMother mat: ovarian cancer, deceased', eng);
+  '~Consultand: male / +Father\'s other partner / +Half-brother pat / +GrandFather mat / +GrandMother mat: ovarian cancer, deceased', eng);
 // the table
 unit('table: disease columns, death, age and year of birth', () => {
   const p = plan('Sa mère a eu un cancer du sein à 45 ans et un cancer de l\'ovaire à 50 ans, décédée à 60 ans. Il a 40 ans.');
-  const m = row(p, 'Mère'), i = row(p, 'Index');
+  const m = row(p, 'Mère'), i = row(p, 'Consultant(e)');
   expect(m.Disease1 === 'cancer_sein' && m.Age1 === '45' && m.Disease2 === 'cancer_ovaire' && m.Age2 === '50' && m.Deceased === '1' && m.Age === '60', JSON.stringify(m));
   expect(i.Age === '40' && i.Yob === '1986', JSON.stringify(i));
 });
@@ -149,7 +149,7 @@ unit('existing half-brother and uncle are reused', () => {
 // in the middle of a sentence, "Il est décédé." after "son père…", "pour l'un… pour l'autre…",
 // "deux mélanomes, le premier… le second en 2022"
 const COURRIER = fs.readFileSync(path.join(__dirname, 'fixtures/courrier-oncogenetique.txt'), 'utf8');
-same(COURRIER, '~Index: DUPONT Marie, né(e) le 21/11/1960 (65 ans), mélanome (56 ans), mélanome (62 ans), carcinome basocellulaire de l\'épaule / '
+same(COURRIER, '~Consultant(e): DUPONT Marie, né(e) le 21/11/1960 (65 ans), mélanome (56 ans), mélanome (62 ans), carcinome basocellulaire de l\'épaule / '
   + '+Frère: cancer colon (45 ans) / +Grand-Père pat / +Grand-Mère pat: cancer estomac, décédé(e) (49 ans) / +Oncle pat: cancer estomac, décédé(e) / '
   + '+Oncle pat2: cancer pancréas, décédé(e) / ~Père: lymphome, décédé(e) / ~Mère: cancer colon, tumeur cérébrale');
 unit('the letter gives exactly the family of fixtures/courrier-oncogenetique.json', () => {
@@ -169,20 +169,20 @@ same('Son frère a eu un\ncancer du côlon à 50 ans.', '+Frère: cancer colon (
 same('Père : cancer du côlon\nMère : cancer du sein', '~Père: cancer colon / ~Mère: cancer sein');
 same('Madame X. Son père a eu un lymphome. Il est décédé.', '~Père: lymphome, décédé(e)');
 // "Monsieur" on the default family (index a woman): the index becomes a man, said in the preview
-same('Monsieur Y. Son père a eu un cancer du côlon. Il est décédé à 70 ans.', '~Index: homme / ~Père: cancer colon, décédé(e) (70 ans)');
+same('Monsieur Y. Son père a eu un cancer du côlon. Il est décédé à 70 ans.', '~Consultant(e): homme / ~Père: cancer colon, décédé(e) (70 ans)');
 same('Deux de ses oncles paternels ont eu pour l’un un cancer de l’estomac et pour l’autre un cancer du pancréas, également décédés.',
   '+Grand-Père pat / +Grand-Mère pat / +Oncle pat: cancer estomac, décédé(e) / +Oncle pat2: cancer pancréas, décédé(e)');
 same('Il a deux frères, l\'un a eu un mélanome, l\'autre un cancer du rein.', '+Frère: mélanome / +Frère2: cancer rein');
-same('Elle a eu deux cancers du sein à 40 et 55 ans.', '~Index: cancer sein (40 ans), cancer sein2 (55 ans)');
-same('Elle a 60 ans. Elle a eu deux mélanomes, le premier en 2016 à l\'âge de 50 ans et le second en 2022.', '~Index: mélanome (50 ans), mélanome (56 ans), 60 ans');
-same('Elle a 50 ans. Elle a eu un cancer du sein en 2016.', '~Index: cancer sein (40 ans), 50 ans');
+same('Elle a eu deux cancers du sein à 40 et 55 ans.', '~Consultant(e): cancer sein (40 ans), cancer sein2 (55 ans)');
+same('Elle a 60 ans. Elle a eu deux mélanomes, le premier en 2016 à l\'âge de 50 ans et le second en 2022.', '~Consultant(e): mélanome (50 ans), mélanome (56 ans), 60 ans');
+same('Elle a 50 ans. Elle a eu un cancer du sein en 2016.', '~Consultant(e): cancer sein (40 ans), 50 ans');
 same('Sa mère a eu deux mélanomes.', '~Mère: mélanome, mélanome');
 same('Her father had two melanomas, the first at 50 and the second at 61.', '~Father: melanoma (50 y), melanoma (61 y)', eng);
 // a telegraphic family history, one relative per line (fixtures/histoire-familiale-telegraphique.txt,
 // invented names): "Fratrie de N :" is the sibship of the relative the line is about, "Mère" in a
 // grandparent's line is his or her mother, a year of birth and a bracket for each sister
 const TELEGRAPHIC = fs.readFileSync(path.join(__dirname, 'fixtures/histoire-familiale-telegraphique.txt'), 'utf8');
-same(TELEGRAPHIC, '~Index: MORO Lina / +Grand-Père pat: décédé(e) (41 ans) / +Grand-Mère pat: né(e) en 1935 / '
+same(TELEGRAPHIC, '~Consultant(e): MORO Lina / +Grand-Père pat: décédé(e) (41 ans) / +Grand-Mère pat: né(e) en 1935 / '
   + '+Tante pat: cancer sein (50 ans), né(e) en 1968 / +Tante pat2: né(e) en 1956 / +Tante pat3: né(e) en 1963 / '
   + '+Conjoint(e) de Tante pat / +Cousin(e) / +Cousin(e)2 / +Conjoint(e) de Tante pat2 / +Cousin / +Conjoint(e) de Tante pat3 / +Cousin2 / '
   + '+Autre conjoint(e) de Grand-Mère pat / +Demi-tante pat: né(e) en 1976 / +Conjoint(e) de Demi-tante pat / +Cousine / '
@@ -208,38 +208,38 @@ same('D\'une deuxième union maternelle : une sœur née en 1990.', '+Autre conj
 same('Sa tante maternelle a eu un cancer du sein à 60 et 85 ans.', '+Grand-Père mat / +Grand-Mère mat / +Tante mat: cancer sein (60 ans), cancer sein2 (85 ans)');
 
 // the index case's identity: "Nom Prénom" (surname in capitals first), date of birth, age today
-same('Monsieur Jean MARTIN, né le 3 mars 1955, consulte.', '~Index: homme, MARTIN Jean, né(e) le 03/03/1955 (71 ans)');
-same('Madame LE GALL Anne-Sophie, née le 1er janvier 1980.', '~Index: LE GALL Anne-Sophie, né(e) le 01/01/1980 (46 ans)');
-same('Je vois Madame DUPONT Marie (née le 21.11.1960) pour un cancer du sein à 50 ans.', '~Index: DUPONT Marie, né(e) le 21/11/1960 (65 ans), cancer sein (50 ans)');
-same('Mme DURAND, 42 ans, consulte.', '~Index: DURAND, 42 ans');
-same('Madame Martin consulte pour un cancer du sein.', '~Index: cancer sein');
+same('Monsieur Jean MARTIN, né le 3 mars 1955, consulte.', '~Consultant(e): homme, MARTIN Jean, né(e) le 03/03/1955 (71 ans)');
+same('Madame LE GALL Anne-Sophie, née le 1er janvier 1980.', '~Consultant(e): LE GALL Anne-Sophie, né(e) le 01/01/1980 (46 ans)');
+same('Je vois Madame DUPONT Marie (née le 21.11.1960) pour un cancer du sein à 50 ans.', '~Consultant(e): DUPONT Marie, né(e) le 21/11/1960 (65 ans), cancer sein (50 ans)');
+same('Mme DURAND, 42 ans, consulte.', '~Consultant(e): DURAND, 42 ans');
+same('Madame Martin consulte pour un cancer du sein.', '~Consultant(e): cancer sein');
 same('Son père, Monsieur DUPONT Jean, est décédé.', '~Père: DUPONT Jean, décédé(e)');
-same('Mrs Jane SMITH, born on 02/05/1970, has a brother.', '~Index: SMITH Jane, born 02/05/1970 (56 y) / +Brother ! born on 02/05/1970 [dateOrder]', eng);
+same('Mrs Jane SMITH, born on 02/05/1970, has a brother.', '~Consultand: SMITH Jane, born 02/05/1970 (56 y) / +Brother ! born on 02/05/1970 [dateOrder]', eng);
 unit('identity: a "Nom Prénom" or a date of birth already in the table is kept', () => {
   const rows = JSON.parse(JSON.stringify(fr.D));
   Object.assign(rows[0], { civil_name: 'DUPONT Marie-Claire', dbirth: '01/02/1961', Yob: '1961', Age: '65' });
-  const i = row(plan('Madame DUPONT Marie, née le 21/11/1960.', fr, rows), 'Index');
+  const i = row(plan('Madame DUPONT Marie, née le 21/11/1960.', fr, rows), 'Consultant(e)');
   expect(i.civil_name === 'DUPONT Marie-Claire' && i.dbirth === '01/02/1961' && i.Yob === '1961', JSON.stringify(i));
 });
 // twins: the Option column, zygosity unknown unless it is said or they are of two sexes; identical twins have the same sex
-same('Elle a une sœur jumelle.', '+Sœur: jumeau/jumelle de zygotie inconnue / ~Index: jumeau/jumelle de zygotie inconnue');
-same('Elle a une sœur jumelle monozygote, décédée à 40 ans.', '+Sœur: décédé(e) (40 ans), jumeau/jumelle monozygote / ~Index: jumeau/jumelle monozygote');
-same('Elle a une sœur jumelle, de vraies jumelles.', '+Sœur: jumeau/jumelle monozygote / ~Index: jumeau/jumelle monozygote');
+same('Elle a une sœur jumelle.', '+Sœur: jumeau/jumelle de zygotie inconnue / ~Consultant(e): jumeau/jumelle de zygotie inconnue');
+same('Elle a une sœur jumelle monozygote, décédée à 40 ans.', '+Sœur: décédé(e) (40 ans), jumeau/jumelle monozygote / ~Consultant(e): jumeau/jumelle monozygote');
+same('Elle a une sœur jumelle, de vraies jumelles.', '+Sœur: jumeau/jumelle monozygote / ~Consultant(e): jumeau/jumelle monozygote');
 same('Sa sœur a une jumelle.', '+Sœur: jumeau/jumelle de zygotie inconnue / +Sœur2: jumeau/jumelle de zygotie inconnue');
-same('Elle et sa sœur sont jumelles.', '+Sœur: jumeau/jumelle de zygotie inconnue / ~Index: jumeau/jumelle de zygotie inconnue');
-same('Elle est jumelle.', '+Frère/sœur: jumeau/jumelle de zygotie inconnue / ~Index: jumeau/jumelle de zygotie inconnue');
+same('Elle et sa sœur sont jumelles.', '+Sœur: jumeau/jumelle de zygotie inconnue / ~Consultant(e): jumeau/jumelle de zygotie inconnue');
+same('Elle est jumelle.', '+Frère/sœur: jumeau/jumelle de zygotie inconnue / ~Consultant(e): jumeau/jumelle de zygotie inconnue');
 same('Elle a deux frères jumeaux et une sœur.', '+Frère: jumeau/jumelle de zygotie inconnue / +Frère2: jumeau/jumelle de zygotie inconnue / +Sœur');
 same('Il a deux frères, de vrais jumeaux.', '+Frère: jumeau/jumelle monozygote / +Frère2: jumeau/jumelle monozygote');
 same('Elle a des jumeaux de 5 ans.', '+Conjoint(e) / +Enfant: 5 ans, jumeau/jumelle de zygotie inconnue / +Enfant2: 5 ans, jumeau/jumelle de zygotie inconnue');
 same('Ses deux fils sont jumeaux monozygotes.', '+Conjoint(e) / +Fils: jumeau/jumelle monozygote / +Fils2: jumeau/jumelle monozygote');
 same('Elle a un fils et une fille jumeaux.', '+Conjoint(e) / +Fils: jumeau/jumelle dizygote / +Fille: jumeau/jumelle dizygote');
 same('Son père a un frère jumeau.', '+Grand-Père pat / +Grand-Mère pat / +Oncle pat: jumeau/jumelle de zygotie inconnue / ~Père: jumeau/jumelle de zygotie inconnue');
-same('Elle a un frère jumeau monozygote.', '+Frère: jumeau/jumelle dizygote / ~Index: jumeau/jumelle dizygote ! Frère : jumeau/jumelle monozygote [sex]');
-same('She has an identical twin sister.', '+Sister: identical twin / ~Index: identical twin', eng);
+same('Elle a un frère jumeau monozygote.', '+Frère: jumeau/jumelle dizygote / ~Consultant(e): jumeau/jumelle dizygote ! Frère : jumeau/jumelle monozygote [sex]');
+same('She has an identical twin sister.', '+Sister: identical twin / ~Consultand: identical twin', eng);
 same('She has twin daughters.', '+Partner / +Daughter: twin of unknown zygosity / +Daughter2: twin of unknown zygosity', eng);
 unit('twins: "Jum?" / "JumMZ" in the Option column', () => {
   const p = plan('Elle a une sœur jumelle. Elle a deux fils, de vrais jumeaux.');
-  expect(row(p, 'Index').Option === 'Jum?' && row(p, 'Sœur').Option === 'Jum?' && row(p, 'Fils').Option === 'JumMZ' && row(p, 'Fils2').Option === 'JumMZ',
+  expect(row(p, 'Consultant(e)').Option === 'Jum?' && row(p, 'Sœur').Option === 'Jum?' && row(p, 'Fils').Option === 'JumMZ' && row(p, 'Fils2').Option === 'JumMZ',
     JSON.stringify(p.rows.map(r => [r.Name, r.Option])));
 });
 
@@ -258,23 +258,23 @@ same('Recherche de mutation BRCA chez sa mère.', '');
 same('Her sister is a BRCA2 mutation carrier. Her mother had breast cancer.', '+Sister: BRCA2+ / ~Mother: breast cancer', eng);
 // a relative's date of birth; a negation after "présente"
 same('Son frère, né le 14/03/1960, a un diabète.', '+Frère: diabète, né(e) le 14/03/1960 (66 ans)');
-same('Monsieur ne présente pas de pathologie cancéreuse. Il a une fille.', '~Index: homme / +Conjoint(e) / +Fille');
+same('Monsieur ne présente pas de pathologie cancéreuse. Il a une fille.', '~Consultant(e): homme / +Conjoint(e) / +Fille');
 unit('index sex: "Madame" on a male index; not changed when the index already has a child', () => {
   const m = JSON.parse(JSON.stringify(fr.D)); m[0].Sex = 'M';
   const p = plan('Madame X a deux fils.', fr, m);
-  expect(row(p, 'Index').Sex === 'F' && row(p, 'Conjoint(e)').Sex === 'M' && row(p, 'Fils').MothID === '1', JSON.stringify(p.rows));
+  expect(row(p, 'Consultant(e)').Sex === 'F' && row(p, 'Conjoint(e)').Sex === 'M' && row(p, 'Fils').MothID === '1', JSON.stringify(p.rows));
   const c = JSON.parse(JSON.stringify(fr.D));
   c.push({ FamID: '1', Name: 'Conjoint', IndivID: '4', FathID: '0', MothID: '0', Sex: 'M' }, { FamID: '1', Name: 'Fils', IndivID: '5', FathID: '4', MothID: '1', Sex: 'M' });
   const q = plan('Monsieur X.', fr, c);
-  expect(row(q, 'Index').Sex === 'F' && !q.lines.length, JSON.stringify(q.lines));
+  expect(row(q, 'Consultant(e)').Sex === 'F' && !q.lines.length, JSON.stringify(q.lines));
 });
 // fixtures/courrier-fratrie.txt: "fratrie de quatre enfants", the niece in brackets, lines cut before a bracket
 const FRATRIE = fs.readFileSync(path.join(__dirname, 'fixtures/courrier-fratrie.txt'), 'utf8');
-same(FRATRIE, '~Index: homme / +Sœur: cancer sein, décédé(e) / +Frère: né(e) le 14/05/1962, 64 ans / +Sœur2 / +Conjoint(e) de Sœur / +Nièce: BRCA2+ / '
+same(FRATRIE, '~Consultant(e): homme / +Sœur: cancer sein, décédé(e) / +Frère: né(e) le 14/05/1962, 64 ans / +Sœur2 / +Conjoint(e) de Sœur / +Nièce: BRCA2+ / '
   + '+Conjoint(e) / +Fille: né(e) en 2005, 21 ans / +Fille2: né(e) en 1995, 31 ans / +Fils: né(e) en 1998, 28 ans / ~Père: cancer poumon / ~Mère: polypes');
 unit('courrier-fratrie: a man with 3 siblings, a niece BRCA2+ daughter of the deceased sister, 3 children', () => {
   const p = plan(FRATRIE), r = (n) => row(p, n);
-  expect(r('Index').Sex === 'M' && r('Conjoint(e)').Sex === 'F', 'sex ' + JSON.stringify([r('Index'), r('Conjoint(e)')]));
+  expect(r('Consultant(e)').Sex === 'M' && r('Conjoint(e)').Sex === 'F', 'sex ' + JSON.stringify([r('Consultant(e)'), r('Conjoint(e)')]));
   expect(['Sœur', 'Frère', 'Sœur2'].every(n => r(n).FathID === '2' && r(n).MothID === '3') && p.rows.length === 12, 'siblings ' + JSON.stringify(p.rows.map(x => x.Name)));
   expect(r('Sœur').Deceased === '1' && r('Sœur').Disease1 === 'cancer_sein', 'sister ' + JSON.stringify(r('Sœur')));
   expect(r('Nièce').MothID === r('Sœur').IndivID && r('Nièce').comment === 'BRCA2+', 'niece ' + JSON.stringify(r('Nièce')));
@@ -326,7 +326,7 @@ unit('histoire-parents-fratries: every relative in the right place', () => {
 
 unit('the same text twice: the two melanomas are not added again', () => {
   const t = 'Elle a 60 ans. Elle a eu deux mélanomes, le premier à 50 ans et le second à 56 ans. Sa mère a eu deux mélanomes.';
-  const once = plan(t), twice = plan(t, fr, once.rows), i = row(twice, 'Index'), m = row(twice, 'Mère');
+  const once = plan(t), twice = plan(t, fr, once.rows), i = row(twice, 'Consultant(e)'), m = row(twice, 'Mère');
   expect(i.Disease1 === 'mélanome' && i.Age1 === '50' && i.Disease2 === 'mélanome' && i.Age2 === '56' && i.Disease3 === '', JSON.stringify(i));
   expect(m.Disease1 === 'mélanome' && m.Disease2 === 'mélanome' && m.Disease3 === '', JSON.stringify(m));
 });
@@ -356,7 +356,7 @@ same('Mère née en 1953, hypothyroïdie.', '~Mère: hypothyroïdie, né(e) en 1
 same('Sa sœur a eu une hystérectomie à 45 ans pour fibrome.', '+Sœur: fibrome, hystérectomie (45 ans)');
 same('Son frère a été adopté.', '+Frère: adopté(e)');
 // who: the index case's year of birth alone, "Father: healthy, 70", "elle" after a semicolon, the father's brother
-same('Née en 1979. Sa mère a eu un cancer du sein.', '~Index: né(e) en 1979 / ~Mère: cancer sein');
+same('Née en 1979. Sa mère a eu un cancer du sein.', '~Consultant(e): né(e) en 1979 / ~Mère: cancer sein');
 same('Father: healthy, 70. One brother, 40.', '+Frère: 40 ans / ~Père: 70 ans');
 same('Sa sœur a eu un cancer du sein à 44 ans ; elle a deux filles.', '+Sœur: cancer sein (44 ans) / +Conjoint(e) de Sœur / +Nièce / +Nièce2');
 same('Le père a une sœur décédée d\'un cancer de l\'ovaire à 56 ans et un frère en bonne santé.', '+Grand-Père pat / +Grand-Mère pat / +Tante pat: cancer ovaire (56 ans), décédé(e) (56 ans) / +Oncle pat');
@@ -392,7 +392,7 @@ same('La grand-mère maternelle a eu un cancer du sein à 70 ans et sa fille, la
 same('Sa grand-mère a eu un cancer et sa fille, la tante de la patiente, un cancer du sein.', ' ! Sa grand-mère a eu un cancer [side] | la tante de la patiente, un cancer du sein [side]');
 same('Son frère a eu un cancer du rein. Ce frère a deux fils.', '+Frère: cancer rein / +Conjoint(e) de Frère / +Neveu / +Neveu2');
 // ages: "diagnosed at 62", "aged 30", "à environ 65 ans", "2 fils nés en 2005 et 2008" after "3 enfants :"
-same('He has prostate cancer diagnosed at 62. He has one daughter aged 30.', '~Index: homme, cancer prostate (62 ans) / +Conjoint(e) / +Fille: 30 ans');   // the prostate: a man
+same('He has prostate cancer diagnosed at 62. He has one daughter aged 30.', '~Consultant(e): homme, cancer prostate (62 ans) / +Conjoint(e) / +Fille: 30 ans');   // the prostate: a man
 same('Son grand-père paternel est décédé à environ 65 ans d\'un cancer du poumon.', '+Grand-Père pat: cancer poumon (65 ans), décédé(e) (65 ans) / +Grand-Mère pat');
 same('3 enfants : 2 fils nés en 2005 et 2008 et 1 fille née en 2010.', '+Conjoint(e) / +Fils: né(e) en 2005 / +Fils2: né(e) en 2008 / +Fille: né(e) en 2010');
 // "oncle pat. :", G2P2 (D7), a parent's new union, typos
@@ -425,9 +425,9 @@ same('Sa tante maternelle a eu un cancer de l\'ovaire vers 50-55 ans.', '+Grand-
 same('Son père a eu un cancer du côlon entre 60 et 65 ans.', '~Père: cancer colon (60 ans)');
 same('Côté paternel :\n- GP : DCD 80 ans, K prostate 75 ans\n- GM : DCD 85 ans', '+Grand-Père pat: cancer prostate (75 ans), décédé(e) (80 ans) / +Grand-Mère pat: décédé(e) (85 ans)');
 // identity with an initial ("Madame Sophie M.", "Monsieur K.", "M. Lucas D."); a name is not a disease ("K" is not a cancer)
-same('Madame Sophie M., née le 14/03/1984 (42 ans), suivie pour un cancer du sein diagnostiqué à 39 ans.', '~Index: M. Sophie, né(e) le 14/03/1984 (42 ans), cancer sein (39 ans)');
-same('Monsieur K., 47 ans, atteint d\'une ataxie.', '~Index: homme, K., ataxie, 47 ans');
-same('M. Lucas D., 28 ans, asymptomatique. Son père est décédé.', '~Index: homme, D. Lucas, 28 ans / ~Père: décédé(e)');
+same('Madame Sophie M., née le 14/03/1984 (42 ans), suivie pour un cancer du sein diagnostiqué à 39 ans.', '~Consultant(e): M. Sophie, né(e) le 14/03/1984 (42 ans), cancer sein (39 ans)');
+same('Monsieur K., 47 ans, atteint d\'une ataxie.', '~Consultant(e): homme, K., ataxie, 47 ans');
+same('M. Lucas D., 28 ans, asymptomatique. Son père est décédé.', '~Consultant(e): homme, D. Lucas, 28 ans / ~Père: décédé(e)');
 same('Madame X. Son père a eu un lymphome.', '~Père: lymphome');
 // the numbers of the pedigree ("(II.2)", "(I.1)") are not text and do not end the sentence
 same('Sa mère (II.2), âgée de 68 ans, a présenté un carcinome séreux de l\'ovaire à 61 ans. Le grand-père maternel (I.1) est décédé à 78 ans d\'un infarctus.',
@@ -439,7 +439,7 @@ same('Son père a eu un cancer. Le père de ce dernier est décédé à 80 ans.'
 same('Sa sœur a un cancer. La mère de celle-ci est décédée.', '+Sœur: cancer ! La mère de celle-ci [relative]');
 // texts 61-65: an age before "chez"; another union of a parent; "La tante" named again; the parent's brothers; "GM"
 same('Je t\'adresse en cs M. Lucas D., 28 ans, asymptomatique, pour enquête familiale (mutation BRCA2 identifiée chez sa tante paternelle).',
-  '~Index: homme, D. Lucas, 28 ans / +Grand-Père pat / +Grand-Mère pat / +Tante pat: BRCA2+');
+  '~Consultant(e): homme, D. Lucas, 28 ans / +Grand-Père pat / +Grand-Mère pat / +Tante pat: BRCA2+');
 same('Son père a eu un premier mariage avec 2 enfants (un demi-frère de 38 ans RAS et une demi-sœur de 35 ans opérée d\'un mélanome à 30 ans).',
   '+Autre conjointe du père / +Demi-frère pat: 38 ans / +Demi-sœur pat: mélanome (30 ans), 35 ans');
 same('Pour enquête familiale (mutation BRCA2 identifiée chez sa tante paternelle). La tante paternelle porteuse de la mutation a 58 ans, ATCD de K sein à 49 ans.',
@@ -452,7 +452,7 @@ same('La mère de Claire (60 ans) est saine. Enfin, le conjoint de Claire, Julie
 same('Son mari a un frère.', ' ! Son mari [relative] | un frère [relative]');
 // "son neveu (fils de son frère aîné de 35 ans)": what follows the brother describes him, the nephew gets what was said of him
 same('Madame Claire B. (31 ans) consulte en raison d\'une mucoviscidose diagnostiquée chez son neveu (fils de son frère aîné de 35 ans et de sa belle-sœur).',
-  '~Index: B. Claire, 31 ans / +Frère: 35 ans / +Conjoint(e) de Frère / +Neveu: mucoviscidose ! de sa belle-sœur [relative]');
+  '~Consultant(e): B. Claire, 31 ans / +Frère: 35 ans / +Conjoint(e) de Frère / +Neveu: mucoviscidose ! de sa belle-sœur [relative]');
 same('Une cousine germaine du côté paternel (fille de l\'oncle paternel) présente une déficience intellectuelle légère (âge : 9 ans).',
   '+Grand-Père pat / +Grand-Mère pat / +Oncle pat / +Conjoint(e) d\'Oncle pat / +Cousine: déficience intellectuelle légère, 9 ans');
 // "qui a elle-même deux filles"; "décédés à un âge avancé (85 et 89 ans)"
@@ -463,8 +463,8 @@ same('Avant eux, le couple a eu une interruption médicale de grossesse (IMG) à
 // D33: the term and the reason of the termination in the comment of its row; what follows is not part of it
 same('Elle a eu une IMG à 22 SA pour trisomie 21 et cardiopathie, et une fausse couche.', '+Conjoint(e) / +FCS / +IMG: 22 SA, trisomie 21 et cardiopathie');
 same('Elle a eu une IMG (trisomie 18) en 2019 et un fils de 3 ans.', '+Conjoint(e) / +Fils: 3 ans / +IMG: trisomie 18');
-same('Mme D., 37 ans, G3P1 (1 enfant vivant, 1 IMG). Antécédents obstétricaux :\n* 2019 : IMG à 23 SA pour anencéphalie.', '~Index: D., 37 ans / +Conjoint(e) / +Enfant / +IMG: 23 SA, anencéphalie');
-same('30yo F, G2P0. One TOP at 20w for fetal hydrops. Now 12w. Mother 60.', '~Index: 30 y / ~Mother: 60 y / +Partner / +IMG: 20 wk, fetal hydrops / +pregnancy: 12 wk', eng);
+same('Mme D., 37 ans, G3P1 (1 enfant vivant, 1 IMG). Antécédents obstétricaux :\n* 2019 : IMG à 23 SA pour anencéphalie.', '~Consultant(e): D., 37 ans / +Conjoint(e) / +Enfant / +IMG: 23 SA, anencéphalie');
+same('30yo F, G2P0. One TOP at 20w for fetal hydrops. Now 12w. Mother 60.', '~Consultand: 30 y / ~Mother: 60 y / +Partner / +IMG: 20 wk, fetal hydrops / +pregnancy: 12 wk', eng);
 same('She had a termination of pregnancy in 2019 for spina bifida and she has one son.', '+Partner / +Son / +IMG: spina bifida', eng);
 same('Elle a eu une IMG pour trisomie 21 à 22 SA.', '+Conjoint(e) / +IMG: 22 SA, trisomie 21');
 same('Elle a eu une IMG (22 SA, trisomie 21).', '+Conjoint(e) / +IMG: 22 SA, trisomie 21');
@@ -474,7 +474,7 @@ same('Elle a eu une IMG à 30 ans pour trisomie 21.', '+Conjoint(e) / +IMG: tris
 same('She had a termination at 21 weeks and 2 sons.', '+Partner / +Son / +Son2 / +IMG: 21 wk', eng);
 unit('the term and the reason of an IMG: in its comment, not the woman\'s, not written twice (D4)', () => {
   const T = 'Elle a eu une IMG à 22 SA pour hydrocéphalie.', p = plan(T), again = plan(T, fr, p.rows);
-  expect(row(p, 'IMG').comment === '22 SA, hydrocéphalie' && !row(p, 'Index').Disease1 && summary(again) === '' && JSON.stringify(again.rows) === JSON.stringify(p.rows), summary(p) + ' | ' + summary(again));
+  expect(row(p, 'IMG').comment === '22 SA, hydrocéphalie' && !row(p, 'Consultant(e)').Disease1 && summary(again) === '' && JSON.stringify(again.rows) === JSON.stringify(p.rows), summary(p) + ' | ' + summary(again));
 });
 unit('IMG row: child of both parents, sex of the foetus, option IMG; not added again', () => {
   const T = 'Le couple a eu une IMG à 22 SA (fœtus masculin).', p = plan(T), r = row(p, 'IMG');
@@ -484,32 +484,32 @@ unit('IMG row: child of both parents, sex of the foetus, option IMG; not added a
 same('À noter que les parents sont cousins germains (la mère du père et le père de la mère sont frère et sœur). Il a un frère.',
   '+Frère ! À noter que les parents sont cousins germains (la mère du père et le père de la mère sont frère et sœur) [relative]');
 // the propositus, his first name; a first name after the age; "débutée vers 40 ans"; "hypertendu", "dysarthrie"
-same('Motif : Bilan de retard psychomoteur et épilepsie chez le propositus, Léo, 5 ans.', '~Index: homme, retard psychomoteur, épilepsie, Léo, 5 ans');
+same('Motif : Bilan de retard psychomoteur et épilepsie chez le propositus, Léo, 5 ans.', '~Consultant(e): homme, retard psychomoteur, épilepsie, Léo, 5 ans');
 same('Un petit frère de 2 ans, Mathis, est en bonne santé.', '+Frère: Mathis, 2 ans');
 same('Sa mère a une ataxie débutée vers 40 ans. Son père est hypertendu. Son frère présente une dysarthrie discrète.', '+Frère: dysarthrie discrète / ~Mère: ataxie (40 ans) / ~Père: hypertension artérielle');
 // texts 66-75: "GM mat", ages in notes ("54a"); "le conjoint de Mme A." and "la sœur de Mme D." are not the index case
 same('Sa GM mat DCD 50a K ovaire. Son père 54a va bien.', '+Grand-Père mat / +Grand-Mère mat: cancer ovaire (50 ans), décédé(e) (50 ans) / ~Père: 54 ans');   // D17, also without the comma
-same('Mme A., 26 ans. Le conjoint de Mme A. (28a) est sain.', '~Index: A., 26 ans ! Le conjoint de Mme A [relative]');
+same('Mme A., 26 ans. Le conjoint de Mme A. (28a) est sain.', '~Consultant(e): A., 26 ans ! Le conjoint de Mme A [relative]');
 same('Mme D., 37 ans. La sœur de Mme D. (34 ans) a eu deux fausses couches et un garçon de 3 ans. Les parents de Mme D. (65 et 67 ans) vont bien.',
-  '~Index: D., 37 ans / +Sœur: 34 ans / +Conjoint(e) de Sœur / +Neveu: 3 ans / ~Père: 65 ans / ~Mère: 67 ans / +FCS / +FCS2');
+  '~Consultant(e): D., 37 ans / +Sœur: 34 ans / +Conjoint(e) de Sœur / +Neveu: 3 ans / ~Père: 65 ans / ~Mère: 67 ans / +FCS / +FCS2');
 // D11, D12: an MFIU row (term in its comment), a Grossesse row; the obstetric history listed after the letter is the index case's, counted once
 same('Elle a fait 2 fausses couches et une mort fœtale in utero à 26 SA (fœtus féminin). Elle est enceinte de 14 SA.',
   '+Conjoint(e) / +FCS / +FCS2 / +MFIU: 26 SA / +Grossesse: 14 SA');
 same('Mme D., 37 ans, G3P1 (1 enfant vivant, 1 FCS).\nAntécédents obstétricaux :\n* 2019 : FCS à 9 SA.\n* 2023 : MFIU à 26 SA.',
-  '~Index: D., 37 ans / +Conjoint(e) / +Enfant / +FCS / +MFIU: 26 SA');
+  '~Consultant(e): D., 37 ans / +Conjoint(e) / +Enfant / +FCS / +MFIU: 26 SA');
 // D13: the partner's child from an earlier union, child of the partner and of another partner
 same('Conjoint : M. D., 40 ans, sain. A eu une fille d\'une première union (15 ans).',
   '+Conjoint(e) / +Autre conjoint(e) de Conjoint(e) / +Fille de Conjoint(e): 15 ans');
 same('Son mari a un fils d\'un premier mariage, âgé de 12 ans.', '+Conjoint(e) / +Autre conjoint(e) de Conjoint(e) / +Fils de Conjoint(e): 12 ans');
 // "est un garçon de 4 ans"; "avec X et Y"; denied consanguinity; "(d'une union de la mère)"; "(3 FCS)"
-same('Le proband est un garçon de 4 ans avec severe intellectual disability et hypotonia.', '~Index: homme, severe intellectual disability, hypotonia, 4 ans');
+same('Le proband est un garçon de 4 ans avec severe intellectual disability et hypotonia.', '~Consultant(e): homme, severe intellectual disability, hypotonia, 4 ans');
 same('Parents non-consanguins, healthy (mother 33 yo, father 35 yo).', '~Père: 35 ans / ~Mère: 33 ans');
 same('Il a un demi-frère maternel de 11 ans (d\'une précédente union de la mère) qui a un autisme.',
   '+Autre conjoint de la mère / +Demi-frère mat: autisme, 11 ans');
 same('Sa grand-mère maternelle a eu des fausses couches à répétition (3 FCS).', '+Grand-Père mat / +Grand-Mère mat / +FCS / +FCS2 / +FCS3');
 // written by the patient: "Moi c'est…", "la même chose", "son petit garçon", "(tonton Patrick)", "papy"
 same('Moi c\'est Kévin, 31 ans, j\'ai des problèmes de reins (polykystose). Mon papa (58 ans) est dialysé depuis 2 ans pour la même chose.',
-  '~Index: polykystose, Kévin, 31 ans / ~Père: polykystose, 58 ans');
+  '~Consultant(e): polykystose, Kévin, 31 ans / ~Père: polykystose, 58 ans');
 same('J\'ai une grande sœur Mélanie (34 ans) qui a passé une échographie et elle a aussi des kystes, et son petit garçon Léo (6 ans) n\'a pas été vérifié.',
   '+Sœur: kystes, Mélanie, 34 ans / +Conjoint(e) de Sœur / +Neveu: Léo, 6 ans');
 same('Mon papa avait un frère jumeau (tonton Patrick) qui est mort dans un accident de moto à 25 ans, et une petite sœur (tata Sandrine, 52 ans).',
@@ -517,22 +517,22 @@ same('Mon papa avait un frère jumeau (tonton Patrick) qui est mort dans un acci
 same('Mon papy paternel est mort des reins vers 60 ans.', '+Grand-Père pat: reins (60 ans), décédé(e) (60 ans) / +Grand-Mère pat');
 // "Mlle", deafness, GJB2; "ayant chacune deux enfants"; a table squashed on one line ("F 39")
 same('Cas index : Mlle Sarah L., 22 ans, surdité de perception (mutation GJB2 homozygote). Deux tantes maternelles (52 et 44 ans), ayant chacune deux enfants (3 garçons et 1 ﬁlle).',
-  '~Index: L. Sarah, surdité de perception, GJB2+, 22 ans / +Grand-Père mat / +Grand-Mère mat / +Tante mat: 52 ans / +Tante mat2: 44 ans / +Conjoint(e) de Tante mat / +Cousin(e) / +Cousin(e)2 / +Conjoint(e) de Tante mat2 / +Cousin(e)3 / +Cousin(e)4');
+  '~Consultant(e): L. Sarah, surdité de perception, GJB2+, 22 ans / +Grand-Père mat / +Grand-Mère mat / +Tante mat: 52 ans / +Tante mat2: 44 ans / +Conjoint(e) de Tante mat / +Cousin(e) / +Cousin(e)2 / +Conjoint(e) de Tante mat2 / +Cousin(e)3 / +Cousin(e)4');
 same('Propositus (III.4) F 39 Atteinte Cancer du sein canal. inf. (36 ans) Oncle mat. (II.4) M 60 Décédé K pancréas à 57 ans Cousine mat. (III.6) F 33 Porteur sain Mutation BRCA1 identifiée',
-  '+Grand-Père mat / +Grand-Mère mat / +Oncle mat: cancer pancréas (57 ans), décédé(e) (60 ans) / ~Index: cancer sein (36 ans), 39 ans ! Cousine mat F 33 Porteur sain Mutation BRCA1 identifiée [relative]');
+  '+Grand-Père mat / +Grand-Mère mat / +Oncle mat: cancer pancréas (57 ans), décédé(e) (60 ans) / ~Consultant(e): cancer sein (36 ans), 39 ans ! Cousine mat F 33 Porteur sain Mutation BRCA1 identifiée [relative]');
 // two columns of a PDF: "(garçon 4 ans, fille 1 an)", "M. Thomas R." after "le propositus", "depuis l'âge de", a name after a line break, "docu-\nmentée"
 same('Il a 2 enfants (garçon 4 ans, fille 1 an).', '+Conjoint(e) / +Fils: 4 ans / +Fille: 1 ans');
 same('Le propositus, M. Thomas R. (34 ans), présente une polypose adénomateuse atténuée. Son oncle paternel est suivi pour des polypes depuis l\'âge de 50 ans.',
-  '~Index: homme, R. Thomas, polypose adénomateuse atténuée, 34 ans / +Grand-Père pat / +Grand-Mère pat / +Oncle pat: polypes (50 ans)');
+  '~Consultant(e): homme, R. Thomas, polypose adénomateuse atténuée, 34 ans / +Grand-Père pat / +Grand-Mère pat / +Oncle pat: polypes (50 ans)');
 same('Son père avait une sœur,\nMarie (62 ans), et un frère décédé d\'une tumeur non docu-\nmentée.',
   '+Grand-Père pat / +Grand-Mère pat / +Tante pat: Marie, 62 ans / +Oncle pat: tumeur non documentée, décédé(e)');
 // dictated: lowercase "madame", "donc", "un de 32 ans … un autre de 25 ans", "subitement", "opérée de"
 same('madame Chloé Viguier 29 ans atteinte d\'un syndrome de Marfan donc elle a deux frères un de 32 ans avec un souffle cardiaque et un autre de 25 ans son père est décédé subitement à 41 ans d\'une dissection aortique',
-  '~Index: Viguier Chloé, syndrome de Marfan, 29 ans / +Frère: souffle cardiaque, 32 ans / +Frère2: 25 ans / ~Père: dissection aortique (41 ans), décédé(e) (41 ans)');
+  '~Consultant(e): Viguier Chloé, syndrome de Marfan, 29 ans / +Frère: souffle cardiaque, 32 ans / +Frère2: 25 ans / ~Père: dissection aortique (41 ans), décédé(e) (41 ans)');
 same('Sa tante paternelle a été opérée de l\'aorte à 48 ans.', '+Grand-Père pat / +Grand-Mère pat / +Tante pat: aorte (48 ans)');
 // literary: "la jeune", "sa génitrice", "l'aîné de la fratrie, un garçon", "l'aïeule", ages in words
 same('La jeune Éléonore, âgée de sept ans, est porteuse d\'une neurofibromatose de type 1. Sa génitrice, âgée de trente-huit printemps, présente des neurofibromes cutanés. L\'aîné de la fratrie, un garçon de dix ans, est indemne. Du côté maternel, l\'aïeule est décédée à l\'âge de cinquante-deux ans.',
-  '+Frère: 10 ans / +Grand-Père mat / +Grand-Mère mat: décédé(e) (52 ans) / ~Index: neurofibromatose de type 1, Éléonore, 7 ans / ~Mère: neurofibromes cutanés, 38 ans');
+  '+Frère: 10 ans / +Grand-Père mat / +Grand-Mère mat: décédé(e) (52 ans) / ~Consultant(e): neurofibromatose de type 1, Éléonore, 7 ans / ~Mère: neurofibromes cutanés, 38 ans');
 // a record from the patient file: "Age: 64 | Sexe: F", "Fratrie_1", "1G (8a)", "Neoplasie: Oui"
 same('Mere: Decedee | Age_deces: 51 | Cause_deces: Carcinome mammaire | Neoplasie: Oui\nFratrie_1: Sexe: F | Age: 38 | Pathologie: RAS\nEnfants_Propositus: Nombre: 2 | Detail: 1G (8a, sain), 1F (5a, saine)\nBranche_Mat: Oncle_1 (DCD 60a, K poumon)',
   '+Sœur: 38 ans / +Conjoint(e) / +Fils: 8 ans / +Fille: 5 ans / +Grand-Père mat / +Grand-Mère mat / +Oncle mat: cancer poumon (60 ans), décédé(e) (60 ans) / ~Mère: cancer sein (51 ans), décédé(e) (51 ans)');
@@ -548,7 +548,7 @@ same('Elle est enceinte de 16 SA, une fille de 3 ans.', '+Conjoint(e) / +Fille: 
 same('Elle est enceinte de 16 SA, probablement une fille.', '+Conjoint(e) / +Grossesse: 16 SA ! probablement une fille [sex]');
 same("Elle a été enceinte d'une fille en 2015.", " ! enceinte d'une fille [orphan]");
 same('Elle a eu une IMG à 22 SA (fœtus masculin). Elle est enceinte de 14 SA.', '+Conjoint(e) / +IMG: 22 SA / +Grossesse: 14 SA');
-same('Mme D., 30 ans. Grossesse en cours : non.', '~Index: D., 30 ans');
+same('Mme D., 30 ans. Grossesse en cours : non.', '~Consultant(e): D., 30 ans');
 same('Her sister is 20 weeks pregnant with a boy.', '+Sister / +Partner of Sister / +pregnancy: 20 wk, male fetus', eng);
 unit('MFIU and Grossesse rows (D11, D12): children of the couple, option, sex, term in the comment; not added again', () => {
   const T = 'Elle a eu une mort fœtale in utero à 26 SA (fœtus féminin). Elle est enceinte de 14 SA.', p = plan(T);
@@ -566,12 +566,12 @@ unit('D13: the partner\'s daughter has the partner as a parent, not the index ca
 // texte 76: someone else than the index case, named by a title ("Père de Mme Claire V.", "GPP de Mme Claire V."):
 // listed with the rest of the line, never given to the index case's father or grandparents
 same('Madame Odette FAVIER. Père de Mme Claire VERNOUX né en 1938, cancer du côlon à 62 ans. Fratrie de 3 : 2 frères.\nGPP de Mme Claire VERNOUX décédé à 85 ans.\nSa mère est décédée à 80 ans.',
-  '~Index: FAVIER Odette / ~Mère: décédé(e) (80 ans) ! Père de Mme Claire VERNOUX né en 1938, cancer du côlon à 62 ans [relative] | Fratrie de 3 : 2 frères [relative] | GPP de Mme Claire VERNOUX décédé à 85 ans [relative]');
+  '~Consultant(e): FAVIER Odette / ~Mère: décédé(e) (80 ans) ! Père de Mme Claire VERNOUX né en 1938, cancer du côlon à 62 ans [relative] | Fratrie de 3 : 2 frères [relative] | GPP de Mme Claire VERNOUX décédé à 85 ans [relative]');
 // "Enfants de Mme X : Brigitte née en 1964 (…) et Mme Claire V. née le …": the children listed, by first name or by title
 same('Madame Odette FAVIER. Enfants de Mme Odette FAVIER : Brigitte née en 1964, cancer du sein à 51 ans (3 enfants) et Mme Claire VERNOUX née le 03/06/1976 (1 fils né en 2006).',
-  '~Index: FAVIER Odette / +Conjoint(e) / +Fille: cancer sein (51 ans), Brigitte, né(e) en 1964 / +Conjoint(e) de Fille / +Petit-enfant / +Petit-enfant2 / +Petit-enfant3 / +Fille2: VERNOUX Claire, né(e) le 03/06/1976 (50 ans) / +Conjoint(e) de Fille2 / +Petit-fils: né(e) en 2006');
+  '~Consultant(e): FAVIER Odette / +Conjoint(e) / +Fille: cancer sein (51 ans), Brigitte, né(e) en 1964 / +Conjoint(e) de Fille / +Petit-enfant / +Petit-enfant2 / +Petit-enfant3 / +Fille2: VERNOUX Claire, né(e) le 03/06/1976 (50 ans) / +Conjoint(e) de Fille2 / +Petit-fils: né(e) en 2006');
 // "sous tutelle de Mme Claire V.": only named, nobody added
-same('Madame Odette FAVIER. Sa sœur Yvonne, sous tutelle de Mme Claire VERNOUX (pas d\'enfant), a eu un cancer du sein à 62 ans.', '~Index: FAVIER Odette / +Sœur: cancer sein (62 ans), Yvonne');
+same('Madame Odette FAVIER. Sa sœur Yvonne, sous tutelle de Mme Claire VERNOUX (pas d\'enfant), a eu un cancer du sein à 62 ans.', '~Consultant(e): FAVIER Odette / +Sœur: cancer sein (62 ans), Yvonne');
 // a sibship listed by first names, with a death or a date ("née 12/05/1937") and a surname in capitals
 same('Fratrie de 3 : Josette décédée à 61 ans d\'un cancer du sein et Yvonne GARNIER née 12/05/1937, cancer du sein à 62 ans.',
   '+Sœur: cancer sein (61 ans), Josette, décédé(e) (61 ans) / +Sœur2: cancer sein (62 ans), GARNIER Yvonne, né(e) le 12/05/1937 (89 ans)');
@@ -606,13 +606,13 @@ same('Son oncle maternel est décédé à 68 ans, cancer de l\'intestin. Son gra
   '+Grand-Père mat: maladie d\'Alzheimer, décédé(e) (79 ans) / +Grand-Mère mat / +Oncle mat: cancer colon (68 ans), décédé(e) (68 ans) / +Grand-Père pat / +Grand-Mère pat / +Oncle pat: infarctus (64 ans), décédé(e) (64 ans)');
 // "recherche de prédisposition génétique au cancer du sein": the reason of the visit, not a disease
 same('Je vois Madame Anne DURAND pour la recherche de prédisposition génétique au cancer du sein.',
-  '~Index: DURAND Anne');
+  '~Consultant(e): DURAND Anne');
 // "Histoire personnelle :" then "38 ans : cancer…": the index case at that age; D16: a third breast cancer in the comment
 same('Histoire personnelle :\n38 ans : cancer du sein gauche.\n53 ans : carcinome du sein droit.\n60 ans : carcinome du sein gauche.\nHistoire familiale :\nMère 80 ans.',
-  '~Index: cancer sein (38 ans), cancer sein2 (53 ans), cancer sein (60 ans) / ~Mère: 80 ans');
+  '~Consultant(e): cancer sein (38 ans), cancer sein2 (53 ans), cancer sein (60 ans) / ~Mère: 80 ans');
 // D18: an adenocarcinoma on a tubulovillous adenoma, no organ written: the colon; "(15 %)" is not an age; the MMR loss in the comment
 same('Histoire personnelle :\n2025 (55 ans) adénocarcinome avec contingent mucineux (15 %), développé sur un adénome tubulovilleux.\nIl existe une perte d\'expression de MLH1 et PMS2 en immunohistochimie.',
-  '~Index: cancer colon (55 ans), perte MLH1/PMS2');
+  '~Consultant(e): cancer colon (55 ans), perte MLH1/PMS2');
 // a bracket with a bracket and a "?" inside; a polyp is never a colon cancer
 same('Fratrie de 3 : 2 frères nés en 1969 (polype du côlon (origine ?) réséqué, 2 fils) et 1972 (2 filles).',
   '+Frère: polypes, né(e) en 1969 / +Frère2: né(e) en 1972 / +Conjoint(e) de Frère / +Neveu / +Neveu2 / +Conjoint(e) de Frère2 / +Nièce / +Nièce2');
@@ -642,10 +642,10 @@ same('Sa mère a deux sœurs décédées à 63 ans d’un diabète pour l’une,
   '+Grand-Père mat / +Grand-Mère mat / +Tante mat: diabète (63 ans), décédé(e) (63 ans) / +Tante mat2: décédé(e) (63 ans)');
 // a mutation found in the tumour is not a result of the person
 same('La patiente a une mutation de BRCA1 au niveau tumoral. Sa mère est porteuse d’une mutation BRCA1.',
-  '~Index: BRCA1+ (tumeur) / ~Mère: BRCA1+');
+  '~Consultant(e): BRCA1+ (tumeur) / ~Mère: BRCA1+');
 // full dates of diagnosis, "depuis", maiden name, "née vers"
 same('Votre patiente, Martine DELAUNOIS, née le 17/02/1953 (68 ans), a eu un cancer du côlon diagnostiqué le 03/01/2020.',
-  '~Index: DELAUNOIS Martine, né(e) le 17/02/1953 (73 ans), cancer colon (66 ans)');
+  '~Consultant(e): DELAUNOIS Martine, né(e) le 17/02/1953 (73 ans), cancer colon (66 ans)');
 same('Mère Sylvie MASSELOT née KELLERER en 1964 Sclérose en plaques depuis 1999. Son père a une sœur née vers 1940.',
   '+Grand-Père pat / +Grand-Mère pat / +Tante pat: né(e) en 1940 / ~Mère: Sclérose en plaques (35 ans), MASSELOT Sylvie, né(e) en 1964');
 // D22, D23: the year of the work-up, "peu avant son décès"
@@ -660,10 +660,10 @@ same('Son oncle paternel a fait une tentative de suicide en 2001. Son père a un
   '+Grand-Père pat / +Grand-Mère pat / +Oncle pat: tentative de suicide / +Oncle pat2: suicide, né(e) en 1968, décédé(e) (43 ans) en 2011');
 // one bilateral cancer, a year for each side; the histological type is not one more cancer
 same('La patiente, née en 1953, a eu un cancer bilatéral du sein droit (tumorectomie) en 2007 et gauche en 2021, carcinome canalaire infiltrant.',
-  '~Index: cancer sein (54 ans), cancer sein2 (68 ans), tumorectomie, né(e) en 1953');
+  '~Consultant(e): cancer sein (54 ans), cancer sein2 (68 ans), tumorectomie, né(e) en 1953');
 // the daughter named twice, her children, the twins among the three
 same('Mme VASSELIN Huguette est accompagnée de sa fille Anne Sophie VASSELIN née en 1969. Enfants : une fille Mme le Dr VASSELIN Anne Sophie présente ce jour, trois enfants trois filles nées en 1997, et deux jumelles en 2002',
-  '~Index: VASSELIN Huguette / +Conjoint(e) / +Fille: VASSELIN Anne Sophie, né(e) en 1969 / +Conjoint(e) de Fille / +Petite-fille: né(e) en 1997 / +Petite-fille2: né(e) en 2002, jumeau/jumelle de zygotie inconnue / +Petite-fille3: né(e) en 2002, jumeau/jumelle de zygotie inconnue');
+  '~Consultant(e): VASSELIN Huguette / +Conjoint(e) / +Fille: VASSELIN Anne Sophie, né(e) en 1969 / +Conjoint(e) de Fille / +Petite-fille: né(e) en 1997 / +Petite-fille2: né(e) en 2002, jumeau/jumelle de zygotie inconnue / +Petite-fille3: né(e) en 2002, jumeau/jumelle de zygotie inconnue');
 same('Mère AUBRY épouse TOURNIER Denise née en 1942, cancer du sein à 50 ans.', '~Mère: cancer sein (50 ans), AUBRY Denise, né(e) en 1942');
 unit('"(34 ans)", the age at the consultation, applied twice (D4): the age today is kept', () => {
   const T = 'Votre patiente, Mme Elodie CHARVIN, née le 19/08/1985 (35 ans).', p = plan(T);
@@ -672,17 +672,17 @@ unit('"(34 ans)", the age at the consultation, applied twice (D4): the age today
 // D25: the date of the operation is the date of diagnosis of the index case's only cancer without age; not another operation, nor a relative's,
 // nor when two cancers have no age
 same('Mme Anne DURAND, née le 01/02/1960, a un cancer du sein. Elle a été opérée en mars 2020.',
-  '~Index: DURAND Anne, né(e) le 01/02/1960 (66 ans), cancer sein (60 ans)');
+  '~Consultant(e): DURAND Anne, né(e) le 01/02/1960 (66 ans), cancer sein (60 ans)');
 same('Mme Anne DURAND, née le 01/02/1960, a un cancer du sein à 50 ans et un cancer de l\'ovaire. Chirurgie le 03/01/2020.',
-  '~Index: DURAND Anne, né(e) le 01/02/1960 (66 ans), cancer sein (50 ans), cancer ovaire (59 ans)');
+  '~Consultant(e): DURAND Anne, né(e) le 01/02/1960 (66 ans), cancer sein (50 ans), cancer ovaire (59 ans)');
 same('Mme Anne DURAND, née le 01/02/1960, a un cancer du sein. Intervention en 2004 pour appendicite. Intervention prévue le 03/01/2027.',
-  '~Index: DURAND Anne, né(e) le 01/02/1960 (66 ans), cancer sein');
+  '~Consultant(e): DURAND Anne, né(e) le 01/02/1960 (66 ans), cancer sein');
 same('Mme Anne DURAND, née le 01/02/1960, a un cancer du sein. Hystérectomie en 2010. Mastectomie prophylactique droite en 2012.',
-  '~Index: DURAND Anne, né(e) le 01/02/1960 (66 ans), cancer sein, Hystérectomie, Mastectomie prophylactique droite');
+  '~Consultant(e): DURAND Anne, né(e) le 01/02/1960 (66 ans), cancer sein, Hystérectomie, Mastectomie prophylactique droite');
 same('Mme Anne DURAND, née le 01/02/1960, a un cancer du sein et un cancer de l\'ovaire. Chirurgie le 03/01/2020.',
-  '~Index: DURAND Anne, né(e) le 01/02/1960 (66 ans), cancer sein, cancer ovaire');
+  '~Consultant(e): DURAND Anne, né(e) le 01/02/1960 (66 ans), cancer sein, cancer ovaire');
 same('Mme Anne DURAND, née le 01/02/1960, a un cancer du sein. Sa mère a été opérée le 03/04/1999. Intervention le 05/06/2001.',
-  '~Index: DURAND Anne, né(e) le 01/02/1960 (66 ans), cancer sein');
+  '~Consultant(e): DURAND Anne, né(e) le 01/02/1960 (66 ans), cancer sein');
 // texts 96 to 105 (English) and D26 to D28: a negative or uncertain gene test never read as positive, American dates,
 // "one of the sisters" of the mother's sibship, ages and deaths as English letters write them
 same('Son frère est négatif pour le variant familial BRCA1.', '+Frère: BRCA1-');
@@ -703,11 +703,11 @@ same('Her mother tested positive for the BRCA2 mutation.', '~Mother: BRCA2+', en
 same('Her sister carries a CHEK2 VUS and a BRCA1 mutation.', '+Sister: CHEK2 VUS, BRCA1+', eng);
 same('Her sister has a variant of uncertain significance in ATM.', '+Sister: ATM VUS', eng);
 same('Her mother had triple-negative breast cancer at 40 and carries a BRCA1 mutation.', '~Mother: breast cancer (40 y), BRCA1+, ER- PR- HER2-', eng);
-same('Mrs SMITH Jane, born on 03/14/1975, has breast cancer at 40.', '~Index: SMITH Jane, born 14/03/1975 (51 y), breast cancer (40 y)', eng);
-same('Mrs SMITH Jane, DOB 03/04/1975, has breast cancer at 40.', '~Index: SMITH Jane, born 03/04/1975 (51 y), breast cancer (40 y) ! DOB 03/04/1975 [dateOrder]', eng);
-same('Mrs SMITH Jane, born on 05/05/1975.', '~Index: SMITH Jane, born 05/05/1975 (51 y)', eng);
+same('Mrs SMITH Jane, born on 03/14/1975, has breast cancer at 40.', '~Consultand: SMITH Jane, born 14/03/1975 (51 y), breast cancer (40 y)', eng);
+same('Mrs SMITH Jane, DOB 03/04/1975, has breast cancer at 40.', '~Consultand: SMITH Jane, born 03/04/1975 (51 y), breast cancer (40 y) ! DOB 03/04/1975 [dateOrder]', eng);
+same('Mrs SMITH Jane, born on 05/05/1975.', '~Consultand: SMITH Jane, born 05/05/1975 (51 y)', eng);
 same('Her mother, born on 07/22/1950, had breast cancer at 50.', '~Mother: breast cancer (50 y), born 22/07/1950 (76 y)', eng);
-same('Mme DUPONT Marie, née le 03/04/1975.', '~Index: DUPONT Marie, né(e) le 03/04/1975 (51 ans)');
+same('Mme DUPONT Marie, née le 03/04/1975.', '~Consultant(e): DUPONT Marie, né(e) le 03/04/1975 (51 ans)');
 same('Sa mère a deux sœurs et un frère. Une des sœurs a eu un cancer du sein à 50 ans. Le frère est décédé d\'un cancer du poumon à 63 ans.', '+Grand-Père mat / +Grand-Mère mat / +Tante mat: cancer sein (50 ans) / +Tante mat2 / +Oncle mat: cancer poumon (63 ans), décédé(e) (63 ans)');
 same('Elle a deux sœurs. Une des sœurs a eu un cancer du sein à 50 ans.', '+Sœur: cancer sein (50 ans) / +Sœur2');
 same('Her mother has two sisters. One of the sisters had breast cancer at 50. Her sister is healthy.', '+GrandFather mat / +GrandMother mat / +Aunt mat: breast cancer (50 y) / +Aunt mat2 / +Sister', eng);
@@ -717,7 +717,7 @@ same('Her mother is alive and well, 3 sisters.', '+Sister / +Sister2 / +Sister3'
 same('She has 2 maternal aunts and two paternal half-brothers.', '+GrandFather mat / +GrandMother mat / +Aunt mat / +Aunt mat2 / +Father\'s other partner / +Half-brother pat / +Half-brother pat2', eng);
 same('She has a healthy 4-year-old daughter and a full brother.', '+Partner / +Daughter: 4 y / +Brother', eng);
 same('Her sister does not have breast cancer. There is no family history of cancer.', '+Sister', eng);
-same('This 6-year-old boy has epilepsy.', '~Index: male, epilepsy, 6 y', eng);
+same('This 6-year-old boy has epilepsy.', '~Consultand: male, epilepsy, 6 y', eng);
 same('Her mother\'s mother had endometrial cancer at 70. Her father\'s father died of lung cancer at 66.', '+GrandFather mat / +GrandMother mat: uterus cancer (70 y) / +GrandFather pat: lung cancer (66 y), deceased (66 y) / +GrandMother pat', eng);
 same('Mother breast ca @ 45. Pat aunt ovarian ca @ 60.', '+GrandFather pat / +GrandMother pat / +Aunt Pat: ovarian cancer (60 y) / ~Mother: breast cancer (45 y)', eng);
 same('Her sister was diagnosed with breast cancer when she was 38.', '+Sister: breast cancer (38 y)', eng);
@@ -726,9 +726,9 @@ same('MGF - d. 80 MI. Sis - 44, healthy.', '+GrandFather mat: MI (80 y), decease
 
 // texts 106 to 170: English clinical shorthand (englishNotes), D29 to D32
 same('Pt 38yo M. Father had CRC at 50.',
-  '~Index: male, 38 y / ~Father: colon cancer (50 y)', eng);
+  '~Consultand: male, 38 y / ~Father: colon cancer (50 y)', eng);
 same('52F, TNBC dx 45. Mom (71, alive), OC dx 62.',
-  '~Index: breast cancer (45 y), 52 y / ~Mother: ovarian cancer (62 y), 71 y', eng);
+  '~Consultand: breast cancer (45 y), 52 y / ~Mother: ovarian cancer (62 y), 71 y', eng);
 same('Mat GF dec. 66, prostate ca dx 60. PGM died in her 60s of breast cancer.',
   '+GrandFather mat: prostate cancer (60 y), deceased (66 y) / +GrandMother mat / +GrandFather pat / +GrandMother pat: breast cancer (60 y), deceased (60 y)', eng);
 same('Aunt (paternal) had bilateral breast cancer (first at 45, second at 52).',
@@ -736,9 +736,9 @@ same('Aunt (paternal) had bilateral breast cancer (first at 45, second at 52).',
 same('His brother (60) was just diagnosed with prostate cancer.',
   '+Brother: prostate cancer (60 y), 60 y', eng);
 same('30yo F, Li-Fraumeni suspected. Mother 60, healthy.',
-  '~Index: 30 y / ~Mother: 60 y ! Li-Fraumeni suspected [suspected]', eng);
+  '~Consultand: 30 y / ~Mother: 60 y ! Li-Fraumeni suspected [suspected]', eng);
 same('The patient is a 40yo woman concerned about colon cancer risk. Mother tested for Huntington disease.',
-  '~Index: 40 y', eng);
+  '~Consultand: 40 y', eng);
 same('2 kids: girl 18, boy 15, both well. Mom 50.',
   '+Partner / +Daughter: 18 y / +Son: 15 y / ~Mother: 50 y', eng);
 same('Patient has 3 healthy kids (38F, 35M, 32F).',
@@ -748,64 +748,64 @@ same('Her father had two healthy children (boy 14, girl 11) with a previous part
 same('Maternal aunt (37) - healthy, 2 healthy sons (10, 8).',
   '+GrandFather mat / +GrandMother mat / +Aunt mat: 37 y / +Partner of Aunt mat / +Cousin: 10 y / +Cousin2: 8 y', eng);
 same('The couple is referred at 14+2 weeks (G2P1). The mother is 31, healthy; the father is 33, healthy. Maternal sister (28) is healthy. Paternal family: 1 brother (39) with clubfoot.',
-  '+Sister: 28 y / +Partner / +Child / ~Index: 31 y / +pregnancy: 14 wk ! the father [relative] | Paternal family: 1 brother (39) with clubfoot [relative]', eng);
+  '+Sister: 28 y / +Partner / +Child / ~Consultand: 31 y / +pregnancy: 14 wk ! the father [relative] | Paternal family: 1 brother (39) with clubfoot [relative]', eng);
 same('28yo F, G1P0, 21w3d. Anatomy scan shows bilateral renal agenesis. Mother 60.',
-  '~Index: 28 y / ~Mother: 60 y / +Partner / +pregnancy: 21 wk, bilateral renal agenesis', eng);
+  '~Consultand: 28 y / ~Mother: 60 y / +Partner / +pregnancy: 21 wk, bilateral renal agenesis', eng);
 same('33yo F, G3P0. G1: 8w SAB. G2: 12w IUFD. Now 10w. Mother 60.',
-  '~Index: 33 y / ~Mother: 60 y / +Partner / +FCS / +stillbirth: 12 wk / +pregnancy: 10 wk', eng);
+  '~Consultand: 33 y / ~Mother: 60 y / +Partner / +FCS / +stillbirth: 12 wk / +pregnancy: 10 wk', eng);
 same('39yo F, G2P1, 13w. New partner for this pregnancy (41yo M). Her son is 10 yo.',
-  '+Partner / +Son: 10 y / ~Index: 39 y / +Other partner of Index / +pregnancy: 13 wk ! New partner [relative]', eng);
+  '+Partner / +Son: 10 y / ~Consultand: 39 y / +Other partner of Consultand / +pregnancy: 13 wk ! New partner [relative]', eng);
 same('Her partner\'s mother (59) had breast cancer and 2 healthy sons. Her mother is 60.',
   '~Mother: 60 y ! Her partner\'s mother (59) had breast cancer and 2 healthy sons [relative]', eng);
 same('30yo woman. Her husband is 35. His mother had BC at 50. Her mother had BC at 60.',
-  '~Index: 30 y / ~Mother: breast cancer (60 y) ! Her husband [relative] | His mother had BC at 50 [relative]', eng);
+  '~Consultand: 30 y / ~Mother: breast cancer (60 y) ! Her husband [relative] | His mother had BC at 50 [relative]', eng);
 same('38yo F. Parents (mother 65, father 67) are first cousins. One brother (41), healthy.',
-  '+Brother: 41 y / ~Index: 38 y / ~Father: 67 y / ~Mother: 65 y ! Parents (mother 65, father 67) are first cousins [relative]', eng);
+  '+Brother: 41 y / ~Consultand: 38 y / ~Father: 67 y / ~Mother: 65 y ! Parents (mother 65, father 67) are first cousins [relative]', eng);
 same('Parents are both deceased: father at 72 (gastric ca, dx 70) and mother at 81 (dementia).',
   '~Father: stomach cancer (70 y), deceased (72 y) / ~Mother: dementia, deceased (81 y)', eng);
 same('4yo girl, severe hypotonia and absent speech. No family history of epilepsy. Mom 29, dad 31.',
-  '~Index: severe hypotonia, absent speech, 4 y / ~Mother: 29 y / ~Father: 31 y', eng);
+  '~Consultand: severe hypotonia, absent speech, 4 y / ~Mother: 29 y / ~Father: 31 y', eng);
 same('The proband is a 52-year-old woman. Her mother died at 60. She has two daughters.',
-  '+Partner / +Daughter / +Daughter2 / ~Index: 52 y / ~Mother: deceased (60 y)', eng);
+  '+Partner / +Daughter / +Daughter2 / ~Consultand: 52 y / ~Mother: deceased (60 y)', eng);
 // the cancer that caused the death, said before: one cancer; "; son fils": the son of the relative just named
 same('Sa mère a eu un cancer du sein à 50 ans. Elle est décédée à 60 ans de son cancer du sein.', '~Mère: cancer sein (50 ans), décédé(e) (60 ans)');
 same('Mère : cancer du sein à 40 ans, cancer du sein à 60 ans, DCD à 62 ans.', '~Mère: cancer sein (40 ans), cancer sein2 (60 ans), décédé(e) (62 ans)');
 same('Sa tante paternelle a eu un cancer de l\'ovaire à 50 ans ; son fils a eu un mélanome à 28 ans.',
   '+Grand-Père pat / +Grand-Mère pat / +Tante pat: cancer ovaire (50 ans) / +Conjoint(e) de Tante pat / +Cousin: mélanome (28 ans)');
 // "M." after a day or an hour is still Monsieur
-same('Je vois ce jour à 14h30 M. DUPONT Jean, 45 ans.', '~Index: homme, DUPONT Jean, 45 ans');
+same('Je vois ce jour à 14h30 M. DUPONT Jean, 45 ans.', '~Consultant(e): homme, DUPONT Jean, 45 ans');
 
 // texts 171 to 255: letters, dictations, the patient's own words, tables, typos; whose "his" and "her" are
 same('Her mother had BC at 50. MGM\'s sister had BC at 50. PGF\'s mother died of stomach cancer at 65.',
   '+GrandFather mat / +GrandMother mat / +Maternal great-grandfather / +Maternal great-grandmother / +Maternal great-aunt: breast cancer (50 y) / +GrandFather pat / +GrandMother pat / +Paternal great-grandfather / +Paternal great-grandmother: stomach cancer (65 y), deceased (65 y) / ~Mother: breast cancer (50 y)', eng);
 same('Mrs Lee, 50. Her father had CRC at 52. Four of his sisters had breast cancer, at 39, 44, 52 and 58.',
-  '+GrandFather pat / +GrandMother pat / +Aunt Pat: breast cancer (39 y) / +Aunt Pat2: breast cancer (44 y) / +Aunt Pat3: breast cancer (52 y) / +Aunt Pat4: breast cancer (58 y) / ~Index: 50 y / ~Father: colon cancer (52 y)', eng);
+  '+GrandFather pat / +GrandMother pat / +Aunt Pat: breast cancer (39 y) / +Aunt Pat2: breast cancer (44 y) / +Aunt Pat3: breast cancer (52 y) / +Aunt Pat4: breast cancer (58 y) / ~Consultand: 50 y / ~Father: colon cancer (52 y)', eng);
 same('Mr Lee, 50. His mother had CRC at 60. Her brother had CRC at 55. His sister is 48.',
-  '~Index: male, 50 y / +GrandFather mat / +GrandMother mat / +Uncle mat: colon cancer (55 y) / +Sister: 48 y / ~Mother: colon cancer (60 y)', eng);
+  '~Consultand: male, 50 y / +GrandFather mat / +GrandMother mat / +Uncle mat: colon cancer (55 y) / +Sister: 48 y / ~Mother: colon cancer (60 y)', eng);
 same('Mrs Lee is 50. Her mothers sister had ovarian cancer at 61. Her mother\'s only brother is 79.',
-  '+GrandFather mat / +GrandMother mat / +Aunt mat: ovarian cancer (61 y) / +Uncle mat: 79 y / ~Index: 50 y', eng);
+  '+GrandFather mat / +GrandMother mat / +Aunt mat: ovarian cancer (61 y) / +Uncle mat: 79 y / ~Consultand: 50 y', eng);
 same('Mrs Lee, 50, was seen with her husband. His father had CRC at 60.',
-  '~Index: 50 y ! her husband [relative] | His father had CRC at 60 [relative]', eng);
+  '~Consultand: 50 y ! her husband [relative] | His father had CRC at 60 [relative]', eng);
 same('My mum is 65. My gran on my mum\'s side died of ovarian cancer at 58. I am 36.',
-  '+GrandFather mat / +GrandMother mat: ovarian cancer (58 y), deceased (58 y) / ~Mother: 65 y / ~Index: 36 y', eng);
+  '+GrandFather mat / +GrandMother mat: ovarian cancer (58 y), deceased (58 y) / ~Mother: 65 y / ~Consultand: 36 y', eng);
 same('My sister (40) had breast cancer at 38. Her son is 10. I\'m Mark, I\'m 48.',
-  '~Index: male, Mark, 48 y / +Sister: breast cancer (38 y), 40 y / +Partner of Sister / +Nephew: 10 y', eng);
+  '~Consultand: male, Mark, 48 y / +Sister: breast cancer (38 y), 40 y / +Partner of Sister / +Nephew: 10 y', eng);
 same('Rose is 45. Her sister Lily (40) had breast cancer. Lily has two sons.',
-  '~Index: Rose, 45 y / +Sister: breast cancer, Lily, 40 y / +Partner of Sister / +Nephew / +Nephew2', eng);
+  '~Consultand: Rose, 45 y / +Sister: breast cancer, Lily, 40 y / +Partner of Sister / +Nephew / +Nephew2', eng);
 same('38M. No family history of thyroid disease, phaeochromocytoma or hyperparathyroidism. Mother has never had breast or ovarian cancer.',
-  '~Index: male, 38 y', eng);
+  '~Consultand: male, 38 y', eng);
 same('the patient is a forty two year old woman with colon cancer diagnosed at forty her father had colon cancer at fifty five and died at sixty her mother is well at seventy',
-  '~Index: colon cancer (40 y), 42 y / ~Father: colon cancer (55 y), deceased (60 y) / ~Mother: 70 y', eng);
+  '~Consultand: colon cancer (40 y), 42 y / ~Father: colon cancer (55 y), deceased (60 y) / ~Mother: 70 y', eng);
 same('pt 47F, brest cancer 45. matenal aunt ovarain cancer 60. borther 44.',
-  '+GrandFather mat / +GrandMother mat / +Aunt mat: ovarian cancer (60 y) / +Brother: 44 y / ~Index: breast cancer (45 y), 47 y', eng);
+  '+GrandFather mat / +GrandMother mat / +Aunt mat: ovarian cancer (60 y) / +Brother: 44 y / ~Consultand: breast cancer (45 y), 47 y', eng);
 same('Proband b. 1985, breast cancer 2023. Mother b. 1957, ovarian cancer 2010, d. 2013.',
-  '~Index: breast cancer (38 y), born in 1985 / ~Mother: ovarian cancer (53 y), born in 1957, deceased (56 y) in 2013', eng);
+  '~Consultand: breast cancer (38 y), born in 1985 / ~Mother: ovarian cancer (53 y), born in 1957, deceased (56 y) in 2013', eng);
 same('19yo M. His mother (45) remarried and has two more children, a girl of 12 and a boy of 9.',
-  '~Index: male, 19 y / +Mother\'s other partner / +Half-sister mat: 12 y / +Half-brother mat: 9 y / ~Mother: 45 y', eng);
+  '~Consultand: male, 19 y / +Mother\'s other partner / +Half-sister mat: 12 y / +Half-brother mat: 9 y / ~Mother: 45 y', eng);
 same('His father was one of five: two brothers died of bowel cancer in their 40s, one sister had womb cancer at 49.',
   '+GrandFather pat / +GrandMother pat / +Uncle pat: colon cancer (40 y), deceased (40 y) / +Uncle pat2: colon cancer (40 y), deceased (40 y) / +Aunt Pat: uterus cancer (49 y) / +Uncle/aunt pat', eng);
 same('45yo M. Father (70) and his brother (66) both had prostate cancer.',
-  '~Index: male, 45 y / +GrandFather pat / +GrandMother pat / +Uncle pat: prostate cancer, 66 y / ~Father: prostate cancer, 70 y', eng);
+  '~Consultand: male, 45 y / +GrandFather pat / +GrandMother pat / +Uncle pat: prostate cancer, 66 y / ~Father: prostate cancer, 70 y', eng);
 same('Her mother is 61 and was diagnosed at 57. Her father is 60.',
   '~Mother: 61 y / ~Father: 60 y ! Her mother is 61 and was diagnosed at 57 [orphan]', eng);
 same('She has two sons aged 9 and 6 and had a miscarriage in 2022.',
@@ -827,7 +827,7 @@ same('Diabète chez sa mère et son frère est suivi pour une épilepsie.',
 same('Père décédé d\'un cancer du côlon à 81 ans, diabète chez la mère.',
   '~Père: cancer colon (81 ans), décédé(e) (81 ans) / ~Mère: diabète');
 same('Patiente ayant eu un cancer du sein à 40 ans, cancer de l\'ovaire chez sa mère à 60 ans.',
-  '~Index: cancer sein (40 ans) / ~Mère: cancer ovaire (60 ans)');
+  '~Consultant(e): cancer sein (40 ans) / ~Mère: cancer ovaire (60 ans)');
 same('Maladie de Raynaud chez sa mère. Neuropathie sensitive chez le père.',
   '~Mère: maladie de Raynaud / ~Père: neuropathie sensitive');
 same('Il vit chez sa mère. Bilan normal chez le père. Pas de maladie connue chez les parents.',
@@ -847,7 +847,7 @@ same('Décès de son père à 60 ans et de sa mère à 70 ans.',
 same('Sa sœur est décédée il y a 10 ans d\'un cancer de l\'ovaire.',
   '+Sœur: cancer ovaire, décédé(e)');
 same('Mme Odile Garrec, 44 ans, est hospitalisée. Appendicectomie il y a 5 ans. C\'est une patiente de plus de 40 ans, ménopausée à 41 ans.',
-  '~Index: Garrec Odile, 44 ans');
+  '~Consultant(e): Garrec Odile, 44 ans');
 same('Deux parents 62 et 65 en bonne santé, deux frères 30 et 33.',
   '+Frère: 30 ans / +Frère2: 33 ans / ~Père: 62 ans / ~Mère: 65 ans');
 same('Ablation des fils à J10. Retrait des fils de suture. Il a un fils.',
@@ -867,13 +867,13 @@ same('Her mother, brother and sister suffered from similar diseases, but her mot
 same('Her sister (40) is healthy. Her sister (37) had breast cancer at 35.',
   '+Sœur: 40 ans / +Sœur2: cancer sein (35 ans), 37 ans');
 same('HTT gene analysis showed that the proband had 45 CAG repeats. Her mother is healthy.',
-  '~Index: HTT 45 CAG');
+  '~Consultant(e): HTT 45 CAG');
 same('Analyse du gène HTT : la patiente a 45 répétitions CAG. Son père a eu un cancer du côlon à 60 ans.',
-  '~Index: HTT 45 CAG / ~Père: cancer colon (60 ans)');
+  '~Consultant(e): HTT 45 CAG / ~Père: cancer colon (60 ans)');
 same('The following relatives have asthma: 1 first-degree relative (patient\'s mother) and 2 second-degree relatives (maternal aunt and maternal grandfather).',
   '+Grand-Père mat: asthma / +Grand-Mère mat / +Tante mat: asthma / ~Mère: asthma');
 same('The proband is a 40-year-old woman who reported a strong family history of cancer. Her mother had breast cancer at 50.',
-  '~Index: 40 ans / ~Mère: cancer sein (50 ans)');
+  '~Consultant(e): 40 ans / ~Mère: cancer sein (50 ans)');
 same('One individual died of a stroke at 47. He was a smoker. The proband\'s mother had a stroke at 60. She is 70.',
   '~Mère: stroke (60 ans), 70 ans ! One individual died of a stroke at 47 [relative] | He was a smoker [relative]');
 same('She has two sons. Neither of her two sons is affected.',
@@ -883,15 +883,15 @@ same('Her mother and her sister had breast cancer at ages 50 and 41, respectivel
 same('Mother (60) and her sister (55) both had breast cancer.',
   '+Grand-Père mat / +Grand-Mère mat / +Tante mat: cancer sein, 55 ans / ~Mère: cancer sein, 60 ans');
 same('Laura and Tom\'s first daughter, Alice, is healthy. Their second child, Jack, was diagnosed with cystic fibrosis at 2. Laura\'s sister had one miscarriage.',
-  '~Index: homme, Jack, cystic fibrosis (2 ans) / +Sœur: Alice / +Grand-Père mat / +Grand-Mère mat / +Tante mat / ~Mère: Laura / ~Père: Tom / +Conjoint(e) de Tante mat / +FCS');
+  '~Consultant(e): homme, Jack, cystic fibrosis (2 ans) / +Sœur: Alice / +Grand-Père mat / +Grand-Mère mat / +Tante mat / ~Mère: Laura / ~Père: Tom / +Conjoint(e) de Tante mat / +FCS');
 same('Peter\'s father has gout. Peter and Anna are expecting. Anna\'s brother has epilepsy.',
-  '~Index: homme, Peter / ~Père: gout ! Anna [relative] | Anna\'s brother has epilepsy [relative]');
+  '~Consultant(e): homme, Peter / ~Père: gout ! Anna [relative] | Anna\'s brother has epilepsy [relative]');
 same('Her mother died 14 months later. Her father died with dementia at 70.',
   '~Mère: décédé(e) / ~Père: dementia (70 ans), décédé(e) (70 ans)');
 same('Her father (sudden death at 42) and her brother had cardiomyopathy.',
   '+Frère: cardiomyopathy / ~Père: cardiomyopathy, décédé(e) (42 ans)');
 same('Their first pregnancy was terminated at 21 weeks for anencephaly. The patient is 30.',
-  '~Index: 30 ans / +Conjoint(e) / +IMG: 21 SA, anencephaly');
+  '~Consultant(e): 30 ans / +Conjoint(e) / +IMG: 21 SA, anencephaly');
 same('She had two stillbirths at 30 and 32 weeks with hydrops.',
   '+Conjoint(e) / +MFIU: 30 SA, hydrops / +MFIU2: 32 SA, hydrops');
 same('A family with polycystic kidney disease was studied. His father was diagnosed at 40 and died at 60.',
@@ -899,7 +899,7 @@ same('A family with polycystic kidney disease was studied. His father was diagno
 same('Her brother has severe hemophilia A due to a mutation. Her son has hemophilia B.',
   '+Frère: severe hemophilia A / +Conjoint(e) / +Fils: hemophilia B');
 same('A 33-year-old woman and her 35-year-old husband were seen. Her mother had breast cancer at 50.',
-  '~Index: 33 ans / ~Mère: cancer sein (50 ans)');
+  '~Consultant(e): 33 ans / ~Mère: cancer sein (50 ans)');
 same('Her father died of a stroke at 60. Her brother died of the same disease at 41.',
   '+Frère: stroke (41 ans), décédé(e) (41 ans) / ~Père: stroke (60 ans), décédé(e) (60 ans)');
 
@@ -914,8 +914,8 @@ same('Son oncle maternel, père de 3 filles, a eu un cancer du côlon à 50 ans.
 same('Sa tante paternelle, mère de 2 garçons, est décédée d\'un cancer du sein à 45 ans.', GPP + '+Tante pat: cancer sein (45 ans), décédé(e) (45 ans) / +Conjoint(e) de Tante pat / +Cousin / +Cousin2');
 same('Son père, 70 ans, père de 5 enfants, a eu un mélanome.', '~Père: mélanome, 70 ans ! 5 enfants [relative]');
 same('Cousin maternel, père de 2 enfants, cancer du rein à 40 ans.', ' ! Cousin maternel cancer du rein à 40 ans [relative] | 2 enfants [relative]');
-same('Madame Durand, mère de 2 enfants, 45 ans.', '+Conjoint(e) / +Enfant / +Enfant2 / ~Index: 45 ans');
-same('Mère de deux enfants, elle consulte pour un cancer du sein à 40 ans.', '+Conjoint(e) / +Enfant / +Enfant2 / ~Index: cancer sein (40 ans)');
+same('Madame Durand, mère de 2 enfants, 45 ans.', '+Conjoint(e) / +Enfant / +Enfant2 / ~Consultant(e): 45 ans');
+same('Mère de deux enfants, elle consulte pour un cancer du sein à 40 ans.', '+Conjoint(e) / +Enfant / +Enfant2 / ~Consultant(e): cancer sein (40 ans)');
 same('Mère : 70 ans, père de 80 ans.', '~Mère: 70 ans / ~Père: 80 ans');
 same('His brother, father of two girls, had prostate cancer at 51.', '+Brother: prostate cancer (51 y) / +Partner of Brother / +Niece / +Niece2', eng);
 same('Le grand-père paternel et deux de ses frères ont eu un cancer de la prostate.', '+Grand-Père pat: cancer prostate / +Grand-Mère pat / +Arrière-grand-père pat / +Arrière-grand-mère pat / +Grand-oncle pat: cancer prostate / +Grand-oncle pat2: cancer prostate');
@@ -925,8 +925,8 @@ same('Sa mère : K ovaire D 60 ans, D 62 ans.', '~Mère: cancer ovaire (60 ans),
 same('Mère née en 1950, cancer du sein droit à 50 ans puis gauche à 62 ans.', '~Mère: cancer sein (50 ans), cancer sein2 (62 ans), né(e) en 1950');
 same('Une tante maternelle a eu un cancer du sein à 47 puis 60 ans.', GPM + '+Tante mat: cancer sein (47 ans), cancer sein2 (60 ans)');
 same('Mère : ca sein 47a puis 60a, vivante 72a.', '~Mère: cancer sein (47 ans), cancer sein2 (60 ans), 72 ans');
-same('Il a un frère jumeau monozygote.', '~Index: homme, jumeau/jumelle monozygote / +Frère: jumeau/jumelle monozygote');
-same('Madame Durand a un frère jumeau monozygote.', '+Frère: jumeau/jumelle dizygote / ~Index: jumeau/jumelle dizygote ! Frère : jumeau/jumelle monozygote [sex]');
+same('Il a un frère jumeau monozygote.', '~Consultant(e): homme, jumeau/jumelle monozygote / +Frère: jumeau/jumelle monozygote');
+same('Madame Durand a un frère jumeau monozygote.', '+Frère: jumeau/jumelle dizygote / ~Consultant(e): jumeau/jumelle dizygote ! Frère : jumeau/jumelle monozygote [sex]');
 same('Une sœur mort-née à 37 SA.', '+Sœur: MFIU (37 SA)');
 // "dont l'aînée", "dont le plus jeune": one of them, by the ages said, else by the order; "et sa fille" after what a relative had
 same("Elle a 3 filles (35, 32 et 28 ans), dont l'aînée a eu un cancer de l'endomètre à 34 ans.", '+Conjoint(e) / +Fille: cancer utérus (34 ans), 35 ans / +Fille2: 32 ans / +Fille3: 28 ans');
@@ -977,19 +977,19 @@ same('Un oncle maternel a deux filles.', GPM + '+Oncle mat / +Conjoint(e) d\'Onc
 same("Un oncle maternel a eu un cancer de la prostate à 66 ans ; il a deux filles dont l'une a eu un cancer du sein à 41 ans.", GPM + '+Oncle mat: cancer prostate (66 ans) / +Conjoint(e) d\'Oncle mat / +Cousine: cancer sein (41 ans) / +Cousine2');
 same('Une sœur, 45 ans, a deux enfants.', '+Sœur: 45 ans / +Conjoint(e) de Sœur / +Neveu/nièce / +Neveu/nièce2');
 same('Une cousine paternelle a deux enfants.', ' ! Une cousine paternelle [relative] | deux enfants [relative]');
-same('Monsieur DUPONT Jean. Il a une sœur. Elle a trois enfants.', '~Index: homme, DUPONT Jean / +Sœur / +Conjoint(e) de Sœur / +Neveu/nièce / +Neveu/nièce2 / +Neveu/nièce3');
+same('Monsieur DUPONT Jean. Il a une sœur. Elle a trois enfants.', '~Consultant(e): homme, DUPONT Jean / +Sœur / +Conjoint(e) de Sœur / +Neveu/nièce / +Neveu/nièce2 / +Neveu/nièce3');
 same('Elle a une sœur. Elle a deux enfants.', '+Sœur / +Conjoint(e) / +Enfant / +Enfant2');
 // "porteuse du variant BRCA2 identifié chez sa mère": both; not carried: her mother still has it (D60)
-same('Mme B., 34 ans, porteuse du variant familial BRCA2 identifié chez sa mère.', '~Index: B., BRCA2+, 34 ans / ~Mère: BRCA2+');
-same("Mme B. n'est pas porteuse du variant BRCA2 identifié chez sa mère.", '~Index: B., BRCA2- / ~Mère: BRCA2+');
-same('Mme B. est porteuse du variant BRCA2 non retrouvé chez sa mère.', '~Index: B., BRCA2+ / ~Mère: BRCA2-');
-same('Mme B., 34 ans, HTA, porteuse du variant BRCA2, identifié chez sa mère.', '~Index: B., HTA, BRCA2+, 34 ans / ~Mère: BRCA2+');
-same('Mme B., 34 ans, dont le frère a eu un cancer du côlon à 40 ans, est porteuse du variant MLH1 identifié chez son père.', '~Index: B., MLH1+, 34 ans / +Frère: cancer colon (40 ans) / ~Père: MLH1+');
+same('Mme B., 34 ans, porteuse du variant familial BRCA2 identifié chez sa mère.', '~Consultant(e): B., BRCA2+, 34 ans / ~Mère: BRCA2+');
+same("Mme B. n'est pas porteuse du variant BRCA2 identifié chez sa mère.", '~Consultant(e): B., BRCA2- / ~Mère: BRCA2+');
+same('Mme B. est porteuse du variant BRCA2 non retrouvé chez sa mère.', '~Consultant(e): B., BRCA2+ / ~Mère: BRCA2-');
+same('Mme B., 34 ans, HTA, porteuse du variant BRCA2, identifié chez sa mère.', '~Consultant(e): B., HTA, BRCA2+, 34 ans / ~Mère: BRCA2+');
+same('Mme B., 34 ans, dont le frère a eu un cancer du côlon à 40 ans, est porteuse du variant MLH1 identifié chez son père.', '~Consultant(e): B., MLH1+, 34 ans / +Frère: cancer colon (40 ans) / ~Père: MLH1+');
 same("Son frère n'est pas porteur du variant BRCA2 identifié chez sa mère.", '+Frère: BRCA2- / ~Mère: BRCA2+');
-same('Variant BRCA1 familial. Mme B. est porteuse du variant familial identifié chez sa mère.', '~Index: B., BRCA1+ / ~Mère: BRCA1+');
-same('Mme B., 34 ans, adressée pour recherche du variant familial BRCA2 identifié chez sa mère.', '~Index: B., 34 ans / ~Mère: BRCA2+');
+same('Variant BRCA1 familial. Mme B. est porteuse du variant familial identifié chez sa mère.', '~Consultant(e): B., BRCA1+ / ~Mère: BRCA1+');
+same('Mme B., 34 ans, adressée pour recherche du variant familial BRCA2 identifié chez sa mère.', '~Consultant(e): B., 34 ans / ~Mère: BRCA2+');
 same('Son fils est porteur du variant BRCA2 identifié chez sa mère.', '+Conjoint(e) / +Fils: BRCA2+ ! du variant BRCA2 identifié chez sa mère [relative]');
-same('She carries the BRCA2 variant identified in her mother.', '~Index: BRCA2+ / ~Mother: BRCA2+', eng);
+same('She carries the BRCA2 variant identified in her mother.', '~Consultand: BRCA2+ / ~Mother: BRCA2+', eng);
 // "Neveu (fils de la sœur décédée) : …": the bracket is about the sister, the rest about the nephew (D61)
 const SISTER = '+Sœur / +Conjoint(e) de Sœur / ', LOST = '+Sœur: décédé(e) / +Conjoint(e) de Sœur / ';
 same('Neveu (fils de la sœur) : cancer du pancréas à 39 ans.', SISTER + '+Neveu: cancer pancréas (39 ans)');
@@ -1000,18 +1000,18 @@ same('Le fils de sa sœur décédée a 20 ans.', LOST + '+Neveu: 20 ans');
 same('Le fils de son frère décédé à 20 ans.', '+Frère / +Conjoint(e) de Frère / +Neveu: décédé(e) (20 ans)');
 same('Nephew (son of her sister): pancreatic cancer at 39.', '+Sister / +Partner of Sister / +Nephew: pancreatic cancer (39 y)', eng);
 // General genetics, 28/12/2026 (D63 to D68). The first words: the index case, with his first name, a newborn, a donor
-same("Garçon de 6 ans, X fragile. Mère, 36 ans, asthme.", "~Index: homme, syndrome de l'X fragile, 6 ans / ~Mère: asthme, 36 ans");
+same("Garçon de 6 ans, X fragile. Mère, 36 ans, asthme.", "~Consultant(e): homme, syndrome de l'X fragile, 6 ans / ~Mère: asthme, 36 ans");
 same('Fille de 12 ans, asthme. Fils de 10 ans.', '+Conjoint(e) / +Fille: asthme, 12 ans / +Fils: 10 ans');
-same('Enfant Yanis, né le 03/05/2023, adressé pour une épilepsie. Il a une sœur de 6 ans.', '~Index: homme, épilepsie, Yanis, né(e) le 03/05/2023 (3 ans) / +Sœur: 6 ans');
-same('La petite Lina MOREL, 4 ans, est suivie pour une épilepsie.', '~Index: épilepsie, MOREL Lina, 4 ans');
-same("Nouveau-né garçon, J5, adressé pour une épilepsie. La mère, 27 ans, G3P2.", "~Index: homme, épilepsie, moins d'un mois / ~Mère: 27 ans");
-same("Enfant issu d'un don de sperme, 4 ans, vu pour une surdité. Il a un frère.", "~Index: homme, surdité, issu d'un don de sperme, 4 ans / +Frère");
+same('Enfant Yanis, né le 03/05/2023, adressé pour une épilepsie. Il a une sœur de 6 ans.', '~Consultant(e): homme, épilepsie, Yanis, né(e) le 03/05/2023 (3 ans) / +Sœur: 6 ans');
+same('La petite Lina MOREL, 4 ans, est suivie pour une épilepsie.', '~Consultant(e): épilepsie, MOREL Lina, 4 ans');
+same("Nouveau-né garçon, J5, adressé pour une épilepsie. La mère, 27 ans, G3P2.", "~Consultant(e): homme, épilepsie, moins d'un mois / ~Mère: 27 ans");
+same("Enfant issu d'un don de sperme, 4 ans, vu pour une surdité. Il a un frère.", "~Consultant(e): homme, surdité, issu d'un don de sperme, 4 ans / +Frère");
 // an acronym alone is a disease, not a name
-same('Femme de 26 ans, MELAS. Sa mère a 52 ans.', '~Index: MELAS, 26 ans / ~Mère: 52 ans');
+same('Femme de 26 ans, MELAS. Sa mère a 52 ans.', '~Consultant(e): MELAS, 26 ans / ~Mère: 52 ans');
 // the family of the partner: listed, never given to the index case
 same('Mme X consulte. Le frère de son conjoint a une épilepsie. Son frère va bien.', '+Frère ! Le frère de son conjoint a une épilepsie [relative]');
 same('Couple. Madame, 33 ans, est enceinte de 9 SA. Monsieur, 35 ans, va bien. Sa sœur est atteinte de mucoviscidose. Il a deux frères. Madame a une sœur.',
-  '+Sœur / ~Index: 33 ans / +Conjoint(e): 35 ans / +Grossesse: 9 SA ! Sa sœur est atteinte de mucoviscidose [relative] | Il a deux frères [relative]');
+  '+Sœur / ~Consultant(e): 33 ans / +Conjoint(e): 35 ans / +Grossesse: 9 SA ! Sa sœur est atteinte de mucoviscidose [relative] | Il a deux frères [relative]');
 // a relative alone at the start of the sentence: the record of that relative, the children are his or hers
 same('Sœur, 40 ans, cancer du sein à 38 ans, un fils de 10 ans et une fille de 8 ans.', '+Sœur: cancer sein (38 ans), 40 ans / +Conjoint(e) de Sœur / +Neveu: 10 ans / +Nièce: 8 ans');
 same('Une sœur, 40 ans, un fils de 10 ans.', '+Sœur: 40 ans / +Conjoint(e) / +Fils: 10 ans');
@@ -1041,11 +1041,11 @@ same('Sa mère est porteuse saine d\'hémophilie.', '~Mère: hémophilie');
 same('Sa sœur a eu un cancer du sein triple négatif à 40 ans.', '+Sœur: cancer sein (40 ans), RO- RP- HER2-');
 same('Sa mère a eu un cancer du sein à 50 ans, RO 90 %, RP 0 %, HER2 2+.', '~Mère: cancer sein (50 ans), RO+ RP-');
 same('Sa mère a eu un cancer du sein à 50 ans (RH et HER2 négatifs).', '~Mère: cancer sein (50 ans), RO- RP- HER2-');
-same('Patiente de 45 ans, cancer du sein ER-positive, PR-negative, HER2 3+.', '~Index: cancer sein, RO+ RP- HER2+, 45 ans');
+same('Patiente de 45 ans, cancer du sein ER-positive, PR-negative, HER2 3+.', '~Consultant(e): cancer sein, RO+ RP- HER2+, 45 ans');
 same('Son père est RH+.', '');
 // no brother, no sister: nobody added; neither: an only child (D47)
 same('Elle n\'a pas de sœur.', '');
-same('Elle n\'a ni frère ni sœur.', '~Index: enfant unique');
+same('Elle n\'a ni frère ni sœur.', '~Consultant(e): enfant unique');
 same('Elle n\'a pas de sœur mais un frère de 40 ans.', '+Frère: 40 ans');
 same('Sa mère, 60 ans, est fille unique.', '~Mère: enfant unique, 60 ans');
 same('Elle a une fille unique de 10 ans.', '+Conjoint(e) / +Fille: 10 ans');
@@ -1054,14 +1054,14 @@ same('Sa mère et sa sœur ont eu un cancer du sein à 45 et 38 ans.', '+Sœur: 
 same('Sa mère et sa sœur ont eu un cancer du sein, respectivement à 45 et 38 ans.', '+Sœur: cancer sein (38 ans) / ~Mère: cancer sein (45 ans)');
 
 // ---- outside cancer genetics (corpus 301 to 320): who the first words are about, an affected relative, a couple, numbers that are no ages
-same('Garçon de 5 ans adressé pour une épilepsie. Un frère de 2 ans.', '~Index: homme, épilepsie, 5 ans / +Frère: 2 ans');
+same('Garçon de 5 ans adressé pour une épilepsie. Un frère de 2 ans.', '~Consultant(e): homme, épilepsie, 5 ans / +Frère: 2 ans');
 same('Fille de 12 ans : asthme. Fils de 8 ans.', '+Conjoint(e) / +Fille: asthme, 12 ans / +Fils: 8 ans');         // a list of relatives
-same('Nourrisson de 4 mois, hypotonie. Une fausse couche en 2023.', '~Index: 4 mois / +FCS');
+same('Nourrisson de 4 mois, hypotonie. Une fausse couche en 2023.', '~Consultant(e): 4 mois / +FCS');
 unit('the pregnancies told of a child are the mother\'s', () => {
   const p = plan('Nourrisson de 4 mois, hypotonie. Une fausse couche en 2023.'), f = row(p, 'FCS');
   expect(f && f.MothID === '3' && f.FathID === '2' && p.rows.length === 4, JSON.stringify(p.rows));
 });
-same('Léo est né le 12/03/2019, il consulte pour une épilepsie.', '~Index: homme, épilepsie, Léo, né(e) le 12/03/2019 (7 ans)');
+same('Léo est né le 12/03/2019, il consulte pour une épilepsie.', '~Consultant(e): homme, épilepsie, Léo, né(e) le 12/03/2019 (7 ans)');
 same('Il vient pour un test présymptomatique de la maladie de Huntington. Son père est atteint, début des symptômes à 45 ans.', '~Père: maladie de Huntington (45 ans)');   // D51, D52
 same('Suspicion de syndrome de Marfan. Son père a 45 ans.', '~Père: 45 ans ! Suspicion de syndrome de Marfan [suspected]');
 same('Sa mère a un cancer du sein à 45 ans. Sa tante maternelle a un diabète. Son oncle maternel est atteint.',
@@ -1070,10 +1070,10 @@ same('Son père n\'est pas atteint.', '');
 same('Deux sœurs : l\'une est atteinte d\'une épilepsie, l\'autre a 58 ans.', '+Sœur: épilepsie / +Sœur2: 58 ans');
 same('Sa mère est conductrice (délétion du gène DMD).', '~Mère: conductrice : délétion du gène DMD');
 same('Sa mère a une prémutation FMR1 (85 CGG).', '~Mère: prémutation FMR1, FMR1 85 CGG');
-same('Elle est porteuse d\'une translocation t(11;22)(q23;q11).', '~Index: translocation t(11;22)(q23;q11)');
+same('Elle est porteuse d\'une translocation t(11;22)(q23;q11).', '~Consultant(e): translocation t(11;22)(q23;q11)');
 same('Elle a un fils de 5 ans. Le père du fœtus a 40 ans.', '+Conjoint(e): 40 ans / +Fils: 5 ans');
 same('Elle a une fille de 3 ans. Son conjoint, 32 ans, a une épilepsie.', '+Conjoint(e): épilepsie, 32 ans / +Fille: 3 ans');
-same('Elle a 30 ans et son mari 32 ans.', '~Index: 30 ans ! et son mari [relative]');                            // no couple in the tree
+same('Elle a 30 ans et son mari 32 ans.', '~Consultant(e): 30 ans ! et son mari [relative]');                            // no couple in the tree
 same('Son père est décédé de mort subite à 39 ans.', '~Père: mort subite, décédé(e) (39 ans)');
 same('Son frère est décédé à 7 mois d\'une amyotrophie spinale.', '+Frère: amyotrophie spinale (7 mois), décédé(e) (7 mois)');
 same('Sa sœur a perdu un enfant à 3 jours de vie.', '+Sœur / +Conjoint(e) de Sœur / +Neveu/nièce: décédé(e) (3 jours)');
@@ -1083,7 +1083,7 @@ unit('the pregnancies of a sister told with her children are hers', () => {
     expect(f.length === (/2 fausses/.test(t) ? 2 : 1) && f.every(r => r.MothID === k.MothID && r.FathID === k.FathID), t + ' ' + JSON.stringify(p.rows.map(r => [r.Name, r.FathID, r.MothID])));
   }
 });
-same('Couple adressé pour fausses couches à répétition. Madame, 34 ans.', '~Index: 34 ans ! fausses couches à répétition [orphan]');
+same('Couple adressé pour fausses couches à répétition. Madame, 34 ans.', '~Consultant(e): 34 ans ! fausses couches à répétition [orphan]');
 same('Son frère a une myopathie de Duchenne.', '+Frère: myopathie de Duchenne');
 same('Sa mère est dialysée depuis l\'âge de 52 ans, greffée à 56 ans.', '~Mère: dialysée depuis l\'âge de 52 ans, greffée à 56 ans');
 same('2 filles 22 et 19 ans.', '+Conjoint(e) / +Fille: 22 ans / +Fille2: 19 ans');
@@ -1097,8 +1097,8 @@ same('Test présymptomatique de la maladie de Huntington. Son père est atteint 
 same('Conseil génétique pour une myopathie facio-scapulo-humérale. Son père est atteint (diagnostic à 52 ans). Son frère, 40 ans, de même.', '+Frère: myopathie facio-scapulo-humérale, 40 ans / ~Père: myopathie facio-scapulo-humérale (52 ans)');
 same('Sa sœur va bien, son frère aussi.', '+Sœur / +Frère');
 same('Sa mère est décédée d\'un cancer du sein à 50 ans, sa sœur aussi.', '+Sœur / ~Mère: cancer sein (50 ans), décédé(e) (50 ans) ! sa sœur aussi [orphan]');
-same('Garçon de 5 mois. Amyotrophie spinale de type 1. Un frère de 3 ans, décédé à J12.', '~Index: homme, amyotrophie spinale de type 1, 5 mois / +Frère: décédé(e) (à J12)');
-same('Fille de 8 ans adressée pour petite taille. Syndrome de Turner exclu.', '~Index: 8 ans ! Syndrome de Turner exclu [orphan]');
+same('Garçon de 5 mois. Amyotrophie spinale de type 1. Un frère de 3 ans, décédé à J12.', '~Consultant(e): homme, amyotrophie spinale de type 1, 5 mois / +Frère: décédé(e) (à J12)');
+same('Fille de 8 ans adressée pour petite taille. Syndrome de Turner exclu.', '~Consultant(e): 8 ans ! Syndrome de Turner exclu [orphan]');
 same('Sa mère est porteuse de la mutation R117H.', '~Mère: porteuse de la mutation R117H');
 same('Son frère a une dystrophie myotonique de type 2.', '+Frère: dystrophie myotonique de type 2');
 
@@ -1124,9 +1124,9 @@ recorded('Sa mère a eu une hystérectomie totale avec annexectomie bilatérale 
   'Chirurgie : hystérectomie à 49 ans (traitement, totale) ; annexectomie bilatérale à 49 ans (traitement).');
 recorded('Sa sœur a eu une double mastectomie de réduction de risque à 43 ans et une hémicolectomie droite à 50 ans.', 'Sœur',
   'Chirurgie : mastectomie bilatérale à 43 ans (réduction de risque) ; colectomie à 50 ans (hémicolectomie droite).');
-recorded('Mr Doe, 50, has familial adenomatous polyposis with hundreds of adenomas. He underwent total proctocolectomy at 22.', 'Index',
+recorded('Mr Doe, 50, has familial adenomatous polyposis with hundreds of adenomas. He underwent total proctocolectomy at 22.', 'Consultant(e)',
   'Chirurgie : colectomie à 22 ans (proctocolectomy). Polypes : hundreds of adenomas.');
-recorded('Monsieur X, 47 ans, a eu un cancer du côlon à 45 ans, perte de MLH1 et PMS2, expression conservée de MSH2 et MSH6. La mutation BRAF V600E n\'a pas été retrouvée. L\'hyperméthylation du promoteur MLH1 n\'a pas été recherchée.', 'Index',
+recorded('Monsieur X, 47 ans, a eu un cancer du côlon à 45 ans, perte de MLH1 et PMS2, expression conservée de MSH2 et MSH6. La mutation BRAF V600E n\'a pas été retrouvée. L\'hyperméthylation du promoteur MLH1 n\'a pas été recherchée.', 'Consultant(e)',
   'Tumeur (cancer colon à 45 ans) : perte de MLH1 et PMS2, MSH2 et MSH6 conservées, BRAF V600E absente.');
 recorded('Son père a eu un cancer du côlon à 45 ans. Il n\'a pas été retrouvé de perte d\'expression des protéines MLH1, MSH2, MSH6 et PMS2. Pas d\'instabilité des microsatellites.', 'Père',
   'Tumeur (cancer colon à 45 ans) : quatre protéines MMR conservées, MSS.');
@@ -1140,7 +1140,7 @@ same('Son père a eu un cancer de l\'estomac à 58 ans et un cancer du côlon à
   '~Père: cancer estomac (58 ans), cancer colon (62 ans), MSI');
 recorded('Son père a eu un cancer de l\'estomac à 58 ans et un cancer du côlon à 62 ans. Tumeur MSI.', 'Père',
   '');
-recorded('Mr Doe, 50, had colon cancer at 48. There was no evidence of microsatellite instability. MSI testing of his father was not performed.', 'Index',
+recorded('Mr Doe, 50, had colon cancer at 48. There was no evidence of microsatellite instability. MSI testing of his father was not performed.', 'Consultant(e)',
   'Tumeur (cancer colon à 48 ans) : MSS.');
 same('Son frère, 42 ans, a eu une dizaine d\'adénomes coliques. Son père a eu 2 polypes de l\'estomac. Sa mère a de nombreux polypes nasaux.',
   '+Frère: polypes, une dizaine d\'adénomes coliques, 42 ans / ~Père: polypes, 2 polypes / ~Mère: polypes');
@@ -1150,7 +1150,7 @@ same('Her brother 48 polyps',
 // a result between the cancer and its age: the cancer, its age and the rest stay as they were
 same('Son père a eu un cancer du côlon MSI à 50 ans.', '~Père: cancer colon (50 ans), MSI');
 same('Son père a eu un cancer du côlon avec perte de MSH6 à 50 ans, décédé à 60 ans.', '~Père: cancer colon (50 ans), perte MSH6, décédé(e) (60 ans)');
-same('Mme X, 60 ans, a eu un adénocarcinome colique MSI, BRAF V600E muté, à 55 ans.', '~Index: cancer colon (55 ans), MSI, BRAF V600E présente, 60 ans');
+same('Mme X, 60 ans, a eu un adénocarcinome colique MSI, BRAF V600E muté, à 55 ans.', '~Consultant(e): cancer colon (55 ans), MSI, BRAF V600E présente, 60 ans');
 same('Her father had colon cancer, MSI-H, at 50.', '~Père: cancer colon (50 ans), MSI');
 unit('a result of the tumour written before the age, in every text of the corpus: nothing else changes', () => {
   const dir = path.join(__dirname, 'free-text-corpus'), wrong = [];
@@ -1218,7 +1218,7 @@ same('Sa mère a eu un cancer du sein à 48 ans. Elle est décédée à 57 ans d
 same('Son frère a eu un cancer du côlon à 40 ans et sa sœur un cancer du sein à 45 ans. Décédée à 50 ans.', '+Frère: cancer colon (40 ans) / +Sœur: cancer sein (45 ans), décédé(e) (50 ans)');
 same('Her mother had breast cancer at 48. Died at 57.', '~Mère: cancer sein (48 ans), décédé(e) (57 ans)');
 same('Son frère va bien. Décédée à 45 ans.', '+Frère ! Décédée à 45 ans [orphan]');                                       // not him
-same('Mme X, 60 ans, a eu un cancer du sein à 48 ans. Décédée à 57 ans.', '~Index: cancer sein (48 ans), 60 ans ! Décédée à 57 ans [orphan]');   // never the index case
+same('Mme X, 60 ans, a eu un cancer du sein à 48 ans. Décédée à 57 ans.', '~Consultant(e): cancer sein (48 ans), 60 ans ! Décédée à 57 ans [orphan]');   // never the index case
 same('Sa mère, 70 ans, a eu un cancer du sein à 48 ans. Décédée à 57 ans.', '~Mère: cancer sein (48 ans), 70 ans ! Décédée à 57 ans [orphan]');
 same('Sa mère a trois sœurs. Décédée à 57 ans.', '+Grand-Père mat / +Grand-Mère mat / +Tante mat / +Tante mat2 / +Tante mat3 ! Décédée à 57 ans [orphan]');
 same('Sa mère a eu un cancer du sein à 48 ans.\nDécédée à 57 ans.', '~Mère: cancer sein (48 ans) ! Décédée à 57 ans [orphan]');   // another line: not sure
@@ -1229,7 +1229,7 @@ same('Son père a eu un cancer du côlon à 50 ans. Tumeur dMMR.', '~Père: canc
 same('Son père a eu un cancer du côlon à 50 ans, MMR déficient, et un cancer de la prostate à 60 ans.', '~Père: cancer colon (50 ans), cancer prostate (60 ans), dMMR (cancer colon)');
 same('Son père a eu un cancer du côlon à 50 ans, dMMR. L\'IHC montre une perte de MSH2 et MSH6.', '~Père: cancer colon (50 ans), perte MSH2/MSH6');
 same('Son père a eu un cancer du côlon à 50 ans. Recherche de dMMR en cours.', '~Père: cancer colon (50 ans)');
-same('Mr Doe, 50, had colon cancer at 48. The tumor was mismatch repair deficient (dMMR).', '~Index: homme, cancer colon (48 ans), dMMR, 50 ans');
+same('Mr Doe, 50, had colon cancer at 48. The tumor was mismatch repair deficient (dMMR).', '~Consultant(e): homme, cancer colon (48 ans), dMMR, 50 ans');
 
 // ---- letters of a consultation (D85 to D91, texts 369 to 377)
 // D85: a child whose parent is not said is listed, never given to the index case
@@ -1237,9 +1237,9 @@ same('Père né en 1950. Remarié, 2 enfants.\nMère née en 1951.', '~Père: n�
 same('Sa sœur a un cancer du sein. 2 enfants.', '+Sœur: cancer sein ! 2 enfants [whoseChild]');
 same('Zoé a 2 filles. Sa mère va bien.', ' ! Zoé a 2 filles [whoseChild]');
 same('Sa sœur Marie a eu un cancer du sein. Marie a 2 filles.', '+Sœur: cancer sein, Marie / +Conjoint(e) de Sœur / +Nièce / +Nièce2');
-same('Mme DUPONT Marie née le 01/02/1970. Marie a 2 filles.', '~Index: DUPONT Marie, né(e) le 01/02/1970 (56 ans) / +Conjoint(e) / +Fille / +Fille2');
+same('Mme DUPONT Marie née le 01/02/1970. Marie a 2 filles.', '~Consultant(e): DUPONT Marie, né(e) le 01/02/1970 (56 ans) / +Conjoint(e) / +Fille / +Fille2');
 same('Un frère de 40 ans, une sœur de 38 ans, 2 enfants.', '+Frère: 40 ans / +Sœur: 38 ans / +Conjoint(e) / +Enfant / +Enfant2');
-same('Mme DUPONT Marie née le 01/02/1970. Sa fille née en 1965 a eu un cancer du sein.', '~Index: DUPONT Marie, né(e) le 01/02/1970 (56 ans) ! Sa fille née en 1965 a eu un cancer du sein [generation]');
+same('Mme DUPONT Marie née le 01/02/1970. Sa fille née en 1965 a eu un cancer du sein.', '~Consultant(e): DUPONT Marie, né(e) le 01/02/1970 (56 ans) ! Sa fille née en 1965 a eu un cancer du sein [generation]');
 // D86: "Enfants : …" names them all
 same('Elle est venue avec sa fille Léa, 12 ans.\nEnfants : 2 filles de 12 et 9 ans.', '+Conjoint(e) / +Fille: Léa, 12 ans / +Fille2: 9 ans');
 same('Elle a deux enfants. Son fils a eu une leucémie à 6 ans.\nEnfants : 1 fils né en 2005 et 1 fille née en 2008.', '+Conjoint(e) / +Fils: leucémie (6 ans), né(e) en 2005 / +Fille: né(e) en 2008');
@@ -1251,7 +1251,7 @@ same('Une sœur (2 enfants), 45 ans, cancer du sein à 40 ans.', '+Sœur: cancer
 same('2 sœurs nées en 1950 (1 fils) et 1953 (2 filles, cancer du sein à 50 ans).', '+Sœur: né(e) en 1950 / +Sœur2: cancer sein (50 ans), né(e) en 1953 / +Conjoint(e) de Sœur / +Neveu / +Conjoint(e) de Sœur2 / +Nièce / +Nièce2');
 // D89: "indemne de cancer"; the reason of the consultation is the cancer dated below
 same('Père né en 1950, indemne de tout cancer. Mère non indemne de cancer du sein.', '~Père: né(e) en 1950 / ~Mère: cancer sein');
-same('Il est adressé pour un cancer du côlon. Il a eu un cancer du côlon à 50 ans et un cancer de la prostate à 60 ans.', '~Index: homme, cancer colon (50 ans), cancer prostate (60 ans)');
+same('Il est adressé pour un cancer du côlon. Il a eu un cancer du côlon à 50 ans et un cancer de la prostate à 60 ans.', '~Consultant(e): homme, cancer colon (50 ans), cancer prostate (60 ans)');
 // D90: a decade in figures or in words (D9)
 same('Mère : cancer du sein 60aine. Père décédé dans la quarantaine d\'un cancer du poumon.', '~Mère: cancer sein (60 ans) / ~Père: cancer poumon (40 ans), décédé(e) (40 ans)');
 same('Sa mère a une trentaine de polypes. Son père a eu 10 à 12 polypes.', '~Mère: polypes, une trentaine de polypes / ~Père: polypes, 10 à 12 polypes');
@@ -1276,19 +1276,19 @@ same('Mère : cancer du sein à 40 ans, du côlon et de l\'ovaire à 45 ans.', '
 same('Mère : cancer du sein à 47 ans et de l\'ovaire à 61 ans.', '~Mère: cancer sein (47 ans), cancer ovaire (61 ans)');
 same('Père : carcinome du nez, de la joue et du cuir chevelu à 70 ans.', '~Père: carcinome du nez, de la joue et du cuir chevelu (70 ans)');
 // D94: the personal history, one line for each date, without a full stop
-same('Histoire personnelle :\n1997 (12 ans) psoriasis\n2026 mars (36 ans) : cancer du sein', '~Index: psoriasis (12 ans), cancer sein (36 ans)');
-same('Elle consulte pour un cancer du sein.\nHistoire personnelle :\nMigraine\n2026 mars (36 ans) : cancer du sein', '~Index: cancer sein (36 ans), Migraine');
-same('Histoire personnelle :\n2020 mars (40 ans) cancer du sein droit\n05/2023 (43 ans) cancer du sein gauche', '~Index: cancer sein (40 ans), cancer sein2 (43 ans)');
-same('Mme DUPONT Marie née le 24/12/1988.\nHistoire personnelle :\n2026 : cancer du sein', '~Index: DUPONT Marie, né(e) le 24/12/1988 (37 ans), cancer sein (37 ans)');   // not older than today
-same('Histoire personnelle :\n2020 (40 ans) : migraine\nMère : cancer du sein\n52 ans : chimiothérapie', '~Index: migraine (40 ans) / ~Mère: cancer sein (52 ans)');   // a relative: the line goes on, as before
+same('Histoire personnelle :\n1997 (12 ans) psoriasis\n2026 mars (36 ans) : cancer du sein', '~Consultant(e): psoriasis (12 ans), cancer sein (36 ans)');
+same('Elle consulte pour un cancer du sein.\nHistoire personnelle :\nMigraine\n2026 mars (36 ans) : cancer du sein', '~Consultant(e): cancer sein (36 ans), Migraine');
+same('Histoire personnelle :\n2020 mars (40 ans) cancer du sein droit\n05/2023 (43 ans) cancer du sein gauche', '~Consultant(e): cancer sein (40 ans), cancer sein2 (43 ans)');
+same('Mme DUPONT Marie née le 24/12/1988.\nHistoire personnelle :\n2026 : cancer du sein', '~Consultant(e): DUPONT Marie, né(e) le 24/12/1988 (37 ans), cancer sein (37 ans)');   // not older than today
+same('Histoire personnelle :\n2020 (40 ans) : migraine\nMère : cancer du sein\n52 ans : chimiothérapie', '~Consultant(e): migraine (40 ans) / ~Mère: cancer sein (52 ans)');   // a relative: the line goes on, as before
 same('Sa mère a eu un cancer du sein en\n2010 (58 ans), décédée en 2015.', '~Mère: cancer sein (58 ans), décédé(e) en 2015');
 // D95: suspected, or not confirmed
-same('Histoire personnelle :\nSuspicion de lupus non confirmée\n2020 (40 ans) : migraine', '~Index: migraine (40 ans) ! Suspicion de lupus non confirmée [suspected]');
+same('Histoire personnelle :\nSuspicion de lupus non confirmée\n2020 (40 ans) : migraine', '~Consultant(e): migraine (40 ans) ! Suspicion de lupus non confirmée [suspected]');
 same('Histoire personnelle :\nLupus infirmé', ' ! Lupus infirmé [suspected]');
-same('Histoire personnelle :\nCancer du sein à 45 ans, métastases écartées.', '~Index: cancer sein (45 ans)');
+same('Histoire personnelle :\nCancer du sein à 45 ans, métastases écartées.', '~Consultant(e): cancer sein (45 ans)');
 // D96: the receptors said in the personal history, of the only breast cancer
-same('Histoire personnelle :\n2025 (52 ans) : cancer du sein triple négatif.', '~Index: cancer sein (52 ans), RO- RP- HER2-');
-same('Histoire personnelle :\n2015 (42 ans) : cancer du sein droit.\n2025 (52 ans) : cancer du sein gauche triple négatif.', '~Index: cancer sein (42 ans), cancer sein2 (52 ans)');
+same('Histoire personnelle :\n2025 (52 ans) : cancer du sein triple négatif.', '~Consultant(e): cancer sein (52 ans), RO- RP- HER2-');
+same('Histoire personnelle :\n2015 (42 ans) : cancer du sein droit.\n2025 (52 ans) : cancer du sein gauche triple négatif.', '~Consultant(e): cancer sein (42 ans), cancer sein2 (52 ans)');
 unit('a fourth disease, in the comment, applied twice (D4): once', () => {
   const t = 'Mère née en 1950, fibrome, diabète, asthme, psoriasis.', p = plan(t), q = plan(t, fr, p.rows);
   expect(row(q, 'Mère').comment === 'psoriasis', row(q, 'Mère').comment);
@@ -1299,68 +1299,68 @@ unit('"dMMR": in the comment, once when the text is applied twice', () => {
 });
 
 // D97: "cas index" said of a relative: his or hers, here and further on; not said of whom: listed, never the patient's
-same('Patiente de 40 ans. Sa sœur, cas index, a eu un cancer du sein à 38 ans.', '+Sœur: cancer sein (38 ans) / ~Index: 40 ans');
-same('Patiente de 40 ans. Sa sœur Julie, cas index, a eu un cancer du sein à 38 ans.', '+Sœur: cancer sein (38 ans), Julie / ~Index: 40 ans');
-same('Patiente de 40 ans. Sa mère, qui est le cas index, a eu un cancer du sein à 45 ans.', '~Index: 40 ans / ~Mère: cancer sein (45 ans)');
-same('Patiente de 40 ans. Le cas index a eu un cancer du sein à 38 ans, c\'est sa sœur.', '+Sœur: cancer sein (38 ans) / ~Index: 40 ans');
-same('Patiente de 40 ans. Le cas index est sa sœur. Le cas index a eu un cancer du sein à 38 ans.', '+Sœur: cancer sein (38 ans) / ~Index: 40 ans');
-same('Patiente de 40 ans. Le cas index est sa mère, qui a eu un cancer du sein à 45 ans. Elle est porteuse d\'une variation BRCA1.', '~Index: 40 ans / ~Mère: cancer sein (45 ans), BRCA1+');
-same('Patiente de 40 ans. Variation BRCA2 identifiée chez le cas index.', '~Index: 40 ans ! chez le cas index Variation BRCA2 identifiée [familyIndex]');
+same('Patiente de 40 ans. Sa sœur, cas index, a eu un cancer du sein à 38 ans.', '+Sœur: cancer sein (38 ans) / ~Consultant(e): 40 ans');
+same('Patiente de 40 ans. Sa sœur Julie, cas index, a eu un cancer du sein à 38 ans.', '+Sœur: cancer sein (38 ans), Julie / ~Consultant(e): 40 ans');
+same('Patiente de 40 ans. Sa mère, qui est le cas index, a eu un cancer du sein à 45 ans.', '~Consultant(e): 40 ans / ~Mère: cancer sein (45 ans)');
+same('Patiente de 40 ans. Le cas index a eu un cancer du sein à 38 ans, c\'est sa sœur.', '+Sœur: cancer sein (38 ans) / ~Consultant(e): 40 ans');
+same('Patiente de 40 ans. Le cas index est sa sœur. Le cas index a eu un cancer du sein à 38 ans.', '+Sœur: cancer sein (38 ans) / ~Consultant(e): 40 ans');
+same('Patiente de 40 ans. Le cas index est sa mère, qui a eu un cancer du sein à 45 ans. Elle est porteuse d\'une variation BRCA1.', '~Consultant(e): 40 ans / ~Mère: cancer sein (45 ans), BRCA1+');
+same('Patiente de 40 ans. Variation BRCA2 identifiée chez le cas index.', '~Consultant(e): 40 ans ! chez le cas index Variation BRCA2 identifiée [familyIndex]');
 same('Patiente de 40 ans. Le cas index est sa cousine. La mère du cas index a eu un cancer du sein à 60 ans.',
-  '~Index: 40 ans ! Le cas index est sa cousine [relative] | La mère du cas index a eu un cancer du sein à 60 ans [familyIndex]');
-same('A 40-year-old woman. Her sister, the index case, had breast cancer at 38.', '+Sœur: cancer sein (38 ans) / ~Index: 40 ans');
+  '~Consultant(e): 40 ans ! Le cas index est sa cousine [relative] | La mère du cas index a eu un cancer du sein à 60 ans [familyIndex]');
+same('A 40-year-old woman. Her sister, the index case, had breast cancer at 38.', '+Sœur: cancer sein (38 ans) / ~Consultant(e): 40 ans');
 // still the person seen: said of the patient, nobody else named, or one of a list
-same('Madame DURAND est le cas index de la famille. Elle a eu un cancer du sein à 45 ans.', '~Index: DURAND, cancer sein (45 ans)');
-same('Mme DURAND, 40 ans, cas index, a eu un cancer du sein à 38 ans. Le cas index a une sœur.', '~Index: DURAND, cancer sein (38 ans), 40 ans / +Sœur');
+same('Madame DURAND est le cas index de la famille. Elle a eu un cancer du sein à 45 ans.', '~Consultant(e): DURAND, cancer sein (45 ans)');
+same('Mme DURAND, 40 ans, cas index, a eu un cancer du sein à 38 ans. Le cas index a une sœur.', '~Consultant(e): DURAND, cancer sein (38 ans), 40 ans / +Sœur');
 same('La mère du cas index a eu un cancer du sein à 60 ans.', '~Mère: cancer sein (60 ans)');
-same('Sa mère, le cas index et sa sœur ont eu un cancer du sein.', '+Sœur: cancer sein / ~Mère: cancer sein / ~Index: cancer sein');
-same('Père 70 ans, cas index 45 ans, sœur 40 ans.', '+Sœur: 40 ans / ~Père: 70 ans / ~Index: 45 ans');
+same('Sa mère, le cas index et sa sœur ont eu un cancer du sein.', '+Sœur: cancer sein / ~Mère: cancer sein / ~Consultant(e): cancer sein');
+same('Père 70 ans, cas index 45 ans, sœur 40 ans.', '+Sœur: 40 ans / ~Père: 70 ans / ~Consultant(e): 45 ans');
 // D98: a question, not a result
-same('M. GARNIER, 52 ans, souhaite savoir s\'il est porteur de la variation MSH2.', '~Index: homme, GARNIER, 52 ans');
-same('Mme DURAND, 40 ans, veut savoir si elle a hérité de la variation BRCA1.', '~Index: DURAND, 40 ans');
+same('M. GARNIER, 52 ans, souhaite savoir s\'il est porteur de la variation MSH2.', '~Consultant(e): homme, GARNIER, 52 ans');
+same('Mme DURAND, 40 ans, veut savoir si elle a hérité de la variation BRCA1.', '~Consultant(e): DURAND, 40 ans');
 same('Sa sœur a été testée, elle est porteuse de la variation BRCA1.', '+Sœur: BRCA1+');
 
 // D99: "elle", "il" right after a relative who has no place in the tree: of that relative, listed, never the patient's
 same('Mme DURAND, 40 ans. Sa cousine a eu un cancer du sein à 38 ans. Elle est décédée à 45 ans.',
-  '~Index: DURAND, 40 ans ! Sa cousine a eu un cancer du sein à 38 ans [relative] | Elle est décédée à 45 ans [relative]');
+  '~Consultant(e): DURAND, 40 ans ! Sa cousine a eu un cancer du sein à 38 ans [relative] | Elle est décédée à 45 ans [relative]');
 same('Mme DURAND, 40 ans. Une cousine maternelle a un cancer du sein. Elle est porteuse d\'une variation BRCA1.',
-  '~Index: DURAND, 40 ans ! Une cousine maternelle a un cancer du sein [relative] | Elle est porteuse d\'une variation BRCA1 [relative]');
+  '~Consultant(e): DURAND, 40 ans ! Une cousine maternelle a un cancer du sein [relative] | Elle est porteuse d\'une variation BRCA1 [relative]');
 same('Mme DURAND, 40 ans. Le père de son conjoint a eu un cancer. Il est décédé à 45 ans.',
-  '~Index: DURAND, 40 ans ! Le père de son conjoint a eu un cancer [relative] | Il est décédé à 45 ans [relative]');
+  '~Consultant(e): DURAND, 40 ans ! Le père de son conjoint a eu un cancer [relative] | Il est décédé à 45 ans [relative]');
 same('Mme DURAND, 40 ans. Elle a une cousine atteinte d\'un cancer du sein. Elle est décédée à 45 ans.',
-  '~Index: DURAND, 40 ans ! une cousine atteinte d\'un cancer du sein [relative] | Elle est décédée à 45 ans [relative]');
+  '~Consultant(e): DURAND, 40 ans ! une cousine atteinte d\'un cancer du sein [relative] | Elle est décédée à 45 ans [relative]');
 same('A 40-year-old woman. Her cousin had breast cancer at 38. She died at 45.',
-  '~Index: 40 ans ! Her cousin had breast cancer at 38 [relative] | She died at 45 [relative]');
+  '~Consultant(e): 40 ans ! Her cousin had breast cancer at 38 [relative] | She died at 45 [relative]');
 // still the patient: she is seen, she was the one spoken of, or of the other sex
 same('Mme DURAND, 40 ans. Sa cousine a eu un cancer du sein. Elle consulte pour un avis. Elle a eu un cancer du sein à 39 ans.',
-  '~Index: DURAND, cancer sein (39 ans), 40 ans ! Sa cousine a eu un cancer du sein [relative]');
+  '~Consultant(e): DURAND, cancer sein (39 ans), 40 ans ! Sa cousine a eu un cancer du sein [relative]');
 same('Mme DURAND, 40 ans, adressée par sa cousine. Elle a eu un cancer du sein à 38 ans.',
-  '~Index: DURAND, cancer sein (38 ans), 40 ans ! sa cousine [relative]');
+  '~Consultant(e): DURAND, cancer sein (38 ans), 40 ans ! sa cousine [relative]');
 same('M. DURAND, 40 ans. Sa cousine a eu un cancer du sein à 38 ans. Il a un frère.',
-  '~Index: homme, DURAND, 40 ans / +Frère ! Sa cousine a eu un cancer du sein à 38 ans [relative]');
+  '~Consultant(e): homme, DURAND, 40 ans / +Frère ! Sa cousine a eu un cancer du sein à 38 ans [relative]');
 
 // D100: "antécédents familiaux de…", "family history of…": of the family, never of the person seen; listed unless it is told of relatives
 same('Mme DURAND, 40 ans, vue pour des antécédents familiaux de cancer du sein.',
-  '~Index: DURAND, 40 ans ! antécédents familiaux de cancer du sein [orphan]');
+  '~Consultant(e): DURAND, 40 ans ! antécédents familiaux de cancer du sein [orphan]');
 same('Mme DURAND, 40 ans, vue pour des antécédents familiaux de cancer du sein. Sa mère a eu un cancer du sein à 50 ans.',
-  '~Index: DURAND, 40 ans / ~Mère: cancer sein (50 ans)');
+  '~Consultant(e): DURAND, 40 ans / ~Mère: cancer sein (50 ans)');
 same('Mme DURAND, 40 ans, vue pour une histoire familiale de maladie de Huntington. Sa mère est atteinte.',
-  '~Index: DURAND, 40 ans / ~Mère: maladie de Huntington');
+  '~Consultant(e): DURAND, 40 ans / ~Mère: maladie de Huntington');
 same('Mme DURAND, 40 ans, cancer du sein à 38 ans, sans antécédent familial de cancer.',
-  '~Index: DURAND, cancer sein (38 ans), 40 ans');
+  '~Consultant(e): DURAND, cancer sein (38 ans), 40 ans');
 same('Mme DURAND, 40 ans, vue pour des antécédents familiaux de cancer du sein et a eu un mélanome à 30 ans.',
-  '~Index: DURAND, mélanome (30 ans), 40 ans ! antécédents familiaux de cancer du sein [orphan]');
+  '~Consultant(e): DURAND, mélanome (30 ans), 40 ans ! antécédents familiaux de cancer du sein [orphan]');
 same('Mme DURAND, 40 ans, vue pour des antécédents de cancer du sein dans la famille.',
-  '~Index: DURAND, 40 ans ! antécédents de cancer du sein dans la famille [orphan]');
+  '~Consultant(e): DURAND, 40 ans ! antécédents de cancer du sein dans la famille [orphan]');
 same('A 44-year-old woman was seen for a family history of breast cancer.',
-  '~Index: 44 ans ! family history of breast cancer [orphan]');
+  '~Consultant(e): 44 ans ! family history of breast cancer [orphan]');
 same('A 44-year-old woman was seen for a family history of breast cancer in her mother at 50.',
-  '~Index: 44 ans / ~Mère: cancer sein (50 ans)');
+  '~Consultant(e): 44 ans / ~Mère: cancer sein (50 ans)');
 // hers too
 same('Mme DURAND, 40 ans, vue pour des antécédents personnels et familiaux de cancer du sein.',
-  '~Index: DURAND, cancer sein, 40 ans');
+  '~Consultant(e): DURAND, cancer sein, 40 ans');
 same('A 44-year-old woman seen for a personal and family history of breast cancer.',
-  '~Index: cancer sein, 44 ans');
+  '~Consultant(e): cancer sein, 44 ans');
 
 // ---- the two checks of the preview (js/free-text-check.js): the words nothing quotes, the children of the index case
 const left = (text, expected, l) => unit('not used: ' + short(text), () => {

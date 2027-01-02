@@ -103,7 +103,7 @@
 		svg.children('rect').first().attr({x: x, y: y, width: w, height: h});		// the white background
 	};
 
-	// name of the index case: "Nom Prénom", or the name typed for him/her ('' for "Index")
+	// name of the index case: "Nom Prénom", or the name typed for him/her ('' for "Consultant(e)")
 	gtExport.patientName = function(opts) {
 		var p = $.grep(gtHistory.current(opts) || opts.dataset || [], function(q) { return q.proband; })[0];
 		if(!p) return '';

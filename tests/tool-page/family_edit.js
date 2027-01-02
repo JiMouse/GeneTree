@@ -162,7 +162,7 @@ if (url) (async () => {
     for (const [id, , label] of steps) { await page.keyboard.press('Escape'); await click(page, id); await menu(page, label); }
     const got = await table();
     expect(JSON.stringify(got) === JSON.stringify(wanted), '\n     drawing ' + got.join(' ') + '\n     table   ' + wanted.join(' '));
-    expect(got.some(r => /^7\|Oncle pat2\|/.test(r)) && got.some(r => /\|Fils2-Index\|/.test(r)) && got.some(r => /\|Fils-Oncle pat\|/.test(r)), got.join(' '));
+    expect(got.some(r => /^7\|Oncle pat2\|/.test(r)) && got.some(r => /\|Fils2-Consultant\(e\)\|/.test(r)) && got.some(r => /\|Fils-Oncle pat\|/.test(r)), got.join(' '));
     await page.keyboard.press('Escape'); await click(page, '1'); await page.click('#node_menu .nm-fetus > .nm-btn'); await page.click('#node_menu .nm-confirm'); await page.waitForTimeout(600);
     const after = await table();
     expect(got.every(r => after.includes(r)) && after.length === got.length + 1 && after.some(r => /\|Grossesse\|.*\|U\|Grossesse$/.test(r)), 'Ids. changed: ' + after.join(' '));
