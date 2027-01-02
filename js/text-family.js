@@ -5326,6 +5326,7 @@
             if (!m) { m = add(names[1], 'F'); r.MothID = m.IndivID; }
             return [f, m];
         }
+        function partnerName(pattern, name) { return (/^[aeiouyàâäéèêëîïôöùûüœæ]/i.test(name) ? pattern.replace('de {name}', "d'{name}") : pattern).replace('{name}', function () { return name; }); }      // "Conjoint(e) d'Élise"
         function partnerOf(r, excludeId, base) {
             var key = r.IndivID + '|' + (excludeId || '');
             if (memo[key]) return memo[key];
@@ -5405,7 +5406,7 @@
                                          : bySex(s, of('ft_brotherOf', 'Frère de {name}'), of('ft_sisterOf', 'Sœur de {name}'), of('ft_siblingOf', 'Frère/sœur de {name}')), s, op[0], op[1]);
                     } else {
                         var via = op[p.side === 'P' ? 0 : 1], notVia = op[p.side === 'P' ? 1 : 0];
-                        var mate2 = partnerOf(via, notVia.IndivID, String(t('ft_otherPartnerOf', 'Autre conjoint(e) de {name}')).replace('{name}', via.Name || via.IndivID));
+                        var mate2 = partnerOf(via, notVia.IndivID, partnerName(String(t('ft_otherPartnerOf', 'Autre conjoint(e) de {name}')), via.Name || via.IndivID));
                         var hside = ownP.role === 'father' ? 'Pat' : ownP.role === 'mother' ? 'Mat' : '';
                         var hn = hside ? bySex(s, t('halfUncle' + hside, 'Demi-oncle ' + hside.toLowerCase()), t('halfAunt' + hside, 'Demi-tante ' + hside.toLowerCase()), t('halfUncleAunt' + hside, 'Demi-oncle/tante ' + hside.toLowerCase()))
                                        : bySex(s, of('ft_halfBrotherOf', 'Demi-frère de {name}'), of('ft_halfSisterOf', 'Demi-sœur de {name}'), of('ft_halfSiblingOf', 'Demi-frère/sœur de {name}'));
@@ -5414,7 +5415,7 @@
                 }
             } else if (p.role === 'partnerChild') {
                 var pt = partnerOf(index, null, t('ft_partner', 'Conjoint(e)'));
-                var ex = pt && partnerOf(pt, index.IndivID, String(t('ft_otherPartnerOf', 'Autre conjoint(e) de {name}')).replace('{name}', pt.Name || pt.IndivID));
+                var ex = pt && partnerOf(pt, index.IndivID, partnerName(String(t('ft_otherPartnerOf', 'Autre conjoint(e) de {name}')), pt.Name || pt.IndivID));
                 if (ex) r = childOf(pt, ex, String(bySex(s, t('ft_sonOf', 'Fils de {name}'), t('ft_daughterOf', 'Fille de {name}'), t('ft_childOf', 'Enfant de {name}'))).replace('{name}', pt.Name || pt.IndivID), s);
             } else if (p.role === 'partner') {
                 // "Père des enfants né en 1986": the other parent of the children already in the tree
@@ -5428,7 +5429,7 @@
                 if (owner) {
                     if (p.match) r = existing(function (x) { return String(x.FathID) === String(owner.IndivID) || String(x.MothID) === String(owner.IndivID); }, s);
                     if (!r) {
-                        var mate = partnerOf(owner, null, owner === index ? t('ft_partner', 'Conjoint(e)') : String(t('ft_partnerOf', 'Conjoint(e) de {name}')).replace('{name}', owner.Name || owner.IndivID));
+                        var mate = partnerOf(owner, null, owner === index ? t('ft_partner', 'Conjoint(e)') : partnerName(String(t('ft_partnerOf', 'Conjoint(e) de {name}')), owner.Name || owner.IndivID));
                         if (mate) {
                             var ownerRole = ownerP ? ownerP.role : 'index', cn;
                             if (ownerRole === 'index') cn = bySex(s, t('son', 'Fils'), t('daughter', 'Fille'), t('child', 'Enfant'));
@@ -5555,7 +5556,11 @@
                         // the year as it is written, for the clinical history: age + year of birth can be one year less
                         var times = [1, 2, 3].filter(function (x) { return r['Disease' + x] === value; }).length;
                         if (d.year && age !== '' && times === 1) r[value + '_diagnosis_year'] = String(d.year);
-                        else if (times > 1) delete r[value + '_diagnosis_year'];        // two melanomas: two years
+                        else if (times > 1) {        // two melanomas: two years, or none
+                            var yearsSaid = String(r[value + '_diagnosis_year'] || '').split(', ').filter(Boolean);
+                            if (d.year && age !== '' && yearsSaid.length === times - 1) r[value + '_diagnosis_year'] = yearsSaid.concat(String(d.year)).join(', ');
+                            else delete r[value + '_diagnosis_year'];
+                        }
                         return;
                     }
                 }
@@ -5700,10 +5705,10 @@
                 if (!r || !n) return;
                 var opt = String(t(kind[1], kind[2])), named = kind[0] === 'stillbirths' || kind[0] === 'pregnancies' ? opt : kind[2];
                 var already = obj.filter(function (x) { return (String(x.FathID) === String(r.IndivID) || String(x.MothID) === String(r.IndivID)) && String(x.Option || '') === opt; }).length;
-                var mate = n > already ? partnerOf(r, null, r === index ? t('ft_partner', 'Conjoint(e)') : String(t('ft_partnerOf', 'Conjoint(e) de {name}')).replace('{name}', r.Name || r.IndivID)) : null;
+                var mate = n > already ? partnerOf(r, null, r === index ? t('ft_partner', 'Conjoint(e)') : partnerName(String(t('ft_partnerOf', 'Conjoint(e) de {name}')), r.Name || r.IndivID)) : null;
                 // "New partner for this pregnancy": not the father of the children before
                 if (kind[0] === 'pregnancies' && parsed.newPartner && r === index && mate && obj.some(function (x) { return x.Option !== opt && (String(x.FathID) === String(mate.IndivID) || String(x.MothID) === String(mate.IndivID)); }))
-                    mate = partnerOf(r, mate.IndivID, String(t('ft_otherPartnerOf', 'Autre conjoint(e) de {name}')).replace('{name}', r.Name || r.IndivID));
+                    mate = partnerOf(r, mate.IndivID, partnerName(String(t('ft_otherPartnerOf', 'Autre conjoint(e) de {name}')), r.Name || r.IndivID));
                 var from = p.attrs.src || {};
                 for (var i = already; i < n && mate; i++) {
                     var lossAt = (Array.isArray(v) && v[i] && v[i].src) || from[kind[0]] || [];

@@ -208,7 +208,10 @@
 				if (isFinite(parseFloat(r.normal_workup_age))) res.extension.push({url: GT + 'normal-workup-age', valueDecimal: parseFloat(r.normal_workup_age)});
 				if (str(r.normal_workup_type).trim()) res.extension.push({url: GT + 'normal-workup-type', valueString: str(r.normal_workup_type).trim()});
 			}
-			var born = fhirDate(r);
+			// a year of birth worked out from the age ("44 ans": 1983, or 1982) is not written as known: the age of that day is
+			var worked = !str(r.dbirth) && str(r.yob_from_age) !== '' && str(r.yob_from_age) === str(r.Yob) && str(r.Age) !== '' && str(r.Deceased) !== '1';
+			var born = worked ? null : fhirDate(r);
+			if (worked) res.extension.push({url: GT + 'yob-from-age', valueBoolean: true});
 			if (born) res.bornDate = born;
 			if (str(r.Deceased) === '1') { if (!setAge(res, 'deceased', r.Age)) res.deceasedBoolean = true; }
 			else if (!born) setAge(res, 'age', r.Age);
@@ -222,13 +225,20 @@
 				setOnset(c, d.age);
 				return c;
 			});
+			// a sign or a disease of the record that is also in the table: one condition, with its code. Found by its name
+			var plain = function (v) { return str(v).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’']/g, "'").trim(); };
+			var coded = function (t, code) {
+				var names = [t.label, t.labelEn, t.term, t.name].filter(Boolean).map(plain);
+				var same = conditions.filter(function (c) { return !c.code.coding && c.extension && names.indexOf(plain(c.extension[0].valueString)) >= 0; });
+				if (same.length) same.forEach(function (c) { c.code = code; }); else conditions.push({code: code});
+			};
 			var ph = r.phenotype || {};
 			// a condition is something the person has: an excluded sign, a disease excluded or only suspected are not written
 			(ph.hpo || []).filter(function (t) { return t && t.id && t.observed !== false && (t.status || 'present') === 'present'; }).forEach(function (t) {
-				conditions.push({code: {coding: [{system: HPO, code: t.id, display: t.term || t.labelEn || t.label}], text: t.label || t.labelEn || t.id}});
+				coded(t, {coding: [{system: HPO, code: t.id, display: t.term || t.labelEn || t.label}], text: t.label || t.labelEn || t.id});
 			});
 			(ph.diseases || []).filter(function (t) { return t && t.id && (t.status || 'confirmed') === 'confirmed'; }).forEach(function (t) {
-				conditions.push({code: {coding: [{system: ORPHA, code: String(t.id).replace(/^ORPHA:/i, ''), display: t.labelEn || t.label || t.name}], text: t.label || t.name || t.id}});
+				coded(t, {coding: [{system: ORPHA, code: String(t.id).replace(/^ORPHA:/i, ''), display: t.labelEn || t.label || t.name}], text: t.label || t.name || t.id});
 			});
 			if (conditions.length) res.condition = conditions;
 			if (str(r.comment).trim()) res.note = [{text: str(r.comment).trim()}];
@@ -315,6 +325,10 @@
 			if (r.deceasedBoolean === true || r.deceasedAge || r.deceasedDate || r.deceasedString) row.Deceased = '1';
 			var gtAge = ext(r, GT + 'age');
 			row.Age = getAge(r, 'deceased') || getAge(r, 'age') || (gtAge && gtAge.valueDecimal !== undefined ? String(gtAge.valueDecimal) : '');
+			// the year of birth GeneTree had worked out from the age, as when it is typed in the table
+			var told = parseInt(str(r.date).slice(0, 4), 10);
+			var flag = ext(r, GT + 'yob-from-age');
+			if (!y && flag && flag.valueBoolean && /^\d{1,3}$/.test(row.Age) && told > 1900) { row.Yob = String(told - row.Age); row.yob_from_age = row.Yob; }
 			var about = ext(r, GT + 'age-approx');
 			if (row.Age && (r.estimatedAge === true || (about && about.valueBoolean))) row.age_approx = row.Age;
 			var opt = ext(r, GT + 'option');
@@ -327,13 +341,21 @@
 
 			var diseases = [], hpo = [], orpha = [];
 			(r.condition || []).forEach(function (c) {
-				var coding = (c.code && c.code.coding) || [], text = str(c.code && c.code.text);
+				var coding = (c.code && c.code.coding) || [], text = str(c.code && c.code.text), key = ext(c, GT + 'disease');
+				key = key && key.valueString;		// of the table too
 				var h = coding.filter(function (x) { return x.system === HPO || /^HP:\d+$/.test(str(x.code)); })[0];
-				if (h) { hpo.push(signOf(h.code, text || h.display, h.display || text)); return; }
+				if (h) {
+					if (!hpo.some(function (x) { return x.id === h.code; })) hpo.push(signOf(h.code, text || h.display, h.display || text));
+					if (key) diseases.push({key: key, age: getOnset(c)});
+					return;
+				}
 				var o = coding.filter(function (x) { return x.system === ORPHA || /^ORPHA:/i.test(str(x.code)); })[0];
-				if (o) { orpha.push({id: 'ORPHA:' + str(o.code).replace(/^ORPHA:/i, ''), label: text || o.display, labelEn: o.display || text, status: 'confirmed'}); return; }
-				var key = ext(c, GT + 'disease');
-				key = key && key.valueString;
+				if (o) {
+					var oid = 'ORPHA:' + str(o.code).replace(/^ORPHA:/i, '');
+					if (!orpha.some(function (x) { return x.id === oid; })) orpha.push({id: oid, label: text || o.display, labelEn: o.display || text, status: 'confirmed'});
+					if (key) diseases.push({key: key, age: getOnset(c)});
+					return;
+				}
 				if (!key && env.diseaseKey) key = env.diseaseKey(text) || coding.map(function (x) { return env.diseaseKey(x.code); }).filter(Boolean)[0];
 				if (!key) key = text || (coding[0] && (coding[0].display || coding[0].code)) || 'condition';
 				diseases.push({key: key, age: getOnset(c)});

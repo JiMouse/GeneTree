@@ -68,6 +68,13 @@ $(document).ready(function(){
         return hasYob ? {age: v - y, year: v} : {age: v, year: v};       // no year of birth: the year as it is, the tool shows it
     };
 
+    // "2012", a year and not an age: told as such by the clinical history (storyDiagnosisYears, js/main.js); an age gives no year
+    function yearGiven(r, disease, value) {
+        var v = num(value), key = disease + '_diagnosis_year';
+        if (isEmpty(disease) || !validYear(v)) return;
+        if (r[key]) delete r[key]; else r[key] = String(v);          // the same disease twice: two years
+    }
+
     // An answer that cannot be true (text, 250 years, a birth in 3000, a diagnosis before the birth) is not drawn and is not
     // written as an age or a year in the file. It is not lost: 'to_check' keeps it as typed, and the file says it to the
     // doctor in the comment (js/main_front.js, #exportPatientFile). An answer only unlikely, a mother 10 years older than
@@ -530,6 +537,7 @@ $(document).ready(function(){
             var d1 = diagnosisFrom(r.Dx1, r.Yob);
             if (d1.age !== undefined) r.Age1 = d1.age;
             if (d1.year !== undefined) r.Year1 = d1.year;
+            yearGiven(r, r.Disease1, r.Dx1);
             // "Oui" without the cancer chosen: said in the comment, not lost
             if (isEmpty(r.Disease1)) { addNote(r, untypedCancer(r.Dx1)); delete r.Age1; delete r.Year1; }
         } else {
@@ -540,6 +548,7 @@ $(document).ready(function(){
         if (r.K1 === '1' && r.K2 === '1') {
             var d2 = diagnosisFrom(r.Dx2, r.Yob);
             if (d2.age !== undefined) r.Age2 = d2.age;
+            yearGiven(r, r.Disease2, r.Dx2);
         } else { delete r.Disease2; }
         if (r.Sex !== 'M' && r.Sex !== 'F') { r.Sex = 'U'; r.ongoing = false; }    // not known, not a pregnancy
         if (r.AgeAbout === '1' && !isEmpty(r.Age)) r.age_approx = String(r.Age);
@@ -563,6 +572,7 @@ $(document).ready(function(){
             var d = diagnosisFrom(r.Dx, iy);
             out['Disease' + k] = r.Cancer;
             out['Age' + k] = d.age !== undefined ? d.age : null;
+            yearGiven(out, r.Cancer, r.Dx);
             if (!isEmpty(r.DxP)) notes.push(onsetNote(r.DxP, all.length > 1 && r.Cancer));
         });
         // "Oui" without the cancer chosen (js/main_front.js, createPed: with the comment)
@@ -573,9 +583,7 @@ $(document).ready(function(){
 
     /* ---------- patient's own section ---------- */
 
-    $("#dbirth").inputmask({
-        alias: "datetime", inputFormat: "dd/mm/yyyy", placeholder: "jj/mm/aaaa"
-    });
+    maskBirthDate();
     function checkBirth() {
         var v = $('#dbirth').val() || '', bad = /\d/.test(v) && indexYob() === null;
         $('#dbirth_msg').text(bad ? msg('ui_v_dbirth') : '').toggle(bad);
@@ -693,6 +701,8 @@ $(document).ready(function(){
             if (window.drawPatientPedigree) drawPatientPedigree();
         }, 300);
         keepAnswers();
+        // an answer changed since: the file saved is no longer the last one
+        if (savedFile && savedKey !== null && savedKey !== answersKey()) { savedFile = null; showSaved(); }
     }
 
     /* ---------- the answers kept in the tab ---------- */
@@ -755,6 +765,7 @@ $(document).ready(function(){
         if (!confirm(L('ui_clear_confirm'))) return;
         clearing = true; blank = null;
         try { sessionStorage.removeItem(ANSWERS); } catch (e) {}
+        gtHistory.forget(opts);         // the family drawn from them
         // Firefox puts back what was in the fields of a page reloaded: emptied first
         $('input, textarea, select').each(function () {
             if (/^(checkbox|radio)$/.test(this.type)) this.checked = false;
@@ -817,6 +828,34 @@ $(document).ready(function(){
         }).appendTo(box);
         return true;
     }
+    // The file is saved: a phone does not always show it. Its name, the folder, what to do next, and the button that
+    // opens the share sheet of the phone where a file of this kind can be shared (nothing is sent by the page itself)
+    var savedFile = null, savedKey = null;
+    function showSaved() {
+        var box = $('#export_saved').empty().prop('hidden', !savedFile);
+        if (!savedFile) return;
+        $('<p></p>').text(L('ui_saved').replace('%F', function () { return savedFile.name; })).appendTo(box);
+        $('<div></div>').text(L('ui_saved_next')).appendTo(box);
+        var file = null;
+        try {
+            file = new File([savedFile.text], savedFile.name, {type: 'application/json'});
+            if (!navigator.share || !navigator.canShare || !navigator.canShare({files: [file]})) file = null;
+        } catch (e) { file = null; }
+        if (file) $('<button type="button" id="share_file" class="btn btn-default" style="margin-top: 10px;"></button>').text(L('ui_share')).on('click', function () {
+            navigator.share({files: [file]}).catch(function () {});       // closed without sharing
+        }).appendTo(box);
+    }
+    window.patientFileSaved = function (name, text) {
+        savedFile = {name: name, text: text};
+        savedKey = answersKey();
+        showSaved();
+        document.getElementById('export_saved').scrollIntoView({behavior: 'smooth', block: 'nearest'});
+    };
+    $(document).on('gtLanguage', function () {
+        if (!savedFile) return;
+        savedKey = null;          // the names of the relatives change with the language: the answers do not
+        setTimeout(function () { savedKey = answersKey(); showSaved(); }, 0);
+    });
     function askChecks() {
         if (!listChecks()) return false;
         var box = document.getElementById('export_checks');
@@ -878,9 +917,7 @@ $(document).ready(function(){
     var CANCER_PAIRS = [['cancer_sein', 'breast_cancer'], ['cancer_sein2', 'breast_cancer2'], ['cancer_ovaire', 'ovarian_cancer'], ['cancer_prostate', 'prostate_cancer'],
         ['cancer_pancréas', 'pancreatic_cancer'], ['cancer_colon', 'colon_cancer'], ['cancer_estomac', 'stomach_cancer'], ['cancer_poumon', 'lung_cancer'], ['cancer_utérus', 'uterus_cancer'],
         ['cancer_rein', 'kidney_cancer'], ['cancer_foie', 'liver_cancer'], ['mélanome', 'melanoma'], ['cancer_orl', 'head_cancer']];
-    var GENERAL_PAIRS = [["épilepsie", "epilepsy"], ["retard de développement", "developmental delay"], ["déficience intellectuelle", "intellectual disability"], ["autisme", "autism"],
-        ["surdité", "hearing loss"], ["malvoyance", "vision loss"], ["malformation de naissance", "birth defect"], ["maladie du cœur", "heart disease"], ["maladie musculaire", "muscle disease"],
-        ["maladie des reins", "kidney disease"], ["maladie neurologique", "neurological disease"], ["diabète", "diabetes"]];
+    var GENERAL_PAIRS = GENERAL_DISEASES;       // (js/main.js: the tool reads the file in either language)
     window.patientDiseasePairs = {cancer: CANCER_PAIRS, general: GENERAL_PAIRS};
     function diseasesInLanguage() {
         var to = window.GT_LANG === 'eng' ? 1 : 0, pairs = CANCER_PAIRS.concat(GENERAL_PAIRS);
@@ -889,6 +926,12 @@ $(document).ready(function(){
                 ['Cancer', 'Disease1', 'Disease2'].forEach(function (k) {
                     var pair = pairs.filter(function (p) { return p[1 - to] === r[k]; })[0];
                     if (pair) t.setDataAtRowProp(i, k, pair[to], 'language');
+                });
+                // "environ 45 ans", "8 mois"
+                Object.keys(PRECISE).forEach(function (k) {
+                    if (isEmpty(r[PRECISE[k]])) return;
+                    var said = unitsInLanguage(r[PRECISE[k]], window.GT_LANG);
+                    if (said !== r[PRECISE[k]]) t.setDataAtRowProp(i, PRECISE[k], said, 'language');
                 });
             });
         });

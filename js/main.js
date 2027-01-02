@@ -37,7 +37,7 @@ function JSONToPEDConvertor(JSONData, toKeep) {
     var arrData = typeof JSONData != 'object' ? JSON.parse(JSONData) : JSONData,
         CSV = '',   
         row = "",
-        fileName = 'GeneTree_ped_'+ getFormattedTime() +'.txt';
+        fileName = datedName('GeneTree_ped_') + '.txt';
     
     // keep only the toKeep columns, in the order of toKeep (as lodash's _.pick did)
     var subsets = arrData.map(function(elm) {
@@ -540,8 +540,10 @@ function FormatToTable(JSONData) {
         }
         colsAges.forEach(function (k) {
             if (!isDiagnosisYear(obj[i][k])) return;
-            let read = diagnosisAge(obj[i][k], obj[i].Yob);
-            if (!read.error) obj[i][k] = read.value;
+            let read = diagnosisAge(obj[i][k], obj[i].Yob), year = yearsTyped(obj[i][k]), disease = obj[i][k.replace('Age', 'Disease')];
+            if (read.error) return;
+            obj[i][k] = read.value;
+            if (year && disease && otherKeys.indexOf(disease + '_diagnosis_year') < 0) obj[i][disease + '_diagnosis_year'] = year;
         });
 
         //Add misc. fields
@@ -722,6 +724,7 @@ function ExportJSON(obj, identifier) {
     a.click();
     document.body.removeChild(a);
     if (typeof familySaved === 'function') familySaved();
+    return a.download;
 }
 
 function GetChild(o,i) {
@@ -752,6 +755,16 @@ function getFormattedTime() {
     var m = today.getMonth() + 1; // JavaScript months are 0-based.
     var d = today.getDate();
     return y + "-" + (m < 10 ? "0" : "") + m + "-" + (d < 10 ? "0" : "") + d;
+}
+
+// "Conjoint(e) de Marc", "Conjoint(e) d'Élise"
+function partnerNameOf(pattern, name) { return (/^[aeiouyàâäéèêëîïôöùûüœæ]/i.test(name) ? pattern.replace('de {name}', "d'{name}") : pattern).replace('{name}', function () { return name; }); }
+
+// "GeneTree_ped_DUPONT_Marie_2027-01-02": the name of a file, with that of the patient when it is known, as in the other files
+function datedName(prefix) {
+    var id = '';
+    try { id = familyIdentifier(hot.getSourceData()); } catch (e) { /* no table, no name */ }
+    return prefix + (id ? id + '_' : '') + getFormattedTime();
 }
 
 // the cancers used by CanRisk that a member of the drawing's data has
@@ -997,7 +1010,7 @@ function saveBOADICEv4(family) {
         row = "BOADICEA import pedigree file format 4.0",
         mainHeader = ["FamID","Name","Target","IndivID","FathID","MothID","Sex","MZTwin","Dead","Age","Yob","1stBrCa","2ndBrCa","OvCa","ProCa","PanCa"].join('\t'),
         otherHeader = ["Ashkn","BRCA1t","BRCA1r","BRCA2t","BRCA2r","PALB2t","PALB2r","ATMt","ATMr","CHEK2t","CHEK2r","ER","PR","HER2","CK14","CK56"].join('\t'),
-        fileName = 'Boadicea_'+ getFormattedTime() +'.txt';
+        fileName = datedName('Boadicea_') + '.txt';
         
     // Put the header
     header = mainHeader + ' \t' + otherHeader;
@@ -1233,7 +1246,7 @@ function namePartners(rows, known) {
         var child = rows.filter(function (c) { return c.FathID == r.IndivID || c.MothID == r.IndivID; })[0],
             other = child && rows[getRow(rows, child.FathID == r.IndivID ? child.MothID : child.FathID)];
         if (!other || !other.Name) return;
-        var name = lang.ft_partnerOf.replace('{name}', other.Name), taken = rows.map(function (q) { return q.Name; });
+        var name = partnerNameOf(lang.ft_partnerOf, other.Name), taken = rows.map(function (q) { return q.Name; });
         r.Name = other.proband ? freeName(lang.ft_partner, taken) : taken.indexOf(name) >= 0 ? '' : name;
     });
     nameKin(rows, known);
@@ -1525,6 +1538,17 @@ function signsInLanguage(comment, phenotype, from, to) {
     });
     return comment;
 }
+// The health problems listed by the questionnaire of the patient outside cancer genetics (lang.ui_general_list), [French, English]
+var GENERAL_DISEASES = [["épilepsie", "epilepsy"], ["retard de développement", "developmental delay"], ["déficience intellectuelle", "intellectual disability"], ["autisme", "autism"],
+    ["surdité", "hearing loss"], ["malvoyance", "vision loss"], ["malformation de naissance", "birth defect"], ["maladie du cœur", "heart disease"], ["maladie musculaire", "muscle disease"],
+    ["maladie des reins", "kidney disease"], ["maladie neurologique", "neurological disease"], ["diabète", "diabetes"]];
+// The names it gives to the relatives the patient has not named, [French, English], with a number or not ("Sœur 2"). Those of the
+// first list are enough to tell that the file is one of the questionnaire, in that language: "Son" alone may be someone's first name
+var QUESTIONNAIRE_SURE = [["Grand-père paternel", "Paternal grandfather"], ["Grand-mère paternelle", "Paternal grandmother"], ["Grand-père maternel", "Maternal grandfather"], ["Grand-mère maternelle", "Maternal grandmother"],
+    ["Autre conjointe du père", "Other partner of the father"], ["Autre conjoint de la mère", "Other partner of the mother"]];
+var QUESTIONNAIRE_NAMES = QUESTIONNAIRE_SURE.concat([["Père", "Father"], ["Mère", "Mother"], ["Enfant", "Child"], ["Fils", "Son"], ["Fille", "Daughter"], ["Frère/Sœur", "Sibling"], ["Frère", "Brother"], ["Sœur", "Sister"],
+    ["Oncle/Tante paternel(le)", "Paternal uncle/aunt"], ["Oncle paternel", "Paternal uncle"], ["Tante paternelle", "Paternal aunt"], ["Oncle/Tante maternel(le)", "Maternal uncle/aunt"],
+    ["Oncle maternel", "Maternal uncle"], ["Tante maternelle", "Maternal aunt"], ["Conjoint", "Partner"]]);
 function familyInLanguage(rows, diseases, from, to, oldTexts) {
     var col = {fr: 0, eng: 1}, map = {};
     // the NeuroDev diagnoses too (js/neurodev.js): "Épilepsie" <-> "Epilepsy"
@@ -1533,6 +1557,7 @@ function familyInLanguage(rows, diseases, from, to, oldTexts) {
         var pair = pairs[k];
         if (col[from] !== undefined && col[to] !== undefined) map[pair[col[from]]] = pair[col[to]];
     });
+    GENERAL_DISEASES.forEach(function (pair) { if (col[from] !== undefined && col[to] !== undefined) map[pair[col[from]]] = pair[col[to]]; });
     // the HPO signs and the Orphanet diseases, by the names of their record: "Strabisme" <-> "Strabismus", "Syndrome Kabuki (?)"
     var words = phenotypeWords(rows, from, to);
     Object.keys(words).forEach(function (w) { if (!map[w]) { map[w] = words[w]; map[w + ' (?)'] = words[w] + ' (?)'; } });
@@ -1543,14 +1568,18 @@ function familyInLanguage(rows, diseases, from, to, oldTexts) {
     Object.keys(OPTION_WORDS).forEach(function (k) {     // "Grossesse", "FCS": the name of a pregnancy
         if (col[from] !== undefined && col[to] !== undefined) name[OPTION_WORDS[k][col[from]]] = OPTION_WORDS[k][col[to]];
     });
+    if (col[from] !== undefined && col[to] !== undefined && from !== to && (rows || []).some(function (r) { return QUESTIONNAIRE_SURE.some(function (x) { return r && r.Name === x[col[from]]; }); }))
+        QUESTIONNAIRE_NAMES.forEach(function (x) { if (!name[x[col[from]]]) name[x[col[from]]] = x[col[to]]; });
     // "Sœur2", "Fils-Tante pat": the number and the parent's name kept with the words of the new language
     var given = function (n) {
         if (name[n]) return name[n];
         var child = /^(.+?)(\d*)-(.+)$/.exec(n), m = /^(.+?)(\d+)$/.exec(n);
         if (child && [oldTexts.son, oldTexts.daughter, oldTexts.child, oldTexts.father, oldTexts.mother, oldTexts.brother, oldTexts.sister, oldTexts.sibling].indexOf(child[1]) >= 0) return (name[child[1]] || child[1]) + child[2] + '-' + given(child[3]);
         if (m && name[m[1]]) return name[m[1]] + m[2];
+        if (m && name[m[1].trim()]) return name[m[1].trim()] + ' ' + m[2];         // "Sœur 2"
         var of = (oldTexts.ft_partnerOf || '').split('{name}');      // "Conjoint(e) de Frère"
-        if (of.length === 2 && lang.ft_partnerOf && n.indexOf(of[0]) === 0 && n.length > of[0].length) return lang.ft_partnerOf.replace('{name}', given(n.slice(of[0].length)));
+        if (of.length === 2 && lang.ft_partnerOf && n.indexOf(of[0]) === 0 && n.length > of[0].length) return partnerNameOf(lang.ft_partnerOf, given(n.slice(of[0].length)));
+        if (of.length === 2 && lang.ft_partnerOf && /de $/.test(of[0]) && n.indexOf(of[0].replace(/de $/, "d'")) === 0) return partnerNameOf(lang.ft_partnerOf, given(n.slice(of[0].length - 1)));       // "Conjoint(e) d'Élise"
         return n;
     };
     var out = JSON.parse(JSON.stringify(rows || [])).map(function (r) {
@@ -1588,7 +1617,7 @@ function rowsInPageLanguage(rows) {
 }
 function coloursInPageLanguage(colours, rows) {
     var words = phenotypeWords(rows, window.GT_LANG === 'eng' ? 'fr' : 'eng', window.GT_LANG === 'eng' ? 'eng' : 'fr');
-    var to = window.GT_LANG === 'eng' ? 1 : 0, pairs = $.extend({}, window.cancerKeyPairs || {}, window.gtNeurodev ? gtNeurodev.keyPairs() : {}), out = {};
+    var to = window.GT_LANG === 'eng' ? 1 : 0, pairs = $.extend({}, GENERAL_DISEASES, window.cancerKeyPairs || {}, window.gtNeurodev ? gtNeurodev.keyPairs() : {}), out = {};
     Object.keys(colours).forEach(function (type) {
         var k = Object.keys(pairs).filter(function (x) { return pairs[x].indexOf(type) >= 0; })[0];
         out[k ? pairs[k][to] : words[type] || type] = colours[type];
@@ -1633,6 +1662,22 @@ function commentInLanguage(comment, to) {
     return text + check;
 }
 
+// "environ 45 ans", "8 mois", typed beside an age in the questionnaire, in the other language
+function unitsInLanguage(text, to) {
+    var b = to === 'eng' ? 1 : 0;
+    return COMMENT_UNITS.reduce(function (v, u) { return v.replace(new RegExp('(^|[^a-zà-ÿ])' + u[1 - b] + '(?![a-zà-ÿ])'), function (all, before) { return before + u[b]; }); }, String(text));
+}
+
+// The date of birth of the forms: "jj/mm/aaaa" or "dd/mm/yyyy", said before anything is typed, and again after a change of language
+function maskBirthDate() {
+    var $field = $('#dbirth'), hint = (typeof lang !== 'undefined' && lang.ed_dbirth_hint) || 'dd/mm/yyyy';
+    if (!$field.length || !$.fn.inputmask) return $field;
+    var value = $field.val();
+    if ($field.data('gtMask')) $field.inputmask('remove').val(value);
+    $field.attr('placeholder', hint);          // (before: inputmask puts back the one it found when the mouse leaves the field)
+    return $field.data('gtMask', true).inputmask({alias: "datetime", inputFormat: "dd/mm/yyyy", placeholder: hint, showMaskOnHover: false}).attr('placeholder', hint);
+}
+
 // After a change of language, what was built in the previous one: the titles of the buttons above the drawing, the
 // floating menu (closed), the editor of a person (shown again) and the texts under the symbols ("40 ans" / "40 y")
 function drawingInLanguage() {
@@ -1671,6 +1716,8 @@ function updateLangage(oldLang, newLang) {
     filesLoaded.then(function() {
         languageSwitching = null;
         populateText();
+        if ($('#dbirth').data('gtMask')) maskBirthDate();
+        $(document).trigger('gtLanguage');
         autoStory();  // the clinical history in the new language
         closeInLanguage('.ui-dialog-content');      // (the windows open, or made before)
         if (typeof window.updateA4Info === 'function') window.updateA4Info();  // text size on A4
@@ -1792,22 +1839,47 @@ function storyPeople(obj) {
         if (q.age !== undefined && q.age !== null) q.age = isBadAge(age) ? '' : age;
         if (q.yob !== undefined && q.yob !== null) q.yob = isBadBirthCell(q.yob) || String(q.yob) === '0' ? '' : q.yob;
         // a year of birth worked out from the age: the age only. An age given as "about 30": said so
-        if (q.yob_from_age !== undefined && !q.dbirth && String(q.yob_from_age) === String(q.yob) && String(q.age == null ? '' : q.age) !== '' && String(q.status) !== '1') q.yob = '';
+        if (workedYob(q) && String(q.age == null ? '' : q.age) !== '') q.yob = '';
         if (isAboutAge(p)) q.about = true;
         if ((months = ageInMonths(q)) !== null) q.months = months;
         if (/^T[MF]$/.test(q.gender_identity || '') && (q.proband || !parents[q.name])) q.sex = family.saidSex(q);
         return q;
     });
 }
+// A comment without what is left to ask the patient: the questions without an answer, what is to be checked as it was typed
+var STORY_CHECK = /(?:^|,\s*)(?:à vérifier, tel que saisi|to check, as typed) ?: ([\s\S]*)$/i;
+function withoutQuestions(text) {
+    return String(text).replace(STORY_CHECK, '').split(/,\s+|,$/).filter(function (x) { return x.trim() !== '' && !STORY_ASK.test(x.trim()); }).join(', ').trim();
+}
+// The year of birth was worked out from the age that was typed ("44 ans": 1983, or 1982)
+function workedYob(p) {
+    var yob = p.yob !== undefined ? p.yob : p.Yob;
+    return !p.dbirth && p.yob_from_age !== undefined && p.yob_from_age !== null && String(p.yob_from_age) === String(yob) && String(p.status !== undefined ? p.status : p.Deceased) !== '1';
+}
+// A question of the questionnaire left open ("cancer : sans réponse") is answered once a cancer, or the absence of one, is entered:
+// the comment without it. p: a person of the drawing or a row of the table
+function answeredComment(p) {
+    var text = p.comment;
+    if (typeof text !== 'string' || !/sans réponse|ne sait pas|not answered|does not know/i.test(text)) return text;
+    var ill = colsDiseases.map(function (c) { return p[c]; }).concat(Object.keys(p).filter(function (k) { return /_diagnosis_age$/.test(k); }).map(function (k) { return k.replace(/_diagnosis_age$/, ''); })).filter(Boolean);
+    var hpo = (p.phenotype || {}).hpo, signs = Array.isArray(hpo) && hpo.some(function (h) { return h.status !== 'excluded'; });
+    var disease = ill.length > 0 || signs || p.no_disease === true, cancer = p.no_disease === true || p.no_cancer === true ||
+        ill.some(function (k) { return STORY_CANCER.test(String(k).replace(/_/g, ' ')) || /^(?:cancer_|polypes?|polyps)|_cancer/i.test(k); });
+    if (!disease && !cancer) return text;
+    return text.split(/,\s+/).filter(function (x) {
+        return !(STORY_ASK.test(x.trim()) && ((cancer && /^cancer/i.test(x.trim())) || (disease && /^(?:maladie|disease)/i.test(x.trim()))));
+    }).join(', ');
+}
 // What the comments hold that is not for the letter: the HPO signs kept there for the table ("Strabisme (HPO)", told by the
 // sentence of the phenotype), the marks of the patient's questionnaire ("cancer : sans réponse", "à vérifier, tel que saisi : …")
 // and the patient's own words. {text: the comment without them, ask: ["cancer : sans réponse"], note: the patient's words}
+var STORY_ABOUT = /^(?:.+ ?: )?(?:diagnostic à environ|début à environ|diagnosed at about|began at about) (\d{1,3}) (?:ans?|years?)$/i;       // "diagnostic à environ 45 ans": told with the disease
 var STORY_ASK = /^(?:cancer|maladie|disease|enfants|children|autre parent|other parent|frères et sœurs|brothers and sisters|parenté des parents|parents related) ?: (?:ne sait pas|sans réponse|does not know|not answered)$/i;
 function storyComment(p) {
-    var text = String(p.comment === undefined || p.comment === null ? '' : p.comment).trim(), ask = [], note = String(p.patient_note || '').trim();
+    var said = answeredComment(p), text = String(said === undefined || said === null ? '' : said).trim(), ask = [], note = String(p.patient_note || '').trim();
     if (!text) return {text: text, ask: ask, note: ''};
     if (note && text.indexOf(note) >= 0) text = text.replace(note, ''); else note = '';
-    text = text.replace(/(?:^|,\s*)(?:à vérifier, tel que saisi|to check, as typed) ?: ([\s\S]*)$/i, function (all) { ask.push(all.replace(/^,\s*/, '')); return ''; });
+    text = text.replace(STORY_CHECK, function (all) { ask.push(all.replace(/^,\s*/, '')); return ''; });
     ((p.letter || {}).hpo || []).forEach(function (h) {          // those the sentence tells; another stays, without the mark
         [h.label, h.labelEn].filter(Boolean).forEach(function (l) { ['pas de ' + l, 'no ' + l, l].forEach(function (w) { text = text.split(w + ' (HPO)').join(''); }); });
     });
@@ -1823,11 +1895,28 @@ function storyNotes(obj) {
         var q = Object.assign({}, p), c = storyComment(p), gift = donor[p.father] || donor[p.mother];
         if (storyCancerUnsure(p)) q.cancer_unsure = true;
         if (storyChildrenUnsure(p)) q.children_unsure = true;
+        // "diagnostic à environ 45 ans": "un cancer du sein à environ 45 ans", and not in brackets beside it
+        q.about_diagnosis = [];
+        c.text = c.text.split(/,\s+/).filter(function (x) {
+            var m = STORY_ABOUT.exec(x.trim());
+            if (!m || !storyDiseases(p).some(function (k) { return splitDiagnosisAges(p[k]).indexOf(String(Number(m[1]))) >= 0; })) return true;
+            q.about_diagnosis.push(Number(m[1]));
+            return false;
+        }).join(', ');
+        // "âge : 8 mois", "décès à 3 jours" beside an age of 0: in the place of "moins d'un an", "avant 1 an"
+        if (String(p.age == null ? '' : p.age).trim() === '0') c.text = c.text.split(/,\s+/).filter(function (x) {
+            var m = (String(p.status) === '1' ? /^(?:décès à|died at) (.+)$/i : /^(?:âge|age) ?: (.+)$/i).exec(x.trim());
+            if (!m || !/^(?:(?:environ|about) )?\d{1,3} (?:mois|months?|semaines?|weeks?|jours?|days?)$/i.test(m[1])) return true;
+            q.about = m[1];
+            return false;
+        }).join(', ');
         if (p.comment !== undefined || p.normal_workup) q.comment = [c.text, storyWorkup(p)].filter(Boolean).join(', ');
         if (gift && !p.hasOwnProperty('noparents') && !p.adopted_in) q.gift = gift;       // born of a donation, of a surrogate
         return q;
     });
 }
+// the patient said "about" of this age at diagnosis
+function storyAboutDiagnosis(p, age) { return (p.about_diagnosis || []).indexOf(Number(age)) >= 0; }
 // "bilan normal à 45 ans (cardiologique)"
 function storyWorkup(p) {
     if (p.normal_workup !== true) return '';
@@ -2031,11 +2120,17 @@ function storySought(obj, i) {
     return genes.filter(function (g) { return !gtTests.list(obj[i]).some(function (x) { return x.gene === g && x.result === 'P' && x.type !== 'T'; }); });
 }
 
-// The year of a diagnosis: the one written in the letter ("<disease>_diagnosis_year", js/text-family.js) when it agrees with
-// the age, else year of birth + age. Born in April 1981, diagnosed in March 2026, at 44: 2026, not 2025.
-function storyDiagnosisYear(p, disease, age) {
-    var year = Number(p.yob) + Number(age), said = Number(p[disease + '_diagnosis_year']);
-    return said === year + 1 ? said : year;
+// The years of a diagnosis, for these ages: those that were given ("<disease>_diagnosis_year": in the letter, in the table, in the
+// record or by the patient) and agree with the ages, else null. Not worked out: born on 4 December 1985, diagnosed at 38, is 2023
+// or 2024. Born in April 1981, diagnosed in March 2026, at 44: 2026, a year more than year of birth + age.
+function storyDiagnosisYears(p, disease, ages) {
+    var said = String(p[disease + '_diagnosis_year'] || '').split(',').map(Number);
+    return given(p.yob) && said.length === ages.length && said.every(function (y, i) { var least = Number(p.yob) + Number(ages[i]); return y === least || y === least + 1; }) ? said : null;
+}
+// "2012", "2016, 2022" typed as an age at diagnosis: the years, kept beside the ages worked out from them; undefined for ages
+function yearsTyped(value) {
+    var parts = String(value === undefined || value === null ? '' : value).split(',').map(function (x) { return x.trim(); });
+    return parts.every(function (x) { return /^(?:1[89]|20)\d\d$/.test(x); }) ? parts.join(', ') : undefined;
 }
 
 // The mode of the diseases (the boxes Onco / HPO above the table): without a disease, "pas de pathologie cancéreuse"
@@ -2056,6 +2151,14 @@ function storyOnco(obj) {
             gtTests.list(p).some(function (x) { return gtTests.CANCER_GENES.test(x.gene.toUpperCase()); })) cancer = true;
     });
     return cancer || !ill;
+}
+// The rows of a file seen outside cancer genetics: signs or rare diseases in the records, no cancer nor test of a cancer gene
+function outsideCancer(rows) {
+    var signs = rows.some(function (r) { var ph = r.phenotype; return ph && typeof ph === 'object' && ((ph.hpo || []).length || (ph.diseases || []).length); });
+    return signs && !rows.some(function (r) {
+        return colsDiseases.map(function (c) { return r[c]; }).concat(Object.keys(r).filter(function (k) { return /_diagnosis_age$/.test(k); })).some(function (k) { return k && STORY_CANCER.test(String(k).replace(/_/g, ' ')); }) ||
+            gtTests.list(r).some(function (x) { return gtTests.CANCER_GENES.test(x.gene.toUpperCase()); });
+    });
 }
 // The disease a deceased person died of: the one the free text says ("décédé d'un cancer du côlon": death_cause), else the
 // only one found at the age of death (not before one year: too wide). Any other is not said to be the cause: nobody wrote it
@@ -2268,7 +2371,7 @@ function isDefaultName(name, row) {
     // "Conjoint(e) de Frère"
     if (typeof L.ft_partnerOf === 'string') {
         var parts = norm(L.ft_partnerOf).split('{name}');
-        if (parts.length === 2 && n.indexOf(parts[0]) === 0 && n.length > parts[0].length) return true;
+        if (parts.length === 2 && n.length > parts[0].length && (n.indexOf(parts[0]) === 0 || n.indexOf(parts[0].replace(/de $/, "d'")) === 0)) return true;
     }
     return false;
 }

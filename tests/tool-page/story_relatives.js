@@ -108,12 +108,13 @@ test('unknown sex, not a pregnancy: brothers, sisters and children counted and t
 });
 test('the cause of a death: only when it is written, or found at the age of death', () => {
   const father = (t, p) => lines(t, family({ 2: Object.assign({ status: '1' }, p) }))[4].replace(/ (Il était enfant unique|He was an only child)\./, '');
-  same(father(fr, { age: '86', yob: '1930', polypes_diagnosis_age: '50' }), 'Son père, né en 1930, est décédé à 86 ans. Il avait présenté des polypes en 1980, à 50 ans.');
+  same(father(fr, { age: '86', yob: '1930', polypes_diagnosis_age: '50' }), 'Son père, né en 1930, est décédé à 86 ans. Il avait présenté des polypes à 50 ans.');
+  same(father(fr, { age: '86', yob: '1930', polypes_diagnosis_age: '50', polypes_diagnosis_year: '1980' }), 'Son père, né en 1930, est décédé à 86 ans. Il avait présenté des polypes en 1980, à 50 ans.');
   same(father(fr, { age: '80', infarctus_diagnosis_age: '80', cancer_prostate_diagnosis_age: '70' }), "Son père est décédé à 80 ans d'un infarctus. Il avait présenté un cancer de la prostate à 70 ans.");
   same(father(fr, { ...K(''), death_cause: 'cancer_colon' }), "Son père est décédé d'un cancer du côlon.");
   same(father(fr, { age: '50', ...K('48'), death_cause: 'cancer_colon', comment: 'non opéré' }), "Son père est décédé à 50 ans d'un cancer du côlon diagnostiqué à 48 ans (non opéré).");
   same(father(eng, { age: '80', stroke_diagnosis_age: '80', prostate_cancer_diagnosis_age: '70' }), 'Her father died at the age of 80 of stroke. He had a history of prostate cancer diagnosed at the age of 70.');
-  same(lines(fr, family({}, P(20, 'F', 2, 3, { status: '1', age: '57', yob: '1963', ...K('54') })))[1], "Elle est issue d'une fratrie de deux enfants : une sœur née en 1963, décédée à 57 ans, ayant présenté un cancer du côlon en 2017, à 54 ans.");
+  same(lines(fr, family({}, P(20, 'F', 2, 3, { status: '1', age: '57', yob: '1963', ...K('54') })))[1], "Elle est issue d'une fratrie de deux enfants : une sœur née en 1963, décédée à 57 ans, ayant présenté un cancer du côlon à 54 ans.");
 });
 test('parents who are related (a loop in the family): each told once', () => {
   const f = family({ 6: { father: '8', mother: '9' }, 8: K('66') });
@@ -122,7 +123,7 @@ test('parents who are related (a loop in the family): each told once', () => {
 
 test('French: a cancer or an accident in the past, another disease in the present; the year, two ages, both kinds, the deceased', () => {
   const mother = (d, more) => lines(fr, family({ 3: Object.assign({}, more, ...Object.keys(d).map(k => ({ [k + '_diagnosis_age']: d[k] }))) }))[5].replace(/ Elle est enfant unique\.| Elle était enfant unique\./, '');
-  same(mother({ cancer_sein: '48' }, { yob: '1950', age: '76' }), 'Sa mère est née en 1950 (76 ans). Elle a présenté un cancer du sein en 1998, à 48 ans.');
+  same(mother({ cancer_sein: '48' }, { yob: '1950', age: '76' }), 'Sa mère est née en 1950 (76 ans). Elle a présenté un cancer du sein à 48 ans.');
   same(mother({ 'mélanome': '56, 62' }), 'Sa mère a présenté deux mélanomes à 56 et 62 ans.');
   same(mother({ 'épilepsie': '3' }), 'Sa mère présente une épilepsie diagnostiquée à 3 ans.');
   same(mother({ 'épilepsie': '3', cancer_colon: '60', AVC: '70' }, { age: '74' }), 'Sa mère est âgée de 74 ans. Elle a présenté un cancer du côlon à 60 ans et un AVC à 70 ans et présente une épilepsie diagnostiquée à 3 ans.');
@@ -159,9 +160,9 @@ test('the genetic tests of the relatives: parents, sibship, grandparents, more d
   same(e[1], 'She is one of four children: a sister born in 1988 (38 years old, negative for BRCA1), a brother (BRCA1+), another brother.');
   same(e.filter(x => /^Her mother/.test(x)), 'Her mother was born in 1958 (68 years old). Genetic test: BRCA1+, negative for BRCA2. She is an only child.');
 });
-test('the year of a diagnosis written in the letter, when it agrees with the age; else year of birth + age', () => {
+test('the year of a diagnosis written in the letter, when it agrees with the age; never year of birth + age, which can be a year off', () => {
   const at = more => lines(fr, family({ 1: Object.assign({ yob: '1981', age: '45', cancer_sein_diagnosis_age: '44' }, more) }))[0].match(/diagnostiqué.*$/)[0];
-  same([at({ cancer_sein_diagnosis_year: '2026' }), at({}), at({ cancer_sein_diagnosis_year: '2019' })], ['diagnostiqué en 2026, à 44 ans.', 'diagnostiqué en 2025, à 44 ans.', 'diagnostiqué en 2025, à 44 ans.']);
+  same([at({ cancer_sein_diagnosis_year: '2026' }), at({}), at({ cancer_sein_diagnosis_year: '2019' })], ['diagnostiqué en 2026, à 44 ans.', 'diagnostiqué à 44 ans.', 'diagnostiqué à 44 ans.']);
 });
 
 test('an only child: only when it is said (the box of the sheet), also for a grandparent', () => {
@@ -182,7 +183,7 @@ test('twins of the person; ongoing pregnancies; a person of unknown sex is not a
   same(s.slice(1, 3), ["Elle est issue d'une fratrie de quatre enfants : une sœur jumelle monozygote, un frère ou une sœur, un frère.", "Elle n'a pas d'enfant. Grossesse en cours (12 SA)."]);
   same(s[4], "Son père : antécédents non renseignés. Il est issu d'une fratrie de deux enfants : une sœur jumelle dizygote.");
   s = lines(fr, family({}, P(20, 'F', 2, 3, { age: '30' }), P(21, 'M'), P(22, 'F', 21, 20, { age: '4' }), P(23, 'U', 21, 20, { ongoing: true }), P(24, 'U', 2, 3, { ongoing: true })));
-  same(s[1], "Elle est issue d'une fratrie de deux enfants : une sœur (30 ans, une fille (4 ans), grossesse en cours). Ses parents : grossesse en cours.");
+  same(s[1], "Elle est issue d'une fratrie de deux enfants : une sœur (30 ans, une fille (4 ans), grossesse en cours). Sa mère est enceinte.");
 });
 test('what is not an age or a year of birth is not told; a year of diagnosis without the year of birth', () => {
   const s = lines(fr, family({ 1: { yob: '2090', age: '-64' }, 2: { age: '72 ans', cancer_prostate_diagnosis_age: '2001' }, 3: { age: '2015', cancer_sein_diagnosis_age: 'vers 50' }, 4: { ...K('je ne sais pas') } }));

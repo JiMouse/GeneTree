@@ -143,6 +143,13 @@ document.addEventListener("DOMContentLoaded", function() {
                         let c=(col == "Age1" ? 10 : (col == "Age2" ? 12 : 14))
                         newValue = changes[0][3];
                         let y = this.getDataAtRowProp(row, 'Yob');
+                        // the year typed is kept for the clinical history; an age typed gives none
+                        let ill = col == 'Age' ? '' : this.getDataAtRowProp(row, col.replace('Age', 'Disease')), yearKey = ill + '_diagnosis_year';
+                        // (the age written below in the place of the year comes back here: the year stays)
+                        if (ill && !(yearsTyped(changes[0][2]) && diagnosisAge(changes[0][2], y).value === String(newValue))) {
+                            let given = diagnosisAge(newValue, y).error ? undefined : yearsTyped(newValue);
+                            if (given !== this.getSourceData()[row][yearKey]) this.setDataAtRowProp(row, yearKey, given, 'GeneTree.age');
+                        }
                         if (parseInt(newValue) > 150) {
                             let value = (col == 'Age' ? (parseInt(y) ? String(newValue-y) : newValue) : diagnosisAge(newValue, y).value);
                             if(!(parseInt(value) > 150)) {
@@ -181,8 +188,24 @@ document.addEventListener("DOMContentLoaded", function() {
             colsAges.forEach(function (k) {
                 if (!isDiagnosisYear(rows[c[0]][k])) return;
                 let read = diagnosisAge(rows[c[0]][k], rows[c[0]].Yob);
-                if (!read.error && read.value !== String(rows[c[0]][k])) batch.push([c[0], k, read.value]);
+                if (read.error || read.value === String(rows[c[0]][k])) return;
+                let ill = rows[c[0]][k.replace('Age', 'Disease')], year = yearsTyped(rows[c[0]][k]);
+                batch.push([c[0], k, read.value]);
+                if (ill && year) batch.push([c[0], ill + '_diagnosis_year', year]);
             });
+        });
+        if (batch.length) hot.setDataAtRowProp(batch, 'GeneTree.defaults');
+    });
+    // a question the patient left open ("cancer : sans réponse"), answered in the table: taken off the comment
+    hot.addHook('afterChange', function (changes, source) {
+        if (!changes || /^UndoRedo/.test(source)) return;
+        let rows = this.getSourceData(), batch = [], seen = {};
+        changes.forEach(function (c) {
+            let r = rows[c[0]];
+            if (seen[c[0]] || !r || !/^(?:Disease\d|phenotype|no_disease|no_cancer)$/.test(c[1])) return;
+            seen[c[0]] = true;
+            let left = answeredComment(r);
+            if (left !== r.comment) batch.push([c[0], 'comment', left]);
         });
         if (batch.length) hot.setDataAtRowProp(batch, 'GeneTree.defaults');
     });

@@ -1,4 +1,4 @@
-// Three people use GeneTree from end to end (audit of 2027-01-01): a secretary, a patient on a phone, a geneticist outside cancer.
+// Three people use GeneTree from end to end (audits of 2027-01-01 and 2027-01-02): a secretary, a patient on a phone, a geneticist outside cancer.
 // Each test is a mistake found on the way, and stays corrected.
 //   node tests/tool-page/three_journeys.js http://localhost:8000/GeneTree/tool.html
 const assert = require('assert');
@@ -399,6 +399,223 @@ const CLOSE = [[1, 'Index', 'F', 2, 3, { proband: true, Age: '40', Yob: '1986' }
     await page.click('#freeTextApply'); await page.waitForTimeout(600);
     const r = (await rows(page))[0];
     assert.strictEqual(r.Name, r.civil_name); assert.match(r.Name, /DURAND/);
+    await ctx.close();
+  });
+
+  // ---------- second audit (2027-01-02) ----------
+  const P = (name, sex, more) => Object.assign({ name, display_name: 'P' + name, sex, famid: '1' }, more);
+  const TRIO = (one, two, three) => [P('1', 'F', Object.assign({ proband: true, father: '2', mother: '3' }, one)), P('2', 'M', Object.assign({ top_level: true }, two)), P('3', 'F', Object.assign({ top_level: true }, three))];
+  const cell = (page, row, prop, v) => page.evaluate(([r, p, v]) => hot.setDataAtRowProp(r, p, v), [row, prop, v]).then(() => page.waitForTimeout(300));
+  const texts = (page) => page.evaluate(() => [...document.querySelectorAll('#pedigree svg text')].map(t => t.textContent).join('|'));
+  const downloadName = async (page, id) => { const [d] = await Promise.all([page.waitForEvent('download'), page.evaluate(i => document.getElementById(i).click(), id)]); return d.suggestedFilename(); };
+
+  await test('23. the questionnaire and the tool in one tab: two families, neither takes the place of the other', async () => {
+    const { ctx, page, errors } = await openTool(browser, url);
+    await page.evaluate(() => sessionStorage.setItem('__keep', '1'));
+    await family(page, CLOSE.concat([[4, 'Zoé', 'F', 2, 3]])); await page.waitForTimeout(400);
+    await page.goto(url.replace('tool.html', 'docs/patient.html'), { waitUntil: 'networkidle' });
+    await page.evaluate(() => document.getElementById('index_id_sex_1').click());
+    await page.fill('#civil_last', 'moreau'); await page.fill('#civil_first', 'camille'); await page.keyboard.press('Tab'); await page.waitForTimeout(700);
+    assert.match(await page.evaluate(() => document.querySelector('#pedigrees svg').textContent), /MOREAU/i);
+    await page.goto(url, { waitUntil: 'networkidle' }); await page.waitForTimeout(1200);
+    const drawn = await texts(page), names = (await page.evaluate(() => hot.getSourceData().map(r => r.Name))).filter(Boolean);
+    assert.ok(!/MOREAU/i.test(drawn + names), drawn);
+    for (const n of names) assert.ok(drawn.includes(n), n + ' not in ' + drawn);
+    assert.deepStrictEqual(errors, []);
+    await ctx.close();
+  });
+
+  await test('24. the year of a diagnosis is told when it was given, in the table, in the record, in a letter; not worked out from the age', async () => {
+    const { ctx, page } = await openTool(browser, url);
+    await family(page, [[1, 'Index', 'F', 2, 3, { proband: true, dbirth: '04/12/1985', Yob: '1985', Age: '40' }], [2, 'Père', 'M', 0, 0, { Yob: '1950', Age: '76' }], [3, 'Mère', 'F', 0, 0, { Yob: '1955', Age: '71' }]]);
+    await cell(page, 0, 'Disease1', 'cancer_sein'); await cell(page, 0, 'Age1', '38');
+    assert.match(await story(page), /cancer du sein diagnostiqué à 38 ans/);
+    await cell(page, 1, 'Disease1', 'cancer_colon'); await cell(page, 1, 'Age1', '2012');
+    assert.match(await story(page), /cancer du côlon en 2012, à 62 ans/);
+    await cell(page, 1, 'Age1', '60');                       // another age: the year typed is no longer the one
+    assert.match(await story(page), /cancer du côlon à 60 ans/);
+    await clickPerson(page, 'Mère');
+    await page.evaluate(() => $('#id_cancer_sein_diagnosis_age_0').val('2001').trigger('input').change()); await page.waitForTimeout(500);
+    assert.strictEqual(String((await rows(page))[2].Age1), '46');
+    assert.match(await story(page), /cancer du sein en 2001, à 46 ans/);
+    await ctx.close();
+  });
+
+  await test('25. "cancer : sans réponse" goes with the answer, and is neither drawn nor printed', async () => {
+    const { ctx, page } = await openTool(browser, url);
+    await open(page, 'patient.json', TRIO({ comment: 'enfants : sans réponse' }, { comment: 'goitre, cancer : sans réponse' }, { comment: 'cancer : sans réponse' }));
+    const drawn = await texts(page);
+    assert.ok(/goitre/.test(drawn) && !/sans réponse/.test(drawn), drawn);
+    await cell(page, 2, 'Disease1', 'cancer_sein'); await cell(page, 2, 'Age1', '50');
+    assert.strictEqual((await rows(page))[2].comment || '', '');
+    await clickPerson(page, 'P2');
+    await page.evaluate(() => $('#id_no_cancer').prop('checked', true).change()); await page.waitForTimeout(500);
+    assert.strictEqual((await rows(page))[1].comment, 'goitre');
+    assert.ok(!/cancer : sans réponse/.test(await page.innerText('#storyToAsk')));
+    await ctx.close();
+  });
+
+  await test('26. the file of a general consultation answered in English, opened in French: health problems and names; the mode HPO comes with signs and no cancer', async () => {
+    const { ctx, page } = await openTool(browser, url);
+    await open(page, 'en.json', [P('1', 'F', { display_name: 'Camille', proband: true, father: '2', mother: '3', consultation: 'generale', epilepsy_diagnosis_age: '4' }),
+      P('2', 'M', { display_name: 'Father', father: '4', mother: '5' }), P('3', 'F', { display_name: 'Mother', top_level: true, 'heart disease_diagnosis_age': '60' }),
+      P('4', 'M', { display_name: 'Paternal grandfather', top_level: true }), P('5', 'F', { display_name: 'Paternal grandmother', top_level: true }), P('6', 'F', { display_name: 'Sister 2', father: '2', mother: '3' })]);
+    const r = await rows(page);
+    assert.deepStrictEqual(r.map(x => x.Name), ['Camille', 'Père', 'Mère', 'Grand-père paternel', 'Grand-mère paternelle', 'Sœur 2']);
+    assert.deepStrictEqual([r[0].Disease1, r[2].Disease1], ['épilepsie', 'maladie du cœur']);
+    await ctx.close();
+    const t = await openTool(browser, url), mode = () => t.page.evaluate(() => document.getElementById('myCheckHPO').checked);
+    await open(t.page, 'hpo.json', TRIO({ phenotype: SIGNS.phenotype, microcéphalie_diagnosis_age: '' }));
+    assert.ok(await mode(), 'the signs: HPO');
+    await t.ctx.close();
+    const u = await openTool(browser, url);
+    await open(u.page, 'onco.json', TRIO({ cancer_sein_diagnosis_age: '40', phenotype: SIGNS.phenotype }));
+    assert.ok(!await u.page.evaluate(() => document.getElementById('myCheckHPO').checked), 'a cancer: Onco');
+    await u.ctx.close();
+  });
+
+  await test('27. a year of birth worked out from the age: not drawn, grey in the record, "ABT" in GEDCOM, the age in FHIR; a full date of birth in GEDCOM; both read back', async () => {
+    const { ctx, page, alerts } = await openTool(browser, url);
+    await family(page, CLOSE.concat([[4, 'Léo', 'M', 2, 3, { dbirth: '17/03/2020', Yob: '2020', Age: '6' }]]));
+    await cell(page, 1, 'Age', '70');
+    const year = await page.evaluate(() => new Date().getFullYear()) - 70, drawn = await texts(page);
+    assert.ok(/70 ans/.test(drawn) && !drawn.includes(String(year)), drawn);
+    await clickPerson(page, 'Père');
+    assert.deepStrictEqual(await page.evaluate(() => [$('#id_yob').val(), $('#id_yob').hasClass('nm-worked')]), [String(year), true]);
+    assert.ok(!/yob_from_age|age_approx|patient_note/.test(await page.innerText('#person_details')), 'the keys of the program in the record');
+    const ged = await exported(page, 'exportGEDCOM');
+    assert.match(ged, new RegExp('DATE ABT ' + year)); assert.match(ged, /DATE 17 MAR 2020/);
+    assert.ok(!alerts.some(a => /GEDCOM/.test(a)), 'nothing is left out: nothing said');
+    const fhir = await exported(page, 'exportFHIR'), dad = JSON.parse(fhir).entry.map(e => e.resource).find(x => x.name === 'Père');
+    assert.ok(!dad.bornDate && dad.ageAge.value === 70, JSON.stringify(dad));
+    for (const [name, text] of [['back.json', fhir], ['back.ged', ged]]) {
+      await open(page, name, text);
+      const r = await rows(page), of = n => r.find(x => x.Name === n);
+      assert.strictEqual(String(of('Père').Yob), String(year), name); assert.strictEqual(of('Léo').dbirth, '17/03/2020', name);
+    }
+    await ctx.close();
+  });
+
+  await test('28. an HPO sign of the record that is in the table: one condition in the FHIR file, with its code; GEDCOM and FHIR say what they leave out', async () => {
+    const { ctx, page, alerts } = await openTool(browser, url);
+    const sign = { id: 'HP:0000252', label: 'Microcéphalie', labelEn: 'Microcephaly', status: 'present' };
+    await family(page, [[1, 'Léo', 'M', 2, 3, { proband: true, Age: '6', Disease1: 'Microcéphalie', Age1: '1', phenotype: { hpo: [sign, { id: 'HP:0001250', label: 'Épilepsie', labelEn: 'Seizure', status: 'excluded' }], diseases: [] } }], [2, 'Père', 'M'], [3, 'Mère', 'F', 0, 0, { MECP2_gene_test: { type: 'S', result: 'P' } }]]);
+    const fhir = await exported(page, 'exportFHIR'), leo = JSON.parse(fhir).entry.map(e => e.resource).find(x => x.name === 'Léo');
+    assert.strictEqual(leo.condition.length, 1, JSON.stringify(leo.condition));
+    assert.strictEqual(leo.condition[0].code.coding[0].code, 'HP:0000252');
+    assert.match(alerts.pop(), /tests génétiques.*signes exclus/);
+    await exported(page, 'exportGEDCOM'); assert.match(alerts.pop(), /données médicales n'y sont pas/);
+    await open(page, 'back.json', fhir);
+    const r = (await rows(page))[0];
+    assert.deepStrictEqual([r.Disease1, String(r.Age1), r.phenotype.hpo.map(h => h.id).join()], ['Microcéphalie', '1', 'HP:0000252']);
+    await ctx.close();
+  });
+
+  await test('29. after a change of language: the hint of the date of birth, the date of the free text, the text of the PNG export', async () => {
+    const { ctx, page } = await openTool(browser, url);
+    const shown = () => page.evaluate(() => [$('#freeTextUpdated').text(), $('#exportDrawingText').text()]);
+    const fr = await shown();
+    assert.match(fr[0], /^\d\d\/\d\d\/\d{4}$/);
+    await page.evaluate(() => document.getElementById('LangSetterEng').click()); await page.waitForTimeout(1500);
+    const en = await shown();
+    assert.match(en[0], /^\d{4}-\d\d-\d\d$/); assert.notStrictEqual(en[1], fr[1]);
+    await ctx.close();
+  });
+
+  await test('30. Phenopacket: alive is the person seen, or an age of today; nothing said is unknown', async () => {
+    const { ctx, page } = await openTool(browser, url);
+    await family(page, [[1, 'Index', 'F', 2, 3, { proband: true }], [2, 'Père', 'M', 0, 0, { Age: '70' }], [3, 'Mère', 'F', 4, 5], [4, 'Grand-Père mat', 'M', 0, 0, { Deceased: '1' }], [5, 'Grand-Mère mat', 'F']]);
+    await hpoMode(page);
+    const text = await exported(page, 'exportPhenopacket'), found = {};
+    (function walk(o) { if (!o || typeof o !== 'object') return; if (o.vitalStatus && o.id) found[o.id] = o.vitalStatus.status; Object.values(o).forEach(walk); })(JSON.parse(text));
+    const values = Object.values(found);
+    assert.deepStrictEqual([values.filter(v => v === 'ALIVE').length, values.filter(v => v === 'DECEASED').length, values.filter(v => v === 'UNKNOWN_STATUS').length], [2, 1, 2], JSON.stringify(found));
+    await ctx.close();
+  });
+
+  await test('31. cosegregation: the HPO signs the drawing only counts are choices of phenotype too, an excluded one is not', async () => {
+    const { ctx, page } = await openTool(browser, url);
+    const ev = await page.evaluate(() => gtSegregation.events({ 'Microcéphalie_diagnosis_age': '', phenotype: { hpo: [{ label: 'Microcéphalie', status: 'present' }, { label: 'Hypotonie', status: 'present' }, { label: 'Épilepsie', status: 'excluded' }] } }).map(e => e.key));
+    assert.deepStrictEqual(ev, ['Microcéphalie', 'Hypotonie']);
+    await ctx.close();
+  });
+
+  await test('32. CanRisk: a year asked for a deceased relative, and in the same window for an affected one of whom no age is known', async () => {
+    const { ctx, page } = await openTool(browser, url);
+    await family(page, [[1, 'Index', 'F', 2, 3, { proband: true, Age: '45', Yob: '1981', Disease1: 'cancer_sein', Age1: '44' }], [2, 'Père', 'M', 4, 5, { Deceased: '1', Age: '70', Disease1: 'cancer_prostate', Age1: '65' }], [3, 'Mère', 'F'],
+      [4, 'Grand-Père pat', 'M'], [5, 'Grand-Mère pat', 'F'], [6, 'Tante pat', 'F', 4, 5, { Disease1: 'cancer_sein', Age1: '49' }]]);
+    await page.evaluate(() => $('#save_canrisk_fromHot').click()); await page.waitForTimeout(500);
+    const fields = () => page.$$eval('#canrisk_yob input', l => l.map(i => [i.dataset.name, i.value !== '']));
+    const asked = await fields();
+    assert.deepStrictEqual(asked.map(a => a[1]), [true, false], JSON.stringify(asked));       // the one alive: nothing proposed
+    await page.locator('#canrisk_yob input').nth(1).fill('1955');
+    const [d] = await Promise.all([page.waitForEvent('download'), page.evaluate(() => $('#canrisk_yob').closest('.ui-dialog').find('.ui-dialog-buttonset button').first().click())]);
+    const line = fs.readFileSync(await d.path(), 'utf8').split(/\r?\n/).find(l => /\t1955\t/.test(l));
+    assert.ok(line && /\t49\t/.test(line), line);
+    await ctx.close();
+  });
+
+  await test('33. twins: the full date of birth is the one of both', async () => {
+    const { ctx, page } = await openTool(browser, url);
+    await family(page, CLOSE.concat([[4, 'Léo', 'M', 2, 3, { dbirth: '17/03/2020', Yob: '2020', Age: '6' }]]));
+    await clickPerson(page, 'Léo'); await menu(page, 'Ajouter un jumeau'); await menu(page, 'Vrai jumeau'); await page.waitForTimeout(500);
+    const twins = (await rows(page)).filter(r => /^Jum/.test(r.Option));
+    assert.deepStrictEqual(twins.map(r => r.dbirth), ['17/03/2020', '17/03/2020'], JSON.stringify(twins));
+    await ctx.close();
+  });
+
+  await test('34. a pregnancy from a child of six is the one of the mother', async () => {
+    const { ctx, page } = await openTool(browser, url);
+    await family(page, [[1, 'Léo', 'M', 2, 3, { proband: true, Age: '6' }], [2, 'Père', 'M'], [3, 'Mère', 'F']]);
+    await clickPerson(page, 'Léo');
+    await menu(page, 'Grossesse de sa mère'); await page.click('#node_menu .nm-confirm'); await page.waitForTimeout(500);
+    const r = await rows(page);
+    const baby = r.find(x => x.Option === 'Grossesse'); assert.strictEqual(r.length, 4); assert.deepStrictEqual([baby.FathID, baby.MothID].map(String), ['2', '3']);
+    assert.match(await story(page), /Sa mère est enceinte\./);
+    await clickPerson(page, 'Mère');
+    assert.ok(await page.locator('#node_menu button', { hasText: 'Ajouter une grossesse' }).count());
+    await ctx.close();
+  });
+
+  await test('35. the files saved carry the name of the patient and the day', async () => {
+    const { ctx, page } = await openTool(browser, url);
+    await family(page, [[1, 'DURAND Anne', 'F', 2, 3, { proband: true, civil_name: 'DURAND Anne', Age: '45', Yob: '1981' }], [2, 'Père', 'M'], [3, 'Mère', 'F']]);
+    for (const id of ['savePed', 'exportGEDCOM', 'exportFHIR', 'export_file', 'exportDrawing']) assert.match(await downloadName(page, id), /DURAND_Anne.*2026-11-11/, id);
+    await ctx.close();
+  });
+
+  await test('36. the record opened beside a wide family: all of it in the room left, as before once closed; the floating menu is not on its person', async () => {
+    const { ctx, page } = await openTool(browser, url);
+    await family(page, CLOSE.concat(Array.from({ length: 16 }, (_, i) => i + 4).map(i => [i, 'Sœur' + i, 'F', 2, 3])));
+    await page.evaluate(() => { gtZoom.fit(opts, 0, 1); gtZoom.userMoved = false; }); await page.waitForTimeout(300);
+    const k = () => page.evaluate(() => [gtZoom.fitsInView(opts), d3.zoomTransform($('#pedigree svg')[0]).k]);
+    const before = await k();
+    await clickPerson(page, 'Sœur9'); await page.waitForTimeout(900);
+    const open = await k();
+    assert.ok(open[0] && open[1] < before[1], JSON.stringify([before, open]));
+    assert.ok(await page.evaluate(() => { const a = document.querySelector('#node_menu').getBoundingClientRect(), b = document.querySelector('.nm-selected').getBoundingClientRect(); return a.right <= b.left || a.left >= b.right || a.bottom <= b.top || a.top >= b.bottom; }), 'the menu is on the person');
+    await page.evaluate(() => { NodeMenu.close(); $('#node_properties .nm-close, #person_details .nm-close').first().click(); }); await page.waitForTimeout(700);
+    if (!await page.isVisible('#person_details')) assert.ok(Math.abs((await k())[1] - before[1]) < 0.02, JSON.stringify([before, await k()]));
+    await ctx.close();
+  });
+
+  await test('37. the box of the free text grows with a letter, and its preview has room; both as before once emptied', async () => {
+    const { ctx, page } = await openTool(browser, url);
+    const h = () => page.evaluate(() => document.getElementById('freeText').offsetHeight), small = await h();
+    await page.fill('#freeText', 'Sa mère a eu un cancer du sein à 48 ans.\n'.repeat(40));
+    const tall = await h(); assert.ok(tall > 2.5 * small && tall <= 510, small + ' ' + tall);
+    await page.click('#freeTextClear'); assert.strictEqual(await h(), small);
+    await ctx.close();
+  });
+
+  await test('38. the clinical history in full words: a fetal death, a baby of eight months, the partner of Élise', async () => {
+    const { ctx, page } = await openTool(browser, url);
+    await family(page, CLOSE.concat([[4, 'MFIU', 'U', 2, 3, { Option: 'MFIU', comment: '31 SA' }], [5, 'Tom', 'M', 6, 1, { Age: '0', comment: 'âge : 8 mois' }], [6, 'Marc', 'M'], [7, 'Élise', 'F', 2, 3]]));
+    const text = await story(page);
+    assert.match(text, /Ses parents ont eu une mort fœtale in utero à 31 SA\./);
+    assert.ok(/un fils \(8 mois\)/.test(text) && !/moins d'un an/.test(text), text);
+    await clickPerson(page, 'Élise'); await menu(page, 'Conjoint sans enfant'); await page.waitForTimeout(500);
+    assert.ok((await rows(page)).some(r => r.Name === "Conjoint(e) d'Élise"), JSON.stringify((await rows(page)).map(r => r.Name)));
     await ctx.close();
   });
 

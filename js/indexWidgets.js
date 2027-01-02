@@ -199,9 +199,7 @@ $(document).ready(function(){
 		if(bmi !== '' || (before && before.wgt)) $('#bmi').val(bmi);
 	});
 
-	if($info.length) $("#dbirth").inputmask({
-		alias: "datetime", inputFormat: "dd/mm/yyyy", placeholder: "jj/mm/aaaa"
-	}).on('input change', function() {
+	if($info.length) maskBirthDate().on('input change', function() {
 		let born = readBirthDate($(this).val());
 		$('#dbirth_msg').hide();
 		if(born && obj) showChildren(born.year);	// age at first birth

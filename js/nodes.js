@@ -418,13 +418,14 @@
 		// a name written in one piece (older file, free text): the two fields are a guess
 		if(!civilParts.sure) h += "<div class='nm-warn' id='id_civil_check'>" + esc(lang.civil_check_txt) +
 		     " <button type='button' class='btn btn-link btn-xs' id='id_civil_confirm'>" + esc(lang.civil_confirm_txt) + "</button></div>";
+		var worked = p.yob && String(p.yob_from_age || '') === String(p.yob) && !p.dbirth;		// a year nobody gave
 		h += "<div class='nm-grid3 nm-when'><label class='nm-field'><span>" + esc(lang.ui_dbirth) + "</span>" +
 		     "<input class='nm-input' type='text' id='id_dbirth' name='dbirth' placeholder='" + esc(lang.ed_dbirth_hint) + "' value='" + esc(p.dbirth) + "'></label>";
 		h += "<div class='nm-field'><label class='nm-field nm-age'><span id='id_age_label'>" + esc(String(p.status) === '1' ? lang.ed_age_death : lang.age) + "</span>" +
 		     "<input class='nm-input' type='" + (isNumber(p.age) ? "number" : "text") + "' id='id_age' min='0' max='2100' name='age' value='" + esc(p.age) + "'>" +
 		     "</label><label class='nm-about'><input type='checkbox' id='id_age_about'" + (typeof isAboutAge === 'function' && isAboutAge(p) ? " checked" : "") + "><span>" + esc(lang.ed_age_about) + "</span></label></div>" +
 		     "<label class='nm-field'><span>" + esc(lang.yob) + "</span>" +
-		     "<input class='nm-input' type='" + (isNumber(p.yob) ? "number" : "text") + "' id='id_yob' min='1900' max='2050' name='yob' value='" + esc(p.yob) + "'></label>" +
+		     "<input class='nm-input" + (worked ? " nm-worked' title='" + esc(lang.ed_yob_worked) : '') + "' type='" + (isNumber(p.yob) ? "number" : "text") + "' id='id_yob' min='1900' max='2050' name='yob' value='" + esc(p.yob) + "'></label>" +
 		     "</div>";
 		h += "<div class='nm-warn' id='id_identity_warn' role='alert' style='display:none'></div>";
 
@@ -719,6 +720,8 @@
 		// rather than as codes, nor the Option column, which only the table uses: their values are kept (personForm.read)
 		$.merge(exclude, CANRISK_FORM);
 		exclude.push('Option', 'ongoing', 'only_child', 'Year1');
+		// said elsewhere in the record, or beside the clinical history (js/main.js)
+		exclude.push('yob_from_age', 'age_approx', 'patient_note', 'consultation');
 		var other = "";
 		$.each(p, function(k, v) {
 			// a genetic test ({type, result}) has its own box: shown as text here, it would be overwritten
@@ -956,7 +959,7 @@
 		function readDiagnoses() {
 			$('#node_properties .nm-disease input').each(function () {
 				var r = diagnosisAge(this.value, $('#id_yob').val());
-				if (r.value !== this.value) this.value = r.value;
+				if (r.value !== this.value) { if (!r.error) $(this).data('year', yearsTyped(this.value) || null).data('yearAge', r.value); this.value = r.value; }
 				$(this).data('invalid', !!r.error);
 			});
 			checkDiagnosisAges(true);
@@ -1017,6 +1020,7 @@
 		// together on the change of the field typed in
 		$('#id_age, #id_yob').on('input', function () {
 			if (typeof linkedAgeYob !== 'function') return;
+			if (this.id === 'id_yob') $(this).removeClass('nm-worked').removeAttr('title');
 			var dead = $('#id_status input:checked').val() === '1',
 			    isAge = this.id === 'id_age',
 			    other = linkedAgeYob(isAge ? 'age' : 'yob', this.value, dead, new Date().getFullYear());
@@ -1061,6 +1065,7 @@
 				$age.focus();
 				return;
 			}
+			var year = yearsTyped(age);
 			age = read.value;
 			var type = gtNodes.diseaseKey(text, opts);
 			// an HPO sign or an Orphanet disease of the catalogue: also in the person's record, as the window
@@ -1073,7 +1078,9 @@
 			var key = type + '_diagnosis_age', before = person[key];
 			// the same disease again with another age: a second diagnosis ("56, 62"), as in the table
 			if (before === undefined || before === '') person[key] = age;
-			else if (age !== '' && typeof splitDiagnosisAges === 'function' && splitDiagnosisAges(before).indexOf(age) < 0) person[key] = before + ', ' + age;
+			else if (age !== '' && typeof splitDiagnosisAges === 'function' && splitDiagnosisAges(before).indexOf(age) < 0) { person[key] = before + ', ' + age; delete person[type + '_diagnosis_year']; }
+			if (year && person[key] === age) person[type + '_diagnosis_year'] = year;
+			if (person.comment && !(person.comment = answeredComment(person))) delete person.comment;		// "cancer : sans réponse"
 			if (term) gtNodes.pinTerm(person, term, person[key]);
 			gtNodes.addToLegend(opts, type, true);
 			if (JSON.stringify(person) !== was) {
@@ -1299,6 +1306,7 @@
 			if (!person || !((type + '_diagnosis_age') in person)) return;
 			delete person[type + '_diagnosis_age'];
 			delete person[type + '_diagnosis_proof'];
+			delete person[type + '_diagnosis_year'];
 			gtNodes.unpinTerm(person, type);
 			opts.dataset = dataset;
 			ptree.rebuild(opts);
@@ -1448,7 +1456,7 @@
 	// no one has it, and comes back, with its colour, when someone has it again. The others of the legend (the
 	// cancers, those added with "Maladies et couleurs…") are left as they are. Called before each drawing.
 	gtNodes.syncLegend = function (opts) {
-		if (!opts || !opts.node_menu || !Array.isArray(opts.diseases) || !Array.isArray(opts.dataset)) return false;
+		if (!opts || !opts.node_menu || opts.history === 'patient' || !Array.isArray(opts.diseases) || !Array.isArray(opts.dataset)) return false;
 		var added = editorDiseases(), types = Object.keys(added);
 		if (!types.length) return false;
 		var has = function (t) { return opts.dataset.some(function (p) { return (t + '_diagnosis_age') in p; }); };

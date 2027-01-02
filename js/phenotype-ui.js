@@ -1122,14 +1122,14 @@
         var clean = familyRows(false);
         var proband = clean.find(function (r) { return r.proband; }) || clean[0] || {};
         var pkt = Engine.buildPhenopacket(proband, clean);
-        downloadFile(JSON.stringify(pkt, null, 2), 'GeneTree_phenopacket_' + safePersonStem(proband) + '.json');
+        downloadFile(JSON.stringify(pkt, null, 2), 'GeneTree_phenopacket_' + safePersonStem(proband) + '_' + getFormattedTime() + '.json');
       });
     });
 
     $('#exportPhenotypeTsv').on('click', function () {
       ensureCatalog().catch(function () {}).then(function () {
         var clean = familyRows(false);
-        downloadFile(Engine.exportFamilyTsv(clean, langCode()), 'GeneTree_phenotypes.tsv', 'text/tab-separated-values;charset=utf-8');
+        downloadFile(Engine.exportFamilyTsv(clean, langCode()), datedName('GeneTree_phenotypes_') + '.tsv', 'text/tab-separated-values;charset=utf-8');
       });
     });
 

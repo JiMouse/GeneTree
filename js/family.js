@@ -88,7 +88,7 @@
 		if (!p[type]) p[type] = twinId(ds, type);
 		if (!p[type]) return false;
 		q[type] = p[type];
-		if (p.yob) q.yob = p.yob;
+		['yob', 'dbirth', 'yob_from_age'].forEach(function (k) { if (p[k]) q[k] = p[k]; });
 		if (p.age && (p.status == 0 || !p.status)) q.age = p.age;
 		return true;
 	}
@@ -106,7 +106,12 @@
 		ds.forEach(function (q) {
 			if (!twinOf(p, q, type)) return;
 			if (type === 'mztwin') q.sex = p.sex;
-			if (p.yob) q.yob = p.yob;
+			if (p.yob) {
+				q.yob = p.yob;
+				if (p.yob_from_age) q.yob_from_age = p.yob_from_age; else delete q.yob_from_age;
+				// the full date too, unless the other twin has one of that year (born on each side of midnight)
+				if (p.dbirth && String(q.dbirth || '').slice(-4) !== String(p.dbirth).slice(-4)) q.dbirth = p.dbirth;
+			}
 			if (p.age && alive(p) && alive(q)) q.age = p.age;		// the age at death of a twin is his/her own
 		});
 	}
@@ -124,7 +129,8 @@
 		if (p.yob && q.yob && String(p.yob) !== String(q.yob)) return 'yob';
 		TWINS.forEach(function (k) { if (k !== type) { delete p[k]; delete q[k]; } });
 		if (!p[type] && q[type]) p[type] = q[type];
-		if (!p.yob && q.yob) p.yob = q.yob;
+		if (!p.yob && q.yob) { p.yob = q.yob; if (q.yob_from_age) p.yob_from_age = q.yob_from_age; }
+		if (!p.dbirth && q.dbirth && String(p.yob) === String(q.dbirth).slice(-4)) p.dbirth = q.dbirth;
 		if (!p.age && q.age && alive(p) && alive(q)) p.age = q.age;
 		if (!p[type]) p[type] = twinId(ds, type);
 		if (!p[type]) return 'full';

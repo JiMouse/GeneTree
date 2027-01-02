@@ -95,10 +95,21 @@
 
 	// ---------- what is known of a person ----------
 	function events(p) {
-		return Object.keys(p).filter(function (k) { return /_diagnosis_age$/.test(k) && k !== 'approx_diagnosis_age'; }).map(function (k) {
+		var written = Object.keys(p).filter(function (k) { return /_diagnosis_age$/.test(k) && k !== 'approx_diagnosis_age'; }).map(function (k) {
 			var key = k.replace(/_diagnosis_age$/, ''), ages = String(p[k] === undefined || p[k] === null ? '' : p[k]).split(',').map(whole).filter(function (a) { return a !== null; });
 			return {key: key, code: code(key), age: ages.length ? Math.min.apply(null, ages) : null, unsure: /\(\?\)\s*$/.test(key)};
 		});
+		// the HPO signs of the record that the drawing only counts ("+ 2 signes HPO")
+		var english = root.GT_LANG === 'eng', seen = {};
+		written.forEach(function (e) { seen[flat(e.key)] = true; });
+		((p.phenotype && Array.isArray(p.phenotype.hpo) && p.phenotype.hpo) || []).forEach(function (h) {
+			if (!h || h.status === 'excluded' || h.observed === false || seen[flat(h.label)] || seen[flat(h.labelEn)]) return;
+			var key = (english && h.labelEn) || h.label || h.labelEn;
+			if (!key) return;
+			seen[flat(key)] = true;
+			written.push({key: key, code: code(key), age: whole(h.age !== undefined ? h.age : h.onset), unsure: false});
+		});
+		return written;
 	}
 	// the name of a disease in the file of shinyseg: the one of COOL for a cancer it knows, else the disease itself, without accents
 	function phenotype(e) { return e.code && e.code !== 'other' ? e.code : flat(e.key).replace(/\(\?\)/g, '').replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 40) || 'aff'; }

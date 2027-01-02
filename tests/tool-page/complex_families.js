@@ -152,7 +152,7 @@ unit('clinical history: a parent of whom only a comment is known: a sentence, no
 unit('clinical history: the term and the reason of a termination or a stillbirth', () => {
   const ds = base(P(20, 'M'), P(21, 'M', 20, 1), P(22, 'U', 20, 1, { termination: true, comment: '23 SA, trisomie 21', 'trisomie 21_diagnosis_age': '' }), P(23, 'U', 20, 1, { miscarriage: true }), P(24, 'U', 20, 1, { miscarriage: true, comment: '9 SA' }),
     P(25, 'U', 2, 3, { stillbirth: true, comment: '32 SA' }));
-  same(story(fr, ds)[1], 'Ses parents ont eu 1 MFIU (32 SA).');
+  same(story(fr, ds)[1], 'Ses parents ont eu une mort fœtale in utero à 32 SA.');
   same(story(fr, ds)[2], 'Elle a un fils, 2 fausses-couches (dont 1 : 9 SA), 1 IMG (23 SA, trisomie 21).');
   expect(/one termination \(23 weeks, trisomie 21\)/.test(story(eng, ds).join(' ')) && /one stillbirth \(32 weeks\)/.test(story(eng, ds).join(' ')), story(eng, ds).join('\n'));
 });

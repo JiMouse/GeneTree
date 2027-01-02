@@ -1,7 +1,7 @@
 // One test per fixed bug of the patient page.
 // usage: node bugs.js <page url>
 const { runTests, pedigree } = require('./harness');
-const { openPanel, editField, addRelatives } = require('./drive_common');
+const { openPanel, editField, addRelatives, fillIndexFields } = require('./drive_common');
 const url = process.argv[2];
 
 const rows = (page, hot) => page.evaluate(h => window[h].getSourceData(), hot);
@@ -222,6 +222,43 @@ test('16. answers to check, the file asked for: listed with the way to each fiel
   await openPanel(page, 'siblings'); await editField(page, 'siblings', 0, 'Age', '50'); await page.waitForTimeout(500);
   await page.click('#exportPatientFile'); await page.waitForTimeout(500);
   expect(files === 2, 'files: ' + files);
+});
+
+test('the file saved: its name, where it is and what to do, in the language of the page; gone once an answer has changed; shared from the phone when it can', 'fr', async (page) => {
+  await page.evaluate(() => { navigator.canShare = () => true; window.__shared = []; navigator.share = (d) => { window.__shared.push(d.files[0].name); return Promise.resolve(); }; });
+  await fillIndexFields(page, { index: { name: 'Dupont Anne', sex: 'F', dbirth: '10/11/1980' } });
+  expect(!await page.isVisible('#export_saved'), 'shown before the download');
+  const [d] = await Promise.all([page.waitForEvent('download'), page.click('#exportPatientFile')]); await page.waitForTimeout(300);
+  const name = d.suggestedFilename(), said = () => page.innerText('#export_saved');
+  expect((await said()).includes(name) && /Téléchargements/.test(await said()) && /médecin/.test(await said()), await said());
+  await page.click('#share_file');
+  expect((await page.evaluate(() => window.__shared.join())) === name, 'not shared');
+  await page.evaluate(() => document.getElementById('LangSetterEng').click()); await page.waitForTimeout(1500);
+  expect(/File saved/.test(await said()) && (await said()).includes(name), 'in English: ' + await said());
+  await page.fill('#civil_first', 'Jeanne'); await page.keyboard.press('Tab'); await page.waitForTimeout(600);
+  expect(!await page.isVisible('#export_saved'), 'the file is not the last one any more');
+});
+
+test('the date of birth in English: dd/mm/yyyy, also after a change of language; the date typed stays', 'eng', async (page) => {
+  const hint = () => page.evaluate(() => document.getElementById('dbirth').placeholder);
+  expect(await hint() === 'dd/mm/yyyy', await hint());
+  await page.click('#dbirth'); await page.keyboard.type('10111980'); await page.keyboard.press('Tab');
+  await page.evaluate(() => document.getElementById('LangSetterFr').click()); await page.waitForTimeout(1500);
+  expect(await hint() === 'jj/mm/aaaa' && await page.inputValue('#dbirth') === '10/11/1980', await hint() + ' ' + await page.inputValue('#dbirth'));
+});
+
+test('a general consultation, often for a child: "Masculin", "Féminin"; a year given for a disease is told, one worked out is not', 'fr', async (page) => {
+  await page.evaluate(() => document.getElementById('consultation_general').click()); await page.waitForTimeout(400);
+  const sexes = () => page.evaluate(() => [$('#ui_man').text(), $('#ui_woman').text()].join());
+  expect(await sexes() === 'Masculin,Féminin', await sexes());
+  await page.evaluate(() => document.getElementById('consultation_onco').click()); await page.waitForTimeout(400);
+  expect(await sexes() === 'Homme,Femme', await sexes());
+  await fillIndexFields(page, { index: { name: 'Anne', sex: 'F', dbirth: '10/11/1980' } });
+  await addRelatives(page, 'siblings', [{ sex: 'F', yob: '1975', d1: 'cancer_sein', a1: '2020' }, { sex: 'M', yob: '1970', d1: 'cancer_colon', a1: '50' }]);
+  const [d] = await Promise.all([page.waitForEvent('download'), page.click('#exportPatientFile')]);
+  const people = JSON.parse(require('fs').readFileSync(await d.path(), 'utf8'));
+  const sister = people.find(p => p.cancer_sein_diagnosis_age !== undefined), brother = people.find(p => p.cancer_colon_diagnosis_age !== undefined);
+  expect(String(sister.cancer_sein_diagnosis_year) === '2020' && brother.cancer_colon_diagnosis_year === undefined, JSON.stringify([sister, brother]));
 });
 
 runTests(tests, url);

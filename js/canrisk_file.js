@@ -82,6 +82,21 @@ $(document).ready(function(){
 		});
 	};
 
+	// The same for someone alive, or not said to be deceased: a cancer used by CanRisk, and neither an age nor a year of birth ("sa tante a
+	// eu un cancer du sein à 49 ans"). Asked for with the others, so that the file is not refused once their years are given.
+	affectedWithoutAge = function(dataset) {
+		let none = function(v) { return v === undefined || v === null || $.trim(v) === '' || v == 0; };
+		return (dataset || []).filter(function(p) {
+			return String(p.status) !== '1' && !p.proband && !p.hidden && !p.exclude && !p.no_children && none(p.age) && none(p.yob) && canriskCancers(p).length > 0;
+		});
+	};
+	// the youngest this person can be: the age at death, or the latest age at diagnosis
+	const leastAge = function(p) {
+		if(String(p.status) === '1') return parseInt(p.age, 10) || 0;
+		return Math.max.apply(null, [1].concat(Object.keys(p).filter(function(k) { return /_diagnosis_age$/.test(k); })
+			.reduce(function(a, k) { return a.concat(splitDiagnosisAges(p[k])); }, []).map(function(a) { return parseInt(a, 10) || 0; })));
+	};
+
 	// Year of birth estimated from the closest relatives whose year is known: the same for a brother, a sister
 	// or a partner, 28 years from a parent to a child. null when nobody's is known.
 	estimateYob = function(dataset, name) {
@@ -111,7 +126,7 @@ $(document).ready(function(){
 			if(found.length) {
 				let mean = Math.round(found.reduce(function(a, b) { return a + b; }, 0)/found.length);
 				// not after the year that gives the age at death today
-				return Math.max(1850, Math.min(mean, thisYear - (parseInt(people[name].age, 10) || 0)));
+				return Math.max(1850, Math.min(mean, thisYear - leastAge(people[name])));
 			}
 			level = next;
 		}
@@ -241,17 +256,24 @@ $(document).ready(function(){
 	// (errorsOf): done tells it.
 	askMissingYob = function(dataset, errorsOf, done, format) {
 		let T = function(k) { return format ? lang[k].replace(/CanRisk/g, format) : lang[k]; };
-		let missing = deceasedWithoutYob(canriskMembers(dataset).people);
+		let people = canriskMembers(dataset).people, missing = deceasedWithoutYob(people);
+		if(missing.length) missing = missing.concat(affectedWithoutAge(people));
 		let names = missing.map(function(p) { return p.name; });
-		if(!missing.length || errorsOf(dataset.filter(function(p) { return names.indexOf(p.name) < 0; })).length) { done(dataset); return; }
+		// (left in the family: without them, those linked through them were not checked, and refused once the years were given)
+		let withoutCancers = function(p) {
+			let q = $.extend({}, p);
+			if(names.indexOf(p.name) >= 0) Object.keys(q).forEach(function(k) { if(/_diagnosis_age$/.test(k)) delete q[k]; });
+			return q;
+		};
+		if(!missing.length || errorsOf(dataset.map(withoutCancers)).length) { done(dataset); return; }
 
 		let thisYear = new Date().getFullYear(), $box = $('<div class="nm-form" id="canrisk_yob"></div>');
 		$box.append($('<p>').text(T('canrisk_yob_text')));
 		missing.forEach(function(p) {
-			let guess = estimateYob(dataset, p.name);
+			let guess = String(p.status) === '1' ? estimateYob(dataset, p.name) : null;		// alive: nothing is proposed, the age of today would be made up with it
 			$box.append($('<label class="nm-field"></label>')
-				.append($('<span>').text((p.display_name || p.name) + ' (' + lang.canrisk_yob_death.replace('{age}', p.age) + ')'))
-				.append($('<input class="nm-input" type="number" min="1850">').attr({'data-name': p.name, max: thisYear - p.age}).val(guess === null ? '' : guess)));
+				.append($('<span>').text((p.display_name || p.name) + ' (' + (String(p.status) === '1' ? lang.canrisk_yob_death.replace('{age}', p.age) : lang.canrisk_yob_alive) + ')'))
+				.append($('<input class="nm-input" type="number" min="1850">').attr({'data-name': p.name, max: thisYear - leastAge(p)}).val(guess === null ? '' : guess)));
 		});
 		$box.append($('<div class="nm-warn" role="alert"></div>').hide());
 		$box.dialog({
@@ -266,11 +288,11 @@ $(document).ready(function(){
 					let years = {}, bad = [];
 					$box.find('input').each(function() {
 						let y = parseInt(this.value, 10), p = missing.find(function(q) { return q.name === $(this).attr('data-name'); }.bind(this));
-						if(!(y >= 1850 && y + parseInt(p.age, 10) <= thisYear)) bad.push(p.display_name || p.name);
+						if(!(y >= 1850 && y + leastAge(p) <= thisYear)) bad.push(p.display_name || p.name);
 						years[p.name] = String(y);
 					});
 					if(bad.length) { $box.find('.nm-warn').text(lang.canrisk_yob_bad + ' ' + bad.join(', ')).show(); return; }
-					dataset = dataset.map(function(p) { return p.name in years ? withDiagnosisAges($.extend({}, p, {yob: years[p.name]})) : p; });
+					dataset = dataset.map(function(p) { return p.name in years ? withDiagnosisAges($.extend({}, p, {yob: years[p.name]}, String(p.status) === '1' ? {} : {age: String(thisYear - years[p.name])})) : p; });
 					$(this).dialog('close');
 					done(dataset);
 				}

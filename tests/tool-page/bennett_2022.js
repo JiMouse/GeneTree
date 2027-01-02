@@ -171,7 +171,7 @@ const story = (page) => page.evaluate(() => { $('#loadStory').click(); return do
     assert.deepStrictEqual(await counts(page), ['2', '3', 'n']);
     assert.strictEqual((await row(page, 'Frère')).count, '3');
     const text = await story(page);
-    assert.match(text, /fratrie de six enfants : deux sœurs nées en 1981 \(45 ans\) ayant présenté un cancer du sein[^,]*, à 40 ans, trois frères\./);
+    assert.match(text, /fratrie de six enfants : deux sœurs nées en 1981 \(45 ans\) ayant présenté un cancer du sein à 40 ans, trois frères\./);
     assert.match(text, /Il est issu d'une fratrie d'au moins trois enfants : plusieurs frères\./);
     const n = await page.evaluate(() => { opts.name_mode = 'number'; opts.screen_names = false; ptree.rebuild(opts); return [...document.querySelectorAll('#pedigree .ped_label')].map(t => t.textContent).filter(t => /^III-/.test(t)); });
     assert.deepStrictEqual(n.sort(), ['III-1', 'III-2–4', 'III-5–6']);

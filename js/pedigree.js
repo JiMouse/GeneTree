@@ -584,6 +584,7 @@
 		var v = p[label];
 		if(!v && label !== 'gene_tests') return undefined;
 		if(label === 'yob' && p.dbirth) return undefined;		// the full date of birth is written instead
+		if(label === 'yob' && typeof workedYob === 'function' && workedYob(p)) return undefined;		// worked out from the age, which is written: it may be a year off
 		if(label === 'civil_name' && p.civil_name === p.display_name) return undefined;	// already the name
 		if(label === 'age') {
 			// "40 ans", "1 an", "8 mois" (a living child under two, from the date of birth), "< 1 an"; not an age ("2015"): as typed
@@ -1405,6 +1406,8 @@
 			if(/\(HPO\)\s*$/.test(x)) { n++; signs.push(x.replace(/\s*\(HPO\)\s*$/, '').trim()); return false; }
 			return true;
 		}).join(', ').trim();
+		// what is left to ask the patient ("cancer : sans réponse") is listed beside the clinical history, not drawn nor printed
+		if(typeof withoutQuestions === 'function') rest = withoutQuestions(rest);
 		var L = (typeof lang !== 'undefined' && lang) || {};
 		return {text: rest, hpo: n ? '+ ' + n + ' ' + (n > 1 ? (L.hpo_signs || 'HPO signs') : (L.hpo_sign || 'HPO sign')) : '', signs: signs};
 	}
