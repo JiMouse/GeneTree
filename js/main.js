@@ -1566,6 +1566,7 @@ function familyInLanguage(rows, diseases, from, to, oldTexts) {
     Object.keys(pairs).forEach(function (k) {
         var pair = pairs[k];
         if (col[from] !== undefined && col[to] !== undefined) map[pair[col[from]]] = pair[col[to]];
+        if (from === 'eng' && to === 'fr' && pair[2]) map[pair[2]] = pair[0];      // its former English name
     });
     GENERAL_DISEASES.forEach(function (pair) { if (col[from] !== undefined && col[to] !== undefined) map[pair[col[from]]] = pair[col[to]]; });
     // the HPO signs and the Orphanet diseases, by the names of their record: "Strabisme" <-> "Strabismus", "Syndrome Kabuki (?)"

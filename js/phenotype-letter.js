@@ -37,7 +37,7 @@
     'lymphoedeme erytheme exantheme enantheme emphyseme empyeme abdomen organe carpe tarse metacarpe metatarse follicule tubercule ' +
     'appendice murmure squelette perinee style type pole polype anevrysme phenomene pedoncule acide espace raphe intervalle liquide acouphene vertige rash ovaire uretere ' +
     'hydruretere hippocampe pedicule chronotype masque erysipele globe pseudokyste desequilibre sequestre hemopericarde chylopericarde uretre episode age ' +
-    'trigone diaphragme hemisphere cartilage granulome comportement elargissement');
+    'trigone diaphragme hemisphere cartilage granulome comportement elargissement tdah');
   var PREFIX = /^(?:pseudo|angio|méga|auto|acro|céto|bêta|alpha|delta|gamma|hypo|hyper|micro|macro|néo|non|sous|méningo|gastro|anti|hémi|bi|poly|pré)-/;
   var NOT_A_NOUN = /^(?:pseudo|angio|mega|auto|acro|ceto|beta|alpha|hypo|hyper|micro|neo|non|sous|\d.*|.*ieme|premiere?|second|autres?|multiples?|naevii?|pili|anterior|posterior|decreased|increased|abnormal|irregular|elevated|impaired|reduced)$/;
   var ADJECTIVE_PLURAL = { petits: 'm', grands: 'm', petites: 'f', grandes: 'f' };

@@ -37,7 +37,30 @@ const row = () => ({ Name: 'Index', Disease1: 'cancer_sein', Age1: '40', Disease
     assert.strictEqual(N.colourOf('Épilepsie'), '#059669');
     assert.strictEqual(N.colourOf('Epilepsy'), '#059669');
     assert.strictEqual(N.colourOf('cancer_sein'), null);
+    // the English name of the learning disability until 0.11.1, in a family already saved: the same diagnosis
+    const old = Object.assign(row(), { Disease2: 'Learning disability' });
+    N.syncDiseases(old, {}, { learning_disability: true }, 'en');
+    assert.deepStrictEqual([old.Disease2, old.Disease3, N.colourOf('Learning disability')], ['Learning disability', '', '#4f46e5']);
+    N.syncDiseases(old, { learning_disability: true }, {}, 'en');
+    assert.strictEqual(old.Disease2, '');
     assert.deepStrictEqual(N.keyPairs().asd, ['Trouble du spectre autistique', 'Autism spectrum disorder']);
+  });
+
+  await test('5. a diagnosis ticked is recorded with its HPO code, without the catalogue; unticked, taken out; the other signs kept', async () => {
+    const P = require('../../js/phenotype-core.js'), r = row();
+    r.phenotype = { diseases: [], hpo: [{ id: 'HP:0000252', label: 'Microcéphalie', labelEn: 'Microcephaly', status: 'present', pin: false }, { id: 'HP:0001250', label: 'Épilepsie', labelEn: 'Seizure', status: 'excluded' }] };
+    r['TDAH_diagnosis_age'] = '8';                            // already a disease of the person, with its age
+    const all = Object.fromEntries(N.DIAGNOSES.map(d => [d.field, true]));
+    N.syncDiseases(r, {}, all, 'fr', P);
+    assert.deepStrictEqual(r.phenotype.hpo.map(h => h.id.slice(3)).sort(), ['0000252', '0000708', '0000717', '0001249', '0001250', '0001263', '0001328', '0002312', '0002463', '0007018']);
+    const of = id => r.phenotype.hpo.find(h => h.id === 'HP:' + id);
+    assert.deepStrictEqual(of('0002312'), { id: 'HP:0002312', label: 'Trouble DCD', labelEn: 'Developmental coordination disorder', term: 'Clumsiness', status: 'present', pin: true });
+    assert.deepStrictEqual([of('0001250').status, of('0007018').age], ['present', '8']);
+    N.syncDiseases(r, all, { asd: true }, 'fr', P);
+    assert.deepStrictEqual(r.phenotype.hpo.map(h => h.id), ['HP:0000252', 'HP:0000717']);
+    const s = row();
+    N.syncDiseases(s, {}, { asd: true }, 'en', P); N.syncDiseases(s, { asd: true }, {}, 'en', P);
+    assert.ok(!('phenotype' in s));
   });
 
   if (url) {
@@ -100,6 +123,26 @@ const row = () => ({ Name: 'Index', Disease1: 'cancer_sein', Age1: '40', Disease
       await page.click('#tablist a[href="#neurodev"]');
       assert.match(await page.textContent('#neurodev'), /Developmental milestones/);
       assert.ok(await page.isChecked('#neurodev input[data-nd="asd"]'));
+      assert.deepStrictEqual(errors, []);
+      await ctx.close();
+    });
+
+    await test('6. every box ticked: the nine codes in the FHIR file and the Phenopacket, without opening the HPO window', async () => {
+      const { ctx, page, errors } = await openTool(browser, url);
+      await page.click('#supp_edit_info');
+      await page.click('#tablist a[href="#neurodev"]');
+      for (const d of N.DIAGNOSES) await page.check(`#neurodev input[data-nd="${d.field}"]`);
+      await page.click('.gt-info-dialog .ui-dialog-buttonset button:first-child');
+      await page.waitForTimeout(600);
+      const r = await page.evaluate(() => {
+        tableTreeSync.toTable();                              // through the drawing and back
+        const rows = hot.getSourceData(), codes = o => [...new Set(JSON.stringify(o).match(/HP:\d{7}/g) || [])].sort().join();
+        const env = { diseaseName: () => null, icd: () => null, diseaseKey: () => null };
+        return { loaded: GeneTreePhenotype.isLoaded(), fhir: codes(gtFhir.toBundle(rows, env)), packet: codes(GeneTreePhenotype.buildPhenopacket(rows[0])) };
+      });
+      const nine = 'HP:0000708,HP:0000717,HP:0001249,HP:0001250,HP:0001263,HP:0001328,HP:0002312,HP:0002463,HP:0007018';
+      assert.deepStrictEqual(r, { loaded: false, fhir: nine, packet: nine });
+      assert.match(await page.innerText('#story'), /Elle présente un trouble du spectre autistique.*, un TDAH.*, un trouble DCD.* et un trouble du comportement/);
       assert.deepStrictEqual(errors, []);
       await ctx.close();
     });

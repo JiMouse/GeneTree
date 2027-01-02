@@ -420,7 +420,7 @@ $(document).ready(function(){
 			let nd = gtNeurodev.read(document.getElementById('neurodev'));
 			if(JSON.stringify(nd) !== JSON.stringify(before.neurodev)) {
 				if(nd) me.neurodev = nd; else delete me.neurodev;
-				gtNeurodev.syncDiseases(me, before.neurodev, nd, window.GT_LANG === 'eng' ? 'en' : 'fr');
+				gtNeurodev.syncDiseases(me, before.neurodev, nd, window.GT_LANG === 'eng' ? 'en' : 'fr', window.GeneTreePhenotype);
 			}
 		}
 

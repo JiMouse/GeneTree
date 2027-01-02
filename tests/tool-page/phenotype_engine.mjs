@@ -279,14 +279,16 @@ for (const [text, want] of SENTENCES) {
 }
 { // the diagnoses of the tab Neurodéveloppement: a code when HPO has the sign, shown under the name of the tab; the name of HPO in the files
   const { createRequire } = await import('node:module'), ND = createRequire(import.meta.url)('../../js/neurodev.js').DIAGNOSES;
-  const ids = { asd: '0000717', adhd: '0007018', global_delay: '0001263', behavioral_disorder: '0000708', intellectual_disability: '0001249', epilepsy: '0001250', speech_delay: '0002463', motor_delay: null, learning_disability: null };
+  const ids = { asd: '0000717', adhd: '0007018', global_delay: '0001263', behavioral_disorder: '0000708', intellectual_disability: '0001249', epilepsy: '0001250', speech_delay: '0002463', motor_delay: '0002312', learning_disability: '0001328' };
   for (const d of ND) {
     const t = Engine.resolveByLabel(d.fr);
     assert.equal(t ? t.id : null, ids[d.field] && 'HP:' + ids[d.field], d.fr);
     if (t) assert.equal(t.labelFr, d.fr);
-    if (['asd', 'adhd', 'global_delay', 'behavioral_disorder'].includes(d.field)) { const e = Engine.resolveByLabel(d.en); assert.deepEqual([e.id, e.labelFr, e.labelEn, e.term], [t.id, d.fr, d.en, Engine.getTerm(t.id, 'en').labelEn], d.en); }
+    // in English too: "Epilepsy" and "Language disorder" had no code
+    const e = Engine.resolveByLabel(d.en);
+    assert.deepEqual(e && [e.id, e.labelFr, e.labelEn, e.term || e.labelEn], t && [t.id, d.fr, d.en, Engine.getTerm(t.id, 'en').labelEn], d.en);
   }
-  const rec = Engine.ensurePhenotype(undefined, [{ name: 'Trouble du spectre autistique', age: '4' }, { name: 'Trouble DCD' }]);
+  const rec = Engine.ensurePhenotype(undefined, [{ name: 'Trouble du spectre autistique', age: '4' }, { name: 'Trouble inconnu' }]);
   assert.deepEqual(rec.hpo.map((h) => [h.id, h.label, h.labelEn, h.pin]), [['HP:0000717', 'Trouble du spectre autistique', 'Autism spectrum disorder', true]]);
   assert.deepEqual(Engine.buildPinnedConditions(rec, [{ name: 'Trouble du spectre autistique', age: '4' }], 'fr', rec).map((c) => c.name), ['Trouble du spectre autistique'], 'not renamed');
   assert.deepEqual(Engine.buildPhenopacket({ name: 'p', phenotype: rec }).phenotypicFeatures.map((f) => f.type), [{ id: 'HP:0000717', label: 'Autism' }]);
