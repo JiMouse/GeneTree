@@ -51,14 +51,20 @@
   var NAMED_BY = new Set(['0000618', '0002817', '0004257', '0005214', '0005280', '0006548', '0008386', '0010628', '0011079', '0011803', '0012469',
     '0030402', '0031731', '0100257', '0100825', '0100874', '0410008']);
 
-  // The diagnoses of the tab Neurodéveloppement (js/neurodev.js, same names) that HPO names otherwise: recorded with the code of
-  // HPO, and shown under the name of the tab. `term`: the name of HPO, for the files (Phenopacket, FHIR).
-  // "Trouble DCD" and "Trouble des apprentissages" have no equivalent: no code.
+  // The diagnoses of the tab Neurodéveloppement (js/neurodev.js, same names): recorded with the code of HPO when the box is
+  // ticked, even without the catalogue, and shown under the name of the tab. `term`: the name of HPO, for the files (Phenopacket, FHIR).
+  // HPO has no term for the coordination disorder: Clumsiness, as the free text reads "TDC" and "dyspraxie" (data/hpo-expressions.txt).
+  // "Learning disability" alone is not here: in a British letter it is HP:0001249.
   var CLINIC_NAMES = [
     { code: '0000717', fr: 'Trouble du spectre autistique', en: 'Autism spectrum disorder', term: 'Autism' },
     { code: '0007018', fr: 'TDAH', en: 'ADHD', term: 'Attention deficit hyperactivity disorder' },
+    { code: '0001249', fr: 'Déficience intellectuelle', en: 'Intellectual disability', term: 'Intellectual disability' },
     { code: '0001263', fr: 'Retard global de développement', en: 'Global developmental delay', term: 'Global developmental delay' },
     { code: '0000708', fr: 'Trouble du comportement', en: 'Behavioral disorder', term: 'Atypical behavior' },
+    { code: '0001250', fr: 'Épilepsie', en: 'Epilepsy', term: 'Seizure' },
+    { code: '0002463', fr: 'Trouble du langage', en: 'Language disorder', term: 'Language impairment' },
+    { code: '0002312', fr: 'Trouble DCD', en: 'Developmental coordination disorder', term: 'Clumsiness' },
+    { code: '0001328', fr: 'Trouble des apprentissages', en: 'Specific learning disability', term: 'Specific learning disability' },
   ];
   // {id, labelFr, labelEn, term} of one of them, by its name in either language (and its code, if one is given), else null
   function clinicName(name, id) {

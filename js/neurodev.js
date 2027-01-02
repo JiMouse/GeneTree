@@ -10,9 +10,10 @@
 //
 //   gtNeurodev.render(el, lang)          the fields of the tab, in el
 //   gtNeurodev.fill(el, nd) / read(el)   the person's neurodev shown / read back (undefined when nothing is filled)
-//   gtNeurodev.syncDiseases(row, before, after, lang)  the diagnoses added or removed as diseases of the row
+//   gtNeurodev.syncDiseases(row, before, after, lang, P)  the diagnoses added or removed as diseases of the row, and as HPO signs
+//                                        of its phenotype when P (GeneTreePhenotype) is given
 //   gtNeurodev.narrative(nd, lang)       "Sur le plan neurodéveloppemental : …" (the index case's clinical history)
-//   gtNeurodev.keyPairs()                {field: [fr key, en key]}: the diseases in both languages
+//   gtNeurodev.keyPairs()                {field: [fr key, en key, former en key]}: the diseases in both languages
 //   gtNeurodev.colourOf(key)             the colour of a diagnosis, else null
 //   gtNeurodev.DIAGNOSES
 // Runs in the page (window.gtNeurodev) and in Node (module.exports), for tests/tool-page/neurodev.js.
@@ -31,9 +32,11 @@
 		{field: 'epilepsy', fr: 'Épilepsie', en: 'Epilepsy', colour: '#059669'},
 		{field: 'speech_delay', fr: 'Trouble du langage', en: 'Language disorder', colour: '#0891b2'},
 		{field: 'motor_delay', fr: 'Trouble DCD', en: 'Developmental coordination disorder', colour: '#0e7490'},
-		{field: 'learning_disability', fr: 'Trouble des apprentissages', en: 'Learning disability', colour: '#4f46e5'},
+		{field: 'learning_disability', fr: 'Trouble des apprentissages', en: 'Specific learning disability', enBefore: 'Learning disability', colour: '#4f46e5'},
 		{field: 'behavioral_disorder', fr: 'Trouble du comportement', en: 'Behavioral disorder', colour: '#7e22ce'}
 	];
+	// enBefore: the English name until 0.11.1, in the families already saved ("learning disability" is also the British name of the
+	// intellectual disability)
 	// written as the free text writes the diseases it does not know: as they are said ("maladie d'Alzheimer")
 	var keyOf = function (d, lang) { return lang === 'en' ? d.en : d.fr; };
 
@@ -168,7 +171,7 @@
 
 	// ---------- the diagnoses as diseases of the person ----------
 
-	function keysOf(d) { return [keyOf(d, 'fr'), keyOf(d, 'en')]; }
+	function keysOf(d) { return [keyOf(d, 'fr'), keyOf(d, 'en')].concat(d.enBefore || []); }
 	function hasDisease(row, key) {
 		for (var i = 1; i <= 3; i++) if (row['Disease' + i] === key) return true;
 		return Object.prototype.hasOwnProperty.call(row, key + '_diagnosis_age');
@@ -177,20 +180,39 @@
 		for (var i = 1; i <= 3; i++) if (keys.indexOf(row['Disease' + i]) >= 0) { row['Disease' + i] = ''; row['Age' + i] = ''; }
 		keys.forEach(function (k) { delete row[k + '_diagnosis_age']; });
 	}
+	// The HPO sign of a diagnosis ticked, in the person's record (phenotype), present and pinned, as gtNodes.pinTerm (js/nodes.js)
+	// records a disease added from the record: the files have its code. One unticked: taken out, unless it was recorded under
+	// another name. Without the catalogue too: the codes are those of GeneTreePhenotype.clinicName
+	function syncSign(row, d, on, P) {
+		var keys = [d.fr, d.en], t = P && P.clinicName(d.fr);
+		if (!t || (!on && !row.phenotype)) return;
+		var ph = P.ensurePhenotype(row.phenotype), age = '';
+		if (on) {
+			for (var i = 1; i <= 3; i++) if (keys.indexOf(row['Disease' + i]) >= 0) age = row['Age' + i];
+			keys.forEach(function (k) { if (row[k + '_diagnosis_age']) age = row[k + '_diagnosis_age']; });
+			var x = ph.hpo.filter(function (h) { return h.id === t.id; })[0];
+			if (!x) { x = {id: t.id}; ph.hpo.push(x); }
+			x.label = t.labelFr; x.labelEn = t.labelEn; x.term = t.term; x.status = 'present'; x.pin = true;
+			if (age !== undefined && age !== null && age !== '') x.age = age; else delete x.age;
+		} else ph.hpo = ph.hpo.filter(function (h) { return h.id !== t.id || (keys.indexOf(h.label) < 0 && keys.indexOf(h.labelEn) < 0); });
+		if (ph.hpo.length || ph.diseases.length) row.phenotype = ph; else delete row.phenotype;
+	}
 	// before / after: the person's neurodev before and after the change. A diagnosis ticked becomes a disease (without
 	// an age) in the first free column, else kept as the drawing keeps more diseases; one unticked is removed.
-	function syncDiseases(row, before, after, lang) {
+	function syncDiseases(row, before, after, lang, P) {
 		before = before || {}; after = after || {};
 		DIAGNOSES.forEach(function (d) {
 			var keys = keysOf(d), key = keyOf(d, L(lang));
 			if (after[d.field] && !before[d.field]) {
-				if (keys.some(function (k) { return hasDisease(row, k); })) return;
-				for (var i = 1; i <= 3; i++) {
-					if (!String(row['Disease' + i] || '').trim()) { row['Disease' + i] = key; row['Age' + i] = ''; return; }
-				}
-				row[key + '_diagnosis_age'] = '';
+				if (!keys.some(function (k) { return hasDisease(row, k); })) {
+					for (var i = 1; i <= 3 && String(row['Disease' + i] || '').trim(); i++) ;
+					if (i <= 3) { row['Disease' + i] = key; row['Age' + i] = ''; }
+					else row[key + '_diagnosis_age'] = '';
+				} else if (d.enBefore && hasDisease(row, d.enBefore)) return;      // its former name: no sign under another one
+				syncSign(row, d, true, P);
 			} else if (!after[d.field] && before[d.field]) {
 				removeDisease(row, keys);
+				syncSign(row, d, false, P);
 			}
 		});
 		return row;
@@ -198,7 +220,7 @@
 
 	function keyPairs() {
 		var out = {};
-		DIAGNOSES.forEach(function (d) { out[d.field] = [keyOf(d, 'fr'), keyOf(d, 'en')]; });
+		DIAGNOSES.forEach(function (d) { out[d.field] = keysOf(d); });
 		return out;
 	}
 	function colourOf(key) {
