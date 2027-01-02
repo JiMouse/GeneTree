@@ -7,7 +7,7 @@
 //                term_weeks, term_days, delivery, weight_g, length_cm, hc_cm, apgar1, apgar5, apgar10,
 //                resuscitation, nicu, nicu_days, hypotonia, feeding, seizures, notes}
 //
-//   gtBirth.render(el, lang, sex) the fields, in el
+//   gtBirth.render(el, lang, sex) the fields, in el; sex: 'M', 'F'… or a function that gives it, when it can change beside them (el.__show())
 //   gtBirth.fill(el, b) / read(el)   the person's data shown / read back (undefined when nothing is filled)
 //   gtBirth.wrong(b)              the fields whose value cannot be ("3.2" typed as grams): marked, never told
 //   gtBirth.narrative(b, lang, sex)   "Grossesse : … Naissance à 38 SA…" (the index case's clinical history)
@@ -122,13 +122,13 @@
 			checks('neonatal', NEONATAL, t) + number('nicu_days', t) +
 			'<label class="nd-field nd-notes"><span>' + esc(t.notes) + '</span><textarea class="form-control input-sm" rows="2" data-birth="notes"></textarea></label></details>';
 		var show = function () {
-			var b = values(el), bad = wrong(b), s = scores(b, sex), hint = el.querySelector('.nd-curves');
+			var b = values(el), bad = wrong(b), now = typeof sex === 'function' ? sex() : sex, s = scores(b, now), hint = el.querySelector('.nd-curves');
 			Array.prototype.forEach.call(el.querySelectorAll('[data-sd]'), function (e) {
 				var k = e.getAttribute('data-sd'), v = s && bad.indexOf(k) < 0 && bad.indexOf('term_days') < 0 ? s.sd[k] : null;
 				e.textContent = v === null ? '' : sdText(v, L(lang) === 'fr');
 				e.classList.toggle('nd-out', v !== null && Math.abs(v) >= 2);
 			});
-			hint.textContent = (b.term_weeks && /^[MF]$/.test(sex) ? t.ref + (s ? s.name[L(lang)] : '') + '.' : t.need) + ' ';
+			hint.textContent = (b.term_weeks && /^[MF]$/.test(now) ? t.ref + (s ? s.name[L(lang)] : '') + '.' : t.need) + ' ';
 			if (typeof gtReferences !== 'undefined') {
 				var choose = document.createElement('button');
 				choose.type = 'button'; choose.className = 'btn btn-link btn-xs'; choose.textContent = t.choose;

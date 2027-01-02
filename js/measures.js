@@ -5,6 +5,8 @@
 //
 //   gtMeasures.today()                       "yyyy-mm-dd"
 //   gtMeasures.sd(p)                         {sd: {hgt, wgt, hc, bmi}, bmi, approx, reason, years, months, corrected, correctedMonths}
+//   gtMeasures.note(r, weeks)                 under the fields, from the result r of sd(): the BMI and its SD, why there is no SD or why it is
+//                                            approximate, the corrected age (born at `weeks`). Page only (`lang`)
 //   gtMeasures.visits(p)                     every visit, the last one included: [{on, hgt, wgt, hc}]
 //   gtMeasures.put(p, visits)                p updated from a list of visits: the latest one in its own fields
 //   gtMeasures.renew(p, was, day)            values typed over those of an earlier day: a new visit, of today (or `day`), `was` kept
@@ -41,7 +43,8 @@
 	// A child born before 37 weeks is compared at the corrected age (to 40 weeks) before 2 years: `corrected`, else null.
 	// Standard deviations at the age of the day of the measurements (today without a day). From the full date of birth; else from
 	// the year or the age, to about six months: approx. The weight has none after 10 years nor the BMI of an adult; the height and
-	// the head of an adult are compared with 19 and 18 years.  reason, why there is none: 'sex' | 'age' | 'early' (before the term) | null
+	// the head of an adult are compared with 19 and 18 years.  reason, why there is none: 'sex' | 'age' | 'before' (the birth) |
+	// 'early' (before the term) | null
 	function sd(p) {
 		var out = {sd: {hgt: null, wgt: null, hc: null, bmi: null}, bmi: null, approx: false, reason: null, years: null, months: null, corrected: null, correctedMonths: null, own: {}}, B = core();
 		var hgt = num(p.hgt), wgt = num(p.wgt), hc = num(p.hc);
@@ -53,6 +56,7 @@
 		if (full) {
 			age = B.calcAge(full[3] + '-' + full[2] + '-' + full[1], day);
 			years = age && age.decimal;
+			if (!age && day < full[3] + '-' + full[2] + '-' + full[1]) { out.reason = 'before'; return out; }
 			if (age) out.months = age.years * 12 + age.months;
 		} else {
 			out.approx = true;
@@ -79,6 +83,13 @@
 		out.sd.hc = score('hc', hc, 'hc');
 		if (years < 19) { out.sd.wgt = score('weight', wgt, 'wgt'); out.sd.bmi = score('bmi', out.bmi, 'bmi'); }
 		return out;
+	}
+
+	function note(r, weeks) {
+		var dec = function (t) { return window.GT_LANG === 'eng' ? t : t.replace('.', ','); };
+		return [r.bmi ? lang.ed_bmi + ' ' + dec(r.bmi.toFixed(1)) + (r.sd.bmi === null ? '' : ' (' + (r.approx ? '≈ ' : '') + dec(core().formatSD(r.sd.bmi, lang.ed_ds)) + ')') : '',
+			r.reason ? lang['ed_ds_' + r.reason] : r.corrected !== null ? lang.ed_ds_corrected.replace('{n}', weeks) : '',
+			r.approx && !r.reason ? lang.ed_ds_approx : ''].filter(Boolean).join(' · ');
 	}
 
 	// ---------- the day of the measurements ----------
@@ -201,6 +212,6 @@
 		return out.concat(named(mine, fr));
 	}
 
-	return {today: today, sd: sd, preterm: preterm, changes: changes, dayAfter: dayAfter, visits: visits, put: put, renew: renew, target: target,
+	return {today: today, sd: sd, note: note, preterm: preterm, changes: changes, dayAfter: dayAfter, visits: visits, put: put, renew: renew, target: target,
 	        dayWords: dayWords, assigned: assigned, sentences: sentences};
 });

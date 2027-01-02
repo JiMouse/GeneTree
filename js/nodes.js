@@ -759,8 +759,7 @@
 			});
 			var any = $('#id_measures input').filter(function () { return this.value !== ''; }).length > 0;
 			$('#id_measured_row').toggle(any);
-			$('#id_ds_note').text(any ? [r.bmi ? lang.ed_bmi + ' ' + decimal(r.bmi.toFixed(1)) + (r.sd.bmi === null ? '' : ' (' + (r.approx ? '≈ ' : '') + sdText(r.sd.bmi) + ')') : '',
-				r.reason ? lang['ed_ds_' + r.reason] : r.corrected !== null ? lang.ed_ds_corrected.replace('{n}', gtMeasures.preterm(p).weeks) : '', r.approx && !r.reason ? lang.ed_ds_approx : ''].filter(Boolean).join(' · ') : '');
+			$('#id_ds_note').text(any ? gtMeasures.note(r, gtMeasures.preterm(p).weeks) : '');
 		}
 		function decimal(t) { return window.GT_LANG === 'eng' ? t : t.replace('.', ','); }
 		function sdText(v) { return decimal(GTBio.formatSD(v, lang.ed_ds)); }

@@ -743,6 +743,9 @@ body.gt-view-draw .gt-pop [data-gt-section="story"] { display: block !important;
 #neurodev .nd-wrong:empty, #neurodev .nd-sd:empty { display: none; }
 #neurodev .nd-sd { font-size: 12px; font-style: normal; font-weight: 600; color: var(--text-label); }
 #neurodev .nd-sd.nd-out { color: var(--text-red-strong); }
+#neurodev .nd-ds-note { margin-top: 4px; }
+#neurodev .nd-ds-note:empty { display: none; }
+#neurodev .nd-ds-none { font-weight: 600; color: var(--text-orange); }
 
 /* the reference curves of the user (js/references.js) */
 .gt-references { text-align: left; font-size: 13px; color: var(--text-body); }

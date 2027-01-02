@@ -132,7 +132,7 @@ const ND = 9;
     const { ctx, page } = await openTool(browser, url);
     await child(page, { hgt: '100', hc: '50', measured_on: OLD }); await open(page, 'Index'); await neuro(page);
     await page.fill('[data-measure=hgt]', '107');
-    assert.match(await page.textContent('#measuresData .nd-hint'), /Celle du 11\/11\/2025 est gardée/);
+    assert.match(await page.textContent('#measuresData .nd-hint:not(.nd-ds-note)'), /Celle du 11\/11\/2025 est gardée/);
     await saveForm(page);
     let r = await row(page, 0);
     assert.deepStrictEqual([r.hgt, r.hc, r.measured_on, r.earlier_measures], ['107', undefined, DAY, [{ on: OLD, hgt: '100', hc: '50' }]]);

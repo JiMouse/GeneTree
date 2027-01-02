@@ -921,6 +921,7 @@ var lang = {
     ed_ds_early:"Pas de DS : mesure faite avant le terme",
     ed_ds_corrected:"DS à l'âge corrigé (naissance à {n} SA)",
     ed_ds_age:"DS : date de naissance à saisir",
+    ed_ds_before:"Pas de DS : mesure datée d'avant la naissance",
     ed_other:"Autres informations",
     ed_diseases:"Pathologies (âge au diagnostic)",
     ed_dx_new:"Ajouter une pathologie…",

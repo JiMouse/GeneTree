@@ -916,6 +916,7 @@ var lang = {
     ed_ds_early:"No SD: measured before the term",
     ed_ds_corrected:"SD at the corrected age (born at {n} weeks)",
     ed_ds_age:"SD: the date of birth is needed",
+    ed_ds_before:"No SD: the measurement is dated before the birth",
     ed_other:"Other details",
     ed_diseases:"Diseases (age at diagnosis)",
     ed_dx_new:"Add a disease…",
