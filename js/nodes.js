@@ -405,7 +405,7 @@
 		// (the Id. beside the name: a line less above the diseases)
 		h += "<div class='nm-grid2 nm-name-id'><label class='nm-field'><span>" + esc(lang.ed_tree_name) + "</span>" +
 		     "<input class='nm-input' type='text' id='id_display_name' name='display_name' value='" + esc(p.display_name) + "'></label>" +
-		     "<label class='nm-field nm-muted'><span>" + esc(lang.id) + "</span>" +
+		     "<label class='nm-field nm-muted'><span>" + esc(lang.ed_id) + "</span>" +
 		     "<input class='nm-input' type='text' id='id_name' name='name' value='" + esc(p.name) + "'></label></div>";
 		// "Nom" and "Prénom": saved by personForm.save once one of them is changed; id_civil_name: both together
 		var civilParts = civilNameParts(p);
@@ -759,8 +759,7 @@
 			});
 			var any = $('#id_measures input').filter(function () { return this.value !== ''; }).length > 0;
 			$('#id_measured_row').toggle(any);
-			$('#id_ds_note').text(any ? [r.bmi ? lang.ed_bmi + ' ' + decimal(r.bmi.toFixed(1)) + (r.sd.bmi === null ? '' : ' (' + (r.approx ? '≈ ' : '') + sdText(r.sd.bmi) + ')') : '',
-				r.reason ? lang['ed_ds_' + r.reason] : r.corrected !== null ? lang.ed_ds_corrected.replace('{n}', gtMeasures.preterm(p).weeks) : '', r.approx && !r.reason ? lang.ed_ds_approx : ''].filter(Boolean).join(' · ') : '');
+			$('#id_ds_note').text(any ? gtMeasures.note(r, gtMeasures.preterm(p).weeks) : '');
 		}
 		function decimal(t) { return window.GT_LANG === 'eng' ? t : t.replace('.', ','); }
 		function sdText(v) { return decimal(GTBio.formatSD(v, lang.ed_ds)); }

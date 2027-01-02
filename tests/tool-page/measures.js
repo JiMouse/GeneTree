@@ -55,6 +55,12 @@ const child = { sex: 'F', dbirth: '11/11/2020', yob: '2020', age: '6', hgt: '105
     assert.deepStrictEqual(M.sentences({ sex: 'F' }, 'fr'), []);
   });
 
+  await test('4a. a day before the birth: said, and not taken for a missing date of birth', () => {
+    const r = M.sd({ sex: 'F', dbirth: '11/05/2021', hgt: '105', measured_on: '2020-01-01' });
+    assert.deepStrictEqual([r.reason, r.sd.hgt], ['before', null]);
+    assert.strictEqual(M.sd({ sex: 'F', dbirth: '11/05/2021', hgt: '50', measured_on: '2021-05-11' }).reason, null);
+  });
+
   await test('4b. the visits: the latest in its own fields, in the order of the days; the same one once; the BMI follows', () => {
     const p = { sex: 'F', dbirth: '11/05/2021' };
     M.put(p, [{ on: '2026-01-01', hgt: '106', wgt: '17' }, { on: '2024-01-01', hgt: '94' }, { on: '', hc: '' }, { on: '2024-01-01', hgt: '94' }, { on: '2025-01-01', hc: '49' }]);
@@ -240,6 +246,71 @@ const child = { sex: 'F', dbirth: '11/11/2020', yob: '2020', age: '6', hgt: '105
       assert.match(await other.textContent('#bio_text'), /la taille est de 105 cm \(/);
       assert.match(other.url(), /biometrie\.html$/);
       for (const w of [page, other]) assert.deepStrictEqual(await w.evaluate(() => [typeof window.gtGrowthGiven, Object.keys(sessionStorage).filter(k => /biometry/.test(k)).length]), ['undefined', 0]);
+      await ctx.close();
+    });
+    // the tab "Neurodéveloppement" beside the record: [SD of the height, of the weight, of the head], the line under the fields, in red or not
+    const tab = async page => { await edit(page); await page.click('[data-info-tab=neurodev]'); await page.waitForSelector('#measuresData [data-measure=hgt]', { state: 'visible' }); };
+    const put = async (page, v) => { for (const k of Object.keys(v)) await page.fill('#measuresData [data-measure=' + k + ']', v[k]); };
+    const seen = page => page.evaluate(() => [...document.querySelectorAll('#measuresData .nd-sd')].slice(0, 3).map(e => e.textContent).concat(document.querySelector('#measuresData .nd-ds-note').textContent, document.querySelector('#measuresData .nd-ds-note').classList.contains('nd-ds-none')));
+    const until = (page, text) => page.waitForFunction(t => document.querySelector('#measuresData .nd-ds-note').textContent.includes(t), text, { timeout: 5000 });
+    const EMPTY = { hgt: undefined, hc: undefined, measured_on: undefined };
+    await test('13. the tab Neurodéveloppement: the sex and the date of birth entered in the record while it is open; the reason without them', async () => {
+      const { ctx, page, errors } = await start('fr', Object.assign({}, EMPTY, { Sex: 'U', dbirth: undefined, Yob: undefined, Age: undefined }));
+      await tab(page);
+      assert.deepStrictEqual(await seen(page), ['', '', '', '', false], 'nothing measured, nothing said');
+      await put(page, { hgt: '105', wgt: '16', hc: '45' });
+      assert.deepStrictEqual(await seen(page), ['', '', '', 'IMC 14,5 · DS : sexe à préciser', true]);
+      await page.locator('#id_sex label', { hasText: 'Femme' }).click(); await until(page, 'date de naissance');
+      assert.deepStrictEqual(await seen(page), ['', '', '', 'IMC 14,5 · DS : date de naissance à saisir', true]);
+      await page.fill('#id_yob', '2021'); await page.press('#id_yob', 'Tab'); await until(page, 'approchées');
+      assert.match((await seen(page))[0], /^≈ -\d/);
+      await page.fill('#id_dbirth', '11/05/2021'); await page.press('#id_dbirth', 'Tab');
+      await page.waitForFunction(() => /^[-+]/.test(document.querySelector('#measuresData .nd-sd').textContent), null, { timeout: 5000 });
+      const s = k => score({ hgt: 'height', wgt: 'weight', hc: 'hc' }[k], 'F', '2021-05-11', DAY, { hgt: 105, wgt: 16, hc: 45 }[k]);
+      const now = await seen(page);
+      assert.deepStrictEqual([now.slice(0, 3), now[4]], [[s('hgt'), s('wgt'), s('hc')], false]);
+      assert.match(now[3], /^IMC 14,5 \([-+]\d,\d DS\)$/);
+      // the button again: the same tab, what is typed kept
+      await page.click('[data-info-tab=neurodev]');
+      assert.strictEqual(await page.inputValue('#measuresData [data-measure=hgt]'), '105');
+      // a day before the birth
+      await page.fill('#measuresData [data-measure=on]', '2020-01-01'); await until(page, 'avant la naissance');
+      await page.fill('#measuresData [data-measure=on]', DAY);
+      await page.click('.gt-info-dialog .ui-dialog-buttonset button:first-child'); await page.waitForTimeout(500);
+      const r = await row(page);
+      assert.deepStrictEqual([r.Sex, r.dbirth, r.hgt, r.wgt, r.hc, r.bmi, r.measured_on], ['F', '11/05/2021', '105', '16', '45', '14.51', DAY]);
+      assert.deepStrictEqual(errors, []);
+      await ctx.close();
+    });
+    await test('14. the detailed form opened from the table: its own sex and date of birth; the SD at birth follow the sex too; in English', async () => {
+      const { ctx, page, errors } = await start('eng', Object.assign({}, EMPTY, { Sex: 'U', dbirth: undefined, Yob: undefined, Age: undefined, birth: { term_weeks: 40, weight_g: 2500 } }));
+      await page.click('#supp_edit_info'); await page.click('#tablist a[href="#neurodev"]');
+      const birth = () => page.evaluate(() => document.querySelector('#birthData [data-sd=weight_g]').textContent);
+      await put(page, { hgt: '105' });
+      assert.deepStrictEqual([await seen(page), await birth()], [['', '', '', 'SD: the sex is needed', true], '']);
+      await page.evaluate(() => { const i = document.querySelector('#supp_info input[name=sex][value=F]'); i.checked = true; i.dispatchEvent(new Event('change', { bubbles: true })); });
+      assert.strictEqual((await seen(page))[3], 'SD: the date of birth is needed');
+      assert.match(await birth(), /^-\d(\.\d)? SD$/);
+      await page.click('#dbirth'); await page.keyboard.type('11052021');
+      assert.deepStrictEqual(await seen(page), [score('height', 'F', '2021-05-11', DAY, 105).replace(',', '.').replace('DS', 'SD'), '', '', '', false]);
+      assert.deepStrictEqual(errors, []);
+      await ctx.close();
+    });
+    await test('15. a child whose date of birth is entered beside the tab: a new visit keeps only what was measured again', async () => {
+      const { ctx, page } = await start('fr', { dbirth: undefined, Yob: undefined, Age: undefined });
+      await tab(page);
+      await page.fill('#id_dbirth', '11/05/2021'); await page.press('#id_dbirth', 'Tab');
+      await page.waitForFunction(() => /^[-+]/.test(document.querySelector('#measuresData .nd-sd').textContent), null, { timeout: 5000 });
+      await put(page, { hgt: '111', hc: '' });
+      await page.click('.gt-info-dialog .ui-dialog-buttonset button:first-child'); await page.waitForTimeout(500);
+      const r = await row(page);
+      assert.deepStrictEqual([r.hgt, r.hc, r.measured_on, r.earlier_measures], ['111', undefined, DAY, [{ on: OLD, hgt: '105', hc: '50' }]]);
+      await ctx.close();
+    });
+    await test('16. the record: the Id. has its own name, not the one of the field beside it', async () => {
+      const { ctx, page } = await start('fr');
+      await edit(page);
+      assert.deepStrictEqual(await page.evaluate(() => [...document.querySelectorAll('.nm-name-id label > span')].map(e => e.textContent)), ["Nom affiché sur l'arbre", 'Id.']);
       await ctx.close();
     });
     await browser.close();

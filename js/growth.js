@@ -2,8 +2,9 @@
 // weight, head circumference, with their SD) and the growth curve. Saved together, one Undo step.
 //
 //   gtGrowth.open(name, opts)     the window, for the person `name` of the drawing
-//   gtGrowth.fields(el, row)      the last visit in the tab "Neurodéveloppement" (js/indexWidgets.js), for a row of the table: the
-//                                 same data as in the record. -> {set(k, v), typed(): changed here, save(me, before)}
+//   gtGrowth.fields(el, row, who) the last visit in the tab "Neurodéveloppement" (js/indexWidgets.js), for a row of the table: the
+//                                 same data as in the record. who(): {sex, dbirth, yob, age, status} as they are now, for the SD (they can
+//                                 change beside the tab). -> {set(k, v), show(), typed(): changed here, save(me, before)}
 //
 // The visits: js/measures.js; the curve: js/growth-chart.js; the birth: js/birth.js (read only here).
 (function (gtGrowth, $) {
@@ -47,7 +48,7 @@
 	function num(v) { v = parseFloat(String(v === undefined || v === null ? '' : v).replace(',', '.')); return v > 0 ? v : null; }
 	function iso(dbirth) { var m = /^(\d\d)\/(\d\d)\/(\d{4})$/.exec(String(dbirth || '').trim()); return m ? m[3] + '-' + m[2] + '-' + m[1] : ''; }
 
-	gtGrowth.fields = function (el, row) {
+	gtGrowth.fields = function (el, row, who) {
 		var was = {hgt: row.hgt, wgt: row.wgt, hc: row.hc, measured_on: row.measured_on}, touched = false, dayChosen = false;
 		var $el = $(el).empty().append($('<div class="nd-section">').text(T('part'))), $grid = $('<div class="nd-grid">').appendTo($el), $f = {};
 		KEYS.concat('on').forEach(function (k) {
@@ -55,16 +56,19 @@
 				.attr('data-measure', k).val((k === 'on' ? was.measured_on : was[k]) || '');
 			$('<label class="nd-field">').append($('<span>').text(k === 'on' ? lang.ed_measured_on : T(k)), $f[k], '<em class="nd-sd"></em><em class="nd-wrong" role="alert"></em>').appendTo($grid);
 		});
-		var $note = $('<p class="nd-hint" role="status">').appendTo($el);
+		var $sd = $('<p class="nd-hint nd-ds-note" role="status">').appendTo($el), $note = $('<p class="nd-hint" role="status">').appendTo($el);
 		function typed() { return {hgt: $f.hgt.val(), wgt: $f.wgt.val(), hc: $f.hc.val()}; }
 		function anew(t) { var c = gtMeasures.changes(was, t); return !!was.measured_on && $f.on.val() !== '' && $f.on.val() !== was.measured_on && c.changed.length + c.added.length > 0; }
 		function show() {
 			var t = typed(), born = document.getElementById('birthData');
-			var r = gtMeasures.sd(Object.assign({sex: row.Sex, dbirth: row.dbirth, yob: row.Yob, age: row.Age, status: row.Deceased, birth: (born && window.gtBirth && gtBirth.read(born)) || row.birth, measured_on: $f.on.val()}, t));
+			var p = Object.assign(who(), {birth: born && window.gtBirth ? gtBirth.read(born) : row.birth, measured_on: $f.on.val()}), wrong = {};
+			KEYS.forEach(function (k) { var n = num(t[k]); wrong[k] = n !== null && (n < LIMITS[k][0] || n > LIMITS[k][1]); p[k] = wrong[k] ? '' : t[k]; });
+			var r = gtMeasures.sd(p);
+			$sd.text(gtMeasures.note(r, gtMeasures.preterm(p).weeks)).toggleClass('nd-ds-none', !!r.reason);
 			KEYS.forEach(function (k) {
-				var v = r.sd[k], n = num(t[k]), bad = n !== null && (n < LIMITS[k][0] || n > LIMITS[k][1]), none = v === null || v === undefined || isNaN(v) || bad;
+				var v = r.sd[k], none = v === null || v === undefined || isNaN(v);
 				$f[k].siblings('.nd-sd').text(none ? '' : (r.approx ? '≈ ' : '') + dec(GTBio.formatSD(v, lang.ed_ds))).toggleClass('nd-out', !none && Math.abs(v) >= 2);
-				$f[k].siblings('.nd-wrong').text(bad ? T('wrong').replace('{a}', dec(LIMITS[k][0])).replace('{b}', LIMITS[k][1]) : '');
+				$f[k].siblings('.nd-wrong').text(wrong[k] ? T('wrong').replace('{a}', dec(LIMITS[k][0])).replace('{b}', LIMITS[k][1]) : '');
 			});
 			$f.on.siblings('.nd-wrong').text($f.on.val() > gtMeasures.today() ? T('future') : '');
 			$note.text([anew(t) ? T('kept', gtMeasures.dayWords(was.measured_on, !en())) : '', row.earlier_measures ? T('earlier') : ''].filter(Boolean).join(' '));
@@ -79,15 +83,15 @@
 		show();
 		return {
 			set: function (k, v) { if ($f[k].val() !== v) { $f[k].val(v); moved(); } },
+			show: show,
 			typed: function () { return touched; },
 			save: function (me, before) {
 				var t = typed(), day = $f.on.val();
-				KEYS.forEach(function (k) { if (t[k] === '') delete me[k]; else me[k] = t[k]; });
-				if (anew(t)) gtMeasures.renew(me, before, day);
-				else {
-					if (day) me.measured_on = day; else delete me.measured_on;
-					gtMeasures.put(me, gtMeasures.visits(me));
-				}
+				// as a child or as an adult, from the age of now (js/measures.js, put)
+				var p = Object.assign(who(), {bmi: me.bmi, earlier_measures: me.earlier_measures, measured_on: day}, t);
+				if (anew(t)) gtMeasures.renew(p, before, day);
+				else gtMeasures.put(p, gtMeasures.visits(p));
+				KEYS.concat('bmi', 'measured_on', 'earlier_measures').forEach(function (k) { if (p[k] === undefined || p[k] === '') delete me[k]; else me[k] = p[k]; });
 			}
 		};
 	};

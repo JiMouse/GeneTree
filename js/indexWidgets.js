@@ -165,7 +165,7 @@ $(document).ready(function(){
 		return part ? name + ' · ' + lang[part === 'neurodev' ? 'neurodevTab' : 'ed_tab_canrisk'] : name;
 	}
 	$(document).on('gtTabsChanged', function() { if(before && !part) showTabsFor(sex); });
-	sexRadios().on('change', function() { showTabsFor(this.value); });
+	sexRadios().on('change', function() { showTabsFor(this.value); showSD(); });
 
 	// the live-born children of the person: neither a pregnancy (ongoing or lost, whatever its sex) nor someone adopted
 	// into the family. CanRisk counts the births, not the children raised
@@ -191,6 +191,24 @@ $(document).ready(function(){
 	}
 	// the same height and weight in the tab NeuroDev, when the form is open on every tab
 	let measures = null;
+	// who the person is now, for the standard deviations of the tab NeuroDev: the record beside the form, or the table, can
+	// change the sex or the date of birth while it is open. From the table, the form has these fields itself
+	function personNow() {
+		let r = hot.getSourceData().find(function(q) { return before && String(q.IndivID) === String(before.IndivID); }) || before || {},
+			p = {sex: r.Sex, dbirth: r.dbirth, yob: r.Yob, age: r.Age, status: r.Deceased};
+		if(!fromEditor) {
+			let typed = $('#dbirth').val(), born = readBirthDate(typed);
+			if(born) p.dbirth = born.date; else if(!/\d/.test(typed)) delete p.dbirth;
+			p.sex = sexRadios().filter(':checked').val() || p.sex;
+		}
+		return p;
+	}
+	function showSD() {
+		if(!before || !measures || !dialog.dialog('isOpen')) return;
+		$('#birthData').get(0).__show();
+		measures.show();
+	}
+	if(window.hot && $info.length) hot.addHook('afterChange', showSD);
 	$('#hgt, #wgt').on('input', function() { if(measures) measures.set(this.id, this.value); });
 	$('#neurodev').on('gtmeasure', function(e, key, value) { if(key !== 'hc') $('#' + key).val(value).trigger('change'); });
 	$('#hgt, #wgt').on('input change', function() {
@@ -203,6 +221,7 @@ $(document).ready(function(){
 		let born = readBirthDate($(this).val());
 		$('#dbirth_msg').hide();
 		if(born && obj) showChildren(born.year);	// age at first birth
+		showSD();
 	});
 
 	// "Nom" and "Prénom": saved only once one of them is changed (civilEdited), an older name is left as it was
@@ -230,7 +249,7 @@ $(document).ready(function(){
 		if(row < 0) row = i;	// added on the drawing: the Id. made there became a number in the table, the rows keep their order
 		// already open for this person: the other part, what is typed and not saved yet is kept
 		let me = rows[row];
-		if(me && before && fromEditor && dialog.dialog('isOpen') && String(before.IndivID) === String(me.IndivID) && before.Sex === me.Sex) {
+		if(me && before && fromEditor && dialog.dialog('isOpen') && String(before.IndivID) === String(me.IndivID) && (before.Sex === me.Sex || part === 'neurodev' && wanted === part)) {
 			if(part !== wanted) {
 				part = wanted;
 				showTabsFor(me.Sex);
@@ -321,10 +340,10 @@ $(document).ready(function(){
 			gtNeurodev.fill(document.getElementById('neurodev'), me.neurodev);
 			//the pregnancy and the birth, above (js/birth.js)
 			let born = $('<div id="birthData"></div>').prependTo('#neurodev').get(0);
-			gtBirth.render(born, window.GT_LANG === 'eng' ? 'en' : 'fr', me.sex || me.Sex);
+			gtBirth.render(born, window.GT_LANG === 'eng' ? 'en' : 'fr', function() { return personNow().sex; });
 			gtBirth.fill(born, me.birth);
 			//the measurements, below the birth: those of the record (js/growth.js)
-			measures = window.gtGrowth ? gtGrowth.fields($('<div id="measuresData"></div>').insertAfter(born).get(0), me) : null;
+			measures = window.gtGrowth ? gtGrowth.fields($('<div id="measuresData"></div>').insertAfter(born).get(0), me, personNow) : null;
 		}
 
 		//operations, MMR and polyps (js/oncology.js)
