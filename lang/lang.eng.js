@@ -56,6 +56,7 @@ var lang = {
     chk_age_dbirth:"{name}: {age} years old, but {now} today according to the date of birth. Is the age to be updated?",
     chk_death_future:"{name}: died at {age} and born in {by}, which puts the death in {dy}, in the future.",
     chk_dx_age:"{name}: {disease} at {dx}, above his/her age ({age}).",
+    chk_dx_year:"{name}: {disease} at {dx}, but diagnosed in {y} and born in {by}. Is the age at diagnosis to be updated?",
     viewDrawingTitle:"Drawing",
     viewGenNumbers:"Generation numbers (I, II, III)",
     viewBirthOrder:"Sort siblings by birth order",

@@ -2148,6 +2148,31 @@ function yearsTyped(value) {
     return parts.every(function (x) { return /^(?:1[89]|20)\d\d$/.test(x); }) ? parts.join(', ') : undefined;
 }
 
+// The year of birth has changed ("56 ans", then born on 15/12/1965): the ages at diagnosis follow the years that were given ("cancer du
+// sein en 2016": 51, no longer 45). An age that still agrees with its year is left: 45 in 2016 is right for 1970 as for 1971.
+// p: a row of the table (Disease1, Age1...) or a person of the drawing -> what changes: {Age1: '51'}, {} for nothing
+function diagnosisAgesAgain(p) {
+    var out = {}, yob = p.Yob !== undefined ? p.Yob : p.yob;
+    if (!/^\s*[12]\d{3}\s*$/.test(String(yob)) || isBadBirthCell(yob)) return out;
+    Object.keys(p).forEach(function (k) {
+        var m = /^(.+)_diagnosis_year$/.exec(k);
+        if (!m || !p[k]) return;
+        // the same disease twice: in one cell ("45, 51"), or in two columns
+        var cells = [1, 2, 3].filter(function (i) { return p['Disease' + i] === m[1]; }).map(function (i) { return 'Age' + i; }).concat(m[1] + '_diagnosis_age')
+            .filter(function (c) { return p[c] !== undefined && p[c] !== null; }).map(function (c) { return {key: c, ages: String(p[c]).split(',').map(function (a) { return a.trim(); })}; });
+        var years = String(p[k]).split(',').map(Number), n = 0;
+        if (cells.reduce(function (s, c) { return s + c.ages.length; }, 0) !== years.length) return;
+        cells.forEach(function (c) {
+            var ages = c.ages.map(function (a) {
+                var y = years[n++], age = y - Number(yob), apart = age - Number(a);
+                return /^\d{1,3}$/.test(a) && apart !== 0 && apart !== 1 && age >= 0 && age <= 110 ? String(age) : a;
+            }).join(', ');
+            if (ages !== c.ages.join(', ')) out[c.key] = ages;
+        });
+    });
+    return out;
+}
+
 // The mode of the diseases (the boxes Onco / HPO above the table): without a disease, "pas de pathologie cancéreuse"
 // in the mode Onco (also on the pages without the boxes), "pas de pathologie notable" otherwise
 // The family itself says it too: diseases, and no cancer among them ("maladie de Huntington"), is not a cancer consultation

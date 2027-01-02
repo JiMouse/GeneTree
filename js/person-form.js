@@ -11,7 +11,7 @@
 
 	personForm.read = function(person, $form) {
 		var radio = function(group) { var r = $form.find('input[type=radio][name=' + group + ']:checked'); return r.length ? r.val() : null; };
-		var status = radio('status'), sex = radio('sex');
+		var status = radio('status'), sex = radio('sex'), born = String(person.yob || '');
 		if(status !== null) person.status = status;		// 0 alive, 1 deceased
 		if(sex !== null) person.sex = sex;
 
@@ -55,6 +55,15 @@
 			var worked = typeof yobFromAge === 'function' ? yobFromAge(person.name, person) : undefined;
 			if(worked) person.yob_from_age = worked; else delete person.yob_from_age;
 			if($form.find('#id_age_about').is(':checked') && person.age) person.age_approx = String(person.age); else delete person.age_approx;
+		}
+
+		// another year of birth: the ages at diagnosis whose year is known follow, in their fields too (js/main.js)
+		if(String(person.yob || '') !== born && typeof diagnosisAgesAgain === 'function') {
+			var again = diagnosisAgesAgain(person);
+			Object.keys(again).forEach(function(k) {
+				person[k] = again[k];
+				$form.find('input').filter(function() { return this.name === k + '_0'; }).val(again[k]).trigger('input');
+			});
 		}
 
 		// height, weight, head circumference: the BMI follows (written in the CanRisk file), and the day they were measured

@@ -107,7 +107,9 @@
 			if (!twinOf(p, q, type)) return;
 			if (type === 'mztwin') q.sex = p.sex;
 			if (p.yob) {
+				var another = String(q.yob || '') !== String(p.yob);
 				q.yob = p.yob;
+				if (another && typeof diagnosisAgesAgain === 'function') Object.assign(q, diagnosisAgesAgain(q));
 				if (p.yob_from_age) q.yob_from_age = p.yob_from_age; else delete q.yob_from_age;
 				// the full date too, unless the other twin has one of that year (born on each side of midnight)
 				if (p.dbirth && String(q.dbirth || '').slice(-4) !== String(p.dbirth).slice(-4)) q.dbirth = p.dbirth;
