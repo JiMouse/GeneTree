@@ -49,6 +49,13 @@ const NOT_BUTTONS = {
       expect(!seen.broken.length && seen.figures === 5, 'pictures: ' + seen.figures + ' ' + seen.broken.join());
       expect(!errors.length, errors.join(' | '));
     });
+    await test(short + ': its video can be played, and is loaded only when asked for', async () => {
+      const v = await page.evaluate(async () => {
+        const e = document.querySelector('#video video'), before = e.preload, poster = (await fetch(e.poster)).ok, r = await fetch(e.src, { method: 'HEAD' });
+        return { before, poster, ok: r.ok, type: r.headers.get('content-type'), seen: !!e.offsetParent };
+      });
+      expect(v.before === 'none' && v.poster && v.ok && v.type === 'video/mp4' && v.seen, JSON.stringify(v));
+    });
     shape[short] = await page.evaluate(() => ['p', 'li', 'tr', 'figure'].map(t => [...document.querySelectorAll('main ' + t)].filter(e => e.offsetParent).length).join(' '));
     await page.setViewportSize({ width: 390, height: 800 });
     await test(short + ': on a phone, no wider than the screen', async () => expect(await page.evaluate(() => document.documentElement.scrollWidth) <= 390, 'too wide'));

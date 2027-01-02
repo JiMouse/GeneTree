@@ -403,7 +403,7 @@ var lang = {
     civil_first_txt: "Prénom",
     civil_check_txt: "Nom et prénom séparés automatiquement : à vérifier.",
     civil_confirm_txt: "C'est correct",
-    ed_tree_name: "Nom affiché sur l'arbre",
+    ed_tree_name: "Nom affiché sur l'arbre", ed_id: "Identifiant",
     dbirth_txt: "Date de naissance",
     sex_txt:"Sexe",
     man_txt:"Homme",

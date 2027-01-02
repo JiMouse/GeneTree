@@ -10,7 +10,7 @@ GeneTree is a static site: everything runs in the browser. GitHub, which hosts i
 - GitHub receives the visitor's IP address, as any host does, never the family.
 - The current family is kept in the session storage of the browser tab, which is cleared when the tab is closed. The patient's questionnaire has its own: opened in the same tab, it and the tool do not share a family.
 - The settings (language, view, print, folder chosen, report templates and PDF forms, name and details of the prescriber, reference curves loaded from a file) stay in the browser.
-- The CanRisk and BOADICEA files, which are given to a website, do not contain the names typed: each person is called by their place in the family. The name of the CanRisk file itself has the patient's name. *Write the names entered* (*View* menu) puts the names in the files.
+- The CanRisk and BOADICEA files, which are given to a website, do not contain the names typed: each person is called by their place in the family. The names of the files themselves have the patient's name. *Write the names entered* (*View* menu) puts the names in the files.
 - The cosegregation files (shinyseg, COOL), also given to a website, have no name, neither inside nor in the name of the file: numbers, sex, ages, diseases and genotypes, and the years of birth for COOL. They are still health data: follow the rules of your hospital. Both programs can also be run on a computer of the hospital.
 - The patient interface gives the patient a file to download. How it reaches the practitioner is the choice of the patient and the department.
 

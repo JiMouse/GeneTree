@@ -128,6 +128,7 @@ html[lang="fr"] .gt-formats main [lang="en"], html[lang="en"] .gt-formats main [
 .gt-guide section .table { max-width: 1000px; }
 .gt-guide figure { margin: 15px 0 20px; }
 .gt-guide figure img { max-width: 100%; height: auto; border: 1px solid var(--line-figure); border-radius: 4px; }
+.gt-guide figure video { display: block; width: 100%; max-width: 860px; height: auto; border: 1px solid var(--line-figure); border-radius: 4px; }
 .gt-guide figcaption { margin-top: 6px; color: var(--text-lead); font-size: 13px; }
 .gt-toc { margin-bottom: 25px; }
 .gt-toc ul { padding-left: 18px; columns: 2; max-width: 800px; }

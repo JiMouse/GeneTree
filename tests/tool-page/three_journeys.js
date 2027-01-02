@@ -845,6 +845,15 @@ const CLOSE = [[1, 'Index', 'F', 2, 3, { proband: true, Age: '40', Yob: '1986' }
     await ctx.close();
   });
 
+  await test('57. the record: the name shown on the tree and the identifier each have their own label, in both languages', async () => {
+    for (const [l, name, id] of [['fr', "Nom affiché sur l'arbre", 'Identifiant'], ['eng', 'Name shown on the pedigree', 'Identifier']]) {
+      const { ctx, page } = await openTool(browser, url, l);
+      await clickPerson(page, 'Index');
+      assert.deepStrictEqual(await page.evaluate(() => $('#node_properties .nm-name-id .nm-field > span').map((i, x) => $(x).text()).get()), [name, id]);
+      await ctx.close();
+    }
+  });
+
   await browser.close();
   console.log(`\n${pass} passed, ${fail} failed`);
   process.exit(fail ? 1 : 0);

@@ -36,7 +36,7 @@ To try it, open one of the two invented families of the *Examples* menu.
 
 ## Documentation
 
-- [Guide](https://jimouse.github.io/GeneTree/docs/guide.html): how to use the tool, step by step
+- [Guide](https://jimouse.github.io/GeneTree/docs/guide.html): how to use the tool, step by step, with a short video (in French)
 - [Formats, validation and data](https://jimouse.github.io/GeneTree/docs/formats.html): what each file carries, results of the official validators, genes covered
 - [Features in detail](docs/features.md): the exact behaviour of each part
 - [Privacy and health data](docs/privacy.md): what stays where, for users and hospital IT departments
