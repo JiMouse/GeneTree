@@ -26,7 +26,7 @@ The exact behaviour of each part of GeneTree, for those who want more than the [
 - Undo and redo (Ctrl+Z, Ctrl+Y) also cover people added, a branch deleted, a row moved and a free text added.
 - While someone lives, the age and the year of birth follow each other. Both typed a year apart (45, born in 1981, before the birthday), both are kept. A year worked out from the age is not told as a fact: not in the clinical history nor on the drawing, in grey in the record, “ABT” in GEDCOM, and the age instead of it in FHIR.
 - An age worked out from a year of birth alone is *about*: born in 1970, someone is 56 or 57 in 2027. With the full date of birth, or an age typed, it is exact.
-- The year of a diagnosis is told by the clinical history when it was given (in the table, the record, the questionnaire or a letter), never worked out from the age.
+- The year of a diagnosis is told by the clinical history when it was given (in the table, the record, the questionnaire or a letter), never worked out from the age. When the year of birth is corrected afterwards, the age at diagnosis is worked out again from that year, unless it still agrees with it within a year or was typed without a year.
 - *About*, under the age in the record: “~30 ans” under the symbol, “environ 30 ans” in the text.
 - When *Deceased* is ticked, the age of today is emptied, to be replaced by the age or the year of the death.
 - A brother, a sister or a child of unknown sex is a person, not a pregnancy. An ongoing pregnancy is said in the *Option* column, or added from the menu of a person.
@@ -82,7 +82,7 @@ Symbols are moved apart, by 30 % at most, when two texts side by side would touc
 
 ### Checks
 
-A *Checks* button appears above the drawing, with a count, when something is impossible or unlikely: two people with the same name, a child born before a parent or in the same year, a parent under 12 or a mother over 55 at a birth, a child born after the death of a parent, a person over 120, an age at diagnosis above the age, an age that no longer agrees with the birth (to the day when the full date is known). Nothing is changed; a click on a line opens the person.
+A *Checks* button appears above the drawing, with a count, when something is impossible or unlikely: two people with the same name, a child born before a parent or in the same year, a parent under 12 or a mother over 55 at a birth, a child born after the death of a parent, a person over 120, an age at diagnosis above the age, an age at diagnosis that does not agree with the year of the diagnosis and the year of birth, an age that no longer agrees with the birth (to the day when the full date is known). Nothing is changed; a click on a line opens the person.
 
 A family opened again after a birthday keeps the ages that were typed, on the drawing and in the clinical history: the button says so. The CanRisk and BOADICEA files take the age of today from the full date of birth, when there is one.
 

@@ -405,7 +405,7 @@
 		// (the Id. beside the name: a line less above the diseases)
 		h += "<div class='nm-grid2 nm-name-id'><label class='nm-field'><span>" + esc(lang.ed_tree_name) + "</span>" +
 		     "<input class='nm-input' type='text' id='id_display_name' name='display_name' value='" + esc(p.display_name) + "'></label>" +
-		     "<label class='nm-field nm-muted'><span>" + esc(lang.id) + "</span>" +
+		     "<label class='nm-field nm-muted'><span>" + esc(lang.ed_id) + "</span>" +
 		     "<input class='nm-input' type='text' id='id_name' name='name' value='" + esc(p.name) + "'></label></div>";
 		// "Nom" and "Prénom": saved by personForm.save once one of them is changed; id_civil_name: both together
 		var civilParts = civilNameParts(p);
