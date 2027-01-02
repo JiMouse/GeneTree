@@ -7,7 +7,7 @@
 //   gtMeasures.sd(p)                         {sd: {hgt, wgt, hc, bmi}, bmi, approx, reason, years, months, corrected, correctedMonths}
 //   gtMeasures.visits(p)                     every visit, the last one included: [{on, hgt, wgt, hc}]
 //   gtMeasures.put(p, visits)                p updated from a list of visits: the latest one in its own fields
-//   gtMeasures.renew(p, was)                 values typed over those of an earlier day: a new visit, of today, `was` kept
+//   gtMeasures.renew(p, was, day)            values typed over those of an earlier day: a new visit, of today (or `day`), `was` kept
 //   gtMeasures.target(p, father, mother)     the target height from the heights of the parents: {tmp, range} | null
 //   gtMeasures.changes(was, now)             {changed, added, same}: the measurements typed over others, typed in an empty field, left
 //   gtMeasures.dayAfter(was, now)            the day of the measurements once `was` became `now`
@@ -139,8 +139,8 @@
 	}
 	// `was`: the visit before the change (hgt, wgt, hc, measured_on). A child: what was not measured again stays with the visit
 	// of the past; an adult keeps everything, as the form shows it.
-	function renew(p, was) {
-		var c = changes(was, p), old = visitOf(was), now = {on: today()};
+	function renew(p, was, day) {
+		var c = changes(was, p), old = visitOf(was), now = {on: day || today()};
 		KEYS.forEach(function (k) { if (given(p[k]) && (c.same.indexOf(k) < 0 || adultOn(p, now.on))) now[k] = p[k]; });
 		return put(p, (Array.isArray(p.earlier_measures) ? p.earlier_measures : []).concat([old, now]));
 	}

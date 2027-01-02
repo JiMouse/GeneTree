@@ -459,6 +459,12 @@
 			           "level", "age", "sex", "status", "display_name", "mother", "father",
 			           "yob", "mztwin", "dztwin", "utwin", "famid", "civil_name", "last_name", "first_name", "dbirth", "comment", "death_cause", "count"];
 		h += "<div class='nm-section' data-part='diseases'>" + esc(lang.ed_diseases) + "</div>";
+		// the window "Phénotype HPO", outside cancer genetics (there, its button is in the floating menu only)
+		if (docked && !onco && window.GeneTreePhenotypeUI) {
+			var signs = ((p.phenotype || {}).hpo || []).length + ((p.phenotype || {}).diseases || []).length;
+			h += "<button type='button' class='nm-btn nm-edit nm-hpo' id='id_hpo' title='" + esc(lang.ed_hpo_hint) + "'><i class='fa fa-stethoscope' aria-hidden='true'></i><span>" +
+			     esc(lang.ed_hpo) + (signs ? " (" + signs + ")" : "") + "</span></button>";
+		}
 		// fields without a name: neither read by personForm.read nor saved by the change of a field (see below)
 		h += "<div class='nm-dx-add'>" +
 		     "<input class='nm-input nm-dx-new' type='text' id='id_dx_new' list='id_dx_list' autocomplete='off' maxlength='80'" +
@@ -487,7 +493,7 @@
 			       " title='" + esc(say + '. ' + lang.ed_proof_hint) + "' aria-label='" + esc(name + ' : ' + say) + "'><i class='fa " +
 			       ({doc: 'fa-file-text', said: 'fa-comment-o'}[kind] || 'fa-file-o') + "' aria-hidden='true'></i></button>";
 		}
-		var cancers = typeof onco_full === 'function' ? onco_full() : [];
+		var cancers = typeof onco_full === 'function' ? onco_full() : [], onlyCancers = true;
 		$.each(opts.diseases, function(k, v) {
 			exclude.push(v.type+"_diagnosis_age");
 			var diagnosis_age = p[v.type + "_diagnosis_age"];
@@ -497,7 +503,7 @@
 			var name = diseaseName(v.type), mine = filled || noage;
 			var had = !mine && people.some(function (q) { return (v.type + '_diagnosis_age') in q; }), fold = !mine && !had;
 			if (fold && !onco && cancers.indexOf(v.type) >= 0) return;		// outside cancer genetics, the cancers nobody has are not listed (the field above adds them)
-			if (fold) folded++;
+			if (fold) { folded++; if (cancers.indexOf(v.type) < 0) onlyCancers = false; }
 			rows[mine ? 'filled' : had ? 'family' : 'empty'] += "<label class='nm-disease" + (mine ? " nm-filled" : "") + "'>" +
 			     dot(v, name) +
 			     "<span>" + esc(name) + "</span>" +
@@ -513,7 +519,7 @@
 			             "<i class='fa fa-times' aria-hidden='true'></i></button>" : "<i class='nm-dx-del-space'></i>") +
 			     "</label>";
 		});
-		h += rows.filled + rows.family + (folded ? "<details class='nm-dx-more' data-list='" + others + "'" + (foldedParts()[others] === false ? " open" : "") + "><summary>" + esc(lang.ed_dx_others.replace('{n}', folded)) + "</summary>" + rows.empty + "</details>" : "") + "</div>";
+		h += rows.filled + rows.family + (folded ? "<details class='nm-dx-more' data-list='" + others + "'" + (foldedParts()[others] === false ? " open" : "") + "><summary>" + esc((onlyCancers ? lang.ed_dx_others_onco : lang.ed_dx_others).replace('{n}', folded)) + "</summary>" + rows.empty + "</details>" : "") + "</div>";
 		h += "<div class='nm-warn' id='id_dx_warn' role='alert' style='display:none'></div>";
 
 		// said to have no disease, or explored with a normal result (family.saidHealthy): not for someone who has one
@@ -831,6 +837,10 @@
 			// added on the drawing a moment ago: the Id. of the person may have changed, the field has the one drawn
 			if (window.NodeMenu) NodeMenu.close();
 			openPersonInfoById($('#id_name').val(), $(this).attr('data-info-tab'));
+		});
+		$('#id_hpo').on('click', function () {
+			if (window.NodeMenu) NodeMenu.close();
+			GeneTreePhenotypeUI.openForIndivId($('#id_name').val());
 		});
 		showInfoTabs();
 		// another consultand: added, or instead of the first one, after the same question as in the detailed form of the table
@@ -1476,7 +1486,7 @@
 		var E = catalog(), t = E && E.resolveByLabel(text);
 		if (!t || (t.kind !== 'hpo' && t.kind !== 'orpha')) return null;
 		if (known !== null && known !== undefined && !sameText(known, t.labelFr) && !sameText(known, t.labelEn)) return null;
-		return {kind: t.kind, id: t.id, labelFr: t.labelFr, labelEn: t.labelEn};
+		return {kind: t.kind, id: t.id, labelFr: t.labelFr, labelEn: t.labelEn, term: t.term};
 	};
 
 	// the term in the person's record (phenotype), present and pinned, as the window "Phénotype HPO" records a sign
@@ -1489,6 +1499,7 @@
 		if (!x) { x = {id: term.id}; list.push(x); }
 		x.label = term.labelFr || term.labelEn;
 		x.labelEn = term.labelEn || term.labelFr;
+		if (term.term) x.term = term.term; else delete x.term;
 		x.status = term.kind === 'hpo' ? 'present' : (x.status === 'suspected' ? 'suspected' : 'confirmed');
 		x.pin = true;
 		if (age !== undefined && age !== '') x.age = age; else delete x.age;
@@ -1508,19 +1519,23 @@
 		else delete person.phenotype;
 	};
 
-	// the suggestions of the field: [{value, type (a key already known), hint}], those starting with the text first
+	// the suggestions of the field: [{value, type (a key already known), hint}], those starting with the text first.
+	// Nothing typed: the diseases of the family and, outside cancer genetics, the others of the legend and the NeuroDev
+	// diagnoses; the cancers of the list are under the field. Once something is typed, everything can be found in every mode
 	gtNodes.diseaseSuggestions = function (q, opts) {
 		var names = (typeof dicoD === 'function' ? dicoD() : {}), out = [], seen = {}, t = plain(q);
+		var box = document.getElementById('myCheckOnco'), onco = !box || box.checked;
+		var cancers = typeof onco_full === 'function' ? onco_full() : [];
 		function add(type, value, hint) {
 			var k = plain(value);
 			if (!k || seen[k]) return;
 			seen[k] = 1;
 			out.push({value: value, type: type, hint: hint || ''});
 		}
-		Object.keys(names).forEach(function (k) { add(k, diseaseName(k)); });
-		(opts.diseases || []).forEach(function (d) { add(d.type, diseaseName(d.type)); });
+		if (t) Object.keys(names).forEach(function (k) { add(k, diseaseName(k)); });
+		if (t || !onco) (opts.diseases || []).forEach(function (d) { if (t || cancers.indexOf(d.type) < 0) add(d.type, diseaseName(d.type)); });
 		familyDiseases(opts).forEach(function (k) { add(k, diseaseName(k)); });
-		if (window.gtNeurodev) gtNeurodev.DIAGNOSES.forEach(function (d) {
+		if (window.gtNeurodev && (t || !onco)) gtNeurodev.DIAGNOSES.forEach(function (d) {
 			var v = window.GT_LANG === 'eng' ? d.en : d.fr;
 			add(v, v, lang.neurodevTab);
 		});
@@ -1529,7 +1544,9 @@
 			out.sort(function (a, b) { return (plain(a.value).indexOf(t) === 0 ? 0 : 1) - (plain(b.value).indexOf(t) === 0 ? 0 : 1); });
 			if (window.GeneTreePhenotype && GeneTreePhenotype.isLoaded()) {
 				GeneTreePhenotype.searchCatalog(q, {lang: window.GT_LANG === 'eng' ? 'en' : 'fr', limit: 25}).forEach(function (r) {
-					if (r.label) add(null, r.label, r.kind === 'orpha' ? 'Orphanet' : 'HPO');
+					// (a name that is both a sign and a disease: said as it will be recorded, catalogTerm)
+					var kept = r.label && GeneTreePhenotype.resolveByLabel(r.label);
+					if (r.label) add(null, r.label, (kept || r).kind === 'orpha' ? 'Orphanet' : 'HPO');
 				});
 			}
 		}

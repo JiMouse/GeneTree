@@ -189,6 +189,10 @@ $(document).ready(function(){
 		let h = parseFloat(String(hgt).replace(',', '.')), w = parseFloat(String(wgt).replace(',', '.'));
 		return h > 0 && w > 0 ? (w / ((h/100)*(h/100))).toFixed(2) : '';
 	}
+	// the same height and weight in the tab NeuroDev, when the form is open on every tab
+	let measures = null;
+	$('#hgt, #wgt').on('input', function() { if(measures) measures.set(this.id, this.value); });
+	$('#neurodev').on('gtmeasure', function(e, key, value) { if(key !== 'hc') $('#' + key).val(value).trigger('change'); });
 	$('#hgt, #wgt').on('input change', function() {
 		let bmi = bmiFrom($('#hgt').val(), $('#wgt').val());
 		// a BMI read from a CanRisk file, without a weight, is kept
@@ -321,6 +325,8 @@ $(document).ready(function(){
 			let born = $('<div id="birthData"></div>').prependTo('#neurodev').get(0);
 			gtBirth.render(born, window.GT_LANG === 'eng' ? 'en' : 'fr', me.sex || me.Sex);
 			gtBirth.fill(born, me.birth);
+			//the measurements, below the birth: those of the record (js/growth.js)
+			measures = window.gtGrowth ? gtGrowth.fields($('<div id="measuresData"></div>').insertAfter(born).get(0), me) : null;
 		}
 
 		//operations, MMR and polyps (js/oncology.js)
@@ -421,8 +427,9 @@ $(document).ready(function(){
 				addKeyToObject(obj, index, Canriskfield[j])
 			};
 			//a height or a weight typed over the one of an earlier day: a new visit, of today, the earlier one kept (js/measures.js)
-			if(before.measured_on && before.measured_on !== gtMeasures.today() && gtMeasures.changes(before, me).changed.length) gtMeasures.renew(me, before);
+			if(before.measured_on && before.measured_on !== gtMeasures.today() && gtMeasures.changes(before, me).changed.length && !(measures && measures.typed())) gtMeasures.renew(me, before);
 		}
+		if(measures && measures.typed()) measures.save(me, before);
 
 		//the table as it is now, with what changed here
 		let rows = clone(hot.getSourceData()),

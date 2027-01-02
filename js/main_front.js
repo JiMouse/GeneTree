@@ -950,11 +950,20 @@ $(document).ready(function() {
         show();
         $(onco).add(hpo).on('change', function () {
             show();
+            // the record open beside the drawing: its lists and its buttons are those of the mode
+            if ($('#id_name').length) gtNodes.refreshEditor(opts, $('#id_name').val());
             if (window.gtDemoOpening) return;
             try { localStorage.setItem(KEY, hpo.checked ? 'hpo' : onco.checked ? 'onco' : 'none'); } catch (e) {}
         });
         // the same export, from its other place
-        $('[data-gt-export]').on('click', function () { document.getElementById(this.getAttribute('data-gt-export')).click(); });
+        $(document).on('click', '[data-gt-export]', function () { document.getElementById(this.getAttribute('data-gt-export')).click(); });
+        // the menu "Exporter ..." under the drawing: the lines of the one under the table, in the language of now
+        $('#exportMenuCopy').on('show.bs.dropdown', function () {
+            $(this).children('.dropdown-menu').html($('#exportMenu .dropdown-menu .btn').map(function () {
+                let $copy = $(this).clone().attr('data-gt-export', this.getAttribute('data-gt-export') || this.id).removeAttr('id').removeClass('lang');
+                return $copy.get(0);
+            }).get());
+        });
     })();
 
     //Export functions

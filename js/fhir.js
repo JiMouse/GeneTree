@@ -48,6 +48,12 @@
 	};
 
 	function str(v) { return v === undefined || v === null ? '' : String(v); }
+	// a sign read: "Trouble du spectre autistique" is Autism for HPO (`term`), and keeps its two names (clinicName, js/phenotype-core.js)
+	function signOf(id, label, labelEn) {
+		var P = typeof GeneTreePhenotype !== 'undefined' ? GeneTreePhenotype : null, mine = P && P.clinicName(label, id);
+		if (mine) return {id: id, label: mine.labelFr, labelEn: mine.labelEn, status: 'present', term: mine.term};
+		return {id: id, label: label, labelEn: labelEn, status: 'present'};
+	}
 	function zero(id) { return str(id) === '' || str(id) === '0'; }
 	function isNoChildren(r) { return /^(sansenfant|sans enfant|no ?children|infertilit(?:é|e|y))$/i.test(str(r.Option).trim()); }
 
@@ -219,7 +225,7 @@
 			var ph = r.phenotype || {};
 			// a condition is something the person has: an excluded sign, a disease excluded or only suspected are not written
 			(ph.hpo || []).filter(function (t) { return t && t.id && t.observed !== false && (t.status || 'present') === 'present'; }).forEach(function (t) {
-				conditions.push({code: {coding: [{system: HPO, code: t.id, display: t.labelEn || t.label}], text: t.label || t.labelEn || t.id}});
+				conditions.push({code: {coding: [{system: HPO, code: t.id, display: t.term || t.labelEn || t.label}], text: t.label || t.labelEn || t.id}});
 			});
 			(ph.diseases || []).filter(function (t) { return t && t.id && (t.status || 'confirmed') === 'confirmed'; }).forEach(function (t) {
 				conditions.push({code: {coding: [{system: ORPHA, code: String(t.id).replace(/^ORPHA:/i, ''), display: t.labelEn || t.label || t.name}], text: t.label || t.name || t.id}});
@@ -323,7 +329,7 @@
 			(r.condition || []).forEach(function (c) {
 				var coding = (c.code && c.code.coding) || [], text = str(c.code && c.code.text);
 				var h = coding.filter(function (x) { return x.system === HPO || /^HP:\d+$/.test(str(x.code)); })[0];
-				if (h) { hpo.push({id: h.code, label: text || h.display, labelEn: h.display || text, status: 'present'}); return; }
+				if (h) { hpo.push(signOf(h.code, text || h.display, h.display || text)); return; }
 				var o = coding.filter(function (x) { return x.system === ORPHA || /^ORPHA:/i.test(str(x.code)); })[0];
 				if (o) { orpha.push({id: 'ORPHA:' + str(o.code).replace(/^ORPHA:/i, ''), label: text || o.display, labelEn: o.display || text, status: 'confirmed'}); return; }
 				var key = ext(c, GT + 'disease');
@@ -435,7 +441,7 @@
 		var concept = function (p, code, age) {
 			var coding = (code && code.coding) || [], text = str(code && code.text), first = coding[0] || {}, label = text || str(first.display) || str(first.code);
 			var h = coding.filter(function (x) { return /^HP:?\d+$/.test(str(x.code)); })[0], o = coding.filter(function (x) { return x.system === ORPHA || /^ORPHA:/i.test(str(x.code)); })[0];
-			if (h) { p.hpo.push({id: str(h.code).replace(/^HP:?/, 'HP:'), label: label, labelEn: str(h.display) || text, status: 'present'}); return; }
+			if (h) { p.hpo.push(signOf(str(h.code).replace(/^HP:?/, 'HP:'), label, str(h.display) || text)); return; }
 			if (o) { p.orpha.push({id: 'ORPHA:' + str(o.code).replace(/^ORPHA:/i, ''), label: label, labelEn: str(o.display) || text, status: 'confirmed'}); return; }
 			if (label) p.diseases.push({key: (env.diseaseKey && env.diseaseKey(label)) || label, age: age || ''});
 		};
