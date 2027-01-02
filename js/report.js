@@ -129,11 +129,24 @@
   function positive(p) {
     return Object.keys(p).filter(function (k) { return /_gene_test$/.test(k) && p[k] && p[k].result === 'P'; }).map(function (k) { return k.replace(/_gene_test$/, '').toUpperCase(); });
   }
+  // the diseases of the table, then the HPO signs and the Orphanet diseases of the record that the drawing only counts
+  // ("+ 2 signes HPO"): a letter with three signs out of five was wrong
   function diseasesOf(p) {
-    return Object.keys(p).filter(function (k) { return /_diagnosis_age$/.test(k) && k !== 'approx_diagnosis_age'; }).map(function (k) {
+    var seen = {}, written = Object.keys(p).filter(function (k) { return /_diagnosis_age$/.test(k) && k !== 'approx_diagnosis_age'; }).map(function (k) {
       var label = cleanDiseaseText(k.replace(/_diagnosis_age$/, '')), ages = splitDiagnosisAges(p[k]).filter(filled);
-      return { cancer: CANCER.test(k) || CANCER.test(label), text: label + (ages.length ? (fr() ? ' à ' : ' at ') + ages.join(fr() ? ' et ' : ' and ') + (fr() ? (ages.length === 1 && Number(ages[0]) < 2 ? ' an' : ' ans') : '') : '') };
+      return { cancer: CANCER.test(k) || CANCER.test(label), text: label + (ages.length ? (fr() ? ' à ' : ' at ') + ages.join(fr() ? ' et ' : ' and ') + (fr() ? (ages.length === 1 && Number(ages[0]) < 2 ? ' an' : ' ans') : '') : ''), name: label };
     });
+    written.forEach(function (d) { seen[plain(d.name)] = true; });
+    var record = p.phenotype || {};
+    [].concat(record.diseases || [], record.hpo || []).forEach(function (x) {
+      if (!x || (x.status || 'present') === 'excluded' || x.observed === false) return;
+      var doubt = x.status === 'suspected' ? ' (?)' : '', label = (fr() ? x.label || x.labelEn : x.labelEn || x.label) || '';
+      if (!label || [x.label, x.labelEn].some(function (l) { return l && (seen[plain(l)] || seen[plain(l + ' (?)')]); })) return;
+      seen[plain(label)] = true;
+      label = cleanDiseaseText(label) + doubt;
+      written.push({ cancer: CANCER.test(label), text: label, name: label });
+    });
+    return written;
   }
 
   // the variants of uncertain significance found in a person: ["c.1A>G du gène ATM"]
@@ -231,7 +244,7 @@
       return filled(p.dbirth) ? (fr() ? 'le ' : 'on ') + p.dbirth : filled(p.yob) ? (fr() ? 'en ' : 'in ') + p.yob : '';
     },
     date_naissance: function (p) { return filled(p.dbirth) ? p.dbirth : p.yob; },
-    age: function (p) { return p.months !== undefined ? p.months + (fr() ? ' mois' : ' months') : filled(p.age) ? p.age + (fr() ? (Number(p.age) < 2 ? ' an' : ' ans') : '') : ''; },
+    age: function (p) { return p.months !== undefined ? p.months + (fr() ? ' mois' : ' months') : filled(p.age) ? (p.about === true ? (fr() ? 'environ ' : 'about ') : '') + p.age + (fr() ? (Number(p.age) < 2 ? ' an' : ' ans') : '') : ''; },
     date: function () { return new Date().toLocaleDateString(fr() ? 'fr-FR' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric' }); },
     date_courte: function () { return new Date().toLocaleDateString(fr() ? 'fr-FR' : 'en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' }); },
     type_cancer: function (p) { return diseasesOf(p).filter(function (d) { return d.cancer; }).map(function (d) { return d.text; }).join(', '); },

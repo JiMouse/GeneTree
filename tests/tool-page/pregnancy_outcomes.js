@@ -68,7 +68,7 @@ test('GEU: an ectopic pregnancy in the table and the drawing, both ways, not an 
     { name: '3', display_name: 'GEU', sex: 'U', father: '2', mother: '1', ectopic: true, comment: '7 SA' }]).find(r => r.Name === 'GEU');
   expect(back.Option === 'GEU' && back.Deceased === '0' && back.comment === '7 SA' && !('ectopic' in back), JSON.stringify(back));
 });
-test('GEU in the letter: "1 GEU" after the children; "Ses parents ont eu 1 GEU."; in English "one ectopic pregnancy"', () => {
+test('GEU in the letter: "1 GEU" after the children; "Ses parents ont eu une GEU."; in English "one ectopic pregnancy"', () => {
   const f = family(); f.push({ name: '7', display_name: 'GEU', sex: 'U', father: '2', mother: '1', ectopic: true });
   const t = fr.getChildList(f, 0, "Pas d'enfant.", '');
   expect(t === 'Elle a un enfant : un fils (10 ans), 1 fausse-couche, 2 MFIU (dont 1 : 26 SA), 1 GEU', t);
@@ -77,7 +77,7 @@ test('GEU in the letter: "1 GEU" after the children; "Ses parents ont eu 1 GEU."
   const sib = [{ name: '1', display_name: 'Index', sex: 'F', proband: true, father: '2', mother: '3' }, { name: '2', sex: 'M', top_level: true }, { name: '3', sex: 'F', top_level: true },
     { name: '4', display_name: 'GEU', sex: 'U', father: '2', mother: '3', ectopic: true }];
   const s = fr.getFratList(sib, 0, "Pas de frère ni de sœur.");
-  expect(/Ses parents ont eu 1 GEU\./.test(s), s);
+  expect(/Ses parents ont eu une GEU\./.test(s), s);
 });
 test('the letter: the children, then the pregnancy losses apart ("un fils (10 ans), 1 fausse-couche, 2 MFIU")', () => {
   const t = fr.getChildList(family(), 0, "Pas d'enfant.", '');

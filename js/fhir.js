@@ -208,6 +208,13 @@
 				if (isFinite(parseFloat(r.normal_workup_age))) res.extension.push({url: GT + 'normal-workup-age', valueDecimal: parseFloat(r.normal_workup_age)});
 				if (str(r.normal_workup_type).trim()) res.extension.push({url: GT + 'normal-workup-type', valueString: str(r.normal_workup_type).trim()});
 			}
+			if (r.carrier === true && /^(?:het|hom|compound_het)$/.test(str(r.copy_number))) res.extension.push({url: GT + 'copy-number', valueString: str(r.copy_number)});
+			// the name written is the person's own, and not the one of the drawing ("Index"): said, with its two parts when they are
+			// known. A name kept out of the drawing is not in the file
+			if (str(r.civil_name).trim() && str(r.civil_name).trim() === str(r.Name).trim()) {
+				res.extension.push({url: GT + 'civil-name', valueBoolean: true});
+				['last_name', 'first_name'].forEach(function (k) { if (str(r[k]).trim()) res.extension.push({url: GT + k.replace('_', '-'), valueString: str(r[k]).trim()}); });
+			}
 			// a year of birth worked out from the age ("44 ans": 1983, or 1982) is not written as known: the age of that day is
 			var worked = !str(r.dbirth) && str(r.yob_from_age) !== '' && str(r.yob_from_age) === str(r.Yob) && str(r.Age) !== '' && str(r.Deceased) !== '1';
 			var born = worked ? null : fhirDate(r);
@@ -333,6 +340,12 @@
 			if (row.Age && (r.estimatedAge === true || (about && about.valueBoolean))) row.age_approx = row.Age;
 			var opt = ext(r, GT + 'option');
 			if (opt && opt.valueString) row.Option = opt.valueString;
+			var copies = ext(r, GT + 'copy-number'), own = ext(r, GT + 'civil-name');
+			if (copies && copies.valueString) row.copy_number = copies.valueString;
+			if (own && own.valueBoolean && row.Name) {
+				row.civil_name = row.Name;
+				['last_name', 'first_name'].forEach(function (k) { var e = ext(r, GT + k.replace('_', '-')); if (e && e.valueString) row[k] = e.valueString; });
+			}
 			var workupAge = ext(r, GT + 'normal-workup-age'), workupType = ext(r, GT + 'normal-workup-type');
 			if (workupAge && workupAge.valueDecimal !== undefined) row.normal_workup_age = String(workupAge.valueDecimal);
 			if (workupType && workupType.valueString) row.normal_workup_type = workupType.valueString;

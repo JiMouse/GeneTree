@@ -30,7 +30,9 @@ function getPatho(obj, i, text_neg, text_pos, keys) {
           n = ages.length, when = [];
       // "died at the age of 62 of Huntington disease": the same age is not told twice (a cancer: D1)
       if (text_pos === ' of ' && n === 1 && obj[i].hasOwnProperty('status') && given(obj[i].age) && String(known[0]) === String(obj[i].age).trim() && !STORY_CANCER.test(key) && !STORY_CANCER.test(name)) return name;
-      if (known.length) when.push(known.length === 1 ? atAge(known[0], storyAboutDiagnosis(obj[i], known[0])) : ' at the ages of ' + andList(known));
+      // "diagnosed in 2016, at the age of 46": the year when it was given
+      let years = known.length === n ? storyDiagnosisYears(obj[i], key.slice(0, -tag.length), known) : null;
+      if (known.length) when.push((years ? ' in ' + andList(years) + ',' : '') + (known.length === 1 ? atAge(known[0], storyAboutDiagnosis(obj[i], known[0]) || (!!years && given(obj[i].worked_yob))) : ' at the ages of ' + andList(known)));
       if (told.years.length) when.push(' in ' + andList(told.years));      // no year of birth: the year as it was given
       told.words.forEach(function (w) { when.push(' (age: ' + w + ')'); });
       return (n > 1 ? numberWord(n) + ' ' + name + (/s$/.test(name) ? '' : 's') : name)
@@ -393,11 +395,11 @@ function getPatho(obj, i, text_neg, text_pos, keys) {
     return name + result.civil + result.patho  + ' ' + result.fratrie
   }
   
-  // "Ms Marie DUPONT" ('' without a name); the name typed in one piece "DUPONT Marie" is told the English way round
+  // "Ms Marie DUPONT" ('' without a name); the name typed in one piece "DUPONT Marie" is told the English way round; no title before a first name alone
   function civilName(p) {
     if (!given(p.civil_name)) return '';
     let parts = typeof civilNameParts === 'function' ? civilNameParts(p) : {};
-    return spaced(storyMinor(p) ? '' : dico.civil[p.sex] || '', [parts.first, parts.last].filter(given).join(' ') || p.civil_name).trim();
+    return spaced(storyMinor(p) || (parts.first && !parts.last) ? '' : dico.civil[p.sex] || '', [parts.first, parts.last].filter(given).join(' ') || p.civil_name).trim();
   }
   function bornText(p) { return given(p.dbirth) ? 'born on ' + p.dbirth : given(p.yob) ? 'born in ' + p.yob : ''; }
 
@@ -521,6 +523,17 @@ function isPregnancy(p) { return isStoryPregnancy(p); }
     // "a son (10 years old)" / "two children: a son, a daughter" / "two sons"
     let list = relativesText(obj, children, dico.enfant, '', undefined, undefined, i),
         text = children.length > 1 && /, /.test(list) ? atLeast(obj, children) + numberWord(children.length) + ' children: ' + list : list;
+    // the unions of the index case with a living child, in the order of the table: "three children from two unions: a son; two daughters"
+    if (obj[i].proband == true) {
+      let unions = [];
+      children.forEach(function (k) {
+        let couple = obj[k].father + '|' + obj[k].mother, u = unions.filter(function (x) { return x.couple === couple; })[0];
+        if (!u) unions.push(u = {couple: couple, list: []});
+        u.list.push(k);
+      });
+      if (unions.length > 1) text = atLeast(obj, children) + numberWord(children.length) + ' children from ' + numberWord(unions.length) + ' unions: '
+        + unions.map(function (u) { return relativesText(obj, u.list, dico.enfant, '', undefined, undefined, i); }).join('; ');
+    }
     if (obj[i].proband == true) {
       let has = dico.pronom[sex] + ' ' + dico.presenter[obj[i].hasOwnProperty('status') ? 'décés' : 'vie'] + ' ';
       return has + (children.length ? text : 'no children') + (lost.length ? (children.length ? '. Other pregnancies: ' : '. Pregnancies: ') + lost.join(', ') : '') + suffixe + ongoing;

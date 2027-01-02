@@ -73,6 +73,9 @@
       let ind = {}, born = year(row["BIRT.DATE"]), died = year(row["DEAT.DATE"]), parents = objParents[row.FAMC] || {FathID: "0", MothID: "0"};
       // "Jean /DUPONT/": two slashes mark the surname ("Oncle/tante" is left as it is)
       ind["Name"] = String(row.NAME || '').replace(/\/([^\/]*)\//, ' $1 ').replace(/\s+/g, ' ').trim();
+      // "/DUPONT/ Marie", as GeneTree writes it: the surname and the first name, for the clinical history
+      const own = /^\s*\/([^\/]+)\/\s*([^\/]*)$/.exec(row.NAME || '');
+      if (own) { ind["last_name"] = own[1].trim(); ind["first_name"] = own[2].trim(); ind["civil_name"] = ind["Name"]; }
       ind["IndivID"] = ids[row.INDI]
       ind["Sex"] = /^[MF]$/.test(row.SEX) ? row.SEX : role[ind["IndivID"]] || 'U'      // not given: that of a husband, of a wife
       if (born) ind["Yob"] = born;
@@ -85,6 +88,16 @@
       // the tag DEAT, with a date or not; the age at death when both years are known
       ind["Deceased"] = row.hasOwnProperty("DEAT") && !/^n/i.test(String(row.DEAT || '')) ? "1" : "0"
       if (ind["Deceased"] === "1" && born && died && +died >= +born) ind["Age"] = String(died - born);
+      // alive: the age of today, exact from a full date, about from a year alone ("ABT 1991": the year too is about). Not above
+      // 100: a genealogy often leaves the death out
+      if (ind["Deceased"] === "0" && born) {
+        const now = full ? String(full.age) : ageFromYear(born) || (+born === new Date().getFullYear() ? '0' : '');
+        if (now !== '' && +now <= 100) {
+          ind["Age"] = now;
+          if (!full && now !== '0') ind["age_approx"] = now;
+          if (!full && /^\s*(?:ABT|EST|CAL)\b/i.test(row["BIRT.DATE"] || '')) ind["yob_from_age"] = born;
+        }
+      }
       if (/^adopted$/i.test(String(row["FAMC.PEDI"] || '').trim()) && typeof lang !== 'undefined') ind["Option"] = lang.adopted_in;
       obj.push(ind)
     }
@@ -98,6 +111,13 @@
       if (p > 0) obj.unshift(obj.splice(p, 1)[0]);
     }
     return obj;
+  }
+
+  // "/DUPONT/ Marie": the surname between slashes, when it is known and is in the name shown
+  function gedcomName(p) {
+    const shown = String(p.display_name || ''), last = String(p.last_name || '').trim();
+    if (!last || shown !== String(p.civil_name || '') || shown.indexOf(last) !== 0 || /\//.test(shown)) return shown;
+    return ('/' + last + '/' + shown.slice(last.length)).trim();
   }
 
   function ExportGEDCOM(JSONData) {
@@ -149,7 +169,7 @@
     // Adding each ind
     for (var i = 0; i < arrData.length; i++) {
         
-      let name= String(arrData[i]['display_name'] || '');
+      let name= gedcomName(arrData[i]);
       let ind = arrData[i]['name'];
       let sex = arrData[i]['sex'];
 

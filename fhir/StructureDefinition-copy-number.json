@@ -1,0 +1,56 @@
+{
+ "resourceType": "StructureDefinition",
+ "id": "genetree-copy-number",
+ "url": "https://jimouse.github.io/GeneTree/fhir/copy-number",
+ "version": "1.0.0",
+ "name": "GeneTreeCopyNumber",
+ "title": "GeneTree: copy number of a carrier",
+ "status": "active",
+ "date": "2027-01-02",
+ "publisher": "GeneTree",
+ "description": "How many copies of the variant the carrier has: het (heterozygous), hom (homozygous) or compound_het (compound heterozygous).",
+ "fhirVersion": "4.0.1",
+ "kind": "complex-type",
+ "abstract": false,
+ "context": [
+  {
+   "type": "element",
+   "expression": "FamilyMemberHistory"
+  }
+ ],
+ "type": "Extension",
+ "baseDefinition": "http://hl7.org/fhir/StructureDefinition/Extension",
+ "derivation": "constraint",
+ "differential": {
+  "element": [
+   {
+    "id": "Extension",
+    "path": "Extension",
+    "short": "How many copies of the variant the carrier has: het (heterozygous), hom (homozygous) or compound_het (compound heterozygous).",
+    "definition": "How many copies of the variant the carrier has: het (heterozygous), hom (homozygous) or compound_het (compound heterozygous).",
+    "min": 0,
+    "max": "1"
+   },
+   {
+    "id": "Extension.extension",
+    "path": "Extension.extension",
+    "max": "0"
+   },
+   {
+    "id": "Extension.url",
+    "path": "Extension.url",
+    "fixedUri": "https://jimouse.github.io/GeneTree/fhir/copy-number"
+   },
+   {
+    "id": "Extension.value[x]",
+    "path": "Extension.value[x]",
+    "min": 1,
+    "type": [
+     {
+      "code": "string"
+     }
+    ]
+   }
+  ]
+ }
+}

@@ -312,7 +312,10 @@
 	}
 	function turn_of(p) { return family.shownSex(p) === 'U' && !(p.miscarriage || p.termination || p.ectopic) ? 'rotate(45)' : ''; }
 	// the outline: darker and thicker with both the age and the year of birth; dashed for a person excluded
-	function outline(p) { return p.age && p.yob && !p.exclude ? '#303030' : 'grey'; }
+	// In the mode Onco, a thicker outline for who has an age and a year of birth, which CanRisk asks for. Outside it, and for
+	// the patient, this says nothing: the same outline for everyone
+	function marksKnown() { var box = document.getElementById('myCheckOnco'); return !!box && box.checked; }
+	function outline(p) { return !p.exclude && (!marksKnown() || p.age && p.yob) ? '#303030' : 'grey'; }
 
 	// a disease of opts.diseases in the person's data: its key, or a key that starts with it ("cancer_sein_...")
 	function has_disease(type, data) {
@@ -464,6 +467,7 @@
 			.attr('d', symbol(S*S + 2))
 			.style('stroke', function(d) { return roomy(opts) ? '#334155' : outline(d.data); })
 			.style('stroke-width', function(d) {
+				if(!marksKnown()) return roomy(opts) ? '4px' : '.2em';
 				var known = d.data.age && d.data.yob && !d.data.exclude;
 				return roomy(opts) ? (known ? '5px' : '3.6px') : (known ? '.3em' : '.1em');		// half of it is under the symbol
 			})
@@ -582,7 +586,8 @@
 	function detail_text(p, label) {
 		if(label === 'assigned_sex') return family.assignedAtBirth(p) || undefined;		// first, above the age (Bennett 2022)
 		var v = p[label];
-		if(!v && label !== 'gene_tests') return undefined;
+		if(!v && v !== 0 && label !== 'gene_tests') return undefined;		// (an age of 0, typed in the table: "< 1 an")
+		if(v === 0 && label !== 'age') return undefined;
 		if(label === 'yob' && p.dbirth) return undefined;		// the full date of birth is written instead
 		if(label === 'yob' && typeof workedYob === 'function' && workedYob(p)) return undefined;		// worked out from the age, which is written: it may be a year off
 		if(label === 'civil_name' && p.civil_name === p.display_name) return undefined;	// already the name
@@ -1391,7 +1396,9 @@
 	// {text: the comment without its HPO signs, hpo: "+ 11 signes HPO" or '', signs: their names}
 	function comment_parts(data) {
 		if(!data || !data.comment || stillbirthTermOnly(data)) return {text: '', hpo: '', signs: []};
-		var c = String(data.comment), n = 0, signs = [];
+		var c = String(data.comment), n = 0, signs = [], own = String(data.patient_note || '').trim();
+		// the patient's own words: beside the clinical history, for the doctor; neither drawn nor printed
+		if(own) c = c.replace(own, function() { return ''; });
 		// the signs of the record first: their names may hold a comma ("Petit nez court, triangulaire")
 		var hpo = (data.phenotype && Array.isArray(data.phenotype.hpo) ? data.phenotype.hpo : []);
 		hpo.forEach(function(h) {

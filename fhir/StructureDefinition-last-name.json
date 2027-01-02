@@ -1,0 +1,56 @@
+{
+ "resourceType": "StructureDefinition",
+ "id": "genetree-last-name",
+ "url": "https://jimouse.github.io/GeneTree/fhir/last-name",
+ "version": "1.0.0",
+ "name": "GeneTreeLastName",
+ "title": "GeneTree: surname",
+ "status": "active",
+ "date": "2027-01-02",
+ "publisher": "GeneTree",
+ "description": "The surname of the person, when the name written is the person's own.",
+ "fhirVersion": "4.0.1",
+ "kind": "complex-type",
+ "abstract": false,
+ "context": [
+  {
+   "type": "element",
+   "expression": "FamilyMemberHistory"
+  }
+ ],
+ "type": "Extension",
+ "baseDefinition": "http://hl7.org/fhir/StructureDefinition/Extension",
+ "derivation": "constraint",
+ "differential": {
+  "element": [
+   {
+    "id": "Extension",
+    "path": "Extension",
+    "short": "The surname of the person, when the name written is the person's own.",
+    "definition": "The surname of the person, when the name written is the person's own.",
+    "min": 0,
+    "max": "1"
+   },
+   {
+    "id": "Extension.extension",
+    "path": "Extension.extension",
+    "max": "0"
+   },
+   {
+    "id": "Extension.url",
+    "path": "Extension.url",
+    "fixedUri": "https://jimouse.github.io/GeneTree/fhir/last-name"
+   },
+   {
+    "id": "Extension.value[x]",
+    "path": "Extension.value[x]",
+    "min": 1,
+    "type": [
+     {
+      "code": "string"
+     }
+    ]
+   }
+  ]
+ }
+}

@@ -26,6 +26,8 @@
 .dg-table td.helvetica { font-family: Helvetica, Arial, sans-serif; font-size: 13px; }
 .dg-table td.white { background: var(--bg-surface); }
 .dg-table td.red { background: var(--grid-red); }
+/* a long comment: read from its start, and cut, instead of a column wider than the page */
+.dg-table td.gt-comment { text-align: left; min-width: 120px; max-width: 340px; overflow: hidden; text-overflow: ellipsis; }
 /* Name of the index case's father and mother */
 .dg-table td.gt-index-father { background: var(--grid-father); }
 .dg-table td.gt-index-mother { background: var(--grid-mother); }

@@ -1123,8 +1123,23 @@
         var proband = clean.find(function (r) { return r.proband; }) || clean[0] || {};
         var pkt = Engine.buildPhenopacket(proband, clean);
         downloadFile(JSON.stringify(pkt, null, 2), 'GeneTree_phenopacket_' + safePersonStem(proband) + '_' + getFormattedTime() + '.json');
+        tellLeftOut(clean);
       });
     });
+    // said when the file is saved, once for the same family: what a Phenopacket has no place for, and who is written without parents
+    var leftTold = '';
+    function tellLeftOut(rows) {
+      var some = function (f) { return rows.some(f); }, kind = function (r) { return optionKind(r.Option); };
+      var left = [[some(function (r) { return r.carrier; }), 'pheno_left_carrier'], [some(function (r) { return /twin$/.test(kind(r)); }), 'pheno_left_twins'],
+        [some(function (r) { return r.normal_workup; }), 'pheno_left_workup'], [some(function (r) { return /^(?:miscarriage|termination|stillbirth|ectopic|pregnancy)$/.test(kind(r)); }), 'pheno_left_pregnancy'],
+        [some(function (r) { return String(r.comment || '').split(/,\s*/).some(function (x) { return x.trim() && !/\(HPO\)$/.test(x.trim()); }); }), 'pheno_left_comments']]
+        .filter(function (x) { return x[0]; }).map(function (x) { return lang[x[1]]; });
+      var adopted = rows.filter(function (r) { return kind(r) === 'adopted_in' && r.FathID && String(r.FathID) !== '0'; }).map(function (r) { return r.civil_name || r.Name || r.IndivID; });
+      var said = [left.length ? lang.pheno_left.replace('{list}', function () { return left.join(', '); }) : '', adopted.length ? lang.pheno_adopted.replace('{names}', function () { return adopted.join(', '); }) : ''].filter(Boolean).join('\n\n');
+      if (!said || said === leftTold) return;
+      leftTold = said;
+      alert(lang.pheno_saved + '\n\n' + said);
+    }
 
     $('#exportPhenotypeTsv').on('click', function () {
       ensureCatalog().catch(function () {}).then(function () {

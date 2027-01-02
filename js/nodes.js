@@ -1016,11 +1016,19 @@
 			if (names.length) bads.push(lang.ui_v_dx_age + ' ' + names.join(', '));
 			$('#id_dx_warn').text(bads.join(' ')).toggle(bads.length > 0);
 		}
+		// "environ" ticked for an age worked out from the year of birth alone (57, or 56), unticked by an age typed or a full date
+		function ageSaid(typed) {
+			var box = $('#id_age_about'), worked = typed === 'id_yob' && $('#id_status input:checked').val() !== '1' ? ageFromYear($('#id_yob').val()) : undefined;
+			if (worked && !readBirthDate($('#id_dbirth').val())) box.prop('checked', true).data('worked', true);
+			else if (typed === 'id_dbirth' || box.data('worked')) box.prop('checked', false).data('worked', false);
+		}
+		if ($('#id_age_about').is(':checked') && $('#id_age').val() === ageFromYear($('#id_yob').val()) && !$('#id_yob').hasClass('nm-worked')) $('#id_age_about').data('worked', true);
 		// a living person's age fills in the year of birth and the reverse (as the table); saved
 		// together on the change of the field typed in
 		$('#id_age, #id_yob').on('input', function () {
 			if (typeof linkedAgeYob !== 'function') return;
 			if (this.id === 'id_yob') $(this).removeClass('nm-worked').removeAttr('title');
+			ageSaid($(this).attr('id'));
 			var dead = $('#id_status input:checked').val() === '1',
 			    isAge = this.id === 'id_age',
 			    other = linkedAgeYob(isAge ? 'age' : 'yob', this.value, dead, new Date().getFullYear());
@@ -1042,6 +1050,7 @@
 			if (!born) return;
 			$('#id_yob').val(born.year);
 			if ($('#id_status input:checked').val() !== '1') $('#id_age').val(born.age);
+			ageSaid('id_dbirth');
 			checkDiagnosisAges();
 		});
 		$('#id_age, #node_properties .nm-disease input').on('input', checkDiagnosisAges);		// (the change: readDiagnoses)

@@ -189,7 +189,7 @@ var PedigreeArea = (function () {
         var dx = Math.min(0, o.width - margin - x);
         if (dx < 0) gtZoom.setTransform(o, d3.zoomIdentity.translate(t.x + dx, t.y).scale(t.k));
     }
-    var refitted = false, timer = null;
+    var timer = null;
     $(window).on('resize', function () {
         clearTimeout(timer);
         timer = setTimeout(function () {
@@ -208,10 +208,9 @@ var PedigreeArea = (function () {
             resize();
             if (!o || o.width === was || gtZoom.userMoved || !$('#' + o.targetDiv + ' > svg').length) return;
             // the whole family in the room left, unless the user moved or zoomed the drawing: always in the drawing mode; in the
-            // page when a part of it went under the record, and again once the record is closed
+            // page when a part of it went under the record, and once the record is closed (people added meanwhile left it aside)
             var draw = window.gtView && gtView.drawMode();
-            if (draw || (!o.a4 && (open ? !gtZoom.fitsInView(o) : refitted))) {
-                refitted = !!open;
+            if (draw || (!o.a4 && (!open || !gtZoom.fitsInView(o)))) {
                 gtZoom.fit(o, 0, 1);
                 if (window.NodeMenu) NodeMenu.reposition();
             }
@@ -281,7 +280,11 @@ $(document).ready(function() {
     loadFile = function (file, asked) {
         var reader = new FileReader();
         reader.onload = function(event) {
-            let data, colours = null;
+            let data, colours = null, text = event.target.result;
+            // files that GeneTree writes and does not read: said as such, not "unreadable"
+            let only = window.GeneTreeTextFile && GeneTreeTextFile.isPed(text.trim()) ? 'PED' : /^\s*\{/.test(text) && /"phenopacketSchemaVersion"/.test(text) ? 'Phenopacket'
+                : /^IndivID\tName\t/.test(text) ? 'HPO / Orphanet (TSV)' : '';
+            if (only) { alert(lang.file_written_only.replace('{file}', () => file.name).replace('{format}', () => only)); return; }
             try {
                 if(event.target.result.startsWith("BOADICEA import pedigree file format 4.0")) {
                     data = Formatboadicea(event.target.result);
@@ -914,6 +917,8 @@ $(document).ready(function() {
         let checkBox = document.getElementById("myCheckHPO");
         if (checkBox.checked == true){
           document.getElementById('myCheckOnco').checked = false;
+          opts.dataset = ptree.copy_dataset(gtHistory.current(opts));
+          ptree.rebuild(opts);      // the outlines of the mode Onco (marksKnown, js/pedigree.js)
           hot.updateSettings({
               cells: function (row, col, prop) {
                   isDiseaseProp = function(val) {return prop == val};
@@ -1792,6 +1797,8 @@ $(document).ready(function() {
         if (!$('input[name=children_radio]:checked').length) indObj[indexRow]['children_unanswered'] = true;
         if ($('input[name=siblings_radio]:checked').val() === 'siblings_No') indObj[indexRow]['only_child'] = true;
         addKeyToObject(indObj, indexRow, 'comment', 'form_id_comment');
+        const own = String($('#form_id_comment').val() || '').trim();
+        if (own) indObj[indexRow].patient_note = own;            // for the doctor: not on the drawing (js/pedigree.js)
 
         //year of birth and age
         const born = patientBirth();        // a date that cannot be true is not drawn (js/user-interface.js)

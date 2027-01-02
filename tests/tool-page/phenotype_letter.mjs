@@ -80,7 +80,7 @@ test('half-brothers and half-sisters only: not "enfant unique"', () => {
   const f = [P('1', 'M', '2', '3', { proband: true }), P('2', 'M'), P('3', 'F'), P('4', 'F'), P('5', 'F', '2', '4', { age: '30' })];
   const line = (rows) => tool('fr').buildStoryText(rows).split('<br>')[1].trim();
   assert.equal(line(f), 'Il a une sœur de père (30 ans).');
-  assert.equal(line([...f, P('6', 'U', '2', '3', { miscarriage: true })]), 'Ses parents ont eu 1 fausse-couche. Il a une sœur de père (30 ans).');
+  assert.equal(line([...f, P('6', 'U', '2', '3', { miscarriage: true })]), 'Ses parents ont eu une fausse-couche. Il a une sœur de père (30 ans).');
   assert.equal(line([{ ...f[0], only_child: true }, f[1], f[2]]), 'Il est enfant unique.');
 });
 test('most French labels of the catalogue get an article', () => {

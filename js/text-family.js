@@ -5690,6 +5690,7 @@
                 note(r, a.ageMonths != null ? (a.ageMonths ? String(t('ft_months', '{n} mois')).replace('{n}', a.ageMonths) : t('ft_newborn', "moins d'un mois")) : ageText(a.age), from.age || []);
             } else if (a.yob != null && !(born && r === index) && !r.Age) {
                 r.Age = String(year - a.yob);
+                if (r.Age > 0) r.age_approx = r.Age;              // "né en 1970": 57, or 56 before the birthday
             }
         }
 

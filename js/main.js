@@ -37,7 +37,7 @@ function JSONToPEDConvertor(JSONData, toKeep) {
     var arrData = typeof JSONData != 'object' ? JSON.parse(JSONData) : JSONData,
         CSV = '',   
         row = "",
-        fileName = datedName('GeneTree_ped_') + '.txt';
+        fileName = datedName('GeneTree_ped_') + '.ped';
     
     // keep only the toKeep columns, in the order of toKeep (as lodash's _.pick did)
     var subsets = arrData.map(function(elm) {
@@ -593,6 +593,7 @@ function Formatboadicea(text) {
         var row = {FamID: cells[0], Name: cells[1], IndivID: cells[3], FathID: cells[4], MothID: cells[5], Sex: cells[6],
                    Affected: '1', Deceased: cells[8]};
         if (cells[2] == 1) row.proband = true;
+        if (cells[7] !== '0' && typeof lang !== 'undefined') { row.Option = lang.mztwin; row.mztwin = cells[7]; }
         if (cells[9] !== '0') row.Age = cells[9];
         if (cells[10] !== '0') row.Yob = cells[10];
 
@@ -903,12 +904,13 @@ function birthCellChanges(value, row) {
     if (b) {
         out = {Yob: b.year, dbirth: b.date};
         if (alive) out.Age = b.age;
+        if (alive && row.age_approx) out.age_approx = null;      // "1970", then the full date: the age is exact
         return out;
     }
     out = {Yob: value};
     if (row.dbirth) {           // a year alone, or nothing, in place of the date
         out.dbirth = null;
-        if (alive && /^\s*\d{4}\s*$/.test(String(value)) && +value <= year) out.Age = year - value;
+        if (alive && /^\s*\d{4}\s*$/.test(String(value)) && +value <= year) { out.Age = year - value; out.age_approx = ageFromYear(value) || null; }
     }
     return out;
 }
@@ -932,6 +934,13 @@ function isBadAge(value) {
 function isDiagnosisYear(value) { return /^\s*(?:18[5-9]|19\d|20\d)\d\s*$/.test(String(value === undefined || value === null ? '' : value)); }
 // "about 30": age_approx holds the age it was said of; another age typed since is not approximate
 function isAboutAge(p) { return p.age_approx !== undefined && p.age_approx !== null && String(p.age_approx) !== '' && String(p.age_approx) === String(p.age); }
+
+// The age worked out from a year of birth alone ("1970": 57 in 2027, or 56 before the birthday), for age_approx: undefined for what is
+// not a year of birth, and for the year that begins (0, "< 1 an", is right)
+function ageFromYear(yob) {
+    let v = String(yob === undefined || yob === null ? '' : yob).trim(), age = new Date().getFullYear() - v;
+    return /^[12]\d{3}$/.test(v) && age > 0 && age <= 120 ? String(age) : undefined;
+}
 
 // The age of a living child under two, in months: from the full date of birth. null for the others.
 function ageInMonths(p) {
@@ -1039,6 +1048,7 @@ function saveBOADICEv4(family) {
         
         // shorter long name : get uppercase + last word if exists
         if(name != '') {
+            name = name.replace(/œ/g, 'oe').replace(/Œ/g, 'Oe').normalize('NFD').replace(/[\u0300-\u036f]/g, '');		// "Sœur", "Père": "Soeur", "Pere"
             name=name.replace(/-/g," ")//split words
             name = name.replace(/[^a-zA-Z0-9 ]/g, "") //replace non alpha-numeric characters
             if (name.length >8) { //max length in boadicea
@@ -1839,7 +1849,7 @@ function storyPeople(obj) {
         if (q.age !== undefined && q.age !== null) q.age = isBadAge(age) ? '' : age;
         if (q.yob !== undefined && q.yob !== null) q.yob = isBadBirthCell(q.yob) || String(q.yob) === '0' ? '' : q.yob;
         // a year of birth worked out from the age: the age only. An age given as "about 30": said so
-        if (workedYob(q) && String(q.age == null ? '' : q.age) !== '') q.yob = '';
+        if (workedYob(q) && String(q.age == null ? '' : q.age) !== '') { q.worked_yob = q.yob; q.yob = ''; }
         if (isAboutAge(p)) q.about = true;
         if ((months = ageInMonths(q)) !== null) q.months = months;
         if (/^T[MF]$/.test(q.gender_identity || '') && (q.proband || !parents[q.name])) q.sex = family.saidSex(q);
@@ -2127,9 +2137,10 @@ function storySought(obj, i) {
 // The years of a diagnosis, for these ages: those that were given ("<disease>_diagnosis_year": in the letter, in the table, in the
 // record or by the patient) and agree with the ages, else null. Not worked out: born on 4 December 1985, diagnosed at 38, is 2023
 // or 2024. Born in April 1981, diagnosed in March 2026, at 44: 2026, a year more than year of birth + age.
+// worked_yob (storyPeople): the year of birth is only worked out from the age, so the age at diagnosis is told with "vers"
 function storyDiagnosisYears(p, disease, ages) {
-    var said = String(p[disease + '_diagnosis_year'] || '').split(',').map(Number);
-    return given(p.yob) && said.length === ages.length && said.every(function (y, i) { var least = Number(p.yob) + Number(ages[i]); return y === least || y === least + 1; }) ? said : null;
+    var said = String(p[disease + '_diagnosis_year'] || '').split(',').map(Number), yob = given(p.yob) ? p.yob : p.worked_yob;
+    return given(yob) && said.length === ages.length && said.every(function (y, i) { var least = Number(yob) + Number(ages[i]); return y === least || y === least + 1; }) ? said : null;
 }
 // "2012", "2016, 2022" typed as an age at diagnosis: the years, kept beside the ages worked out from them; undefined for ages
 function yearsTyped(value) {
@@ -2314,9 +2325,23 @@ function distantRelatives(obj, index, hasSigns) {
 // ones last; only then one at random. The cancers of the list are always in the legend: their colours are taken
 var DISEASE_PALETTE = ['#e6194b', '#3cb44b', '#4363d8', '#f58231', '#911eb4', '#42d4f4', '#9a6324', '#f032e6', '#469990', '#800000',
     '#000075', '#bfef45', '#ffe119', '#dcbeff', '#aaffc3', '#808000', '#fabed4'];
+// how far apart two colours look (CIE 1976, L*a*b*): 32 between two greens, 119 between a green and a red. Infinity for the name of a pattern
+function colourGap(a, b) {
+    var lab = [a, b].map(function (h) {
+        if (!/^#[0-9a-f]{6}$/i.test(h)) return null;
+        var c = [1, 3, 5].map(function (i) { var v = parseInt(h.substr(i, 2), 16) / 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
+        var f = [(0.4124 * c[0] + 0.3576 * c[1] + 0.1805 * c[2]) / 0.95047, 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2], (0.0193 * c[0] + 0.1192 * c[1] + 0.9505 * c[2]) / 1.08883]
+            .map(function (t) { return t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116; });
+        return [116 * f[1] - 16, 500 * (f[0] - f[1]), 200 * (f[1] - f[2])];
+    });
+    return lab[0] && lab[1] ? Math.sqrt(lab[0].reduce(function (s, v, i) { return s + (v - lab[1][i]) * (v - lab[1][i]); }, 0)) : Infinity;
+}
 function newDiseaseColour(diseases) {
     var used = (diseases || []).map(function (d) { return String(d.colour).toLowerCase(); });
-    return DISEASE_PALETTE.filter(function (c) { return used.indexOf(c) < 0; })[0] || '#' + ('00000' + Math.floor(Math.random() * 16777215).toString(16)).slice(-6).toUpperCase();
+    // not beside a colour close to it (the green of the epilepsy, js/neurodev.js, and the next green), when there is another one
+    var cancers = onco_full(), near = (diseases || []).filter(function (d) { return cancers.indexOf(d.type) < 0; }).map(function (d) { return d.colour; });
+    var free = DISEASE_PALETTE.filter(function (c) { return used.indexOf(c) < 0; });
+    return free.filter(function (c) { return near.every(function (u) { return colourGap(c, u) >= 33; }); })[0] || free[0] || '#' + ('00000' + Math.floor(Math.random() * 16777215).toString(16)).slice(-6).toUpperCase();
 }
 
 function cleanDiseaseText(patho) {
@@ -2335,6 +2360,23 @@ function lowerFirstLetter(string) {
 function capitaliseFirstLetter(string) {
     return string.charAt(0).toUpperCase() + string.slice(1);
 }
+// The names GeneTree gives, in both languages (only the texts of the page's language are loaded): a family entered in French, opened on the
+// English page, keeps "Grand-Mère pat", which is not a name to draw. Checked against lang/lang.*.js by tests/tool-page/three_journeys.js
+var DEFAULT_NAMES = ["Index", "Frère", "Sœur", "Frère/sœur", "Enfant", "Fils", "Fille", "Demi-frère pat", "Demi-sœur pat", "Demi-frère/sœur pat",
+    "Demi-frère mat", "Demi-sœur mat", "Demi-frère/sœur mat", "Oncle/tante pat", "Oncle/tante mat", "Neveu", "Nièce", "Neveu/nièce",
+    "Petit-fils", "Petite-fille", "Petit-enfant", "Cousin", "Cousine", "Cousin(e)", "Conjoint(e)", "Autre conjointe du père",
+    "Autre conjoint de la mère", "Demi-oncle pat", "Demi-tante pat", "Demi-oncle/tante pat", "Demi-oncle mat", "Demi-tante mat",
+    "Demi-oncle/tante mat", "Grossesse", "FCS", "IMG", "MFIU", "GEU", "Père", "Mère", "Oncle pat", "Oncle mat", "Tante pat",
+    "Tante mat", "Grand-Père pat", "Grand-Mère pat", "Grand-Père mat", "Grand-Mère mat", "Frère/Sœur", "Oncle/Tante paternel(le)",
+    "Oncle paternel", "Tante paternelle", "Oncle/Tante maternel(le)", "Oncle maternel", "Tante maternelle", "Brother", "Sister",
+    "Sibling", "Child", "Son", "Daughter", "Half-brother pat", "Half-sister pat", "Half-sibling pat", "Half-brother mat",
+    "Half-sister mat", "Half-sibling mat", "Uncle/aunt pat", "Uncle/aunt mat", "Nephew", "Niece", "Nephew/niece", "Grandson",
+    "Granddaughter", "Grandchild", "Partner", "Father's other partner", "Mother's other partner", "Paternal half-uncle",
+    "Paternal half-aunt", "Paternal half-uncle/aunt", "Maternal half-uncle", "Maternal half-aunt", "Maternal half-uncle/aunt",
+    "pregnancy", "miscarriage", "termination", "stillbirth", "ectopic", "Father", "Mother", "Uncle pat", "Uncle mat", "Aunt Pat",
+    "Aunt mat", "GrandFather pat", "GrandMother pat", "GrandFather mat", "GrandMother mat", "Paternal uncle/aunt", "Paternal uncle",
+    "Paternal aunt", "Maternal uncle/aunt", "Maternal uncle", "Maternal aunt"];
+var DEFAULT_PARTNERS = ['Conjoint(e) de ', "Conjoint(e) d'", 'Partner of '];
 // Is the Name of a row still the one GeneTree gave it ("Index", "Père", "Oncle pat2",
 // "Grand-père paternel", the person's Id....), not a name typed by the user?
 // Checked against the labels of the current language and the names of the templates.
@@ -2357,7 +2399,7 @@ function isDefaultName(name, row) {
     var n = norm(name);
     if (n === '') return true;
     if (row && (n === norm(row.IndivID) || n === norm(row.name))) return true;   // drawn without a name: its Id.
-    var labels = ['Conjoint', 'Partner'], L = (typeof lang !== 'undefined' ? lang : {});
+    var labels = ['Conjoint', 'Partner'].concat(DEFAULT_NAMES), L = (typeof lang !== 'undefined' ? lang : {});
     ['miscarriage', 'termination', 'stillbirth', 'ectopic', 'pregnancy'].forEach(function (k) { labels.push.apply(labels, OPTION_WORDS[k]); });
     DEFAULT_NAME_KEYS.forEach(function (k) { if (typeof L[k] === 'string') labels.push(L[k]); });
     ['myData', 'myDataExtended1', 'myDataExtended2'].forEach(function (v) {
@@ -2373,6 +2415,7 @@ function isDefaultName(name, row) {
     var composite = n.match(/^(.+?)\s*\d*\s*-\s*(.+)$/);
     if (composite && childWords.indexOf(composite[1]) >= 0) return true;
     // "Conjoint(e) de Frère"
+    if (DEFAULT_PARTNERS.some(function (x) { return n.length > norm(x).length && n.indexOf(norm(x) + (/'$/.test(x) ? '' : ' ')) === 0; })) return true;
     if (typeof L.ft_partnerOf === 'string') {
         var parts = norm(L.ft_partnerOf).split('{name}');
         if (parts.length === 2 && n.length > parts[0].length && (n.indexOf(parts[0]) === 0 || n.indexOf(parts[0].replace(/de $/, "d'")) === 0)) return true;
