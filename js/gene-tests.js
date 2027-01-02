@@ -573,6 +573,41 @@
 			return name + (age ? ' ' + age : '');
 		}).join(', ');
 	}
+	// The list moved by its title, where it covers the family: kept while the page is open, a double-click puts it back. It stays
+	// in the drawing; lower down it is shorter and scrolls, down to its title alone.
+	var placed = null;
+	function place(panel) {
+		if (!panel.is(':visible')) return;
+		if (!placed) { panel.css({left: '', right: '', top: '', maxHeight: ''}); return; }
+		var area = panel.parent(), head = panel.find('.gt-checks-head').outerHeight() + 2;
+		var top = Math.max(0, Math.min(placed.y, area.innerHeight() - head));
+		panel.css({left: Math.max(0, Math.min(placed.x, area.innerWidth() - panel.outerWidth())), right: 'auto', top: top,
+			maxHeight: Math.min(window.innerHeight * .7, area.innerHeight() - top)});
+	}
+	function movable(panel) {
+		var from = null;
+		panel.on('pointerdown', '.gt-checks-head', function (e) {
+			if (e.button || $(e.target).closest('button').length) return;
+			var at = panel.position();
+			from = {x: e.clientX - at.left, y: e.clientY - at.top, cx: e.clientX, cy: e.clientY, moved: false};
+			this.setPointerCapture(e.originalEvent.pointerId);
+		}).on('pointermove', '.gt-checks-head', function (e) {
+			if (!from) return;
+			if (!from.moved && Math.abs(e.clientX - from.cx) < 4 && Math.abs(e.clientY - from.cy) < 4) return;	// a click that shakes
+			from.moved = true;
+			placed = {x: e.clientX - from.x, y: e.clientY - from.y};
+			place(panel);
+		}).on('pointerup pointercancel', '.gt-checks-head', function () {
+			if (from && from.moved) { var at = panel.position(); placed = {x: at.left, y: at.top}; }
+			from = null;
+		}).on('dblclick', '.gt-checks-head', function (e) {
+			if ($(e.target).closest('button').length) return;
+			placed = null;
+			place(panel);
+		});
+		// the record of a person opened beside the drawing, the window made smaller
+		if (window.ResizeObserver) new ResizeObserver(function () { place(panel); }).observe(panel.parent()[0]);
+	}
 	function show(opts) {
 		if (typeof $ === 'undefined' || !opts || opts.preview || opts.measure_only) return;
 		var bar = $('#' + (opts.btn_target || 'pedigree_history'));
@@ -583,7 +618,7 @@
 		var btn = bar.find('.gt-tests-btn');
 		if (!btn.length) {
 			btn = $('<button type="button" class="gt-tests-btn"><i class="fa fa-flask" aria-hidden="true"></i> <span></span></button>')
-				.appendTo(bar).on('click', function (e) { e.stopPropagation(); $('#gtChecksPanel').hide(); $('#gtTestsPanel').toggle(); });
+				.appendTo(bar).on('click', function (e) { e.stopPropagation(); $('#gtChecksPanel').hide(); place($('#gtTestsPanel').toggle()); });
 		}
 		btn.toggle(rows.length > 0).toggleClass('gt-tests-wait', wait > 0).attr('title', T.gt_title)
 			.find('span').text(T.gt_button + (wait ? ' (' + T.gt_wait_count.replace('{n}', wait) + ')' : ''));
@@ -591,10 +626,11 @@
 		if (!panel.length) {
 			panel = $('<div id="gtTestsPanel" class="gt-checks-panel gt-tests-panel" role="dialog" style="display:none"></div>');
 			$('#' + opts.targetDiv).before(panel);
+			movable(panel);
 		}
 		var open = panel.is(':visible'), scroll = panel.scrollTop();
 		panel.empty().attr('aria-label', T.gt_title);
-		var head = $('<div class="gt-checks-head"></div>').append($('<span></span>').text(T.gt_title)).appendTo(panel);
+		var head = $('<div class="gt-checks-head"></div>').attr('title', T.gt_move).append($('<span></span>').text(T.gt_title)).appendTo(panel);
 		$('<button type="button" class="gt-icon-btn"><i class="fa fa-times" aria-hidden="true"></i></button>').attr({title: T.nm_close, 'aria-label': T.nm_close})
 			.appendTo(head).on('click', function () { panel.hide(); });
 		var link = function (n) {
@@ -665,7 +701,9 @@
 			who.on('change', function () { tell.find('button').prop('disabled', !who.val()); });
 		});
 		$('<p class="gt-checks-hint"></p>').text(T.gt_hint).appendTo(panel);
-		panel.toggle(open && rows.length > 0).scrollTop(scroll);
+		panel.toggle(open && rows.length > 0);
+		place(panel);
+		panel.scrollTop(scroll);
 	}
 
 	return {

@@ -802,7 +802,9 @@ body.gt-view-draw .gt-pop [data-gt-section="story"] { display: block !important;
   background: var(--bg-surface); color: var(--text-label); font-size: 12px; font-weight: 600; vertical-align: middle; cursor: pointer; }
 #pedigree_history .gt-tests-btn.gt-tests-wait { border-color: var(--line-blue); color: var(--text-blue); }
 .gt-tests-panel { width: 560px; max-height: 70vh; overflow-y: auto; border-color: var(--line-strong); }
-.gt-tests-panel .gt-checks-head { color: var(--text-title); }
+/* (its title moves it: always in view, whatever is scrolled) */
+.gt-tests-panel .gt-checks-head { position: sticky; top: -8px; z-index: 1; margin: -8px -10px 4px; padding: 8px 10px 4px; background: var(--bg-surface);
+  color: var(--text-title); cursor: move; touch-action: none; -webkit-user-select: none; user-select: none; }
 .gt-tests-panel table { width: 100%; }
 .gt-tests-panel th { font-weight: 600; color: var(--text-muted); text-align: left; padding: 3px 6px; }
 .gt-tests-panel td { padding: 3px 6px; border-top: 1px solid var(--line-field); vertical-align: top; overflow-wrap: anywhere; }

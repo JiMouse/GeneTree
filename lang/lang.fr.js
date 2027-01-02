@@ -806,6 +806,7 @@ var lang = {
     ed_proof_said:"Rapporté par la famille",
     ed_proof_hint:"Cliquer pour changer",
     gt_title:"Tests génétiques de la famille",
+    gt_move:"Glisser pour déplacer, double-clic pour remettre en place",
     gt_button:"Tests",
     gt_wait_count:"{n} en cours",
     gt_wait:"en cours",
